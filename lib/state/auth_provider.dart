@@ -8,6 +8,7 @@ import '../data/models/wallet_transaction_model.dart';
 import '../data/repositories/app_repositories.dart';
 import '../data/repositories/contracts/i_auth_repository.dart';
 import '../data/repositories/contracts/i_wallet_repository.dart';
+import '../data/repositories/implementations/firebase/firebase_auth_repository.dart';
 
 export '../data/repositories/contracts/i_auth_repository.dart'
     show AuthException;
@@ -47,6 +48,10 @@ class AuthProvider extends ChangeNotifier {
   bool _justRegistered = false;
   String? _lastError;
   AuthException? _lastAuthException;
+  String _accountStatus = 'active';
+  String? _suspensionReason;
+  StreamSubscription<Map<String, dynamic>?>? _userProfileSub;
+  String? _userProfileSubUid;
 
   final List<Map<String, dynamic>> _walletTransactions;
 
@@ -144,8 +149,72 @@ class AuthProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get lastError => _lastError;
   AuthException? get lastAuthException => _lastAuthException;
+  String get accountStatus => _accountStatus;
+  String? get suspensionReason => _suspensionReason;
+  bool get isAccountSuspended =>
+      _accountStatus == 'suspended' || _accountStatus == 'banned';
   bool get shouldSuggestEmailFallback =>
       _lastAuthException?.suggestEmailFallback ?? false;
+
+  void _cancelUserProfileStream({bool resetStatus = false}) {
+    unawaited(_userProfileSub?.cancel());
+    _userProfileSub = null;
+    _userProfileSubUid = null;
+    if (resetStatus) {
+      _accountStatus = 'active';
+      _suspensionReason = null;
+    }
+  }
+
+  void _startUserProfileStream(String uid) {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty || isDevMockAuthEnabled) return;
+    final repo = _repo;
+    if (repo is! FirebaseAuthRepository) return;
+    if (_userProfileSubUid == cleanUid && _userProfileSub != null) return;
+
+    _accountStatus = repo.lastAccountStatus;
+    _suspensionReason = repo.lastSuspensionReason;
+    _cancelUserProfileStream();
+    _userProfileSubUid = cleanUid;
+
+    try {
+      _userProfileSub = repo.streamUserDoc(cleanUid).listen(
+        (raw) {
+          if (_disposed || raw == null || _user.id.trim() != cleanUid) return;
+          final data = Map<String, dynamic>.from(raw);
+          data['id'] = cleanUid;
+          final nextStatusRaw =
+              (data['accountStatus'] ?? 'active').toString().trim();
+          final nextStatus = nextStatusRaw.isNotEmpty ? nextStatusRaw : 'active';
+          final nextReason = data['suspensionReason']?.toString();
+
+          var updated = UserModel.fromJson(data);
+          final localAvatar = _user.avatarUrl?.trim() ?? '';
+          if (localAvatar.startsWith('data:image/') &&
+              (updated.avatarUrl == null || updated.avatarUrl!.trim().isEmpty)) {
+            updated = updated.copyWith(avatarUrl: localAvatar);
+          }
+
+          _user = updated;
+          _accountStatus = nextStatus;
+          _suspensionReason = nextReason;
+          if (updated.phone.trim().isNotEmpty) {
+            _phoneNumber = updated.phone;
+          }
+          if (updated.email != null && updated.email!.trim().isNotEmpty) {
+            _email = updated.email;
+          }
+          _safeNotify();
+        },
+        onError: (Object err) {
+          debugPrint('[AuthProvider] users/$cleanUid live stream error: $err');
+        },
+      );
+    } catch (e) {
+      debugPrint('[AuthProvider] Failed to bind users/$cleanUid stream: $e');
+    }
+  }
 
   String? localizedError({required bool isArabic}) {
     if (_lastAuthException != null) {
@@ -219,6 +288,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       final signedIn = await _repo.isSignedIn();
       if (!signedIn) {
+        _cancelUserProfileStream(resetStatus: true);
         _user = UserModel.empty;
         _status = AuthStatus.unauthenticated;
         _isLoading = false;
@@ -242,11 +312,13 @@ class AuthProvider extends ChangeNotifier {
         await _hydrateSavedAvatarForCurrentUser();
         _status = AuthStatus.authenticated;
         _isLoading = false;
+        _startUserProfileStream(currentUser.id);
         _safeNotify();
         unawaited(syncWalletFromRepository());
         return true;
       }
 
+      _cancelUserProfileStream(resetStatus: true);
       _user = UserModel.empty;
       _justRegistered = false;
       _status = AuthStatus.unauthenticated;
@@ -254,6 +326,7 @@ class AuthProvider extends ChangeNotifier {
       _safeNotify();
       return false;
     } catch (e) {
+      _cancelUserProfileStream(resetStatus: true);
       _recordException(e);
       _user = UserModel.empty;
       _justRegistered = false;
@@ -306,6 +379,7 @@ class AuthProvider extends ChangeNotifier {
       await _hydrateSavedAvatarForCurrentUser();
       _status = AuthStatus.authenticated;
       _isLoading = false;
+      _startUserProfileStream(authenticatedUser.id);
       _safeNotify();
       unawaited(syncWalletFromRepository());
       return true;
@@ -363,6 +437,7 @@ class AuthProvider extends ChangeNotifier {
       await _hydrateSavedAvatarForCurrentUser();
       _status = AuthStatus.authenticated;
       _isLoading = false;
+      _startUserProfileStream(registeredUser.id);
       _safeNotify();
       unawaited(syncWalletFromRepository());
       return true;
@@ -599,6 +674,7 @@ class AuthProvider extends ChangeNotifier {
             ? AuthStatus.authenticated
             : AuthStatus.otpVerified;
         _isLoading = false;
+        _startUserProfileStream(verifiedUser.id);
         _safeNotify();
         unawaited(syncWalletFromRepository());
         return true;
@@ -1494,6 +1570,7 @@ class AuthProvider extends ChangeNotifier {
         await _repo.deleteAccount(reason: reason);
       }
       await _clearActiveAvatarPreference();
+      _cancelUserProfileStream(resetStatus: true);
       _resendTimer?.cancel();
       _user = UserModel.empty;
       _phoneNumber = '';
@@ -1524,6 +1601,7 @@ class AuthProvider extends ChangeNotifier {
       await _repo.signOut();
     } finally {
       await _clearActiveAvatarPreference();
+      _cancelUserProfileStream(resetStatus: true);
       _resendTimer?.cancel();
       _user = UserModel.empty;
       _phoneNumber = '';
@@ -1544,6 +1622,7 @@ class AuthProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _cancelUserProfileStream();
     _resendTimer?.cancel();
     super.dispose();
   }

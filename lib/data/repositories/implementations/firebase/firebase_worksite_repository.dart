@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../models/worksite_models.dart';
@@ -109,6 +111,15 @@ class _FirestoreWorksiteStore
 
   FirebaseFirestore get _firestore =>
       _injectedFirestore ?? FirebaseFirestore.instance;
+
+  bool get _hasFirestoreRuntime {
+    if (_injectedFirestore != null) return true;
+    try {
+      return Firebase.apps.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   Future<List<Map<String, dynamic>>> queryWorkRequests({
@@ -522,6 +533,217 @@ class _FirestoreWorksiteStore
       if (e.code != 'permission-denied') rethrow;
     }
   }
+
+  Future<void> rejectWorkOfferSpark({
+    required String offerId,
+    required dynamic ts,
+  }) async {
+    await _firestore
+        .collection(FirestoreCollections.workOffers)
+        .doc(offerId)
+        .update({
+      'status': 'rejected',
+      'isSelected': false,
+      'respondedAt': ts,
+      'updatedAt': ts,
+    });
+  }
+
+  Stream<List<WorkRequest>> streamWorkRequests({
+    WorkRequestStatus? status,
+    String? municipality,
+    String? requesterId,
+    String? assignedProviderId,
+    int limit = 50,
+  }) {
+    if (!_hasFirestoreRuntime) {
+      return Stream<List<WorkRequest>>.value(const []);
+    }
+
+    final cleanReq = requesterId?.trim();
+    final cleanProv = assignedProviderId?.trim();
+    final cleanArea = municipality?.trim();
+
+    Query<Map<String, dynamic>> buildBaseQuery() {
+      Query<Map<String, dynamic>> query =
+          _firestore.collection(FirestoreCollections.workRequests);
+      if (cleanReq != null && cleanReq.isNotEmpty) {
+        query = query.where('requesterId', isEqualTo: cleanReq);
+      } else if (cleanProv != null && cleanProv.isNotEmpty) {
+        query = query.where('assignedProviderId', isEqualTo: cleanProv);
+      } else if (status != null && cleanArea != null && cleanArea.isNotEmpty) {
+        query = query
+            .where('status', isEqualTo: status.value)
+            .where('deliveryArea', isEqualTo: cleanArea);
+      } else if (status != null) {
+        query = query.where('status', isEqualTo: status.value);
+      }
+      return query;
+    }
+
+    return Stream<List<WorkRequest>>.multi((subscriber) {
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? primarySub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? fallbackSub;
+
+      void emit(QuerySnapshot<Map<String, dynamic>> snap) {
+        final items = snap.docs
+            .map((doc) {
+              final raw = normalizeFirestoreDocument(doc.data(), fallbackId: doc.id);
+              final parsed = WorkRequest.fromJson(raw);
+              if (raw['isHandoverVerified'] == null &&
+                  parsed.status == WorkRequestStatus.completed) {
+                return parsed.copyWith(isHandoverVerified: true);
+              }
+              return parsed;
+            })
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        if (!subscriber.isClosed) {
+          subscriber.add(List<WorkRequest>.unmodifiable(items));
+        }
+      }
+
+      void startUnorderedFallback() {
+        if (fallbackSub != null) return;
+        fallbackSub = buildBaseQuery().limit(limit).snapshots().listen(
+          emit,
+          onError: (Object err, StackTrace st) {
+            if (!subscriber.isClosed) subscriber.addError(err, st);
+          },
+        );
+      }
+
+      try {
+        primarySub = buildBaseQuery()
+            .orderBy('createdAt', descending: true)
+            .limit(limit)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(primarySub?.cancel());
+                  startUnorderedFallback();
+                  return;
+                }
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      } catch (err, st) {
+        if (err is FirebaseException && err.code == 'failed-precondition') {
+          startUnorderedFallback();
+        } else if (!subscriber.isClosed) {
+          subscriber.addError(err, st);
+        }
+      }
+
+      subscriber.onCancel = () async {
+        await primarySub?.cancel();
+        await fallbackSub?.cancel();
+      };
+    });
+  }
+
+  Stream<WorkRequest?> streamWorkRequestDoc(String requestId) {
+    final cleanId = requestId.trim();
+    if (cleanId.isEmpty || !_hasFirestoreRuntime) {
+      return Stream<WorkRequest?>.value(null);
+    }
+    return _firestore
+        .collection(FirestoreCollections.workRequests)
+        .doc(cleanId)
+        .snapshots()
+        .map((snap) {
+      if (!snap.exists || snap.data() == null) return null;
+      final raw = normalizeFirestoreDocument(snap.data()!, fallbackId: snap.id);
+      final parsed = WorkRequest.fromJson(raw);
+      if (raw['isHandoverVerified'] == null &&
+          parsed.status == WorkRequestStatus.completed) {
+        return parsed.copyWith(isHandoverVerified: true);
+      }
+      return parsed;
+    });
+  }
+
+  Stream<List<WorkOffer>> streamWorkOffers(
+    String requestId, {
+    String? providerIdFilter,
+  }) {
+    final cleanId = requestId.trim();
+    if (cleanId.isEmpty || !_hasFirestoreRuntime) {
+      return Stream<List<WorkOffer>>.value(const []);
+    }
+    final cleanProv = providerIdFilter?.trim();
+
+    Query<Map<String, dynamic>> buildBaseQuery() {
+      Query<Map<String, dynamic>> q = _firestore
+          .collection(FirestoreCollections.workOffers)
+          .where('requestId', isEqualTo: cleanId);
+      if (cleanProv != null && cleanProv.isNotEmpty) {
+        q = q.where('providerId', isEqualTo: cleanProv);
+      }
+      return q;
+    }
+
+    return Stream<List<WorkOffer>>.multi((subscriber) {
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? primarySub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? fallbackSub;
+
+      void emit(QuerySnapshot<Map<String, dynamic>> snap) {
+        final offers = snap.docs
+            .map(
+              (doc) => WorkOffer.fromJson(
+                normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+              ),
+            )
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        if (!subscriber.isClosed) {
+          subscriber.add(List<WorkOffer>.unmodifiable(offers));
+        }
+      }
+
+      void startUnorderedFallback() {
+        if (fallbackSub != null) return;
+        fallbackSub = buildBaseQuery().snapshots().listen(
+          emit,
+          onError: (Object err, StackTrace st) {
+            if (!subscriber.isClosed) subscriber.addError(err, st);
+          },
+        );
+      }
+
+      try {
+        primarySub = buildBaseQuery()
+            .orderBy('createdAt', descending: true)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(primarySub?.cancel());
+                  startUnorderedFallback();
+                  return;
+                }
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      } catch (err, st) {
+        if (err is FirebaseException && err.code == 'failed-precondition') {
+          startUnorderedFallback();
+        } else if (!subscriber.isClosed) {
+          subscriber.addError(err, st);
+        }
+      }
+
+      subscriber.onCancel = () async {
+        await primarySub?.cancel();
+        await fallbackSub?.cancel();
+      };
+    });
+  }
 }
 
 /// Production Cloud Firestore + Cloud Functions v2 implementation of [IWorksiteRepository].
@@ -533,7 +755,18 @@ class _FirestoreWorksiteStore
 /// on a Firebase Spark project where Cloud Functions return `not-found` /
 /// `unavailable`—fall back cleanly to rule-compliant direct Firestore writes for
 /// client-permitted actions while surfacing clear bilingual errors for server-only ops.
-class FirebaseWorksiteRepository implements IWorksiteRepository {
+class FirebaseWorksiteRepository
+    implements IWorksiteRepository, IWorksiteLiveRepository {
+  static const String _handoverAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+  static String _generateSparkHandoverCode() {
+    final rng = Random.secure();
+    final buffer = StringBuffer();
+    for (var i = 0; i < 6; i++) {
+      buffer.write(_handoverAlphabet[rng.nextInt(_handoverAlphabet.length)]);
+    }
+    return buffer.toString();
+  }
   static const Set<WorkRequestStatus> _invoiceAttachmentStatuses = {
     WorkRequestStatus.pickedUp,
     WorkRequestStatus.inTransit,
@@ -1243,22 +1476,78 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
   }
 
   /// Cancels an open/offer-received request owned by [requesterId], appending
-  /// an audit event and conforming to `work_requests` Spark security rules.
+  /// an audit event, marking pending `work_offers` as `rejected`, and notifying each runner.
   @override
   Future<WorkRequest> cancelRequest({
     required String requestId,
     required String requesterId,
     String? reason,
-  }) {
+  }) async {
+    final cleanReqId = requestId.trim();
     final cleanReason = reason?.trim();
-    return updateFulfillmentStatus(
-      requestId: requestId,
+    final updated = await updateFulfillmentStatus(
+      requestId: cleanReqId,
       nextStatus: WorkRequestStatus.cancelled,
       actorId: requesterId,
       actorRole: 'requester',
       note:
           (cleanReason != null && cleanReason.isNotEmpty) ? cleanReason : null,
     );
+
+    final store = _store;
+    if (store is _FirestoreWorksiteStore) {
+      try {
+        final offerDocs = await _store.queryWorkOffers(cleanReqId);
+        final ts = _timestampToken();
+        final reqTitle = updated.title.trim().isNotEmpty
+            ? updated.title.trim()
+            : 'طلب التوريد';
+        for (final offerDoc in offerDocs) {
+          if (offerDoc['status']?.toString() != 'pending') continue;
+          final offerId = offerDoc['id']?.toString().trim() ?? '';
+          final runnerId = offerDoc['providerId']?.toString().trim() ?? '';
+          if (offerId.isEmpty) continue;
+          try {
+            await store.rejectWorkOfferSpark(offerId: offerId, ts: ts);
+          } catch (e) {
+            if (kDebugMode) {
+              debugPrint(
+                '[FirebaseWorksiteRepository] cancelRequest reject pending offer ($offerId) warning: $e',
+              );
+            }
+          }
+          if (runnerId.isNotEmpty) {
+            await FirebaseNotificationWriter.send(
+              firestore: store._firestore,
+              auth: store._injectedAuth,
+              recipientId: runnerId,
+              senderId: requesterId.trim(),
+              senderName: updated.requesterName,
+              type: 'worksite_offer_rejected',
+              category: 'worksite_supply',
+              title: 'تم إلغاء طلب التوريد: $reqTitle',
+              titleAr: 'تم إلغاء طلب التوريد: $reqTitle',
+              titleEn: 'Worksite request cancelled: $reqTitle',
+              body: 'قام صاحب الطلب بإلغاء الطلب، وتم إغلاق عرضك المعلق.',
+              bodyAr: 'قام صاحب الطلب بإلغاء الطلب، وتم إغلاق عرضك المعلق.',
+              bodyEn:
+                  'The requester cancelled this request and your pending offer was closed.',
+              requestId: cleanReqId,
+              offerId: offerId,
+              targetRoute: '/work-requests/$cleanReqId',
+            );
+          }
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint(
+            '[FirebaseWorksiteRepository] cancelRequest($cleanReqId) pending offers cleanup warning: $e',
+          );
+        }
+      }
+    }
+
+    return updated;
   }
 
   @override
@@ -1327,6 +1616,7 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
       final serviceFeeMinor = (offerDoc['serviceFeeMinor'] as num?)?.toInt();
       final ts = _timestampToken();
       final eventId = _generateClientId('evt');
+      final handoverCode = _generateSparkHandoverCode();
 
       try {
         await store.acceptOfferSpark(
@@ -1335,17 +1625,20 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
           offerPatch: {
             'status': 'accepted',
             'isSelected': true,
+            'respondedAt': ts,
             'updatedAt': ts,
           },
           requestPatch: {
             'status': WorkRequestStatus.accepted.value,
             'selectedOfferId': cleanOfferId,
+            'acceptedOfferId': cleanOfferId,
             'assignedProviderId': providerId,
             'assignedProviderName': providerName,
             if (totalAmountMinor != null && totalAmountMinor > 0)
               'agreedAmountMinor': totalAmountMinor,
             if (serviceFeeMinor != null && serviceFeeMinor >= 0)
               'agreedFeeMinor': serviceFeeMinor,
+            'handoverCode': handoverCode,
             'updatedAt': ts,
           },
           eventId: eventId,
@@ -1358,7 +1651,7 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
             'eventType': 'offer_accepted',
             'fromStatus': reqDoc['status']?.toString(),
             'toStatus': WorkRequestStatus.accepted.value,
-            'note': 'تم قبول عرض $providerName.',
+            'note': 'تم قبول عرض $providerName وإصدار رمز التسليم.',
             'createdAt': ts,
           },
         );
@@ -1374,6 +1667,55 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
 
       final reqTitle = reqDoc['title']?.toString().trim() ?? 'طلب التوريد';
       final requesterName = reqDoc['requesterName']?.toString().trim();
+
+      // Reject all competing pending offers and notify rejected runners.
+      try {
+        final siblingOffers = await _store.queryWorkOffers(cleanReqId);
+        for (final sibling in siblingOffers) {
+          final siblingId = sibling['id']?.toString().trim() ?? '';
+          if (siblingId.isEmpty || siblingId == cleanOfferId) continue;
+          if (sibling['status']?.toString() != 'pending') continue;
+          try {
+            await store.rejectWorkOfferSpark(offerId: siblingId, ts: ts);
+          } catch (rejectErr) {
+            if (kDebugMode) {
+              debugPrint(
+                '[FirebaseWorksiteRepository] Spark reject competing offer ($siblingId) warning: $rejectErr',
+              );
+            }
+          }
+          final rejectedRunnerId =
+              sibling['providerId']?.toString().trim() ?? '';
+          if (rejectedRunnerId.isNotEmpty && rejectedRunnerId != providerId) {
+            await FirebaseNotificationWriter.send(
+              firestore: store._firestore,
+              auth: store._injectedAuth,
+              recipientId: rejectedRunnerId,
+              senderId: requesterId.trim(),
+              senderName: requesterName,
+              type: 'worksite_offer_rejected',
+              category: 'worksite_supply',
+              title: 'تم اختيار عرض آخر: $reqTitle',
+              titleAr: 'تم اختيار عرض آخر: $reqTitle',
+              titleEn: 'Another offer was selected: $reqTitle',
+              body: 'قام صاحب الطلب بقبول عرض آخر لطلب التوريد.',
+              bodyAr: 'قام صاحب الطلب بقبول عرض آخر لطلب التوريد.',
+              bodyEn:
+                  'The requester selected another provider offer for this worksite request.',
+              requestId: cleanReqId,
+              offerId: siblingId,
+              targetRoute: '/work-requests/$cleanReqId',
+            );
+          }
+        }
+      } catch (siblingErr) {
+        if (kDebugMode) {
+          debugPrint(
+            '[FirebaseWorksiteRepository] Spark competing offers query warning ($cleanReqId): $siblingErr',
+          );
+        }
+      }
+
       await FirebaseNotificationWriter.send(
         firestore: store._firestore,
         auth: store._injectedAuth,
@@ -1631,32 +1973,49 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
     required String requesterId,
   }) async {
     final uid = await _requireSignedInUid(expectedUid: requesterId);
+    final cleanReqId = requestId.trim();
     try {
-      final view = await _store.getHandoverViewDoc(requestId.trim());
-      if (view == null) {
-        throw const WorksiteRepositoryException(
-          code: 'not-found',
-          messageAr: 'لا يوجد رمز تسليم نشط لهذا الطلب.',
-          messageEn: 'No active handover view exists for this request.',
-        );
+      Map<String, dynamic>? view;
+      try {
+        view = await _store.getHandoverViewDoc(cleanReqId);
+      } on FirebaseException catch (fe) {
+        if (fe.code != 'not-found' && fe.code != 'permission-denied') rethrow;
       }
-      final owner = view['requesterId']?.toString();
-      if (owner != null && owner.isNotEmpty && owner != uid) {
-        throw const WorksiteRepositoryException(
-          code: 'permission-denied',
-          messageAr: 'رمز التسليم متاح لصاحب الطلب فقط.',
-          messageEn: 'Only the request owner may read the handover code.',
-        );
+
+      if (view != null) {
+        final owner = view['requesterId']?.toString();
+        if (owner != null && owner.isNotEmpty && owner != uid) {
+          throw const WorksiteRepositoryException(
+            code: 'permission-denied',
+            messageAr: 'رمز التسليم متاح لصاحب الطلب فقط.',
+            messageEn: 'Only the request owner may read the handover code.',
+          );
+        }
+        final code = (view['handoverCode'] ?? '').toString().trim();
+        if (code.isNotEmpty) return code;
       }
-      final code = (view['handoverCode'] ?? '').toString().trim();
-      if (code.isEmpty) {
-        throw const WorksiteRepositoryException(
-          code: 'not-found',
-          messageAr: 'رمز التسليم غير متوفر.',
-          messageEn: 'Handover code is empty.',
-        );
+
+      // Spark fallback: read `handoverCode` from `work_requests/{requestId}` when
+      // requester owns the request and `work_request_handover_view` doc is absent.
+      final reqDoc = await _store.getWorkRequestDoc(cleanReqId);
+      if (reqDoc != null) {
+        final reqOwner = reqDoc['requesterId']?.toString().trim() ?? '';
+        if (reqOwner.isNotEmpty && reqOwner != uid) {
+          throw const WorksiteRepositoryException(
+            code: 'permission-denied',
+            messageAr: 'رمز التسليم متاح لصاحب الطلب فقط.',
+            messageEn: 'Only the request owner may read the handover code.',
+          );
+        }
+        final sparkCode = (reqDoc['handoverCode'] ?? '').toString().trim();
+        if (sparkCode.isNotEmpty) return sparkCode;
       }
-      return code;
+
+      throw const WorksiteRepositoryException(
+        code: 'not-found',
+        messageAr: 'لا يوجد رمز تسليم نشط لهذا الطلب.',
+        messageEn: 'No active handover view exists for this request.',
+      );
     } catch (e) {
       throw WorksiteRepositoryException.fromFirebase(e);
     }
@@ -1669,6 +2028,7 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
     required String code,
   }) async {
     final uid = await _requireSignedInUid(expectedUid: providerId);
+    final cleanReqId = requestId.trim();
     final cleanCode = code.trim();
     if (cleanCode.isEmpty) {
       throw const WorksiteRepositoryException(
@@ -1680,7 +2040,7 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
 
     try {
       final result = await _functionsClient.call('verifyHandoverAndComplete', {
-        'requestId': requestId.trim(),
+        'requestId': cleanReqId,
         'code': cleanCode,
       });
 
@@ -1689,7 +2049,7 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
       )?.toUtc();
       final store = _store;
       if (store is _FirestoreWorksiteStore) {
-        final reqDoc = await _store.getWorkRequestDoc(requestId.trim());
+        final reqDoc = await _store.getWorkRequestDoc(cleanReqId);
         final requesterId = reqDoc?['requesterId']?.toString().trim() ?? '';
         final reqTitle = reqDoc?['title']?.toString().trim() ?? 'طلب التوريد';
         await FirebaseNotificationWriter.send(
@@ -1706,13 +2066,13 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
           body: 'تم التحقق من رمز التسليم بنجاح وإغلاق طلب التوريد.',
           bodyAr: 'تم التحقق من رمز التسليم بنجاح وإغلاق طلب التوريد.',
           bodyEn: 'Handover code verified and the worksite request is now completed.',
-          requestId: requestId.trim(),
-          targetRoute: '/work-requests/${requestId.trim()}',
+          requestId: cleanReqId,
+          targetRoute: '/work-requests/$cleanReqId',
         );
       }
       return HandoverVerificationResult(
         verified: true,
-        requestId: requestId.trim(),
+        requestId: cleanReqId,
         resultingStatus: WorkRequestStatus.completed,
         message:
             'تم تأكيد التسليم وإغلاق الطلب بنجاح | Delivery verified and completed.',
@@ -1721,12 +2081,151 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
       );
     } on WorksiteRepositoryException catch (e) {
       if (!_isSparkFallbackTrigger(e)) rethrow;
-      throw const WorksiteRepositoryException(
-        code: 'failed-precondition',
-        messageAr:
-            'التحقق الأمني من رمز التسليم (SHA-256) وإتمام الطلب يتطلب نشر Cloud Functions على خطة Firebase Blaze.',
-        messageEn:
-            'Cryptographic handover verification and completion require deployed Cloud Functions (Firebase Blaze plan).',
+
+      final gateway = _sparkGateway!;
+      final reqDoc = await _store.getWorkRequestDoc(cleanReqId);
+      if (reqDoc == null) {
+        throw const WorksiteRepositoryException(
+          code: 'not-found',
+          messageAr: 'طلب التوريد غير موجود.',
+          messageEn: 'Work request not found.',
+        );
+      }
+
+      final requesterId = reqDoc['requesterId']?.toString().trim() ?? '';
+      final assignedProviderId =
+          reqDoc['assignedProviderId']?.toString().trim() ?? '';
+      final isRequester = requesterId == uid;
+      final isAssignedProvider = assignedProviderId == uid;
+      if (!isRequester && !isAssignedProvider) {
+        throw const WorksiteRepositoryException(
+          code: 'permission-denied',
+          messageAr: 'أطراف الطلب فقط يمكنهم تأكيد رمز التسليم.',
+          messageEn:
+              'Only the assigned provider or requester may verify handover.',
+        );
+      }
+
+      final prevStatusStr = reqDoc['status']?.toString().trim() ?? '';
+      if (prevStatusStr == WorkRequestStatus.completed.value ||
+          prevStatusStr == WorkRequestStatus.cancelled.value) {
+        throw WorksiteRepositoryException(
+          code: 'failed-precondition',
+          messageAr: 'لا يمكن التحقق من رمز التسليم بعد إغلاق الطلب.',
+          messageEn: "Request is already in terminal status '$prevStatusStr'.",
+        );
+      }
+
+      final expectedCode =
+          (reqDoc['handoverCode'] ?? '').toString().trim().toUpperCase();
+      if (expectedCode.isEmpty) {
+        throw const WorksiteRepositoryException(
+          code: 'failed-precondition',
+          messageAr: 'لا يوجد رمز تسليم مسجل لهذا الطلب.',
+          messageEn: 'No handover code is recorded for this request.',
+        );
+      }
+
+      final normalizedInput = cleanCode.toUpperCase();
+      if (normalizedInput != expectedCode) {
+        throw const WorksiteRepositoryException(
+          code: 'failed-precondition',
+          messageAr: 'رمز التسليم غير صحيح. يرجى التأكد من الرمز المكون من 6 خانات.',
+          messageEn: 'Invalid handover code. Please verify the 6-character code.',
+        );
+      }
+
+      final nowUtc = DateTime.now().toUtc();
+      final ts = _timestampToken();
+      final eventId = _generateClientId('evt');
+      final eventDoc = <String, dynamic>{
+        'id': eventId,
+        'requestId': cleanReqId,
+        'actorId': uid,
+        'actorRole': isRequester ? 'requester' : 'provider',
+        'type': 'handover_verified',
+        'eventType': 'handover_verified',
+        'fromStatus': prevStatusStr,
+        'toStatus': WorkRequestStatus.completed.value,
+        'note': 'تم التحقق من رمز التسليم وإغلاق الطلب بنجاح.',
+        'createdAt': ts,
+      };
+
+      final fullPatch = <String, dynamic>{
+        'status': WorkRequestStatus.completed.value,
+        'submittedHandoverCode': normalizedInput,
+        'isHandoverVerified': true,
+        'completedAt': ts,
+        'completedAtUtc': nowUtc.toIso8601String(),
+        'updatedAt': ts,
+      };
+
+      try {
+        try {
+          await gateway.updateWorkRequestAndAppendEvent(
+            requestId: cleanReqId,
+            requestPatch: fullPatch,
+            eventId: eventId,
+            eventDoc: eventDoc,
+          );
+        } on FirebaseException catch (fe) {
+          if (fe.code != 'permission-denied') rethrow;
+          final fallbackPatch = Map<String, dynamic>.from(fullPatch)
+            ..remove('submittedHandoverCode');
+          await gateway.updateWorkRequestAndAppendEvent(
+            requestId: cleanReqId,
+            requestPatch: fallbackPatch,
+            eventId: eventId,
+            eventDoc: eventDoc,
+          );
+        }
+      } catch (err) {
+        throw _mapSparkPermissionError(
+          err,
+          permissionDeniedAr:
+              'تعذّر إتمام التسليم وفق قواعد أمان Firestore.',
+          permissionDeniedEn:
+              'Firestore rules denied completing handover verification.',
+        );
+      }
+
+      final store = _store;
+      if (store is _FirestoreWorksiteStore) {
+        final counterpartyId = isRequester ? assignedProviderId : requesterId;
+        final reqTitle = reqDoc['title']?.toString().trim() ?? 'طلب التوريد';
+        final senderName = isRequester
+            ? reqDoc['requesterName']?.toString()
+            : reqDoc['assignedProviderName']?.toString();
+        if (counterpartyId.isNotEmpty) {
+          await FirebaseNotificationWriter.send(
+            firestore: store._firestore,
+            auth: store._injectedAuth,
+            recipientId: counterpartyId,
+            senderId: uid,
+            senderName: senderName,
+            type: 'request_completed',
+            category: 'worksite_supply',
+            title: 'تم تأكيد التسليم وإغلاق الطلب: $reqTitle',
+            titleAr: 'تم تأكيد التسليم وإغلاق الطلب: $reqTitle',
+            titleEn: 'Delivery confirmed and closed: $reqTitle',
+            body: 'تم التحقق من رمز التسليم بنجاح وإغلاق طلب التوريد.',
+            bodyAr: 'تم التحقق من رمز التسليم بنجاح وإغلاق طلب التوريد.',
+            bodyEn:
+                'Handover code verified and the worksite request is now completed.',
+            requestId: cleanReqId,
+            targetRoute: '/work-requests/$cleanReqId',
+          );
+        }
+      }
+
+      return HandoverVerificationResult(
+        verified: true,
+        requestId: cleanReqId,
+        resultingStatus: WorkRequestStatus.completed,
+        message:
+            'تم تأكيد التسليم وإغلاق الطلب بنجاح | Delivery verified and completed.',
+        verifiedAt: nowUtc,
+        verifiedByProviderId: uid,
       );
     }
   }
@@ -2041,6 +2540,88 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
       }
       return refreshed;
     }
+  }
+
+  @override
+  Stream<List<WorkRequest>> streamRequests({
+    WorkRequestStatus? status,
+    String? municipality,
+    String? requesterId,
+    String? assignedProviderId,
+    int limit = 50,
+  }) {
+    final store = _store;
+    if (store is _FirestoreWorksiteStore) {
+      return store.streamWorkRequests(
+        status: status,
+        municipality: municipality,
+        requesterId: requesterId,
+        assignedProviderId: assignedProviderId,
+        limit: limit,
+      );
+    }
+    return const Stream<List<WorkRequest>>.empty();
+  }
+
+  @override
+  Stream<WorkRequest?> streamRequestById(String requestId) {
+    final store = _store;
+    if (store is _FirestoreWorksiteStore) {
+      return store.streamWorkRequestDoc(requestId);
+    }
+    return const Stream<WorkRequest?>.empty();
+  }
+
+  @override
+  Stream<List<WorkOffer>> streamOffersForRequest(String requestId) {
+    final cleanId = requestId.trim();
+    if (cleanId.isEmpty) {
+      return Stream<List<WorkOffer>>.value(const []);
+    }
+    final store = _store;
+    if (store is! _FirestoreWorksiteStore) {
+      return const Stream<List<WorkOffer>>.empty();
+    }
+
+    return Stream<List<WorkOffer>>.multi((subscriber) {
+      StreamSubscription<List<WorkOffer>>? innerSub;
+      var cancelled = false;
+
+      unawaited(() async {
+        try {
+          final uid = (await _currentUidProvider())?.trim() ?? '';
+          if (cancelled || uid.isEmpty) {
+            if (!subscriber.isClosed) subscriber.add(const []);
+            return;
+          }
+          final reqDoc = await _store.getWorkRequestDoc(cleanId);
+          final isRequester = reqDoc != null && reqDoc['requesterId'] == uid;
+          final isAdmin = await store.isCurrentUserAdmin();
+          if (cancelled) return;
+
+          innerSub = store
+              .streamWorkOffers(
+                cleanId,
+                providerIdFilter: (isRequester || isAdmin) ? null : uid,
+              )
+              .listen(
+                (offers) {
+                  if (!subscriber.isClosed) subscriber.add(offers);
+                },
+                onError: (Object err, StackTrace st) {
+                  if (!subscriber.isClosed) subscriber.addError(err, st);
+                },
+              );
+        } catch (err, st) {
+          if (!subscriber.isClosed) subscriber.addError(err, st);
+        }
+      }());
+
+      subscriber.onCancel = () async {
+        cancelled = true;
+        await innerSub?.cancel();
+      };
+    });
   }
 
   @override

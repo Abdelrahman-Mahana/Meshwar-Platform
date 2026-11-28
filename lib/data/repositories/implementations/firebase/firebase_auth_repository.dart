@@ -27,13 +27,43 @@ abstract interface class FirebaseAuthUserStore {
   });
 }
 
-class _FirestoreAuthUserStore implements FirebaseAuthUserStore {
+/// Optional real-time snapshot gateway implemented by live [_FirestoreAuthUserStore]
+/// without breaking existing [FirebaseAuthUserStore] unit test mocks.
+abstract interface class FirebaseLiveAuthUserStore {
+  Stream<Map<String, dynamic>?> streamUserDoc(String uid);
+}
+
+class _FirestoreAuthUserStore
+    implements FirebaseAuthUserStore, FirebaseLiveAuthUserStore {
   final FirebaseFirestore? _injectedFirestore;
 
   _FirestoreAuthUserStore([this._injectedFirestore]);
 
   FirebaseFirestore get _firestore =>
       _injectedFirestore ?? FirebaseFirestore.instance;
+
+  @override
+  Stream<Map<String, dynamic>?> streamUserDoc(String uid) {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty) return Stream<Map<String, dynamic>?>.value(null);
+    if (_injectedFirestore == null) {
+      try {
+        if (Firebase.apps.isEmpty) {
+          return const Stream<Map<String, dynamic>?>.empty();
+        }
+      } catch (_) {
+        return const Stream<Map<String, dynamic>?>.empty();
+      }
+    }
+    return _firestore
+        .collection(FirestoreCollections.users)
+        .doc(cleanUid)
+        .snapshots()
+        .map((snap) {
+      if (!snap.exists || snap.data() == null) return null;
+      return normalizeFirestoreDocument(snap.data()!, fallbackId: snap.id);
+    });
+  }
 
   @override
   Future<Map<String, dynamic>?> getUserDoc(String uid) async {
@@ -92,6 +122,38 @@ class FirebaseAuthRepository implements IAuthRepository {
   String? _pendingPhoneE164;
   fb_auth.UserCredential? _autoVerifiedCredential;
   bool _phoneAuthUnsupportedByStub = false;
+  String _lastAccountStatus = 'active';
+  String? _lastSuspensionReason;
+
+  String get lastAccountStatus => _lastAccountStatus;
+  String? get lastSuspensionReason => _lastSuspensionReason;
+
+  /// Streams live changes to `users/{uid}` (e.g. Admin QID approval `isVerified` /
+  /// `idVerificationStatus` and `accountStatus` / `suspensionReason`).
+  Stream<Map<String, dynamic>?> streamUserDoc(String uid) {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty) return const Stream<Map<String, dynamic>?>.empty();
+    final store = _userStore;
+    if (store is FirebaseLiveAuthUserStore) {
+      return (store as FirebaseLiveAuthUserStore).streamUserDoc(cleanUid);
+    }
+    return const Stream<Map<String, dynamic>?>.empty();
+  }
+
+  /// Streams typed [UserModel] snapshots from `users/{uid}`.
+  Stream<UserModel?> streamUserProfile(String uid) {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty) return const Stream<UserModel?>.empty();
+    return streamUserDoc(cleanUid).map((raw) {
+      if (raw == null) return null;
+      final data = Map<String, dynamic>.from(raw);
+      data['id'] = cleanUid;
+      final status = (data['accountStatus'] ?? 'active').toString().trim();
+      _lastAccountStatus = status.isNotEmpty ? status : 'active';
+      _lastSuspensionReason = data['suspensionReason']?.toString();
+      return UserModel.fromJson(data);
+    });
+  }
 
   FirebaseAuthRepository({
     fb_auth.FirebaseAuth? firebaseAuth,
@@ -667,6 +729,9 @@ class FirebaseAuthRepository implements IAuthRepository {
       if (existing != null) {
         final data = Map<String, dynamic>.from(existing);
         data['id'] = fbUser.uid;
+        final status = (data['accountStatus'] ?? 'active').toString().trim();
+        _lastAccountStatus = status.isNotEmpty ? status : 'active';
+        _lastSuspensionReason = data['suspensionReason']?.toString();
         return UserModel.fromJson(data);
       }
     } on FirebaseException catch (e) {

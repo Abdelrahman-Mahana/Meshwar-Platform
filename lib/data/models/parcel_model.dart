@@ -35,6 +35,9 @@ class ParcelModel {
   final String pickupOtp;
   final String? deliveryOtp;
   final ParcelStatusStep status;
+  final bool isCancelled;
+  final bool isDisputed;
+  final String rawStatus;
 
   const ParcelModel({
     required this.id,
@@ -58,9 +61,20 @@ class ParcelModel {
     required this.pickupOtp,
     this.deliveryOtp,
     this.status = ParcelStatusStep.accepted,
+    this.isCancelled = false,
+    this.isDisputed = false,
+    this.rawStatus = '',
   });
 
   bool get hasAssignedTraveler => driverName.trim().isNotEmpty;
+
+  String get effectiveStatus {
+    if (isCancelled) return 'cancelled';
+    if (isDisputed) return 'disputed';
+    final clean = rawStatus.trim();
+    if (clean.isNotEmpty) return clean;
+    return status.name;
+  }
 
   String get sizeName => sizeLabel(true);
 
@@ -99,7 +113,19 @@ class ParcelModel {
     String? pickupOtp,
     String? deliveryOtp,
     ParcelStatusStep? status,
+    bool? isCancelled,
+    bool? isDisputed,
+    String? rawStatus,
   }) {
+    final resolvedCancelled = isCancelled ?? this.isCancelled;
+    final resolvedDisputed = isDisputed ?? this.isDisputed;
+    final resolvedStatus = status ?? this.status;
+    final resolvedRawStatus = rawStatus ??
+        (isCancelled == true
+            ? 'cancelled'
+            : (isDisputed == true
+                ? 'disputed'
+                : (status != null ? status.name : this.rawStatus)));
     return ParcelModel(
       id: id ?? this.id,
       senderId: senderId ?? this.senderId,
@@ -121,7 +147,10 @@ class ParcelModel {
       fee: fee ?? this.fee,
       pickupOtp: pickupOtp ?? this.pickupOtp,
       deliveryOtp: deliveryOtp ?? this.deliveryOtp,
-      status: status ?? this.status,
+      status: resolvedStatus,
+      isCancelled: resolvedCancelled,
+      isDisputed: resolvedDisputed,
+      rawStatus: resolvedRawStatus,
     );
   }
 
@@ -193,11 +222,29 @@ class ParcelModel {
           cleanDeliveryOtp.length >= 4 &&
           cleanDeliveryOtp.length <= 8)
         'deliveryOtp': cleanDeliveryOtp,
-      'status': status.name,
+      'status': isCancelled
+          ? 'cancelled'
+          : (isDisputed
+              ? 'disputed'
+              : (const {
+                  'requested',
+                  'pending',
+                  'accepted',
+                  'handedOver',
+                  'inTransit',
+                  'delivered',
+                  'cancelled',
+                  'disputed',
+                }.contains(rawStatus.trim())
+                  ? rawStatus.trim()
+                  : status.name)),
     };
   }
 
   factory ParcelModel.fromJson(Map<String, dynamic> json) {
+    final rawStatusStr = (json['status'] ?? 'requested').toString().trim();
+    final isCancelled = rawStatusStr == 'cancelled';
+    final isDisputed = rawStatusStr == 'disputed';
     return ParcelModel(
       id: (json['id'] ?? '').toString(),
       senderId: json['senderId']?.toString(),
@@ -223,9 +270,12 @@ class ParcelModel {
       pickupOtp: (json['pickupOtp'] ?? '4821').toString(),
       deliveryOtp: json['deliveryOtp']?.toString(),
       status: ParcelStatusStep.values.firstWhere(
-        (e) => e.name == json['status'],
+        (e) => e.name == rawStatusStr,
         orElse: () => ParcelStatusStep.requested,
       ),
+      isCancelled: isCancelled,
+      isDisputed: isDisputed,
+      rawStatus: rawStatusStr,
     );
   }
 }

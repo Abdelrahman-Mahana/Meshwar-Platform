@@ -4,13 +4,21 @@ import '../../mock_data.dart';
 import '../../models/board_ad_model.dart';
 import '../contracts/i_board_repository.dart';
 
-class BoardRepositoryImpl implements IBoardRepository {
+class BoardRepositoryImpl implements IBoardRepository, IBoardLiveRepository {
   final List<BoardAdModel> _ads = List.from(MockData.initialBoardAds);
   final List<BoardAdModel> _myOffers = [];
   final Map<String, List<BoardOfferModel>> _offersByAd = {};
   final Map<String, StreamController<List<BoardOfferModel>>> _offerControllers =
       {};
+  final StreamController<void> _adsChangeController =
+      StreamController<void>.broadcast();
   int _offerSeq = 0;
+
+  void _emitAdsChanged() {
+    if (!_adsChangeController.isClosed) {
+      _adsChangeController.add(null);
+    }
+  }
 
   void _emitOffers(String adId) {
     final controller = _offerControllers[adId];
@@ -59,19 +67,31 @@ class BoardRepositoryImpl implements IBoardRepository {
     required String driverName,
     String? note,
     String? driverId,
+    String? driverPhone,
     double? driverRating,
   }) async {
     await Future.delayed(const Duration(milliseconds: 300));
     final index = _ads.indexWhere((a) => a.id == adId);
+    final resolvedDriverId = (driverId != null && driverId.trim().isNotEmpty)
+        ? driverId.trim()
+        : MockData.currentUser.id;
+    final existingOffers =
+        _offersByAd.putIfAbsent(adId, () => <BoardOfferModel>[]);
+    for (var i = 0; i < existingOffers.length; i++) {
+      if (existingOffers[i].driverId == resolvedDriverId &&
+          existingOffers[i].status == 'pending') {
+        existingOffers[i] = existingOffers[i].copyWith(status: 'withdrawn');
+      }
+    }
+
     final offer = BoardOfferModel(
       id: 'offer_${DateTime.now().millisecondsSinceEpoch}_${++_offerSeq}',
       adId: adId,
-      driverId: (driverId != null && driverId.trim().isNotEmpty)
-          ? driverId.trim()
-          : MockData.currentUser.id,
+      driverId: resolvedDriverId,
       driverName: driverName.trim().isNotEmpty
           ? driverName.trim()
           : MockData.currentUser.fullName,
+      driverPhone: driverPhone?.trim(),
       driverRating: driverRating ?? 4.9,
       price: offerPrice,
       note: (note != null && note.trim().isNotEmpty) ? note.trim() : null,
@@ -79,19 +99,23 @@ class BoardRepositoryImpl implements IBoardRepository {
       status: 'pending',
       createdAt: DateTime.now().toUtc(),
     );
-    _offersByAd.putIfAbsent(adId, () => <BoardOfferModel>[]).insert(0, offer);
+    existingOffers.insert(0, offer);
     _emitOffers(adId);
 
     if (index != -1) {
       final updated = _ads[index].copyWith(
         status: BoardAdStatus.offerSent,
         myOfferPrice: offerPrice,
+        myOfferStatus: 'pending',
+        myOfferId: offer.id,
       );
       _ads[index] = updated;
       _myOffers.removeWhere((a) => a.id == adId);
       _myOffers.add(updated);
+      _emitAdsChanged();
       return true;
     }
+    _emitAdsChanged();
     return true;
   }
 
@@ -140,20 +164,32 @@ class BoardRepositoryImpl implements IBoardRepository {
     if (offers != null) {
       final idx = offers.indexWhere((o) => o.id == offerId);
       if (idx != -1) {
+        final nowUtc = DateTime.now().toUtc();
         offers[idx] = offers[idx].copyWith(
           status: status,
-          respondedAt: DateTime.now().toUtc(),
+          respondedAt: nowUtc,
         );
         if (status == 'accepted') {
+          for (var i = 0; i < offers.length; i++) {
+            if (i != idx && offers[i].status == 'pending') {
+              offers[i] = offers[i].copyWith(
+                status: 'rejected',
+                respondedAt: nowUtc,
+              );
+            }
+          }
           final adIdx = _ads.indexWhere((a) => a.id == cleanAdId);
           if (adIdx != -1) {
             _ads[adIdx] = _ads[adIdx].copyWith(
               status: BoardAdStatus.completed,
               myOfferPrice: offers[idx].price,
+              myOfferStatus: 'accepted',
+              myOfferId: offers[idx].id,
             );
           }
         }
         _emitOffers(cleanAdId);
+        _emitAdsChanged();
         return true;
       }
     }
@@ -200,6 +236,70 @@ class BoardRepositoryImpl implements IBoardRepository {
   Future<bool> deleteAd(String adId) async {
     _ads.removeWhere((a) => a.id == adId);
     _offersByAd.remove(adId);
+    _emitAdsChanged();
     return true;
+  }
+
+  @override
+  Stream<List<BoardAdModel>> streamBoardAds({
+    BoardAdType? type,
+    String? fromCity,
+    String? toCity,
+  }) {
+    List<BoardAdModel> filter() => List<BoardAdModel>.unmodifiable(
+          _ads.where((ad) {
+            if (type != null && type != BoardAdType.all && ad.type != type) {
+              return false;
+            }
+            if (fromCity != null &&
+                fromCity.isNotEmpty &&
+                !ad.fromCity.contains(fromCity)) {
+              return false;
+            }
+            if (toCity != null &&
+                toCity.isNotEmpty &&
+                !ad.toCity.contains(toCity)) {
+              return false;
+            }
+            return true;
+          }),
+        );
+    return Stream<List<BoardAdModel>>.multi((subscriber) {
+      subscriber.add(filter());
+      final sub = _adsChangeController.stream.listen((_) {
+        if (!subscriber.isClosed) subscriber.add(filter());
+      });
+      subscriber.onCancel = sub.cancel;
+    });
+  }
+
+  @override
+  Stream<List<BoardAdModel>> streamMyAds(String authorId) {
+    final clean = authorId.trim();
+    if (clean.isEmpty) return Stream<List<BoardAdModel>>.value(const []);
+    List<BoardAdModel> filter() => List<BoardAdModel>.unmodifiable(
+          _ads.where((a) => a.authorId == clean),
+        );
+    return Stream<List<BoardAdModel>>.multi((subscriber) {
+      subscriber.add(filter());
+      final sub = _adsChangeController.stream.listen((_) {
+        if (!subscriber.isClosed) subscriber.add(filter());
+      });
+      subscriber.onCancel = sub.cancel;
+    });
+  }
+
+  @override
+  Stream<List<BoardAdModel>> streamMySentOffers(String driverId) {
+    final clean = driverId.trim();
+    if (clean.isEmpty) return Stream<List<BoardAdModel>>.value(const []);
+    List<BoardAdModel> filter() => List<BoardAdModel>.unmodifiable(_myOffers);
+    return Stream<List<BoardAdModel>>.multi((subscriber) {
+      subscriber.add(filter());
+      final sub = _adsChangeController.stream.listen((_) {
+        if (!subscriber.isClosed) subscriber.add(filter());
+      });
+      subscriber.onCancel = sub.cancel;
+    });
   }
 }

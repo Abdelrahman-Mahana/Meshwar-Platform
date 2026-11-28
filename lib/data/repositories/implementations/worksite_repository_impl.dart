@@ -227,7 +227,8 @@ class _HandoverViewRecord {
 ///   no-self-bidding, invoice attachment rules, payment immutability once
 ///   `verified_settled`, single-rating rule, and salted SHA-256 6-char handover
 ///   verification with 24h expiry and max 5 attempts.
-class WorksiteRepositoryImpl implements IWorksiteRepository {
+class WorksiteRepositoryImpl
+    implements IWorksiteRepository, IWorksiteLiveRepository {
   static const Set<WorkRequestStatus> _invoiceAttachmentStatuses = {
     WorkRequestStatus.pickedUp,
     WorkRequestStatus.inTransit,
@@ -264,7 +265,15 @@ class WorksiteRepositoryImpl implements IWorksiteRepository {
   final Map<String, List<AppNotificationModel>> _notificationsByUser = {};
   final Map<String, StreamController<List<AppNotificationModel>>>
       _notificationStreamControllers = {};
+  final StreamController<void> _worksiteChangeController =
+      StreamController<void>.broadcast();
   int _idSeq = 0;
+
+  void _emitWorksiteChanged() {
+    if (!_worksiteChangeController.isClosed) {
+      _worksiteChangeController.add(null);
+    }
+  }
 
   WorksiteRepositoryImpl({
     IProviderRepository? providerRepository,
@@ -878,9 +887,9 @@ class WorksiteRepositoryImpl implements IWorksiteRepository {
     required String requestId,
     required String requesterId,
     String? reason,
-  }) {
+  }) async {
     final cleanReason = reason?.trim();
-    return updateFulfillmentStatus(
+    final updated = await updateFulfillmentStatus(
       requestId: requestId,
       nextStatus: WorkRequestStatus.cancelled,
       actorId: requesterId,
@@ -888,6 +897,104 @@ class WorksiteRepositoryImpl implements IWorksiteRepository {
       note:
           (cleanReason != null && cleanReason.isNotEmpty) ? cleanReason : null,
     );
+    final reqId = requestId.trim();
+    final offers = _offersByRequest[reqId];
+    if (offers != null) {
+      final now = _now();
+      for (var i = 0; i < offers.length; i++) {
+        if (offers[i].status == 'pending') {
+          offers[i] = offers[i].copyWith(
+            status: 'rejected',
+            isSelected: false,
+            updatedAt: now,
+          );
+        }
+      }
+    }
+    _emitWorksiteChanged();
+    return updated;
+  }
+
+  @override
+  Stream<List<WorkRequest>> streamRequests({
+    WorkRequestStatus? status,
+    String? municipality,
+    String? requesterId,
+    String? assignedProviderId,
+    int limit = 50,
+  }) {
+    if (!isDevMockActive) {
+      return const Stream<List<WorkRequest>>.empty();
+    }
+    List<WorkRequest> filter() {
+      final cleanArea = municipality?.trim().toLowerCase();
+      final cleanReq = requesterId?.trim();
+      final cleanProv = assignedProviderId?.trim();
+      final list = _requests.values.where((r) {
+        if (status != null && r.status != status) return false;
+        if (cleanArea != null &&
+            cleanArea.isNotEmpty &&
+            r.municipality.trim().toLowerCase() != cleanArea &&
+            !r.municipality.toLowerCase().contains(cleanArea)) {
+          return false;
+        }
+        if (cleanReq != null && cleanReq.isNotEmpty && r.requesterId != cleanReq) {
+          return false;
+        }
+        if (cleanProv != null &&
+            cleanProv.isNotEmpty &&
+            r.assignedProviderId != cleanProv) {
+          return false;
+        }
+        return true;
+      }).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return List<WorkRequest>.unmodifiable(list.take(limit));
+    }
+
+    return Stream<List<WorkRequest>>.multi((subscriber) {
+      subscriber.add(filter());
+      final sub = _worksiteChangeController.stream.listen((_) {
+        if (!subscriber.isClosed) subscriber.add(filter());
+      });
+      subscriber.onCancel = sub.cancel;
+    });
+  }
+
+  @override
+  Stream<WorkRequest?> streamRequestById(String requestId) {
+    if (!isDevMockActive) {
+      return const Stream<WorkRequest?>.empty();
+    }
+    final cleanId = requestId.trim();
+    return Stream<WorkRequest?>.multi((subscriber) {
+      subscriber.add(_requests[cleanId]);
+      final sub = _worksiteChangeController.stream.listen((_) {
+        if (!subscriber.isClosed) subscriber.add(_requests[cleanId]);
+      });
+      subscriber.onCancel = sub.cancel;
+    });
+  }
+
+  @override
+  Stream<List<WorkOffer>> streamOffersForRequest(String requestId) {
+    if (!isDevMockActive) {
+      return const Stream<List<WorkOffer>>.empty();
+    }
+    final cleanId = requestId.trim();
+    List<WorkOffer> snapshot() {
+      final list = List<WorkOffer>.from(_offersByRequest[cleanId] ?? const [])
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return List<WorkOffer>.unmodifiable(list);
+    }
+
+    return Stream<List<WorkOffer>>.multi((subscriber) {
+      subscriber.add(snapshot());
+      final sub = _worksiteChangeController.stream.listen((_) {
+        if (!subscriber.isClosed) subscriber.add(snapshot());
+      });
+      subscriber.onCancel = sub.cancel;
+    });
   }
 
   @override

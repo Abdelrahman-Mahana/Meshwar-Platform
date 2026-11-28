@@ -8,6 +8,7 @@ import '../core/config/app_environment.dart';
 import '../data/mock_data.dart';
 import '../data/models/board_ad_model.dart';
 import '../data/repositories/app_repositories.dart';
+import '../data/repositories/contracts/i_board_repository.dart';
 import '../data/repositories/implementations/firebase/firebase_board_repository.dart';
 import '../data/services/qatar_city_matcher.dart';
 
@@ -84,6 +85,11 @@ class BoardProvider extends ChangeNotifier {
   final List<BoardAdModel> _mySentOfferAds = [];
   final Map<String, List<BoardOfferModel>> _offersByAd = {};
 
+  StreamSubscription<List<BoardAdModel>>? _boardAdsSub;
+  StreamSubscription<List<BoardAdModel>>? _myAdsSub;
+  StreamSubscription<List<BoardAdModel>>? _mySentOffersSub;
+  String? _activeStreamUid;
+
   BoardProvider({String? initialUserId})
       : _boundUserId =
             (initialUserId != null && initialUserId.trim().isNotEmpty)
@@ -95,8 +101,112 @@ class BoardProvider extends ChangeNotifier {
     }
   }
 
+  void _cancelLiveSubscriptions() {
+    unawaited(_boardAdsSub?.cancel());
+    unawaited(_myAdsSub?.cancel());
+    unawaited(_mySentOffersSub?.cancel());
+    _boardAdsSub = null;
+    _myAdsSub = null;
+    _mySentOffersSub = null;
+    _activeStreamUid = null;
+  }
+
+  void _applySentOfferOverlaysToFeed() {
+    if (_mySentOfferAds.isEmpty || _ads.isEmpty) return;
+    final sentByAdId = <String, BoardAdModel>{
+      for (final ad in _mySentOfferAds)
+        if (ad.id.isNotEmpty) ad.id: ad,
+    };
+    for (var i = 0; i < _ads.length; i++) {
+      final sent = sentByAdId[_ads[i].id];
+      if (sent != null) {
+        _ads[i] = _ads[i].copyWith(
+          myOfferPrice: sent.myOfferPrice ?? _ads[i].myOfferPrice,
+          myOfferStatus: sent.myOfferStatus ?? _ads[i].myOfferStatus,
+          myOfferId: sent.myOfferId ?? _ads[i].myOfferId,
+          status: sent.myOfferStatus == 'pending'
+              ? BoardAdStatus.offerSent
+              : (sent.myOfferStatus == 'accepted'
+                  ? BoardAdStatus.completed
+                  : _ads[i].status),
+        );
+      }
+    }
+  }
+
+  void _bindLiveStreams(String uid) {
+    if (!_isLiveBackendMode || AppEnvironment.useDevMocks) return;
+    if (_activeStreamUid == uid && _boardAdsSub != null) return;
+    _cancelLiveSubscriptions();
+    _activeStreamUid = uid;
+
+    final repo = AppRepositories.instance.board;
+    try {
+      _boardAdsSub = repo.streamBoardAds().listen(
+        (remoteAds) {
+          if (_isDisposed || _boundUserId != uid) return;
+          final mergedById = <String, BoardAdModel>{
+            for (final ad in remoteAds)
+              if (ad.id.isNotEmpty) ad.id: ad,
+          };
+          for (final own in _myAds) {
+            if (own.status == BoardAdStatus.active ||
+                own.status == BoardAdStatus.offerSent) {
+              mergedById.putIfAbsent(own.id, () => own);
+            }
+          }
+          _ads
+            ..clear()
+            ..addAll(mergedById.values);
+          _applySentOfferOverlaysToFeed();
+          notifyListeners();
+        },
+        onError: (Object e) {
+          if (kDebugMode) {
+            debugPrint('[BoardProvider] streamBoardAds error: $e');
+          }
+        },
+      );
+
+      _myAdsSub = repo.streamMyAds(uid).listen(
+        (remoteMyAds) {
+          if (_isDisposed || _boundUserId != uid) return;
+          _myAds
+            ..clear()
+            ..addAll(remoteMyAds);
+          notifyListeners();
+        },
+        onError: (Object e) {
+          if (kDebugMode) {
+            debugPrint('[BoardProvider] streamMyAds error: $e');
+          }
+        },
+      );
+
+      _mySentOffersSub = repo.streamMySentOffers(uid).listen(
+        (sentOffers) {
+          if (_isDisposed || _boundUserId != uid) return;
+          _mySentOfferAds
+            ..clear()
+            ..addAll(sentOffers);
+          _applySentOfferOverlaysToFeed();
+          notifyListeners();
+        },
+        onError: (Object e) {
+          if (kDebugMode) {
+            debugPrint('[BoardProvider] streamMySentOffers error: $e');
+          }
+        },
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[BoardProvider] _bindLiveStreams($uid) warning: $e');
+      }
+    }
+  }
+
   /// Syncs active auth user identity from [AuthProvider], clearing previous
-  /// account ads/offers on sign-out or user switch and auto-reloading live data.
+  /// account ads/offers on sign-out or user switch and auto-binding live streams.
   void syncAuthSession({required String? uid}) {
     final clean = uid?.trim();
     final normalizedNext =
@@ -110,9 +220,11 @@ class BoardProvider extends ChangeNotifier {
         (_myAds.isNotEmpty ||
             _mySentOfferAds.isNotEmpty ||
             _offersByAd.isNotEmpty ||
+            _boardAdsSub != null ||
             (_isLiveBackendMode && _ads.isNotEmpty));
 
     if (uidChanged || shouldClearOnNull) {
+      _cancelLiveSubscriptions();
       _myAds.clear();
       _mySentOfferAds.clear();
       _offersByAd.clear();
@@ -123,9 +235,14 @@ class BoardProvider extends ChangeNotifier {
       notifyListeners();
 
       if (normalizedNext != null && _isLiveBackendMode) {
+        _bindLiveStreams(normalizedNext);
         unawaited(loadBoardAds());
         unawaited(loadMySentOffers());
       }
+    } else if (normalizedNext != null &&
+        _isLiveBackendMode &&
+        _activeStreamUid != normalizedNext) {
+      _bindLiveStreams(normalizedNext);
     }
   }
 
@@ -140,6 +257,7 @@ class BoardProvider extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _cancelLiveSubscriptions();
     super.dispose();
   }
 
@@ -463,6 +581,7 @@ class BoardProvider extends ChangeNotifier {
     String? note,
     String? driverName,
     String? driverId,
+    String? driverPhone,
     String? timeText,
   }) async {
     _lastError = null;
@@ -494,6 +613,7 @@ class BoardProvider extends ChangeNotifier {
       _ads[index] = previousAd.copyWith(
         status: BoardAdStatus.offerSent,
         myOfferPrice: offerPrice,
+        myOfferStatus: 'pending',
         notes: cleanNote ?? previousAd.notes,
       );
       notifyListeners();
@@ -501,14 +621,27 @@ class BoardProvider extends ChangeNotifier {
 
     final repo = AppRepositories.instance.board;
     try {
-      final ok = await repo.makeOffer(
-        adId: adId,
-        offerPrice: offerPrice,
-        timeText: resolvedTimeText,
-        driverName: resolvedDriverName,
-        note: cleanNote,
-        driverId: resolvedDriverId,
-      );
+      final bool ok;
+      if (repo is FirebaseBoardRepository) {
+        ok = await repo.makeOffer(
+          adId: adId,
+          offerPrice: offerPrice,
+          timeText: resolvedTimeText,
+          driverName: resolvedDriverName,
+          note: cleanNote,
+          driverId: resolvedDriverId,
+          driverPhone: driverPhone,
+        );
+      } else {
+        ok = await repo.makeOffer(
+          adId: adId,
+          offerPrice: offerPrice,
+          timeText: resolvedTimeText,
+          driverName: resolvedDriverName,
+          note: cleanNote,
+          driverId: resolvedDriverId,
+        );
+      }
       if (!ok) {
         if (index != -1 && previousAd != null && index < _ads.length) {
           _ads[index] = previousAd;
@@ -572,12 +705,17 @@ class BoardProvider extends ChangeNotifier {
 
       final cachedOffers = _offersByAd[adId];
       if (cachedOffers != null) {
+        final nowUtc = DateTime.now().toUtc();
         _offersByAd[adId] = cachedOffers
-            .map(
-              (o) => o.id == offerId
-                  ? o.copyWith(status: status, respondedAt: DateTime.now().toUtc())
-                  : o,
-            )
+            .map((o) {
+              if (o.id == offerId) {
+                return o.copyWith(status: status, respondedAt: nowUtc);
+              }
+              if (status == 'accepted' && o.status == 'pending') {
+                return o.copyWith(status: 'rejected', respondedAt: nowUtc);
+              }
+              return o;
+            })
             .toList();
       }
 

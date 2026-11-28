@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:firebase_core/firebase_core.dart';
@@ -8,7 +10,8 @@ import '../../../services/firebase_firestore_service.dart';
 import '../../contracts/i_parcels_repository.dart';
 import '../../firebase_notification_writer.dart';
 
-class FirebaseParcelsRepository implements IParcelsRepository {
+class FirebaseParcelsRepository
+    implements IParcelsRepository, IParcelsLiveRepository {
   final FirebaseFirestore? _injectedFirestore;
   final fb_auth.FirebaseAuth? _injectedAuth;
 
@@ -23,6 +26,15 @@ class FirebaseParcelsRepository implements IParcelsRepository {
 
   FirebaseFirestore get _firestore =>
       _injectedFirestore ?? FirebaseFirestore.instance;
+
+  bool get _hasFirestoreRuntime {
+    if (_injectedFirestore != null) return true;
+    try {
+      return Firebase.apps.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
 
   fb_auth.User? get _currentUser {
     try {
@@ -70,11 +82,217 @@ class FirebaseParcelsRepository implements IParcelsRepository {
           byId[model.id] = model;
         }
       }
+
+      // Also merge open unassigned route parcel requests so carriers can accept them.
+      try {
+        final openSnap = await _firestore
+            .collection(FirestoreCollections.parcels)
+            .where('status', isEqualTo: ParcelStatusStep.requested.name)
+            .limit(30)
+            .get();
+        for (final doc in openSnap.docs) {
+          final model = ParcelModel.fromJson(
+            normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+          );
+          final assignedDriver = model.driverId?.trim() ?? '';
+          if (model.id.isNotEmpty &&
+              !model.isCancelled &&
+              !model.isDisputed &&
+              (assignedDriver.isEmpty ||
+                  assignedDriver == user.uid ||
+                  model.senderId == user.uid)) {
+            byId.putIfAbsent(model.id, () => model);
+          }
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('[FirebaseParcelsRepository] getParcels open query warning: $e');
+        }
+      }
+
       return byId.values.toList();
     } catch (e) {
       _logError('getParcels', e);
       return const [];
     }
+  }
+
+  /// Real-time merged stream of parcels where `senderId == uid`, `driverId == uid`,
+  /// AND open unassigned `status == 'requested'` parcels (with unordered fallback
+  /// on `failed-precondition`).
+  @override
+  Stream<List<ParcelModel>> streamParcelsForUser(String uid) {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty || !_hasFirestoreRuntime) {
+      return Stream<List<ParcelModel>>.value(const []);
+    }
+
+    return Stream<List<ParcelModel>>.multi((subscriber) {
+      final bySender = <String, ParcelModel>{};
+      final byDriver = <String, ParcelModel>{};
+      final byOpen = <String, ParcelModel>{};
+
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? senderSub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? senderFallbackSub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? driverSub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? driverFallbackSub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? openSub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? openFallbackSub;
+
+      void emitMerged() {
+        if (subscriber.isClosed) return;
+        final merged = <String, ParcelModel>{
+          ...byOpen,
+          ...byDriver,
+          ...bySender,
+        };
+        subscriber.add(List<ParcelModel>.unmodifiable(merged.values));
+      }
+
+      void parseInto(
+        Map<String, ParcelModel> bucket,
+        QuerySnapshot<Map<String, dynamic>> snap, {
+        bool onlyUnassignedOrMine = false,
+      }) {
+        bucket.clear();
+        for (final doc in snap.docs) {
+          final model = ParcelModel.fromJson(
+            normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+          );
+          if (model.id.isEmpty) continue;
+          if (onlyUnassignedOrMine) {
+            final assignedDriver = model.driverId?.trim() ?? '';
+            if (model.isCancelled || model.isDisputed) continue;
+            if (assignedDriver.isNotEmpty &&
+                assignedDriver != cleanUid &&
+                model.senderId != cleanUid) {
+              continue;
+            }
+          }
+          bucket[model.id] = model;
+        }
+        emitMerged();
+      }
+
+      void startSenderFallback() {
+        if (senderFallbackSub != null) return;
+        senderFallbackSub = _firestore
+            .collection(FirestoreCollections.parcels)
+            .where('senderId', isEqualTo: cleanUid)
+            .limit(30)
+            .snapshots()
+            .listen(
+              (snap) => parseInto(bySender, snap),
+              onError: (Object err) =>
+                  _logError('streamParcelsForUser.senderFallback($cleanUid)', err),
+            );
+      }
+
+      void startDriverFallback() {
+        if (driverFallbackSub != null) return;
+        driverFallbackSub = _firestore
+            .collection(FirestoreCollections.parcels)
+            .where('driverId', isEqualTo: cleanUid)
+            .limit(30)
+            .snapshots()
+            .listen(
+              (snap) => parseInto(byDriver, snap),
+              onError: (Object err) =>
+                  _logError('streamParcelsForUser.driverFallback($cleanUid)', err),
+            );
+      }
+
+      void startOpenFallback({bool filterDriverNull = false}) {
+        if (openFallbackSub != null) return;
+        Query<Map<String, dynamic>> q = _firestore
+            .collection(FirestoreCollections.parcels)
+            .where('status', isEqualTo: ParcelStatusStep.requested.name);
+        if (filterDriverNull) {
+          q = q.where('driverId', isNull: true);
+        }
+        openFallbackSub = q.limit(30).snapshots().listen(
+          (snap) => parseInto(byOpen, snap, onlyUnassignedOrMine: true),
+          onError: (Object err) =>
+              _logError('streamParcelsForUser.openFallback($cleanUid)', err),
+        );
+      }
+
+      try {
+        senderSub = _firestore
+            .collection(FirestoreCollections.parcels)
+            .where('senderId', isEqualTo: cleanUid)
+            .orderBy('createdAt', descending: true)
+            .limit(30)
+            .snapshots()
+            .listen(
+              (snap) => parseInto(bySender, snap),
+              onError: (Object err) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(senderSub?.cancel());
+                  startSenderFallback();
+                  return;
+                }
+                _logError('streamParcelsForUser.sender($cleanUid)', err);
+              },
+            );
+
+        driverSub = _firestore
+            .collection(FirestoreCollections.parcels)
+            .where('driverId', isEqualTo: cleanUid)
+            .orderBy('createdAt', descending: true)
+            .limit(30)
+            .snapshots()
+            .listen(
+              (snap) => parseInto(byDriver, snap),
+              onError: (Object err) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(driverSub?.cancel());
+                  startDriverFallback();
+                  return;
+                }
+                _logError('streamParcelsForUser.driver($cleanUid)', err);
+              },
+            );
+
+        openSub = _firestore
+            .collection(FirestoreCollections.parcels)
+            .where('status', isEqualTo: ParcelStatusStep.requested.name)
+            .orderBy('createdAt', descending: true)
+            .limit(30)
+            .snapshots()
+            .listen(
+              (snap) => parseInto(byOpen, snap, onlyUnassignedOrMine: true),
+              onError: (Object err) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(openSub?.cancel());
+                  startOpenFallback();
+                  return;
+                }
+                if (err is FirebaseException &&
+                    err.code == 'permission-denied') {
+                  unawaited(openSub?.cancel());
+                  startOpenFallback(filterDriverNull: true);
+                  return;
+                }
+                _logError('streamParcelsForUser.open($cleanUid)', err);
+              },
+            );
+      } catch (err) {
+        _logError('streamParcelsForUser($cleanUid)', err);
+      }
+
+      subscriber.onCancel = () async {
+        await senderSub?.cancel();
+        await senderFallbackSub?.cancel();
+        await driverSub?.cancel();
+        await driverFallbackSub?.cancel();
+        await openSub?.cancel();
+        await openFallbackSub?.cancel();
+      };
+    });
   }
 
   @override
@@ -281,6 +499,7 @@ class FirebaseParcelsRepository implements IParcelsRepository {
   /// Assigns a verified carrier (`driverId`) to an open parcel request and
   /// transitions status to `accepted`, strictly sending ONLY whitelisted fields
   /// `['driverId', 'driverName', 'status', 'updatedAt']` per `firestore.rules`.
+  @override
   Future<bool> assignDriver({
     required String parcelId,
     required String driverId,
@@ -465,6 +684,25 @@ class FirebaseParcelsRepository implements IParcelsRepository {
           .collection(FirestoreCollections.disputes)
           .doc(effectiveId)
           .set(payload);
+
+      final cleanParcelId = parcelId.trim();
+      if (cleanParcelId.isNotEmpty) {
+        try {
+          await _firestore
+              .collection(FirestoreCollections.parcels)
+              .doc(cleanParcelId)
+              .update({
+            'status': 'disputed',
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint(
+              '[FirebaseParcelsRepository] submitDispute parcel status sync ($cleanParcelId) warning: $e',
+            );
+          }
+        }
+      }
 
       String targetRespondent = respondentId?.trim() ?? '';
       if (targetRespondent.isEmpty && parcelId.trim().isNotEmpty) {

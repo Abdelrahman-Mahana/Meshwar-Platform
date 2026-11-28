@@ -90,3 +90,59 @@ abstract class IWorksiteRepository {
     String? userId,
   });
 }
+
+/// Optional real-time snapshot stream contract implemented by
+/// [FirebaseWorksiteRepository] and [WorksiteRepositoryImpl] without breaking
+/// existing `implements IWorksiteRepository` test fakes.
+abstract interface class IWorksiteLiveRepository {
+  Stream<List<WorkRequest>> streamRequests({
+    WorkRequestStatus? status,
+    String? municipality,
+    String? requesterId,
+    String? assignedProviderId,
+    int limit = 50,
+  });
+
+  Stream<WorkRequest?> streamRequestById(String requestId);
+
+  Stream<List<WorkOffer>> streamOffersForRequest(String requestId);
+}
+
+extension WorksiteRepositoryLiveExtension on IWorksiteRepository {
+  Stream<List<WorkRequest>> streamRequests({
+    WorkRequestStatus? status,
+    String? municipality,
+    String? requesterId,
+    String? assignedProviderId,
+    int limit = 50,
+  }) {
+    final self = this;
+    if (self is IWorksiteLiveRepository) {
+      return (self as IWorksiteLiveRepository).streamRequests(
+        status: status,
+        municipality: municipality,
+        requesterId: requesterId,
+        assignedProviderId: assignedProviderId,
+        limit: limit,
+      );
+    }
+    return const Stream<List<WorkRequest>>.empty();
+  }
+
+  Stream<WorkRequest?> streamRequestById(String requestId) {
+    final self = this;
+    if (self is IWorksiteLiveRepository) {
+      return (self as IWorksiteLiveRepository).streamRequestById(requestId);
+    }
+    return const Stream<WorkRequest?>.empty();
+  }
+
+  Stream<List<WorkOffer>> streamOffersForRequest(String requestId) {
+    final self = this;
+    if (self is IWorksiteLiveRepository) {
+      return (self as IWorksiteLiveRepository)
+          .streamOffersForRequest(requestId);
+    }
+    return const Stream<List<WorkOffer>>.empty();
+  }
+}

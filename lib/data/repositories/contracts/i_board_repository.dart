@@ -37,3 +37,49 @@ abstract class IBoardRepository {
   Future<List<BoardAdModel>> getMySentOffers();
   Future<bool> deleteAd(String adId);
 }
+
+/// Optional live snapshot streams implemented by [FirebaseBoardRepository] and
+/// [BoardRepositoryImpl] without breaking existing `implements IBoardRepository` fakes.
+abstract interface class IBoardLiveRepository {
+  Stream<List<BoardAdModel>> streamBoardAds({
+    BoardAdType? type,
+    String? fromCity,
+    String? toCity,
+  });
+  Stream<List<BoardAdModel>> streamMyAds(String authorId);
+  Stream<List<BoardAdModel>> streamMySentOffers(String driverId);
+}
+
+extension BoardRepositoryLiveExtension on IBoardRepository {
+  Stream<List<BoardAdModel>> streamBoardAds({
+    BoardAdType? type,
+    String? fromCity,
+    String? toCity,
+  }) {
+    final self = this;
+    if (self is IBoardLiveRepository) {
+      return (self as IBoardLiveRepository).streamBoardAds(
+        type: type,
+        fromCity: fromCity,
+        toCity: toCity,
+      );
+    }
+    return const Stream<List<BoardAdModel>>.empty();
+  }
+
+  Stream<List<BoardAdModel>> streamMyAds(String authorId) {
+    final self = this;
+    if (self is IBoardLiveRepository) {
+      return (self as IBoardLiveRepository).streamMyAds(authorId);
+    }
+    return const Stream<List<BoardAdModel>>.empty();
+  }
+
+  Stream<List<BoardAdModel>> streamMySentOffers(String driverId) {
+    final self = this;
+    if (self is IBoardLiveRepository) {
+      return (self as IBoardLiveRepository).streamMySentOffers(driverId);
+    }
+    return const Stream<List<BoardAdModel>>.empty();
+  }
+}

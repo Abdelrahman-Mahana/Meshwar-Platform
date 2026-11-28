@@ -9,6 +9,8 @@ import '../data/mock_data.dart';
 import '../data/models/booking_model.dart';
 import '../data/models/ride_model.dart';
 import '../data/repositories/app_repositories.dart';
+import '../data/repositories/contracts/i_rides_repository.dart';
+import '../data/repositories/firebase_notification_writer.dart';
 import '../data/repositories/implementations/firebase/firebase_rides_repository.dart';
 import '../data/services/qatar_city_matcher.dart';
 
@@ -49,6 +51,14 @@ class RidesProvider extends ChangeNotifier {
       AppEnvironment.isFirebaseRuntimeActive ||
       AppEnvironment.flavor != AppFlavor.development;
 
+  static bool get _hasInitializedFirebaseApp {
+    try {
+      return Firebase.apps.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
   String? _boundUserId;
   RideMode _rideMode = RideMode.seats;
   String _fromCity = '';
@@ -69,10 +79,20 @@ class RidesProvider extends ChangeNotifier {
   final List<RideModel> _myPublishedRides = [];
   final List<RideModel> _bookedRides = [];
   final List<BookingModel> _driverBookings = [];
+  final List<BookingModel> _passengerBookings = [];
   RideModel? _activeBooking;
   String? _activeBookingId;
   final Map<String, String> _bookingIdsByRideId = {};
   final Map<String, RideRatingRecord> _rideRatings = {};
+  final Set<String> _inFlightBookingRideIds = <String>{};
+  final Set<String> _sentDepartureReminderKeys = <String>{};
+
+  StreamSubscription<List<RideModel>>? _publicRidesSub;
+  StreamSubscription<List<RideModel>>? _myDriverRidesSub;
+  StreamSubscription<List<BookingModel>>? _driverBookingsSub;
+  StreamSubscription<List<BookingModel>>? _passengerBookingsSub;
+  Timer? _departureReminderTimer;
+  String? _activeStreamUid;
 
   RidesProvider({String? initialUserId})
       : _boundUserId =
@@ -95,9 +115,212 @@ class RidesProvider extends ChangeNotifier {
     }
   }
 
+  void _cancelLiveSubscriptions() {
+    unawaited(_publicRidesSub?.cancel());
+    unawaited(_myDriverRidesSub?.cancel());
+    unawaited(_driverBookingsSub?.cancel());
+    unawaited(_passengerBookingsSub?.cancel());
+    _publicRidesSub = null;
+    _myDriverRidesSub = null;
+    _driverBookingsSub = null;
+    _passengerBookingsSub = null;
+    _activeStreamUid = null;
+    _departureReminderTimer?.cancel();
+    _departureReminderTimer = null;
+  }
+
+  void _bindLiveStreams(String uid) {
+    if (!_isLiveBackendMode || AppEnvironment.useDevMocks) return;
+    if (_activeStreamUid == uid && _publicRidesSub != null) return;
+    _cancelLiveSubscriptions();
+    _activeStreamUid = uid;
+
+    final repo = AppRepositories.instance.rides;
+    try {
+      _publicRidesSub = repo.streamPublicRides().listen(
+        (rides) {
+          if (_isDisposed || _boundUserId != uid) return;
+          final byId = <String, RideModel>{
+            for (final r in rides)
+              if (r.id.isNotEmpty) r.id: r,
+          };
+          for (final own in _myPublishedRides) {
+            if (own.id.isNotEmpty) {
+              byId.putIfAbsent(own.id, () => own);
+            }
+          }
+          _allRides
+            ..clear()
+            ..addAll(byId.values);
+          _syncBookedRidesFromPassengerBookings();
+          notifyListeners();
+          _evaluateDepartureReminders();
+        },
+        onError: (Object e) {
+          if (kDebugMode) {
+            debugPrint('[RidesProvider] streamPublicRides error: $e');
+          }
+        },
+      );
+
+      _myDriverRidesSub = repo.streamMyDriverRides(uid).listen(
+        (rides) {
+          if (_isDisposed || _boundUserId != uid) return;
+          _myPublishedRides
+            ..clear()
+            ..addAll(rides);
+          notifyListeners();
+          _evaluateDepartureReminders();
+        },
+        onError: (Object e) {
+          if (kDebugMode) {
+            debugPrint('[RidesProvider] streamMyDriverRides error: $e');
+          }
+        },
+      );
+
+      _driverBookingsSub = repo.streamDriverBookings(uid).listen(
+        (bookings) {
+          if (_isDisposed || _boundUserId != uid) return;
+          _driverBookings
+            ..clear()
+            ..addAll(bookings);
+          notifyListeners();
+          _evaluateDepartureReminders();
+        },
+        onError: (Object e) {
+          if (kDebugMode) {
+            debugPrint('[RidesProvider] streamDriverBookings error: $e');
+          }
+        },
+      );
+
+      _passengerBookingsSub = repo.streamPassengerBookings(uid).listen(
+        (bookings) {
+          if (_isDisposed || _boundUserId != uid) return;
+          _passengerBookings
+            ..clear()
+            ..addAll(bookings);
+          _bookingIdsByRideId.clear();
+          for (final b in bookings) {
+            if (b.status != BookingStatus.cancelled &&
+                b.rideId.isNotEmpty &&
+                b.id.isNotEmpty) {
+              _bookingIdsByRideId.putIfAbsent(b.rideId, () => b.id);
+            }
+          }
+          _syncBookedRidesFromPassengerBookings();
+          notifyListeners();
+          _evaluateDepartureReminders();
+          unawaited(_hydrateMissingBookedRides(uid));
+        },
+        onError: (Object e) {
+          if (kDebugMode) {
+            debugPrint('[RidesProvider] streamPassengerBookings error: $e');
+          }
+        },
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[RidesProvider] _bindLiveStreams($uid) warning: $e');
+      }
+    }
+
+    // NEVER start periodic timers in widget tests where useDevMocks or Firebase.apps.isEmpty,
+    // so pumpAndSettle never hangs!
+    if (_isLiveBackendMode &&
+        !AppEnvironment.useDevMocks &&
+        _hasInitializedFirebaseApp) {
+      _departureReminderTimer = Timer.periodic(
+        const Duration(seconds: 60),
+        (_) => _evaluateDepartureReminders(),
+      );
+    }
+  }
+
+  void _syncBookedRidesFromPassengerBookings() {
+    if (_passengerBookings.isEmpty) return;
+    final rideIndex = <String, RideModel>{
+      for (final r in _bookedRides)
+        if (r.id.isNotEmpty) r.id: r,
+      for (final r in _myPublishedRides)
+        if (r.id.isNotEmpty) r.id: r,
+      for (final r in _allRides)
+        if (r.id.isNotEmpty) r.id: r,
+    };
+
+    final updatedBooked = <RideModel>[];
+    final seenRideIds = <String>{};
+    for (final b in _passengerBookings) {
+      if (b.status == BookingStatus.cancelled) continue;
+      if (!seenRideIds.add(b.rideId)) continue;
+      final matched = rideIndex[b.rideId];
+      if (matched != null) {
+        updatedBooked.add(matched);
+      }
+    }
+    if (updatedBooked.isNotEmpty || _isLiveBackendMode) {
+      _bookedRides
+        ..clear()
+        ..addAll(updatedBooked);
+    }
+
+    if (_activeBooking != null) {
+      final refreshedActive = rideIndex[_activeBooking!.id];
+      if (refreshedActive != null &&
+          seenRideIds.contains(refreshedActive.id)) {
+        _activeBooking = refreshedActive;
+      } else if (!seenRideIds.contains(_activeBooking!.id)) {
+        _activeBooking = null;
+        _activeBookingId = null;
+      }
+    }
+    if (_activeBooking == null) {
+      for (final r in _bookedRides) {
+        if (r.status != 'cancelled' && r.status != 'completed') {
+          _activeBooking = r;
+          _activeBookingId = _bookingIdsByRideId[r.id];
+          break;
+        }
+      }
+    }
+  }
+
+  Future<void> _hydrateMissingBookedRides(String uid) async {
+    final knownIds = {
+      ..._allRides.map((r) => r.id),
+      ..._myPublishedRides.map((r) => r.id),
+      ..._bookedRides.map((r) => r.id),
+    };
+    final missingIds = _passengerBookings
+        .where((b) =>
+            b.status != BookingStatus.cancelled &&
+            b.rideId.isNotEmpty &&
+            !knownIds.contains(b.rideId))
+        .map((b) => b.rideId)
+        .toSet();
+    if (missingIds.isEmpty) return;
+    final repo = AppRepositories.instance.rides;
+    var added = false;
+    for (final id in missingIds) {
+      if (_isDisposed || _boundUserId != uid) return;
+      final fetched = await repo.getRideDetails(id);
+      if (fetched != null) {
+        _bookedRides.removeWhere((r) => r.id == fetched.id);
+        _bookedRides.add(fetched);
+        added = true;
+      }
+    }
+    if (added && !_isDisposed && _boundUserId == uid) {
+      _syncBookedRidesFromPassengerBookings();
+      notifyListeners();
+      _evaluateDepartureReminders();
+    }
+  }
+
   /// Syncs active auth user identity from [AuthProvider], clearing any previous
   /// account's rides, bookings, and ratings on sign-out or user switch and
-  /// reloading fresh live data whenever a signed-in UID is present.
+  /// re-binding live streams whenever a signed-in UID is present.
   void syncAuthSession({required String? uid}) {
     final clean = uid?.trim();
     final normalizedNext =
@@ -112,27 +335,38 @@ class RidesProvider extends ChangeNotifier {
             _myPublishedRides.isNotEmpty ||
             _bookedRides.isNotEmpty ||
             _driverBookings.isNotEmpty ||
+            _passengerBookings.isNotEmpty ||
             _activeBooking != null ||
-            _rideRatings.isNotEmpty);
+            _rideRatings.isNotEmpty ||
+            _publicRidesSub != null);
 
     if (uidChanged || shouldClearOnNull) {
+      _cancelLiveSubscriptions();
       if (_isLiveBackendMode) {
         _allRides.clear();
       }
       _myPublishedRides.clear();
       _bookedRides.clear();
       _driverBookings.clear();
+      _passengerBookings.clear();
       _activeBooking = null;
       _activeBookingId = null;
       _bookingIdsByRideId.clear();
+      _inFlightBookingRideIds.clear();
+      _sentDepartureReminderKeys.clear();
       _rideRatings.clear();
       _lastError = null;
       notifyListeners();
 
       if (normalizedNext != null && _isLiveBackendMode) {
+        _bindLiveStreams(normalizedNext);
         unawaited(loadRides());
         unawaited(loadDriverBookings(driverId: normalizedNext));
       }
+    } else if (normalizedNext != null &&
+        _isLiveBackendMode &&
+        _activeStreamUid != normalizedNext) {
+      _bindLiveStreams(normalizedNext);
     }
   }
 
@@ -147,6 +381,7 @@ class RidesProvider extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _cancelLiveSubscriptions();
     super.dispose();
   }
 
@@ -168,12 +403,222 @@ class RidesProvider extends ChangeNotifier {
   String? get activeBookingId => _activeBookingId;
   List<RideModel> get allRides => List.unmodifiable(_allRides);
   List<RideModel> get myPublishedRides => List.unmodifiable(_myPublishedRides);
+  List<RideModel> get myDriverRides => List.unmodifiable(_myPublishedRides);
   List<RideModel> get bookedRides => List.unmodifiable(_bookedRides);
   List<BookingModel> get driverBookings => List.unmodifiable(_driverBookings);
+  List<BookingModel> get passengerBookings =>
+      List.unmodifiable(_passengerBookings);
   Map<String, RideRatingRecord> get rideRatings =>
       Map.unmodifiable(_rideRatings);
 
+  /// Returns the current user's booking for [rideId] (preferring non-cancelled
+  /// passenger bookings, falling back to driver bookings if present).
+  BookingModel? bookingForRide(String rideId) {
+    final cleanId = rideId.trim();
+    if (cleanId.isEmpty) return null;
+    for (final b in _passengerBookings) {
+      if (b.rideId == cleanId && b.status != BookingStatus.cancelled) {
+        return b;
+      }
+    }
+    for (final b in _passengerBookings) {
+      if (b.rideId == cleanId) return b;
+    }
+    for (final b in _driverBookings) {
+      if (b.rideId == cleanId && b.status != BookingStatus.cancelled) {
+        return b;
+      }
+    }
+    return null;
+  }
+
+  /// Returns all confirmed/active bookings for [rideId].
+  List<BookingModel> confirmedBookingsForRide(String rideId) {
+    final cleanId = rideId.trim();
+    if (cleanId.isEmpty) return const [];
+    final byId = <String, BookingModel>{};
+    for (final b in [..._driverBookings, ..._passengerBookings]) {
+      if (b.rideId == cleanId &&
+          (b.status == BookingStatus.confirmed ||
+              b.status == BookingStatus.active)) {
+        byId[b.id] = b;
+      }
+    }
+    return List<BookingModel>.unmodifiable(byId.values);
+  }
+
   RideRatingRecord? ratingForRide(String rideId) => _rideRatings[rideId];
+
+  /// Smart parser for [RideModel.departureAt] with fallback for Arabic/English
+  /// relative dates (`اليوم`/`غداً`/`Today`/`Tomorrow`/ISO) and 12h/24h times
+  /// (`07:30 صباحاً`, `7:30 AM`, `5:00 م`, `18:30`).
+  static DateTime? parseRideDepartureAt(
+    RideModel ride, {
+    DateTime? now,
+  }) {
+    if (ride.departureAt != null) {
+      return ride.departureAt!.toLocal();
+    }
+    return parseDateTimeLabels(
+      departureDate: ride.departureDate,
+      departureTime: ride.departureTime,
+      now: now,
+    );
+  }
+
+  static DateTime? parseDateTimeLabels({
+    required String departureDate,
+    required String departureTime,
+    DateTime? now,
+  }) {
+    final ref = (now ?? DateTime.now()).toLocal();
+    String normalizeDigits(String input) {
+      const ar = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      const fa = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      var out = input;
+      for (var i = 0; i < 10; i++) {
+        out = out.replaceAll(ar[i], '$i').replaceAll(fa[i], '$i');
+      }
+      return out;
+    }
+
+    final rawDate = normalizeDigits(departureDate).trim();
+    final lowerDate = rawDate.toLowerCase();
+    DateTime? baseDate;
+    if (lowerDate.contains('اليوم') || lowerDate.contains('today')) {
+      baseDate = DateTime(ref.year, ref.month, ref.day);
+    } else if (lowerDate.contains('غداً') ||
+        lowerDate.contains('غدا') ||
+        lowerDate.contains('بكرة') ||
+        lowerDate.contains('tomorrow')) {
+      baseDate = DateTime(ref.year, ref.month, ref.day)
+          .add(const Duration(days: 1));
+    } else {
+      final isoMatch = RegExp(r'(\d{4})-(\d{1,2})-(\d{1,2})').firstMatch(rawDate);
+      if (isoMatch != null) {
+        baseDate = DateTime(
+          int.parse(isoMatch.group(1)!),
+          int.parse(isoMatch.group(2)!),
+          int.parse(isoMatch.group(3)!),
+        );
+      } else {
+        final dmyMatch =
+            RegExp(r'(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})').firstMatch(rawDate);
+        if (dmyMatch != null) {
+          baseDate = DateTime(
+            int.parse(dmyMatch.group(3)!),
+            int.parse(dmyMatch.group(2)!),
+            int.parse(dmyMatch.group(1)!),
+          );
+        }
+      }
+    }
+    if (baseDate == null) return null;
+
+    final rawTime = normalizeDigits(departureTime).trim();
+    final lowerTime = rawTime.toLowerCase();
+    final timeMatch = RegExp(r'(\d{1,2})(?::(\d{2}))?').firstMatch(rawTime);
+    if (timeMatch == null) return null;
+
+    var hour = int.tryParse(timeMatch.group(1)!) ?? -1;
+    final minute = int.tryParse(timeMatch.group(2) ?? '0') ?? 0;
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+
+    final isPm = lowerTime.contains('pm') ||
+        lowerTime.contains('p.m') ||
+        lowerTime.contains('مساء') ||
+        lowerTime.contains('ظهر') ||
+        lowerTime.contains('عصر') ||
+        RegExp(r'(?:^|\s)م(?:\s|$)').hasMatch(lowerTime);
+    final isAm = lowerTime.contains('am') ||
+        lowerTime.contains('a.m') ||
+        lowerTime.contains('صباح') ||
+        lowerTime.contains('فجر') ||
+        RegExp(r'(?:^|\s)ص(?:\s|$)').hasMatch(lowerTime);
+
+    if (isPm && hour < 12) {
+      hour += 12;
+    } else if (isAm && hour == 12) {
+      hour = 0;
+    }
+    if (hour > 23) return null;
+
+    return DateTime(baseDate.year, baseDate.month, baseDate.day, hour, minute);
+  }
+
+  void _evaluateDepartureReminders({DateTime? now}) {
+    if (_isDisposed || !_isLiveBackendMode || AppEnvironment.useDevMocks) {
+      return;
+    }
+    final uid = _resolveCurrentAuthUid() ?? _boundUserId;
+    if (uid == null || uid.trim().isEmpty) return;
+
+    final current = (now ?? DateTime.now()).toLocal();
+
+    void maybeSendReminder({
+      required RideModel ride,
+      required bool isDriver,
+      String? bookingId,
+    }) {
+      if (ride.status != 'active') return;
+      final departure = parseRideDepartureAt(ride, now: current);
+      if (departure == null) return;
+      final diffMinutes = departure.difference(current).inMinutes;
+      if (diffMinutes <= 0 || diffMinutes > 30) return;
+
+      final dedupKey = '${ride.id}|$uid|${ride.departureTime}';
+      if (!_sentDepartureReminderKeys.add(dedupKey)) return;
+
+      final routeAr = '${ride.fromCity} ← ${ride.toCity}';
+      final routeEn = '${ride.fromCity} -> ${ride.toCity}';
+
+      unawaited(
+        FirebaseNotificationWriter.send(
+          recipientId: uid,
+          senderId: uid,
+          allowSelf: true,
+          type: 'ride_reminder',
+          category: 'rides',
+          title: isDriver ? 'تذكير بانطلاق رحلتك قريباً' : 'تذكير بموعد رحلتك القادم',
+          titleAr: isDriver ? 'تذكير بانطلاق رحلتك قريباً' : 'تذكير بموعد رحلتك القادم',
+          titleEn: isDriver ? 'Upcoming ride departure reminder' : 'Your ride departs soon',
+          body: isDriver
+              ? 'رحلتك ($routeAr) تنطلق خلال $diffMinutes دقيقة ولديك ركاب مؤكدون.'
+              : 'رحلتك ($routeAr) تنطلق خلال $diffMinutes دقيقة الساعة ${ride.departureTime}.',
+          bodyAr: isDriver
+              ? 'رحلتك ($routeAr) تنطلق خلال $diffMinutes دقيقة ولديك ركاب مؤكدون.'
+              : 'رحلتك ($routeAr) تنطلق خلال $diffMinutes دقيقة الساعة ${ride.departureTime}.',
+          bodyEn: isDriver
+              ? 'Your ride ($routeEn) departs in $diffMinutes min with confirmed passengers.'
+              : 'Your ride ($routeEn) departs in $diffMinutes min at ${ride.departureTime}.',
+          rideId: ride.id,
+          bookingId: bookingId,
+          targetRoute: '/trips/active',
+        ),
+      );
+    }
+
+    // Driver reminders (only when the ride has confirmed/active bookings)
+    for (final ride in _myPublishedRides) {
+      if (confirmedBookingsForRide(ride.id).isNotEmpty) {
+        maybeSendReminder(ride: ride, isDriver: true);
+      }
+    }
+
+    // Passenger reminders (only for active rides with non-cancelled confirmed booking)
+    for (final ride in _bookedRides) {
+      final booking = bookingForRide(ride.id);
+      if (booking != null &&
+          (booking.status == BookingStatus.confirmed ||
+              booking.status == BookingStatus.active)) {
+        maybeSendReminder(
+          ride: ride,
+          isDriver: false,
+          bookingId: booking.id,
+        );
+      }
+    }
+  }
 
   static bool _matchesCityField(String query, List<String?> candidates) =>
       QatarCityMatcher.matchesCityField(query, candidates);
@@ -467,7 +912,11 @@ class RidesProvider extends ChangeNotifier {
     final toQ = _toCity.trim();
 
     final list = _allRides.where((r) {
-      if (r.status == 'cancelled' || r.status == 'completed') return false;
+      if (r.status == 'cancelled' ||
+          r.status == 'completed' ||
+          r.status == 'in_transit') {
+        return false;
+      }
       if ((_filterAcceptsParcels || _rideMode == RideMode.parcels) &&
           !r.acceptsParcels) {
         return false;
@@ -516,6 +965,10 @@ class RidesProvider extends ChangeNotifier {
   /// Books [ride] transactionally and returns `true` on persistence success.
   /// Records [lastError] and reverts optimistic booking on failure.
   Future<bool> bookRide(RideModel ride, {int? seats}) async {
+    if (_inFlightBookingRideIds.contains(ride.id)) {
+      return true;
+    }
+    _inFlightBookingRideIds.add(ride.id);
     _lastError = null;
     final previousActive = _activeBooking;
     final wasInBooked = _bookedRides.any((r) => r.id == ride.id);
@@ -536,6 +989,8 @@ class RidesProvider extends ChangeNotifier {
       );
       if (booking.id.isNotEmpty) {
         _bookingIdsByRideId[ride.id] = booking.id;
+        _passengerBookings.removeWhere((b) => b.id == booking.id);
+        _passengerBookings.insert(0, booking);
         if (_activeBooking?.id == ride.id) {
           _activeBookingId = booking.id;
         }
@@ -548,6 +1003,7 @@ class RidesProvider extends ChangeNotifier {
         );
       }
       notifyListeners();
+      _evaluateDepartureReminders();
       return true;
     } catch (e) {
       _lastError = e.toString();
@@ -560,11 +1016,121 @@ class RidesProvider extends ChangeNotifier {
       }
       notifyListeners();
       return false;
+    } finally {
+      _inFlightBookingRideIds.remove(ride.id);
     }
   }
 
-  Future<bool> confirmBooking(RideModel ride, {int? seats}) {
+  /// Idempotent booking confirmation: if `_passengerBookings` already has a
+  /// non-cancelled booking for [ride.id] (or one is already in flight), skips
+  /// calling `bookRide` again to prevent duplicate bookings & seat decrements.
+  Future<bool> confirmBooking(RideModel ride, {int? seats}) async {
+    final existing = _passengerBookings.where(
+      (b) => b.rideId == ride.id && b.status != BookingStatus.cancelled,
+    );
+    if (existing.isNotEmpty || _inFlightBookingRideIds.contains(ride.id)) {
+      _activeBooking = ride;
+      if (existing.isNotEmpty) {
+        _activeBookingId = existing.first.id;
+        _bookingIdsByRideId[ride.id] = existing.first.id;
+      }
+      if (!_bookedRides.any((r) => r.id == ride.id)) {
+        _bookedRides.insert(0, ride);
+      }
+      notifyListeners();
+      return true;
+    }
     return bookRide(ride, seats: seats);
+  }
+
+  /// Starts a driver-owned ride (`active -> in_transit`), activating confirmed
+  /// bookings, auto-cancelling lingering pending bookings, and notifying passengers.
+  Future<bool> startRide(String rideId) async {
+    _lastError = null;
+    final cleanId = rideId.trim();
+    if (cleanId.isEmpty) return false;
+
+    final allIdx = _allRides.indexWhere((r) => r.id == cleanId);
+    final prevAll = allIdx != -1 ? _allRides[allIdx] : null;
+    if (allIdx != -1) {
+      _allRides[allIdx] = _allRides[allIdx].copyWith(status: 'in_transit');
+    }
+    final pubIdx = _myPublishedRides.indexWhere((r) => r.id == cleanId);
+    final prevPub = pubIdx != -1 ? _myPublishedRides[pubIdx] : null;
+    if (pubIdx != -1) {
+      _myPublishedRides[pubIdx] =
+          _myPublishedRides[pubIdx].copyWith(status: 'in_transit');
+    }
+    final bookIdx = _bookedRides.indexWhere((r) => r.id == cleanId);
+    final prevBooked = bookIdx != -1 ? _bookedRides[bookIdx] : null;
+    if (bookIdx != -1) {
+      _bookedRides[bookIdx] =
+          _bookedRides[bookIdx].copyWith(status: 'in_transit');
+    }
+    final prevActive = _activeBooking;
+    if (_activeBooking != null && _activeBooking!.id == cleanId) {
+      _activeBooking = _activeBooking!.copyWith(status: 'in_transit');
+    }
+    for (var i = 0; i < _driverBookings.length; i++) {
+      final b = _driverBookings[i];
+      if (b.rideId != cleanId) continue;
+      if (b.status == BookingStatus.confirmed) {
+        _driverBookings[i] = b.copyWith(status: BookingStatus.active);
+      } else if (b.status == BookingStatus.pending) {
+        _driverBookings[i] = b.copyWith(
+          status: BookingStatus.cancelled,
+          cancellationReason: 'ride_departed',
+        );
+      }
+    }
+    notifyListeners();
+
+    try {
+      final repo = AppRepositories.instance.rides;
+      final ok = await repo.startRide(cleanId);
+      if (!ok) {
+        if (allIdx != -1 && prevAll != null && allIdx < _allRides.length) {
+          _allRides[allIdx] = prevAll;
+        }
+        if (pubIdx != -1 &&
+            prevPub != null &&
+            pubIdx < _myPublishedRides.length) {
+          _myPublishedRides[pubIdx] = prevPub;
+        }
+        if (bookIdx != -1 &&
+            prevBooked != null &&
+            bookIdx < _bookedRides.length) {
+          _bookedRides[bookIdx] = prevBooked;
+        }
+        _activeBooking = prevActive;
+        _lastError = (repo is FirebaseRidesRepository && repo.lastError != null)
+            ? repo.lastError
+            : 'Failed to start ride.';
+        notifyListeners();
+      }
+      return ok;
+    } catch (e) {
+      if (allIdx != -1 && prevAll != null && allIdx < _allRides.length) {
+        _allRides[allIdx] = prevAll;
+      }
+      if (pubIdx != -1 &&
+          prevPub != null &&
+          pubIdx < _myPublishedRides.length) {
+        _myPublishedRides[pubIdx] = prevPub;
+      }
+      if (bookIdx != -1 &&
+          prevBooked != null &&
+          bookIdx < _bookedRides.length) {
+        _bookedRides[bookIdx] = prevBooked;
+      }
+      _activeBooking = prevActive;
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[RidesProvider] startRide($cleanId) failed: $e');
+      }
+      notifyListeners();
+      return false;
+    }
   }
 
   Future<bool> cancelBooking({String? reason, String? bookingId}) async {
@@ -640,6 +1206,23 @@ class RidesProvider extends ChangeNotifier {
     if (_activeBooking != null && _activeBooking!.id == rideId) {
       updated ??= _activeBooking!.copyWith(status: 'completed');
       _activeBooking = updated;
+    }
+
+    for (var i = 0; i < _driverBookings.length; i++) {
+      final b = _driverBookings[i];
+      if (b.rideId == rideId &&
+          (b.status == BookingStatus.confirmed ||
+              b.status == BookingStatus.active)) {
+        _driverBookings[i] = b.copyWith(status: BookingStatus.completed);
+      }
+    }
+    for (var i = 0; i < _passengerBookings.length; i++) {
+      final b = _passengerBookings[i];
+      if (b.rideId == rideId &&
+          (b.status == BookingStatus.confirmed ||
+              b.status == BookingStatus.active)) {
+        _passengerBookings[i] = b.copyWith(status: BookingStatus.completed);
+      }
     }
 
     notifyListeners();
@@ -855,6 +1438,7 @@ class RidesProvider extends ChangeNotifier {
     String dropoffPoint = '',
     required String departureTime,
     required String departureDate,
+    DateTime? departureAt,
     required int availableSeats,
     required int pricePerSeat,
     bool acceptsParcels = true,
@@ -877,6 +1461,11 @@ class RidesProvider extends ChangeNotifier {
         : (_resolveCurrentAuthUid() ??
             _boundUserId ??
             (_isLiveBackendMode ? '' : MockData.currentUser.id));
+    final resolvedDepartureAt = departureAt ??
+        parseDateTimeLabels(
+          departureDate: departureDate.trim(),
+          departureTime: departureTime.trim(),
+        );
 
     final newRide = RideModel(
       id: 'ride_${DateTime.now().millisecondsSinceEpoch}',
@@ -897,6 +1486,7 @@ class RidesProvider extends ChangeNotifier {
           dropoffPoint.trim().isNotEmpty ? dropoffPoint.trim() : toCity.trim(),
       departureTime: departureTime.trim(),
       departureDate: departureDate.trim(),
+      departureAt: resolvedDepartureAt,
       remainingSeats: availableSeats.clamp(1, 10),
       pricePerSeat: pricePerSeat.clamp(0, 5000),
       acceptsParcels: acceptsParcels,
@@ -927,12 +1517,19 @@ class RidesProvider extends ChangeNotifier {
     required String rideId,
     required String newDate,
     required String newTime,
+    DateTime? departureAt,
   }) {
+    final resolvedDepartureAt = departureAt ??
+        parseDateTimeLabels(
+          departureDate: newDate.trim(),
+          departureTime: newTime.trim(),
+        );
     final idx = _allRides.indexWhere((r) => r.id == rideId);
     if (idx != -1) {
       _allRides[idx] = _allRides[idx].copyWith(
         departureDate: newDate,
         departureTime: newTime,
+        departureAt: resolvedDepartureAt,
       );
     }
     final pubIdx = _myPublishedRides.indexWhere((r) => r.id == rideId);
@@ -940,6 +1537,7 @@ class RidesProvider extends ChangeNotifier {
       _myPublishedRides[pubIdx] = _myPublishedRides[pubIdx].copyWith(
         departureDate: newDate,
         departureTime: newTime,
+        departureAt: resolvedDepartureAt,
       );
     }
     final bookIdx = _bookedRides.indexWhere((r) => r.id == rideId);
@@ -947,31 +1545,32 @@ class RidesProvider extends ChangeNotifier {
       _bookedRides[bookIdx] = _bookedRides[bookIdx].copyWith(
         departureDate: newDate,
         departureTime: newTime,
+        departureAt: resolvedDepartureAt,
       );
     }
     if (_activeBooking != null && _activeBooking!.id == rideId) {
       _activeBooking = _activeBooking!.copyWith(
         departureDate: newDate,
         departureTime: newTime,
+        departureAt: resolvedDepartureAt,
       );
     }
     notifyListeners();
     final repo = AppRepositories.instance.rides;
-    if (repo is FirebaseRidesRepository) {
-      unawaited(
-        repo
-            .rescheduleRide(
-              rideId: rideId,
-              newDate: newDate,
-              newTime: newTime,
-            )
-            .then((ok) {
-          if (!ok) {
-            _lastError = repo.lastError;
-            notifyListeners();
-          }
-        }),
-      );
-    }
+    unawaited(
+      repo
+          .rescheduleRide(
+            rideId: rideId,
+            newDate: newDate,
+            newTime: newTime,
+            departureAt: resolvedDepartureAt,
+          )
+          .then((ok) {
+        if (!ok && repo is FirebaseRidesRepository) {
+          _lastError = repo.lastError;
+          notifyListeners();
+        }
+      }),
+    );
   }
 }

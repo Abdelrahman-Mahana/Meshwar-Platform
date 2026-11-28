@@ -5,12 +5,26 @@ import '../../models/booking_model.dart';
 import '../../models/ride_model.dart';
 import '../contracts/i_rides_repository.dart';
 
-class RidesRepositoryImpl implements IRidesRepository {
+class RidesRepositoryImpl implements IRidesRepository, IRidesLiveRepository {
   final List<RideModel> _rides = List.from(MockData.initialRides);
   final List<RideModel> _bookedRides = [];
   final List<BookingModel> _bookings = [];
   final StreamController<void> _bookingsChangeController =
       StreamController<void>.broadcast();
+  final StreamController<void> _ridesChangeController =
+      StreamController<void>.broadcast();
+
+  void _emitRidesChanged() {
+    if (!_ridesChangeController.isClosed) {
+      _ridesChangeController.add(null);
+    }
+  }
+
+  void _emitBookingsChanged() {
+    if (!_bookingsChangeController.isClosed) {
+      _bookingsChangeController.add(null);
+    }
+  }
 
   @override
   Future<List<RideModel>> searchRides({
@@ -22,6 +36,11 @@ class RidesRepositoryImpl implements IRidesRepository {
   }) async {
     await Future.delayed(const Duration(milliseconds: 300));
     return _rides.where((r) {
+      if (r.status == 'cancelled' ||
+          r.status == 'completed' ||
+          r.status == 'in_transit') {
+        return false;
+      }
       final matchFrom = fromCity.isEmpty || r.fromCity.contains(fromCity);
       final matchTo = toCity.isEmpty || r.toCity.contains(toCity);
       final matchSeats = seats == null || r.remainingSeats >= seats;
@@ -181,11 +200,49 @@ class RidesRepositoryImpl implements IRidesRepository {
   }
 
   @override
+  Future<bool> startRide(String rideId) async {
+    final idx = _rides.indexWhere((r) => r.id == rideId);
+    if (idx != -1) {
+      _rides[idx] = _rides[idx].copyWith(status: 'in_transit');
+    }
+    for (var i = 0; i < _bookings.length; i++) {
+      final b = _bookings[i];
+      if (b.rideId != rideId) continue;
+      if (b.status == BookingStatus.confirmed) {
+        _bookings[i] = b.copyWith(status: BookingStatus.active);
+      } else if (b.status == BookingStatus.pending) {
+        _bookings[i] = b.copyWith(
+          status: BookingStatus.cancelled,
+          cancellationReason: 'ride_departed',
+        );
+        if (idx != -1) {
+          _rides[idx] = _rides[idx].copyWith(
+            remainingSeats: (_rides[idx].remainingSeats + b.seats).clamp(0, 10),
+          );
+        }
+      }
+    }
+    _emitRidesChanged();
+    _emitBookingsChanged();
+    return true;
+  }
+
+  @override
   Future<bool> completeRide(String rideId) async {
     final idx = _rides.indexWhere((r) => r.id == rideId);
     if (idx != -1) {
       _rides[idx] = _rides[idx].copyWith(status: 'completed');
     }
+    for (var i = 0; i < _bookings.length; i++) {
+      final b = _bookings[i];
+      if (b.rideId != rideId) continue;
+      if (b.status == BookingStatus.confirmed ||
+          b.status == BookingStatus.active) {
+        _bookings[i] = b.copyWith(status: BookingStatus.completed);
+      }
+    }
+    _emitRidesChanged();
+    _emitBookingsChanged();
     return true;
   }
 
@@ -195,6 +252,79 @@ class RidesRepositoryImpl implements IRidesRepository {
     if (idx != -1) {
       _rides[idx] = _rides[idx].copyWith(status: 'cancelled');
     }
+    _emitRidesChanged();
     return true;
+  }
+
+  @override
+  Future<bool> rescheduleRide({
+    required String rideId,
+    required String newDate,
+    required String newTime,
+    DateTime? departureAt,
+  }) async {
+    final idx = _rides.indexWhere((r) => r.id == rideId);
+    if (idx != -1) {
+      _rides[idx] = _rides[idx].copyWith(
+        departureDate: newDate,
+        departureTime: newTime,
+        departureAt: departureAt,
+      );
+      _emitRidesChanged();
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  Stream<List<RideModel>> streamPublicRides() {
+    return Stream<List<RideModel>>.multi((subscriber) {
+      subscriber.add(List<RideModel>.unmodifiable(_rides));
+      final sub = _ridesChangeController.stream.listen((_) {
+        if (!subscriber.isClosed) {
+          subscriber.add(List<RideModel>.unmodifiable(_rides));
+        }
+      });
+      subscriber.onCancel = sub.cancel;
+    });
+  }
+
+  @override
+  Stream<List<RideModel>> streamMyDriverRides(String driverId) {
+    final clean = driverId.trim();
+    if (clean.isEmpty) return Stream<List<RideModel>>.value(const []);
+    List<RideModel> filter() => List<RideModel>.unmodifiable(
+          _rides.where((r) => r.driverId == clean),
+        );
+    return Stream<List<RideModel>>.multi((subscriber) {
+      subscriber.add(filter());
+      final sub = _ridesChangeController.stream.listen((_) {
+        if (!subscriber.isClosed) subscriber.add(filter());
+      });
+      subscriber.onCancel = sub.cancel;
+    });
+  }
+
+  @override
+  Stream<List<BookingModel>> streamDriverBookings(String driverId) =>
+      streamBookingsForDriver(driverId);
+
+  @override
+  Stream<List<BookingModel>> streamPassengerBookings(String passengerId) {
+    final clean = passengerId.trim();
+    if (clean.isEmpty) return Stream<List<BookingModel>>.value(const []);
+    List<BookingModel> filter() {
+      final list = _bookings.where((b) => b.passengerId == clean).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return List<BookingModel>.unmodifiable(list);
+    }
+
+    return Stream<List<BookingModel>>.multi((subscriber) {
+      subscriber.add(filter());
+      final sub = _bookingsChangeController.stream.listen((_) {
+        if (!subscriber.isClosed) subscriber.add(filter());
+      });
+      subscriber.onCancel = sub.cancel;
+    });
   }
 }

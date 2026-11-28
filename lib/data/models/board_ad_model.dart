@@ -34,6 +34,8 @@ class BoardAdModel {
   final bool isLadiesOnly;
   final BoardAdStatus status;
   final int? myOfferPrice;
+  final String? myOfferStatus;
+  final String? myOfferId;
   final String? serviceSubTagAr;
   final String? serviceSubTagEn;
   final bool hasEscrowProtection;
@@ -61,6 +63,8 @@ class BoardAdModel {
     this.isLadiesOnly = false,
     this.status = BoardAdStatus.active,
     this.myOfferPrice,
+    this.myOfferStatus,
+    this.myOfferId,
     this.serviceSubTagAr,
     this.serviceSubTagEn,
     this.hasEscrowProtection = true,
@@ -151,6 +155,10 @@ class BoardAdModel {
     BoardAdStatus? status,
     int? myOfferPrice,
     bool clearMyOfferPrice = false,
+    String? myOfferStatus,
+    bool clearMyOfferStatus = false,
+    String? myOfferId,
+    bool clearMyOfferId = false,
     String? serviceSubTagAr,
     String? serviceSubTagEn,
     bool? hasEscrowProtection,
@@ -179,6 +187,9 @@ class BoardAdModel {
       status: status ?? this.status,
       myOfferPrice:
           clearMyOfferPrice ? null : (myOfferPrice ?? this.myOfferPrice),
+      myOfferStatus:
+          clearMyOfferStatus ? null : (myOfferStatus ?? this.myOfferStatus),
+      myOfferId: clearMyOfferId ? null : (myOfferId ?? this.myOfferId),
       serviceSubTagAr: serviceSubTagAr ?? this.serviceSubTagAr,
       serviceSubTagEn: serviceSubTagEn ?? this.serviceSubTagEn,
       hasEscrowProtection: hasEscrowProtection ?? this.hasEscrowProtection,
@@ -259,6 +270,8 @@ class BoardAdModel {
         orElse: () => BoardAdStatus.active,
       ),
       myOfferPrice: (json['myOfferPrice'] as num?)?.toInt(),
+      myOfferStatus: json['myOfferStatus']?.toString(),
+      myOfferId: json['myOfferId']?.toString(),
       serviceSubTagAr: json['serviceSubTagAr'] as String?,
       serviceSubTagEn: json['serviceSubTagEn'] as String?,
       hasEscrowProtection: json['hasEscrowProtection'] as bool? ?? true,
@@ -277,6 +290,7 @@ class BoardOfferModel {
   final String adId;
   final String driverId;
   final String driverName;
+  final String? driverPhone;
   final double driverRating;
   final int price;
   final String? note;
@@ -290,6 +304,7 @@ class BoardOfferModel {
     required this.adId,
     required this.driverId,
     required this.driverName,
+    this.driverPhone,
     this.driverRating = 4.9,
     required this.price,
     this.note,
@@ -309,6 +324,7 @@ class BoardOfferModel {
     String? adId,
     String? driverId,
     String? driverName,
+    String? driverPhone,
     double? driverRating,
     int? price,
     String? note,
@@ -322,6 +338,7 @@ class BoardOfferModel {
       adId: adId ?? this.adId,
       driverId: driverId ?? this.driverId,
       driverName: driverName ?? this.driverName,
+      driverPhone: driverPhone ?? this.driverPhone,
       driverRating: driverRating ?? this.driverRating,
       price: price ?? this.price,
       note: note ?? this.note,
@@ -334,11 +351,13 @@ class BoardOfferModel {
 
   Map<String, dynamic> toJson() {
     final cleanNote = note?.trim();
+    final cleanPhone = driverPhone?.trim();
     return {
       'id': id,
       'adId': adId,
       'driverId': driverId,
       'driverName': driverName.trim().length >= 2 ? driverName.trim() : 'مسافر مشوار',
+      if (cleanPhone != null && cleanPhone.isNotEmpty) 'driverPhone': cleanPhone,
       'offerPrice': price.clamp(1, 50000),
       'timeText': timeText.trim().isNotEmpty ? timeText.trim() : 'Flexible',
       'status': status,
@@ -375,11 +394,13 @@ class BoardOfferModel {
 
   factory BoardOfferModel.fromJson(Map<String, dynamic> json) {
     final rawNote = (json['note'] ?? json['notes'])?.toString().trim();
+    final rawPhone = json['driverPhone']?.toString().trim();
     return BoardOfferModel(
       id: (json['id'] ?? '').toString(),
       adId: (json['adId'] ?? '').toString(),
       driverId: (json['driverId'] ?? '').toString(),
       driverName: (json['driverName'] ?? 'مسافر مشوار').toString(),
+      driverPhone: (rawPhone != null && rawPhone.isNotEmpty) ? rawPhone : null,
       driverRating: (json['driverRating'] as num?)?.toDouble() ?? 4.9,
       price: ((json['offerPrice'] ?? json['price']) as num?)?.toInt() ?? 0,
       note: (rawNote != null && rawNote.isNotEmpty) ? rawNote : null,

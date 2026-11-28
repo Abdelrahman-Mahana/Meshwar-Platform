@@ -11,6 +11,7 @@ class RideModel {
   final String dropoffPoint;
   final String departureTime;
   final String departureDate;
+  final DateTime? departureAt;
   final int remainingSeats;
   final int pricePerSeat;
   final bool acceptsParcels;
@@ -36,6 +37,7 @@ class RideModel {
     required this.dropoffPoint,
     required this.departureTime,
     required this.departureDate,
+    this.departureAt,
     required this.remainingSeats,
     required this.pricePerSeat,
     this.acceptsParcels = true,
@@ -48,6 +50,11 @@ class RideModel {
     this.driverRating = 4.9,
     this.status = 'active',
   });
+
+  bool get isActive => status == 'active';
+  bool get isInTransit => status == 'in_transit';
+  bool get isCompleted => status == 'completed';
+  bool get isCancelled => status == 'cancelled';
 
   RideModel copyWith({
     String? id,
@@ -62,6 +69,8 @@ class RideModel {
     String? dropoffPoint,
     String? departureTime,
     String? departureDate,
+    DateTime? departureAt,
+    bool clearDepartureAt = false,
     int? remainingSeats,
     int? pricePerSeat,
     bool? acceptsParcels,
@@ -87,6 +96,7 @@ class RideModel {
       dropoffPoint: dropoffPoint ?? this.dropoffPoint,
       departureTime: departureTime ?? this.departureTime,
       departureDate: departureDate ?? this.departureDate,
+      departureAt: clearDepartureAt ? null : (departureAt ?? this.departureAt),
       remainingSeats: remainingSeats ?? this.remainingSeats,
       pricePerSeat: pricePerSeat ?? this.pricePerSeat,
       acceptsParcels: acceptsParcels ?? this.acceptsParcels,
@@ -99,6 +109,18 @@ class RideModel {
       driverRating: driverRating ?? this.driverRating,
       status: status ?? this.status,
     );
+  }
+
+  static DateTime? _parseNullableDateTime(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is DateTime) return raw.toUtc();
+    if (raw is String && raw.trim().isNotEmpty) {
+      return DateTime.tryParse(raw.trim())?.toUtc();
+    }
+    if (raw is int) {
+      return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
+    }
+    return null;
   }
 
   static String _normalizePhone(String raw) {
@@ -126,7 +148,7 @@ class RideModel {
     final resolvedCar =
         driverCar.trim().length >= 2 ? driverCar.trim() : 'Sedan';
     final validStatus =
-        const {'active', 'completed', 'cancelled'}.contains(status)
+        const {'active', 'in_transit', 'completed', 'cancelled'}.contains(status)
             ? status
             : 'active';
 
@@ -148,6 +170,8 @@ class RideModel {
           departureTime.trim().isNotEmpty ? departureTime.trim() : '08:00 AM',
       'departureDate':
           departureDate.trim().isNotEmpty ? departureDate.trim() : 'Today',
+      if (departureAt != null)
+        'departureAt': departureAt!.toUtc().toIso8601String(),
       'remainingSeats': remainingSeats.clamp(0, 10),
       'pricePerSeat': pricePerSeat.clamp(0, 5000),
       'acceptsParcels': acceptsParcels,
@@ -174,6 +198,7 @@ class RideModel {
       dropoffPoint: (json['dropoffPoint'] ?? '').toString(),
       departureTime: (json['departureTime'] ?? '').toString(),
       departureDate: (json['departureDate'] ?? '').toString(),
+      departureAt: _parseNullableDateTime(json['departureAt']),
       remainingSeats: (json['remainingSeats'] as num?)?.toInt() ?? 1,
       pricePerSeat: (json['pricePerSeat'] as num?)?.toInt() ?? 35,
       acceptsParcels: json['acceptsParcels'] as bool? ?? true,
