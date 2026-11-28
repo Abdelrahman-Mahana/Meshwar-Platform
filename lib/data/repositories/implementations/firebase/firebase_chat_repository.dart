@@ -360,6 +360,8 @@ class FirebaseChatRepository implements IChatRepository {
 
     try {
       if (conversationExists) {
+        // Strictly omit immutable `contextType` and `contextId` on updates so
+        // `firestore.rules` permits updating `unreadCounts` & `participantNames`.
         final updatePatch = <String, dynamic>{
           'lastMessage': truncatedPreview,
           'lastMessageTimestamp': FieldValue.serverTimestamp(),
@@ -371,22 +373,34 @@ class FirebaseChatRepository implements IChatRepository {
           if (resolvedRecipientId.isNotEmpty)
             'unreadCounts.$resolvedRecipientId': FieldValue.increment(1),
           if (cleanRoute != null) 'tripRoute': cleanRoute,
-          if (cleanContextType != null) 'contextType': cleanContextType,
-          if (cleanContextId != null) 'contextId': cleanContextId,
         };
         try {
           await convRef.update(updatePatch).timeout(const Duration(seconds: 6));
         } on FirebaseException catch (e) {
           if (e.code != 'permission-denied') rethrow;
-          // Fallback to core fields if rules haven't propagated optional metadata yet.
-          await convRef
-              .update({
-                'lastMessage': truncatedPreview,
-                'lastMessageTimestamp': FieldValue.serverTimestamp(),
-                'lastSenderId': effectiveSenderId,
-                'updatedAt': FieldValue.serverTimestamp(),
-              })
-              .timeout(const Duration(seconds: 6));
+          // Fallback to core fields while preserving unreadCounts if optional metadata was rejected.
+          try {
+            await convRef
+                .update({
+                  'lastMessage': truncatedPreview,
+                  'lastMessageTimestamp': FieldValue.serverTimestamp(),
+                  'lastSenderId': effectiveSenderId,
+                  if (resolvedRecipientId.isNotEmpty)
+                    'unreadCounts.$resolvedRecipientId': FieldValue.increment(1),
+                  'updatedAt': FieldValue.serverTimestamp(),
+                })
+                .timeout(const Duration(seconds: 6));
+          } on FirebaseException catch (innerErr) {
+            if (innerErr.code != 'permission-denied') rethrow;
+            await convRef
+                .update({
+                  'lastMessage': truncatedPreview,
+                  'lastMessageTimestamp': FieldValue.serverTimestamp(),
+                  'lastSenderId': effectiveSenderId,
+                  'updatedAt': FieldValue.serverTimestamp(),
+                })
+                .timeout(const Duration(seconds: 6));
+          }
         }
       } else {
         final sortedParticipants = <String>[

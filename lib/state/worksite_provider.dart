@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../core/config/app_environment.dart';
@@ -153,6 +154,11 @@ class WorksiteProvider extends ChangeNotifier {
   List<AppNotificationModel> _streamedNotifications = const [];
   StreamSubscription<List<AppNotificationModel>>? _notificationsSub;
   String? _notificationsSubUserId;
+  StreamSubscription<List<WorkRequest>>? _requestsFeedSub;
+  String? _requestsFeedSubUserId;
+  StreamSubscription<WorkRequest?>? _selectedRequestSub;
+  StreamSubscription<List<WorkOffer>>? _selectedOffersSub;
+  String? _selectedStreamRequestId;
   String? _lastNotificationError;
   bool _disposed = false;
   final Set<String> _locallyReadNotificationIds = <String>{};
@@ -183,6 +189,155 @@ class WorksiteProvider extends ChangeNotifier {
   bool get _isLiveBackendMode =>
       AppEnvironment.isFirebaseRuntimeActive ||
       AppEnvironment.flavor != AppFlavor.development;
+
+  static bool get _hasInitializedFirebaseApp {
+    try {
+      return Firebase.apps.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// True ONLY when live Firebase Firestore is actively initialized (never in
+  /// mock/dev widget tests), so live feed/request/offers streams never hang tests.
+  bool get _canBindLiveWorksiteStreams =>
+      _isLiveBackendMode &&
+      !AppEnvironment.useDevMocks &&
+      !_isDemoShowcaseMode &&
+      _hasInitializedFirebaseApp &&
+      _worksiteRepo is FirebaseWorksiteRepository;
+
+  void _cancelWorksiteDataStreams() {
+    unawaited(_requestsFeedSub?.cancel());
+    unawaited(_selectedRequestSub?.cancel());
+    unawaited(_selectedOffersSub?.cancel());
+    _requestsFeedSub = null;
+    _requestsFeedSubUserId = null;
+    _selectedRequestSub = null;
+    _selectedOffersSub = null;
+    _selectedStreamRequestId = null;
+  }
+
+  void _startRequestsFeedStream(String uid) {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty || !_canBindLiveWorksiteStreams) return;
+    if (_requestsFeedSubUserId == cleanUid && _requestsFeedSub != null) return;
+    unawaited(_requestsFeedSub?.cancel());
+    _requestsFeedSubUserId = cleanUid;
+
+    try {
+      _requestsFeedSub = _worksiteRepo.streamRequests(limit: _lastLimit).listen(
+        (items) {
+          if (_disposed || _boundUserId != cleanUid || _isDemoShowcaseMode) {
+            return;
+          }
+          _allLoadedRequests = items;
+          _recomputeFilteredRequests();
+          _mergeStreamedAndDerivedNotifications(cleanUid, notify: false);
+          notifyListeners();
+        },
+        onError: (Object err) {
+          if (kDebugMode) {
+            debugPrint(
+              '[WorksiteProvider] Live requests feed stream error for $cleanUid: $err',
+            );
+          }
+        },
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[WorksiteProvider] Failed to bind requests feed stream: $e');
+      }
+    }
+  }
+
+  void _bindSelectedRequestStreams(String requestId) {
+    final cleanId = requestId.trim();
+    if (cleanId.isEmpty || !_canBindLiveWorksiteStreams) return;
+    if (_selectedStreamRequestId == cleanId && _selectedRequestSub != null) {
+      return;
+    }
+    unawaited(_selectedRequestSub?.cancel());
+    unawaited(_selectedOffersSub?.cancel());
+    _selectedStreamRequestId = cleanId;
+
+    try {
+      _selectedRequestSub = _worksiteRepo.streamRequestById(cleanId).listen(
+        (updated) {
+          if (_disposed ||
+              _isDemoShowcaseMode ||
+              _selectedStreamRequestId != cleanId ||
+              updated == null) {
+            return;
+          }
+          _selectedRequest = updated;
+          _upsertRequestInCache(updated);
+          final uid = currentUserId;
+          if (uid != null &&
+              uid == updated.requesterId &&
+              _handoverVisibleStatuses.contains(updated.status) &&
+              (_activeHandoverCode == null || _activeHandoverCode!.isEmpty)) {
+            unawaited(
+              _worksiteRepo
+                  .getRequesterHandoverCode(
+                    requestId: cleanId,
+                    requesterId: uid,
+                  )
+                  .then((code) {
+                    if (!_disposed && _selectedRequest?.id == cleanId) {
+                      _activeHandoverCode = code;
+                      notifyListeners();
+                    }
+                  })
+                  .catchError((_) {}),
+            );
+          } else if (updated.status == WorkRequestStatus.completed ||
+              updated.status == WorkRequestStatus.cancelled) {
+            _activeHandoverCode = null;
+          }
+          notifyListeners();
+        },
+        onError: (Object err) {
+          if (kDebugMode) {
+            debugPrint(
+              '[WorksiteProvider] Live selected request stream ($cleanId) error: $err',
+            );
+          }
+        },
+      );
+
+      _selectedOffersSub = _worksiteRepo.streamOffersForRequest(cleanId).listen(
+        (offers) {
+          if (_disposed ||
+              _isDemoShowcaseMode ||
+              _selectedStreamRequestId != cleanId) {
+            return;
+          }
+          _selectedOffers = offers;
+          notifyListeners();
+        },
+        onError: (Object err) {
+          if (kDebugMode) {
+            debugPrint(
+              '[WorksiteProvider] Live selected offers stream ($cleanId) error: $err',
+            );
+          }
+        },
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[WorksiteProvider] Failed to bind selected streams ($cleanId): $e');
+      }
+    }
+  }
+
+  /// Exposes a live stream for a single [WorkRequest] when running in live Firebase mode.
+  Stream<WorkRequest?> streamRequest(String requestId) =>
+      _worksiteRepo.streamRequestById(requestId);
+
+  /// Exposes a live stream of [WorkOffer]s for [requestId] when running in live Firebase mode.
+  Stream<List<WorkOffer>> streamOffers(String requestId) =>
+      _worksiteRepo.streamOffersForRequest(requestId);
 
   /// True ONLY in local development without Firebase active (and when no
   /// stub/mock repository was injected by unit tests). NEVER true when
@@ -390,6 +545,7 @@ class WorksiteProvider extends ChangeNotifier {
       unawaited(_notificationsSub?.cancel());
       _notificationsSub = null;
       _notificationsSubUserId = null;
+      _cancelWorksiteDataStreams();
       _streamedNotifications = const [];
       _lastNotificationError = null;
       _activeHandoverCode = null;
@@ -431,6 +587,9 @@ class WorksiteProvider extends ChangeNotifier {
 
     if (normalizedNext != null && _notificationsSubUserId != normalizedNext) {
       _startNotificationsStream(normalizedNext);
+    }
+    if (normalizedNext != null && _requestsFeedSubUserId != normalizedNext) {
+      _startRequestsFeedStream(normalizedNext);
     }
   }
 
@@ -504,6 +663,7 @@ class WorksiteProvider extends ChangeNotifier {
     _disposed = true;
     unawaited(_notificationsSub?.cancel());
     _notificationsSub = null;
+    _cancelWorksiteDataStreams();
     super.dispose();
   }
 
@@ -936,6 +1096,7 @@ class WorksiteProvider extends ChangeNotifier {
       _selectedEvents = events;
       _activeHandoverCode = handoverCode;
       _upsertRequestInCache(request);
+      _bindSelectedRequestStreams(requestId);
     } catch (e) {
       _recordError(e);
     } finally {
@@ -979,6 +1140,7 @@ class WorksiteProvider extends ChangeNotifier {
     String? siteContactPhone,
     String? itemNotes,
     bool requiresPurchaseReceipt = true,
+    List<String> referenceImageUrls = const [],
     DateTime? scheduledBy,
     String? sourceRequestId,
   }) async {
@@ -990,6 +1152,11 @@ class WorksiteProvider extends ChangeNotifier {
       final uid = _resolveRequiredUid(requesterId);
       final now = DateTime.now().toUtc();
       final effectiveMaxCap = maxItemsCapMinor ?? estimatedItemsCostMinor;
+      final cleanRefUrls = referenceImageUrls
+          .map((u) => u.trim())
+          .where((u) => u.isNotEmpty)
+          .take(5)
+          .toList(growable: false);
       final draft = WorkRequest(
         id: '',
         requesterId: uid,
@@ -1012,6 +1179,7 @@ class WorksiteProvider extends ChangeNotifier {
         deliveryFeeBudgetMinor: deliveryFeeBudgetMinor,
         paymentMethod: paymentMethod,
         requiresPurchaseReceipt: requiresPurchaseReceipt,
+        referenceImageUrls: cleanRefUrls,
         createdAt: now,
         updatedAt: now,
         scheduledBy: scheduledBy,

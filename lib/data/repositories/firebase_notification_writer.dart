@@ -56,7 +56,10 @@ class FirebaseNotificationWriter {
 
   /// Writes a validated notification document to `notifications/{id}`.
   ///
-  /// - Never sends self-notifications (`recipientId.isEmpty || recipientId == senderId`).
+  /// - Blocks self-notifications by default (`recipientId == senderId`), unless
+  ///   [allowSelf] is explicitly `true` (e.g. for `ride_reminder`).
+  /// - Clamps `body` / `bodyAr` / `bodyEn` to `<= 900` chars and guarantees
+  ///   non-empty `title` & `body` (`>= 1` char).
   /// - Omits null/empty optional target IDs to stay strictly schema-compliant.
   /// - Logs failures via `debugPrint` in debug mode without crashing primary UX.
   ///
@@ -82,6 +85,7 @@ class FirebaseNotificationWriter {
     String? requestId,
     String? targetRoute,
     Map<String, dynamic>? data,
+    bool allowSelf = false,
     FirebaseFirestore? firestore,
     fb_auth.FirebaseAuth? auth,
   }) async {
@@ -91,7 +95,7 @@ class FirebaseNotificationWriter {
 
     if (cleanRecipient.isEmpty ||
         resolvedSenderId.isEmpty ||
-        cleanRecipient == resolvedSenderId ||
+        (!allowSelf && cleanRecipient == resolvedSenderId) ||
         cleanRecipient.startsWith('peer_')) {
       return null;
     }
@@ -106,13 +110,18 @@ class FirebaseNotificationWriter {
 
     final db = firestore ?? FirebaseFirestore.instance;
     final cleanTitle = _clamp(title, 200);
-    final cleanBody = _clamp(body, 1000);
-    if (cleanTitle.isEmpty) return null;
+    final rawBody = _clamp(body, 900);
+    final cleanBody = rawBody.isNotEmpty
+        ? rawBody
+        : (_cleanOptional(bodyAr, 900) ??
+            _cleanOptional(bodyEn, 900) ??
+            cleanTitle);
+    if (cleanTitle.isEmpty || cleanBody.isEmpty) return null;
 
     final cleanTitleAr = _cleanOptional(titleAr, 200) ?? cleanTitle;
     final cleanTitleEn = _cleanOptional(titleEn, 200) ?? cleanTitle;
-    final cleanBodyAr = _cleanOptional(bodyAr, 1000) ?? cleanBody;
-    final cleanBodyEn = _cleanOptional(bodyEn, 1000) ?? cleanBody;
+    final cleanBodyAr = _cleanOptional(bodyAr, 900) ?? cleanBody;
+    final cleanBodyEn = _cleanOptional(bodyEn, 900) ?? cleanBody;
     final cleanType = _clamp(type.isEmpty ? 'status_update' : type, 60);
     final cleanCategory = _clamp(category.isEmpty ? 'general' : category, 60);
     final cleanSenderName =

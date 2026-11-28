@@ -10,7 +10,8 @@ import '../../../services/firebase_firestore_service.dart';
 import '../../contracts/i_board_repository.dart';
 import '../../firebase_notification_writer.dart';
 
-class FirebaseBoardRepository implements IBoardRepository {
+class FirebaseBoardRepository
+    implements IBoardRepository, IBoardLiveRepository {
   final FirebaseFirestore? _injectedFirestore;
   final fb_auth.FirebaseAuth? _injectedAuth;
 
@@ -25,6 +26,15 @@ class FirebaseBoardRepository implements IBoardRepository {
 
   FirebaseFirestore get _firestore =>
       _injectedFirestore ?? FirebaseFirestore.instance;
+
+  bool get _hasFirestoreRuntime {
+    if (_injectedFirestore != null) return true;
+    try {
+      return Firebase.apps.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
 
   fb_auth.User? get _currentUser {
     try {
@@ -126,6 +136,7 @@ class FirebaseBoardRepository implements IBoardRepository {
     required String driverName,
     String? note,
     String? driverId,
+    String? driverPhone,
     double? driverRating,
   }) async {
     _lastError = null;
@@ -151,6 +162,12 @@ class FirebaseBoardRepository implements IBoardRepository {
         : ((user?.displayName != null && user!.displayName!.trim().length >= 2)
             ? user.displayName!.trim()
             : 'مسافر مشوار');
+    final resolvedDriverPhone = (driverPhone != null &&
+            driverPhone.trim().isNotEmpty)
+        ? driverPhone.trim()
+        : (user?.phoneNumber?.trim().isNotEmpty == true
+            ? user!.phoneNumber!.trim()
+            : null);
     final cleanNote = (note != null && note.trim().isNotEmpty)
         ? (note.trim().length > 500 ? note.trim().substring(0, 500) : note.trim())
         : null;
@@ -158,17 +175,41 @@ class FirebaseBoardRepository implements IBoardRepository {
     final cleanTimeText =
         timeText.trim().isNotEmpty ? timeText.trim() : 'Flexible';
 
-    final offerRef = _firestore
+    final offersCollection = _firestore
         .collection(FirestoreCollections.boardAds)
         .doc(cleanAdId)
-        .collection(FirestoreCollections.boardOffers)
-        .doc();
+        .collection(FirestoreCollections.boardOffers);
+
+    // Withdraw any existing pending offer by the same driver on this ad to
+    // prevent duplicate pending offers when editing/resubmitting an offer.
+    try {
+      final existingMine = await offersCollection
+          .where('driverId', isEqualTo: resolvedDriverId)
+          .get();
+      for (final doc in existingMine.docs) {
+        if (doc.data()['status']?.toString() == 'pending') {
+          await doc.reference.update({
+            'status': 'withdrawn',
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseBoardRepository] Withdraw prior pending offers warning for $cleanAdId: $e',
+        );
+      }
+    }
+
+    final offerRef = offersCollection.doc();
 
     final offerData = <String, dynamic>{
       'id': offerRef.id,
       'adId': cleanAdId,
       'driverId': resolvedDriverId,
       'driverName': resolvedDriverName,
+      if (resolvedDriverPhone != null) 'driverPhone': resolvedDriverPhone,
       'offerPrice': clampedPrice,
       'timeText': cleanTimeText,
       'status': 'pending',
@@ -178,7 +219,17 @@ class FirebaseBoardRepository implements IBoardRepository {
     };
 
     try {
-      await offerRef.set(offerData);
+      try {
+        await offerRef.set(offerData);
+      } on FirebaseException catch (e) {
+        if (e.code != 'permission-denied' ||
+            !offerData.containsKey('driverPhone')) {
+          rethrow;
+        }
+        final fallbackOfferData = Map<String, dynamic>.from(offerData)
+          ..remove('driverPhone');
+        await offerRef.set(fallbackOfferData);
+      }
     } catch (e) {
       _logError('makeOffer($cleanAdId)', e);
       return false;
@@ -238,7 +289,7 @@ class FirebaseBoardRepository implements IBoardRepository {
   @override
   Stream<List<BoardOfferModel>> streamOffersForAd(String adId) {
     final cleanAdId = adId.trim();
-    if (cleanAdId.isEmpty) {
+    if (cleanAdId.isEmpty || !_hasFirestoreRuntime) {
       return Stream<List<BoardOfferModel>>.value(const []);
     }
 
@@ -403,6 +454,7 @@ class FirebaseBoardRepository implements IBoardRepository {
       }
     }
 
+    final autoRejectedOfferers = <({String offerId, String driverId})>[];
     try {
       try {
         await offerRef.update({
@@ -420,6 +472,46 @@ class FirebaseBoardRepository implements IBoardRepository {
       }
 
       if (cleanStatus == 'accepted') {
+        // Auto-reject all competing pending sibling offers on this ad.
+        try {
+          final siblingSnap = await _firestore
+              .collection(FirestoreCollections.boardAds)
+              .doc(cleanAdId)
+              .collection(FirestoreCollections.boardOffers)
+              .get();
+          for (final siblingDoc in siblingSnap.docs) {
+            if (siblingDoc.id == cleanOfferId) continue;
+            final sData = siblingDoc.data();
+            if (sData['status']?.toString() != 'pending') continue;
+            try {
+              await siblingDoc.reference.update({
+                'status': 'rejected',
+                'updatedAt': FieldValue.serverTimestamp(),
+                'respondedAt': FieldValue.serverTimestamp(),
+              });
+            } on FirebaseException catch (se) {
+              if (se.code != 'permission-denied') rethrow;
+              await siblingDoc.reference.update({
+                'status': 'rejected',
+                'updatedAt': FieldValue.serverTimestamp(),
+              });
+            }
+            final siblingDriverId = sData['driverId']?.toString().trim() ?? '';
+            if (siblingDriverId.isNotEmpty &&
+                siblingDriverId != resolvedOffererId) {
+              autoRejectedOfferers.add(
+                (offerId: siblingDoc.id, driverId: siblingDriverId),
+              );
+            }
+          }
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint(
+              '[FirebaseBoardRepository] Auto-reject sibling offers warning ($cleanAdId): $e',
+            );
+          }
+        }
+
         await _firestore
             .collection(FirestoreCollections.boardAds)
             .doc(cleanAdId)
@@ -434,16 +526,17 @@ class FirebaseBoardRepository implements IBoardRepository {
       return false;
     }
 
+    final user = _currentUser;
+    final actorName = (responderName != null && responderName.trim().length >= 2)
+        ? responderName.trim()
+        : (user?.displayName?.trim().isNotEmpty == true
+            ? user!.displayName!.trim()
+            : 'صاحب الإعلان');
+    final titleContext = (adTitle != null && adTitle.trim().isNotEmpty)
+        ? adTitle.trim()
+        : cleanAdId;
+
     if (resolvedOffererId.isNotEmpty) {
-      final user = _currentUser;
-      final actorName = (responderName != null && responderName.trim().length >= 2)
-          ? responderName.trim()
-          : (user?.displayName?.trim().isNotEmpty == true
-              ? user!.displayName!.trim()
-              : 'صاحب الإعلان');
-      final titleContext = (adTitle != null && adTitle.trim().isNotEmpty)
-          ? adTitle.trim()
-          : cleanAdId;
       final isAccepted = cleanStatus == 'accepted';
       await FirebaseNotificationWriter.send(
         firestore: _firestore,
@@ -473,6 +566,27 @@ class FirebaseBoardRepository implements IBoardRepository {
             : '$actorName declined your offer on the ad.',
         adId: cleanAdId,
         offerId: cleanOfferId,
+        targetRoute: '/board/ads/$cleanAdId',
+      );
+    }
+
+    for (final rejected in autoRejectedOfferers) {
+      await FirebaseNotificationWriter.send(
+        firestore: _firestore,
+        auth: _injectedAuth,
+        recipientId: rejected.driverId,
+        senderId: user?.uid,
+        senderName: actorName,
+        type: 'board_offer_rejected',
+        category: 'board',
+        title: 'تم اختيار عرض آخر ($titleContext)',
+        titleAr: 'تم اختيار عرض آخر ($titleContext)',
+        titleEn: 'Another offer was selected ($titleContext)',
+        body: 'تم إغلاق الإعلان بعد قبول عرض آخر. شكراً لتقديم عرضك.',
+        bodyAr: 'تم إغلاق الإعلان بعد قبول عرض آخر. شكراً لتقديم عرضك.',
+        bodyEn: 'This board ad was closed after another offer was accepted.',
+        adId: cleanAdId,
+        offerId: rejected.offerId,
         targetRoute: '/board/ads/$cleanAdId',
       );
     }
@@ -573,39 +687,306 @@ class FirebaseBoardRepository implements IBoardRepository {
           .limit(30)
           .get();
 
-      final results = <BoardAdModel>[];
-      final seenAdIds = <String>{};
-      for (final offerDoc in offersSnap.docs) {
-        final offerData = offerDoc.data();
-        final offerStatus = offerData['status']?.toString() ?? '';
-        if (offerStatus == 'withdrawn') continue;
-        final adId = offerData['adId']?.toString().trim() ?? '';
-        if (adId.isEmpty || !seenAdIds.add(adId)) continue;
+      final offers = offersSnap.docs
+          .map(
+            (doc) => BoardOfferModel.fromJson(
+              normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+            ),
+          )
+          .where((o) => o.status != 'withdrawn' && o.adId.trim().isNotEmpty)
+          .toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
+      return await _resolveAdsForSentOffers(offers);
+    } catch (e) {
+      _logError('getMySentOffers', e);
+      return const [];
+    }
+  }
+
+  Future<List<BoardAdModel>> _resolveAdsForSentOffers(
+    List<BoardOfferModel> offers,
+  ) async {
+    int statusPriority(String status) {
+      switch (status) {
+        case 'accepted':
+          return 3;
+        case 'pending':
+          return 2;
+        case 'rejected':
+          return 1;
+        default:
+          return 0;
+      }
+    }
+
+    final bestByAdId = <String, BoardOfferModel>{};
+    for (final offer in offers) {
+      final adId = offer.adId.trim();
+      if (adId.isEmpty || offer.status == 'withdrawn') continue;
+      final prev = bestByAdId[adId];
+      if (prev == null ||
+          statusPriority(offer.status) > statusPriority(prev.status) ||
+          (statusPriority(offer.status) == statusPriority(prev.status) &&
+              offer.createdAt.isAfter(prev.createdAt))) {
+        bestByAdId[adId] = offer;
+      }
+    }
+
+    final results = <BoardAdModel>[];
+    for (final entry in bestByAdId.entries) {
+      final offer = entry.value;
+      try {
         final adSnap = await _firestore
             .collection(FirestoreCollections.boardAds)
-            .doc(adId)
+            .doc(entry.key)
             .get();
         if (adSnap.exists && adSnap.data() != null) {
           final parsed = BoardAdModel.fromJson(
             normalizeFirestoreDocument(adSnap.data()!, fallbackId: adSnap.id),
           );
-          final offerPrice = (offerData['offerPrice'] as num?)?.toInt();
           results.add(
             parsed.copyWith(
-              status: offerStatus == 'accepted'
+              status: offer.status == 'accepted'
                   ? BoardAdStatus.completed
-                  : BoardAdStatus.offerSent,
-              myOfferPrice: offerPrice ?? parsed.myOfferPrice,
+                  : (offer.status == 'rejected'
+                      ? parsed.status
+                      : BoardAdStatus.offerSent),
+              myOfferPrice: offer.price > 0 ? offer.price : parsed.myOfferPrice,
+              myOfferStatus: offer.status,
+              myOfferId: offer.id,
             ),
           );
         }
-      }
-      return results;
-    } catch (e) {
-      _logError('getMySentOffers', e);
-      return const [];
+      } catch (_) {}
     }
+    return results;
+  }
+
+  @override
+  Stream<List<BoardAdModel>> streamBoardAds({
+    BoardAdType? type,
+    String? fromCity,
+    String? toCity,
+  }) {
+    if (!_hasFirestoreRuntime) {
+      return Stream<List<BoardAdModel>>.value(const []);
+    }
+
+    return Stream<List<BoardAdModel>>.multi((subscriber) {
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? primarySub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? fallbackSub;
+
+      void emit(QuerySnapshot<Map<String, dynamic>> snap) {
+        final ads = snap.docs
+            .map(
+              (doc) => BoardAdModel.fromJson(
+                normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+              ),
+            )
+            .where((ad) {
+          if (type != null && type != BoardAdType.all && ad.type != type) {
+            return false;
+          }
+          if (fromCity != null &&
+              fromCity.trim().isNotEmpty &&
+              !ad.fromCity.contains(fromCity.trim())) {
+            return false;
+          }
+          if (toCity != null &&
+              toCity.trim().isNotEmpty &&
+              !ad.toCity.contains(toCity.trim())) {
+            return false;
+          }
+          return true;
+        }).toList();
+        if (!subscriber.isClosed) {
+          subscriber.add(List<BoardAdModel>.unmodifiable(ads));
+        }
+      }
+
+      void startUnorderedFallback() {
+        if (fallbackSub != null) return;
+        fallbackSub = _firestore
+            .collection(FirestoreCollections.boardAds)
+            .where('status', isEqualTo: BoardAdStatus.active.name)
+            .limit(60)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                _logError('streamBoardAds.fallback', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      }
+
+      try {
+        primarySub = _firestore
+            .collection(FirestoreCollections.boardAds)
+            .where('status', isEqualTo: BoardAdStatus.active.name)
+            .orderBy('createdAt', descending: true)
+            .limit(60)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(primarySub?.cancel());
+                  startUnorderedFallback();
+                  return;
+                }
+                _logError('streamBoardAds', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      } catch (err, st) {
+        if (err is FirebaseException && err.code == 'failed-precondition') {
+          startUnorderedFallback();
+        } else if (!subscriber.isClosed) {
+          subscriber.addError(err, st);
+        }
+      }
+
+      subscriber.onCancel = () async {
+        await primarySub?.cancel();
+        await fallbackSub?.cancel();
+      };
+    });
+  }
+
+  @override
+  Stream<List<BoardAdModel>> streamMyAds(String authorId) {
+    final cleanUid = authorId.trim();
+    if (cleanUid.isEmpty || !_hasFirestoreRuntime) {
+      return Stream<List<BoardAdModel>>.value(const []);
+    }
+
+    return Stream<List<BoardAdModel>>.multi((subscriber) {
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? primarySub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? fallbackSub;
+
+      void emit(QuerySnapshot<Map<String, dynamic>> snap) {
+        final ads = snap.docs
+            .map(
+              (doc) => BoardAdModel.fromJson(
+                normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+              ),
+            )
+            .toList();
+        if (!subscriber.isClosed) {
+          subscriber.add(List<BoardAdModel>.unmodifiable(ads));
+        }
+      }
+
+      void startUnorderedFallback() {
+        if (fallbackSub != null) return;
+        fallbackSub = _firestore
+            .collection(FirestoreCollections.boardAds)
+            .where('authorId', isEqualTo: cleanUid)
+            .limit(40)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                _logError('streamMyAds.fallback($cleanUid)', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      }
+
+      try {
+        primarySub = _firestore
+            .collection(FirestoreCollections.boardAds)
+            .where('authorId', isEqualTo: cleanUid)
+            .orderBy('createdAt', descending: true)
+            .limit(40)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(primarySub?.cancel());
+                  startUnorderedFallback();
+                  return;
+                }
+                _logError('streamMyAds($cleanUid)', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      } catch (err, st) {
+        if (err is FirebaseException && err.code == 'failed-precondition') {
+          startUnorderedFallback();
+        } else if (!subscriber.isClosed) {
+          subscriber.addError(err, st);
+        }
+      }
+
+      subscriber.onCancel = () async {
+        await primarySub?.cancel();
+        await fallbackSub?.cancel();
+      };
+    });
+  }
+
+  @override
+  Stream<List<BoardAdModel>> streamMySentOffers(String driverId) {
+    final cleanUid = driverId.trim();
+    if (cleanUid.isEmpty || !_hasFirestoreRuntime) {
+      return Stream<List<BoardAdModel>>.value(const []);
+    }
+
+    return Stream<List<BoardAdModel>>.multi((subscriber) {
+      var resolveEpoch = 0;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? sub;
+
+      try {
+        sub = _firestore
+            .collectionGroup(FirestoreCollections.boardOffers)
+            .where('driverId', isEqualTo: cleanUid)
+            .limit(40)
+            .snapshots()
+            .listen(
+              (snap) {
+                final epoch = ++resolveEpoch;
+                final offers = snap.docs
+                    .map(
+                      (doc) => BoardOfferModel.fromJson(
+                        normalizeFirestoreDocument(
+                          doc.data(),
+                          fallbackId: doc.id,
+                        ),
+                      ),
+                    )
+                    .where((o) =>
+                        o.status != 'withdrawn' && o.adId.trim().isNotEmpty)
+                    .toList()
+                  ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+                unawaited(
+                  _resolveAdsForSentOffers(offers).then((resolved) {
+                    if (!subscriber.isClosed && epoch == resolveEpoch) {
+                      subscriber.add(List<BoardAdModel>.unmodifiable(resolved));
+                    }
+                  }),
+                );
+              },
+              onError: (Object err, StackTrace st) {
+                _logError('streamMySentOffers($cleanUid)', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      } catch (err, st) {
+        _logError('streamMySentOffers($cleanUid)', err);
+        if (!subscriber.isClosed) subscriber.addError(err, st);
+      }
+
+      subscriber.onCancel = () async {
+        await sub?.cancel();
+      };
+    });
   }
 
   @override

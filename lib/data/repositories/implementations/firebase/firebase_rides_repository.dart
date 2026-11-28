@@ -12,7 +12,8 @@ import '../../../services/firebase_firestore_service.dart';
 import '../../contracts/i_rides_repository.dart';
 import '../../firebase_notification_writer.dart';
 
-class FirebaseRidesRepository implements IRidesRepository {
+class FirebaseRidesRepository
+    implements IRidesRepository, IRidesLiveRepository {
   final FirebaseFirestore? _injectedFirestore;
   final fb_auth.FirebaseAuth? _injectedAuth;
 
@@ -27,6 +28,15 @@ class FirebaseRidesRepository implements IRidesRepository {
 
   FirebaseFirestore get _firestore =>
       _injectedFirestore ?? FirebaseFirestore.instance;
+
+  bool get _hasFirestoreRuntime {
+    if (_injectedFirestore != null) return true;
+    try {
+      return Firebase.apps.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
 
   fb_auth.User? get _currentUser {
     try {
@@ -77,7 +87,11 @@ class FirebaseRidesRepository implements IRidesRepository {
             ),
           )
           .where((ride) {
-        if (ride.status == 'cancelled') return false;
+        if (ride.status == 'cancelled' ||
+            ride.status == 'completed' ||
+            ride.status == 'in_transit') {
+          return false;
+        }
         if (seats != null && ride.remainingSeats < seats) return false;
         return true;
       }).toList();
@@ -327,7 +341,7 @@ class FirebaseRidesRepository implements IRidesRepository {
   @override
   Stream<List<BookingModel>> streamBookingsForDriver(String driverId) {
     final cleanDriverId = driverId.trim();
-    if (cleanDriverId.isEmpty) {
+    if (cleanDriverId.isEmpty || !_hasFirestoreRuntime) {
       return Stream<List<BookingModel>>.value(const []);
     }
 
@@ -382,6 +396,233 @@ class FirebaseRidesRepository implements IRidesRepository {
                   return;
                 }
                 _logError('streamBookingsForDriver($cleanDriverId)', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      } catch (err, st) {
+        if (err is FirebaseException && err.code == 'failed-precondition') {
+          startUnorderedFallback();
+        } else if (!subscriber.isClosed) {
+          subscriber.addError(err, st);
+        }
+      }
+
+      subscriber.onCancel = () async {
+        await primarySub?.cancel();
+        await fallbackSub?.cancel();
+      };
+    });
+  }
+
+  @override
+  Stream<List<BookingModel>> streamDriverBookings(String driverId) =>
+      streamBookingsForDriver(driverId);
+
+  @override
+  Stream<List<BookingModel>> streamPassengerBookings(String passengerId) {
+    final cleanUid = passengerId.trim();
+    if (cleanUid.isEmpty || !_hasFirestoreRuntime) {
+      return Stream<List<BookingModel>>.value(const []);
+    }
+
+    return Stream<List<BookingModel>>.multi((subscriber) {
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? primarySub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? fallbackSub;
+
+      void emit(QuerySnapshot<Map<String, dynamic>> snap) {
+        final list = snap.docs
+            .map(
+              (doc) => BookingModel.fromJson(
+                normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+              ),
+            )
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        if (!subscriber.isClosed) {
+          subscriber.add(List<BookingModel>.unmodifiable(list));
+        }
+      }
+
+      void startUnorderedFallback() {
+        if (fallbackSub != null) return;
+        fallbackSub = _firestore
+            .collection(FirestoreCollections.bookings)
+            .where('passengerId', isEqualTo: cleanUid)
+            .limit(50)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                _logError('streamPassengerBookings.fallback($cleanUid)', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      }
+
+      try {
+        primarySub = _firestore
+            .collection(FirestoreCollections.bookings)
+            .where('passengerId', isEqualTo: cleanUid)
+            .orderBy('createdAt', descending: true)
+            .limit(50)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(primarySub?.cancel());
+                  startUnorderedFallback();
+                  return;
+                }
+                _logError('streamPassengerBookings($cleanUid)', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      } catch (err, st) {
+        if (err is FirebaseException && err.code == 'failed-precondition') {
+          startUnorderedFallback();
+        } else if (!subscriber.isClosed) {
+          subscriber.addError(err, st);
+        }
+      }
+
+      subscriber.onCancel = () async {
+        await primarySub?.cancel();
+        await fallbackSub?.cancel();
+      };
+    });
+  }
+
+  @override
+  Stream<List<RideModel>> streamPublicRides() {
+    if (!_hasFirestoreRuntime) {
+      return Stream<List<RideModel>>.value(const []);
+    }
+
+    return Stream<List<RideModel>>.multi((subscriber) {
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? primarySub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? fallbackSub;
+
+      void emit(QuerySnapshot<Map<String, dynamic>> snap) {
+        final list = snap.docs
+            .map(
+              (doc) => RideModel.fromJson(
+                normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+              ),
+            )
+            .toList();
+        if (!subscriber.isClosed) {
+          subscriber.add(List<RideModel>.unmodifiable(list));
+        }
+      }
+
+      void startUnorderedFallback() {
+        if (fallbackSub != null) return;
+        fallbackSub = _firestore
+            .collection(FirestoreCollections.rides)
+            .limit(60)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                _logError('streamPublicRides.fallback', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      }
+
+      try {
+        primarySub = _firestore
+            .collection(FirestoreCollections.rides)
+            .orderBy('createdAt', descending: true)
+            .limit(60)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(primarySub?.cancel());
+                  startUnorderedFallback();
+                  return;
+                }
+                _logError('streamPublicRides', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      } catch (err, st) {
+        if (err is FirebaseException && err.code == 'failed-precondition') {
+          startUnorderedFallback();
+        } else if (!subscriber.isClosed) {
+          subscriber.addError(err, st);
+        }
+      }
+
+      subscriber.onCancel = () async {
+        await primarySub?.cancel();
+        await fallbackSub?.cancel();
+      };
+    });
+  }
+
+  @override
+  Stream<List<RideModel>> streamMyDriverRides(String driverId) {
+    final cleanDriverId = driverId.trim();
+    if (cleanDriverId.isEmpty || !_hasFirestoreRuntime) {
+      return Stream<List<RideModel>>.value(const []);
+    }
+
+    return Stream<List<RideModel>>.multi((subscriber) {
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? primarySub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? fallbackSub;
+
+      void emit(QuerySnapshot<Map<String, dynamic>> snap) {
+        final list = snap.docs
+            .map(
+              (doc) => RideModel.fromJson(
+                normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+              ),
+            )
+            .toList();
+        if (!subscriber.isClosed) {
+          subscriber.add(List<RideModel>.unmodifiable(list));
+        }
+      }
+
+      void startUnorderedFallback() {
+        if (fallbackSub != null) return;
+        fallbackSub = _firestore
+            .collection(FirestoreCollections.rides)
+            .where('driverId', isEqualTo: cleanDriverId)
+            .limit(40)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                _logError('streamMyDriverRides.fallback($cleanDriverId)', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      }
+
+      try {
+        primarySub = _firestore
+            .collection(FirestoreCollections.rides)
+            .where('driverId', isEqualTo: cleanDriverId)
+            .orderBy('createdAt', descending: true)
+            .limit(40)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(primarySub?.cancel());
+                  startUnorderedFallback();
+                  return;
+                }
+                _logError('streamMyDriverRides($cleanDriverId)', err);
                 if (!subscriber.isClosed) subscriber.addError(err, st);
               },
             );
@@ -545,7 +786,8 @@ class FirebaseRidesRepository implements IRidesRepository {
   /// Updates only mutable status fields on `rides/{rideId}` without touching immutable `createdAt`.
   Future<bool> updateRideStatus(String rideId, String status) async {
     _lastError = null;
-    if (!const {'active', 'completed', 'cancelled'}.contains(status)) {
+    if (!const {'active', 'in_transit', 'completed', 'cancelled'}
+        .contains(status)) {
       return false;
     }
     try {
@@ -563,6 +805,157 @@ class FirebaseRidesRepository implements IRidesRepository {
     }
   }
 
+  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
+      _queryBookingsForRide(
+    String rideId, {
+    String? driverId,
+  }) async {
+    final cleanDriver = driverId?.trim() ?? '';
+    try {
+      Query<Map<String, dynamic>> query = _firestore
+          .collection(FirestoreCollections.bookings)
+          .where('rideId', isEqualTo: rideId);
+      if (cleanDriver.isNotEmpty) {
+        query = query.where('driverId', isEqualTo: cleanDriver);
+      }
+      final snap = await query.get();
+      return snap.docs;
+    } on FirebaseException catch (e) {
+      if ((e.code == 'failed-precondition' || e.code == 'permission-denied') &&
+          cleanDriver.isNotEmpty) {
+        final fallback = await _firestore
+            .collection(FirestoreCollections.bookings)
+            .where('driverId', isEqualTo: cleanDriver)
+            .get();
+        return fallback.docs
+            .where((d) => d.data()['rideId']?.toString() == rideId)
+            .toList();
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<bool> startRide(String rideId) async {
+    _lastError = null;
+    final cleanRideId = rideId.trim();
+    if (cleanRideId.isEmpty) return false;
+
+    final ok = await updateRideStatus(cleanRideId, 'in_transit');
+    if (!ok) return false;
+
+    final user = _currentUser;
+    String routeAr = cleanRideId;
+    String routeEn = cleanRideId;
+    try {
+      final rideSnap = await _firestore
+          .collection(FirestoreCollections.rides)
+          .doc(cleanRideId)
+          .get();
+      final rData = rideSnap.data();
+      if (rData != null) {
+        final from = rData['fromCity']?.toString().trim() ?? '';
+        final to = rData['toCity']?.toString().trim() ?? '';
+        if (from.isNotEmpty && to.isNotEmpty) {
+          routeAr = '$from ← $to';
+          routeEn = '$from -> $to';
+        }
+      }
+    } catch (_) {}
+
+    try {
+      final bookingDocs = await _queryBookingsForRide(
+        cleanRideId,
+        driverId: user?.uid,
+      );
+      for (final doc in bookingDocs) {
+        final data = doc.data();
+        final currentStatus = data['status']?.toString() ?? '';
+        final passengerId = data['passengerId']?.toString().trim() ?? '';
+        final seats = (data['seats'] as num?)?.toInt() ?? 1;
+
+        if (currentStatus == BookingStatus.confirmed.name) {
+          try {
+            await doc.reference.update({
+              'status': BookingStatus.active.name,
+              'updatedAt': FieldValue.serverTimestamp(),
+            });
+          } catch (e) {
+            if (kDebugMode) {
+              debugPrint(
+                '[FirebaseRidesRepository] startRide activate booking (${doc.id}) warning: $e',
+              );
+            }
+          }
+          if (passengerId.isNotEmpty) {
+            await FirebaseNotificationWriter.send(
+              firestore: _firestore,
+              auth: _injectedAuth,
+              recipientId: passengerId,
+              senderId: user?.uid,
+              senderName: user?.displayName,
+              type: 'ride_started',
+              category: 'rides',
+              title: 'انطلقت رحلتك الآن!',
+              titleAr: 'انطلقت رحلتك الآن!',
+              titleEn: 'Your ride has started!',
+              body: 'بدأ الكابتن رحلة ($routeAr). نتمنى لك مشواراً آمناً!',
+              bodyAr: 'بدأ الكابتن رحلة ($routeAr). نتمنى لك مشواراً آمناً!',
+              bodyEn: 'Your driver has started the ride ($routeEn). Have a safe trip!',
+              rideId: cleanRideId,
+              bookingId: doc.id,
+              targetRoute: '/trips/active',
+            );
+          }
+        } else if (currentStatus == BookingStatus.pending.name) {
+          try {
+            await doc.reference.update({
+              'status': BookingStatus.cancelled.name,
+              'cancellationReason': 'ride_departed',
+              'updatedAt': FieldValue.serverTimestamp(),
+            });
+            if (seats > 0) {
+              await _restoreRideSeats(cleanRideId, seats);
+            }
+          } catch (e) {
+            if (kDebugMode) {
+              debugPrint(
+                '[FirebaseRidesRepository] startRide auto-cancel pending (${doc.id}) warning: $e',
+              );
+            }
+          }
+          if (passengerId.isNotEmpty) {
+            await FirebaseNotificationWriter.send(
+              firestore: _firestore,
+              auth: _injectedAuth,
+              recipientId: passengerId,
+              senderId: user?.uid,
+              senderName: user?.displayName,
+              type: 'ride_booking_cancelled',
+              category: 'rides',
+              title: 'انطلقت الرحلة قبل تأكيد الحجز',
+              titleAr: 'انطلقت الرحلة قبل تأكيد الحجز',
+              titleEn: 'Ride departed before booking confirmation',
+              body: 'تم إلغاء طلب حجزك المعلق على ($routeAr) تلقائياً لانطلاق الرحلة.',
+              bodyAr: 'تم إلغاء طلب حجزك المعلق على ($routeAr) تلقائياً لانطلاق الرحلة.',
+              bodyEn: 'Your pending booking on ($routeEn) was auto-cancelled because the ride departed.',
+              rideId: cleanRideId,
+              bookingId: doc.id,
+              targetRoute: '/trips/active',
+            );
+          }
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseRidesRepository] startRide($cleanRideId) booking sync warning: $e',
+        );
+      }
+    }
+    return true;
+  }
+
   @override
   Future<bool> completeRide(String rideId) async {
     final cleanRideId = rideId.trim();
@@ -576,8 +969,10 @@ class FirebaseRidesRepository implements IRidesRepository {
       notificationType: 'ride_completed',
       titleAr: 'اكتملت الرحلة بنجاح',
       titleEn: 'Ride completed',
-      bodyAr: 'تم إنهاء الرحلة من قبل الكابتن. يمكنك تقييم تجربتك الآن.',
-      bodyEn: 'The driver marked the ride as completed. You can rate your trip now.',
+      bodyAr: 'الحمد لله على السلامة! اكتملت رحلتك، شاركنا تقييمك للكابتن الآن.',
+      bodyEn: 'Your ride is complete! Please rate your driver experience now.',
+      eligibleStatuses: const {'confirmed', 'active'},
+      targetRoute: '/trips/rate',
     );
     return true;
   }
@@ -614,20 +1009,22 @@ class FirebaseRidesRepository implements IRidesRepository {
     required String bodyAr,
     required String bodyEn,
     String? cancellationReason,
+    Set<String>? eligibleStatuses,
+    String targetRoute = '/trips/active',
   }) async {
     final user = _currentUser;
-    if (user == null || user.uid.isEmpty) return;
 
     try {
-      final bookingsSnap = await _firestore
-          .collection(FirestoreCollections.bookings)
-          .where('driverId', isEqualTo: user.uid)
-          .get();
-      for (final doc in bookingsSnap.docs) {
+      final bookingDocs = await _queryBookingsForRide(
+        rideId,
+        driverId: user?.uid,
+      );
+      for (final doc in bookingDocs) {
         final data = doc.data();
-        if (data['rideId']?.toString() != rideId) continue;
         final currentStatus = data['status']?.toString() ?? '';
-        if (currentStatus == BookingStatus.cancelled.name ||
+        if (eligibleStatuses != null) {
+          if (!eligibleStatuses.contains(currentStatus)) continue;
+        } else if (currentStatus == BookingStatus.cancelled.name ||
             currentStatus == BookingStatus.completed.name) {
           continue;
         }
@@ -652,8 +1049,8 @@ class FirebaseRidesRepository implements IRidesRepository {
             firestore: _firestore,
             auth: _injectedAuth,
             recipientId: passengerId,
-            senderId: user.uid,
-            senderName: user.displayName,
+            senderId: user?.uid,
+            senderName: user?.displayName,
             type: notificationType,
             category: 'rides',
             title: titleAr,
@@ -664,7 +1061,7 @@ class FirebaseRidesRepository implements IRidesRepository {
             bodyEn: bodyEn,
             rideId: rideId,
             bookingId: doc.id,
-            targetRoute: '/trips/active',
+            targetRoute: targetRoute,
           );
         }
       }
@@ -677,27 +1074,79 @@ class FirebaseRidesRepository implements IRidesRepository {
     }
   }
 
-  /// Persists rescheduled departure date/time on `rides/{rideId}` without touching immutable fields.
+  /// Persists rescheduled departure date/time (and optional `departureAt`) on
+  /// `rides/{rideId}` and notifies all `pending|confirmed|active` passengers.
+  @override
   Future<bool> rescheduleRide({
     required String rideId,
     required String newDate,
     required String newTime,
+    DateTime? departureAt,
   }) async {
     _lastError = null;
+    final cleanRideId = rideId.trim();
+    if (cleanRideId.isEmpty) return false;
+    final cleanDate = newDate.trim();
+    final cleanTime = newTime.trim();
     try {
       await _firestore
           .collection(FirestoreCollections.rides)
-          .doc(rideId)
+          .doc(cleanRideId)
           .update({
-        'departureDate': newDate.trim(),
-        'departureTime': newTime.trim(),
+        'departureDate': cleanDate,
+        'departureTime': cleanTime,
+        if (departureAt != null)
+          'departureAt': departureAt.toUtc().toIso8601String(),
         'updatedAt': FieldValue.serverTimestamp(),
       });
-      return true;
     } catch (e) {
-      _logError('rescheduleRide($rideId)', e);
+      _logError('rescheduleRide($cleanRideId)', e);
       return false;
     }
+
+    final user = _currentUser;
+    try {
+      final bookingDocs = await _queryBookingsForRide(
+        cleanRideId,
+        driverId: user?.uid,
+      );
+      for (final doc in bookingDocs) {
+        final data = doc.data();
+        final currentStatus = data['status']?.toString() ?? '';
+        if (!const {'pending', 'confirmed', 'active'}
+            .contains(currentStatus)) {
+          continue;
+        }
+        final passengerId = data['passengerId']?.toString().trim() ?? '';
+        if (passengerId.isNotEmpty) {
+          await FirebaseNotificationWriter.send(
+            firestore: _firestore,
+            auth: _injectedAuth,
+            recipientId: passengerId,
+            senderId: user?.uid,
+            senderName: user?.displayName,
+            type: 'ride_rescheduled',
+            category: 'rides',
+            title: 'تغيير موعد الرحلة',
+            titleAr: 'تغيير موعد الرحلة',
+            titleEn: 'Ride rescheduled',
+            body: 'تم تحديث موعد الرحلة إلى $cleanDate الساعة $cleanTime.',
+            bodyAr: 'تم تحديث موعد الرحلة إلى $cleanDate الساعة $cleanTime.',
+            bodyEn: 'Your ride departure has been rescheduled to $cleanDate at $cleanTime.',
+            rideId: cleanRideId,
+            bookingId: doc.id,
+            targetRoute: '/trips/active',
+          );
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseRidesRepository] rescheduleRide($cleanRideId) passenger notifications warning: $e',
+        );
+      }
+    }
+    return true;
   }
 
   /// Updates mutable `driverRating` & `status` on `rides/{rideId}` without overwriting `createdAt`.

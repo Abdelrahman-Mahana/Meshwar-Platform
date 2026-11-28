@@ -8,6 +8,7 @@ import '../data/mock_data.dart';
 import '../data/models/parcel_model.dart';
 import '../data/models/ride_model.dart';
 import '../data/repositories/app_repositories.dart';
+import '../data/repositories/contracts/i_parcels_repository.dart';
 import '../data/repositories/implementations/firebase/firebase_parcels_repository.dart';
 
 class ParcelDisputeRecord {
@@ -42,6 +43,8 @@ class ParcelsProvider extends ChangeNotifier {
   final Map<String, ParcelDisputeRecord> _disputes = {};
   bool _isLoading = false;
   String? _lastError;
+  StreamSubscription<List<ParcelModel>>? _parcelsSub;
+  String? _activeStreamUid;
 
   ParcelsProvider({String? initialUserId})
       : _boundUserId =
@@ -53,8 +56,43 @@ class ParcelsProvider extends ChangeNotifier {
     }
   }
 
+  void _cancelLiveSubscription() {
+    unawaited(_parcelsSub?.cancel());
+    _parcelsSub = null;
+    _activeStreamUid = null;
+  }
+
+  void _bindLiveStream(String uid) {
+    if (!_isLiveBackendMode || AppEnvironment.useDevMocks) return;
+    if (_activeStreamUid == uid && _parcelsSub != null) return;
+    _cancelLiveSubscription();
+    _activeStreamUid = uid;
+
+    final repo = AppRepositories.instance.parcels;
+    try {
+      _parcelsSub = repo.streamParcelsForUser(uid).listen(
+        (remote) {
+          if (_isDisposed || _boundUserId != uid) return;
+          _parcels
+            ..clear()
+            ..addAll(remote);
+          notifyListeners();
+        },
+        onError: (Object e) {
+          if (kDebugMode) {
+            debugPrint('[ParcelsProvider] streamParcelsForUser error: $e');
+          }
+        },
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[ParcelsProvider] _bindLiveStream($uid) warning: $e');
+      }
+    }
+  }
+
   /// Syncs active auth user identity from [AuthProvider], clearing any previous
-  /// account's parcels and disputes on sign-out or user switch and reloading cleanly.
+  /// account's parcels and disputes on sign-out or user switch and re-binding live stream.
   void syncAuthSession({required String? uid}) {
     final clean = uid?.trim();
     final normalizedNext =
@@ -65,17 +103,23 @@ class ParcelsProvider extends ChangeNotifier {
     final uidChanged = previousUid != normalizedNext;
     final shouldClearOnNull = normalizedNext == null &&
         (_isLiveBackendMode || uidChanged) &&
-        (_parcels.isNotEmpty || _disputes.isNotEmpty);
+        (_parcels.isNotEmpty || _disputes.isNotEmpty || _parcelsSub != null);
 
     if (uidChanged || shouldClearOnNull) {
+      _cancelLiveSubscription();
       _parcels.clear();
       _disputes.clear();
       _lastError = null;
       notifyListeners();
 
       if (normalizedNext != null && _isLiveBackendMode) {
+        _bindLiveStream(normalizedNext);
         unawaited(loadParcels());
       }
+    } else if (normalizedNext != null &&
+        _isLiveBackendMode &&
+        _activeStreamUid != normalizedNext) {
+      _bindLiveStream(normalizedNext);
     }
   }
 
@@ -90,10 +134,32 @@ class ParcelsProvider extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _cancelLiveSubscription();
     super.dispose();
   }
 
   List<ParcelModel> get parcels => List.unmodifiable(_parcels);
+  List<ParcelModel> get openParcels => List.unmodifiable(
+        _parcels.where(
+          (p) =>
+              p.status == ParcelStatusStep.requested &&
+              !p.isCancelled &&
+              !p.isDisputed &&
+              (p.driverId == null ||
+                  p.driverId!.trim().isEmpty ||
+                  p.driverId == _boundUserId),
+        ),
+      );
+  List<ParcelModel> get mySentParcels => List.unmodifiable(
+        _parcels.where(
+          (p) => _boundUserId != null && p.senderId == _boundUserId,
+        ),
+      );
+  List<ParcelModel> get myCarrierParcels => List.unmodifiable(
+        _parcels.where(
+          (p) => _boundUserId != null && p.driverId == _boundUserId,
+        ),
+      );
   bool get isLoading => _isLoading;
   String? get lastError => _lastError;
   ParcelModel? get currentTrackingParcel {
@@ -266,11 +332,229 @@ class ParcelsProvider extends ChangeNotifier {
       pickupOtp: pickupOtp,
       deliveryOtp: deliveryOtp,
       status: initialStatus,
+      rawStatus: initialStatus.name,
     );
+    _lastError = null;
     _parcels.insert(0, newParcel);
     notifyListeners();
-    AppRepositories.instance.parcels.createParcel(newParcel).ignore();
+    unawaited(
+      AppRepositories.instance.parcels.createParcel(newParcel).then(
+        (persisted) {
+          final idx = _parcels.indexWhere((p) => p.id == persisted.id);
+          if (idx != -1) {
+            _parcels[idx] = persisted;
+            notifyListeners();
+          }
+        },
+        onError: (Object e) {
+          _lastError = e.toString();
+          if (kDebugMode) {
+            debugPrint('[ParcelsProvider] sendParcel(${newParcel.id}) failed: $e');
+          }
+          notifyListeners();
+        },
+      ),
+    );
     return newParcel;
+  }
+
+  /// Awaited variant of [sendParcel] that persists to Firestore, records
+  /// [lastError] on failure, and returns the persisted [ParcelModel] (or `null` on error).
+  Future<ParcelModel?> sendParcelAsync({
+    String driverName = '',
+    String? driverId,
+    RideModel? ride,
+    String? route,
+    String? fromCity,
+    String? toCity,
+    String? stopoverCity,
+    required String description,
+    ParcelSize size = ParcelSize.small,
+    double weightKg = 1.0,
+    int estimatedValue = 100,
+    required String receiverName,
+    required String receiverPhone,
+    String? senderId,
+    String? senderName,
+    String? senderPhone,
+    int? fee,
+  }) async {
+    _lastError = null;
+    final authUser = _resolveCurrentAuthUser();
+    final resolvedSenderId = (senderId != null && senderId.trim().isNotEmpty)
+        ? senderId.trim()
+        : ((authUser != null && authUser.uid.isNotEmpty)
+            ? authUser.uid
+            : (_boundUserId ??
+                (_isLiveBackendMode ? '' : MockData.currentUser.id)));
+    final resolvedSenderName =
+        (senderName != null && senderName.trim().length >= 2)
+            ? senderName.trim()
+            : ((authUser?.displayName != null &&
+                    authUser!.displayName!.trim().length >= 2)
+                ? authUser.displayName!.trim()
+                : (_isLiveBackendMode ? '' : MockData.currentUser.fullName));
+    final resolvedSenderPhone =
+        (senderPhone != null && senderPhone.trim().isNotEmpty)
+            ? senderPhone.trim()
+            : (authUser?.phoneNumber?.trim().isNotEmpty == true
+                ? authUser!.phoneNumber!.trim()
+                : (_isLiveBackendMode ? '' : MockData.currentUser.phone));
+
+    final resolvedDriverName = driverName.trim().isNotEmpty
+        ? driverName.trim()
+        : (ride?.driverName.trim() ?? '');
+    final resolvedDriverId = (driverId != null && driverId.trim().isNotEmpty)
+        ? driverId.trim()
+        : ride?.driverId;
+    final resolvedFrom = (fromCity != null && fromCity.trim().isNotEmpty)
+        ? fromCity.trim()
+        : ride?.fromCity;
+    final resolvedTo = (toCity != null && toCity.trim().isNotEmpty)
+        ? toCity.trim()
+        : ride?.toCity;
+    final resolvedStopover =
+        (stopoverCity != null && stopoverCity.trim().isNotEmpty)
+            ? stopoverCity.trim()
+            : ride?.stopoverCity;
+    final resolvedRoute = (route != null && route.trim().isNotEmpty)
+        ? route.trim()
+        : ((resolvedFrom != null && resolvedTo != null)
+            ? '$resolvedFrom ← $resolvedTo${ride != null ? " · ${ride.departureTime}" : ""}'
+            : 'Route Parcel');
+    final resolvedFee = fee ?? ride?.parcelPrice ?? 25;
+    final pickupOtp = _generate4DigitOtp();
+    var deliveryOtp = _generate4DigitOtp();
+    if (deliveryOtp == pickupOtp) {
+      deliveryOtp = _generate4DigitOtp();
+    }
+    final initialStatus =
+        (ride != null && ride.isInstantBooking && resolvedDriverName.isNotEmpty)
+            ? ParcelStatusStep.accepted
+            : ParcelStatusStep.requested;
+
+    final newParcel = ParcelModel(
+      id: 'parcel_${DateTime.now().millisecondsSinceEpoch}',
+      senderId: resolvedSenderId,
+      senderName: resolvedSenderName,
+      senderPhone: resolvedSenderPhone,
+      driverId: resolvedDriverId,
+      driverName: resolvedDriverName,
+      fromCity: resolvedFrom,
+      toCity: resolvedTo,
+      stopoverCity: resolvedStopover,
+      route: resolvedRoute,
+      description: description.trim(),
+      size: size,
+      weightKg: weightKg.clamp(0.1, 50.0),
+      estimatedValue: estimatedValue.clamp(0, 100000),
+      receiverName: receiverName.trim(),
+      receiverPhone: receiverPhone.trim(),
+      fee: resolvedFee.clamp(0, 10000),
+      pickupOtp: pickupOtp,
+      deliveryOtp: deliveryOtp,
+      status: initialStatus,
+      rawStatus: initialStatus.name,
+    );
+
+    _parcels.insert(0, newParcel);
+    notifyListeners();
+    try {
+      final persisted =
+          await AppRepositories.instance.parcels.createParcel(newParcel);
+      final idx = _parcels.indexWhere((p) => p.id == persisted.id);
+      if (idx != -1) {
+        _parcels[idx] = persisted;
+        notifyListeners();
+      }
+      return persisted;
+    } catch (e) {
+      _parcels.removeWhere((p) => p.id == newParcel.id);
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[ParcelsProvider] sendParcelAsync(${newParcel.id}) failed: $e');
+      }
+      notifyListeners();
+      return null;
+    }
+  }
+
+  /// Accepts an open/requested parcel as the currently signed-in carrier,
+  /// persisting `assignDriver` to Firestore and surfacing [lastError] on failure.
+  Future<bool> acceptParcelRequest(
+    String parcelId, {
+    String? driverName,
+    String? driverId,
+  }) async {
+    _lastError = null;
+    final cleanId = parcelId.trim();
+    if (cleanId.isEmpty) {
+      _lastError = 'Invalid parcelId';
+      notifyListeners();
+      return false;
+    }
+
+    final authUser = _resolveCurrentAuthUser();
+    final resolvedDriverId = (driverId != null && driverId.trim().isNotEmpty)
+        ? driverId.trim()
+        : ((authUser != null && authUser.uid.isNotEmpty)
+            ? authUser.uid
+            : (_boundUserId ?? ''));
+    if (resolvedDriverId.isEmpty && _isLiveBackendMode) {
+      _lastError = 'Authentication required to accept a parcel.';
+      notifyListeners();
+      return false;
+    }
+    final resolvedDriverName =
+        (driverName != null && driverName.trim().length >= 2)
+            ? driverName.trim()
+            : ((authUser?.displayName != null &&
+                    authUser!.displayName!.trim().length >= 2)
+                ? authUser.displayName!.trim()
+                : (_isLiveBackendMode
+                    ? 'مسافر مشوار'
+                    : MockData.currentUser.fullName));
+
+    final index = _parcels.indexWhere((p) => p.id == cleanId);
+    final previous = index != -1 ? _parcels[index] : null;
+    if (index != -1 && previous != null) {
+      _parcels[index] = previous.copyWith(
+        driverId: resolvedDriverId.isNotEmpty ? resolvedDriverId : previous.driverId,
+        driverName: resolvedDriverName,
+        status: ParcelStatusStep.accepted,
+      );
+      notifyListeners();
+    }
+
+    final repo = AppRepositories.instance.parcels;
+    try {
+      final ok = await repo.assignDriver(
+        parcelId: cleanId,
+        driverId: resolvedDriverId,
+        driverName: resolvedDriverName,
+      );
+      if (!ok) {
+        if (index != -1 && previous != null && index < _parcels.length) {
+          _parcels[index] = previous;
+        }
+        _lastError = (repo is FirebaseParcelsRepository && repo.lastError != null)
+            ? repo.lastError
+            : 'Failed to accept parcel request.';
+        notifyListeners();
+        return false;
+      }
+      return true;
+    } catch (e) {
+      if (index != -1 && previous != null && index < _parcels.length) {
+        _parcels[index] = previous;
+      }
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[ParcelsProvider] acceptParcelRequest($cleanId) failed: $e');
+      }
+      notifyListeners();
+      return false;
+    }
   }
 
   /// Matches an unassigned standalone route parcel request to a traveler's [RideModel].
@@ -451,7 +735,11 @@ class ParcelsProvider extends ChangeNotifier {
       final boundedDesc = taggedDesc.length > 240
           ? '${taggedDesc.substring(0, 237)}...'
           : taggedDesc;
-      updatedParcel = current.copyWith(description: boundedDesc);
+      updatedParcel = current.copyWith(
+        description: boundedDesc,
+        isDisputed: true,
+        rawStatus: 'disputed',
+      );
       _parcels[targetIdx] = updatedParcel;
     }
 
