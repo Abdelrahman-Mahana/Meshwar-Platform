@@ -34,7 +34,9 @@ rules_version = '2';
 //      - idFrontImage: string (optional, <= 500 chars, sensitive ID photo)
 //      - idBackImage: string (optional, <= 500 chars, sensitive ID photo)
 //      - selfieImage: string (optional, <= 500 chars, sensitive verification photo)
-//      - idRejectionReason: string (optional, <= 500 chars)
+//      - idRejectionReason: string (optional, 0-500 chars)
+//      - accountStatus: string (optional, enum: 'active', 'suspended', 'banned', admin-managed)
+//      - suspensionReason: string (optional, 0-500 chars, admin-managed)
 //      - walletBalance: number (required, >= 0, server/admin managed ledger)
 //      - rating: number (required, 0.0 - 5.0, computed by server)
 //      - completedRides: int (required, >= 0, computed by server)
@@ -56,6 +58,7 @@ rules_version = '2';
 //      - dropoffPoint: string (required, 1-200 chars)
 //      - departureTime: string (required, 1-50 chars)
 //      - departureDate: string (required, 1-50 chars)
+//      - departureAt: timestamp | ISO string (optional)
 //      - remainingSeats: int (required, 0 - 10)
 //      - totalSeats: int (optional, 1 - 10)
 //      - pricePerSeat: number (required, 0 - 5000 EGP)
@@ -67,7 +70,7 @@ rules_version = '2';
 //      - driverRating: number (optional, 0.0 - 5.0)
 //      - rating: number (optional, 0.0 - 5.0)
 //      - ratingsCount: int (optional, >= 0)
-//      - status: string (optional, enum: 'active', 'completed', 'cancelled')
+//      - status: string (optional, enum: 'active', 'in_transit', 'completed', 'cancelled')
 //      - createdAt: timestamp (optional, immutable)
 //      - updatedAt: timestamp (optional)
 //
@@ -100,6 +103,7 @@ rules_version = '2';
 //      - adId: string (required, immutable) - Must match parent adId
 //      - driverId: string (required, immutable) - Must match request.auth.uid
 //      - driverName: string (required, 2-100 chars)
+//      - driverPhone: string (optional, 0-30 chars)
 //      - offerPrice: number (required, 1 - 50000 EGP)
 //      - timeText: string (required, 1-150 chars)
 //      - status: string (required, enum: 'pending', 'accepted', 'rejected', 'withdrawn')
@@ -327,7 +331,7 @@ rules_version = '2';
 //             paymentProofUrl, paymentReference, paymentVerifiedBy, paymentVerifiedAtUtc,
 //             status, offerCount (int >= 0), selectedOfferId, acceptedOfferId,
 //             assignedProviderId, assignedProviderName, runnerId, runnerName,
-//             agreedAmountMinor, agreedFeeMinor, agreedPrice, handoverCode,
+//             agreedAmountMinor, agreedFeeMinor, agreedPrice, handoverCode, submittedHandoverCode,
 //             isHandoverVerified, cancellationReason, disputeReason, moderationNotes,
 //             completedAtUtc, completedAt,
 //             referenceImageUrls (list <= 5), invoiceImageUrls (list <= 5),
@@ -388,8 +392,10 @@ service cloud.firestore {
     function isAdmin() {
       return isAuthenticated() && (
         request.auth.token.get('admin', false) == true ||
-        request.auth.token.get('role', '') == 'admin' ||
-        request.auth.token.get('role', '') == 'superAdmin'
+        request.auth.token.get('role', '') in [
+          'admin', 'superAdmin', 'reviewAdmin',
+          'supportAdmin', 'financeAdmin', 'devopsAdmin'
+        ]
       );
     }
 
@@ -655,8 +661,9 @@ service cloud.firestore {
         'birthDate', 'email', 'emergencyContactName', 'emergencyContactPhone',
         'occupation', 'smokingPreference', 'tripVibe', 'ladiesOnlyPreference',
         'idVerificationStatus', 'nationalId', 'idFrontImage', 'idBackImage',
-        'selfieImage', 'idRejectionReason', 'walletBalance', 'rating',
-        'completedRides', 'completedParcels', 'createdAt', 'updatedAt'
+        'selfieImage', 'idRejectionReason', 'accountStatus', 'suspensionReason',
+        'walletBalance', 'rating', 'completedRides', 'completedParcels',
+        'createdAt', 'updatedAt'
       ];
       let required = [
         'id', 'fullName', 'phone', 'gender', 'isVerified',
@@ -692,7 +699,9 @@ service cloud.firestore {
         validOptionalUrl(data, 'idFrontImage') &&
         validOptionalUrl(data, 'idBackImage') &&
         validOptionalUrl(data, 'selfieImage') &&
-        validOptionalString(data, 'idRejectionReason', 1, 500);
+        validOptionalString(data, 'idRejectionReason', 0, 500) &&
+        (!('accountStatus' in data) || data.accountStatus == null || data.accountStatus in ['active', 'suspended', 'banned']) &&
+        validOptionalString(data, 'suspensionReason', 0, 500);
     }
 
     // Validator for rides/{rideId}
@@ -700,7 +709,8 @@ service cloud.firestore {
       let allowed = [
         'id', 'driverId', 'driverName', 'driverCar', 'driverPhone',
         'fromCity', 'toCity', 'pickupPoint', 'dropoffPoint',
-        'departureTime', 'departureDate', 'remainingSeats', 'totalSeats',
+        'departureTime', 'departureDate', 'departureAt',
+        'remainingSeats', 'totalSeats',
         'pricePerSeat', 'acceptsParcels', 'parcelPrice', 'isVerified',
         'isLadiesOnly', 'isInstantBooking', 'driverRating', 'rating',
         'ratingsCount', 'status', 'createdAt', 'updatedAt'
@@ -723,6 +733,7 @@ service cloud.firestore {
         validString(data.dropoffPoint, 1, 200) &&
         validString(data.departureTime, 1, 50) &&
         validString(data.departureDate, 1, 50) &&
+        isValidOptTimestampOrIsoString(data.get('departureAt', null)) &&
         data.remainingSeats is int && data.remainingSeats >= 0 && data.remainingSeats <= 10 &&
         (!('totalSeats' in data) || data.totalSeats == null || (data.totalSeats is int && data.totalSeats >= 1 && data.totalSeats <= 10)) &&
         data.pricePerSeat is number && data.pricePerSeat >= 0 && data.pricePerSeat <= 5000 &&
@@ -734,7 +745,7 @@ service cloud.firestore {
         (!('driverRating' in data) || data.driverRating == null || (data.driverRating is number && data.driverRating >= 0 && data.driverRating <= 5)) &&
         (!('rating' in data) || data.rating == null || (data.rating is number && data.rating >= 0 && data.rating <= 5)) &&
         (!('ratingsCount' in data) || data.ratingsCount == null || (data.ratingsCount is int && data.ratingsCount >= 0 && data.ratingsCount <= 100000)) &&
-        (!('status' in data) || data.status == null || data.status in ['active', 'completed', 'cancelled']) &&
+        (!('status' in data) || data.status == null || data.status in ['active', 'in_transit', 'completed', 'cancelled']) &&
         isValidOptTimestampOrIsoString(data.get('createdAt', null)) &&
         isValidOptTimestampOrIsoString(data.get('updatedAt', null));
     }
@@ -808,8 +819,9 @@ service cloud.firestore {
     // Validator for board_ads/{adId}/offers/{offerId}
     function isValidBoardOffer(data) {
       let allowed = [
-        'id', 'adId', 'driverId', 'driverName', 'offerPrice',
-        'timeText', 'status', 'notes', 'createdAt', 'updatedAt', 'respondedAt'
+        'id', 'adId', 'driverId', 'driverName', 'driverPhone',
+        'offerPrice', 'timeText', 'status', 'notes',
+        'createdAt', 'updatedAt', 'respondedAt'
       ];
       let required = [
         'id', 'adId', 'driverId', 'driverName', 'offerPrice', 'timeText', 'status'
@@ -820,6 +832,7 @@ service cloud.firestore {
         validString(data.adId, 1, 128) &&
         validString(data.driverId, 1, 128) &&
         validString(data.driverName, 2, 100) &&
+        validOptionalString(data, 'driverPhone', 0, 30) &&
         data.offerPrice is number && data.offerPrice > 0 && data.offerPrice <= 50000 &&
         validString(data.timeText, 1, 150) &&
         data.status in ['pending', 'accepted', 'rejected', 'withdrawn'] &&
@@ -896,17 +909,23 @@ service cloud.firestore {
             prev.status in ['requested', 'pending'] &&
             changed.hasOnly(['status', 'updatedAt'])
           ) ||
-          // Verified traveler claiming an open/pending unassigned parcel
+          // Authenticated non-sender carrier accepting an open/unassigned OR pre-selected parcel
           (
             prev.status in ['requested', 'pending'] &&
             next.status == 'accepted' &&
-            prev.senderId != request.auth.uid &&
-            prev.get('driverId', '') in [null, ''] &&
+            request.auth.uid != prev.get('senderId', '') &&
+            prev.get('driverId', '') in [null, '', request.auth.uid] &&
             next.driverId == request.auth.uid &&
-            changed.hasOnly(['driverId', 'driverName', 'status', 'updatedAt']) &&
-            isVerifiedDriver()
+            changed.hasOnly(['driverId', 'driverName', 'status', 'updatedAt'])
           ) ||
-          // Assigned driver status transitions with strict OTP verification
+          // Sender or assigned carrier opening a dispute on an active parcel
+          (
+            (prev.senderId == request.auth.uid || prev.get('driverId', '') == request.auth.uid) &&
+            prev.status in ['accepted', 'handedOver', 'inTransit'] &&
+            next.status == 'disputed' &&
+            changed.hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Assigned driver status transitions with strict Dual-OTP verification
           (
             prev.get('driverId', null) == request.auth.uid &&
             (
@@ -932,18 +951,14 @@ service cloud.firestore {
                 next.status == 'inTransit' &&
                 changed.hasOnly(['status', 'updatedAt'])
               ) ||
-              // Delivered: Carrier MUST supply matching delivery OTP whenever deliveryOtp is set
+              // Delivered: Carrier MUST supply matching delivery OTP from handedOver or inTransit
               (
-                prev.status == 'inTransit' &&
+                prev.status in ['handedOver', 'inTransit'] &&
                 next.status == 'delivered' &&
                 changed.hasOnly(['status', 'submittedDeliveryOtp', 'updatedAt']) &&
-                (
-                  !(prev.get('deliveryOtp', null) is string && prev.deliveryOtp.size() >= 4) ||
-                  (
-                    'submittedDeliveryOtp' in next &&
-                    next.submittedDeliveryOtp == prev.deliveryOtp
-                  )
-                )
+                prev.get('deliveryOtp', null) is string &&
+                prev.deliveryOtp.size() >= 4 &&
+                next.get('submittedDeliveryOtp', '') == prev.deliveryOtp
               )
             )
           )
@@ -1552,7 +1567,8 @@ service cloud.firestore {
         'selectedOfferId', 'acceptedOfferId',
         'assignedProviderId', 'assignedProviderName', 'runnerId', 'runnerName',
         'agreedAmountMinor', 'agreedFeeMinor', 'agreedPrice', 'handoverCode',
-        'isHandoverVerified', 'cancellationReason', 'disputeReason', 'moderationNotes',
+        'submittedHandoverCode', 'isHandoverVerified', 'cancellationReason',
+        'disputeReason', 'moderationNotes',
         'completedAtUtc', 'completedAt', 'referenceImageUrls',
         'invoiceImageUrls', 'sourceRequestId', 'scheduledBy',
         'createdAt', 'updatedAt'
@@ -1591,6 +1607,7 @@ service cloud.firestore {
         data.get('agreedAmountMinor', null) == null &&
         data.get('agreedFeeMinor', null) == null &&
         data.get('isHandoverVerified', false) in [null, false] &&
+        data.get('submittedHandoverCode', null) == null &&
         data.get('cancellationReason', null) == null &&
         data.get('disputeReason', null) == null &&
         data.get('moderationNotes', null) == null &&
@@ -1614,17 +1631,17 @@ service cloud.firestore {
         (!('referenceImageUrls' in data) || data.referenceImageUrls == null || isValidUrlListMax5(data.referenceImageUrls));
     }
 
-    // Lean client update schema validator (key whitelist & updatedAt; invoice URL list validated in provider branch)
-    function isValidWorkRequestClientUpdate(data, prev) {
+    // Shared update schema invariants for work_requests/{requestId} (evaluated once per update to keep AST < 850 nodes)
+    function isValidWorkRequestSharedUpdate(data, prev) {
       return (data.keys() == prev.keys() || hasValidWorkRequestKeys(data)) &&
-        (data.get('updatedAt', null) == prev.get('updatedAt', null) || isValidOptTimestampOrIsoString(data.get('updatedAt', null)));
+        isValidOptStringVal(data.get('submittedHandoverCode', null), 0, 16) &&
+        (data.get('updatedAt', null) == prev.get('updatedAt', null) || isValidOptTimestampOrIsoString(data.get('updatedAt', null))) &&
+        (data.get('invoiceImageUrls', null) == prev.get('invoiceImageUrls', null) || data.get('invoiceImageUrls', null) == null || isValidUrlListMax5(data.invoiceImageUrls));
     }
 
-    // Full update validator for admin work_requests/{requestId} edits (pair with areImmutableFieldsUnchanged)
+    // Full update validator for admin work_requests/{requestId} edits (paired with isValidWorkRequestSharedUpdate & areImmutableFieldsUnchanged)
     function isValidWorkRequestUpdate(data, prev) {
-      let changed = data.diff(prev).affectedKeys();
-      return (data.keys() == prev.keys() || hasValidWorkRequestKeys(data)) &&
-        data.category == 'worksite_supply' &&
+      return data.category == 'worksite_supply' &&
         data.status in [
           'open', 'offer_received', 'accepted', 'in_progress',
           'picked_up', 'in_transit', 'delivered', 'delivered_pending_confirmation',
@@ -1645,11 +1662,9 @@ service cloud.firestore {
         isValidOptStringVal(data.get('disputeReason', null), 0, 500) &&
         isValidOptStringVal(data.get('moderationNotes', null), 0, 1000) &&
         isValidOptStringVal(data.get('handoverCode', null), 4, 12) &&
-        isValidOptTimestampOrIsoString(data.get('updatedAt', null)) &&
-        (!('pickupLocation' in changed) || isValidLocationField(data.pickupLocation)) &&
-        (!('deliveryLocation' in changed) || isValidLocationField(data.deliveryLocation)) &&
-        (!('referenceImageUrls' in changed) || data.get('referenceImageUrls', null) == null || isValidUrlListMax5(data.referenceImageUrls)) &&
-        (!('invoiceImageUrls' in changed) || data.get('invoiceImageUrls', null) == null || isValidUrlListMax5(data.invoiceImageUrls));
+        (data.pickupLocation == prev.pickupLocation || isValidLocationField(data.pickupLocation)) &&
+        (data.deliveryLocation == prev.deliveryLocation || isValidLocationField(data.deliveryLocation)) &&
+        (data.get('referenceImageUrls', null) == prev.get('referenceImageUrls', null) || data.get('referenceImageUrls', null) == null || isValidUrlListMax5(data.referenceImageUrls));
     }
 
     function isActiveWorkRequestStatus(status) {
@@ -1661,117 +1676,127 @@ service cloud.firestore {
 
     // Spark-mode non-requester offerCount +1 increment & open -> offer_received transition
     function isValidWorkRequestOfferCountIncrement(prev, next) {
-      let changed = next.diff(prev).affectedKeys();
       return prev.requesterId != request.auth.uid &&
         prev.status in ['open', 'offer_received'] &&
         next.status == 'offer_received' &&
-        changed.hasOnly(['offerCount', 'status', 'updatedAt']) &&
         next.offerCount is int &&
         prev.offerCount is int &&
         next.offerCount == prev.offerCount + 1 &&
-        next.offerCount <= 1000;
+        next.offerCount <= 1000 &&
+        next.diff(prev).affectedKeys().hasOnly(['offerCount', 'status', 'updatedAt']);
     }
 
-    // Requester update validator (each branch strictly whitelists changed keys via changed.hasOnly)
+    // Requester update validator (scalar status/role guards precede diff() to minimize AST evaluation cost)
     function isValidWorkRequestRequesterUpdate(prev, next) {
-      let changed = next.diff(prev).affectedKeys();
       return prev.requesterId == request.auth.uid && (
         // Cancel open/offer_received request
         (
           prev.status in ['open', 'offer_received'] &&
           next.status == 'cancelled' &&
-          changed.hasOnly(['status', 'cancellationReason', 'updatedAt']) &&
-          isValidOptStringVal(next.get('cancellationReason', null), 0, 500)
+          isValidOptStringVal(next.get('cancellationReason', null), 0, 500) &&
+          next.diff(prev).affectedKeys().hasOnly(['status', 'cancellationReason', 'updatedAt'])
         ) ||
         // Open dispute on active request
         (
-          isActiveWorkRequestStatus(prev.status) &&
           next.status == 'disputed' &&
-          changed.hasOnly(['status', 'disputeReason', 'updatedAt']) &&
-          isValidOptStringVal(next.get('disputeReason', null), 0, 500)
+          isActiveWorkRequestStatus(prev.status) &&
+          isValidOptStringVal(next.get('disputeReason', null), 0, 500) &&
+          next.diff(prev).affectedKeys().hasOnly(['status', 'disputeReason', 'updatedAt'])
         ) ||
         // Submit manual bank transfer proof
         (
-          changed.hasOnly(['paymentStatus', 'paymentProofUrl', 'paymentReference', 'updatedAt']) &&
-          !(prev.status in ['cancelled', 'completed']) &&
           prev.paymentMethod == 'bank_transfer_manual' &&
           prev.paymentStatus == 'unpaid' &&
           next.paymentStatus == 'transfer_proof_submitted' &&
           next.status == prev.status &&
+          !(prev.status in ['cancelled', 'completed']) &&
           'paymentProofUrl' in next &&
           isValidMvpUrl(next.paymentProofUrl) &&
-          isValidOptStringVal(next.get('paymentReference', null), 0, 128)
+          isValidOptStringVal(next.get('paymentReference', null), 0, 128) &&
+          next.diff(prev).affectedKeys().hasOnly(['paymentStatus', 'paymentProofUrl', 'paymentReference', 'updatedAt'])
         ) ||
         // Spark-mode offer acceptance (open|offer_received -> accepted)
         (
           prev.status in ['open', 'offer_received'] &&
           next.status == 'accepted' &&
-          changed.hasOnly([
-            'status', 'acceptedOfferId', 'selectedOfferId',
-            'runnerId', 'assignedProviderId', 'runnerName', 'assignedProviderName',
-            'agreedPrice', 'agreedAmountMinor', 'agreedFeeMinor',
-            'handoverCode', 'updatedAt'
-          ]) &&
           (
-            ('acceptedOfferId' in changed && validString(next.acceptedOfferId, 1, 128)) ||
-            ('selectedOfferId' in changed && validString(next.selectedOfferId, 1, 128))
+            (next.get('acceptedOfferId', null) != prev.get('acceptedOfferId', null) && validString(next.get('acceptedOfferId', null), 1, 128)) ||
+            (next.get('selectedOfferId', null) != prev.get('selectedOfferId', null) && validString(next.get('selectedOfferId', null), 1, 128))
           ) &&
           (
-            ('runnerId' in changed && validString(next.runnerId, 1, 128) && next.runnerId != request.auth.uid) ||
-            ('assignedProviderId' in changed && validString(next.assignedProviderId, 1, 128) && next.assignedProviderId != request.auth.uid)
+            (next.get('runnerId', null) != prev.get('runnerId', null) && validString(next.get('runnerId', null), 1, 128) && next.runnerId != request.auth.uid) ||
+            (next.get('assignedProviderId', null) != prev.get('assignedProviderId', null) && validString(next.get('assignedProviderId', null), 1, 128) && next.assignedProviderId != request.auth.uid)
           ) &&
           isValidOptStringVal(next.get('runnerName', null), 1, 120) &&
           isValidOptStringVal(next.get('assignedProviderName', null), 1, 120) &&
           isValidOptNumberRange(next.get('agreedPrice', null), 1, 50000000) &&
           isValidOptIntRange(next.get('agreedAmountMinor', null), 1, 50000000) &&
           isValidOptIntRange(next.get('agreedFeeMinor', null), 0, 50000000) &&
-          isValidOptStringVal(next.get('handoverCode', null), 4, 12)
+          isValidOptStringVal(next.get('handoverCode', null), 4, 12) &&
+          next.diff(prev).affectedKeys().hasOnly([
+            'status', 'acceptedOfferId', 'selectedOfferId',
+            'runnerId', 'assignedProviderId', 'runnerName', 'assignedProviderName',
+            'agreedPrice', 'agreedAmountMinor', 'agreedFeeMinor',
+            'handoverCode', 'updatedAt'
+          ])
         ) ||
         // Spark-mode handover completion confirmation (in_progress|delivered|delivered_pending_confirmation -> completed)
         (
-          prev.status in ['in_progress', 'delivered', 'delivered_pending_confirmation'] &&
           next.status == 'completed' &&
-          changed.hasOnly(['status', 'completedAt', 'completedAtUtc', 'isHandoverVerified', 'updatedAt']) &&
-          ('completedAt' in changed || 'completedAtUtc' in changed) &&
+          prev.status in ['in_progress', 'delivered', 'delivered_pending_confirmation'] &&
+          (
+            next.get('completedAt', null) != prev.get('completedAt', null) ||
+            next.get('completedAtUtc', null) != prev.get('completedAtUtc', null)
+          ) &&
           isValidOptTimestampOrIsoString(next.get('completedAt', null)) &&
           isValidOptTimestampOrIsoString(next.get('completedAtUtc', null)) &&
-          (!('isHandoverVerified' in changed) || next.isHandoverVerified == true)
+          (
+            next.get('isHandoverVerified', null) == prev.get('isHandoverVerified', null) ||
+            next.get('isHandoverVerified', false) == true
+          ) &&
+          next.diff(prev).affectedKeys().hasOnly(['status', 'completedAt', 'completedAtUtc', 'isHandoverVerified', 'updatedAt'])
         )
       );
     }
 
-    // Approved assigned provider stage progression validator (strictly whitelisted keys via changed.hasOnly)
+    // Approved assigned provider stage progression & Spark 6-char handover completion validator
     function isValidWorkRequestProviderUpdate(prev, next) {
-      let changed = next.diff(prev).affectedKeys();
-      return prev.assignedProviderId == request.auth.uid &&
-        isApprovedProvider(request.auth.uid) &&
-        next.status != 'completed' &&
-        (!('invoiceImageUrls' in changed) || next.get('invoiceImageUrls', null) == null || isValidUrlListMax5(next.invoiceImageUrls)) && (
+      return (
+          (prev.get('assignedProviderId', null) != null && prev.assignedProviderId == request.auth.uid) ||
+          (prev.get('assignedProviderId', null) == null && prev.get('runnerId', '') == request.auth.uid)
+        ) &&
+        isApprovedProvider(request.auth.uid) && (
           (
-            changed.hasOnly(['status', 'invoiceImageUrls', 'updatedAt']) && (
+            next.status != 'completed' && (
               (prev.status == 'accepted' && next.status == 'in_progress') ||
               (prev.status == 'in_progress' && next.status == 'picked_up') ||
               (prev.status == 'picked_up' && next.status == 'in_transit') ||
               (prev.status == 'in_transit' && next.status == 'delivered_pending_confirmation') ||
               (isActiveWorkRequestStatus(prev.status) && next.status == prev.status)
-            )
+            ) &&
+            next.diff(prev).affectedKeys().hasOnly(['status', 'invoiceImageUrls', 'updatedAt'])
           ) ||
           (
-            isActiveWorkRequestStatus(prev.status) &&
             next.status == 'disputed' &&
-            changed.hasOnly(['status', 'invoiceImageUrls', 'disputeReason', 'updatedAt']) &&
-            isValidOptStringVal(next.get('disputeReason', null), 0, 500)
+            isActiveWorkRequestStatus(prev.status) &&
+            isValidOptStringVal(next.get('disputeReason', null), 0, 500) &&
+            next.diff(prev).affectedKeys().hasOnly(['status', 'invoiceImageUrls', 'disputeReason', 'updatedAt'])
+          ) ||
+          (
+            next.status == 'completed' &&
+            prev.status in ['in_transit', 'delivered', 'delivered_pending_confirmation'] &&
+            prev.get('handoverCode', null) is string &&
+            prev.handoverCode != '' &&
+            next.get('submittedHandoverCode', '') == prev.handoverCode &&
+            next.get('isHandoverVerified', false) == true &&
+            isValidOptTimestampOrIsoString(next.get('completedAt', null)) &&
+            isValidOptTimestampOrIsoString(next.get('completedAtUtc', null)) &&
+            next.diff(prev).affectedKeys().hasOnly([
+              'status', 'submittedHandoverCode', 'isHandoverVerified',
+              'completedAt', 'completedAtUtc', 'updatedAt'
+            ])
           )
         );
-    }
-
-    // Unified client update guard
-    function isValidWorkRequestClientTransition(prev, next) {
-      return isValidWorkRequestClientUpdate(next, prev) && (
-        isValidWorkRequestRequesterUpdate(prev, next) ||
-        isValidWorkRequestProviderUpdate(prev, next) ||
-        isValidWorkRequestOfferCountIncrement(prev, next)
-      );
     }
 
     // Validator for work_offers/{offerId}
@@ -1868,7 +1893,11 @@ service cloud.firestore {
                 (!('actorRole' in data) || data.actorRole == null || data.actorRole == 'requester')
               ) ||
               (
-                requestDoc(reqId).data.assignedProviderId == request.auth.uid &&
+                (
+                  requestDoc(reqId).data.get('assignedProviderId', null) != null
+                    ? requestDoc(reqId).data.assignedProviderId
+                    : requestDoc(reqId).data.get('runnerId', '')
+                ) == request.auth.uid &&
                 (!('actorRole' in data) || data.actorRole == null || data.actorRole == 'provider')
               )
             )
@@ -1946,8 +1975,8 @@ service cloud.firestore {
         validOptionalString(data, 'senderId', 1, 128) &&
         validOptionalString(data, 'senderName', 1, 120) &&
         validOptionalString(data, 'title', 1, 200) &&
-        validOptionalString(data, 'titleAr', 1, 200) &&
-        validOptionalString(data, 'titleEn', 1, 200) &&
+        validOptionalString(data, 'titleAr', 0, 200) &&
+        validOptionalString(data, 'titleEn', 0, 200) &&
         validOptionalString(data, 'body', 0, 1000) &&
         validOptionalString(data, 'bodyAr', 0, 1000) &&
         validOptionalString(data, 'bodyEn', 0, 1000) &&
@@ -1961,7 +1990,7 @@ service cloud.firestore {
         validOptionalString(data, 'bookingId', 1, 128) &&
         validOptionalString(data, 'parcelId', 1, 128) &&
         validOptionalString(data, 'targetRoute', 1, 500) &&
-        validOptionalString(data, 'actionUrl', 1, 500) &&
+        validOptionalString(data, 'actionUrl', 0, 300) &&
         (!('data' in data) || data.data == null || (data.data is map && data.data.keys().size() <= 15)) &&
         data.isRead is bool &&
         isValidOptTimestampOrIsoString(data.get('readAt', null)) &&
@@ -1969,23 +1998,32 @@ service cloud.firestore {
         isValidOptTimestampOrIsoString(data.get('updatedAt', null));
     }
 
-    // Strict validator for cross-account client notification creation
+    // Strict validator for cross-account & narrow self-reminder client notification creation
     function isValidClientNotificationCreate(data, notificationId) {
       let clientAllowed = [
         'id', 'userId', 'senderId', 'senderName', 'type', 'category',
-        'title', 'body', 'isRead', 'createdAt', 'updatedAt', 'readAt',
+        'title', 'titleAr', 'titleEn', 'body', 'bodyAr', 'bodyEn',
+        'isRead', 'createdAt', 'updatedAt', 'readAt',
         'requestId', 'adId', 'offerId', 'conversationId',
-        'rideId', 'bookingId', 'parcelId', 'targetRoute'
+        'rideId', 'bookingId', 'parcelId',
+        'targetRoute', 'actionUrl', 'data'
       ];
       return hasOnlyAllowedFields(data, clientAllowed) &&
         isValidNotification(data) &&
         (!('id' in data) || data.id == notificationId) &&
         'senderId' in data && data.senderId == request.auth.uid &&
-        data.userId != request.auth.uid &&
+        (
+          data.userId != request.auth.uid ||
+          (
+            data.userId == request.auth.uid &&
+            data.get('type', '') == 'ride_reminder' &&
+            data.get('category', '') == 'rides'
+          )
+        ) &&
         data.isRead == false &&
         data.get('readAt', null) == null &&
         'title' in data && validString(data.title, 1, 200) &&
-        'body' in data && validString(data.body, 1, 500);
+        'body' in data && validString(data.body, 1, 1000);
     }
 
     // ==========================================================================
@@ -2024,16 +2062,18 @@ service cloud.firestore {
         isValidUser(request.resource.data) &&
         request.resource.data.isVerified == false &&
         request.resource.data.idVerificationStatus in ['unverified', 'underReview'] &&
+        (!('accountStatus' in request.resource.data) || request.resource.data.accountStatus in [null, 'active']) &&
+        (!('suspensionReason' in request.resource.data) || request.resource.data.suspensionReason in [null, '']) &&
         (request.resource.data.walletBalance == 0 || request.resource.data.walletBalance == 0.0) &&
         request.resource.data.completedRides == 0 &&
         request.resource.data.completedParcels == 0;
 
       // UPDATE RULES:
-      // Administrators can update any profile (e.g. approve verification, reconcile ledger).
+      // Administrators can update any profile (e.g. approve verification, moderate accountStatus, reconcile ledger).
       // Regular users can update their own personal info, but:
       //   - Cannot alter their own wallet balance directly.
       //   - Cannot set `idVerificationStatus` to 'verified' (requires admin review).
-      //   - Cannot alter `isVerified`, `rating`, `completedRides`, or `completedParcels`.
+      //   - Cannot alter `isVerified`, `rating`, `completedRides`, `completedParcels`, `suspensionReason`, or unban themselves (`accountStatus`).
       //   - Cannot change their user document ID.
       allow update: if (
         isAdmin() && isValidUser(request.resource.data)
@@ -2042,8 +2082,12 @@ service cloud.firestore {
         isValidUser(request.resource.data) &&
         areImmutableFieldsUnchanged([
           'id', 'walletBalance', 'rating', 'completedRides',
-          'completedParcels', 'isVerified'
+          'completedParcels', 'isVerified', 'suspensionReason'
         ]) &&
+        (
+          !('accountStatus' in request.resource.data.diff(resource.data).affectedKeys()) ||
+          (!('accountStatus' in resource.data) && request.resource.data.accountStatus in [null, 'active'])
+        ) &&
         // Verification status escalation guard: user cannot transition to 'verified'
         (
           request.resource.data.idVerificationStatus == resource.data.idVerificationStatus ||
@@ -2051,8 +2095,11 @@ service cloud.firestore {
         )
       );
 
-      // DELETE RULES: User account deletion or admin purge
-      allow delete: if isOwner(userId) || isAdmin();
+      // DELETE RULES: User account deletion (unless suspended/banned) or admin purge
+      allow delete: if isAdmin() || (
+        isOwner(userId) &&
+        !(resource.data.get('accountStatus', 'active') in ['suspended', 'banned'])
+      );
 
       // Subcollection for isolated sensitive/private data (if client splits collections)
       match /private/{docId} {
@@ -2201,11 +2248,12 @@ service cloud.firestore {
 
       // Update:
       //   - Sender can cancel while status is still 'requested' or 'pending'
-      //   - Verified traveler/carrier can claim an open/pending unassigned parcel (`driverId` absent/null -> `request.auth.uid`)
+      //   - Authenticated non-sender carrier can accept an unassigned OR pre-selected parcel (`requested|pending -> accepted`)
+      //   - Sender or assigned carrier can flag an active parcel (`accepted|handedOver|inTransit -> disputed`)
       //   - Assigned carrier can advance status:
-      //       * accepted -> handedOver: REQUIRES matching `submittedOtp == resource.data.pickupOtp`
+      //       * accepted -> handedOver: REQUIRES matching `submittedOtp == resource.data.pickupOtp` (or `submittedPickupOtp`)
       //       * handedOver -> inTransit
-      //       * inTransit -> delivered: REQUIRES matching `submittedDeliveryOtp == resource.data.deliveryOtp` whenever `deliveryOtp` is set
+      //       * handedOver|inTransit -> delivered: REQUIRES matching `submittedDeliveryOtp == resource.data.deliveryOtp`
       //   - Immutable fields protected: parcel ID, senderId, createdAt, pickupOtp, deliveryOtp.
       allow update: if (
         isAdmin() &&
@@ -2447,11 +2495,14 @@ service cloud.firestore {
     }
 
     // ==========================================================================
-    // 12. Platform Runtime Config: platform_config/{configId}
+    // 12. Platform Runtime Config: platform_config/{docId}
     // ==========================================================================
-    match /platform_config/{configId} {
-      // Read: Authenticated clients sync runtime banners & operational thresholds
-      allow read: if isAuthenticated();
+    match /platform_config/{docId} {
+      // Read:
+      //   - Public `get` on non-PII 'global' & 'public_pulse' docs (Consumer App startup & landing_page live pulse)
+      //   - Authenticated clients sync all runtime banners & operational thresholds
+      allow get: if docId in ['global', 'public_pulse'] || isAuthenticated();
+      allow list: if isAuthenticated();
 
       // Write (Create / Update / Delete): Administrators only with schema validation
       allow create: if isAdmin() && isValidPlatformConfig(request.resource.data);
@@ -2581,8 +2632,9 @@ service cloud.firestore {
     // 18. Admin Staff Directory & RBAC: admin_staff/{staffId}
     // ==========================================================================
     match /admin_staff/{staffId} {
-      // Read & Write: Restricted strictly to administrators
-      allow read: if isAdmin();
+      // Read: Staff member reading their own RBAC record (session restoration before custom claims refresh) OR administrators
+      allow read: if isOwner(staffId) || isAdmin();
+      // Write: Restricted strictly to administrators
       allow create: if isAdmin() &&
         request.resource.data.id == staffId &&
         isValidAdminStaff(request.resource.data);
@@ -2738,17 +2790,19 @@ service cloud.firestore {
         request.resource.data.requesterId == request.auth.uid &&
         isValidWorkRequest(request.resource.data);
 
-      // Update: Strict role-based requester / approved assigned provider / Spark offerCount
-      // transitions OR administrator (computed with shared affectedKeys to stay well under
-      // Firebase's 1,000-expression evaluation limit)
-      allow update: if (
-        isSignedIn() &&
-        isValidWorkRequestClientTransition(resource.data, request.resource.data)
-      ) || (
-        isAdmin() &&
-        areImmutableFieldsUnchanged(['id', 'requesterId', 'createdAt']) &&
-        isValidWorkRequestUpdate(request.resource.data, resource.data)
-      );
+      // Update: Administrator OR strict role-based requester / approved assigned provider /
+      // Spark offerCount transitions (shared schema invariants evaluated once to keep AST < 850 nodes)
+      allow update: if isSignedIn() &&
+        isValidWorkRequestSharedUpdate(request.resource.data, resource.data) && (
+          (
+            isAdmin() &&
+            areImmutableFieldsUnchanged(['id', 'requesterId', 'createdAt']) &&
+            isValidWorkRequestUpdate(request.resource.data, resource.data)
+          ) ||
+          isValidWorkRequestRequesterUpdate(resource.data, request.resource.data) ||
+          isValidWorkRequestProviderUpdate(resource.data, request.resource.data) ||
+          isValidWorkRequestOfferCountIncrement(resource.data, request.resource.data)
+        );
 
       // Delete: Forbidden from client SDKs to preserve financial & operational audit trail
       allow delete: if false;
@@ -2899,6 +2953,7 @@ service cloud.firestore {
       // Create:
       //   - Administrators / Cloud Functions Admin SDK
       //   - Authenticated cross-account sender (`senderId == auth.uid`, `userId != auth.uid`, `isRead == false`)
+      //     OR narrow self-targeted departure reminder (`userId == auth.uid && type == 'ride_reminder' && category == 'rides'`)
       allow create: if (
         isAdmin() &&
         (!('id' in request.resource.data) || request.resource.data.id == notificationId) &&
