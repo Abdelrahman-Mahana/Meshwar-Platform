@@ -77,6 +77,17 @@ class BoardAdModel {
   int get suggestedPrice => priceOrBudget;
   bool get isOfferCard => isProviderOffer || type == BoardAdType.rideOffer;
 
+  /// Returns `true` strictly when [uid] matches this ad's persisted `authorId`.
+  bool isOwnedBy(String? uid) {
+    final cleanUid = uid?.trim();
+    final cleanAuthor = authorId?.trim();
+    return cleanUid != null &&
+        cleanUid.isNotEmpty &&
+        cleanAuthor != null &&
+        cleanAuthor.isNotEmpty &&
+        cleanAuthor == cleanUid;
+  }
+
   String displaySubTag(bool isAr) {
     final tag = isAr ? serviceSubTagAr : serviceSubTagEn;
     if (tag != null && tag.trim().isNotEmpty) return tag;
@@ -256,6 +267,126 @@ class BoardAdModel {
       isProviderOffer: json['isProviderOffer'] as bool? ?? false,
       maxParcelSize: json['maxParcelSize']?.toString(),
       seatsNeeded: (json['seatsNeeded'] as num?)?.toInt(),
+    );
+  }
+}
+
+/// Real offer document stored under `board_ads/{adId}/offers/{offerId}`.
+class BoardOfferModel {
+  final String id;
+  final String adId;
+  final String driverId;
+  final String driverName;
+  final double driverRating;
+  final int price;
+  final String? note;
+  final String timeText;
+  final String status; // pending, accepted, rejected, withdrawn
+  final DateTime createdAt;
+  final DateTime? respondedAt;
+
+  const BoardOfferModel({
+    required this.id,
+    required this.adId,
+    required this.driverId,
+    required this.driverName,
+    this.driverRating = 4.9,
+    required this.price,
+    this.note,
+    this.timeText = 'Flexible',
+    this.status = 'pending',
+    required this.createdAt,
+    this.respondedAt,
+  });
+
+  bool get isPending => status == 'pending';
+  bool get isAccepted => status == 'accepted';
+  bool get isRejected => status == 'rejected';
+  bool get isWithdrawn => status == 'withdrawn';
+
+  BoardOfferModel copyWith({
+    String? id,
+    String? adId,
+    String? driverId,
+    String? driverName,
+    double? driverRating,
+    int? price,
+    String? note,
+    String? timeText,
+    String? status,
+    DateTime? createdAt,
+    DateTime? respondedAt,
+  }) {
+    return BoardOfferModel(
+      id: id ?? this.id,
+      adId: adId ?? this.adId,
+      driverId: driverId ?? this.driverId,
+      driverName: driverName ?? this.driverName,
+      driverRating: driverRating ?? this.driverRating,
+      price: price ?? this.price,
+      note: note ?? this.note,
+      timeText: timeText ?? this.timeText,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      respondedAt: respondedAt ?? this.respondedAt,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final cleanNote = note?.trim();
+    return {
+      'id': id,
+      'adId': adId,
+      'driverId': driverId,
+      'driverName': driverName.trim().length >= 2 ? driverName.trim() : 'مسافر مشوار',
+      'offerPrice': price.clamp(1, 50000),
+      'timeText': timeText.trim().isNotEmpty ? timeText.trim() : 'Flexible',
+      'status': status,
+      if (cleanNote != null && cleanNote.isNotEmpty)
+        'notes': cleanNote.length > 500 ? cleanNote.substring(0, 500) : cleanNote,
+      'createdAt': createdAt.toUtc().toIso8601String(),
+      if (respondedAt != null)
+        'respondedAt': respondedAt!.toUtc().toIso8601String(),
+    };
+  }
+
+  static DateTime _parseDateTime(dynamic raw) {
+    if (raw is DateTime) return raw.toUtc();
+    if (raw is String && raw.trim().isNotEmpty) {
+      return DateTime.tryParse(raw.trim())?.toUtc() ?? DateTime.now().toUtc();
+    }
+    if (raw is int) {
+      return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
+    }
+    return DateTime.now().toUtc();
+  }
+
+  static DateTime? _parseNullableDateTime(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is DateTime) return raw.toUtc();
+    if (raw is String && raw.trim().isNotEmpty) {
+      return DateTime.tryParse(raw.trim())?.toUtc();
+    }
+    if (raw is int) {
+      return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
+    }
+    return null;
+  }
+
+  factory BoardOfferModel.fromJson(Map<String, dynamic> json) {
+    final rawNote = (json['note'] ?? json['notes'])?.toString().trim();
+    return BoardOfferModel(
+      id: (json['id'] ?? '').toString(),
+      adId: (json['adId'] ?? '').toString(),
+      driverId: (json['driverId'] ?? '').toString(),
+      driverName: (json['driverName'] ?? 'مسافر مشوار').toString(),
+      driverRating: (json['driverRating'] as num?)?.toDouble() ?? 4.9,
+      price: ((json['offerPrice'] ?? json['price']) as num?)?.toInt() ?? 0,
+      note: (rawNote != null && rawNote.isNotEmpty) ? rawNote : null,
+      timeText: (json['timeText'] ?? 'Flexible').toString(),
+      status: (json['status'] ?? 'pending').toString(),
+      createdAt: _parseDateTime(json['createdAt']),
+      respondedAt: _parseNullableDateTime(json['respondedAt']),
     );
   }
 }

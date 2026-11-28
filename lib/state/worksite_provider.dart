@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../core/config/app_environment.dart';
@@ -9,6 +11,7 @@ import '../data/repositories/contracts/i_worksite_repository.dart';
 import '../data/repositories/implementations/firebase/firebase_worksite_repository.dart';
 import '../data/services/firebase_firestore_service.dart';
 
+export '../data/models/worksite_models.dart' show AppNotificationModel;
 export '../data/services/firebase_firestore_service.dart'
     show WorksiteRepositoryException;
 
@@ -20,155 +23,8 @@ enum WorksiteSortOption {
   fewestOffers,
 }
 
-/// Owner-scoped notification item hydrated from Firestore `notifications`,
-/// [MashwarDemoCasesCatalog], or live request/offer state fallback.
-@immutable
-class WorksiteNotificationItem {
-  final String id;
-  final String userId;
-  final String title;
-  final String titleAr;
-  final String titleEn;
-  final String body;
-  final String bodyAr;
-  final String bodyEn;
-  final String type;
-  final String category;
-  final String? requestId;
-  final String? offerId;
-  final String? targetRoute;
-  final bool isRead;
-  final bool isDerived;
-  final DateTime createdAt;
-
-  const WorksiteNotificationItem({
-    required this.id,
-    required this.userId,
-    required this.title,
-    required this.titleAr,
-    required this.titleEn,
-    required this.body,
-    required this.bodyAr,
-    required this.bodyEn,
-    required this.type,
-    required this.category,
-    this.requestId,
-    this.offerId,
-    this.targetRoute,
-    this.isRead = false,
-    this.isDerived = false,
-    required this.createdAt,
-  });
-
-  String localizedTitle({required bool isArabic}) {
-    final preferred = isArabic ? titleAr : titleEn;
-    return preferred.trim().isNotEmpty ? preferred : title;
-  }
-
-  String localizedBody({required bool isArabic}) {
-    final preferred = isArabic ? bodyAr : bodyEn;
-    return preferred.trim().isNotEmpty ? preferred : body;
-  }
-
-  WorksiteNotificationItem copyWith({
-    String? id,
-    String? userId,
-    String? title,
-    String? titleAr,
-    String? titleEn,
-    String? body,
-    String? bodyAr,
-    String? bodyEn,
-    String? type,
-    String? category,
-    String? requestId,
-    String? offerId,
-    String? targetRoute,
-    bool? isRead,
-    bool? isDerived,
-    DateTime? createdAt,
-  }) {
-    return WorksiteNotificationItem(
-      id: id ?? this.id,
-      userId: userId ?? this.userId,
-      title: title ?? this.title,
-      titleAr: titleAr ?? this.titleAr,
-      titleEn: titleEn ?? this.titleEn,
-      body: body ?? this.body,
-      bodyAr: bodyAr ?? this.bodyAr,
-      bodyEn: bodyEn ?? this.bodyEn,
-      type: type ?? this.type,
-      category: category ?? this.category,
-      requestId: requestId ?? this.requestId,
-      offerId: offerId ?? this.offerId,
-      targetRoute: targetRoute ?? this.targetRoute,
-      isRead: isRead ?? this.isRead,
-      isDerived: isDerived ?? this.isDerived,
-      createdAt: (createdAt ?? this.createdAt).toUtc(),
-    );
-  }
-
-  factory WorksiteNotificationItem.fromDemoEntry(DemoNotificationEntry entry) {
-    return WorksiteNotificationItem(
-      id: entry.id,
-      userId: entry.userId,
-      title: entry.title,
-      titleAr: entry.titleAr,
-      titleEn: entry.titleEn,
-      body: entry.body,
-      bodyAr: entry.bodyAr,
-      bodyEn: entry.bodyEn,
-      type: entry.type,
-      category: entry.category,
-      requestId: entry.requestId,
-      offerId: entry.offerId,
-      targetRoute: entry.targetRoute,
-      isRead: entry.isRead,
-      isDerived: false,
-      createdAt: entry.createdAt.toUtc(),
-    );
-  }
-
-  factory WorksiteNotificationItem.fromJson(Map<String, dynamic> json) {
-    final rawTitle = (json['title'] ?? '').toString();
-    final rawTitleAr = (json['titleAr'] ?? rawTitle).toString();
-    final rawTitleEn = (json['titleEn'] ?? rawTitle).toString();
-    final rawBody = (json['body'] ?? '').toString();
-    final rawBodyAr = (json['bodyAr'] ?? rawBody).toString();
-    final rawBodyEn = (json['bodyEn'] ?? rawBody).toString();
-    final rawCreated = json['createdAt'];
-    DateTime createdAt;
-    if (rawCreated is DateTime) {
-      createdAt = rawCreated.toUtc();
-    } else if (rawCreated is String && rawCreated.trim().isNotEmpty) {
-      createdAt = DateTime.tryParse(rawCreated.trim())?.toUtc() ??
-          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
-    } else if (rawCreated is int) {
-      createdAt = DateTime.fromMillisecondsSinceEpoch(rawCreated, isUtc: true);
-    } else {
-      createdAt = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
-    }
-
-    return WorksiteNotificationItem(
-      id: (json['id'] ?? '').toString(),
-      userId: (json['userId'] ?? '').toString(),
-      title: rawTitle.isNotEmpty ? rawTitle : rawTitleAr,
-      titleAr: rawTitleAr,
-      titleEn: rawTitleEn,
-      body: rawBody.isNotEmpty ? rawBody : rawBodyAr,
-      bodyAr: rawBodyAr,
-      bodyEn: rawBodyEn,
-      type: (json['type'] ?? 'status_update').toString(),
-      category: (json['category'] ?? 'worksite_supply').toString(),
-      requestId: json['requestId']?.toString(),
-      offerId: json['offerId']?.toString(),
-      targetRoute: json['targetRoute']?.toString(),
-      isRead: json['isRead'] as bool? ?? false,
-      isDerived: false,
-      createdAt: createdAt,
-    );
-  }
-}
+/// Backward-compatible alias for [AppNotificationModel].
+typedef WorksiteNotificationItem = AppNotificationModel;
 
 /// Clean draft payload generated by [WorksiteProvider.buildReorderDraft] for Quick Reorder.
 /// Carries over items, route, site contact, and QAR minor-unit budgets without leaking
@@ -294,6 +150,11 @@ class WorksiteProvider extends ChangeNotifier {
   ProviderProfile? _providerProfile;
   List<SavedWorksite> _savedWorksites = const [];
   List<WorksiteNotificationItem> _notifications = const [];
+  List<AppNotificationModel> _streamedNotifications = const [];
+  StreamSubscription<List<AppNotificationModel>>? _notificationsSub;
+  String? _notificationsSubUserId;
+  String? _lastNotificationError;
+  bool _disposed = false;
   final Set<String> _locallyReadNotificationIds = <String>{};
   final Map<String, String> _reorderedFromMap = {};
   bool _isDemoShowcaseMode = false;
@@ -396,6 +257,7 @@ class WorksiteProvider extends ChangeNotifier {
       List.unmodifiable(_notifications);
   int get unreadNotificationsCount =>
       _notifications.where((item) => !item.isRead).length;
+  String? get lastNotificationError => _lastNotificationError;
 
   WorkRequest? get selectedRequest => _selectedRequest;
   List<WorkOffer> get selectedOffers => List.unmodifiable(_selectedOffers);
@@ -525,6 +387,11 @@ class WorksiteProvider extends ChangeNotifier {
             _providerProfile != null);
 
     if (uidChanged || hasLiveStaleOnNull) {
+      unawaited(_notificationsSub?.cancel());
+      _notificationsSub = null;
+      _notificationsSubUserId = null;
+      _streamedNotifications = const [];
+      _lastNotificationError = null;
       _activeHandoverCode = null;
       _isDemoShowcaseMode = false;
       _showcaseBundle = null;
@@ -561,6 +428,83 @@ class WorksiteProvider extends ChangeNotifier {
       _recomputeFilteredRequests();
       notifyListeners();
     }
+
+    if (normalizedNext != null && _notificationsSubUserId != normalizedNext) {
+      _startNotificationsStream(normalizedNext);
+    }
+  }
+
+  void _startNotificationsStream(String uid) {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty) return;
+    if (_isDemoShowcaseMode) return;
+    final repo = _worksiteRepo;
+    if (repo is! FirebaseWorksiteRepository && !_isLiveBackendMode) {
+      return;
+    }
+
+    unawaited(_notificationsSub?.cancel());
+    _notificationsSubUserId = cleanUid;
+    _lastNotificationError = null;
+
+    try {
+      _notificationsSub = repo.streamNotifications(userId: cleanUid).listen(
+        (items) {
+          if (_disposed || _boundUserId != cleanUid || _isDemoShowcaseMode) {
+            return;
+          }
+          _lastNotificationError = null;
+          _streamedNotifications = items;
+          _mergeStreamedAndDerivedNotifications(cleanUid, notify: true);
+        },
+        onError: (Object err, StackTrace st) {
+          if (_disposed) return;
+          _lastNotificationError = err.toString();
+          if (kDebugMode) {
+            debugPrint(
+              '[WorksiteProvider] Live notifications stream error for $cleanUid: $err',
+            );
+          }
+          notifyListeners();
+        },
+      );
+    } catch (err) {
+      _lastNotificationError = err.toString();
+      if (kDebugMode) {
+        debugPrint(
+          '[WorksiteProvider] Failed to subscribe to notifications stream for $cleanUid: $err',
+        );
+      }
+    }
+  }
+
+  void _mergeStreamedAndDerivedNotifications(
+    String uid, {
+    required bool notify,
+  }) {
+    final byId = <String, AppNotificationModel>{};
+    for (final item in _streamedNotifications) {
+      if (item.id.isEmpty) continue;
+      byId[item.id] = _locallyReadNotificationIds.contains(item.id)
+          ? item.copyWith(isRead: true)
+          : item;
+    }
+    for (final derived in _deriveLiveNotifications(uid)) {
+      byId.putIfAbsent(derived.id, () => derived);
+    }
+    _notifications = byId.values.toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    if (notify && !_disposed) {
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    unawaited(_notificationsSub?.cancel());
+    _notificationsSub = null;
+    super.dispose();
   }
 
   void clearError() {
@@ -1794,12 +1738,16 @@ class WorksiteProvider extends ChangeNotifier {
     if (item != null &&
         !item.isDerived &&
         !_isDemoShowcaseMode &&
-        repo is FirebaseWorksiteRepository &&
         uid != null &&
         uid.isNotEmpty) {
       try {
         await repo.markNotificationRead(cleanId, userId: uid);
-      } catch (_) {}
+      } catch (e) {
+        _lastNotificationError = e.toString();
+        if (kDebugMode) {
+          debugPrint('[WorksiteProvider] markNotificationRead($cleanId) failed: $e');
+        }
+      }
     }
   }
 
@@ -1821,14 +1769,20 @@ class WorksiteProvider extends ChangeNotifier {
     final repo = _worksiteRepo;
     final uid = currentUserId;
     if (!_isDemoShowcaseMode &&
-        repo is FirebaseWorksiteRepository &&
         uid != null &&
         uid.isNotEmpty &&
         pendingRemoteIds.isNotEmpty) {
       for (final notifId in pendingRemoteIds) {
         try {
           await repo.markNotificationRead(notifId, userId: uid);
-        } catch (_) {}
+        } catch (e) {
+          _lastNotificationError = e.toString();
+          if (kDebugMode) {
+            debugPrint(
+              '[WorksiteProvider] markAllNotificationsRead($notifId) failed: $e',
+            );
+          }
+        }
       }
     }
   }
@@ -1841,11 +1795,32 @@ class WorksiteProvider extends ChangeNotifier {
     return _showcaseBundle?.requestById(clean);
   }
 
+  static AppNotificationModel _fromDemoEntry(DemoNotificationEntry entry) {
+    return AppNotificationModel(
+      id: entry.id,
+      userId: entry.userId,
+      title: entry.title,
+      titleAr: entry.titleAr,
+      titleEn: entry.titleEn,
+      body: entry.body,
+      bodyAr: entry.bodyAr,
+      bodyEn: entry.bodyEn,
+      type: entry.type,
+      category: entry.category,
+      requestId: entry.requestId,
+      offerId: entry.offerId,
+      targetRoute: entry.targetRoute,
+      isRead: entry.isRead,
+      isDerived: false,
+      createdAt: entry.createdAt.toUtc(),
+    );
+  }
+
   List<WorksiteNotificationItem> _buildShowcaseNotifications(
     MashwarDemoCasesBundle bundle,
   ) {
     final list = bundle.notifications.map((entry) {
-      final item = WorksiteNotificationItem.fromDemoEntry(entry);
+      final item = _fromDemoEntry(entry);
       return _locallyReadNotificationIds.contains(item.id)
           ? item.copyWith(isRead: true)
           : item;
@@ -1870,18 +1845,40 @@ class WorksiteProvider extends ChangeNotifier {
 
     final repo = _worksiteRepo;
     if (repo is FirebaseWorksiteRepository || _isLiveBackendMode) {
+      if (_notificationsSubUserId != uid) {
+        _startNotificationsStream(uid);
+      }
       final byId = <String, WorksiteNotificationItem>{};
+      for (final streamed in _streamedNotifications) {
+        if (streamed.id.isEmpty) continue;
+        byId[streamed.id] = _locallyReadNotificationIds.contains(streamed.id)
+            ? streamed.copyWith(isRead: true)
+            : streamed;
+      }
       if (repo is FirebaseWorksiteRepository) {
         try {
           final rawDocs = await repo.listNotifications(userId: uid);
+          _lastNotificationError = null;
+          final parsed = <AppNotificationModel>[];
           for (final doc in rawDocs) {
             final item = WorksiteNotificationItem.fromJson(doc);
             if (item.id.isEmpty) continue;
+            parsed.add(item);
             byId[item.id] = _locallyReadNotificationIds.contains(item.id)
                 ? item.copyWith(isRead: true)
                 : item;
           }
-        } catch (_) {}
+          if (parsed.isNotEmpty) {
+            _streamedNotifications = parsed;
+          }
+        } catch (e) {
+          _lastNotificationError = e.toString();
+          if (kDebugMode) {
+            debugPrint(
+              '[WorksiteProvider] _refreshNotifications failed for $uid: $e',
+            );
+          }
+        }
       }
       for (final derived in _deriveLiveNotifications(uid)) {
         byId.putIfAbsent(derived.id, () => derived);

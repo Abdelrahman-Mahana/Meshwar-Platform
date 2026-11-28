@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:flutter/foundation.dart';
@@ -5,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../../../models/worksite_models.dart';
 import '../../../services/firebase_firestore_service.dart';
 import '../../contracts/i_worksite_repository.dart';
+import '../../firebase_notification_writer.dart';
 
 /// Persistence gateway used by [FirebaseWorksiteRepository] so unit tests can
 /// validate Firestore queries, Cloud Functions handoffs, and error propagation.
@@ -352,21 +355,172 @@ class _FirestoreWorksiteStore
   @override
   Future<List<Map<String, dynamic>>> queryUserNotifications(
     String userId, {
-    int limit = 30,
+    int limit = 50,
   }) async {
-    final snap = await _firestore
-        .collection(FirestoreCollections.notifications)
-        .where('userId', isEqualTo: userId)
-        .limit(limit)
-        .get();
-    final docs = snap.docs
-        .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
-        .toList();
-    docs.sort(
-      (a, b) => (b['createdAt']?.toString() ?? '')
-          .compareTo(a['createdAt']?.toString() ?? ''),
-    );
-    return docs;
+    try {
+      final snap = await _firestore
+          .collection(FirestoreCollections.notifications)
+          .where('userId', isEqualTo: userId)
+          .orderBy('createdAt', descending: true)
+          .limit(limit)
+          .get();
+      return snap.docs
+          .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
+          .toList();
+    } on FirebaseException catch (e) {
+      if (e.code != 'failed-precondition') rethrow;
+      // Resilient fallback while composite index (userId ASC, createdAt DESC) builds.
+      final snap = await _firestore
+          .collection(FirestoreCollections.notifications)
+          .where('userId', isEqualTo: userId)
+          .limit(limit)
+          .get();
+      final docs = snap.docs
+          .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
+          .toList();
+      docs.sort(
+        (a, b) => (b['createdAt']?.toString() ?? '')
+            .compareTo(a['createdAt']?.toString() ?? ''),
+      );
+      return docs;
+    }
+  }
+
+  Stream<List<AppNotificationModel>> streamUserNotifications(
+    String userId, {
+    int limit = 50,
+  }) {
+    final cleanUid = userId.trim();
+    if (cleanUid.isEmpty) {
+      return Stream<List<AppNotificationModel>>.value(const []);
+    }
+
+    return Stream<List<AppNotificationModel>>.multi((subscriber) {
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? primarySub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? fallbackSub;
+
+      void emitSnapshot(QuerySnapshot<Map<String, dynamic>> snap) {
+        final items = snap.docs
+            .map(
+              (doc) => AppNotificationModel.fromJson(
+                normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+              ),
+            )
+            .where((n) => n.id.isNotEmpty)
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        if (!subscriber.isClosed) {
+          subscriber.add(List<AppNotificationModel>.unmodifiable(items));
+        }
+      }
+
+      void startUnorderedFallback() {
+        if (fallbackSub != null) return;
+        fallbackSub = _firestore
+            .collection(FirestoreCollections.notifications)
+            .where('userId', isEqualTo: cleanUid)
+            .limit(limit)
+            .snapshots()
+            .listen(
+              emitSnapshot,
+              onError: (Object err, StackTrace st) {
+                if (kDebugMode) {
+                  debugPrint(
+                    '[FirebaseWorksiteRepository] Fallback notifications stream error: $err',
+                  );
+                }
+                if (!subscriber.isClosed) {
+                  subscriber.addError(err, st);
+                }
+              },
+            );
+      }
+
+      try {
+        primarySub = _firestore
+            .collection(FirestoreCollections.notifications)
+            .where('userId', isEqualTo: cleanUid)
+            .orderBy('createdAt', descending: true)
+            .limit(limit)
+            .snapshots()
+            .listen(
+              emitSnapshot,
+              onError: (Object err, StackTrace st) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  if (kDebugMode) {
+                    debugPrint(
+                      '[FirebaseWorksiteRepository] notifications index still building, switching to unordered stream fallback.',
+                    );
+                  }
+                  unawaited(primarySub?.cancel());
+                  startUnorderedFallback();
+                  return;
+                }
+                if (kDebugMode) {
+                  debugPrint(
+                    '[FirebaseWorksiteRepository] notifications stream error: $err',
+                  );
+                }
+                if (!subscriber.isClosed) {
+                  subscriber.addError(err, st);
+                }
+              },
+            );
+      } catch (err, st) {
+        if (err is FirebaseException && err.code == 'failed-precondition') {
+          startUnorderedFallback();
+        } else if (!subscriber.isClosed) {
+          subscriber.addError(err, st);
+        }
+      }
+
+      subscriber.onCancel = () async {
+        await primarySub?.cancel();
+        await fallbackSub?.cancel();
+      };
+    });
+  }
+
+  Future<void> incrementRequestOfferCountSpark({
+    required String requestId,
+    required bool transitionFromOpen,
+  }) async {
+    final patch = <String, dynamic>{
+      'offerCount': FieldValue.increment(1),
+      if (transitionFromOpen) 'status': WorkRequestStatus.offerReceived.value,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+    await _firestore
+        .collection(FirestoreCollections.workRequests)
+        .doc(requestId)
+        .update(patch);
+  }
+
+  Future<void> acceptOfferSpark({
+    required String requestId,
+    required String offerId,
+    required Map<String, dynamic> offerPatch,
+    required Map<String, dynamic> requestPatch,
+    required String eventId,
+    required Map<String, dynamic> eventDoc,
+  }) async {
+    await _firestore
+        .collection(FirestoreCollections.workOffers)
+        .doc(offerId)
+        .update(offerPatch);
+    await _firestore
+        .collection(FirestoreCollections.workRequests)
+        .doc(requestId)
+        .update(requestPatch);
+    try {
+      await _firestore
+          .collection(FirestoreCollections.requestEvents)
+          .doc(eventId)
+          .set(eventDoc);
+    } on FirebaseException catch (e) {
+      if (e.code != 'permission-denied') rethrow;
+    }
   }
 }
 
@@ -940,6 +1094,44 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
         );
       }
 
+      final store = _store;
+      if (store is _FirestoreWorksiteStore) {
+        try {
+          await store.incrementRequestOfferCountSpark(
+            requestId: cleanReqId,
+            transitionFromOpen: statusStr == 'open',
+          );
+        } catch (err) {
+          if (kDebugMode) {
+            debugPrint(
+              '[FirebaseWorksiteRepository] Spark offerCount/status update skipped: $err',
+            );
+          }
+        }
+        final requesterId = reqDoc['requesterId']?.toString().trim() ?? '';
+        final reqTitle = reqDoc['title']?.toString().trim() ?? 'طلب التوريد';
+        final feeQar = offer.proposedFeeMinor.format(isArabic: true);
+        final feeQarEn = offer.proposedFeeMinor.format(isArabic: false);
+        await FirebaseNotificationWriter.send(
+          firestore: store._firestore,
+          auth: store._injectedAuth,
+          recipientId: requesterId,
+          senderId: uid,
+          senderName: resolvedName,
+          type: 'worksite_offer_received',
+          category: 'worksite_supply',
+          title: 'عرض جديد على طلبك: $reqTitle',
+          titleAr: 'عرض جديد على طلبك: $reqTitle',
+          titleEn: 'New offer on your request: $reqTitle',
+          body: 'قدّم $resolvedName عرضاً برسوم توصيل $feeQar.',
+          bodyAr: 'قدّم $resolvedName عرضاً برسوم توصيل $feeQar.',
+          bodyEn: '$resolvedName submitted an offer ($feeQarEn delivery fee).',
+          requestId: cleanReqId,
+          offerId: offerId,
+          targetRoute: '/work-requests/$cleanReqId',
+        );
+      }
+
       return offer.copyWith(
         id: offerId,
         requestId: cleanReqId,
@@ -1015,6 +1207,32 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
           'updatedAt': _timestampToken(),
         },
       );
+      final store = _store;
+      if (store is _FirestoreWorksiteStore) {
+        final reqDoc = await _store.getWorkRequestDoc(cleanReqId);
+        final requesterId = reqDoc?['requesterId']?.toString().trim() ?? '';
+        final reqTitle = reqDoc?['title']?.toString().trim() ?? 'طلب التوريد';
+        final providerName =
+            existing['providerName']?.toString().trim() ?? 'المزود';
+        await FirebaseNotificationWriter.send(
+          firestore: store._firestore,
+          auth: store._injectedAuth,
+          recipientId: requesterId,
+          senderId: uid,
+          senderName: providerName,
+          type: 'worksite_offer_withdrawn',
+          category: 'worksite_supply',
+          title: 'تم سحب عرض على طلبك: $reqTitle',
+          titleAr: 'تم سحب عرض على طلبك: $reqTitle',
+          titleEn: 'An offer was withdrawn on: $reqTitle',
+          body: 'قام $providerName بسحب عرضه على طلبك.',
+          bodyAr: 'قام $providerName بسحب عرضه على طلبك.',
+          bodyEn: '$providerName withdrew their offer on your request.',
+          requestId: cleanReqId,
+          offerId: cleanOfferId,
+          targetRoute: '/work-requests/$cleanReqId',
+        );
+      }
     } catch (err) {
       throw _mapSparkPermissionError(
         err,
@@ -1067,13 +1285,123 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
       return refreshed;
     } on WorksiteRepositoryException catch (e) {
       if (!_isSparkFallbackTrigger(e)) rethrow;
-      throw const WorksiteRepositoryException(
-        code: 'failed-precondition',
-        messageAr:
-            'قبول العرض وإصدار رمز التسليم السري (6 خانات) يتطلب تفعيل Cloud Functions على خطة Firebase Blaze أو التنفيذ عبر الخادم.',
-        messageEn:
-            'Accepting an offer and minting the cryptographic 6-char handover code requires deployed Cloud Functions (Firebase Blaze plan).',
+      final store = _store;
+      if (store is! _FirestoreWorksiteStore) {
+        throw const WorksiteRepositoryException(
+          code: 'failed-precondition',
+          messageAr:
+              'قبول العرض وإصدار رمز التسليم السري (6 خانات) يتطلب تفعيل Cloud Functions على خطة Firebase Blaze أو التنفيذ عبر الخادم.',
+          messageEn:
+              'Accepting an offer and minting the cryptographic 6-char handover code requires deployed Cloud Functions (Firebase Blaze plan).',
+        );
+      }
+
+      final cleanReqId = requestId.trim();
+      final cleanOfferId = offerId.trim();
+      final reqDoc = await _store.getWorkRequestDoc(cleanReqId);
+      if (reqDoc == null) {
+        throw const WorksiteRepositoryException(
+          code: 'not-found',
+          messageAr: 'طلب التوريد غير موجود.',
+          messageEn: 'Work request not found.',
+        );
+      }
+      if (reqDoc['requesterId'] != requesterId.trim()) {
+        throw const WorksiteRepositoryException(
+          code: 'permission-denied',
+          messageAr: 'صاحب الطلب فقط يمكنه قبول العرض.',
+          messageEn: 'Only the request owner may accept an offer.',
+        );
+      }
+      final offerDoc = await store.getWorkOfferDoc(cleanOfferId);
+      if (offerDoc == null || offerDoc['requestId'] != cleanReqId) {
+        throw const WorksiteRepositoryException(
+          code: 'not-found',
+          messageAr: 'العرض المطلوب غير موجود.',
+          messageEn: 'Offer not found.',
+        );
+      }
+      final providerId = offerDoc['providerId']?.toString().trim() ?? '';
+      final providerName = offerDoc['providerName']?.toString().trim() ?? 'المزود';
+      final totalAmountMinor = (offerDoc['totalAmountMinor'] as num?)?.toInt();
+      final serviceFeeMinor = (offerDoc['serviceFeeMinor'] as num?)?.toInt();
+      final ts = _timestampToken();
+      final eventId = _generateClientId('evt');
+
+      try {
+        await store.acceptOfferSpark(
+          requestId: cleanReqId,
+          offerId: cleanOfferId,
+          offerPatch: {
+            'status': 'accepted',
+            'isSelected': true,
+            'updatedAt': ts,
+          },
+          requestPatch: {
+            'status': WorkRequestStatus.accepted.value,
+            'selectedOfferId': cleanOfferId,
+            'assignedProviderId': providerId,
+            'assignedProviderName': providerName,
+            if (totalAmountMinor != null && totalAmountMinor > 0)
+              'agreedAmountMinor': totalAmountMinor,
+            if (serviceFeeMinor != null && serviceFeeMinor >= 0)
+              'agreedFeeMinor': serviceFeeMinor,
+            'updatedAt': ts,
+          },
+          eventId: eventId,
+          eventDoc: {
+            'id': eventId,
+            'requestId': cleanReqId,
+            'actorId': requesterId.trim(),
+            'actorRole': 'requester',
+            'type': 'offer_accepted',
+            'eventType': 'offer_accepted',
+            'fromStatus': reqDoc['status']?.toString(),
+            'toStatus': WorkRequestStatus.accepted.value,
+            'note': 'تم قبول عرض $providerName.',
+            'createdAt': ts,
+          },
+        );
+      } catch (err) {
+        throw _mapSparkPermissionError(
+          err,
+          permissionDeniedAr:
+              'تعذّر قبول العرض وفق قواعد أمان Firestore.',
+          permissionDeniedEn:
+              'Firestore rules denied accepting this work offer.',
+        );
+      }
+
+      final reqTitle = reqDoc['title']?.toString().trim() ?? 'طلب التوريد';
+      final requesterName = reqDoc['requesterName']?.toString().trim();
+      await FirebaseNotificationWriter.send(
+        firestore: store._firestore,
+        auth: store._injectedAuth,
+        recipientId: providerId,
+        senderId: requesterId.trim(),
+        senderName: requesterName,
+        type: 'worksite_offer_accepted',
+        category: 'worksite_supply',
+        title: 'تم قبول عرضك على: $reqTitle',
+        titleAr: 'تم قبول عرضك على: $reqTitle',
+        titleEn: 'Your offer was accepted: $reqTitle',
+        body: 'تم ترسية طلب التوريد عليك، يمكنك البدء بالتنفيذ الآن.',
+        bodyAr: 'تم ترسية طلب التوريد عليك، يمكنك البدء بالتنفيذ الآن.',
+        bodyEn: 'You have been assigned to this worksite request. You may begin fulfillment.',
+        requestId: cleanReqId,
+        offerId: cleanOfferId,
+        targetRoute: '/work-requests/$cleanReqId',
       );
+
+      final refreshed = await getRequestById(cleanReqId);
+      if (refreshed == null) {
+        throw const WorksiteRepositoryException(
+          code: 'not-found',
+          messageAr: 'تعذر تحميل تفاصيل الطلب بعد قبول العرض.',
+          messageEn: 'Work request not found after accepting offer.',
+        );
+      }
+      return refreshed;
     }
   }
 
@@ -1261,6 +1589,38 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
           messageEn: 'Work request not found after status update.',
         );
       }
+      final store = _store;
+      if (store is _FirestoreWorksiteStore) {
+        final counterpartyId = isRequester
+            ? (prevDoc['assignedProviderId']?.toString().trim() ?? '')
+            : (prevDoc['requesterId']?.toString().trim() ?? '');
+        final reqTitle = prevDoc['title']?.toString().trim() ?? 'طلب التوريد';
+        final statusAr = nextStatus.label(isArabic: true);
+        final statusEn = nextStatus.label(isArabic: false);
+        await FirebaseNotificationWriter.send(
+          firestore: store._firestore,
+          auth: store._injectedAuth,
+          recipientId: counterpartyId,
+          senderId: uid,
+          senderName: isRequester
+              ? prevDoc['requesterName']?.toString()
+              : prevDoc['assignedProviderName']?.toString(),
+          type: nextStatus == WorkRequestStatus.disputed
+              ? 'dispute_alert'
+              : (nextStatus == WorkRequestStatus.deliveredPendingConfirmation
+                  ? 'handover_pending'
+                  : 'worksite_status_updated'),
+          category: 'worksite_supply',
+          title: 'تحديث حالة الطلب: $reqTitle',
+          titleAr: 'تحديث حالة الطلب: $reqTitle',
+          titleEn: 'Request status updated: $reqTitle',
+          body: 'الحالة الجديدة: $statusAr${cleanNote != null && cleanNote.isNotEmpty ? " — $cleanNote" : ""}',
+          bodyAr: 'الحالة الجديدة: $statusAr${cleanNote != null && cleanNote.isNotEmpty ? " — $cleanNote" : ""}',
+          bodyEn: 'New status: $statusEn${cleanNote != null && cleanNote.isNotEmpty ? " — $cleanNote" : ""}',
+          requestId: cleanReqId,
+          targetRoute: '/work-requests/$cleanReqId',
+        );
+      }
       return refreshed;
     }
   }
@@ -1327,6 +1687,29 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
       final completedAt = DateTime.tryParse(
         (result['completedAtUtc'] ?? '').toString(),
       )?.toUtc();
+      final store = _store;
+      if (store is _FirestoreWorksiteStore) {
+        final reqDoc = await _store.getWorkRequestDoc(requestId.trim());
+        final requesterId = reqDoc?['requesterId']?.toString().trim() ?? '';
+        final reqTitle = reqDoc?['title']?.toString().trim() ?? 'طلب التوريد';
+        await FirebaseNotificationWriter.send(
+          firestore: store._firestore,
+          auth: store._injectedAuth,
+          recipientId: requesterId,
+          senderId: uid,
+          senderName: reqDoc?['assignedProviderName']?.toString(),
+          type: 'request_completed',
+          category: 'worksite_supply',
+          title: 'تم تأكيد التسليم وإغلاق الطلب: $reqTitle',
+          titleAr: 'تم تأكيد التسليم وإغلاق الطلب: $reqTitle',
+          titleEn: 'Delivery confirmed and closed: $reqTitle',
+          body: 'تم التحقق من رمز التسليم بنجاح وإغلاق طلب التوريد.',
+          bodyAr: 'تم التحقق من رمز التسليم بنجاح وإغلاق طلب التوريد.',
+          bodyEn: 'Handover code verified and the worksite request is now completed.',
+          requestId: requestId.trim(),
+          targetRoute: '/work-requests/${requestId.trim()}',
+        );
+      }
       return HandoverVerificationResult(
         verified: true,
         requestId: requestId.trim(),
@@ -1627,14 +2010,70 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
           messageEn: 'Work request not found after recording payment status.',
         );
       }
+      final store = _store;
+      if (store is _FirestoreWorksiteStore) {
+        final assignedProviderId =
+            prevDoc['assignedProviderId']?.toString().trim() ?? '';
+        final reqTitle = prevDoc['title']?.toString().trim() ?? 'طلب التوريد';
+        await FirebaseNotificationWriter.send(
+          firestore: store._firestore,
+          auth: store._injectedAuth,
+          recipientId: assignedProviderId,
+          senderId: uid,
+          senderName: prevDoc['requesterName']?.toString(),
+          type: 'worksite_payment_proof',
+          category: 'worksite_supply',
+          title: 'تم رفع إيصال التحويل البنكي: $reqTitle',
+          titleAr: 'تم رفع إيصال التحويل البنكي: $reqTitle',
+          titleEn: 'Bank transfer proof uploaded: $reqTitle',
+          body: cleanRef != null && cleanRef.isNotEmpty
+              ? 'مرجع التحويل: $cleanRef'
+              : 'قام صاحب الطلب برفع إيصال التحويل البنكي.',
+          bodyAr: cleanRef != null && cleanRef.isNotEmpty
+              ? 'مرجع التحويل: $cleanRef'
+              : 'قام صاحب الطلب برفع إيصال التحويل البنكي.',
+          bodyEn: cleanRef != null && cleanRef.isNotEmpty
+              ? 'Transfer reference: $cleanRef'
+              : 'The requester uploaded bank transfer payment proof.',
+          requestId: cleanReqId,
+          targetRoute: '/work-requests/$cleanReqId',
+        );
+      }
       return refreshed;
     }
+  }
+
+  @override
+  Stream<List<AppNotificationModel>> streamNotifications({
+    required String userId,
+    int limit = 50,
+  }) {
+    final cleanUid = userId.trim();
+    if (cleanUid.isEmpty) {
+      return Stream<List<AppNotificationModel>>.value(const []);
+    }
+    final store = _store;
+    if (store is _FirestoreWorksiteStore) {
+      return store.streamUserNotifications(cleanUid, limit: limit);
+    }
+    final notifStore = _notificationStore;
+    if (notifStore != null) {
+      return Stream<List<AppNotificationModel>>.fromFuture(
+        notifStore.queryUserNotifications(cleanUid, limit: limit).then(
+              (docs) => docs
+                  .map(AppNotificationModel.fromJson)
+                  .where((n) => n.id.isNotEmpty)
+                  .toList(),
+            ),
+      );
+    }
+    return Stream<List<AppNotificationModel>>.value(const []);
   }
 
   /// Lists notifications owned by the signed-in user from `notifications`.
   Future<List<Map<String, dynamic>>> listNotifications({
     String? userId,
-    int limit = 30,
+    int limit = 50,
   }) async {
     final uid = await _requireSignedInUid(expectedUid: userId);
     final store = _notificationStore;
@@ -1646,8 +2085,9 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
     }
   }
 
-  /// Marks a user notification as read (`isRead: true`) in Firestore,
+  /// Marks a user notification as read (`isRead: true`, `readAt`, `updatedAt`) in Firestore,
   /// conforming to `notifications/{id}` owner-update security rules.
+  @override
   Future<void> markNotificationRead(
     String notificationId, {
     String? userId,
@@ -1670,10 +2110,38 @@ class FirebaseWorksiteRepository implements IWorksiteRepository {
             'Notification update is unavailable in this store configuration.',
       );
     }
+    final ts = _timestampToken();
     try {
       await gateway.markNotificationReadDoc(
         notificationId: cleanId,
-        patch: const {'isRead': true},
+        patch: {
+          'isRead': true,
+          'readAt': ts,
+          'updatedAt': ts,
+        },
+      );
+    } on FirebaseException catch (err) {
+      if (err.code == 'permission-denied') {
+        try {
+          await gateway.markNotificationReadDoc(
+            notificationId: cleanId,
+            patch: const {'isRead': true},
+          );
+          return;
+        } catch (fallbackErr) {
+          throw _mapSparkPermissionError(
+            fallbackErr,
+            permissionDeniedAr: 'يمكن لصاحب الإشعار فقط تحديده كمقروء.',
+            permissionDeniedEn:
+                'Only the notification owner may mark this notification as read.',
+          );
+        }
+      }
+      throw _mapSparkPermissionError(
+        err,
+        permissionDeniedAr: 'يمكن لصاحب الإشعار فقط تحديده كمقروء.',
+        permissionDeniedEn:
+            'Only the notification owner may mark this notification as read.',
       );
     } catch (err) {
       throw _mapSparkPermissionError(

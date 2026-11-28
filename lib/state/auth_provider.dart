@@ -235,11 +235,15 @@ class AuthProvider extends ChangeNotifier {
         _justRegistered = false;
         if (previousUid != currentUser.id.trim()) {
           _resetDriverVehicleState();
+          if (!_hasSeededTestingTransactions) {
+            _walletTransactions.clear();
+          }
         }
         await _hydrateSavedAvatarForCurrentUser();
         _status = AuthStatus.authenticated;
         _isLoading = false;
         _safeNotify();
+        unawaited(syncWalletFromRepository());
         return true;
       }
 
@@ -295,11 +299,15 @@ class AuthProvider extends ChangeNotifier {
       _justRegistered = false;
       if (previousUid != authenticatedUser.id.trim()) {
         _resetDriverVehicleState();
+        if (!_hasSeededTestingTransactions) {
+          _walletTransactions.clear();
+        }
       }
       await _hydrateSavedAvatarForCurrentUser();
       _status = AuthStatus.authenticated;
       _isLoading = false;
       _safeNotify();
+      unawaited(syncWalletFromRepository());
       return true;
     } catch (e) {
       _recordException(e);
@@ -349,10 +357,14 @@ class AuthProvider extends ChangeNotifier {
       _authMethod = 'email';
       _justRegistered = true;
       _resetDriverVehicleState();
+      if (!_hasSeededTestingTransactions) {
+        _walletTransactions.clear();
+      }
       await _hydrateSavedAvatarForCurrentUser();
       _status = AuthStatus.authenticated;
       _isLoading = false;
       _safeNotify();
+      unawaited(syncWalletFromRepository());
       return true;
     } catch (e) {
       _recordException(e);
@@ -568,11 +580,18 @@ class AuthProvider extends ChangeNotifier {
 
     if (!isDevMockAuthEnabled) {
       try {
+        final previousUid = _user.id.trim();
         final verifiedUser = await _repo.verifyPhoneOtp(
           _phoneNumber,
           trimmedCode,
         );
         _user = verifiedUser;
+        if (previousUid != verifiedUser.id.trim()) {
+          _resetDriverVehicleState();
+          if (!_hasSeededTestingTransactions) {
+            _walletTransactions.clear();
+          }
+        }
         if (verifiedUser.phone.isNotEmpty) {
           _phoneNumber = verifiedUser.phone;
         }
@@ -581,6 +600,7 @@ class AuthProvider extends ChangeNotifier {
             : AuthStatus.otpVerified;
         _isLoading = false;
         _safeNotify();
+        unawaited(syncWalletFromRepository());
         return true;
       } catch (e) {
         if (e is UnsupportedError) {

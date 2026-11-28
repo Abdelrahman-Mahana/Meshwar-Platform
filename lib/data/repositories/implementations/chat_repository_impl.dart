@@ -1,10 +1,15 @@
 import 'dart:async';
+
 import '../../models/chat_message_model.dart';
 import '../contracts/i_chat_repository.dart';
 
 class ChatRepositoryImpl implements IChatRepository {
   final Map<String, List<ChatMessageModel>> _conversations = {};
-  final Map<String, StreamController<List<ChatMessageModel>>> _streamControllers = {};
+  final Map<String, ConversationSummary> _summaries = {};
+  final Map<String, StreamController<List<ChatMessageModel>>> _streamControllers =
+      {};
+  final StreamController<void> _inboxChangeController =
+      StreamController<void>.broadcast();
   int _messageSeq = 0;
 
   List<ChatMessageModel> _ensureConversationSeeded(
@@ -12,7 +17,8 @@ class ChatRepositoryImpl implements IChatRepository {
     String? peerName,
     String? routeContext,
   }) {
-    final cleanId = conversationId.trim().isEmpty ? 'chat_default' : conversationId.trim();
+    final cleanId =
+        conversationId.trim().isEmpty ? 'chat_default' : conversationId.trim();
     if (_conversations.containsKey(cleanId)) {
       return _conversations[cleanId]!;
     }
@@ -20,9 +26,10 @@ class ChatRepositoryImpl implements IChatRepository {
     final resolvedPeer = (peerName != null && peerName.trim().isNotEmpty)
         ? peerName.trim()
         : 'الكابتن';
-    final resolvedRoute = (routeContext != null && routeContext.trim().isNotEmpty)
-        ? routeContext.trim()
-        : 'المسار المتفق عليه';
+    final resolvedRoute =
+        (routeContext != null && routeContext.trim().isNotEmpty)
+            ? routeContext.trim()
+            : 'المسار المتفق عليه';
     final now = DateTime.now();
 
     final seeded = <ChatMessageModel>[
@@ -74,27 +81,89 @@ class ChatRepositoryImpl implements IChatRepository {
     required String text,
     String? attachmentUrl,
     String? recipientId,
+    String? recipientName,
+    String? tripRoute,
+    String? contextType,
+    String? contextId,
   }) async {
-    final cleanId = conversationId.trim().isEmpty ? 'chat_default' : conversationId.trim();
+    final cleanId =
+        conversationId.trim().isEmpty ? 'chat_default' : conversationId.trim();
     _ensureConversationSeeded(cleanId);
 
+    final effectiveSenderId =
+        senderId.trim().isEmpty ? 'usr_me_local' : senderId.trim();
+    final effectiveSenderName =
+        senderName.trim().length >= 2 ? senderName.trim() : 'مستخدم مشوار';
+    final now = DateTime.now().toUtc();
+
     final message = ChatMessageModel(
-      id: 'msg_${DateTime.now().millisecondsSinceEpoch}_${++_messageSeq}',
+      id: 'msg_${now.millisecondsSinceEpoch}_${++_messageSeq}',
       conversationId: cleanId,
-      senderId: senderId.trim().isEmpty ? 'usr_me_local' : senderId.trim(),
-      senderName: senderName.trim().length >= 2 ? senderName.trim() : 'مستخدم مشوار',
+      senderId: effectiveSenderId,
+      senderName: effectiveSenderName,
       text: text.trim(),
-      timestamp: DateTime.now(),
+      timestamp: now,
       isRead: true,
-      attachmentUrl: (attachmentUrl != null && attachmentUrl.trim().isNotEmpty)
-          ? attachmentUrl.trim()
-          : null,
+      attachmentUrl:
+          (attachmentUrl != null && attachmentUrl.trim().isNotEmpty)
+              ? attachmentUrl.trim()
+              : null,
     );
 
-    _conversations.putIfAbsent(cleanId, () => <ChatMessageModel>[]).add(message);
+    _conversations
+        .putIfAbsent(cleanId, () => <ChatMessageModel>[])
+        .add(message);
+
+    final cleanRecipient = recipientId?.trim() ?? '';
+    final existing = _summaries[cleanId];
+    final participants = <String>{
+      ...?existing?.participantIds,
+      effectiveSenderId,
+      if (cleanRecipient.isNotEmpty) cleanRecipient,
+    }.toList()
+      ..sort();
+    final names = <String, String>{
+      ...?existing?.participantNames,
+      effectiveSenderId: effectiveSenderName,
+      if (cleanRecipient.isNotEmpty &&
+          recipientName != null &&
+          recipientName.trim().isNotEmpty)
+        cleanRecipient: recipientName.trim(),
+    };
+    final counts = <String, int>{
+      ...?existing?.unreadCounts,
+      effectiveSenderId: 0,
+      if (cleanRecipient.isNotEmpty && cleanRecipient != effectiveSenderId)
+        cleanRecipient: (existing?.unreadCounts[cleanRecipient] ?? 0) + 1,
+    };
+
+    _summaries[cleanId] = ConversationSummary(
+      id: cleanId,
+      participantIds: participants,
+      participantNames: names,
+      lastMessage: message.text,
+      lastSenderId: effectiveSenderId,
+      lastMessageTimestamp: now,
+      unreadCount: 0,
+      unreadCounts: counts,
+      contextType: (contextType != null && contextType.trim().isNotEmpty)
+          ? contextType.trim()
+          : (existing?.contextType ?? 'direct'),
+      contextId: (contextId != null && contextId.trim().isNotEmpty)
+          ? contextId.trim()
+          : (existing?.contextId ?? ''),
+      tripRoute: (tripRoute != null && tripRoute.trim().isNotEmpty)
+          ? tripRoute.trim()
+          : (existing?.tripRoute ?? ''),
+    );
+
     final controller = _streamControllers[cleanId];
     if (controller != null && !controller.isClosed) {
-      controller.add(List<ChatMessageModel>.unmodifiable(_conversations[cleanId]!));
+      controller
+          .add(List<ChatMessageModel>.unmodifiable(_conversations[cleanId]!));
+    }
+    if (!_inboxChangeController.isClosed) {
+      _inboxChangeController.add(null);
     }
 
     return message;
@@ -105,7 +174,8 @@ class ChatRepositoryImpl implements IChatRepository {
     String conversationId,
     List<ChatMessageModel> remoteMessages,
   ) {
-    final cleanId = conversationId.trim().isEmpty ? 'chat_default' : conversationId.trim();
+    final cleanId =
+        conversationId.trim().isEmpty ? 'chat_default' : conversationId.trim();
     if (remoteMessages.isEmpty) return;
 
     final existing = _conversations[cleanId] ?? <ChatMessageModel>[];
@@ -130,7 +200,8 @@ class ChatRepositoryImpl implements IChatRepository {
 
   @override
   Stream<List<ChatMessageModel>> streamMessages(String conversationId) {
-    final cleanId = conversationId.trim().isEmpty ? 'chat_default' : conversationId.trim();
+    final cleanId =
+        conversationId.trim().isEmpty ? 'chat_default' : conversationId.trim();
     _streamControllers.putIfAbsent(
       cleanId,
       () => StreamController<List<ChatMessageModel>>.broadcast(),
@@ -148,5 +219,63 @@ class ChatRepositoryImpl implements IChatRepository {
       );
       subscriber.onCancel = sub.cancel;
     });
+  }
+
+  List<ConversationSummary> _summariesFor(String userId) {
+    final cleanUid = userId.trim();
+    if (cleanUid.isEmpty) return const [];
+    final list = _summaries.values
+        .where((c) => c.participantIds.contains(cleanUid))
+        .map((c) => c.copyWith(unreadCount: c.unreadCountFor(cleanUid)))
+        .toList()
+      ..sort((a, b) => b.lastMessageTimestamp.compareTo(a.lastMessageTimestamp));
+    return List<ConversationSummary>.unmodifiable(list);
+  }
+
+  @override
+  Stream<List<ConversationSummary>> streamMyConversations(String userId) {
+    final cleanUid = userId.trim();
+    if (cleanUid.isEmpty) {
+      return Stream<List<ConversationSummary>>.value(const []);
+    }
+    return Stream<List<ConversationSummary>>.multi((subscriber) {
+      subscriber.add(_summariesFor(cleanUid));
+      final sub = _inboxChangeController.stream.listen((_) {
+        if (!subscriber.isClosed) {
+          subscriber.add(_summariesFor(cleanUid));
+        }
+      });
+      subscriber.onCancel = sub.cancel;
+    });
+  }
+
+  @override
+  Future<void> markConversationRead({
+    required String conversationId,
+    required String userId,
+  }) async {
+    final cleanId = conversationId.trim();
+    final cleanUid = userId.trim();
+    final existing = _summaries[cleanId];
+    if (existing == null || cleanUid.isEmpty) return;
+    final nextCounts = Map<String, int>.from(existing.unreadCounts)
+      ..[cleanUid] = 0;
+    _summaries[cleanId] = existing.copyWith(
+      unreadCount: 0,
+      unreadCounts: nextCounts,
+    );
+    if (!_inboxChangeController.isClosed) {
+      _inboxChangeController.add(null);
+    }
+  }
+
+  @override
+  void clearSessionCache() {
+    _conversations.clear();
+    _summaries.clear();
+    _messageSeq = 0;
+    if (!_inboxChangeController.isClosed) {
+      _inboxChangeController.add(null);
+    }
   }
 }

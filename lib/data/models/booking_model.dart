@@ -9,6 +9,7 @@ enum BookingStatus {
 class BookingModel {
   final String id;
   final String rideId;
+  final String? driverId;
   final String passengerId;
   final String passengerName;
   final String passengerPhone;
@@ -24,6 +25,7 @@ class BookingModel {
   const BookingModel({
     required this.id,
     required this.rideId,
+    this.driverId,
     required this.passengerId,
     required this.passengerName,
     required this.passengerPhone,
@@ -40,6 +42,7 @@ class BookingModel {
   BookingModel copyWith({
     String? id,
     String? rideId,
+    String? driverId,
     String? passengerId,
     String? passengerName,
     String? passengerPhone,
@@ -55,6 +58,7 @@ class BookingModel {
     return BookingModel(
       id: id ?? this.id,
       rideId: rideId ?? this.rideId,
+      driverId: driverId ?? this.driverId,
       passengerId: passengerId ?? this.passengerId,
       passengerName: passengerName ?? this.passengerName,
       passengerPhone: passengerPhone ?? this.passengerPhone,
@@ -73,6 +77,7 @@ class BookingModel {
     return {
       'id': id,
       'rideId': rideId,
+      if (driverId != null && driverId!.isNotEmpty) 'driverId': driverId,
       'passengerId': passengerId,
       'passengerName': passengerName,
       'passengerPhone': passengerPhone,
@@ -91,6 +96,7 @@ class BookingModel {
     return BookingModel(
       id: (json['id'] ?? '').toString(),
       rideId: (json['rideId'] ?? '').toString(),
+      driverId: json['driverId']?.toString(),
       passengerId: (json['passengerId'] ?? '').toString(),
       passengerName: (json['passengerName'] ?? '').toString(),
       passengerPhone: (json['passengerPhone'] ?? '').toString(),

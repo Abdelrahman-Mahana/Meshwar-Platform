@@ -79,4 +79,14 @@ abstract class IWorksiteRepository {
     String? proofUrl,
     String? referenceNumber,
   });
+
+  Stream<List<AppNotificationModel>> streamNotifications({
+    required String userId,
+    int limit = 50,
+  });
+
+  Future<void> markNotificationRead(
+    String notificationId, {
+    String? userId,
+  });
 }

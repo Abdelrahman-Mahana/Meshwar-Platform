@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
@@ -260,6 +261,9 @@ class WorksiteRepositoryImpl implements IWorksiteRepository {
   final Map<String, _HandoverSecretRecord> _secretsByRequest = {};
   final Map<String, _HandoverViewRecord> _handoverViewsByRequest = {};
   final Map<String, RequestRating> _ratingsById = {};
+  final Map<String, List<AppNotificationModel>> _notificationsByUser = {};
+  final Map<String, StreamController<List<AppNotificationModel>>>
+      _notificationStreamControllers = {};
   int _idSeq = 0;
 
   WorksiteRepositoryImpl({
@@ -1648,6 +1652,66 @@ class WorksiteRepositoryImpl implements IWorksiteRepository {
     );
 
     return updated;
+  }
+
+  @override
+  Stream<List<AppNotificationModel>> streamNotifications({
+    required String userId,
+    int limit = 50,
+  }) {
+    final cleanUid = userId.trim();
+    if (cleanUid.isEmpty) {
+      return Stream<List<AppNotificationModel>>.value(const []);
+    }
+    final controller = _notificationStreamControllers.putIfAbsent(
+      cleanUid,
+      () => StreamController<List<AppNotificationModel>>.broadcast(),
+    );
+    return Stream<List<AppNotificationModel>>.multi((subscriber) {
+      final current = List<AppNotificationModel>.from(
+        _notificationsByUser[cleanUid] ?? const [],
+      )..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      subscriber.add(List<AppNotificationModel>.unmodifiable(current.take(limit)));
+      final sub = controller.stream.listen(
+        (items) => subscriber.add(
+          List<AppNotificationModel>.unmodifiable(items.take(limit)),
+        ),
+        onError: subscriber.addError,
+        onDone: subscriber.close,
+      );
+      subscriber.onCancel = sub.cancel;
+    });
+  }
+
+  @override
+  Future<void> markNotificationRead(
+    String notificationId, {
+    String? userId,
+  }) async {
+    final cleanId = notificationId.trim();
+    if (cleanId.isEmpty) return;
+    final cleanUid = userId?.trim();
+    final now = _now();
+    for (final entry in _notificationsByUser.entries) {
+      if (cleanUid != null && cleanUid.isNotEmpty && entry.key != cleanUid) {
+        continue;
+      }
+      var changed = false;
+      final updatedList = entry.value.map((n) {
+        if (n.id == cleanId && !n.isRead) {
+          changed = true;
+          return n.copyWith(isRead: true, readAt: now);
+        }
+        return n;
+      }).toList();
+      if (changed) {
+        _notificationsByUser[entry.key] = updatedList;
+        final controller = _notificationStreamControllers[entry.key];
+        if (controller != null && !controller.isClosed) {
+          controller.add(List<AppNotificationModel>.unmodifiable(updatedList));
+        }
+      }
+    }
   }
 
   bool _isSafeUrl(String url) {

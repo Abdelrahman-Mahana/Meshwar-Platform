@@ -1,15 +1,23 @@
+import 'dart:async';
 import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:firebase_core/firebase_core.dart';
-import '../../../models/ride_model.dart';
+import 'package:flutter/foundation.dart';
+
 import '../../../models/booking_model.dart';
-import '../../contracts/i_rides_repository.dart';
+import '../../../models/ride_model.dart';
 import '../../../services/firebase_firestore_service.dart';
+import '../../contracts/i_rides_repository.dart';
+import '../../firebase_notification_writer.dart';
 
 class FirebaseRidesRepository implements IRidesRepository {
   final FirebaseFirestore? _injectedFirestore;
   final fb_auth.FirebaseAuth? _injectedAuth;
+
+  String? _lastError;
+  String? get lastError => _lastError;
 
   FirebaseRidesRepository({
     FirebaseFirestore? firestore,
@@ -31,6 +39,13 @@ class FirebaseRidesRepository implements IRidesRepository {
     }
   }
 
+  void _logError(String op, Object err) {
+    _lastError = err.toString();
+    if (kDebugMode) {
+      debugPrint('[FirebaseRidesRepository] $op failed: $err');
+    }
+  }
+
   @override
   Future<List<RideModel>> searchRides({
     required String fromCity,
@@ -39,8 +54,10 @@ class FirebaseRidesRepository implements IRidesRepository {
     int? seats,
     bool? isLadiesOnly,
   }) async {
+    _lastError = null;
     try {
-      Query query = _firestore.collection(FirestoreCollections.rides);
+      Query<Map<String, dynamic>> query =
+          _firestore.collection(FirestoreCollections.rides);
 
       if (fromCity.trim().isNotEmpty) {
         query = query.where('fromCity', isEqualTo: fromCity.trim());
@@ -54,35 +71,45 @@ class FirebaseRidesRepository implements IRidesRepository {
 
       final snapshot = await query.limit(50).get();
       return snapshot.docs
-          .map((doc) => RideModel.fromJson(doc.data() as Map<String, dynamic>))
+          .map(
+            (doc) => RideModel.fromJson(
+              normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+            ),
+          )
           .where((ride) {
         if (ride.status == 'cancelled') return false;
         if (seats != null && ride.remainingSeats < seats) return false;
         return true;
       }).toList();
-    } catch (_) {
+    } catch (e) {
+      _logError('searchRides', e);
       return const [];
     }
   }
 
   @override
   Future<RideModel?> getRideDetails(String rideId) async {
+    _lastError = null;
     try {
       final doc = await _firestore
           .collection(FirestoreCollections.rides)
           .doc(rideId)
           .get();
       if (doc.exists && doc.data() != null) {
-        return RideModel.fromJson(doc.data()!);
+        return RideModel.fromJson(
+          normalizeFirestoreDocument(doc.data()!, fallbackId: doc.id),
+        );
       }
       return null;
-    } catch (_) {
+    } catch (e) {
+      _logError('getRideDetails($rideId)', e);
       return null;
     }
   }
 
   @override
   Future<RideModel> publishRide(RideModel ride) async {
+    _lastError = null;
     final user = _currentUser;
     final resolvedDriverId = (user != null && user.uid.isNotEmpty)
         ? user.uid
@@ -101,8 +128,9 @@ class FirebaseRidesRepository implements IRidesRepository {
           .collection(FirestoreCollections.rides)
           .doc(resolvedRide.id)
           .set(payload);
-    } catch (_) {
-      // Gracefully keep optimistic in-memory state if caller lacks driver claim or is offline.
+    } catch (e) {
+      _logError('publishRide(${resolvedRide.id})', e);
+      rethrow;
     }
     return resolvedRide;
   }
@@ -114,6 +142,7 @@ class FirebaseRidesRepository implements IRidesRepository {
     required String pickupLocation,
     required String dropoffLocation,
   }) async {
+    _lastError = null;
     final user = _currentUser;
     final passengerId =
         (user != null && user.uid.isNotEmpty) ? user.uid : 'usr_me_01';
@@ -122,8 +151,7 @@ class FirebaseRidesRepository implements IRidesRepository {
         ? user.displayName!.trim()
         : 'مستخدم مشوار';
     final rawPhone = user?.phoneNumber?.trim() ?? '';
-    final passengerPhone =
-        rawPhone.length >= 8 ? rawPhone : '55123456';
+    final passengerPhone = rawPhone.length >= 8 ? rawPhone : '55123456';
 
     final rng = Random.secure();
     final otpCode = '${rng.nextInt(9000) + 1000}';
@@ -134,72 +162,380 @@ class FirebaseRidesRepository implements IRidesRepository {
     final rideRef =
         _firestore.collection(FirestoreCollections.rides).doc(rideId);
 
-    return _firestore.runTransaction((transaction) async {
-      final rideDoc = await transaction.get(rideRef);
-      if (!rideDoc.exists || rideDoc.data() == null) {
-        throw StateError('Ride not found');
-      }
+    String driverId = '';
+    String routeAr = '';
+    String routeEn = '';
+    late final BookingModel createdBooking;
 
-      final rideData = rideDoc.data()!;
-      final currentSeats = (rideData['remainingSeats'] as num?)?.toInt() ?? 0;
-      final clampedSeats = seats.clamp(1, 10);
-      if (currentSeats < clampedSeats) {
-        throw StateError('Insufficient remaining seats');
-      }
+    try {
+      createdBooking = await _firestore.runTransaction((transaction) async {
+        final rideDoc = await transaction.get(rideRef);
+        if (!rideDoc.exists || rideDoc.data() == null) {
+          throw StateError('Ride not found');
+        }
 
-      final pricePerSeat = (rideData['pricePerSeat'] as num?)?.toInt() ?? 35;
-      final driverId =
-          (rideData['driverId']?.toString().trim().isNotEmpty ?? false)
-              ? rideData['driverId'].toString().trim()
-              : 'usr_driver_01';
+        final rideData = rideDoc.data()!;
+        final currentSeats = (rideData['remainingSeats'] as num?)?.toInt() ?? 0;
+        final clampedSeats = seats.clamp(1, 10);
+        if (currentSeats < clampedSeats) {
+          throw StateError('Insufficient remaining seats');
+        }
 
-      final booking = BookingModel(
-        id: bookingRef.id,
-        rideId: rideId,
-        passengerId: passengerId,
-        passengerName: passengerName,
-        passengerPhone: passengerPhone,
-        seats: clampedSeats,
-        totalPrice: (pricePerSeat * clampedSeats).clamp(0, 50000),
-        pickupLocation: pickupLocation.trim().isNotEmpty
-            ? pickupLocation.trim()
-            : 'Main Hub',
-        dropoffLocation: dropoffLocation.trim().isNotEmpty
-            ? dropoffLocation.trim()
-            : 'Dropoff Hub',
-        status: BookingStatus.confirmed,
-        otpCode: otpCode,
-        createdAt: now,
-      );
+        final pricePerSeat = (rideData['pricePerSeat'] as num?)?.toInt() ?? 35;
+        final isInstant = rideData['isInstantBooking'] as bool? ?? true;
+        driverId =
+            (rideData['driverId']?.toString().trim().isNotEmpty ?? false)
+                ? rideData['driverId'].toString().trim()
+                : '';
+        final fromCity = rideData['fromCity']?.toString().trim() ?? '';
+        final toCity = rideData['toCity']?.toString().trim() ?? '';
+        routeAr = (fromCity.isNotEmpty && toCity.isNotEmpty)
+            ? '$fromCity ← $toCity'
+            : rideId;
+        routeEn = (fromCity.isNotEmpty && toCity.isNotEmpty)
+            ? '$fromCity -> $toCity'
+            : rideId;
 
-      final firestoreDoc = <String, dynamic>{
-        'id': booking.id,
-        'rideId': booking.rideId,
-        'passengerId': booking.passengerId,
-        'passengerName': booking.passengerName,
-        'passengerPhone': booking.passengerPhone,
-        'driverId': driverId,
-        'seats': booking.seats,
-        'totalPrice': booking.totalPrice,
-        'pickupLocation': booking.pickupLocation,
-        'dropoffLocation': booking.dropoffLocation,
-        'status': booking.status.name,
-        'otpCode': booking.otpCode,
-        'createdAt': FieldValue.serverTimestamp(),
-      };
+        final booking = BookingModel(
+          id: bookingRef.id,
+          rideId: rideId,
+          driverId: driverId,
+          passengerId: passengerId,
+          passengerName: passengerName,
+          passengerPhone: passengerPhone,
+          seats: clampedSeats,
+          totalPrice: (pricePerSeat * clampedSeats).clamp(0, 50000),
+          pickupLocation: pickupLocation.trim().isNotEmpty
+              ? pickupLocation.trim()
+              : 'Main Hub',
+          dropoffLocation: dropoffLocation.trim().isNotEmpty
+              ? dropoffLocation.trim()
+              : 'Dropoff Hub',
+          status:
+              isInstant ? BookingStatus.confirmed : BookingStatus.pending,
+          otpCode: otpCode,
+          createdAt: now,
+        );
 
-      // Decrement remainingSeats atomically for every confirmed booking.
-      transaction.update(rideRef, {
-        'remainingSeats': currentSeats - clampedSeats,
-        'updatedAt': FieldValue.serverTimestamp(),
+        final firestoreDoc = <String, dynamic>{
+          'id': booking.id,
+          'rideId': booking.rideId,
+          'passengerId': booking.passengerId,
+          'passengerName': booking.passengerName,
+          'passengerPhone': booking.passengerPhone,
+          'driverId': driverId.isNotEmpty ? driverId : 'usr_driver_01',
+          'seats': booking.seats,
+          'totalPrice': booking.totalPrice,
+          'pickupLocation': booking.pickupLocation,
+          'dropoffLocation': booking.dropoffLocation,
+          'status': booking.status.name,
+          'otpCode': booking.otpCode,
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        };
+
+        // Decrement remainingSeats atomically for every booking.
+        transaction.update(rideRef, {
+          'remainingSeats': currentSeats - clampedSeats,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+        transaction.set(bookingRef, firestoreDoc);
+        return booking;
       });
-      transaction.set(bookingRef, firestoreDoc);
-      return booking;
+    } catch (e) {
+      _logError('bookRide($rideId)', e);
+      rethrow;
+    }
+
+    if (driverId.isNotEmpty && driverId != passengerId) {
+      await FirebaseNotificationWriter.send(
+        firestore: _firestore,
+        auth: _injectedAuth,
+        recipientId: driverId,
+        senderId: passengerId,
+        senderName: passengerName,
+        type: 'ride_booking_request',
+        category: 'rides',
+        title: 'حجز جديد على رحلتك ($routeAr)',
+        titleAr: 'حجز جديد على رحلتك ($routeAr)',
+        titleEn: 'New ride booking ($routeEn)',
+        body:
+            'حجز $passengerName عدد ${createdBooking.seats} مقعداً (${createdBooking.totalPrice} ر.ق).',
+        bodyAr:
+            'حجز $passengerName عدد ${createdBooking.seats} مقعداً (${createdBooking.totalPrice} ر.ق).',
+        bodyEn:
+            '$passengerName booked ${createdBooking.seats} seat(s) (${createdBooking.totalPrice} QAR).',
+        rideId: rideId,
+        bookingId: createdBooking.id,
+        targetRoute: '/driver/requests',
+      );
+    }
+
+    return createdBooking;
+  }
+
+  @override
+  Future<List<BookingModel>> getBookingsForMyRides(String driverId) async {
+    _lastError = null;
+    final cleanDriverId = driverId.trim();
+    if (cleanDriverId.isEmpty) return const [];
+
+    try {
+      final snap = await _firestore
+          .collection(FirestoreCollections.bookings)
+          .where('driverId', isEqualTo: cleanDriverId)
+          .orderBy('createdAt', descending: true)
+          .limit(50)
+          .get();
+      return snap.docs
+          .map(
+            (doc) => BookingModel.fromJson(
+              normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+            ),
+          )
+          .toList();
+    } on FirebaseException catch (e) {
+      if (e.code == 'failed-precondition') {
+        try {
+          final snap = await _firestore
+              .collection(FirestoreCollections.bookings)
+              .where('driverId', isEqualTo: cleanDriverId)
+              .limit(50)
+              .get();
+          final list = snap.docs
+              .map(
+                (doc) => BookingModel.fromJson(
+                  normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+                ),
+              )
+              .toList()
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          return list;
+        } catch (fallbackErr) {
+          _logError('getBookingsForMyRides.fallback($cleanDriverId)', fallbackErr);
+          return const [];
+        }
+      }
+      _logError('getBookingsForMyRides($cleanDriverId)', e);
+      return const [];
+    } catch (e) {
+      _logError('getBookingsForMyRides($cleanDriverId)', e);
+      return const [];
+    }
+  }
+
+  @override
+  Stream<List<BookingModel>> streamBookingsForDriver(String driverId) {
+    final cleanDriverId = driverId.trim();
+    if (cleanDriverId.isEmpty) {
+      return Stream<List<BookingModel>>.value(const []);
+    }
+
+    return Stream<List<BookingModel>>.multi((subscriber) {
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? primarySub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? fallbackSub;
+
+      void emit(QuerySnapshot<Map<String, dynamic>> snap) {
+        final list = snap.docs
+            .map(
+              (doc) => BookingModel.fromJson(
+                normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+              ),
+            )
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        if (!subscriber.isClosed) {
+          subscriber.add(List<BookingModel>.unmodifiable(list));
+        }
+      }
+
+      void startUnorderedFallback() {
+        if (fallbackSub != null) return;
+        fallbackSub = _firestore
+            .collection(FirestoreCollections.bookings)
+            .where('driverId', isEqualTo: cleanDriverId)
+            .limit(50)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                _logError('streamBookingsForDriver.fallback($cleanDriverId)', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      }
+
+      try {
+        primarySub = _firestore
+            .collection(FirestoreCollections.bookings)
+            .where('driverId', isEqualTo: cleanDriverId)
+            .orderBy('createdAt', descending: true)
+            .limit(50)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(primarySub?.cancel());
+                  startUnorderedFallback();
+                  return;
+                }
+                _logError('streamBookingsForDriver($cleanDriverId)', err);
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      } catch (err, st) {
+        if (err is FirebaseException && err.code == 'failed-precondition') {
+          startUnorderedFallback();
+        } else if (!subscriber.isClosed) {
+          subscriber.addError(err, st);
+        }
+      }
+
+      subscriber.onCancel = () async {
+        await primarySub?.cancel();
+        await fallbackSub?.cancel();
+      };
     });
+  }
+
+  @override
+  Future<bool> respondToBooking({
+    required String bookingId,
+    required String status,
+    String? passengerId,
+    String? rideTitle,
+    String? reason,
+  }) async {
+    _lastError = null;
+    final cleanBookingId = bookingId.trim();
+    if (cleanBookingId.isEmpty) return false;
+
+    final normalizedStatus = status.trim() == 'rejected'
+        ? BookingStatus.cancelled.name
+        : status.trim();
+    if (!const {'confirmed', 'active', 'completed', 'cancelled'}
+        .contains(normalizedStatus)) {
+      _lastError = 'Invalid booking status: $status';
+      return false;
+    }
+
+    final bookingRef = _firestore
+        .collection(FirestoreCollections.bookings)
+        .doc(cleanBookingId);
+
+    String resolvedPassengerId = passengerId?.trim() ?? '';
+    String rideId = '';
+    int seats = 0;
+    String prevStatus = '';
+
+    try {
+      final snap = await bookingRef.get();
+      if (!snap.exists || snap.data() == null) {
+        _lastError = 'Booking not found';
+        return false;
+      }
+      final data = snap.data()!;
+      if (resolvedPassengerId.isEmpty) {
+        resolvedPassengerId = data['passengerId']?.toString().trim() ?? '';
+      }
+      rideId = data['rideId']?.toString().trim() ?? '';
+      seats = (data['seats'] as num?)?.toInt() ?? 1;
+      prevStatus = data['status']?.toString() ?? '';
+
+      final patch = <String, dynamic>{
+        'status': normalizedStatus,
+        'updatedAt': FieldValue.serverTimestamp(),
+        if (reason != null && reason.trim().isNotEmpty)
+          'cancellationReason': reason.trim().length > 500
+              ? reason.trim().substring(0, 500)
+              : reason.trim(),
+      };
+      await bookingRef.update(patch);
+
+      if (normalizedStatus == BookingStatus.cancelled.name &&
+          prevStatus != BookingStatus.cancelled.name &&
+          rideId.isNotEmpty &&
+          seats > 0) {
+        await _restoreRideSeats(rideId, seats);
+      }
+    } catch (e) {
+      _logError('respondToBooking($cleanBookingId -> $normalizedStatus)', e);
+      return false;
+    }
+
+    if (resolvedPassengerId.isNotEmpty) {
+      final user = _currentUser;
+      final isConfirmed = normalizedStatus == BookingStatus.confirmed.name;
+      final label = (rideTitle != null && rideTitle.trim().isNotEmpty)
+          ? rideTitle.trim()
+          : rideId;
+      final reasonSuffix = (reason != null && reason.trim().isNotEmpty)
+          ? ' (${reason.trim()})'
+          : '';
+      await FirebaseNotificationWriter.send(
+        firestore: _firestore,
+        auth: _injectedAuth,
+        recipientId: resolvedPassengerId,
+        senderId: user?.uid,
+        senderName: user?.displayName,
+        type: isConfirmed ? 'ride_booking_confirmed' : 'ride_booking_cancelled',
+        category: 'rides',
+        title: isConfirmed
+            ? 'تم تأكيد حجزك ($label)'
+            : 'تحديث على حجزك ($label)',
+        titleAr: isConfirmed
+            ? 'تم تأكيد حجزك ($label)'
+            : 'تم إلغاء/رفض حجزك ($label)',
+        titleEn: isConfirmed
+            ? 'Your booking is confirmed ($label)'
+            : 'Your booking was declined/cancelled ($label)',
+        body: isConfirmed
+            ? 'وافق الكابتن على حجزك. استعد لموعد الرحلة.'
+            : 'تم إلغاء الحجز من قبل الكابتن$reasonSuffix.',
+        bodyAr: isConfirmed
+            ? 'وافق الكابتن على حجزك. استعد لموعد الرحلة.'
+            : 'تم إلغاء الحجز من قبل الكابتن$reasonSuffix.',
+        bodyEn: isConfirmed
+            ? 'The driver confirmed your seat booking.'
+            : 'The booking was declined/cancelled by the driver$reasonSuffix.',
+        rideId: rideId.isNotEmpty ? rideId : null,
+        bookingId: cleanBookingId,
+        targetRoute: '/trips/active',
+      );
+    }
+
+    return true;
+  }
+
+  Future<void> _restoreRideSeats(String rideId, int seatsToRestore) async {
+    try {
+      final rideRef =
+          _firestore.collection(FirestoreCollections.rides).doc(rideId);
+      await _firestore.runTransaction((tx) async {
+        final rideSnap = await tx.get(rideRef);
+        if (!rideSnap.exists || rideSnap.data() == null) return;
+        final currentSeats =
+            (rideSnap.data()!['remainingSeats'] as num?)?.toInt() ?? 0;
+        final restored = (currentSeats + seatsToRestore).clamp(0, 10);
+        tx.update(rideRef, {
+          'remainingSeats': restored,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      });
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseRidesRepository] _restoreRideSeats($rideId, +$seatsToRestore) failed: $e',
+        );
+      }
+    }
   }
 
   /// Updates only mutable status fields on `rides/{rideId}` without touching immutable `createdAt`.
   Future<bool> updateRideStatus(String rideId, String status) async {
+    _lastError = null;
     if (!const {'active', 'completed', 'cancelled'}.contains(status)) {
       return false;
     }
@@ -212,8 +548,123 @@ class FirebaseRidesRepository implements IRidesRepository {
         'updatedAt': FieldValue.serverTimestamp(),
       });
       return true;
-    } catch (_) {
+    } catch (e) {
+      _logError('updateRideStatus($rideId -> $status)', e);
       return false;
+    }
+  }
+
+  @override
+  Future<bool> completeRide(String rideId) async {
+    final cleanRideId = rideId.trim();
+    if (cleanRideId.isEmpty) return false;
+    final ok = await updateRideStatus(cleanRideId, 'completed');
+    if (!ok) return false;
+
+    await _notifyRidePassengersAndSyncBookings(
+      rideId: cleanRideId,
+      targetBookingStatus: BookingStatus.completed.name,
+      notificationType: 'ride_completed',
+      titleAr: 'اكتملت الرحلة بنجاح',
+      titleEn: 'Ride completed',
+      bodyAr: 'تم إنهاء الرحلة من قبل الكابتن. يمكنك تقييم تجربتك الآن.',
+      bodyEn: 'The driver marked the ride as completed. You can rate your trip now.',
+    );
+    return true;
+  }
+
+  @override
+  Future<bool> cancelRide(String rideId, {String? reason}) async {
+    final cleanRideId = rideId.trim();
+    if (cleanRideId.isEmpty) return false;
+    final ok = await updateRideStatus(cleanRideId, 'cancelled');
+    if (!ok) return false;
+
+    final reasonSuffix = (reason != null && reason.trim().isNotEmpty)
+        ? ' (${reason.trim()})'
+        : '';
+    await _notifyRidePassengersAndSyncBookings(
+      rideId: cleanRideId,
+      targetBookingStatus: BookingStatus.cancelled.name,
+      notificationType: 'ride_cancelled',
+      titleAr: 'تم إلغاء الرحلة',
+      titleEn: 'Ride cancelled',
+      bodyAr: 'قام الكابتن بإلغاء الرحلة$reasonSuffix.',
+      bodyEn: 'The driver cancelled the ride$reasonSuffix.',
+      cancellationReason: reason,
+    );
+    return true;
+  }
+
+  Future<void> _notifyRidePassengersAndSyncBookings({
+    required String rideId,
+    required String targetBookingStatus,
+    required String notificationType,
+    required String titleAr,
+    required String titleEn,
+    required String bodyAr,
+    required String bodyEn,
+    String? cancellationReason,
+  }) async {
+    final user = _currentUser;
+    if (user == null || user.uid.isEmpty) return;
+
+    try {
+      final bookingsSnap = await _firestore
+          .collection(FirestoreCollections.bookings)
+          .where('driverId', isEqualTo: user.uid)
+          .get();
+      for (final doc in bookingsSnap.docs) {
+        final data = doc.data();
+        if (data['rideId']?.toString() != rideId) continue;
+        final currentStatus = data['status']?.toString() ?? '';
+        if (currentStatus == BookingStatus.cancelled.name ||
+            currentStatus == BookingStatus.completed.name) {
+          continue;
+        }
+        try {
+          await doc.reference.update({
+            'status': targetBookingStatus,
+            'updatedAt': FieldValue.serverTimestamp(),
+            if (cancellationReason != null &&
+                cancellationReason.trim().isNotEmpty)
+              'cancellationReason': cancellationReason.trim(),
+          });
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint(
+              '[FirebaseRidesRepository] Booking sync update (${doc.id}) skipped: $e',
+            );
+          }
+        }
+        final passengerId = data['passengerId']?.toString().trim() ?? '';
+        if (passengerId.isNotEmpty) {
+          await FirebaseNotificationWriter.send(
+            firestore: _firestore,
+            auth: _injectedAuth,
+            recipientId: passengerId,
+            senderId: user.uid,
+            senderName: user.displayName,
+            type: notificationType,
+            category: 'rides',
+            title: titleAr,
+            titleAr: titleAr,
+            titleEn: titleEn,
+            body: bodyAr,
+            bodyAr: bodyAr,
+            bodyEn: bodyEn,
+            rideId: rideId,
+            bookingId: doc.id,
+            targetRoute: '/trips/active',
+          );
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseRidesRepository] Notify passengers for ride $rideId failed: $e',
+        );
+      }
     }
   }
 
@@ -223,6 +674,7 @@ class FirebaseRidesRepository implements IRidesRepository {
     required String newDate,
     required String newTime,
   }) async {
+    _lastError = null;
     try {
       await _firestore
           .collection(FirestoreCollections.rides)
@@ -233,7 +685,8 @@ class FirebaseRidesRepository implements IRidesRepository {
         'updatedAt': FieldValue.serverTimestamp(),
       });
       return true;
-    } catch (_) {
+    } catch (e) {
+      _logError('rescheduleRide($rideId)', e);
       return false;
     }
   }
@@ -244,6 +697,7 @@ class FirebaseRidesRepository implements IRidesRepository {
     required double driverRating,
     String? status,
   }) async {
+    _lastError = null;
     try {
       final patch = <String, dynamic>{
         'driverRating': driverRating.clamp(0.0, 5.0),
@@ -257,13 +711,15 @@ class FirebaseRidesRepository implements IRidesRepository {
           .doc(rideId)
           .update(patch);
       return true;
-    } catch (_) {
+    } catch (e) {
+      _logError('updateRideRating($rideId)', e);
       return false;
     }
   }
 
   @override
   Future<List<RideModel>> getMyBookedRides() async {
+    _lastError = null;
     try {
       final user = _currentUser;
       if (user == null || user.uid.isEmpty) {
@@ -272,9 +728,10 @@ class FirebaseRidesRepository implements IRidesRepository {
       final bookingsSnap = await _firestore
           .collection(FirestoreCollections.bookings)
           .where('passengerId', isEqualTo: user.uid)
-          .limit(20)
+          .limit(30)
           .get();
       final rideIds = bookingsSnap.docs
+          .where((d) => d.data()['status']?.toString() != 'cancelled')
           .map((d) => d.data()['rideId']?.toString() ?? '')
           .where((id) => id.isNotEmpty)
           .toSet();
@@ -284,13 +741,15 @@ class FirebaseRidesRepository implements IRidesRepository {
         if (ride != null) results.add(ride);
       }
       return results;
-    } catch (_) {
+    } catch (e) {
+      _logError('getMyBookedRides', e);
       return const [];
     }
   }
 
   @override
   Future<List<RideModel>> getMyDriverRides() async {
+    _lastError = null;
     try {
       final user = _currentUser;
       if (user == null || user.uid.isEmpty) {
@@ -299,32 +758,95 @@ class FirebaseRidesRepository implements IRidesRepository {
       final snapshot = await _firestore
           .collection(FirestoreCollections.rides)
           .where('driverId', isEqualTo: user.uid)
-          .limit(20)
+          .limit(30)
           .get();
-      return snapshot.docs.map((doc) => RideModel.fromJson(doc.data())).toList();
-    } catch (_) {
+      return snapshot.docs
+          .map(
+            (doc) => RideModel.fromJson(
+              normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+            ),
+          )
+          .toList();
+    } catch (e) {
+      _logError('getMyDriverRides', e);
       return const [];
     }
   }
 
   @override
   Future<bool> cancelBooking(String bookingId, {String? reason}) async {
+    _lastError = null;
+    final cleanId = bookingId.trim();
+    if (cleanId.isEmpty) return false;
+
     try {
       final bookingRef = _firestore
           .collection(FirestoreCollections.bookings)
-          .doc(bookingId);
+          .doc(cleanId);
       final bookingDoc = await bookingRef.get();
-      if (!bookingDoc.exists) return false;
+      if (!bookingDoc.exists || bookingDoc.data() == null) return false;
 
+      final data = bookingDoc.data()!;
+      final prevStatus = data['status']?.toString() ?? '';
+      final rideId = data['rideId']?.toString().trim() ?? '';
+      final seats = (data['seats'] as num?)?.toInt() ?? 1;
+      final passengerId = data['passengerId']?.toString().trim() ?? '';
+      final driverId = data['driverId']?.toString().trim() ?? '';
+      final passengerName = data['passengerName']?.toString().trim() ?? 'الراكب';
+
+      final cleanReason = reason?.trim();
       final patch = <String, dynamic>{
         'status': BookingStatus.cancelled.name,
         'updatedAt': FieldValue.serverTimestamp(),
-        if (reason != null && reason.trim().isNotEmpty)
-          'cancellationReason': reason.trim(),
+        if (cleanReason != null && cleanReason.isNotEmpty)
+          'cancellationReason': cleanReason.length > 500
+              ? cleanReason.substring(0, 500)
+              : cleanReason,
       };
       await bookingRef.update(patch);
+
+      if (prevStatus != BookingStatus.cancelled.name &&
+          rideId.isNotEmpty &&
+          seats > 0) {
+        await _restoreRideSeats(rideId, seats);
+      }
+
+      final callerUid = _currentUser?.uid.trim() ?? '';
+      final isPassengerCaller = callerUid.isEmpty || callerUid == passengerId;
+      final counterpartyId = isPassengerCaller ? driverId : passengerId;
+      final reasonSuffix =
+          (cleanReason != null && cleanReason.isNotEmpty) ? ' ($cleanReason)' : '';
+
+      if (counterpartyId.isNotEmpty) {
+        await FirebaseNotificationWriter.send(
+          firestore: _firestore,
+          auth: _injectedAuth,
+          recipientId: counterpartyId,
+          senderId: callerUid.isNotEmpty ? callerUid : null,
+          senderName: isPassengerCaller ? passengerName : _currentUser?.displayName,
+          type: 'ride_booking_cancelled',
+          category: 'rides',
+          title: 'تم إلغاء حجز مقعد',
+          titleAr: 'تم إلغاء حجز مقعد',
+          titleEn: 'Seat booking cancelled',
+          body: isPassengerCaller
+              ? 'قام $passengerName بإلغاء حجز $seats مقعد$reasonSuffix.'
+              : 'تم إلغاء حجزك من قبل الكابتن$reasonSuffix.',
+          bodyAr: isPassengerCaller
+              ? 'قام $passengerName بإلغاء حجز $seats مقعد$reasonSuffix.'
+              : 'تم إلغاء حجزك من قبل الكابتن$reasonSuffix.',
+          bodyEn: isPassengerCaller
+              ? '$passengerName cancelled their booking ($seats seat(s))$reasonSuffix.'
+              : 'Your booking was cancelled by the driver$reasonSuffix.',
+          rideId: rideId.isNotEmpty ? rideId : null,
+          bookingId: cleanId,
+          targetRoute: isPassengerCaller ? '/driver/requests' : '/trips/active',
+        );
+      }
+
       return true;
-    } catch (_) {
+    } catch (e) {
+      _logError('cancelBooking($cleanId)', e);
       return false;
     }
   }

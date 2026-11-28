@@ -1,5 +1,5 @@
-import '../../models/ride_model.dart';
 import '../../models/booking_model.dart';
+import '../../models/ride_model.dart';
 
 abstract class IRidesRepository {
   Future<List<RideModel>> searchRides({
@@ -20,5 +20,16 @@ abstract class IRidesRepository {
   });
   Future<List<RideModel>> getMyBookedRides();
   Future<List<RideModel>> getMyDriverRides();
+  Future<List<BookingModel>> getBookingsForMyRides(String driverId);
+  Stream<List<BookingModel>> streamBookingsForDriver(String driverId);
+  Future<bool> respondToBooking({
+    required String bookingId,
+    required String status,
+    String? passengerId,
+    String? rideTitle,
+    String? reason,
+  });
   Future<bool> cancelBooking(String bookingId, {String? reason});
+  Future<bool> completeRide(String rideId);
+  Future<bool> cancelRide(String rideId, {String? reason});
 }

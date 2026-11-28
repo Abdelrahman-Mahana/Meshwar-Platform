@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
 import '../core/config/app_environment.dart';
 import '../data/mock_data.dart';
+import '../data/models/booking_model.dart';
 import '../data/models/ride_model.dart';
 import '../data/repositories/app_repositories.dart';
 import '../data/repositories/implementations/firebase/firebase_rides_repository.dart';
@@ -52,6 +56,7 @@ class RidesProvider extends ChangeNotifier {
   String _date = 'الجمعة 6 نوفمبر';
   int _seatsCount = 1;
   bool _isLoading = false;
+  String? _lastError;
 
   // Search Filters
   SortOption _sortBy = SortOption.closestTime;
@@ -63,6 +68,7 @@ class RidesProvider extends ChangeNotifier {
   final List<RideModel> _allRides = [];
   final List<RideModel> _myPublishedRides = [];
   final List<RideModel> _bookedRides = [];
+  final List<BookingModel> _driverBookings = [];
   RideModel? _activeBooking;
   String? _activeBookingId;
   final Map<String, String> _bookingIdsByRideId = {};
@@ -90,7 +96,8 @@ class RidesProvider extends ChangeNotifier {
   }
 
   /// Syncs active auth user identity from [AuthProvider], clearing any previous
-  /// account's personal rides, bookings, and ratings on sign-out or user switch.
+  /// account's rides, bookings, and ratings on sign-out or user switch and
+  /// reloading fresh live data whenever a signed-in UID is present.
   void syncAuthSession({required String? uid}) {
     final clean = uid?.trim();
     final normalizedNext =
@@ -101,19 +108,31 @@ class RidesProvider extends ChangeNotifier {
     final uidChanged = previousUid != normalizedNext;
     final shouldClearOnNull = normalizedNext == null &&
         (_isLiveBackendMode || uidChanged) &&
-        (_myPublishedRides.isNotEmpty ||
+        (_allRides.isNotEmpty ||
+            _myPublishedRides.isNotEmpty ||
             _bookedRides.isNotEmpty ||
+            _driverBookings.isNotEmpty ||
             _activeBooking != null ||
             _rideRatings.isNotEmpty);
 
     if (uidChanged || shouldClearOnNull) {
+      if (_isLiveBackendMode) {
+        _allRides.clear();
+      }
       _myPublishedRides.clear();
       _bookedRides.clear();
+      _driverBookings.clear();
       _activeBooking = null;
       _activeBookingId = null;
       _bookingIdsByRideId.clear();
       _rideRatings.clear();
+      _lastError = null;
       notifyListeners();
+
+      if (normalizedNext != null && _isLiveBackendMode) {
+        unawaited(loadRides());
+        unawaited(loadDriverBookings(driverId: normalizedNext));
+      }
     }
   }
 
@@ -123,6 +142,7 @@ class RidesProvider extends ChangeNotifier {
   String get date => _date;
   int get seatsCount => _seatsCount;
   bool get isLoading => _isLoading;
+  String? get lastError => _lastError;
   SortOption get sortBy => _sortBy;
   String get timeSlot => _timeSlot;
   bool get filterAcceptsParcels => _filterAcceptsParcels;
@@ -135,6 +155,7 @@ class RidesProvider extends ChangeNotifier {
   List<RideModel> get allRides => List.unmodifiable(_allRides);
   List<RideModel> get myPublishedRides => List.unmodifiable(_myPublishedRides);
   List<RideModel> get bookedRides => List.unmodifiable(_bookedRides);
+  List<BookingModel> get driverBookings => List.unmodifiable(_driverBookings);
   Map<String, RideRatingRecord> get rideRatings =>
       Map.unmodifiable(_rideRatings);
 
@@ -143,10 +164,106 @@ class RidesProvider extends ChangeNotifier {
   static bool _matchesCityField(String query, List<String?> candidates) =>
       QatarCityMatcher.matchesCityField(query, candidates);
 
+  /// Fetches live bookings for rides owned by [driverId].
+  Future<List<BookingModel>> loadDriverBookings({String? driverId}) async {
+    final resolvedUid = (driverId != null && driverId.trim().isNotEmpty)
+        ? driverId.trim()
+        : (_resolveCurrentAuthUid() ?? _boundUserId ?? '');
+    if (resolvedUid.isEmpty) {
+      _driverBookings.clear();
+      notifyListeners();
+      return const [];
+    }
+    try {
+      final fetched = await AppRepositories.instance.rides
+          .getBookingsForMyRides(resolvedUid);
+      _driverBookings
+        ..clear()
+        ..addAll(fetched);
+      notifyListeners();
+      return driverBookings;
+    } catch (e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[RidesProvider] loadDriverBookings($resolvedUid) failed: $e');
+      }
+      notifyListeners();
+      return const [];
+    }
+  }
+
+  Stream<List<BookingModel>> streamDriverBookings({String? driverId}) {
+    final resolvedUid = (driverId != null && driverId.trim().isNotEmpty)
+        ? driverId.trim()
+        : (_resolveCurrentAuthUid() ?? _boundUserId ?? '');
+    if (resolvedUid.isEmpty) {
+      return Stream<List<BookingModel>>.value(const []);
+    }
+    return AppRepositories.instance.rides
+        .streamBookingsForDriver(resolvedUid)
+        .map((list) {
+      _driverBookings
+        ..clear()
+        ..addAll(list);
+      return list;
+    });
+  }
+
+  /// Accepts or declines/cancels a passenger's booking on one of the driver's rides.
+  Future<bool> respondToBooking({
+    required String bookingId,
+    required String status,
+    String? passengerId,
+    String? rideTitle,
+    String? reason,
+  }) async {
+    _lastError = null;
+    final repo = AppRepositories.instance.rides;
+    try {
+      final ok = await repo.respondToBooking(
+        bookingId: bookingId,
+        status: status,
+        passengerId: passengerId,
+        rideTitle: rideTitle,
+        reason: reason,
+      );
+      if (!ok) {
+        _lastError = (repo is FirebaseRidesRepository && repo.lastError != null)
+            ? repo.lastError
+            : 'Failed to update booking status.';
+        notifyListeners();
+        return false;
+      }
+      final idx = _driverBookings.indexWhere((b) => b.id == bookingId);
+      if (idx != -1) {
+        final parsedStatus = status == 'rejected'
+            ? BookingStatus.cancelled
+            : BookingStatus.values.firstWhere(
+                (e) => e.name == status,
+                orElse: () => _driverBookings[idx].status,
+              );
+        _driverBookings[idx] = _driverBookings[idx].copyWith(
+          status: parsedStatus,
+          cancellationReason: reason,
+        );
+      }
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[RidesProvider] respondToBooking($bookingId) failed: $e');
+      }
+      notifyListeners();
+      return false;
+    }
+  }
+
   /// Fetches live rides from [AppRepositories.instance.rides].
   /// In live Firebase/production mode, never merges [MockData.initialRides].
   Future<void> loadRides() async {
     _isLoading = true;
+    _lastError = null;
     notifyListeners();
     try {
       final repo = AppRepositories.instance.rides;
@@ -233,7 +350,11 @@ class RidesProvider extends ChangeNotifier {
       _allRides
         ..clear()
         ..addAll(mergedById.values);
-    } catch (_) {
+    } catch (e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[RidesProvider] loadRides failed: $e');
+      }
       if (!_isLiveBackendMode && _allRides.isEmpty) {
         _allRides.addAll(MockData.initialRides);
       }
@@ -378,57 +499,106 @@ class RidesProvider extends ChangeNotifier {
     return list;
   }
 
-  void bookRide(RideModel ride) {
+  /// Books [ride] transactionally and returns `true` on persistence success.
+  /// Records [lastError] and reverts optimistic booking on failure.
+  Future<bool> bookRide(RideModel ride, {int? seats}) async {
+    _lastError = null;
+    final previousActive = _activeBooking;
+    final wasInBooked = _bookedRides.any((r) => r.id == ride.id);
+    final effectiveSeats = (seats ?? _seatsCount).clamp(1, 10);
+
     _activeBooking = ride;
-    if (!_bookedRides.any((r) => r.id == ride.id)) {
+    if (!wasInBooked) {
       _bookedRides.insert(0, ride);
     }
     notifyListeners();
-    AppRepositories.instance.rides
-        .bookRide(
-          rideId: ride.id,
-          seats: _seatsCount,
-          pickupLocation: ride.pickupPoint,
-          dropoffLocation: ride.dropoffPoint,
-        )
-        .then((booking) {
+
+    try {
+      final booking = await AppRepositories.instance.rides.bookRide(
+        rideId: ride.id,
+        seats: effectiveSeats,
+        pickupLocation: ride.pickupPoint,
+        dropoffLocation: ride.dropoffPoint,
+      );
       if (booking.id.isNotEmpty) {
         _bookingIdsByRideId[ride.id] = booking.id;
         if (_activeBooking?.id == ride.id) {
           _activeBookingId = booking.id;
         }
       }
-    }).catchError((_) {
-      // Keep local booking state non-crashing when offline or in stubbed tests.
-    });
+      final idx = _allRides.indexWhere((r) => r.id == ride.id);
+      if (idx != -1) {
+        _allRides[idx] = _allRides[idx].copyWith(
+          remainingSeats:
+              (_allRides[idx].remainingSeats - effectiveSeats).clamp(0, 10),
+        );
+      }
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[RidesProvider] bookRide(${ride.id}) failed: $e');
+      }
+      _activeBooking = previousActive;
+      if (!wasInBooked) {
+        _bookedRides.removeWhere((r) => r.id == ride.id);
+      }
+      notifyListeners();
+      return false;
+    }
   }
 
-  void confirmBooking(RideModel ride) {
-    bookRide(ride);
+  Future<bool> confirmBooking(RideModel ride, {int? seats}) {
+    return bookRide(ride, seats: seats);
   }
 
-  void cancelBooking({String? reason}) {
-    if (_activeBooking != null) {
-      final cancelledRideId = _activeBooking!.id;
-      final realBookingId = _activeBookingId ??
-          _bookingIdsByRideId.remove(cancelledRideId) ??
-          cancelledRideId;
-      _bookingIdsByRideId.remove(cancelledRideId);
-      _bookedRides.removeWhere((r) => r.id == cancelledRideId);
+  Future<bool> cancelBooking({String? reason, String? bookingId}) async {
+    _lastError = null;
+    if (_activeBooking != null || (bookingId != null && bookingId.isNotEmpty)) {
+      final cancelledRideId = _activeBooking?.id ?? '';
+      final realBookingId = (bookingId != null && bookingId.trim().isNotEmpty)
+          ? bookingId.trim()
+          : (_activeBookingId ??
+              _bookingIdsByRideId.remove(cancelledRideId) ??
+              cancelledRideId);
+      if (cancelledRideId.isNotEmpty) {
+        _bookingIdsByRideId.remove(cancelledRideId);
+        _bookedRides.removeWhere((r) => r.id == cancelledRideId);
+      }
       _activeBooking = null;
       _activeBookingId = null;
       notifyListeners();
-      AppRepositories.instance.rides
-          .cancelBooking(realBookingId, reason: reason)
-          .ignore();
+      try {
+        final ok = await AppRepositories.instance.rides
+            .cancelBooking(realBookingId, reason: reason);
+        if (!ok) {
+          final repo = AppRepositories.instance.rides;
+          _lastError =
+              (repo is FirebaseRidesRepository && repo.lastError != null)
+                  ? repo.lastError
+                  : 'Failed to cancel booking.';
+          notifyListeners();
+        }
+        return ok;
+      } catch (e) {
+        _lastError = e.toString();
+        if (kDebugMode) {
+          debugPrint('[RidesProvider] cancelBooking($realBookingId) failed: $e');
+        }
+        notifyListeners();
+        return false;
+      }
     } else {
       _activeBooking = null;
       _activeBookingId = null;
       notifyListeners();
+      return true;
     }
   }
 
-  /// Marks a ride as completed in memory and syncs gracefully with [AppRepositories.instance.rides].
+  /// Marks a ride as completed in memory and persists via [AppRepositories.instance.rides.completeRide]
+  /// (notifying booked passengers).
   RideModel? completeRide(String rideId, {RideModel? fallbackRide}) {
     RideModel? updated;
 
@@ -461,12 +631,59 @@ class RidesProvider extends ChangeNotifier {
     notifyListeners();
 
     if (updated != null) {
-      final repo = AppRepositories.instance.rides;
-      if (repo is FirebaseRidesRepository) {
-        repo.updateRideStatus(updated.id, 'completed').ignore();
-      }
+      final targetId = updated.id;
+      unawaited(
+        AppRepositories.instance.rides.completeRide(targetId).then((ok) {
+          if (!ok) {
+            final repo = AppRepositories.instance.rides;
+            _lastError =
+                (repo is FirebaseRidesRepository && repo.lastError != null)
+                    ? repo.lastError
+                    : 'Failed to complete ride.';
+            notifyListeners();
+          }
+        }),
+      );
     }
     return updated;
+  }
+
+  /// Cancels a driver-owned ride in memory and persists to Firestore, notifying booked passengers.
+  Future<bool> cancelRide(String rideId, {String? reason}) async {
+    _lastError = null;
+    final cleanId = rideId.trim();
+    if (cleanId.isEmpty) return false;
+
+    final allIdx = _allRides.indexWhere((r) => r.id == cleanId);
+    if (allIdx != -1) {
+      _allRides[allIdx] = _allRides[allIdx].copyWith(status: 'cancelled');
+    }
+    final pubIdx = _myPublishedRides.indexWhere((r) => r.id == cleanId);
+    if (pubIdx != -1) {
+      _myPublishedRides[pubIdx] =
+          _myPublishedRides[pubIdx].copyWith(status: 'cancelled');
+    }
+    notifyListeners();
+
+    try {
+      final ok = await AppRepositories.instance.rides
+          .cancelRide(cleanId, reason: reason);
+      if (!ok) {
+        final repo = AppRepositories.instance.rides;
+        _lastError = (repo is FirebaseRidesRepository && repo.lastError != null)
+            ? repo.lastError
+            : 'Failed to cancel ride.';
+        notifyListeners();
+      }
+      return ok;
+    } catch (e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[RidesProvider] cancelRide($cleanId) failed: $e');
+      }
+      notifyListeners();
+      return false;
+    }
   }
 
   /// Persists a passenger/sender trip rating, updates the driver's average rating & ride status,
@@ -592,8 +809,10 @@ class RidesProvider extends ChangeNotifier {
       } else {
         await repo.getRideDetails(updatedRide.id);
       }
-    } catch (_) {
-      // Keep local optimistic rating & completed status intact when offline.
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[RidesProvider] submitRideRating sync warning: $e');
+      }
     }
 
     return updatedRide;
@@ -679,7 +898,14 @@ class RidesProvider extends ChangeNotifier {
     _allRides.insert(0, newRide);
     _myPublishedRides.insert(0, newRide);
     notifyListeners();
-    AppRepositories.instance.rides.publishRide(newRide).ignore();
+    AppRepositories.instance.rides.publishRide(newRide).catchError((Object e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[RidesProvider] publishRide failed: $e');
+      }
+      notifyListeners();
+      return newRide;
+    });
     return newRide;
   }
 
@@ -718,13 +944,20 @@ class RidesProvider extends ChangeNotifier {
     notifyListeners();
     final repo = AppRepositories.instance.rides;
     if (repo is FirebaseRidesRepository) {
-      repo
-          .rescheduleRide(
-            rideId: rideId,
-            newDate: newDate,
-            newTime: newTime,
-          )
-          .ignore();
+      unawaited(
+        repo
+            .rescheduleRide(
+              rideId: rideId,
+              newDate: newDate,
+              newTime: newTime,
+            )
+            .then((ok) {
+          if (!ok) {
+            _lastError = repo.lastError;
+            notifyListeners();
+          }
+        }),
+      );
     }
   }
 }
