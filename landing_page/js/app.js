@@ -452,11 +452,13 @@
   }
 
   function initPortalLinksAndTracks() {
-    const isLocalLanding =
-      (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") &&
+    const hostname = window.location.hostname || "127.0.0.1";
+    const protocol = window.location.protocol === "https:" ? "https:" : "http:";
+    const isLocalLandingPort =
+      (hostname === "127.0.0.1" || hostname === "localhost") &&
       window.location.port === "8088";
-    const consumerUrl = isLocalLanding ? "http://127.0.0.1:8080/" : "/";
-    const adminUrl = isLocalLanding ? "http://127.0.0.1:8080/admin/" : "/admin/";
+    const consumerUrl = isLocalLandingPort ? `${protocol}//${hostname}:8080/` : "/";
+    const adminUrl = isLocalLandingPort ? `${protocol}//${hostname}:8080/admin/` : "/admin/";
 
     document.querySelectorAll("[data-live-web-btn]").forEach((link) => {
       link.setAttribute("href", consumerUrl);

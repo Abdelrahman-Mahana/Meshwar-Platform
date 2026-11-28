@@ -245,11 +245,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     ),
                     const SizedBox(height: 14),
                     AdminTelemetryLineChart(
-                      primarySeries: const [1850, 2240, 2680, 2510, 3190, 3840, 4420],
-                      secondarySeries: const [1200, 1480, 1790, 1720, 2140, 2610, 3050],
-                      labels: isAr
-                          ? const ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'اليوم']
-                          : const ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Today'],
+                      primarySeries: admin.weeklyPrimaryVolumeSeries,
+                      secondarySeries: admin.weeklySecondaryVolumeSeries,
+                      labels: admin.weeklyChartLabels(isAr),
                       primaryColor: t.isDark ? AppColors.gold : AppColors.navy,
                       secondaryColor: AppColors.teal,
                     ),

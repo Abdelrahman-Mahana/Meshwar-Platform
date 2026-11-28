@@ -457,7 +457,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
     final filtered = admin.parcels.where((p) => _selectedGov == 'all' || p.governorate == _selectedGov).toList();
     return AdminAdaptiveDataView<AdminParcelItem>(
       items: filtered,
-      minTableWidth: 860,
+      minTableWidth: 960,
       columns: [
         DataColumn(label: Text(isAr ? 'الرقم' : 'ID')),
         DataColumn(label: Text(isAr ? 'المرسل / المستلم' : 'Parties')),
@@ -465,6 +465,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         DataColumn(label: Text(isAr ? 'الأجر' : 'Fee')),
         DataColumn(label: Text('OTP')),
         DataColumn(label: Text(isAr ? 'الحالة' : 'Status')),
+        DataColumn(label: Text(isAr ? 'تحكم' : 'Action')),
       ],
       buildRow: (p) => DataRow(
         cells: [
@@ -474,14 +475,124 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
           DataCell(Text('${p.fee.toStringAsFixed(0)} QAR', style: const TextStyle(fontWeight: FontWeight.bold))),
           DataCell(Text(p.pin, style: TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold, color: t.accentTeal))),
           DataCell(MashwarBadge(type: p.status == 'تم التسليم' ? BadgeType.verified : (p.status == 'متنازع عليه' ? BadgeType.rejected : BadgeType.pending), customLabel: p.status)),
+          DataCell(
+            IconButton(
+              icon: const Icon(Icons.tune_rounded, size: 18),
+              tooltip: isAr ? 'إدارة حالة الطرد' : 'Moderate parcel status',
+              onPressed: () => _showParcelModerationDialog(context, admin, p, isAr, t),
+            ),
+          ),
         ],
       ),
-      buildMobileCard: (ctx, p) => _mobileOrderCard(
-        t: t,
-        id: p.id,
-        title: '${p.route} (${p.item})',
-        subtitle: '${p.sender} -> ${p.receiver} · OTP: ${p.pin}',
-        status: p.status,
+      buildMobileCard: (ctx, p) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _mobileOrderCard(
+            t: t,
+            id: p.id,
+            title: '${p.route} (${p.item})',
+            subtitle: '${p.sender} -> ${p.receiver} · OTP: ${p.pin}',
+            status: p.status,
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: () => _showParcelModerationDialog(ctx, admin, p, isAr, t),
+              icon: const Icon(Icons.tune_rounded, size: 16),
+              label: Text(isAr ? 'تحكم بالحالة' : 'Moderate'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showParcelModerationDialog(
+    BuildContext context,
+    AdminProvider admin,
+    AdminParcelItem parcel,
+    bool isAr,
+    AdminThemeTokens t,
+  ) {
+    final reasonCtrl = TextEditingController();
+    String targetStatus = parcel.status;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          backgroundColor: t.surface,
+          title: Text(
+            isAr ? 'إدارة الطرد ${parcel.id}' : 'Moderate Parcel ${parcel.id}',
+            style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.bold),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '${parcel.route} · ${parcel.sender} -> ${parcel.receiver}',
+                style: TextStyle(color: t.textSecondary, fontSize: 12),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: const [
+                  'في الطريق',
+                  'تم التسليم',
+                  'متنازع عليه',
+                  'ملغاة',
+                ].contains(targetStatus)
+                    ? targetStatus
+                    : 'في الطريق',
+                decoration: InputDecoration(
+                  labelText: isAr ? 'الحالة الجديدة' : 'New status',
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(value: 'في الطريق', child: Text(isAr ? 'في الطريق' : 'In Transit')),
+                  DropdownMenuItem(value: 'تم التسليم', child: Text(isAr ? 'تم التسليم' : 'Delivered')),
+                  DropdownMenuItem(value: 'متنازع عليه', child: Text(isAr ? 'متنازع عليه' : 'Disputed')),
+                  DropdownMenuItem(value: 'ملغاة', child: Text(isAr ? 'ملغاة' : 'Cancelled')),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => targetStatus = v);
+                },
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: reasonCtrl,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  labelText: isAr ? 'سبب التعديل / ملاحظة التدقيق' : 'Moderation reason / audit note',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(isAr ? 'إلغاء' : 'Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final reason = reasonCtrl.text.trim().isEmpty
+                    ? (isAr ? 'تحديث تشغيلي من لوحة الإدارة' : 'Operational admin status update')
+                    : reasonCtrl.text.trim();
+                admin.moderateParcelStatus(parcel.id, targetStatus, reason);
+                Navigator.of(ctx).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      isAr ? 'تم تحديث حالة الطرد وإرسال إشعار' : 'Parcel status updated & notification sent',
+                    ),
+                  ),
+                );
+              },
+              child: Text(isAr ? 'تأكيد' : 'Confirm'),
+            ),
+          ],
+        ),
       ),
     );
   }

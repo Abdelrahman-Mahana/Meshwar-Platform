@@ -40,7 +40,11 @@ $adminArgs = @("build", "web", "--release", "-t", "lib/admin_main.dart", "--base
 & flutter @adminArgs
 if ($LASTEXITCODE -ne 0) { throw "Admin web build failed with exit code $LASTEXITCODE" }
 
+Write-Host "[5/5] Copying Unified Landing Page -> build/web/landing ..." -ForegroundColor Yellow
+if (Test-Path "build/web/landing") { Remove-Item -Path "build/web/landing" -Recurse -Force }
+Copy-Item -Path "landing_page" -Destination "build/web/landing" -Recurse -Force
+
 Copy-Item -Path "web/health.json" -Destination "build/web/health.json" -Force
 Copy-Item -Path "vercel.json" -Destination "build/web/vercel.json" -Force
 
-Write-Host "=== Build Complete: Consumer (/) + Admin (/admin/) + Health (/health.json) ===" -ForegroundColor Green
+Write-Host "=== Build Complete: Consumer (/) + Admin (/admin/) + Landing (/landing/) + Health (/health.json) ===" -ForegroundColor Green

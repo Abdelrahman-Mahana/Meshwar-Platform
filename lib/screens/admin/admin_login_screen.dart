@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../admin_main.dart';
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
@@ -481,8 +482,27 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   isLoading: _isLoading,
                   onPressed: _handleLogin,
                 ),
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      try {
+                        await launchUrl(
+                          Uri.base.resolve('/landing/'),
+                          webOnlyWindowName: '_blank',
+                        );
+                      } catch (_) {}
+                    },
+                    icon: const Icon(Icons.public_rounded, size: 16, color: AppColors.navy),
+                    label: Text(
+                      isAr ? 'صفحة مشوار التعريفية' : 'Public Landing Page',
+                      style: AppTypography.bodySecondary(color: AppColors.navy)
+                          .copyWith(fontWeight: FontWeight.w600, fontSize: 12.5),
+                    ),
+                  ),
+                ),
                 if (Navigator.of(context).canPop()) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 4),
                   Center(
                     child: TextButton(
                       onPressed: () => Navigator.of(context).pop(),
