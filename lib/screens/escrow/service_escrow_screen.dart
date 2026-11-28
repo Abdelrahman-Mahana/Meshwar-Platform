@@ -1223,6 +1223,9 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                                   driverName: ad.authorName,
                                   driverCar: ad.timeText,
                                   tripRoute: context.trRoute(ad.route),
+                                  recipientId: ad.authorId,
+                                  contextType: 'board',
+                                  contextId: ad.id,
                                 ),
                               ),
                             );

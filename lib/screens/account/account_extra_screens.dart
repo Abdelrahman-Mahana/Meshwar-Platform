@@ -10,6 +10,9 @@ import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_user_avatar.dart';
 import '../../core/widgets/mashwar_worksite_icons.dart';
+import '../../data/models/board_ad_model.dart';
+import '../../data/models/parcel_model.dart';
+import '../../data/models/ride_model.dart';
 import '../../data/models/user_model.dart';
 import '../../data/models/worksite_models.dart';
 import '../../state/auth_provider.dart';
@@ -20,8 +23,11 @@ import '../../state/settings_provider.dart';
 import '../../state/worksite_provider.dart';
 import '../auth/welcome_screen.dart';
 import '../board/board_extra_screens.dart';
+import '../chat/chat_screen.dart';
 import '../driver/driver_rides_management_screens.dart';
+import '../parcel/parcel_tracking_screen.dart';
 import '../settings/settings_screen.dart';
+import '../trip/active_trip_screen.dart';
 import '../worksite/provider_profile_screen.dart';
 import '../worksite/work_request_details_screen.dart';
 
@@ -1871,15 +1877,38 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
       if (!mounted || _didLoadInitial) return;
       _didLoadInitial = true;
       final ws = context.read<WorksiteProvider?>();
-      if (ws != null && ws.notifications.isEmpty) {
-        ws.loadNotifications();
-      }
+      ws?.loadNotifications();
     });
   }
 
   (IconData, Color, Color) _iconForType(String type) {
-    switch (type.trim().toLowerCase()) {
+    final normalized = type.trim().toLowerCase();
+    if (normalized.contains('chat') || normalized.contains('message')) {
+      return (
+        Icons.chat_bubble_outline_rounded,
+        AppColors.navy,
+        AppColors.slateBg,
+      );
+    }
+    if (normalized.contains('booking') || normalized.contains('ride')) {
+      return (
+        Icons.directions_car_outlined,
+        AppColors.navy,
+        AppColors.slateBg,
+      );
+    }
+    if (normalized.contains('parcel')) {
+      return (
+        Icons.inventory_2_outlined,
+        AppColors.teal,
+        AppColors.tealSurface,
+      );
+    }
+    switch (normalized) {
       case 'new_offer':
+      case 'board_offer':
+      case 'offer_accepted':
+      case 'offer_rejected':
         return (
           Icons.local_offer_outlined,
           AppColors.teal,
@@ -2256,8 +2285,25 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                               final visual = _iconForType(n.type);
                               final isUnread = !n.isRead;
                               final reqId = n.requestId?.trim();
+                              final adId = n.adId?.trim();
+                              final convId = n.conversationId?.trim();
+                              final rideId = n.rideId?.trim();
+                              final bookingId = n.bookingId?.trim();
+                              final parcelId = n.parcelId?.trim();
+                              final cat = n.category.trim().toLowerCase();
                               final hasRequestTarget =
-                                  reqId != null && reqId.isNotEmpty;
+                                  (reqId != null && reqId.isNotEmpty) ||
+                                      (adId != null && adId.isNotEmpty) ||
+                                      (convId != null && convId.isNotEmpty) ||
+                                      (rideId != null && rideId.isNotEmpty) ||
+                                      (bookingId != null &&
+                                          bookingId.isNotEmpty) ||
+                                      (parcelId != null &&
+                                          parcelId.isNotEmpty) ||
+                                      cat == 'chat' ||
+                                      cat == 'board' ||
+                                      cat == 'rides' ||
+                                      cat == 'parcels';
 
                               void markSingleReadOnly() {
                                 if (!isUnread) return;
@@ -2281,8 +2327,184 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
 
                               void openNotificationTarget() {
                                 worksite?.markNotificationRead(n.id);
-                                if (hasRequestTarget) {
-                                  Navigator.of(context).push(
+                                final nav = Navigator.of(context);
+
+                                // 1. Chat / Messages notifications
+                                if ((convId != null && convId.isNotEmpty) ||
+                                    cat == 'chat' ||
+                                    n.type.toLowerCase().contains('chat') ||
+                                    n.type.toLowerCase().contains('message')) {
+                                  nav.push(
+                                    MaterialPageRoute(
+                                      builder: (_) => ChatScreen(
+                                        chatId: (convId != null &&
+                                                convId.isNotEmpty)
+                                            ? convId
+                                            : null,
+                                        recipientId: n.senderId,
+                                        driverName:
+                                            (n.senderName?.trim().isNotEmpty ==
+                                                    true)
+                                                ? n.senderName!.trim()
+                                                : (isAr
+                                                    ? 'عضو مشوار'
+                                                    : 'MASHWAR Member'),
+                                        driverCar:
+                                            isAr ? 'رسالة جديدة' : 'New Message',
+                                        tripRoute: n.localizedTitle(
+                                          isArabic: isAr,
+                                        ),
+                                        contextType: 'chat',
+                                        contextId: convId,
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                // 2. Board Ads & Offers notifications
+                                if ((adId != null && adId.isNotEmpty) ||
+                                    cat == 'board') {
+                                  final board = Provider.of<BoardProvider?>(
+                                    context,
+                                    listen: false,
+                                  );
+                                  BoardAdModel? matchedAd;
+                                  if (board != null &&
+                                      adId != null &&
+                                      adId.isNotEmpty) {
+                                    for (final candidate in [
+                                      ...board.myAds,
+                                      ...board.allAds,
+                                      ...board.mySentOffers,
+                                    ]) {
+                                      if (candidate.id == adId) {
+                                        matchedAd = candidate;
+                                        break;
+                                      }
+                                    }
+                                  }
+                                  if (matchedAd != null) {
+                                    nav.push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            BoardAdOffersScreen(ad: matchedAd),
+                                      ),
+                                    );
+                                  } else {
+                                    nav.push(
+                                      MaterialPageRoute(
+                                        builder: (_) => const MyBoardAdsScreen(),
+                                      ),
+                                    );
+                                  }
+                                  return;
+                                }
+
+                                // 3. Rides / Bookings notifications
+                                if ((rideId != null && rideId.isNotEmpty) ||
+                                    (bookingId != null &&
+                                        bookingId.isNotEmpty) ||
+                                    cat == 'rides') {
+                                  final rides = Provider.of<RidesProvider?>(
+                                    context,
+                                    listen: false,
+                                  );
+                                  RideModel? matchedRide;
+                                  if (rides != null &&
+                                      rideId != null &&
+                                      rideId.isNotEmpty) {
+                                    for (final r in [
+                                      ...rides.myPublishedRides,
+                                      ...rides.bookedRides,
+                                      ...rides.allRides,
+                                    ]) {
+                                      if (r.id == rideId) {
+                                        matchedRide = r;
+                                        break;
+                                      }
+                                    }
+                                  }
+                                  final currentUid =
+                                      Provider.of<AuthProvider?>(
+                                    context,
+                                    listen: false,
+                                  )?.user.id.trim();
+                                  final isDriverOwner = matchedRide != null &&
+                                      currentUid != null &&
+                                      currentUid.isNotEmpty &&
+                                      matchedRide.driverId == currentUid;
+                                  if (isDriverOwner ||
+                                      n.type
+                                          .toLowerCase()
+                                          .contains('booking_request') ||
+                                      n.type
+                                          .toLowerCase()
+                                          .contains('new_booking')) {
+                                    nav.push(
+                                      MaterialPageRoute(
+                                        builder: (_) => DriverRequestsScreen(
+                                          ride: matchedRide,
+                                        ),
+                                      ),
+                                    );
+                                  } else if (matchedRide != null) {
+                                    final targetRide = matchedRide;
+                                    nav.push(
+                                      MaterialPageRoute(
+                                        builder: (_) => ActiveTripScreen(
+                                          ride: targetRide,
+                                        ),
+                                      ),
+                                    );
+                                  } else {
+                                    nav.push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const DriverRequestsScreen(),
+                                      ),
+                                    );
+                                  }
+                                  return;
+                                }
+
+                                // 4. Parcels notifications
+                                if ((parcelId != null && parcelId.isNotEmpty) ||
+                                    cat == 'parcels') {
+                                  final parcels = Provider.of<ParcelsProvider?>(
+                                    context,
+                                    listen: false,
+                                  );
+                                  ParcelModel? matchedParcel;
+                                  if (parcels != null) {
+                                    if (parcelId != null &&
+                                        parcelId.isNotEmpty) {
+                                      for (final p in parcels.parcels) {
+                                        if (p.id == parcelId) {
+                                          matchedParcel = p;
+                                          break;
+                                        }
+                                      }
+                                    }
+                                    matchedParcel ??=
+                                        parcels.currentTrackingParcel;
+                                  }
+                                  if (matchedParcel != null) {
+                                    final targetParcel = matchedParcel;
+                                    nav.push(
+                                      MaterialPageRoute(
+                                        builder: (_) => ParcelTrackingScreen(
+                                          parcel: targetParcel,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                  return;
+                                }
+
+                                // 5. Worksite Supply requests notifications
+                                if (reqId != null && reqId.isNotEmpty) {
+                                  nav.push(
                                     MaterialPageRoute(
                                       builder: (_) => WorkRequestDetailsScreen(
                                         requestId: reqId,

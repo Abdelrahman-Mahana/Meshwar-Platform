@@ -20,6 +20,7 @@ import '../data/models/user_model.dart';
 import '../data/models/worksite_models.dart';
 import '../state/auth_provider.dart';
 import '../state/board_provider.dart';
+import '../state/chat_provider.dart';
 import '../state/parcels_provider.dart';
 import '../state/rides_provider.dart';
 import '../state/settings_provider.dart';
@@ -30,6 +31,7 @@ import 'auth/id_verification_screen.dart';
 import 'auth/welcome_screen.dart';
 import 'board/board_extra_screens.dart';
 import 'chat/chat_screen.dart';
+import 'chat/messages_inbox_screen.dart';
 import 'driver/driver_rides_management_screens.dart';
 import 'driver/publish_ride_screen.dart';
 import 'home/home_screen.dart';
@@ -130,9 +132,7 @@ class _MainNavShellState extends State<MainNavShell> {
         if (ws.allLoadedRequests.isEmpty && !ws.isLoading && !ws.hasError) {
           ws.loadRequests();
         }
-        if (ws.notifications.isEmpty) {
-          ws.loadNotifications();
-        }
+        ws.loadNotifications();
         if (uid.isNotEmpty && ws.providerProfile == null) {
           ws.loadProviderProfile(uid);
           ws.loadSavedWorksites(uid);
@@ -298,12 +298,17 @@ class _MainNavShellState extends State<MainNavShell> {
     final rides = _resolveRides(context);
     final parcels = _resolveParcels(context);
     final board = _resolveBoard(context);
+    final chat = context.watch<ChatProvider?>();
     final isAr = settings.isArabic;
 
     final currentUid = worksite.currentUserId ??
         (auth.user.id.isNotEmpty ? auth.user.id : null);
     final unreadNotificationsCount =
         currentUid == null ? 0 : worksite.unreadNotificationsCount;
+    final unreadMessagesCount =
+        currentUid == null ? 0 : (chat?.totalUnreadCount ?? 0);
+    final accountTotalBadgeCount =
+        unreadNotificationsCount + unreadMessagesCount;
     final supplyAttentionCount = currentUid == null
         ? 0
         : worksite.allLoadedRequests.where((r) {
@@ -382,12 +387,12 @@ class _MainNavShellState extends State<MainNavShell> {
         icon: _buildAccountNavIcon(
           user: auth.user,
           active: false,
-          badgeCount: unreadNotificationsCount,
+          badgeCount: accountTotalBadgeCount,
         ),
         selectedIcon: _buildAccountNavIcon(
           user: auth.user,
           active: true,
-          badgeCount: unreadNotificationsCount,
+          badgeCount: accountTotalBadgeCount,
         ),
         label: Text(isAr ? 'حسابي' : 'Account'),
       ),
@@ -425,13 +430,13 @@ class _MainNavShellState extends State<MainNavShell> {
         icon: _buildAccountNavIcon(
           user: auth.user,
           active: false,
-          badgeCount: unreadNotificationsCount,
+          badgeCount: accountTotalBadgeCount,
           pillStyle: true,
         ),
         activeIcon: _buildAccountNavIcon(
           user: auth.user,
           active: true,
-          badgeCount: unreadNotificationsCount,
+          badgeCount: accountTotalBadgeCount,
           pillStyle: true,
         ),
         label: isAr ? 'حسابي' : 'Account',
@@ -793,6 +798,22 @@ class _MainNavShellState extends State<MainNavShell> {
           ],
         ),
         actions: [
+          IconButton(
+            key: const ValueKey('activity_messages_inbox_btn'),
+            tooltip: isAr ? 'المحادثات' : 'Messages',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const MessagesInboxScreen(),
+                ),
+              );
+            },
+            icon: _buildIconWithBadge(
+              Icons.chat_bubble_outline_rounded,
+              color: AppColors.navy,
+              badgeCount: context.watch<ChatProvider?>()?.totalUnreadCount ?? 0,
+            ),
+          ),
           IconButton(
             tooltip: isAr ? 'الإشعارات' : 'Notifications',
             onPressed: () {
@@ -1921,6 +1942,22 @@ class _MainNavShellState extends State<MainNavShell> {
         ),
         actions: [
           IconButton(
+            key: const ValueKey('account_messages_inbox_btn'),
+            tooltip: isAr ? 'المحادثات' : 'Messages',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const MessagesInboxScreen(),
+                ),
+              );
+            },
+            icon: _buildIconWithBadge(
+              Icons.chat_bubble_outline_rounded,
+              color: AppColors.navy,
+              badgeCount: context.watch<ChatProvider?>()?.totalUnreadCount ?? 0,
+            ),
+          ),
+          IconButton(
             tooltip: isAr ? 'الإشعارات' : 'Notifications',
             onPressed: () {
               Navigator.of(context).push(
@@ -2233,6 +2270,41 @@ class _MainNavShellState extends State<MainNavShell> {
                               builder: (_) => const IdVerificationScreen(
                                 isOnboarding: false,
                               ),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildMenuDivider(),
+                      _buildMenuItem(
+                        key: const ValueKey('account_messages_tile'),
+                        icon: Icons.chat_bubble_outline_rounded,
+                        iconColor: AppColors.navy,
+                        title: isAr ? 'المحادثات والرسائل' : 'Messages',
+                        badge: (context.watch<ChatProvider?>()
+                                        ?.totalUnreadCount ??
+                                    0) >
+                                0
+                            ? Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: AppColors.teal,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  '${context.watch<ChatProvider?>()?.totalUnreadCount ?? 0}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              )
+                            : null,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const MessagesInboxScreen(),
                             ),
                           );
                         },

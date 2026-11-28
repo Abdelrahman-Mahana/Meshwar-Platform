@@ -9,6 +9,7 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../data/models/board_ad_model.dart';
+import '../../state/auth_provider.dart';
 import '../../state/board_provider.dart';
 import '../chat/chat_screen.dart';
 import '../escrow/service_escrow_screen.dart';
@@ -958,7 +959,9 @@ class _BoardScreenState extends State<BoardScreen> {
         break;
     }
 
-    final isMyOwnAd = ad.id.startsWith('my_ad_');
+    final currentUid =
+        Provider.of<AuthProvider?>(context, listen: false)?.user.id;
+    final isMyOwnAd = ad.isOwnedBy(currentUid);
     final isOfferSent = ad.status == BoardAdStatus.offerSent;
 
     void handleOpenAd() {
@@ -1278,6 +1281,9 @@ class _BoardScreenState extends State<BoardScreen> {
                                   driverName: ad.authorName,
                                   driverCar: ad.timeText,
                                   tripRoute: context.trRoute(ad.route),
+                                  recipientId: ad.authorId,
+                                  contextType: 'board',
+                                  contextId: ad.id,
                                 ),
                               ),
                             );

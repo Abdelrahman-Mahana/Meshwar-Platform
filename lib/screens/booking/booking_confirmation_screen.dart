@@ -440,10 +440,14 @@ class BookingConfirmationScreen extends StatelessWidget {
                             builder: (_) => ChatScreen(
                               driverName: ride.driverName,
                               driverCar: ride.driverCar,
+                              driverPhone: ride.driverPhone,
                               tripRoute: AppStrings.translateRoute(
                                 '${ride.fromCity} ← ${ride.toCity}',
                                 isArabic: isAr,
                               ),
+                              recipientId: ride.driverId,
+                              contextType: 'ride',
+                              contextId: ride.id,
                             ),
                           ),
                         );

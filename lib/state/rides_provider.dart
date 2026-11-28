@@ -136,6 +136,20 @@ class RidesProvider extends ChangeNotifier {
     }
   }
 
+  bool _isDisposed = false;
+
+  @override
+  void notifyListeners() {
+    if (_isDisposed) return;
+    super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
+
   RideMode get rideMode => _rideMode;
   String get fromCity => _fromCity;
   String get toCity => _toCity;

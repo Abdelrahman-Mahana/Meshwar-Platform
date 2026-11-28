@@ -199,6 +199,20 @@ class _ControllableFeedRepo implements IWorksiteRepository {
         providerId: providerId,
         code: code,
       );
+
+  @override
+  Stream<List<AppNotificationModel>> streamNotifications({
+    required String userId,
+    int limit = 50,
+  }) =>
+      delegate.streamNotifications(userId: userId, limit: limit);
+
+  @override
+  Future<void> markNotificationRead(
+    String notificationId, {
+    String? userId,
+  }) =>
+      delegate.markNotificationRead(notificationId, userId: userId);
 }
 
 void main() {

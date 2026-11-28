@@ -241,6 +241,32 @@ class _FailingWorksiteRepository implements IWorksiteRepository {
       code: code,
     );
   }
+
+  @override
+  Stream<List<AppNotificationModel>> streamNotifications({
+    required String userId,
+    int limit = 50,
+  }) {
+    if (shouldFail) {
+      return Stream.error(
+        const WorksiteRepositoryException(
+          code: 'unavailable',
+          messageAr: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وأعد المحاولة.',
+          messageEn: 'Network unavailable. Please retry.',
+        ),
+      );
+    }
+    return delegate.streamNotifications(userId: userId, limit: limit);
+  }
+
+  @override
+  Future<void> markNotificationRead(
+    String notificationId, {
+    String? userId,
+  }) async {
+    _maybeThrow();
+    return delegate.markNotificationRead(notificationId, userId: userId);
+  }
 }
 
 class _InMemoryFirebaseWorksiteStore implements FirebaseWorksiteStore {

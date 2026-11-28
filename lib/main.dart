@@ -19,6 +19,7 @@ import 'state/admin_provider.dart';
 import 'state/alerts_provider.dart';
 import 'state/auth_provider.dart';
 import 'state/board_provider.dart';
+import 'state/chat_provider.dart';
 import 'state/parcels_provider.dart';
 import 'state/rides_provider.dart';
 import 'state/settings_provider.dart';
@@ -98,6 +99,7 @@ class MashwarApp extends StatefulWidget {
   final ParcelsProvider? parcelsProvider;
   final BoardProvider? boardProvider;
   final AlertsProvider? alertsProvider;
+  final ChatProvider? chatProvider;
 
   const MashwarApp({
     super.key,
@@ -109,6 +111,7 @@ class MashwarApp extends StatefulWidget {
     this.parcelsProvider,
     this.boardProvider,
     this.alertsProvider,
+    this.chatProvider,
   });
 
   @override
@@ -122,6 +125,7 @@ class _MashwarAppState extends State<MashwarApp> {
   ParcelsProvider? _ownedParcelsProvider;
   BoardProvider? _ownedBoardProvider;
   AlertsProvider? _ownedAlertsProvider;
+  ChatProvider? _ownedChatProvider;
   String? _startupError;
   bool _isRetrying = false;
 
@@ -136,6 +140,7 @@ class _MashwarAppState extends State<MashwarApp> {
       widget.boardProvider ?? _ownedBoardProvider!;
   AlertsProvider get _effectiveAlerts =>
       widget.alertsProvider ?? _ownedAlertsProvider!;
+  ChatProvider get _effectiveChat => widget.chatProvider ?? _ownedChatProvider!;
 
   @override
   void initState() {
@@ -166,6 +171,9 @@ class _MashwarAppState extends State<MashwarApp> {
     if (widget.alertsProvider == null) {
       _ownedAlertsProvider = AlertsProvider(initialUserId: initialUid);
     }
+    if (widget.chatProvider == null) {
+      _ownedChatProvider = ChatProvider(initialUserId: initialUid);
+    }
 
     _syncSessionProviders(
       uid: initialUser.id,
@@ -195,6 +203,7 @@ class _MashwarAppState extends State<MashwarApp> {
     _effectiveParcels.syncAuthSession(uid: uid);
     _effectiveBoard.syncAuthSession(uid: uid);
     _effectiveAlerts.syncAuthSession(uid: uid);
+    _effectiveChat.syncAuthSession(uid: uid);
   }
 
   void _onAuthChanged() {
@@ -214,6 +223,7 @@ class _MashwarAppState extends State<MashwarApp> {
     _ownedParcelsProvider?.dispose();
     _ownedBoardProvider?.dispose();
     _ownedAlertsProvider?.dispose();
+    _ownedChatProvider?.dispose();
     super.dispose();
   }
 
@@ -272,6 +282,7 @@ class _MashwarAppState extends State<MashwarApp> {
         ChangeNotifierProvider<ParcelsProvider>.value(value: _effectiveParcels),
         ChangeNotifierProvider<BoardProvider>.value(value: _effectiveBoard),
         ChangeNotifierProvider<AlertsProvider>.value(value: _effectiveAlerts),
+        ChangeNotifierProvider<ChatProvider>.value(value: _effectiveChat),
         ChangeNotifierProvider(create: (_) => AdminProvider()),
       ],
       child: Consumer<SettingsProvider>(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
@@ -14,6 +15,8 @@ import '../../core/widgets/mashwar_user_avatar.dart';
 import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../data/models/parcel_model.dart';
 import '../../data/services/google_maps_service.dart';
+import '../../state/auth_provider.dart';
+import '../../state/parcels_provider.dart';
 import '../chat/chat_screen.dart';
 import 'parcel_dispute_screen.dart';
 import 'pickup_code_dialog.dart';
@@ -232,15 +235,36 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                 ),
                               ),
                               onPressed: () {
+                                final currentUid =
+                                    Provider.of<AuthProvider?>(
+                                  context,
+                                  listen: false,
+                                )?.user.id.trim();
+                                final isDriver = currentUid != null &&
+                                    currentUid.isNotEmpty &&
+                                    currentUid == widget.parcel.driverId;
+                                final peerId = isDriver
+                                    ? widget.parcel.senderId
+                                    : widget.parcel.driverId;
+                                final peerName = isDriver &&
+                                        (widget.parcel.senderName
+                                                ?.trim()
+                                                .isNotEmpty ??
+                                            false)
+                                    ? widget.parcel.senderName!.trim()
+                                    : widget.parcel.driverName;
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => ChatScreen(
-                                      driverName: widget.parcel.driverName,
+                                      driverName: peerName,
                                       driverCar: isAr
                                           ? 'شحن طرد #${widget.parcel.id}'
                                           : 'Route Parcel #${widget.parcel.id}',
                                       tripRoute:
                                           context.trRoute(widget.parcel.route),
+                                      recipientId: peerId,
+                                      contextType: 'parcel',
+                                      contextId: widget.parcel.id,
                                     ),
                                   ),
                                 );
@@ -708,7 +732,29 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
       return MashwarButton(
         text: isAr ? 'إلغاء طلب الشحن' : 'Cancel Parcel Request',
         variant: MashwarButtonVariant.secondary,
-        onPressed: () => setState(() => _isCancelled = true),
+        onPressed: () async {
+          final parcelsProvider =
+              Provider.of<ParcelsProvider?>(context, listen: false);
+          final messenger = ScaffoldMessenger.maybeOf(context);
+          final ok =
+              await parcelsProvider?.cancelParcel(widget.parcel.id) ?? true;
+          if (!mounted) return;
+          if (ok) {
+            setState(() => _isCancelled = true);
+          } else {
+            messenger?.showSnackBar(
+              SnackBar(
+                content: Text(
+                  parcelsProvider?.lastError ??
+                      (isAr
+                          ? 'تعذّر إلغاء طلب الشحن'
+                          : 'Failed to cancel parcel request'),
+                ),
+                backgroundColor: AppColors.danger,
+              ),
+            );
+          }
+        },
       );
     }
 
@@ -718,12 +764,43 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
         text: hasTraveler
             ? (isAr ? 'تواصل مع المسافر' : 'Contact Traveler')
             : (isAr ? 'مشاركة تفاصيل الطرد' : 'Share Parcel Details'),
-        icon: const Icon(Icons.phone_rounded, color: Colors.white, size: 19),
+        icon: const Icon(Icons.chat_bubble_outline_rounded,
+            color: Colors.white, size: 19),
         onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                isAr ? 'جاري فتح قناة التواصل...' : 'Connecting with traveler...',
+          if (!hasTraveler) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  isAr
+                      ? 'تم نسخ تفاصيل الشحنة للمشاركة'
+                      : 'Parcel details ready to share',
+                ),
+              ),
+            );
+            return;
+          }
+          final currentUid =
+              Provider.of<AuthProvider?>(context, listen: false)?.user.id.trim();
+          final isDriver = currentUid != null &&
+              currentUid.isNotEmpty &&
+              currentUid == widget.parcel.driverId;
+          final peerId =
+              isDriver ? widget.parcel.senderId : widget.parcel.driverId;
+          final peerName = isDriver &&
+                  (widget.parcel.senderName?.trim().isNotEmpty ?? false)
+              ? widget.parcel.senderName!.trim()
+              : widget.parcel.driverName;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => ChatScreen(
+                driverName: peerName,
+                driverCar: isAr
+                    ? 'شحن طرد #${widget.parcel.id}'
+                    : 'Route Parcel #${widget.parcel.id}',
+                tripRoute: context.trRoute(widget.parcel.route),
+                recipientId: peerId,
+                contextType: 'parcel',
+                contextId: widget.parcel.id,
               ),
             ),
           );

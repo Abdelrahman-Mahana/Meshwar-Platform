@@ -1830,15 +1830,15 @@ class WorksiteProvider extends ChangeNotifier {
   }
 
   Future<void> _refreshNotifications({required bool notify}) async {
-    final uid = currentUserId;
-    if (uid == null || uid.isEmpty) {
-      _notifications = const [];
+    if (_isDemoShowcaseMode && _showcaseBundle != null) {
+      _notifications = _buildShowcaseNotifications(_showcaseBundle!);
       if (notify) notifyListeners();
       return;
     }
 
-    if (_isDemoShowcaseMode && _showcaseBundle != null) {
-      _notifications = _buildShowcaseNotifications(_showcaseBundle!);
+    final uid = currentUserId;
+    if (uid == null || uid.isEmpty) {
+      _notifications = const [];
       if (notify) notifyListeners();
       return;
     }

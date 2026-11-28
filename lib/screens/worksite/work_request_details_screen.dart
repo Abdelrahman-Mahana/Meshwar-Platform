@@ -929,8 +929,14 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   builder: (_) => ChatScreen(
                     driverName: counterpartyName,
                     driverCar: req.title,
+                    driverPhone: req.siteContactPhone,
                     tripRoute:
                         '${req.pickupLocation} ← ${req.dropoffWorksite}',
+                    recipientId: isRequester
+                        ? req.assignedProviderId
+                        : req.requesterId,
+                    contextType: 'worksite',
+                    contextId: req.id,
                   ),
                 ),
               );

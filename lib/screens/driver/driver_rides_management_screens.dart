@@ -12,6 +12,7 @@ import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_google_map_panel.dart';
 import '../../core/widgets/mashwar_user_avatar.dart';
+import '../../data/models/booking_model.dart';
 import '../../data/models/parcel_model.dart';
 import '../../data/models/ride_model.dart';
 import '../../state/auth_provider.dart';
@@ -365,6 +366,8 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
   }
 
   void _completeRide(RideModel ride, bool isAr) {
+    Provider.of<RidesProvider?>(context, listen: false)
+        ?.completeRide(ride.id, fallbackRide: ride);
     setState(() {
       _completedRideIds.add(ride.id);
       _sessionCompletedEarningsQar += ride.pricePerSeat * 2;
@@ -409,21 +412,41 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
               MashwarButton(
                 text: isAr ? 'تأكيد إلغاء الرحلة' : 'Confirm Trip Cancellation',
                 variant: MashwarButtonVariant.danger,
-                onPressed: () {
+                onPressed: () async {
+                  final ridesProvider =
+                      Provider.of<RidesProvider?>(this.context, listen: false);
+                  final messenger = ScaffoldMessenger.maybeOf(this.context);
                   Navigator.of(ctx).pop();
-                  setState(() {
-                    _cancelledRideIds.add(ride.id);
-                  });
-                  ScaffoldMessenger.of(this.context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        isAr
-                            ? 'تم إلغاء الرحلة بنجاح'
-                            : 'Trip cancelled successfully',
+                  final ok =
+                      await ridesProvider?.cancelRide(ride.id) ?? true;
+                  if (!mounted) return;
+                  if (ok) {
+                    setState(() {
+                      _cancelledRideIds.add(ride.id);
+                    });
+                    messenger?.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          isAr
+                              ? 'تم إلغاء الرحلة بنجاح'
+                              : 'Trip cancelled successfully',
+                        ),
+                        backgroundColor: AppColors.danger,
                       ),
-                      backgroundColor: AppColors.danger,
-                    ),
-                  );
+                    );
+                  } else {
+                    messenger?.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          ridesProvider?.lastError ??
+                              (isAr
+                                  ? 'تعذّر إلغاء الرحلة'
+                                  : 'Failed to cancel trip'),
+                        ),
+                        backgroundColor: AppColors.danger,
+                      ),
+                    );
+                  }
                 },
               ),
               const SizedBox(height: 8),
@@ -706,7 +729,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
                                           builder: (_) =>
-                                              const RescheduleRideScreen(),
+                                              RescheduleRideScreen(ride: ride),
                                         ),
                                       );
                                     },
@@ -1048,34 +1071,72 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           },
         ];
 
+  bool _didRequestLiveBookings = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _didRequestLiveBookings) return;
+      _didRequestLiveBookings = true;
+      final rides = Provider.of<RidesProvider?>(context, listen: false);
+      final auth = Provider.of<AuthProvider?>(context, listen: false);
+      if (rides != null) {
+        rides.loadDriverBookings(driverId: auth?.user.id);
+      }
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _isLiveMode =
         AppEnvironment.isFirebaseRuntimeActive && !AppEnvironment.useDevMocks;
     if (_isLiveMode) {
-      final rides = Provider.of<RidesProvider?>(context, listen: false);
-      final parcels = Provider.of<ParcelsProvider?>(context, listen: false);
+      final rides = Provider.of<RidesProvider?>(context);
+      final parcels = Provider.of<ParcelsProvider?>(context);
+      final bookings = (rides?.driverBookings ?? const <BookingModel>[])
+          .where((b) =>
+              (widget.ride == null || b.rideId == widget.ride!.id) &&
+              b.status != BookingStatus.cancelled &&
+              b.status != BookingStatus.completed)
+          .toList();
       _rideRequests
         ..clear()
         ..addAll(
-          (rides?.bookedRides ?? const <RideModel>[])
-              .where((r) => widget.ride == null || r.id == widget.ride!.id)
-              .map(
-                (r) => {
-                  'id': r.id,
-                  'passenger': r.driverName,
-                  'phone': r.driverPhone,
-                  'route': '${r.fromCity} ← ${r.toCity}',
-                  'fromCity': r.fromCity,
-                  'toCity': r.toCity,
-                  'pickup': r.fromCity,
-                  'dropoff': r.toCity,
-                  'seats': 1,
-                  'timeLeft': r.departureTime,
-                  'price': r.pricePerSeat,
-                },
-              ),
+          bookings.map((b) {
+            RideModel? matchedRide;
+            for (final r in [
+              ...?rides?.myPublishedRides,
+              ...?rides?.allRides,
+            ]) {
+              if (r.id == b.rideId) {
+                matchedRide = r;
+                break;
+              }
+            }
+            final fromCity = matchedRide?.fromCity ??
+                (b.pickupLocation.isNotEmpty ? b.pickupLocation : 'الدوحة');
+            final toCity = matchedRide?.toCity ??
+                (b.dropoffLocation.isNotEmpty ? b.dropoffLocation : 'لوسيل');
+            return {
+              'id': b.id,
+              'rideId': b.rideId,
+              'passengerId': b.passengerId,
+              'passenger': b.passengerName.isNotEmpty
+                  ? b.passengerName
+                  : 'راكب مشوار',
+              'phone': b.passengerPhone,
+              'route': '$fromCity ← $toCity',
+              'fromCity': fromCity,
+              'toCity': toCity,
+              'pickup': b.pickupLocation.isNotEmpty ? b.pickupLocation : fromCity,
+              'dropoff': b.dropoffLocation.isNotEmpty ? b.dropoffLocation : toCity,
+              'seats': b.seats,
+              'timeLeft': matchedRide?.departureTime ?? b.status.name,
+              'price': b.totalPrice,
+            };
+          }),
         );
       _parcelRequests
         ..clear()
@@ -1085,6 +1146,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
               .map(
                 (p) => {
                   'id': p.id,
+                  'senderId': p.senderId ?? '',
                   'sender': p.senderName ?? '',
                   'phone': p.senderPhone ?? '',
                   'fromCity': p.fromCity ?? '',
@@ -1098,11 +1160,41 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
     }
   }
 
-  void _declineRequest(String id, String passengerName, bool isAr) {
+  Future<void> _declineRequest(
+    String id,
+    String passengerName,
+    bool isAr, {
+    String? passengerId,
+    String? route,
+  }) async {
+    final rides = Provider.of<RidesProvider?>(context, listen: false);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    bool ok = true;
+    if (_isLiveMode && rides != null) {
+      ok = await rides.respondToBooking(
+        bookingId: id,
+        status: 'rejected',
+        passengerId: passengerId,
+        rideTitle: route,
+      );
+    }
+    if (!mounted) return;
+    if (!ok) {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            rides?.lastError ??
+                (isAr ? 'تعذّر رفض الطلب' : 'Failed to decline booking'),
+          ),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+      return;
+    }
     setState(() {
       _rideRequests.removeWhere((r) => r['id'] == id);
     });
-    ScaffoldMessenger.of(context).showSnackBar(
+    messenger?.showSnackBar(
       SnackBar(
         content: Text(
           isAr
@@ -1114,9 +1206,34 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
     );
   }
 
-  void _acceptRideRequest(Map<String, dynamic> item) {
+  Future<void> _acceptRideRequest(Map<String, dynamic> item) async {
+    final rides = Provider.of<RidesProvider?>(context, listen: false);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final isAr = context.read<SettingsProvider>().isArabic;
+    final id = item['id'] as String;
+    if (_isLiveMode && rides != null) {
+      final ok = await rides.respondToBooking(
+        bookingId: id,
+        status: 'confirmed',
+        passengerId: item['passengerId'] as String?,
+        rideTitle: item['route'] as String?,
+      );
+      if (!mounted) return;
+      if (!ok) {
+        messenger?.showSnackBar(
+          SnackBar(
+            content: Text(
+              rides.lastError ??
+                  (isAr ? 'تعذّر قبول الطلب' : 'Failed to accept booking'),
+            ),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+        return;
+      }
+    }
     setState(() {
-      _rideRequests.removeWhere((r) => r['id'] == item['id']);
+      _rideRequests.removeWhere((r) => r['id'] == id);
     });
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -1509,6 +1626,12 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                                   : 'Seat Booking Request',
                                                               tripRoute: routeText,
                                                               driverPhone: phone,
+                                                              recipientId: r['passengerId']
+                                                                  as String?,
+                                                              contextType: 'ride',
+                                                              contextId: (r['rideId'] ??
+                                                                      r['id'])
+                                                                  as String?,
                                                             ),
                                                           ),
                                                         );
@@ -1542,6 +1665,10 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                         r['id'] as String,
                                                         passengerName,
                                                         isAr,
+                                                        passengerId:
+                                                            r['passengerId']
+                                                                as String?,
+                                                        route: routeText,
                                                       ),
                                                       child: Text(
                                                         isAr ? 'رفض' : 'Decline',
@@ -1731,6 +1858,13 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                             tripRoute:
                                                                 '$fromCity ← $toCity',
                                                             driverPhone: phone,
+                                                            recipientId:
+                                                                p['senderId']
+                                                                    as String?,
+                                                            contextType:
+                                                                'parcel',
+                                                            contextId: p['id']
+                                                                as String?,
                                                           ),
                                                         ),
                                                       );

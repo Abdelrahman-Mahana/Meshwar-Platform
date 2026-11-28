@@ -21,11 +21,13 @@ import '../../data/services/google_maps_service.dart';
 import '../../state/admin_provider.dart';
 import '../../state/auth_provider.dart';
 import '../../state/board_provider.dart';
+import '../../state/chat_provider.dart';
 import '../../state/parcels_provider.dart';
 import '../../state/rides_provider.dart';
 import '../../state/worksite_provider.dart';
 import '../account/account_extra_screens.dart';
 import '../auth/id_verification_screen.dart';
+import '../chat/messages_inbox_screen.dart';
 import '../driver/publish_ride_screen.dart';
 import '../escrow/service_escrow_screen.dart';
 import '../parcel/send_parcel_screen.dart';
@@ -151,9 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (ws.allLoadedRequests.isEmpty && !ws.isLoading && !ws.hasError) {
           ws.loadRequests();
         }
-        if (ws.notifications.isEmpty) {
-          ws.loadNotifications();
-        }
+        ws.loadNotifications();
         final uid = ws.currentUserId ?? auth?.user.id ?? '';
         if (uid.isNotEmpty && ws.savedWorksites.isEmpty) {
           ws.loadSavedWorksites(uid);
@@ -288,6 +288,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final rides = _resolveRides(context);
     final board = _resolveBoard(context);
     final parcels = _resolveParcels(context);
+    final chat = context.watch<ChatProvider?>();
     final admin = context.watch<AdminProvider?>();
     final isAr = context.isArabic;
 
@@ -321,6 +322,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final unreadNotifications =
         worksite.notifications.where((n) => !n.isRead).toList();
     final unreadCount = worksite.unreadNotificationsCount;
+    final unreadMessagesCount = uid == null ? 0 : (chat?.totalUnreadCount ?? 0);
     final openOffersCount = uid == null
         ? 0
         : allLoaded
@@ -412,6 +414,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           activeSite: activeSite,
                           firstName: firstName,
                           unreadCount: unreadCount,
+                          unreadMessagesCount: unreadMessagesCount,
                           isAr: isAr,
                           isUltraCompact: isUltraCompact,
                         ),
@@ -598,6 +601,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required SavedWorksite? activeSite,
     required String firstName,
     required int unreadCount,
+    required int unreadMessagesCount,
     required bool isAr,
     required bool isUltraCompact,
   }) {
@@ -669,6 +673,66 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              IconButton(
+                key: const ValueKey('home_messages_inbox_btn'),
+                tooltip: isAr ? 'المحادثات' : 'Messages',
+                visualDensity: VisualDensity.compact,
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const MessagesInboxScreen(),
+                    ),
+                  );
+                },
+                icon: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: AppColors.slateBg,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.slateBorder),
+                      ),
+                      child: const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        color: AppColors.navy,
+                        size: 19,
+                      ),
+                    ),
+                    if (unreadMessagesCount > 0)
+                      PositionedDirectional(
+                        top: -3,
+                        end: -3,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 1.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.teal,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.white, width: 1.4),
+                          ),
+                          constraints: const BoxConstraints(minWidth: 17),
+                          child: Text(
+                            unreadMessagesCount > 9
+                                ? '9+'
+                                : '$unreadMessagesCount',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              height: 1.1,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               IconButton(
                 key: const ValueKey('home_notifications_bell_btn'),
                 tooltip: isAr ? 'الإشعارات' : 'Notifications',

@@ -14,6 +14,7 @@ import '../../core/widgets/mashwar_google_map_panel.dart';
 import '../../core/widgets/mashwar_user_avatar.dart';
 import '../../data/models/board_ad_model.dart';
 import '../../data/models/ride_model.dart';
+import '../../state/auth_provider.dart';
 import '../../state/board_provider.dart';
 import '../../state/rides_provider.dart';
 import '../../state/settings_provider.dart';
@@ -320,34 +321,43 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final ad = activeAds[index];
-        return _buildAdCard(
-          context: context,
-          ad: ad,
-          typeLabel: ad.typeTitle(isAr),
-          route: context.trRoute('${ad.fromCity} ← ${ad.toCity}'),
-          details: '${ad.timeText} · ${ad.description}',
-          priceText: '${ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
-          offersCount: index == 0 ? 3 : 2,
-          isAr: isAr,
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => BoardAdOffersScreen(ad: ad)),
+        return StreamBuilder<List<BoardOfferModel>>(
+          stream: boardProvider.streamOffersForAd(ad.id),
+          initialData: boardProvider.offersForAd(ad.id),
+          builder: (context, snapshot) {
+            final liveOffersCount = snapshot.data?.length ?? 0;
+            return _buildAdCard(
+              context: context,
+              ad: ad,
+              typeLabel: ad.typeTitle(isAr),
+              route: context.trRoute('${ad.fromCity} ← ${ad.toCity}'),
+              details: '${ad.timeText} · ${ad.description}',
+              priceText: '${ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
+              offersCount: liveOffersCount,
+              isAr: isAr,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BoardAdOffersScreen(ad: ad),
+                  ),
+                );
+              },
+              onComplete: () {
+                boardProvider.acceptOfferOnMyAd(ad.id);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      isAr
+                          ? 'تم تحديث حالة الإعلان إلى مكتمل'
+                          : 'Ad marked as completed',
+                    ),
+                    backgroundColor: AppColors.teal,
+                  ),
+                );
+              },
+              onDelete: () => boardProvider.deleteMyAd(ad.id),
             );
           },
-          onComplete: () {
-            boardProvider.acceptOfferOnMyAd(ad.id);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  isAr
-                      ? 'تم تحديث حالة الإعلان إلى مكتمل'
-                      : 'Ad marked as completed',
-                ),
-                backgroundColor: AppColors.teal,
-              ),
-            );
-          },
-          onDelete: () => boardProvider.deleteMyAd(ad.id),
         );
       },
     );
@@ -485,6 +495,9 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                                   driverName: ad.authorName,
                                   driverCar: ad.timeText,
                                   tripRoute: context.trRoute(ad.route),
+                                  recipientId: ad.authorId,
+                                  contextType: 'board',
+                                  contextId: ad.id,
                                 ),
                               ),
                             );
@@ -617,12 +630,14 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         MashwarBadge(
-                          type: offersCount > 0
-                              ? BadgeType.verified
-                              : BadgeType.confirmed,
-                          customLabel: offersCount > 0
-                              ? (isAr ? 'نشط' : 'Active')
-                              : (isAr ? 'مكتمل' : 'Completed'),
+                          type: ad.status == BoardAdStatus.completed ||
+                                  ad.status == BoardAdStatus.expired
+                              ? BadgeType.confirmed
+                              : BadgeType.verified,
+                          customLabel: ad.status == BoardAdStatus.completed ||
+                                  ad.status == BoardAdStatus.expired
+                              ? (isAr ? 'مكتمل' : 'Completed')
+                              : (isAr ? 'نشط' : 'Active'),
                         ),
                         const SizedBox(width: 6),
                         InkWell(
@@ -694,11 +709,16 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                       child: Text(
                         offersCount > 0
                             ? (isAr
-                                ? '$offersCount عروض جديدة (اضغط للمراجعة والاختيار)'
-                                : '$offersCount new offers (Tap to review)')
-                            : (isAr
-                                ? 'تم الاتفاق وإغلاق الإعلان'
-                                : 'Agreed & closed'),
+                                ? '$offersCount عروض واردة (اضغط للمراجعة والاختيار)'
+                                : '$offersCount incoming offer(s) (Tap to review)')
+                            : (ad.status == BoardAdStatus.completed ||
+                                    ad.status == BoardAdStatus.expired
+                                ? (isAr
+                                    ? 'تم الاتفاق وإغلاق الإعلان'
+                                    : 'Agreed & closed')
+                                : (isAr
+                                    ? 'لا توجد عروض واردة بعد · اضغط للعرض'
+                                    : 'No offers yet · Tap to inspect')),
                         style: AppTypography.label(
                           color: offersCount > 0
                               ? AppColors.teal
@@ -737,14 +757,57 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
   bool _accepted = false;
   String _selectedDriverName = 'جاسم الكواري';
   String _selectedDriverPhone = '5523 4567';
+  String? _selectedDriverId;
+  bool _isResponding = false;
+
+  Future<void> _rejectOffer(
+    BuildContext context,
+    BoardOfferModel offer,
+    String routeText,
+    bool isAr,
+  ) async {
+    if (_isResponding || widget.ad == null) return;
+    final boardProvider = Provider.of<BoardProvider?>(context, listen: false);
+    final authProvider = Provider.of<AuthProvider?>(context, listen: false);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    setState(() => _isResponding = true);
+    final ok = await boardProvider?.respondToOffer(
+          adId: widget.ad!.id,
+          offerId: offer.id,
+          status: 'rejected',
+          offererId: offer.driverId,
+          adTitle: routeText,
+          responderName: authProvider?.user.fullName,
+        ) ??
+        false;
+    if (!mounted) return;
+    setState(() => _isResponding = false);
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? (isAr
+                  ? 'تم رفض عرض ${offer.driverName}'
+                  : 'Declined offer from ${offer.driverName}')
+              : (boardProvider?.lastError ??
+                  (isAr ? 'تعذّر تحديث حالة العرض' : 'Failed to update offer')),
+        ),
+        backgroundColor: ok ? AppColors.navy : AppColors.danger,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
 
   void _confirmSelection(
     BuildContext context,
     String driverName,
     String driverPhone,
     int price,
-    String time,
-  ) {
+    String time, {
+    String? offerId,
+    String? offererId,
+    String? routeText,
+  }) {
     final settings = Provider.of<SettingsProvider?>(context, listen: false);
     final isAr = settings?.isArabic ?? context.isArabic;
 
@@ -814,19 +877,57 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
             MashwarButton(
               key: const ValueKey('board_offers_confirm_accept_btn'),
               text: isAr ? 'تأكيد الاختيار' : 'Confirm Selection',
-              onPressed: () {
-                if (widget.ad != null) {
-                  Provider.of<BoardProvider?>(context, listen: false)
-                      ?.acceptOfferOnMyAd(
-                    widget.ad!.id,
-                    acceptedPrice: price,
-                    providerName: driverName,
-                  );
+              onPressed: () async {
+                final boardProvider =
+                    Provider.of<BoardProvider?>(context, listen: false);
+                final authProvider =
+                    Provider.of<AuthProvider?>(context, listen: false);
+                final messenger = ScaffoldMessenger.maybeOf(context);
+                bool ok = true;
+                if (widget.ad != null && boardProvider != null) {
+                  if (offerId != null && offerId.trim().isNotEmpty) {
+                    ok = await boardProvider.respondToOffer(
+                      adId: widget.ad!.id,
+                      offerId: offerId.trim(),
+                      status: 'accepted',
+                      offererId: offererId,
+                      adTitle: routeText ?? widget.ad!.route,
+                      responderName: authProvider?.user.fullName,
+                      acceptedPrice: price,
+                    );
+                  } else {
+                    ok = await boardProvider.acceptOfferOnMyAd(
+                      widget.ad!.id,
+                      acceptedPrice: price,
+                      providerName: driverName,
+                      offererId: offererId,
+                      responderName: authProvider?.user.fullName,
+                    );
+                  }
                 }
-                Navigator.of(ctx).pop();
+                if (ctx.mounted) {
+                  Navigator.of(ctx).pop();
+                }
+                if (!mounted) return;
+                if (!ok) {
+                  messenger?.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        boardProvider?.lastError ??
+                            (isAr
+                                ? 'تعذّر اعتماد العرض. حاول مرة أخرى.'
+                                : 'Failed to accept offer. Please retry.'),
+                      ),
+                      backgroundColor: AppColors.danger,
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                  return;
+                }
                 setState(() {
                   _selectedDriverName = driverName;
                   _selectedDriverPhone = driverPhone;
+                  _selectedDriverId = offererId;
                   _accepted = true;
                 });
               },
@@ -939,6 +1040,9 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                     ? 'اتفاق عبر اللوحة'
                                     : 'Board Agreement',
                                 tripRoute: routeText,
+                                recipientId: _selectedDriverId,
+                                contextType: 'board',
+                                contextId: widget.ad?.id,
                               ),
                             ),
                           );
@@ -1154,96 +1258,145 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                   ),
                   const SizedBox(height: 16),
                   Expanded(
-                    child: (AppEnvironment.isFirebaseRuntimeActive &&
-                            !AppEnvironment.useDevMocks)
+                    child: (widget.ad != null &&
+                            Provider.of<BoardProvider?>(context) != null &&
+                            (AppEnvironment.isFirebaseRuntimeActive ||
+                                !AppEnvironment.useDevMocks ||
+                                Provider.of<BoardProvider?>(context)!
+                                    .offersForAd(widget.ad!.id)
+                                    .isNotEmpty))
                         ? Builder(
                             builder: (context) {
                               final boardProvider =
-                                  Provider.of<BoardProvider?>(context);
-                              final liveOffers = (boardProvider?.mySentOffers ??
-                                      const <BoardAdModel>[])
-                                  .where((o) =>
-                                      widget.ad == null ||
-                                      o.id == widget.ad!.id)
-                                  .toList();
-                              if (liveOffers.isEmpty) {
-                                return Center(
-                                  child: Container(
-                                    padding: const EdgeInsets.all(24),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(
-                                        AppDimens.radiusCard,
+                                  Provider.of<BoardProvider>(context);
+                              return StreamBuilder<List<BoardOfferModel>>(
+                                stream: boardProvider
+                                    .streamOffersForAd(widget.ad!.id),
+                                initialData:
+                                    boardProvider.offersForAd(widget.ad!.id),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState ==
+                                          ConnectionState.waiting &&
+                                      (snapshot.data == null ||
+                                          snapshot.data!.isEmpty)) {
+                                    return const Center(
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.navy,
                                       ),
-                                      border: Border.all(
-                                        color: AppColors.slateBorder,
+                                    );
+                                  }
+                                  final liveOffers =
+                                      snapshot.data ?? const <BoardOfferModel>[];
+                                  if (liveOffers.isEmpty) {
+                                    return Center(
+                                      child: Container(
+                                        padding: const EdgeInsets.all(24),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            AppDimens.radiusCard,
+                                          ),
+                                          border: Border.all(
+                                            color: AppColors.slateBorder,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.local_offer_outlined,
+                                              size: 40,
+                                              color: AppColors.teal,
+                                            ),
+                                            const SizedBox(height: 12),
+                                            Text(
+                                              isAr
+                                                  ? 'لا توجد عروض واردة بعد'
+                                                  : 'No offers received yet',
+                                              textAlign: TextAlign.center,
+                                              style: AppTypography.title()
+                                                  .copyWith(fontSize: 16),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              isAr
+                                                  ? 'ستظهر هنا عروض المسافرين والمنفّذين الموثّقين على هذا المسار فور وصولها.'
+                                                  : 'Offers from verified travelers and providers on this corridor will appear here automatically.',
+                                              textAlign: TextAlign.center,
+                                              style:
+                                                  AppTypography.bodySecondary(),
+                                            ),
+                                            const SizedBox(height: 16),
+                                            MashwarButton(
+                                              text: isAr
+                                                  ? 'تحديث العروض'
+                                                  : 'Refresh Offers',
+                                              variant: MashwarButtonVariant
+                                                  .secondary,
+                                              onPressed: () {
+                                                boardProvider.loadOffersForAd(
+                                                  widget.ad!.id,
+                                                );
+                                              },
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(
-                                          Icons.local_offer_outlined,
-                                          size: 40,
-                                          color: AppColors.teal,
-                                        ),
-                                        const SizedBox(height: 12),
-                                        Text(
-                                          isAr
-                                              ? 'لا توجد عروض واردة بعد'
-                                              : 'No offers received yet',
-                                          textAlign: TextAlign.center,
-                                          style: AppTypography.title()
-                                              .copyWith(fontSize: 16),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          isAr
-                                              ? 'ستظهر هنا عروض المسافرين والمنفّذين الموثّقين على هذا المسار فور وصولها.'
-                                              : 'Offers from verified travelers and providers on this corridor will appear here automatically.',
-                                          textAlign: TextAlign.center,
-                                          style: AppTypography.bodySecondary(),
-                                        ),
-                                        const SizedBox(height: 16),
-                                        MashwarButton(
-                                          text: isAr
-                                              ? 'تحديث العروض'
-                                              : 'Refresh Offers',
-                                          variant:
-                                              MashwarButtonVariant.secondary,
-                                          onPressed: () {
-                                            boardProvider?.loadBoardAds();
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }
-                              return ListView.separated(
-                                itemCount: liveOffers.length,
-                                separatorBuilder: (_, __) =>
-                                    const SizedBox(height: 10),
-                                itemBuilder: (ctx, idx) {
-                                  final offerAd = liveOffers[idx];
-                                  return _buildOfferCard(
-                                    context: context,
-                                    driverName: offerAd.authorName,
-                                    driverPhone: '',
-                                    stats: isAr
-                                        ? '${offerAd.isVerified ? "موثق · " : ""}${offerAd.tripCount} رحلات'
-                                        : '${offerAd.isVerified ? "Verified · " : ""}${offerAd.tripCount} trips',
-                                    price: offerAd.priceOrBudget,
-                                    time: offerAd.timeText,
-                                    routeText: routeText,
-                                    onSelect: () => _confirmSelection(
-                                      context,
-                                      offerAd.authorName,
-                                      '',
-                                      offerAd.priceOrBudget,
-                                      offerAd.timeText,
-                                    ),
-                                    isAr: isAr,
+                                    );
+                                  }
+                                  return ListView.separated(
+                                    itemCount: liveOffers.length,
+                                    separatorBuilder: (_, __) =>
+                                        const SizedBox(height: 10),
+                                    itemBuilder: (ctx, idx) {
+                                      final offer = liveOffers[idx];
+                                      final statusLabel = offer.isAccepted
+                                          ? (isAr ? 'مقبول' : 'Accepted')
+                                          : offer.isRejected
+                                              ? (isAr ? 'مرفوض' : 'Declined')
+                                              : offer.isWithdrawn
+                                                  ? (isAr
+                                                      ? 'مسحوب'
+                                                      : 'Withdrawn')
+                                                  : (isAr
+                                                      ? 'قيد المراجعة'
+                                                      : 'Pending');
+                                      return _buildOfferCard(
+                                        context: context,
+                                        driverName: offer.driverName,
+                                        driverId: offer.driverId,
+                                        driverPhone: '',
+                                        stats:
+                                            '★ ${offer.driverRating.toStringAsFixed(1)} · $statusLabel',
+                                        note: offer.note,
+                                        status: offer.status,
+                                        price: offer.price,
+                                        time: offer.timeText,
+                                        routeText: routeText,
+                                        onSelect: offer.isPending
+                                            ? () => _confirmSelection(
+                                                  context,
+                                                  offer.driverName,
+                                                  '',
+                                                  offer.price,
+                                                  offer.timeText,
+                                                  offerId: offer.id,
+                                                  offererId: offer.driverId,
+                                                  routeText: routeText,
+                                                )
+                                            : null,
+                                        onReject: offer.isPending
+                                            ? () => _rejectOffer(
+                                                  context,
+                                                  offer,
+                                                  routeText,
+                                                  isAr,
+                                                )
+                                            : null,
+                                        isAr: isAr,
+                                      );
+                                    },
                                   );
                                 },
                               );
@@ -1325,12 +1478,16 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
   Widget _buildOfferCard({
     required BuildContext context,
     required String driverName,
+    String? driverId,
     required String driverPhone,
     required String stats,
+    String? note,
+    String status = 'pending',
     required int price,
     required String time,
     required String routeText,
-    required VoidCallback onSelect,
+    required VoidCallback? onSelect,
+    VoidCallback? onReject,
     required bool isAr,
   }) {
     return MashwarFadeSlideIn(
@@ -1340,100 +1497,147 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-          border: Border.all(color: AppColors.slateBorder),
+          border: Border.all(
+            color: status == 'accepted'
+                ? AppColors.teal
+                : AppColors.slateBorder,
+          ),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            MashwarUserAvatar(
-              avatarUrl: null,
-              fullName: driverName,
-              size: 46,
-              borderWidth: 1.5,
-              borderColor: AppColors.slateBorder,
-              autoCommunityPortrait: true,
-              showVerifiedBadge: true,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    driverName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.body(color: AppColors.navy)
-                        .copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  Text(stats, style: AppTypography.bodySecondary()),
-                  Text(
-                    time,
-                    style: AppTypography.bodySmall(color: AppColors.navy),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            Row(
               children: [
+                MashwarUserAvatar(
+                  avatarUrl: null,
+                  fullName: driverName,
+                  size: 46,
+                  borderWidth: 1.5,
+                  borderColor: AppColors.slateBorder,
+                  autoCommunityPortrait: true,
+                  showVerifiedBadge: true,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        driverName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.body(color: AppColors.navy)
+                            .copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text(stats, style: AppTypography.bodySecondary()),
+                      Text(
+                        time,
+                        style: AppTypography.bodySmall(color: AppColors.navy),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Text(
                   '$price ${isAr ? "ر.ق" : "QAR"}',
                   style: AppTypography.title(color: AppColors.navy),
                 ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(
-                        Icons.phone_in_talk_rounded,
-                        size: 18,
-                        color: AppColors.teal,
-                      ),
-                      tooltip: isAr ? 'اتصال' : 'Call',
-                      onPressed: () =>
-                          _dialBoardContactPhone(context, driverPhone, isAr),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(
-                        Icons.chat_bubble_outline_rounded,
-                        size: 18,
-                        color: AppColors.navy,
-                      ),
-                      tooltip: isAr ? 'محادثة' : 'Chat',
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => ChatScreen(
-                              driverName: driverName,
-                              driverCar: stats,
-                              tripRoute: routeText,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.navy,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onPressed: onSelect,
-                      child: Text(isAr ? 'اختيار' : 'Select'),
-                    ),
-                  ],
+              ],
+            ),
+            if (note != null && note.trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                decoration: BoxDecoration(
+                  color: AppColors.slateBg,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.slateBorder),
                 ),
+                child: Text(
+                  note.trim(),
+                  style: AppTypography.bodySmall(color: AppColors.navy),
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (driverPhone.trim().isNotEmpty)
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(
+                      Icons.phone_in_talk_rounded,
+                      size: 18,
+                      color: AppColors.teal,
+                    ),
+                    tooltip: isAr ? 'اتصال' : 'Call',
+                    onPressed: () =>
+                        _dialBoardContactPhone(context, driverPhone, isAr),
+                  ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    size: 18,
+                    color: AppColors.navy,
+                  ),
+                  tooltip: isAr ? 'محادثة' : 'Chat',
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ChatScreen(
+                          driverName: driverName,
+                          driverCar: stats,
+                          tripRoute: routeText,
+                          recipientId: driverId,
+                          contextType: 'board',
+                          contextId: widget.ad?.id,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                if (onReject != null) ...[
+                  const SizedBox(width: 4),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.danger,
+                      side: BorderSide(
+                        color: AppColors.danger.withValues(alpha: 0.45),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    onPressed: onReject,
+                    child: Text(isAr ? 'رفض' : 'Decline'),
+                  ),
+                ],
+                if (onSelect != null) ...[
+                  const SizedBox(width: 6),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.navy,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    onPressed: onSelect,
+                    child: Text(isAr ? 'قبول' : 'Accept'),
+                  ),
+                ],
               ],
             ),
           ],

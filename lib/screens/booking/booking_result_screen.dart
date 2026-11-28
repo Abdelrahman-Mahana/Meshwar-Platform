@@ -263,9 +263,13 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                             builder: (_) => ChatScreen(
                               driverName: ride.driverName,
                               driverCar: ride.driverCar,
+                              driverPhone: ride.driverPhone,
                               tripRoute: context.trRoute(
                                 '${ride.fromCity} ← ${ride.toCity}',
                               ),
+                              recipientId: ride.driverId,
+                              contextType: 'ride',
+                              contextId: ride.id,
                             ),
                           ),
                         );

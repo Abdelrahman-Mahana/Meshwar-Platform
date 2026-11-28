@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
@@ -7,6 +8,7 @@ import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_handover_qr_panel.dart';
 import '../../core/localization/app_strings.dart';
 import '../../data/models/parcel_model.dart';
+import '../../state/parcels_provider.dart';
 import 'parcel_tracking_screen.dart';
 
 class PickupCodeDialog extends StatefulWidget {
@@ -191,7 +193,38 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                   const SizedBox(height: 22),
                   MashwarButton(
                     text: isAr ? 'تم تسليم الطرد' : 'Parcel Handed Over',
-                    onPressed: () => setState(() => _isHandedOver = true),
+                    onPressed: () async {
+                      final parcelsProvider = Provider.of<ParcelsProvider?>(
+                        context,
+                        listen: false,
+                      );
+                      final messenger = ScaffoldMessenger.maybeOf(context);
+                      bool ok = true;
+                      if (parcelsProvider != null &&
+                          parcelsProvider.parcels
+                              .any((p) => p.id == widget.parcel.id)) {
+                        ok = await parcelsProvider.verifyPickupOtp(
+                          widget.parcel.id,
+                          widget.parcel.pickupOtp,
+                        );
+                      }
+                      if (!mounted) return;
+                      if (!ok) {
+                        messenger?.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              parcelsProvider?.lastError ??
+                                  (isAr
+                                      ? 'تعذّر توثيق كود الاستلام'
+                                      : 'Failed to verify pickup OTP'),
+                            ),
+                            backgroundColor: AppColors.danger,
+                          ),
+                        );
+                        return;
+                      }
+                      setState(() => _isHandedOver = true);
+                    },
                   ),
                   const SizedBox(height: 12),
                 ],

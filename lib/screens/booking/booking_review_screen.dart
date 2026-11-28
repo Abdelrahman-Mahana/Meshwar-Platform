@@ -88,15 +88,38 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
     if (_isLoading) return;
     setState(() => _isLoading = true);
 
+    final isAr = context.isArabic;
+    final messenger = ScaffoldMessenger.maybeOf(context);
     final ridesProvider = context.read<RidesProvider?>();
     final authProvider = context.read<AuthProvider?>();
     authProvider?.setSelectedPaymentMethod(_paymentMethod);
     ridesProvider?.setSeatsCount(_seats);
-    ridesProvider?.bookRide(widget.ride);
+    final ok = ridesProvider != null
+        ? await ridesProvider.bookRide(widget.ride, seats: _seats)
+        : true;
 
-    await Future<void>.delayed(const Duration(milliseconds: 180));
     if (!mounted) return;
     setState(() => _isLoading = false);
+
+    if (!ok) {
+      final errDetail = ridesProvider.lastError?.trim();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            errDetail != null && errDetail.isNotEmpty
+                ? (isAr
+                    ? 'تعذّر إتمام الحجز: $errDetail'
+                    : 'Booking failed: $errDetail')
+                : (isAr
+                    ? 'تعذّر إتمام الحجز. تحقق من توفر المقاعد وحاول مجدداً.'
+                    : 'Failed to complete booking. Please check seat availability and retry.'),
+          ),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
 
     final total = _seats * _unitPrice;
     if (widget.ride.isInstantBooking) {

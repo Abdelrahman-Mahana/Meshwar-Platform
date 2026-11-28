@@ -32,6 +32,7 @@ class MakeOfferSheet extends StatefulWidget {
 
 class _MakeOfferSheetState extends State<MakeOfferSheet> {
   bool _isMakingOffer = false;
+  bool _isSubmittingOffer = false;
   String _selectedChannel = 'cash_on_delivery';
   late TextEditingController _priceController;
   late TextEditingController _noteController;
@@ -73,6 +74,9 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
           driverName: ad.authorName,
           driverCar: ad.timeText,
           tripRoute: context.trRoute(ad.route),
+          recipientId: ad.authorId,
+          contextType: 'board',
+          contextId: ad.id,
         ),
       ),
     );
@@ -545,7 +549,9 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                     MashwarButton(
                       key: const ValueKey('make_offer_submit_btn'),
                       text: isAr ? 'إرسال العرض الآن' : 'Send Offer Now',
-                      onPressed: () {
+                      isLoading: _isSubmittingOffer,
+                      onPressed: () async {
+                        if (_isSubmittingOffer) return;
                         final price =
                             int.tryParse(_priceController.text.trim());
                         if (price == null || price <= 0 || price > 50000) {
@@ -560,8 +566,12 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           context,
                           listen: false,
                         );
-                        setState(() => _priceError = null);
-                        board.submitOffer(
+                        final messenger = ScaffoldMessenger.maybeOf(context);
+                        setState(() {
+                          _priceError = null;
+                          _isSubmittingOffer = true;
+                        });
+                        final ok = await board.submitOffer(
                           adId: currentAd.id,
                           offerPrice: price,
                           note: _noteController.text.trim(),
@@ -569,7 +579,43 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           driverId: auth?.user.id,
                           timeText: currentAd.timeText,
                         );
-                        setState(() => _isMakingOffer = false);
+                        if (!mounted) return;
+                        setState(() {
+                          _isSubmittingOffer = false;
+                          if (ok) {
+                            _isMakingOffer = false;
+                          }
+                        });
+                        if (ok) {
+                          messenger?.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                isAr
+                                    ? 'تم إرسال عرضك ($price ر.ق) إلى ${currentAd.authorName} بنجاح'
+                                    : 'Offer ($price QAR) sent to ${currentAd.authorName}',
+                              ),
+                              backgroundColor: AppColors.teal,
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        } else {
+                          final detail = board.lastError?.trim();
+                          messenger?.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                detail != null && detail.isNotEmpty
+                                    ? (isAr
+                                        ? 'تعذّر إرسال العرض: $detail'
+                                        : 'Failed to send offer: $detail')
+                                    : (isAr
+                                        ? 'تعذّر إرسال العرض. حاول مرة أخرى.'
+                                        : 'Failed to submit offer. Please try again.'),
+                              ),
+                              backgroundColor: AppColors.danger,
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        }
                       },
                     ),
                   ] else ...[

@@ -63,7 +63,11 @@ class _CancellationSheetState extends State<CancellationSheet> {
       return;
     }
 
-    Provider.of<RidesProvider?>(context, listen: false)?.cancelBooking();
+    final resolvedReason = _selectedReason == _otherReasonAr
+        ? _customReasonController.text.trim()
+        : _selectedReason;
+    Provider.of<RidesProvider?>(context, listen: false)
+        ?.cancelBooking(reason: resolvedReason);
     setState(() {
       _customReasonError = null;
       _isCancelled = true;

@@ -12,6 +12,7 @@ import '../../core/widgets/mashwar_user_avatar.dart';
 import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../data/models/board_ad_model.dart';
 import '../../data/models/ride_model.dart';
+import '../../state/auth_provider.dart';
 import '../../state/board_provider.dart';
 import '../../state/rides_provider.dart';
 import '../board/board_extra_screens.dart';
@@ -1315,8 +1316,12 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         builder: (_) => ChatScreen(
                           driverName: ride.driverName,
                           driverCar: ride.driverCar,
+                          driverPhone: ride.driverPhone,
                           tripRoute: context
                               .trRoute('${ride.fromCity} ← ${ride.toCity}'),
+                          recipientId: ride.driverId,
+                          contextType: 'ride',
+                          contextId: ride.id,
                         ),
                       ),
                     );
@@ -1660,7 +1665,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     final isParcelOrErrand = ad.type == BoardAdType.parcelRequest ||
         ad.type == BoardAdType.errandService ||
         ad.type == BoardAdType.goodsDelivery;
-    final isOwnAd = ad.id.startsWith('my_ad_');
+    final currentUid =
+        Provider.of<AuthProvider?>(context, listen: false)?.user.id;
+    final isOwnAd = ad.isOwnedBy(currentUid);
     final isOfferSent = ad.status == BoardAdStatus.offerSent;
 
     void openOfferFlow() {
@@ -1872,6 +1879,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             driverName: ad.authorName,
                             driverCar: ad.timeText,
                             tripRoute: context.trRoute(ad.route),
+                            recipientId: ad.authorId,
+                            contextType: 'board',
+                            contextId: ad.id,
                           ),
                         ),
                       );

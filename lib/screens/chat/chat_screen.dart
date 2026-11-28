@@ -13,8 +13,10 @@ import '../../core/widgets/mashwar_google_map_panel.dart';
 import '../../core/widgets/mashwar_user_avatar.dart';
 import '../../data/models/chat_message_model.dart';
 import '../../data/repositories/app_repositories.dart';
+import '../../data/repositories/contracts/i_chat_repository.dart';
 import '../../data/services/google_maps_service.dart';
 import '../../state/auth_provider.dart';
+import '../../state/chat_provider.dart';
 import '../../state/rides_provider.dart';
 import '../../state/settings_provider.dart';
 import '../escrow/service_escrow_screen.dart';
@@ -25,6 +27,9 @@ class ChatScreen extends StatefulWidget {
   final String tripRoute;
   final String? chatId;
   final String? driverPhone;
+  final String? recipientId;
+  final String? contextType;
+  final String? contextId;
 
   const ChatScreen({
     super.key,
@@ -33,17 +38,38 @@ class ChatScreen extends StatefulWidget {
     this.tripRoute = 'الدوحة ← الخور',
     this.chatId,
     this.driverPhone,
+    this.recipientId,
+    this.contextType,
+    this.contextId,
   });
 
-  /// Deterministically derives a conversation ID from [chatId] or
-  /// [driverName] + [tripRoute] so re-opening the screen restores messages.
+  /// Deterministically derives a canonical conversation ID.
+  ///
+  /// When [recipientId] and [currentUserId] are both non-empty and no explicit
+  /// [chatId] was supplied, uses [IChatRepository.canonicalConversationId] so
+  /// Account A and Account B ALWAYS converge on the exact same Firestore doc ID
+  /// regardless of locale or display name.
   static String resolveChatId({
     String? chatId,
     required String driverName,
     required String tripRoute,
+    String? currentUserId,
+    String? recipientId,
+    String? contextType,
+    String? contextId,
   }) {
     if (chatId != null && chatId.trim().isNotEmpty) {
       return chatId.trim();
+    }
+    final cleanMe = currentUserId?.trim() ?? '';
+    final cleanPeer = recipientId?.trim() ?? '';
+    if (cleanMe.isNotEmpty && cleanPeer.isNotEmpty) {
+      return IChatRepository.canonicalConversationId(
+        uidA: cleanMe,
+        uidB: cleanPeer,
+        contextType: contextType ?? 'direct',
+        contextId: contextId ?? '',
+      );
     }
     final raw = '${driverName.trim()}_${tripRoute.trim()}'.toLowerCase();
     final sanitized = raw
@@ -82,17 +108,51 @@ class _ChatScreenState extends State<ChatScreen> {
     'Ready for verified OTP handover',
   ];
 
-  String get _effectiveChatId => ChatScreen.resolveChatId(
-        chatId: widget.chatId,
-        driverName: widget.driverName,
-        tripRoute: widget.tripRoute,
-      );
+  String get _effectiveChatId {
+    final authUid =
+        Provider.of<AuthProvider?>(context, listen: false)?.user.id.trim();
+    return ChatScreen.resolveChatId(
+      chatId: widget.chatId,
+      driverName: widget.driverName,
+      tripRoute: widget.tripRoute,
+      currentUserId: authUid,
+      recipientId: widget.recipientId,
+      contextType: widget.contextType,
+      contextId: widget.contextId,
+    );
+  }
 
   @override
   void initState() {
     super.initState();
     _loadInitialMessages();
     _subscribeToMessages();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _markCurrentThreadRead();
+    });
+  }
+
+  void _markCurrentThreadRead() {
+    final authUid =
+        Provider.of<AuthProvider?>(context, listen: false)?.user.id.trim() ??
+            '';
+    if (authUid.isEmpty) return;
+    final chatProvider = Provider.of<ChatProvider?>(context, listen: false);
+    if (chatProvider != null) {
+      unawaited(
+        chatProvider.markConversationRead(
+          conversationId: _effectiveChatId,
+          userId: authUid,
+        ),
+      );
+    } else {
+      unawaited(
+        AppRepositories.instance.chat.markConversationRead(
+          conversationId: _effectiveChatId,
+          userId: authUid,
+        ),
+      );
+    }
   }
 
   void _subscribeToMessages() {
@@ -106,6 +166,7 @@ class _ChatScreenState extends State<ChatScreen> {
           _messages = List<ChatMessageModel>.from(streamed);
           _isLoading = false;
         });
+        _markCurrentThreadRead();
         _scrollToBottom();
       },
       onError: (_) {
@@ -190,6 +251,11 @@ class _ChatScreenState extends State<ChatScreen> {
         senderId: senderId,
         senderName: senderName,
         text: text,
+        recipientId: widget.recipientId,
+        recipientName: widget.driverName,
+        tripRoute: widget.tripRoute,
+        contextType: widget.contextType ?? 'direct',
+        contextId: widget.contextId ?? '',
       );
       if (!mounted) return;
       final alreadyInList = _messages.any((m) => m.id == saved.id);
@@ -199,7 +265,7 @@ class _ChatScreenState extends State<ChatScreen> {
         });
       }
       _scrollToBottom();
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       final errMsg = isAr
           ? 'تعذّر إرسال الرسالة. تحقق من الاتصال وأعد المحاولة.'

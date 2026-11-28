@@ -548,9 +548,13 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                             builder: (_) => ChatScreen(
                               driverName: ride.driverName,
                               driverCar: ride.driverCar,
+                              driverPhone: ride.driverPhone,
                               tripRoute: context.trRoute(
                                 '${ride.fromCity} ← ${ride.toCity}',
                               ),
+                              recipientId: ride.driverId,
+                              contextType: 'ride',
+                              contextId: ride.id,
                             ),
                           ),
                         );
@@ -790,9 +794,13 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                           builder: (_) => ChatScreen(
                             driverName: ride.driverName,
                             driverCar: ride.driverCar,
+                            driverPhone: ride.driverPhone,
                             tripRoute: context.trRoute(
                               '${ride.fromCity} ← ${ride.toCity}',
                             ),
+                            recipientId: ride.driverId,
+                            contextType: 'ride',
+                            contextId: ride.id,
                           ),
                         ),
                       );

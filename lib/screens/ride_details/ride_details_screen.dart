@@ -432,9 +432,13 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                     builder: (_) => ChatScreen(
                       driverName: widget.ride.driverName,
                       driverCar: widget.ride.driverCar,
+                      driverPhone: widget.ride.driverPhone,
                       tripRoute: context.trRoute(
                         '${widget.ride.fromCity} ← ${widget.ride.toCity}',
                       ),
+                      recipientId: widget.ride.driverId,
+                      contextType: 'ride',
+                      contextId: widget.ride.id,
                     ),
                   ),
                 );
