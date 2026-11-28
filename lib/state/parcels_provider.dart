@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../core/config/app_environment.dart';
 import '../data/mock_data.dart';
 import '../data/models/parcel_model.dart';
@@ -40,6 +41,7 @@ class ParcelsProvider extends ChangeNotifier {
   final List<ParcelModel> _parcels = [];
   final Map<String, ParcelDisputeRecord> _disputes = {};
   bool _isLoading = false;
+  String? _lastError;
 
   ParcelsProvider({String? initialUserId})
       : _boundUserId =
@@ -52,7 +54,7 @@ class ParcelsProvider extends ChangeNotifier {
   }
 
   /// Syncs active auth user identity from [AuthProvider], clearing any previous
-  /// account's parcels and disputes on sign-out or user switch.
+  /// account's parcels and disputes on sign-out or user switch and reloading cleanly.
   void syncAuthSession({required String? uid}) {
     final clean = uid?.trim();
     final normalizedNext =
@@ -68,12 +70,18 @@ class ParcelsProvider extends ChangeNotifier {
     if (uidChanged || shouldClearOnNull) {
       _parcels.clear();
       _disputes.clear();
+      _lastError = null;
       notifyListeners();
+
+      if (normalizedNext != null && _isLiveBackendMode) {
+        unawaited(loadParcels());
+      }
     }
   }
 
   List<ParcelModel> get parcels => List.unmodifiable(_parcels);
   bool get isLoading => _isLoading;
+  String? get lastError => _lastError;
   ParcelModel? get currentTrackingParcel {
     if (_parcels.isNotEmpty) return _parcels.first;
     if ((AppEnvironment.isFirebaseRuntimeActive && !AppEnvironment.useDevMocks) ||
@@ -276,35 +284,51 @@ class ParcelsProvider extends ChangeNotifier {
     notifyListeners();
     final repo = AppRepositories.instance.parcels;
     if (repo is FirebaseParcelsRepository) {
-      repo
-          .assignDriver(
-            parcelId: parcelId,
-            driverId: resolvedDriverId,
-            driverName: ride.driverName,
-            route: resolvedRoute,
-            fee: resolvedFee,
-          )
-          .ignore();
+      unawaited(
+        repo
+            .assignDriver(
+              parcelId: parcelId,
+              driverId: resolvedDriverId,
+              driverName: ride.driverName,
+            )
+            .then((ok) {
+          if (!ok) {
+            _lastError = repo.lastError;
+            notifyListeners();
+          }
+        }),
+      );
     } else {
-      repo.updateParcelStatus(parcelId, ParcelStatusStep.accepted).ignore();
+      unawaited(repo.updateParcelStatus(parcelId, ParcelStatusStep.accepted));
     }
   }
 
   Future<bool> verifyPickupOtp(String parcelId, String otp) async {
+    _lastError = null;
     final index = _parcels.indexWhere((p) => p.id == parcelId);
     if (index == -1) return false;
     final cleanInput = otp.replaceAll(' ', '').trim();
     final cleanStored = _parcels[index].pickupOtp.replaceAll(' ', '').trim();
     if (cleanInput.isEmpty || cleanInput != cleanStored) return false;
 
-    _parcels[index] =
-        _parcels[index].copyWith(status: ParcelStatusStep.handedOver);
+    final previous = _parcels[index];
+    _parcels[index] = previous.copyWith(status: ParcelStatusStep.handedOver);
     notifyListeners();
-    AppRepositories.instance.parcels.verifyPickupOtp(parcelId, otp).ignore();
+    final ok = await AppRepositories.instance.parcels.verifyPickupOtp(parcelId, otp);
+    if (!ok && _isLiveBackendMode) {
+      if (index < _parcels.length) _parcels[index] = previous;
+      final repo = AppRepositories.instance.parcels;
+      _lastError = (repo is FirebaseParcelsRepository && repo.lastError != null)
+          ? repo.lastError
+          : 'Failed to verify pickup OTP.';
+      notifyListeners();
+      return false;
+    }
     return true;
   }
 
   Future<bool> verifyDeliveryOtp(String parcelId, String otp) async {
+    _lastError = null;
     final index = _parcels.indexWhere((p) => p.id == parcelId);
     if (index == -1) return false;
     final cleanInput = otp.replaceAll(' ', '').trim();
@@ -317,10 +341,20 @@ class ParcelsProvider extends ChangeNotifier {
       return false;
     }
 
-    _parcels[index] =
-        _parcels[index].copyWith(status: ParcelStatusStep.delivered);
+    final previous = _parcels[index];
+    _parcels[index] = previous.copyWith(status: ParcelStatusStep.delivered);
     notifyListeners();
-    AppRepositories.instance.parcels.verifyDeliveryOtp(parcelId, otp).ignore();
+    final ok =
+        await AppRepositories.instance.parcels.verifyDeliveryOtp(parcelId, otp);
+    if (!ok && _isLiveBackendMode) {
+      if (index < _parcels.length) _parcels[index] = previous;
+      final repo = AppRepositories.instance.parcels;
+      _lastError = (repo is FirebaseParcelsRepository && repo.lastError != null)
+          ? repo.lastError
+          : 'Failed to verify delivery OTP.';
+      notifyListeners();
+      return false;
+    }
     return true;
   }
 
@@ -329,9 +363,20 @@ class ParcelsProvider extends ChangeNotifier {
     if (index != -1) {
       _parcels[index] = _parcels[index].copyWith(status: newStatus);
       notifyListeners();
-      AppRepositories.instance.parcels
-          .updateParcelStatus(id, newStatus)
-          .ignore();
+      unawaited(
+        AppRepositories.instance.parcels.updateParcelStatus(id, newStatus).then(
+          (ok) {
+            if (!ok) {
+              final repo = AppRepositories.instance.parcels;
+              _lastError =
+                  (repo is FirebaseParcelsRepository && repo.lastError != null)
+                      ? repo.lastError
+                      : 'Failed to update parcel status.';
+              notifyListeners();
+            }
+          },
+        ),
+      );
     }
   }
 
@@ -430,12 +475,26 @@ class ParcelsProvider extends ChangeNotifier {
     return updatedParcel;
   }
 
-  void cancelParcel(String id) {
-    _parcels.removeWhere((p) => p.id == id);
+  Future<bool> cancelParcel(String id) async {
+    _lastError = null;
+    final removedIndex = _parcels.indexWhere((p) => p.id == id);
+    final removed = removedIndex != -1 ? _parcels.removeAt(removedIndex) : null;
     notifyListeners();
     final repo = AppRepositories.instance.parcels;
     if (repo is FirebaseParcelsRepository) {
-      repo.cancelParcel(id).ignore();
+      final ok = await repo.cancelParcel(id);
+      if (!ok) {
+        if (removed != null) {
+          _parcels.insert(
+            removedIndex.clamp(0, _parcels.length),
+            removed,
+          );
+        }
+        _lastError = repo.lastError ?? 'Failed to cancel parcel.';
+        notifyListeners();
+      }
+      return ok;
     }
+    return true;
   }
 }

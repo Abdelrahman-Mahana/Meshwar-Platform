@@ -1750,3 +1750,199 @@ class HandoverVerificationResult {
     );
   }
 }
+
+/// Unified owner-scoped notification model hydrated from Firestore `notifications`,
+/// covering Board Offers, Chat, Rides/Bookings, Parcels, and Worksite Supply.
+@immutable
+class AppNotificationModel {
+  final String id;
+  final String userId;
+  final String? senderId;
+  final String? senderName;
+  final String title;
+  final String titleAr;
+  final String titleEn;
+  final String body;
+  final String bodyAr;
+  final String bodyEn;
+  final String type;
+  final String category;
+  final String? requestId;
+  final String? adId;
+  final String? offerId;
+  final String? conversationId;
+  final String? rideId;
+  final String? bookingId;
+  final String? parcelId;
+  final String? targetRoute;
+  final bool isRead;
+  final bool isDerived;
+  final DateTime createdAt;
+  final DateTime? readAt;
+
+  const AppNotificationModel({
+    required this.id,
+    required this.userId,
+    this.senderId,
+    this.senderName,
+    required this.title,
+    required this.titleAr,
+    required this.titleEn,
+    required this.body,
+    required this.bodyAr,
+    required this.bodyEn,
+    required this.type,
+    required this.category,
+    this.requestId,
+    this.adId,
+    this.offerId,
+    this.conversationId,
+    this.rideId,
+    this.bookingId,
+    this.parcelId,
+    this.targetRoute,
+    this.isRead = false,
+    this.isDerived = false,
+    required this.createdAt,
+    this.readAt,
+  });
+
+  String localizedTitle({required bool isArabic}) {
+    final preferred = isArabic ? titleAr : titleEn;
+    return preferred.trim().isNotEmpty ? preferred : title;
+  }
+
+  String localizedBody({required bool isArabic}) {
+    final preferred = isArabic ? bodyAr : bodyEn;
+    return preferred.trim().isNotEmpty ? preferred : body;
+  }
+
+  AppNotificationModel copyWith({
+    String? id,
+    String? userId,
+    String? senderId,
+    String? senderName,
+    String? title,
+    String? titleAr,
+    String? titleEn,
+    String? body,
+    String? bodyAr,
+    String? bodyEn,
+    String? type,
+    String? category,
+    String? requestId,
+    String? adId,
+    String? offerId,
+    String? conversationId,
+    String? rideId,
+    String? bookingId,
+    String? parcelId,
+    String? targetRoute,
+    bool? isRead,
+    bool? isDerived,
+    DateTime? createdAt,
+    DateTime? readAt,
+  }) {
+    return AppNotificationModel(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      senderId: senderId ?? this.senderId,
+      senderName: senderName ?? this.senderName,
+      title: title ?? this.title,
+      titleAr: titleAr ?? this.titleAr,
+      titleEn: titleEn ?? this.titleEn,
+      body: body ?? this.body,
+      bodyAr: bodyAr ?? this.bodyAr,
+      bodyEn: bodyEn ?? this.bodyEn,
+      type: type ?? this.type,
+      category: category ?? this.category,
+      requestId: requestId ?? this.requestId,
+      adId: adId ?? this.adId,
+      offerId: offerId ?? this.offerId,
+      conversationId: conversationId ?? this.conversationId,
+      rideId: rideId ?? this.rideId,
+      bookingId: bookingId ?? this.bookingId,
+      parcelId: parcelId ?? this.parcelId,
+      targetRoute: targetRoute ?? this.targetRoute,
+      isRead: isRead ?? this.isRead,
+      isDerived: isDerived ?? this.isDerived,
+      createdAt: (createdAt ?? this.createdAt).toUtc(),
+      readAt: (readAt ?? this.readAt)?.toUtc(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'userId': userId,
+      if (senderId != null && senderId!.isNotEmpty) 'senderId': senderId,
+      if (senderName != null && senderName!.isNotEmpty)
+        'senderName': senderName,
+      'title': title,
+      'titleAr': titleAr,
+      'titleEn': titleEn,
+      'body': body,
+      'bodyAr': bodyAr,
+      'bodyEn': bodyEn,
+      'type': type,
+      'category': category,
+      if (requestId != null && requestId!.isNotEmpty) 'requestId': requestId,
+      if (adId != null && adId!.isNotEmpty) 'adId': adId,
+      if (offerId != null && offerId!.isNotEmpty) 'offerId': offerId,
+      if (conversationId != null && conversationId!.isNotEmpty)
+        'conversationId': conversationId,
+      if (rideId != null && rideId!.isNotEmpty) 'rideId': rideId,
+      if (bookingId != null && bookingId!.isNotEmpty) 'bookingId': bookingId,
+      if (parcelId != null && parcelId!.isNotEmpty) 'parcelId': parcelId,
+      if (targetRoute != null && targetRoute!.isNotEmpty)
+        'targetRoute': targetRoute,
+      'isRead': isRead,
+      'createdAt': createdAt.toUtc().toIso8601String(),
+      if (readAt != null) 'readAt': readAt!.toUtc().toIso8601String(),
+    };
+  }
+
+  static String? _optString(dynamic raw) {
+    if (raw == null) return null;
+    final str = raw.toString().trim();
+    return str.isEmpty ? null : str;
+  }
+
+  factory AppNotificationModel.fromJson(Map<String, dynamic> json) {
+    final nestedData = json['data'] is Map ? json['data'] as Map : const {};
+    final rawTitle = (json['title'] ?? '').toString();
+    final rawTitleAr = (json['titleAr'] ?? rawTitle).toString();
+    final rawTitleEn = (json['titleEn'] ?? rawTitle).toString();
+    final rawBody = (json['body'] ?? '').toString();
+    final rawBodyAr = (json['bodyAr'] ?? rawBody).toString();
+    final rawBodyEn = (json['bodyEn'] ?? rawBody).toString();
+
+    return AppNotificationModel(
+      id: (json['id'] ?? '').toString(),
+      userId: (json['userId'] ?? '').toString(),
+      senderId: _optString(json['senderId'] ?? nestedData['senderId']),
+      senderName: _optString(json['senderName'] ?? nestedData['senderName']),
+      title: rawTitle.isNotEmpty ? rawTitle : rawTitleAr,
+      titleAr: rawTitleAr,
+      titleEn: rawTitleEn,
+      body: rawBody.isNotEmpty ? rawBody : rawBodyAr,
+      bodyAr: rawBodyAr,
+      bodyEn: rawBodyEn,
+      type: (json['type'] ?? 'status_update').toString(),
+      category: (json['category'] ?? 'worksite_supply').toString(),
+      requestId: _optString(json['requestId'] ?? nestedData['requestId']),
+      adId: _optString(json['adId'] ?? nestedData['adId']),
+      offerId: _optString(json['offerId'] ?? nestedData['offerId']),
+      conversationId:
+          _optString(json['conversationId'] ?? nestedData['conversationId']),
+      rideId: _optString(json['rideId'] ?? nestedData['rideId']),
+      bookingId: _optString(json['bookingId'] ?? nestedData['bookingId']),
+      parcelId: _optString(json['parcelId'] ?? nestedData['parcelId']),
+      targetRoute: _optString(json['targetRoute'] ?? json['actionUrl']),
+      isRead: json['isRead'] as bool? ?? false,
+      isDerived: false,
+      createdAt: _parseUtcDateTime(json['createdAt']),
+      readAt: _parseNullableUtcDateTime(json['readAt']),
+    );
+  }
+}

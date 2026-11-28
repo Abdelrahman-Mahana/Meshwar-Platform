@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
 import '../core/config/app_environment.dart';
 import '../data/mock_data.dart';
 import '../data/models/board_ad_model.dart';
@@ -74,9 +77,12 @@ class BoardProvider extends ChangeNotifier {
   String _fromFilter = '';
   String _toFilter = '';
   bool _isLoading = false;
+  String? _lastError;
 
   final List<BoardAdModel> _ads = [];
   final List<BoardAdModel> _myAds = [];
+  final List<BoardAdModel> _mySentOfferAds = [];
+  final Map<String, List<BoardOfferModel>> _offersByAd = {};
 
   BoardProvider({String? initialUserId})
       : _boundUserId =
@@ -90,7 +96,7 @@ class BoardProvider extends ChangeNotifier {
   }
 
   /// Syncs active auth user identity from [AuthProvider], clearing previous
-  /// account ads/offers on sign-out or user switch.
+  /// account ads/offers on sign-out or user switch and auto-reloading live data.
   void syncAuthSession({required String? uid}) {
     final clean = uid?.trim();
     final normalizedNext =
@@ -101,14 +107,25 @@ class BoardProvider extends ChangeNotifier {
     final uidChanged = previousUid != normalizedNext;
     final shouldClearOnNull = normalizedNext == null &&
         (_isLiveBackendMode || uidChanged) &&
-        (_myAds.isNotEmpty || (_isLiveBackendMode && _ads.isNotEmpty));
+        (_myAds.isNotEmpty ||
+            _mySentOfferAds.isNotEmpty ||
+            _offersByAd.isNotEmpty ||
+            (_isLiveBackendMode && _ads.isNotEmpty));
 
     if (uidChanged || shouldClearOnNull) {
       _myAds.clear();
+      _mySentOfferAds.clear();
+      _offersByAd.clear();
+      _lastError = null;
       if (_isLiveBackendMode) {
         _ads.clear();
       }
       notifyListeners();
+
+      if (normalizedNext != null && _isLiveBackendMode) {
+        unawaited(loadBoardAds());
+        unawaited(loadMySentOffers());
+      }
     }
   }
 
@@ -118,13 +135,66 @@ class BoardProvider extends ChangeNotifier {
   String get fromFilter => _fromFilter;
   String get toFilter => _toFilter;
   bool get isLoading => _isLoading;
+  String? get lastError => _lastError;
   bool get hasRouteFilter =>
       _fromFilter.trim().isNotEmpty || _toFilter.trim().isNotEmpty;
   List<BoardAdModel> get allAds => List.unmodifiable(_ads);
   List<BoardAdModel> get myAds => List.unmodifiable(_myAds);
-  List<BoardAdModel> get mySentOffers => List.unmodifiable(
-        _ads.where((ad) => ad.status == BoardAdStatus.offerSent),
-      );
+  List<BoardAdModel> get mySentOffers {
+    if (_mySentOfferAds.isNotEmpty) {
+      return List.unmodifiable(_mySentOfferAds);
+    }
+    return List.unmodifiable(
+      _ads.where((ad) => ad.status == BoardAdStatus.offerSent),
+    );
+  }
+
+  List<BoardOfferModel> offersForAd(String adId) =>
+      List.unmodifiable(_offersByAd[adId.trim()] ?? const []);
+
+  Stream<List<BoardOfferModel>> streamOffersForAd(String adId) {
+    final cleanId = adId.trim();
+    return AppRepositories.instance.board.streamOffersForAd(cleanId).map(
+      (offers) {
+        _offersByAd[cleanId] = offers;
+        return offers;
+      },
+    );
+  }
+
+  Future<List<BoardOfferModel>> loadOffersForAd(String adId) async {
+    final cleanId = adId.trim();
+    if (cleanId.isEmpty) return const [];
+    try {
+      final offers = await AppRepositories.instance.board.getOffersForAd(cleanId);
+      _offersByAd[cleanId] = offers;
+      notifyListeners();
+      return offers;
+    } catch (e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[BoardProvider] loadOffersForAd($cleanId) failed: $e');
+      }
+      notifyListeners();
+      return const [];
+    }
+  }
+
+  Future<void> loadMySentOffers() async {
+    try {
+      final sent = await AppRepositories.instance.board.getMySentOffers();
+      _mySentOfferAds
+        ..clear()
+        ..addAll(sent);
+      notifyListeners();
+    } catch (e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[BoardProvider] loadMySentOffers failed: $e');
+      }
+      notifyListeners();
+    }
+  }
 
   static bool _matchesRouteToken(String query, List<String?> candidates) =>
       QatarCityMatcher.matchesCityField(query, candidates);
@@ -133,6 +203,7 @@ class BoardProvider extends ChangeNotifier {
   /// In live Firebase/production mode, never merges [MockData.initialBoardAds].
   Future<void> loadBoardAds() async {
     _isLoading = true;
+    _lastError = null;
     notifyListeners();
     try {
       final repo = AppRepositories.instance.board;
@@ -140,9 +211,11 @@ class BoardProvider extends ChangeNotifier {
         final results = await Future.wait<List<BoardAdModel>>([
           repo.getBoardAds(),
           repo.getMyAds(),
+          repo.getMySentOffers(),
         ]);
         final remoteAds = results[0];
         final remoteMyAds = results[1];
+        final remoteSentOffers = results[2];
 
         final myById = <String, BoardAdModel>{
           for (final ad in remoteMyAds)
@@ -156,6 +229,10 @@ class BoardProvider extends ChangeNotifier {
         _myAds
           ..clear()
           ..addAll(myById.values);
+
+        _mySentOfferAds
+          ..clear()
+          ..addAll(remoteSentOffers);
 
         final mergedById = <String, BoardAdModel>{
           for (final ad in remoteAds)
@@ -192,7 +269,11 @@ class BoardProvider extends ChangeNotifier {
       _ads
         ..clear()
         ..addAll(mergedById.values);
-    } catch (_) {
+    } catch (e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[BoardProvider] loadBoardAds failed: $e');
+      }
       if (!_isLiveBackendMode && _ads.isEmpty) {
         _ads.addAll(MockData.initialBoardAds);
       }
@@ -318,7 +399,7 @@ class BoardProvider extends ChangeNotifier {
                 : (_isLiveBackendMode ? 'عضو مشوار' : MockData.currentUser.fullName));
 
     final newAd = BoardAdModel(
-      id: 'my_ad_${DateTime.now().millisecondsSinceEpoch}',
+      id: 'ad_${DateTime.now().millisecondsSinceEpoch}',
       authorId: resolvedAuthorId,
       type: type,
       authorName: resolvedAuthorName,
@@ -349,67 +430,207 @@ class BoardProvider extends ChangeNotifier {
     _ads.insert(0, newAd);
     _myAds.insert(0, newAd);
     notifyListeners();
-    AppRepositories.instance.board
-        .createBoardAd(newAd)
-        .catchError((_) => newAd);
+    AppRepositories.instance.board.createBoardAd(newAd).catchError((Object e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[BoardProvider] createBoardAd failed: $e');
+      }
+      notifyListeners();
+      return newAd;
+    });
     return newAd;
   }
 
-  void submitOffer({
+  /// Submits an offer on [adId] and returns `true` ONLY if persistence succeeds.
+  /// Records [lastError] and reverts optimistic local state on failure.
+  Future<bool> submitOffer({
     required String adId,
     required int offerPrice,
     String? note,
     String? driverName,
     String? driverId,
     String? timeText,
-  }) {
+  }) async {
+    _lastError = null;
     final index = _ads.indexWhere((a) => a.id == adId);
-    if (index != -1) {
-      final authUser = _resolveCurrentAuthUser();
-      final resolvedDriverName =
-          (driverName != null && driverName.trim().length >= 2)
-              ? driverName.trim()
-              : ((authUser?.displayName != null &&
-                      authUser!.displayName!.trim().length >= 2)
-                  ? authUser.displayName!.trim()
-                  : (_isLiveBackendMode
-                      ? 'مسافر مشوار'
-                      : MockData.currentUser.fullName));
-      final cleanNote =
-          (note != null && note.trim().isNotEmpty) ? note.trim() : null;
+    final previousAd = index != -1 ? _ads[index] : null;
 
-      _ads[index] = _ads[index].copyWith(
+    final authUser = _resolveCurrentAuthUser();
+    final resolvedDriverId = (driverId != null && driverId.trim().isNotEmpty)
+        ? driverId.trim()
+        : ((authUser != null && authUser.uid.isNotEmpty)
+            ? authUser.uid
+            : (_boundUserId ?? ''));
+    final resolvedDriverName =
+        (driverName != null && driverName.trim().length >= 2)
+            ? driverName.trim()
+            : ((authUser?.displayName != null &&
+                    authUser!.displayName!.trim().length >= 2)
+                ? authUser.displayName!.trim()
+                : (_isLiveBackendMode
+                    ? 'مسافر مشوار'
+                    : MockData.currentUser.fullName));
+    final cleanNote =
+        (note != null && note.trim().isNotEmpty) ? note.trim() : null;
+    final resolvedTimeText = (timeText != null && timeText.trim().isNotEmpty)
+        ? timeText.trim()
+        : (previousAd?.timeText ?? 'Flexible');
+
+    if (index != -1 && previousAd != null) {
+      _ads[index] = previousAd.copyWith(
         status: BoardAdStatus.offerSent,
         myOfferPrice: offerPrice,
-        notes: cleanNote ?? _ads[index].notes,
+        notes: cleanNote ?? previousAd.notes,
       );
       notifyListeners();
-      AppRepositories.instance.board
-          .makeOffer(
-            adId: adId,
-            offerPrice: offerPrice,
-            timeText: (timeText != null && timeText.trim().isNotEmpty)
-                ? timeText.trim()
-                : _ads[index].timeText,
-            driverName: resolvedDriverName,
-          )
-          .ignore();
+    }
+
+    final repo = AppRepositories.instance.board;
+    try {
+      final ok = await repo.makeOffer(
+        adId: adId,
+        offerPrice: offerPrice,
+        timeText: resolvedTimeText,
+        driverName: resolvedDriverName,
+        note: cleanNote,
+        driverId: resolvedDriverId,
+      );
+      if (!ok) {
+        if (index != -1 && previousAd != null && index < _ads.length) {
+          _ads[index] = previousAd;
+        }
+        _lastError = (repo is FirebaseBoardRepository && repo.lastError != null)
+            ? repo.lastError
+            : 'Failed to submit offer.';
+        notifyListeners();
+        return false;
+      }
+
+      if (index != -1 && index < _ads.length) {
+        final updatedAd = _ads[index];
+        _mySentOfferAds.removeWhere((a) => a.id == adId);
+        _mySentOfferAds.insert(0, updatedAd);
+        notifyListeners();
+      }
+      return true;
+    } catch (e) {
+      if (index != -1 && previousAd != null && index < _ads.length) {
+        _ads[index] = previousAd;
+      }
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[BoardProvider] submitOffer($adId) failed: $e');
+      }
+      notifyListeners();
+      return false;
     }
   }
 
-  void acceptOfferOnMyAd(
+  /// Accepts or rejects a specific [BoardOfferModel] on an ad, persisting to
+  /// Firestore and notifying the offerer.
+  Future<bool> respondToOffer({
+    required String adId,
+    required String offerId,
+    required String status,
+    String? offererId,
+    String? adTitle,
+    String? responderName,
+    int? acceptedPrice,
+  }) async {
+    _lastError = null;
+    final repo = AppRepositories.instance.board;
+    try {
+      final ok = await repo.respondToOffer(
+        adId: adId,
+        offerId: offerId,
+        status: status,
+        offererId: offererId,
+        adTitle: adTitle,
+        responderName: responderName,
+      );
+      if (!ok) {
+        _lastError = (repo is FirebaseBoardRepository && repo.lastError != null)
+            ? repo.lastError
+            : 'Failed to respond to offer.';
+        notifyListeners();
+        return false;
+      }
+
+      final cachedOffers = _offersByAd[adId];
+      if (cachedOffers != null) {
+        _offersByAd[adId] = cachedOffers
+            .map(
+              (o) => o.id == offerId
+                  ? o.copyWith(status: status, respondedAt: DateTime.now().toUtc())
+                  : o,
+            )
+            .toList();
+      }
+
+      if (status == 'accepted') {
+        final myIdx = _myAds.indexWhere((a) => a.id == adId);
+        if (myIdx != -1) {
+          _myAds[myIdx] = _myAds[myIdx].copyWith(
+            status: BoardAdStatus.completed,
+            myOfferPrice: acceptedPrice ?? _myAds[myIdx].myOfferPrice,
+          );
+        }
+        final allIdx = _ads.indexWhere((a) => a.id == adId);
+        if (allIdx != -1) {
+          _ads[allIdx] = _ads[allIdx].copyWith(
+            status: BoardAdStatus.completed,
+            myOfferPrice: acceptedPrice ?? _ads[allIdx].myOfferPrice,
+          );
+        }
+      }
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[BoardProvider] respondToOffer($adId/$offerId) failed: $e');
+      }
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> acceptOfferOnMyAd(
     String adId, {
     int? acceptedPrice,
     String? providerName,
-  }) {
+    String? offerId,
+    String? offererId,
+    String? responderName,
+  }) async {
+    if (offerId != null && offerId.trim().isNotEmpty) {
+      BoardAdModel? targetAd;
+      for (final ad in [..._myAds, ..._ads]) {
+        if (ad.id == adId) {
+          targetAd = ad;
+          break;
+        }
+      }
+      return respondToOffer(
+        adId: adId,
+        offerId: offerId.trim(),
+        status: 'accepted',
+        offererId: offererId,
+        adTitle: targetAd?.route,
+        responderName: responderName,
+        acceptedPrice: acceptedPrice,
+      );
+    }
+
     int? resolvedPrice = acceptedPrice;
     final myIdx = _myAds.indexWhere((a) => a.id == adId);
     if (myIdx != -1) {
       final existing = _myAds[myIdx];
       resolvedPrice ??= existing.myOfferPrice ?? existing.priceOrBudget;
-      final updatedNote = (providerName != null && providerName.trim().isNotEmpty)
-          ? '${existing.notes != null && existing.notes!.isNotEmpty ? "${existing.notes} · " : ""}${providerName.trim()}'
-          : existing.notes;
+      final updatedNote =
+          (providerName != null && providerName.trim().isNotEmpty)
+              ? '${existing.notes != null && existing.notes!.isNotEmpty ? "${existing.notes} · " : ""}${providerName.trim()}'
+              : existing.notes;
       _myAds[myIdx] = existing.copyWith(
         status: BoardAdStatus.completed,
         myOfferPrice: resolvedPrice,
@@ -430,36 +651,63 @@ class BoardProvider extends ChangeNotifier {
     notifyListeners();
     final repo = AppRepositories.instance.board;
     if (repo is FirebaseBoardRepository) {
-      repo
-          .updateMyAdStatus(
-            adId,
-            BoardAdStatus.completed,
-            acceptedPrice: resolvedPrice,
-          )
-          .ignore();
+      final ok = await repo.updateMyAdStatus(
+        adId,
+        BoardAdStatus.completed,
+        acceptedPrice: resolvedPrice,
+      );
+      if (!ok) {
+        _lastError = repo.lastError;
+        notifyListeners();
+      }
+      return ok;
     }
+    return true;
   }
 
-  void withdrawOffer(String adId) {
+  Future<bool> withdrawOffer(String adId) async {
+    _lastError = null;
     final index = _ads.indexWhere((a) => a.id == adId);
-    if (index != -1) {
-      _ads[index] = _ads[index].copyWith(
+    final previous = index != -1 ? _ads[index] : null;
+    if (index != -1 && previous != null) {
+      _ads[index] = previous.copyWith(
         status: BoardAdStatus.active,
         clearMyOfferPrice: true,
       );
+      _mySentOfferAds.removeWhere((a) => a.id == adId);
       notifyListeners();
-      AppRepositories.instance.board.withdrawOffer(adId).ignore();
     }
+    final ok = await AppRepositories.instance.board.withdrawOffer(adId);
+    if (!ok) {
+      if (index != -1 && previous != null && index < _ads.length) {
+        _ads[index] = previous;
+      }
+      final repo = AppRepositories.instance.board;
+      _lastError = (repo is FirebaseBoardRepository && repo.lastError != null)
+          ? repo.lastError
+          : 'Failed to withdraw offer.';
+      notifyListeners();
+    }
+    return ok;
   }
 
   void markAdCompleted(String adId) {
-    acceptOfferOnMyAd(adId);
+    unawaited(acceptOfferOnMyAd(adId));
   }
 
-  void deleteMyAd(String adId) {
+  Future<bool> deleteMyAd(String adId) async {
     _myAds.removeWhere((a) => a.id == adId);
     _ads.removeWhere((a) => a.id == adId);
+    _offersByAd.remove(adId);
     notifyListeners();
-    AppRepositories.instance.board.deleteAd(adId).ignore();
+    final ok = await AppRepositories.instance.board.deleteAd(adId);
+    if (!ok) {
+      final repo = AppRepositories.instance.board;
+      _lastError = (repo is FirebaseBoardRepository && repo.lastError != null)
+          ? repo.lastError
+          : 'Failed to delete ad.';
+      notifyListeners();
+    }
+    return ok;
   }
 }

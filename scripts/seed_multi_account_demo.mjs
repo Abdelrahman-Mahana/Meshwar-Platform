@@ -29,7 +29,33 @@ const DEFAULT_PROJECT_ID = 'mashwar-qatar-2026-ec99d';
 const ALT_PROVIDER_ID = 'demo_ma_prov_alt';
 const ALT_PROVIDER_NAME = 'سعد المهندي للتوريدات الهندسية';
 
-const CHAT_CONVERSATION_ID = 'chat_حمد_المري_الدوحة_←_الخور';
+const CHAT_CONTEXT_TYPE = 'ride';
+const CHAT_CONTEXT_ID = 'demo_ma_ride_01';
+
+function sanitizeChatToken(raw) {
+  return String(raw || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+/** Exact parity with `IChatRepository.canonicalConversationId` in Dart. */
+function canonicalConversationId({
+  uidA,
+  uidB,
+  contextType = 'direct',
+  contextId = '',
+}) {
+  const pair = [sanitizeChatToken(uidA), sanitizeChatToken(uidB)].sort();
+  const cleanType =
+    sanitizeChatToken(String(contextType || 'direct').toLowerCase()) || 'direct';
+  const cleanCtx = sanitizeChatToken(contextId);
+  const raw = cleanCtx
+    ? `dm_${cleanType}_${cleanCtx}_${pair[0]}_${pair[1]}`
+    : `dm_${cleanType}_${pair[0]}_${pair[1]}`;
+  return raw.length > 128 ? raw.slice(0, 128) : raw;
+}
 
 const HANDOVER_CODES = Object.freeze({
   demo_ma_wr_04_accepted: 'K7M4P9',
@@ -2533,14 +2559,33 @@ function buildMultiAccountDataset({ accounts, now = new Date() }) {
     },
   ];
 
-  // 16. Live Chat (1 active conversation between uid1 & uid2 + 3 messages including Google Maps link)
+  // 16. Live Chat (1 canonical deterministic conversation between uid1 & uid2 + 3 messages including Google Maps link)
+  const chatConversationId = canonicalConversationId({
+    uidA: uid1,
+    uidB: uid2,
+    contextType: CHAT_CONTEXT_TYPE,
+    contextId: CHAT_CONTEXT_ID,
+  });
+  const sortedChatParticipants = [uid1, uid2].sort();
+
   const conversationDocs = [
     {
-      docPath: `conversations/${CHAT_CONVERSATION_ID}`,
+      docPath: `conversations/${chatConversationId}`,
       collectionKey: 'conversations',
       data: {
-        id: CHAT_CONVERSATION_ID,
-        participantIds: [uid1, uid2],
+        id: chatConversationId,
+        participantIds: sortedChatParticipants,
+        participantNames: {
+          [uid1]: 'م. خالد الكواري',
+          [uid2]: 'حمد المري',
+        },
+        unreadCounts: {
+          [uid1]: 1,
+          [uid2]: 0,
+        },
+        contextType: CHAT_CONTEXT_TYPE,
+        contextId: CHAT_CONTEXT_ID,
+        tripRoute: 'الدوحة ← الخور',
         lastMessage:
           'وصلت نقطة الالتقاء قرب محطة مترو مشيرب، هذا الموقع المباشر: https://www.google.com/maps/search/?api=1&query=25.4357,51.4910',
         lastMessageTimestamp: ts(ago({ minutes: 8 })),
@@ -2553,11 +2598,11 @@ function buildMultiAccountDataset({ accounts, now = new Date() }) {
 
   const messageDocs = [
     {
-      docPath: `conversations/${CHAT_CONVERSATION_ID}/messages/demo_ma_msg_01`,
+      docPath: `conversations/${chatConversationId}/messages/demo_ma_msg_01`,
       collectionKey: 'messages',
       data: {
         id: 'demo_ma_msg_01',
-        conversationId: CHAT_CONVERSATION_ID,
+        conversationId: chatConversationId,
         senderId: uid1,
         senderName: 'م. خالد الكواري',
         text: 'السلام عليكم أخ حمد، تم تأكيد حجز مقعد رحلة الدوحة ← الخور (رمز 4821). متى التجمع؟ | Assalamu Alaikum Hamad, seat confirmed for Doha -> Al Khor.',
@@ -2566,11 +2611,11 @@ function buildMultiAccountDataset({ accounts, now = new Date() }) {
       },
     },
     {
-      docPath: `conversations/${CHAT_CONVERSATION_ID}/messages/demo_ma_msg_02`,
+      docPath: `conversations/${chatConversationId}/messages/demo_ma_msg_02`,
       collectionKey: 'messages',
       data: {
         id: 'demo_ma_msg_02',
-        conversationId: CHAT_CONVERSATION_ID,
+        conversationId: chatConversationId,
         senderId: uid2,
         senderName: 'حمد المري',
         text: 'وعليكم السلام م. خالد، أهلاً بك! الانطلاق بإذن الله 07:30 صباحاً من بوابة محطة مترو مشيرب. | Welcome Eng. Khaled! Departure at 07:30 AM from Msheireb Metro Gate.',
@@ -2579,11 +2624,11 @@ function buildMultiAccountDataset({ accounts, now = new Date() }) {
       },
     },
     {
-      docPath: `conversations/${CHAT_CONVERSATION_ID}/messages/demo_ma_msg_03`,
+      docPath: `conversations/${chatConversationId}/messages/demo_ma_msg_03`,
       collectionKey: 'messages',
       data: {
         id: 'demo_ma_msg_03',
-        conversationId: CHAT_CONVERSATION_ID,
+        conversationId: chatConversationId,
         senderId: uid2,
         senderName: 'حمد المري',
         text: 'وصلت نقطة الالتقاء قرب محطة مترو مشيرب، هذا الموقع المباشر: https://www.google.com/maps/search/?api=1&query=25.4357,51.4910',
@@ -2859,6 +2904,7 @@ function buildMultiAccountDataset({ accounts, now = new Date() }) {
   ];
 
   return {
+    chatConversationId,
     allDocs: [
       ...adminStaffDocs,
       ...userDocs,
@@ -2914,7 +2960,13 @@ async function commitDataset({ firestoreClient, projectId, allDocs, deleteDocPat
   return committed;
 }
 
-async function verifyReadback({ firestoreClient, projectId, accounts, allDocs }) {
+async function verifyReadback({
+  firestoreClient,
+  projectId,
+  accounts,
+  allDocs,
+  chatConversationId,
+}) {
   const dbRoot = `projects/${projectId}/databases/(default)/documents`;
   const uid1 = accounts.requester.uid;
   const uid2 = accounts.provider.uid;
@@ -3068,7 +3120,7 @@ async function verifyReadback({ firestoreClient, projectId, accounts, allDocs })
   }
 
   // Verify chat messages readback
-  const liveMsg3 = foundByPath.get(`conversations/${CHAT_CONVERSATION_ID}/messages/demo_ma_msg_03`);
+  const liveMsg3 = foundByPath.get(`conversations/${chatConversationId}/messages/demo_ma_msg_03`);
   if (!liveMsg3 || !String(liveMsg3.text || '').includes('https://www.google.com/maps/search/?api=1&query=25.4357,51.4910')) {
     errors.push('Chat message with Google Maps link missing or corrupted');
   }
@@ -3145,6 +3197,7 @@ async function main() {
     projectId: args.projectId,
     accounts,
     allDocs: dataset.allDocs,
+    chatConversationId: dataset.chatConversationId,
   });
 
   console.log('\n[VERIFY] Live Firestore Readback Counts by Collection:');
@@ -3158,7 +3211,7 @@ async function main() {
   for (const [reqId, code] of Object.entries(HANDOVER_CODES)) {
     console.log(`  - ${reqId.padEnd(28)}: ${code}`);
   }
-  console.log(`[VERIFY] Active Chat Conversation ID: ${CHAT_CONVERSATION_ID}`);
+  console.log(`[VERIFY] Active Chat Conversation ID: ${dataset.chatConversationId}`);
 
   if (errors.length > 0) {
     console.error('\n[FAIL] Verification errors:');
