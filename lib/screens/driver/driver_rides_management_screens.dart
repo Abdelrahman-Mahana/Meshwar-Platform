@@ -1122,6 +1122,8 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
             return {
               'id': b.id,
               'rideId': b.rideId,
+              'ride': matchedRide,
+              'status': b.status.name,
               'passengerId': b.passengerId,
               'passenger': b.passengerName.isNotEmpty
                   ? b.passengerName
@@ -1211,7 +1213,10 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final isAr = context.read<SettingsProvider>().isArabic;
     final id = item['id'] as String;
-    if (_isLiveMode && rides != null) {
+    final currentStatus = (item['status'] as String?) ?? 'pending';
+    final alreadyConfirmed =
+        currentStatus == 'confirmed' || currentStatus == 'active';
+    if (_isLiveMode && rides != null && !alreadyConfirmed) {
       final ok = await rides.respondToBooking(
         bookingId: id,
         status: 'confirmed',
@@ -1232,12 +1237,15 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
         return;
       }
     }
-    setState(() {
-      _rideRequests.removeWhere((r) => r['id'] == id);
-    });
+    if (!alreadyConfirmed) {
+      setState(() {
+        item['status'] = 'confirmed';
+      });
+    }
+    final targetRide = (item['ride'] as RideModel?) ?? widget.ride;
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => DriverPreTripScreen(ride: widget.ride),
+        builder: (_) => DriverPreTripScreen(ride: targetRide),
       ),
     );
   }
@@ -1291,7 +1299,10 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                 children: [
                   Expanded(
                     child: MashwarButton(
-                      text: isAr ? 'قبول' : 'Accept',
+                      text: ((item['status'] as String?) == 'confirmed' ||
+                              (item['status'] as String?) == 'active')
+                          ? (isAr ? 'متابعة الرحلة' : 'Manage Trip')
+                          : (isAr ? 'قبول' : 'Accept'),
                       onPressed: () {
                         Navigator.of(ctx).pop();
                         _acceptRideRequest(item);
@@ -1317,7 +1328,10 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: MashwarButton(
-                      text: isAr ? 'رفض' : 'Decline',
+                      text: ((item['status'] as String?) == 'confirmed' ||
+                              (item['status'] as String?) == 'active')
+                          ? (isAr ? 'إلغاء' : 'Cancel')
+                          : (isAr ? 'رفض' : 'Decline'),
                       variant: MashwarButtonVariant.subtleDanger,
                       onPressed: () {
                         Navigator.of(ctx).pop();
@@ -1325,6 +1339,8 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                           item['id'] as String,
                           passengerName,
                           isAr,
+                          passengerId: item['passengerId'] as String?,
+                          route: item['route'] as String?,
                         );
                       },
                     ),
@@ -1528,9 +1544,24 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                 ),
                                               ),
                                               MashwarBadge(
-                                                type: BadgeType.newBadge,
-                                                customLabel:
-                                                    isAr ? 'جديد' : 'New',
+                                                type: ((r['status'] as String?) ==
+                                                            'confirmed' ||
+                                                        (r['status'] as String?) ==
+                                                            'active')
+                                                    ? BadgeType.verified
+                                                    : BadgeType.newBadge,
+                                                customLabel: (r['status']
+                                                            as String?) ==
+                                                        'active'
+                                                    ? (isAr ? 'جارٍ' : 'Active')
+                                                    : (r['status'] as String?) ==
+                                                            'confirmed'
+                                                        ? (isAr
+                                                            ? 'مؤكد'
+                                                            : 'Confirmed')
+                                                        : (isAr
+                                                            ? 'جديد'
+                                                            : 'New'),
                                               ),
                                             ],
                                           ),
@@ -1542,7 +1573,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                           ),
                                           const SizedBox(height: 8),
                                           Text(
-                                            '${r['seats']} ${isAr ? "مقعد" : "seat"} · ${isAr ? "متبقي" : "expires in"} ${r['timeLeft']}',
+                                            '${r['seats']} ${isAr ? "مقعد" : "seat"} · ${isAr ? "الموعد" : "Departure"}: ${r['timeLeft']}',
                                             style: AppTypography.bodySecondary(),
                                           ),
                                           const SizedBox(height: 12),
@@ -1671,7 +1702,17 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                         route: routeText,
                                                       ),
                                                       child: Text(
-                                                        isAr ? 'رفض' : 'Decline',
+                                                        ((r['status'] as String?) ==
+                                                                    'confirmed' ||
+                                                                (r['status']
+                                                                        as String?) ==
+                                                                    'active')
+                                                            ? (isAr
+                                                                ? 'إلغاء'
+                                                                : 'Cancel')
+                                                            : (isAr
+                                                                ? 'رفض'
+                                                                : 'Decline'),
                                                       ),
                                                     ),
                                                     ElevatedButton(
@@ -1700,7 +1741,17 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                         r,
                                                       ),
                                                       child: Text(
-                                                        isAr ? 'قبول' : 'Accept',
+                                                        ((r['status'] as String?) ==
+                                                                    'confirmed' ||
+                                                                (r['status']
+                                                                        as String?) ==
+                                                                    'active')
+                                                            ? (isAr
+                                                                ? 'متابعة'
+                                                                : 'Manage')
+                                                            : (isAr
+                                                                ? 'قبول'
+                                                                : 'Accept'),
                                                       ),
                                                     ),
                                                   ],

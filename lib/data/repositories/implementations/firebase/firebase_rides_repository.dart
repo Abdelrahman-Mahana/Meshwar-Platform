@@ -444,6 +444,15 @@ class FirebaseRidesRepository implements IRidesRepository {
       seats = (data['seats'] as num?)?.toInt() ?? 1;
       prevStatus = data['status']?.toString() ?? '';
 
+      // Idempotent guard: instant bookings are already `confirmed` (or `active`),
+      // and Firestore rules intentionally allow only `pending -> confirmed`
+      // transitions. Avoid issuing a redundant no-op update that fails rules.
+      if (prevStatus == normalizedStatus ||
+          (normalizedStatus == BookingStatus.confirmed.name &&
+              prevStatus == BookingStatus.active.name)) {
+        return true;
+      }
+
       final patch = <String, dynamic>{
         'status': normalizedStatus,
         'updatedAt': FieldValue.serverTimestamp(),
