@@ -78,10 +78,16 @@ jobs:
       - name: Build Standalone Admin & DevOps Portal
         run: flutter build web --release -t lib/admin_main.dart --base-href /admin/ -o build/web/admin --dart-define=APP_ENV=production --dart-define=USE_FIREBASE=true
 
+      - name: Bundle Unified Landing Page into /landing
+        run: |
+          rm -rf build/web/landing
+          cp -r landing_page build/web/landing
+
       - name: Verify build manifest & health endpoint
         run: |
           test -f build/web/index.html
           test -f build/web/admin/index.html
+          test -f build/web/landing/index.html
           test -f build/web/health.json
 
       - name: Upload production web artifact

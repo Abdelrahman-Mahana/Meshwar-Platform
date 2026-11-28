@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/mashwar_animations.dart';
@@ -690,6 +691,18 @@ class _AdminShellState extends State<AdminShell> {
                   ? Column(
                       children: [
                         IconButton(
+                          tooltip: isAr ? 'صفحة مشوار التعريفية' : 'Public Landing Page',
+                          icon: const Icon(Icons.public_rounded, color: Colors.white70, size: 20),
+                          onPressed: () async {
+                            try {
+                              await launchUrl(
+                                Uri.base.resolve('/landing/'),
+                                webOnlyWindowName: '_blank',
+                              );
+                            } catch (_) {}
+                          },
+                        ),
+                        IconButton(
                           tooltip: isAr ? 'تبديل اللغة' : 'Switch Language',
                           icon: const Icon(Icons.language_rounded, color: AppColors.teal, size: 20),
                           onPressed: () => settings.setLocale(isAr ? const Locale('en', 'US') : const Locale('ar', 'QA')),
@@ -703,6 +716,23 @@ class _AdminShellState extends State<AdminShell> {
                     )
                   : Column(
                       children: [
+                        ListTile(
+                          dense: true,
+                          visualDensity: const VisualDensity(vertical: -2),
+                          leading: const Icon(Icons.public_rounded, color: Colors.white70, size: 19),
+                          title: Text(
+                            isAr ? 'صفحة مشوار التعريفية' : 'Public Landing Page',
+                            style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                          onTap: () async {
+                            try {
+                              await launchUrl(
+                                Uri.base.resolve('/landing/'),
+                                webOnlyWindowName: '_blank',
+                              );
+                            } catch (_) {}
+                          },
+                        ),
                         ListTile(
                           dense: true,
                           visualDensity: const VisualDensity(vertical: -2),
@@ -843,7 +873,11 @@ class _AdminShellState extends State<AdminShell> {
     final openDisputesCount = admin.disputes.where((d) => d.status == 'مفتوح').length;
     final pendingEscrowCount = admin.escrowItems.where((e) => e.status == 'frozen' || e.status == 'receipt_pending').length;
     final totalAlertsCount =
-        pendingDriversCount + openDisputesCount + admin.pendingVerificationsCount;
+        pendingDriversCount +
+        openDisputesCount +
+        admin.pendingVerificationsCount +
+        admin.newInquiriesCount +
+        admin.pendingPaymentProofsCount;
 
     final currentMod = AdminProvider.modulesCatalog.firstWhere(
       (m) => m.index == _selectedIndex,

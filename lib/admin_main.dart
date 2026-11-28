@@ -1,8 +1,10 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+import 'core/config/app_environment.dart';
 import 'core/constants/app_colors.dart';
 import 'core/localization/app_strings.dart';
 import 'core/theme/app_theme.dart';
@@ -16,9 +18,14 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final startupError = await initializeMashwarStartup();
+  final adminProvider = AdminProvider();
+  if (startupError == null && Firebase.apps.isNotEmpty) {
+    await adminProvider.restoreStaffSession();
+  }
 
   runApp(
     MashwarAdminWebApp(
+      adminProvider: adminProvider,
       initialStartupError: startupError,
       onRetryStartup: initializeMashwarStartup,
     ),
@@ -44,13 +51,35 @@ class MashwarAdminWebApp extends StatefulWidget {
 }
 
 class _MashwarAdminWebAppState extends State<MashwarAdminWebApp> {
+  AdminProvider? _ownedAdminProvider;
   String? _startupError;
   bool _isRetrying = false;
+
+  AdminProvider get _effectiveAdmin =>
+      widget.adminProvider ?? _ownedAdminProvider!;
 
   @override
   void initState() {
     super.initState();
     _startupError = widget.initialStartupError;
+    if (widget.adminProvider == null) {
+      _ownedAdminProvider = AdminProvider();
+      if (_startupError == null &&
+          AppEnvironment.isFirebaseRuntimeActive &&
+          Firebase.apps.isNotEmpty) {
+        Future.microtask(() async {
+          if (mounted) {
+            await _ownedAdminProvider!.restoreStaffSession();
+          }
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _ownedAdminProvider?.dispose();
+    super.dispose();
   }
 
   Future<void> _handleRetryStartup() async {
@@ -59,6 +88,9 @@ class _MashwarAdminWebAppState extends State<MashwarAdminWebApp> {
     try {
       final retryFn = widget.onRetryStartup ?? initializeMashwarStartup;
       final error = await retryFn();
+      if (error == null && Firebase.apps.isNotEmpty) {
+        await _effectiveAdmin.restoreStaffSession();
+      }
       if (mounted) {
         setState(() {
           _startupError = error;
@@ -85,12 +117,7 @@ class _MashwarAdminWebAppState extends State<MashwarAdminWebApp> {
           )
         else
           ChangeNotifierProvider(create: (_) => SettingsProvider()),
-        if (widget.adminProvider != null)
-          ChangeNotifierProvider<AdminProvider>.value(
-            value: widget.adminProvider!,
-          )
-        else
-          ChangeNotifierProvider(create: (_) => AdminProvider()),
+        ChangeNotifierProvider<AdminProvider>.value(value: _effectiveAdmin),
       ],
       child: Consumer2<SettingsProvider, AdminProvider>(
         builder: (context, settings, admin, _) {

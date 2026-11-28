@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
+import 'package:firebase_core/firebase_core.dart';
 import '../../../services/firebase_firestore_service.dart';
 import '../../contracts/i_admin_repository.dart';
 import '../admin_repository_impl.dart';
@@ -83,12 +85,21 @@ class FirebaseAdminRepository implements IAdminRepository {
       final thresholds = <String, dynamic>{};
       final rawSettings = snapshot['settings'];
       if (rawSettings is List) {
-        for (final item in rawSettings.take(50)) {
+        for (final item in rawSettings.take(44)) {
           if (item is Map) {
             final key = (item['key'] ?? '').toString().trim();
             if (key.isNotEmpty) {
               thresholds[key] = item['value'];
             }
+          }
+        }
+      }
+      final rawPulse = snapshot['pulseCounters'];
+      if (rawPulse is Map) {
+        for (final entry in rawPulse.entries) {
+          final k = entry.key.toString().trim();
+          if (k.isNotEmpty && entry.value != null) {
+            thresholds[k] = entry.value;
           }
         }
       }
@@ -105,6 +116,9 @@ class FirebaseAdminRepository implements IAdminRepository {
         }
       }
 
+      final currentUid = Firebase.apps.isNotEmpty
+          ? fb_auth.FirebaseAuth.instance.currentUser?.uid.trim()
+          : null;
       final configDoc = <String, dynamic>{
         'id': 'global',
         'key': 'global_platform_config',
@@ -115,6 +129,8 @@ class FirebaseAdminRepository implements IAdminRepository {
         'bannerType': bannerType,
         'maintenanceMode': maintenanceMode,
         if (thresholds.isNotEmpty) 'thresholds': thresholds,
+        if (currentUid != null && currentUid.isNotEmpty)
+          'updatedBy': _truncate(currentUid, 128),
         'isActive': true,
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -262,17 +278,171 @@ class FirebaseAdminRepository implements IAdminRepository {
     }
   }
 
+  static const Set<String> _allowedAuditRoles = {
+    'superAdmin',
+    'reviewAdmin',
+    'supportAdmin',
+    'financeAdmin',
+    'devopsAdmin',
+    'compliance',
+    'operations',
+    'admin',
+  };
+
+  static const Set<String> _allowedAuditKeys = {
+    'id',
+    'actorId',
+    'adminUid',
+    'actor',
+    'adminRole',
+    'action',
+    'targetCollection',
+    'targetEntityId',
+    'target',
+    'targetId',
+    'beforeAfter',
+    'previousState',
+    'newState',
+    'details',
+    'metadata',
+    'reason',
+    'time',
+    'createdAt',
+    'timestamp',
+    'serverTimestamp',
+  };
+
+  /// Merges non-PII live summary counters & broadcast/maintenance state onto
+  /// `platform_config/global` while strictly matching `isValidPlatformConfig`.
+  Future<bool> syncPublicPulse({
+    required int liveRidesCount,
+    required int liveWorkRequestsCount,
+    required int verifiedProvidersCount,
+    required int activeCorridorsCount,
+    required bool maintenanceMode,
+    required String bannerAr,
+    required String bannerEn,
+    required bool bannerActive,
+    String bannerType = 'info',
+    String? updatedBy,
+  }) async {
+    if (Firebase.apps.isEmpty) return false;
+    try {
+      final cleanAr = _truncate(bannerAr, 500);
+      final cleanEn = _truncate(bannerEn, 500);
+      final broadcastText = cleanEn.isNotEmpty ? cleanEn : cleanAr;
+      final currentUid = updatedBy?.trim().isNotEmpty == true
+          ? updatedBy!.trim()
+          : fb_auth.FirebaseAuth.instance.currentUser?.uid.trim();
+      await _globalSnapshotDoc.set(
+        <String, dynamic>{
+          'id': 'global',
+          'key': 'global_platform_config',
+          'broadcastBanner': broadcastText,
+          'bannerAr': cleanAr,
+          'bannerEn': cleanEn,
+          'bannerActive': bannerActive,
+          'bannerType': _normalizeBannerType(bannerType),
+          'maintenanceMode': maintenanceMode,
+          'thresholds': <String, dynamic>{
+            'liveRidesCount': liveRidesCount,
+            'liveWorkRequestsCount': liveWorkRequestsCount,
+            'verifiedProvidersCount': verifiedProvidersCount,
+            'activeCorridorsCount': activeCorridorsCount,
+          },
+          if (currentUid != null && currentUid.isNotEmpty)
+            'updatedBy': _truncate(currentUid, 128),
+          'isActive': true,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   @override
   Future<bool> writeAuditEvent(Map<String, dynamic> event) async {
+    if (Firebase.apps.isEmpty) return false;
     try {
+      final currentUid = fb_auth.FirebaseAuth.instance.currentUser?.uid.trim();
+      final rawUid =
+          (event['adminUid'] ?? event['actorId'] ?? currentUid ?? 'admin_staff')
+              .toString()
+              .trim();
+      final resolvedUid = _truncate(rawUid.isEmpty ? 'admin_staff' : rawUid, 128);
+      final rawRole = (event['adminRole'] ?? 'superAdmin').toString().trim();
+      final resolvedRole =
+          _allowedAuditRoles.contains(rawRole) ? rawRole : 'superAdmin';
+
+      final rawAction = (event['action'] ?? 'admin_action').toString().trim();
+      final resolvedAction =
+          _truncate(rawAction.isEmpty ? 'admin_action' : rawAction, 150);
+
       final createdAt = (event['createdAt']?.toString().trim().isNotEmpty == true)
           ? event['createdAt']
           : DateTime.now().toUtc().toIso8601String();
-      await _firestore.collection(FirestoreCollections.adminAuditLogs).add({
-        ...event,
-        'createdAt': createdAt,
-        'serverTimestamp': FieldValue.serverTimestamp(),
-      });
+
+      final docId = _truncate((event['id'] ?? '').toString(), 128);
+      final payload = <String, dynamic>{};
+      for (final entry in event.entries) {
+        if (_allowedAuditKeys.contains(entry.key) && entry.value != null) {
+          payload[entry.key] = entry.value;
+        }
+      }
+
+      payload['adminUid'] = resolvedUid;
+      payload['actorId'] = resolvedUid;
+      payload['adminRole'] = resolvedRole;
+      payload['action'] = resolvedAction;
+      payload['createdAt'] = createdAt;
+      payload['serverTimestamp'] = FieldValue.serverTimestamp();
+
+      if (payload['actor'] != null) {
+        final actor = _truncate(payload['actor'].toString(), 150);
+        if (actor.isEmpty) {
+          payload.remove('actor');
+        } else {
+          payload['actor'] = actor;
+        }
+      }
+      if (payload['target'] != null) {
+        final target = _truncate(payload['target'].toString(), 200);
+        if (target.isEmpty) {
+          payload.remove('target');
+        } else {
+          payload['target'] = target;
+        }
+      }
+      if (payload['time'] != null) {
+        final time = _truncate(payload['time'].toString(), 60);
+        if (time.isEmpty) {
+          payload.remove('time');
+        } else {
+          payload['time'] = time;
+        }
+      }
+      if (payload['beforeAfter'] != null) {
+        payload['beforeAfter'] =
+            _truncate(payload['beforeAfter'].toString(), 1000);
+      }
+      if (payload['reason'] != null) {
+        payload['reason'] = _truncate(payload['reason'].toString(), 500);
+      }
+
+      if (docId.isNotEmpty) {
+        payload['id'] = docId;
+        await _firestore
+            .collection(FirestoreCollections.adminAuditLogs)
+            .doc(docId)
+            .set(payload);
+      } else {
+        await _firestore
+            .collection(FirestoreCollections.adminAuditLogs)
+            .add(payload);
+      }
       return true;
     } catch (_) {
       return false;

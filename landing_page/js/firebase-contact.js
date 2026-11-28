@@ -4,6 +4,7 @@ import {
   collection,
   doc,
   setDoc,
+  onSnapshot,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
 
@@ -222,8 +223,84 @@ function initInvestorContactForm() {
   });
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initInvestorContactForm);
-} else {
+function initPlatformPulseSync() {
+  const pulseEl = document.getElementById("live-platform-pulse");
+  if (!pulseEl) return;
+
+  const renderPulse = (data) => {
+    if (!data || typeof data !== "object") return;
+    const lang = getCurrentLang();
+    const thresholds = data.thresholds && typeof data.thresholds === "object" ? data.thresholds : {};
+    const liveRides = Number(thresholds.liveRidesCount ?? data.liveRidesCount ?? 0) || 0;
+    const liveWork = Number(thresholds.liveWorkRequestsCount ?? data.liveWorkRequestsCount ?? 0) || 0;
+    const verifiedProviders = Number(thresholds.verifiedProvidersCount ?? data.verifiedProvidersCount ?? 0) || 0;
+    const activeCorridors = Number(thresholds.activeCorridorsCount ?? data.activeCorridorsCount ?? 0) || 0;
+    const bannerActive = Boolean(data.bannerActive ?? data.broadcastActive);
+    const bannerText =
+      lang === "en"
+        ? String(data.bannerEn ?? data.broadcastBannerEn ?? "").trim()
+        : String(data.bannerAr ?? data.broadcastBannerAr ?? "").trim();
+
+    const parts = [];
+    if (liveRides > 0) {
+      parts.push(lang === "en" ? `${liveRides} live rides` : `${liveRides} رحلة نشطة`);
+    }
+    if (liveWork > 0) {
+      parts.push(lang === "en" ? `${liveWork} worksite requests` : `${liveWork} طلب موقع عمل`);
+    }
+    if (verifiedProviders > 0) {
+      parts.push(lang === "en" ? `${verifiedProviders} verified providers` : `${verifiedProviders} مزوّد موثق`);
+    }
+    if (activeCorridors > 0) {
+      parts.push(lang === "en" ? `${activeCorridors} Qatar corridors` : `${activeCorridors} محور تشغيل`);
+    }
+    if (bannerActive && bannerText) {
+      parts.push(bannerText);
+    }
+
+    if (parts.length === 0) {
+      pulseEl.hidden = true;
+      return;
+    }
+
+    const prefix = lang === "en" ? "Live Ops Pulse:" : "نبض التشغيل المباشر:";
+    pulseEl.textContent = `${prefix} ${parts.join(" · ")}`;
+    pulseEl.hidden = false;
+  };
+
+  try {
+    let latestData = null;
+    onSnapshot(
+      doc(db, "platform_config", "global"),
+      (snap) => {
+        if (!snap.exists()) return;
+        latestData = snap.data();
+        renderPulse(latestData);
+      },
+      () => {
+        // Silent fallback when offline or before config document is provisioned.
+      }
+    );
+
+    const observer = new MutationObserver(() => {
+      if (latestData) renderPulse(latestData);
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+  } catch (_) {
+    // Silent fallback when Firestore client cannot attach live listener.
+  }
+}
+
+function bootstrapLandingFirebase() {
   initInvestorContactForm();
+  initPlatformPulseSync();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootstrapLandingFirebase);
+} else {
+  bootstrapLandingFirebase();
 }

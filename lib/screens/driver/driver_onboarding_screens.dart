@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -254,6 +257,78 @@ class _DriverVerificationStepsScreenState
       _completedSteps = 5;
       _isReady = true;
     });
+  }
+
+  Future<void> _submitDriverVerificationToFirestore(
+    AuthProvider? auth,
+    bool isAr,
+  ) async {
+    if (Firebase.apps.isEmpty) return;
+    try {
+      final fbUser = fb_auth.FirebaseAuth.instance.currentUser;
+      final uid = fbUser?.uid ?? auth?.user.id ?? '';
+      if (uid.isEmpty || uid == 'guest' || fbUser == null) return;
+
+      final db = FirebaseFirestore.instance;
+      String carModel = 'تويوتا كامري 2024';
+      String carPlate = 'قطر 482910';
+      try {
+        final prefs = await SharedPreferences.getInstance()
+            .timeout(const Duration(milliseconds: 200));
+        final savedModel = prefs.getString('mashwar_vehicle_model')?.trim();
+        if (savedModel != null && savedModel.isNotEmpty) {
+          carModel = savedModel;
+        }
+      } catch (_) {}
+
+      final tripVibe = auth?.user.tripVibe?.trim() ?? '';
+      if (tripVibe.isNotEmpty) {
+        final parts = tripVibe.split('·').map((e) => e.trim()).toList();
+        if (parts.isNotEmpty && parts[0].isNotEmpty) {
+          carModel = parts[0];
+        }
+        if (parts.length >= 3 && parts[2].isNotEmpty) {
+          carPlate = parts[2];
+        }
+      }
+
+      final rawName = auth?.user.fullName.trim() ?? fbUser.displayName?.trim() ?? '';
+      final driverName = rawName.length >= 2
+          ? rawName.substring(0, rawName.length > 100 ? 100 : rawName.length)
+          : (isAr ? 'سائق مشوار' : 'Mashwar Driver');
+      final rawGov = auth?.user.governorate?.trim() ?? '';
+      final governorate = rawGov.isNotEmpty
+          ? rawGov.substring(0, rawGov.length > 50 ? 50 : rawGov.length)
+          : 'الدوحة';
+
+      final primaryDocRef = db.collection('driver_verifications').doc(uid);
+      final existingPrimary = await primaryDocRef.get();
+      final targetDocRef = existingPrimary.exists
+          ? db
+              .collection('driver_verifications')
+              .doc('${uid}_${DateTime.now().millisecondsSinceEpoch}')
+          : primaryDocRef;
+
+      await targetDocRef.set({
+        'id': targetDocRef.id,
+        'driverId': uid,
+        'driverName': driverName,
+        'governorate': governorate,
+        'carModel': carModel.substring(0, carModel.length > 100 ? 100 : carModel.length),
+        'carPlate': carPlate.substring(0, carPlate.length > 50 ? 50 : carPlate.length),
+        'licenseExpiryDate': '2027-12-31',
+        'status': 'underReview',
+        'submittedAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      await db.collection('users').doc(uid).update({
+        'idVerificationStatus': 'underReview',
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {
+      // Keep onboarding navigation resilient offline or in headless test environments.
+    }
   }
 
   @override
@@ -529,6 +604,9 @@ class _DriverVerificationStepsScreenState
                               );
                             }
                           }
+                          unawaited(
+                            _submitDriverVerificationToFirestore(auth, isAr),
+                          );
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
                               builder: (_) => const DriverStatusScreen(
