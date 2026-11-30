@@ -13,6 +13,7 @@ import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../data/models/board_ad_model.dart';
 import '../../data/models/parcel_model.dart';
 import '../../data/models/ride_model.dart';
+import '../../state/auth_provider.dart';
 import '../../state/board_provider.dart';
 import '../../state/parcels_provider.dart';
 import '../../state/rides_provider.dart';
@@ -76,6 +77,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
     text: _isLiveMode ? '' : '+974 66123456',
   );
   bool _agreedProhibited = true;
+  bool _isSubmitting = false;
   String? _receiverNameError;
   String? _receiverPhoneError;
 
@@ -221,7 +223,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
         _valueError == null;
   }
 
-  void _handleNextOrSubmit(bool isAr) {
+  Future<void> _handleNextOrSubmit(bool isAr) async {
+    if (_isSubmitting) return;
     if (_currentStep == 1) {
       if (_validateStep1(isAr)) {
         setState(() => _currentStep = 2);
@@ -290,7 +293,13 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
         : (int.tryParse(_proposedFeeController.text.trim()) ?? 25);
 
     final parcels = context.read<ParcelsProvider>();
-    final createdParcel = parcels.sendParcel(
+    final auth = Provider.of<AuthProvider?>(context, listen: false);
+    final board = Provider.of<BoardProvider?>(context, listen: false);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final nav = Navigator.of(context);
+
+    setState(() => _isSubmitting = true);
+    final createdParcel = await parcels.sendParcelAsync(
       ride: _selectedRide,
       driverName: _selectedRide?.driverName ?? '',
       driverId: _selectedRide?.driverId,
@@ -305,13 +314,38 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
       estimatedValue: value,
       receiverName: receiverName,
       receiverPhone: receiverPhone,
+      senderId: auth?.user.id,
+      senderName: auth?.user.fullName,
+      senderPhone: auth?.user.phone,
       fee: resolvedFee,
     );
+
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+
+    if (createdParcel == null) {
+      final errDetail = parcels.lastError?.trim();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            errDetail != null && errDetail.isNotEmpty
+                ? (isAr
+                    ? 'تعذّر إنشاء طلب الطرد: $errDetail'
+                    : 'Failed to create parcel request: $errDetail')
+                : (isAr
+                    ? 'تعذّر إنشاء طلب الطرد. حاول مرة أخرى.'
+                    : 'Failed to create parcel request. Please try again.'),
+          ),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
 
     // If posted as an open standalone route parcel request, mirror to BoardProvider
     // so travelers heading to that destination see it immediately!
     if (_selectedRide == null) {
-      final board = Provider.of<BoardProvider?>(context, listen: false);
       board?.postAd(
         type: BoardAdType.parcelRequest,
         fromCity: effFrom,
@@ -329,7 +363,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
       );
     }
 
-    Navigator.of(context).pushReplacement(
+    nav.pushReplacement(
       MaterialPageRoute(
         builder: (_) => ParcelTrackingScreen(parcel: createdParcel),
       ),
@@ -479,6 +513,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                                   ? 'تأكيد وإصدار كود الأمان OTP'
                                   : 'Confirm & Generate OTP')
                               : (isAr ? 'التالي' : 'Next Step'),
+                          isLoading: _isSubmitting,
                           onPressed: () => _handleNextOrSubmit(isAr),
                         ),
                       ),

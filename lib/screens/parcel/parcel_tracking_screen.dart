@@ -31,23 +31,18 @@ class ParcelTrackingScreen extends StatefulWidget {
 }
 
 class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
-  late ParcelStatusStep _status;
   final bool _isRejected = false;
-  bool _isCancelled = false;
+  bool _isCancelledLocally = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _status = widget.parcel.status;
-  }
-
-  ({String origin, String destination}) _resolveParcelEndpoints() {
-    final fromRaw = widget.parcel.fromCity?.trim() ?? '';
-    final toRaw = widget.parcel.toCity?.trim() ?? '';
+  ({String origin, String destination}) _resolveParcelEndpoints(
+    ParcelModel parcel,
+  ) {
+    final fromRaw = parcel.fromCity?.trim() ?? '';
+    final toRaw = parcel.toCity?.trim() ?? '';
     if (fromRaw.isNotEmpty && toRaw.isNotEmpty) {
       return (origin: fromRaw, destination: toRaw);
     }
-    final parts = widget.parcel.route
+    final parts = parcel.route
         .split(RegExp(r'←|→|↔|-'))
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
@@ -73,22 +68,234 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     return trimmed.split('');
   }
 
+  Future<void> _showCarrierOtpVerificationModal({
+    required BuildContext context,
+    required ParcelModel parcel,
+    required bool isPickup,
+    required bool isAr,
+  }) async {
+    final codeCtrl = TextEditingController();
+    String? errorMsg;
+    bool isSubmitting = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppDimens.radiusBottomSheet),
+        ),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (sheetCtx, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 20,
+                bottom: MediaQuery.viewInsetsOf(sheetCtx).bottom + 24,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      isPickup
+                          ? (isAr
+                              ? 'تأكيد استلام الطرد (كود الاستلام)'
+                              : 'Verify Pickup OTP')
+                          : (isAr
+                              ? 'تأكيد التسليم للمستلم (كود التسليم)'
+                              : 'Verify Delivery OTP'),
+                      style: AppTypography.title().copyWith(fontSize: 18),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      isPickup
+                          ? (isAr
+                              ? 'اطلب كود الاستلام المكون من 4 أرقام من المرسل وأدخله هنا لتوثيق استلامك للطرد.'
+                              : 'Ask the sender for the 4-digit pickup OTP and enter it below to confirm handover.')
+                          : (isAr
+                              ? 'اطلب كود التسليم المكون من 4 أرقام من المستلم (${parcel.receiverName}) لتوثيق إتمام التسليم.'
+                              : 'Ask the recipient (${parcel.receiverName}) for the 4-digit delivery OTP to complete delivery.'),
+                      style: AppTypography.bodySecondary(),
+                    ),
+                    const SizedBox(height: 16),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: TextField(
+                        key: ValueKey(
+                          isPickup
+                              ? 'carrier_pickup_otp_input'
+                              : 'carrier_delivery_otp_input',
+                        ),
+                        controller: codeCtrl,
+                        keyboardType: TextInputType.number,
+                        maxLength: 4,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        textAlign: TextAlign.center,
+                        style: AppTypography.largeTitle(color: AppColors.navy)
+                            .copyWith(letterSpacing: 10, fontSize: 24),
+                        decoration: InputDecoration(
+                          counterText: '',
+                          hintText: '• • • •',
+                          labelText: isAr
+                              ? 'أدخل الكود المكون من 4 أرقام'
+                              : 'Enter 4-digit OTP code',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onChanged: (_) {
+                          if (errorMsg != null) {
+                            setModalState(() => errorMsg = null);
+                          }
+                        },
+                      ),
+                    ),
+                    if (errorMsg != null) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.dangerBg,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          errorMsg!,
+                          style: AppTypography.label(color: AppColors.danger)
+                              .copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    MashwarButton(
+                      key: ValueKey(
+                        isPickup
+                            ? 'carrier_confirm_pickup_otp_btn'
+                            : 'carrier_confirm_delivery_otp_btn',
+                      ),
+                      text: isPickup
+                          ? (isAr ? 'تأكيد استلام الطرد' : 'Confirm Pickup')
+                          : (isAr ? 'تأكيد إتمام التسليم' : 'Confirm Delivery'),
+                      isLoading: isSubmitting,
+                      onPressed: () async {
+                        final code = codeCtrl.text.replaceAll(' ', '').trim();
+                        if (code.length != 4) {
+                          setModalState(() {
+                            errorMsg = isAr
+                                ? 'يرجى إدخال 4 أرقام صحيحة.'
+                                : 'Please enter a valid 4-digit code.';
+                          });
+                          return;
+                        }
+                        final parcelsProvider = Provider.of<ParcelsProvider?>(
+                          context,
+                          listen: false,
+                        );
+                        if (parcelsProvider == null) return;
+                        setModalState(() {
+                          isSubmitting = true;
+                          errorMsg = null;
+                        });
+                        final ok = isPickup
+                            ? await parcelsProvider.verifyPickupOtp(
+                                parcel.id,
+                                code,
+                              )
+                            : await parcelsProvider.verifyDeliveryOtp(
+                                parcel.id,
+                                code,
+                              );
+                        if (!sheetCtx.mounted) return;
+                        if (ok) {
+                          Navigator.of(sheetCtx).pop();
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  isPickup
+                                      ? (isAr
+                                          ? 'تم التحقق من كود الاستلام بنجاح!'
+                                          : 'Pickup OTP verified successfully!')
+                                      : (isAr
+                                          ? 'تم التحقق من كود التسليم وإتمام الشحنة!'
+                                          : 'Delivery OTP verified — parcel completed!'),
+                                ),
+                                backgroundColor: AppColors.emerald,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          }
+                        } else {
+                          setModalState(() {
+                            isSubmitting = false;
+                            errorMsg = parcelsProvider.lastError ??
+                                (isAr
+                                    ? 'الكود غير صحيح. تأكد من الأرقام الأربعة وأعد المحاولة.'
+                                    : 'Invalid OTP code. Please verify the 4 digits and try again.');
+                          });
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        codeCtrl.dispose();
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
+    final parcelsProvider = context.watch<ParcelsProvider?>();
+    final authProvider = context.watch<AuthProvider?>();
+
+    ParcelModel liveParcel = widget.parcel;
+    if (parcelsProvider != null) {
+      for (final p in parcelsProvider.parcels) {
+        if (p.id == widget.parcel.id) {
+          liveParcel = p;
+          break;
+        }
+      }
+    }
+
+    final currentStatus = liveParcel.status;
+    final isCancelled = _isCancelledLocally || liveParcel.isCancelled;
+    final isDisputed = liveParcel.isDisputed ||
+        (parcelsProvider?.isParcelDisputed(liveParcel.id) ?? false);
+    final currentUid = authProvider?.user.id.trim();
+    final isCarrier = currentUid != null &&
+        currentUid.isNotEmpty &&
+        liveParcel.driverId != null &&
+        liveParcel.driverId!.trim().isNotEmpty &&
+        currentUid == liveParcel.driverId!.trim();
 
     if (_isRejected) {
       return _buildRejectedView(isAr);
     }
-    if (_isCancelled) {
+    if (isCancelled) {
       return _buildCancelledView(isAr);
     }
 
-    final hasTraveler = widget.parcel.hasAssignedTraveler;
-    final pickupDigits = _parseOtpDigits(widget.parcel.pickupOtp);
-    final deliveryDigits = widget.parcel.deliveryOtp != null &&
-            widget.parcel.deliveryOtp!.trim().isNotEmpty
-        ? _parseOtpDigits(widget.parcel.deliveryOtp!)
+    final hasTraveler = liveParcel.hasAssignedTraveler;
+    final pickupDigits = _parseOtpDigits(liveParcel.pickupOtp);
+    final deliveryDigits = liveParcel.deliveryOtp != null &&
+            liveParcel.deliveryOtp!.trim().isNotEmpty
+        ? _parseOtpDigits(liveParcel.deliveryOtp!)
         : null;
 
     return Scaffold(
@@ -123,8 +330,8 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                 SnackBar(
                   content: Text(
                     isAr
-                        ? 'تم نسخ رابط التتبع مع المستلم: ${widget.parcel.receiverName}'
-                        : 'Tracking link copied for ${widget.parcel.receiverName}',
+                        ? 'تم نسخ رابط التتبع مع المستلم: ${liveParcel.receiverName}'
+                        : 'Tracking link copied for ${liveParcel.receiverName}',
                   ),
                   backgroundColor: AppColors.emerald,
                 ),
@@ -138,7 +345,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>
-                      ParcelDisputeScreen(reportId: widget.parcel.id),
+                      ParcelDisputeScreen(reportId: liveParcel.id),
                 ),
               );
             },
@@ -168,7 +375,13 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                           if (hasTraveler)
                             MashwarUserAvatar(
                               avatarUrl: null,
-                              fullName: widget.parcel.driverName,
+                              fullName: isCarrier &&
+                                      (liveParcel.senderName
+                                              ?.trim()
+                                              .isNotEmpty ??
+                                          false)
+                                  ? liveParcel.senderName!.trim()
+                                  : liveParcel.driverName,
                               size: 48,
                               borderWidth: 1.5,
                               borderColor: AppColors.slateBorder,
@@ -186,7 +399,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  context.trRoute(widget.parcel.route),
+                                  context.trRoute(liveParcel.route),
                                   style: AppTypography.title().copyWith(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
@@ -194,11 +407,13 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  hasTraveler
-                                      ? '${isAr ? "المسافر الناقل:" : "Traveler:"} ${widget.parcel.driverName}'
-                                      : (isAr
-                                          ? 'طلب مفتوح على المسار · بانتظار مسافر متجه'
-                                          : 'Open Route Request · Matching Traveler'),
+                                  isCarrier
+                                      ? '${isAr ? "المرسل:" : "Sender:"} ${(liveParcel.senderName?.trim().isNotEmpty ?? false) ? liveParcel.senderName!.trim() : (isAr ? "مرسل مشوار" : "MASHWAR Sender")}'
+                                      : (hasTraveler
+                                          ? '${isAr ? "المسافر الناقل:" : "Traveler:"} ${liveParcel.driverName}'
+                                          : (isAr
+                                              ? 'طلب مفتوح على المسار · بانتظار مسافر متجه'
+                                              : 'Open Route Request · Matching Traveler')),
                                   style: AppTypography.bodySmall(
                                     color: AppColors.textSecondary,
                                   ).copyWith(
@@ -208,7 +423,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${widget.parcel.sizeLabel(isAr)} · ${widget.parcel.weightKg} ${isAr ? "كجم" : "kg"} · ${widget.parcel.fee} ${isAr ? "ر.ق" : "QAR"}',
+                                  '${liveParcel.sizeLabel(isAr)} · ${liveParcel.weightKg} ${isAr ? "كجم" : "kg"} · ${liveParcel.fee} ${isAr ? "ر.ق" : "QAR"}',
                                   style: AppTypography.label(
                                     color: AppColors.navy,
                                   ).copyWith(
@@ -221,7 +436,9 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                           ),
                           if (hasTraveler)
                             IconButton(
-                              tooltip: isAr ? 'محادثة المسافر' : 'Chat Traveler',
+                              tooltip: isCarrier
+                                  ? (isAr ? 'محادثة المرسل' : 'Chat Sender')
+                                  : (isAr ? 'محادثة المسافر' : 'Chat Traveler'),
                               icon: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
@@ -235,36 +452,31 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                 ),
                               ),
                               onPressed: () {
-                                final currentUid =
-                                    Provider.of<AuthProvider?>(
-                                  context,
-                                  listen: false,
-                                )?.user.id.trim();
-                                final isDriver = currentUid != null &&
-                                    currentUid.isNotEmpty &&
-                                    currentUid == widget.parcel.driverId;
-                                final peerId = isDriver
-                                    ? widget.parcel.senderId
-                                    : widget.parcel.driverId;
-                                final peerName = isDriver &&
-                                        (widget.parcel.senderName
+                                final peerId = isCarrier
+                                    ? liveParcel.senderId
+                                    : liveParcel.driverId;
+                                final peerName = isCarrier &&
+                                        (liveParcel.senderName
                                                 ?.trim()
                                                 .isNotEmpty ??
                                             false)
-                                    ? widget.parcel.senderName!.trim()
-                                    : widget.parcel.driverName;
+                                    ? liveParcel.senderName!.trim()
+                                    : liveParcel.driverName;
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => ChatScreen(
                                       driverName: peerName,
                                       driverCar: isAr
-                                          ? 'شحن طرد #${widget.parcel.id}'
-                                          : 'Route Parcel #${widget.parcel.id}',
+                                          ? 'شحن طرد #${liveParcel.id}'
+                                          : 'Route Parcel #${liveParcel.id}',
+                                      driverPhone: isCarrier
+                                          ? liveParcel.senderPhone
+                                          : null,
                                       tripRoute:
-                                          context.trRoute(widget.parcel.route),
+                                          context.trRoute(liveParcel.route),
                                       recipientId: peerId,
                                       contextType: 'parcel',
-                                      contextId: widget.parcel.id,
+                                      contextId: liveParcel.id,
                                     ),
                                   ),
                                 );
@@ -275,13 +487,27 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     ),
                     const SizedBox(height: 12),
 
-                    _buildStatusBanner(isAr, hasTraveler: hasTraveler),
+                    if (isDisputed) ...[
+                      AlertBanner(
+                        message: isAr
+                            ? 'تم تسجيل بلاغ / نزاع على هذه الشحنة وجاري مراجعته من فريق الدعم.'
+                            : 'A dispute has been logged on this shipment and is under support review.',
+                        type: AlertBannerType.warning,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+
+                    _buildStatusBanner(
+                      isAr,
+                      status: currentStatus,
+                      hasTraveler: hasTraveler,
+                    ),
                     const SizedBox(height: 12),
 
                     // Live Corridor Map & In-App Full-Screen Google Maps Route Tracking
                     Builder(
                       builder: (context) {
-                        final endpoints = _resolveParcelEndpoints();
+                        final endpoints = _resolveParcelEndpoints(liveParcel);
                         return MashwarGoogleMapPanel(
                           origin: endpoints.origin,
                           destination: endpoints.destination,
@@ -296,9 +522,19 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     ),
                     const SizedBox(height: 14),
 
-                    // Pickup & Delivery OTP Security Cards
-                    if (_status == ParcelStatusStep.requested ||
-                        _status == ParcelStatusStep.accepted ||
+                    // Role-Aware Dual-OTP Section:
+                    // Carrier NEVER sees plain-text OTP digits; Carrier gets OTP verification & transit controls.
+                    if (isCarrier) ...[
+                      _buildCarrierControlsCard(
+                        context,
+                        liveParcel: liveParcel,
+                        status: currentStatus,
+                        parcelsProvider: parcelsProvider,
+                        isAr: isAr,
+                      ),
+                      const SizedBox(height: 14),
+                    ] else if (currentStatus == ParcelStatusStep.requested ||
+                        currentStatus == ParcelStatusStep.accepted ||
                         deliveryDigits != null) ...[
                       MashwarSectionCard(
                         borderRadius: 16,
@@ -327,13 +563,13 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                     ),
                                   ),
                                 ),
-                                if (_status == ParcelStatusStep.accepted)
+                                if (currentStatus == ParcelStatusStep.accepted)
                                   TextButton(
                                     onPressed: () {
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
                                           builder: (_) => PickupCodeDialog(
-                                            parcel: widget.parcel,
+                                            parcel: liveParcel,
                                           ),
                                         ),
                                       );
@@ -355,7 +591,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                               digits: pickupDigits,
                               accentColor: AppColors.navy,
                               qrPayload:
-                                  'MASHWAR|PARCEL_PICKUP|${widget.parcel.id}|${pickupDigits.join()}',
+                                  'MASHWAR|PARCEL_PICKUP|${liveParcel.id}|${pickupDigits.join()}',
                               qrKey: const ValueKey('parcel_pickup_qr_code'),
                             ),
                             if (deliveryDigits != null) ...[
@@ -368,12 +604,12 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                               ),
                               _buildOtpRow(
                                 label: isAr
-                                    ? 'كود التسليم النهائي للمستلم (${widget.parcel.receiverName})'
-                                    : 'Recipient Delivery OTP (${widget.parcel.receiverName})',
+                                    ? 'كود التسليم النهائي للمستلم (${liveParcel.receiverName})'
+                                    : 'Recipient Delivery OTP (${liveParcel.receiverName})',
                                 digits: deliveryDigits,
                                 accentColor: AppColors.teal,
                                 qrPayload:
-                                    'MASHWAR|PARCEL_DELIVERY|${widget.parcel.id}|${deliveryDigits.join()}',
+                                    'MASHWAR|PARCEL_DELIVERY|${liveParcel.id}|${deliveryDigits.join()}',
                                 qrKey:
                                     const ValueKey('parcel_delivery_qr_code'),
                               ),
@@ -411,7 +647,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                         await showMashwarQrScanSheet(
                                       context,
                                       isAr: isAr,
-                                      referenceId: widget.parcel.id,
+                                      referenceId: liveParcel.id,
                                       expectedLength: expectedCode.length,
                                       demoScannedCode: expectedCode,
                                     );
@@ -475,7 +711,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                       showMashwarHandoverContingencySheet(
                                     context,
                                     isAr: isAr,
-                                    referenceId: widget.parcel.id,
+                                    referenceId: liveParcel.id,
                                     handoverCode:
                                         (deliveryDigits ?? pickupDigits).join(),
                                     onEmergencyFallbackLogged: (record) {
@@ -533,13 +769,13 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                           const SizedBox(height: 12),
                           _buildTimelineStep(
                             isAr ? 'تم إرسال الطلب' : 'Request Created',
-                            isDone: _status.index >=
+                            isDone: currentStatus.index >=
                                 ParcelStatusStep.requested.index,
                             isLast: false,
                           ),
                           _buildTimelineStep(
                             isAr ? 'موافقة المسافر على المسار' : 'Traveler Matched',
-                            isDone: _status.index >=
+                            isDone: currentStatus.index >=
                                 ParcelStatusStep.accepted.index,
                             isLast: false,
                           ),
@@ -547,13 +783,13 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                             isAr
                                 ? 'تسليم الطرد للمسافر بكود الاستلام'
                                 : 'Handed Over via Pickup OTP',
-                            isDone: _status.index >=
+                            isDone: currentStatus.index >=
                                 ParcelStatusStep.handedOver.index,
                             isLast: false,
                           ),
                           _buildTimelineStep(
                             isAr ? 'في الطريق للوجهة' : 'In Transit Along Route',
-                            isDone: _status.index >=
+                            isDone: currentStatus.index >=
                                 ParcelStatusStep.inTransit.index,
                             isLast: false,
                           ),
@@ -561,7 +797,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                             isAr
                                 ? 'تم التسليم للمستلم بنجاح'
                                 : 'Delivered to Recipient',
-                            isDone: _status.index >=
+                            isDone: currentStatus.index >=
                                 ParcelStatusStep.delivered.index,
                             isLast: true,
                           ),
@@ -571,10 +807,17 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     const SizedBox(height: 14),
 
                     // Live Recipient Share Card (Preserved for tests)
-                    _buildRecipientLiveShareCard(context, isAr),
+                    _buildRecipientLiveShareCard(context, liveParcel, isAr),
                     const SizedBox(height: 20),
 
-                    _buildActionButton(context, isAr, hasTraveler: hasTraveler),
+                    _buildActionButton(
+                      context,
+                      liveParcel,
+                      currentStatus,
+                      isAr,
+                      hasTraveler: hasTraveler,
+                      isCarrier: isCarrier,
+                    ),
                     const SizedBox(height: 24),
                   ],
                 ),
@@ -582,6 +825,166 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildCarrierControlsCard(
+    BuildContext context, {
+    required ParcelModel liveParcel,
+    required ParcelStatusStep status,
+    required ParcelsProvider? parcelsProvider,
+    required bool isAr,
+  }) {
+    if (status == ParcelStatusStep.delivered) {
+      return MashwarSectionCard(
+        key: const ValueKey('parcel_carrier_controls_card'),
+        borderRadius: 16,
+        borderColor: AppColors.emerald.withValues(alpha: 0.4),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.check_circle_rounded,
+              color: AppColors.emerald,
+              size: 24,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                isAr
+                    ? 'تم التحقق من كود التسليم وإكمال توصيل هذا الطرد بنجاح.'
+                    : 'Delivery OTP verified and parcel delivery completed.',
+                style: AppTypography.body(color: AppColors.navy)
+                    .copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return MashwarSectionCard(
+      key: const ValueKey('parcel_carrier_controls_card'),
+      borderRadius: 16,
+      borderColor: AppColors.teal.withValues(alpha: 0.4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.local_shipping_outlined,
+                color: AppColors.teal,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isAr
+                      ? 'إجراءات المسافر الناقل (توثيق OTP)'
+                      : 'Carrier Actions & OTP Verification',
+                  style: AppTypography.title().copyWith(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (status == ParcelStatusStep.accepted) ...[
+            Text(
+              isAr
+                  ? 'عند مقابلة المرسل واستلام الطرد، اطلب منه كود الاستلام المكون من 4 أرقام لتوثيق الاستلام.'
+                  : 'When collecting the parcel from the sender, ask them for their 4-digit Pickup OTP to verify handover.',
+              style: AppTypography.bodySmall(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 12),
+            MashwarButton(
+              key: const ValueKey('carrier_verify_pickup_otp_btn'),
+              text: isAr
+                  ? 'تأكيد استلام الطرد (كود الاستلام)'
+                  : 'Verify Pickup OTP',
+              icon: const Icon(
+                Icons.pin_outlined,
+                color: Colors.white,
+                size: 18,
+              ),
+              onPressed: () => _showCarrierOtpVerificationModal(
+                context: context,
+                parcel: liveParcel,
+                isPickup: true,
+                isAr: isAr,
+              ),
+            ),
+          ] else if (status == ParcelStatusStep.handedOver) ...[
+            Text(
+              isAr
+                  ? 'تم توثيق استلام الطرد. اضغط أدناه عند بدء التحرك نحو الوجهة لإبلاغ المرسل والمستلم.'
+                  : 'Pickup verified. Tap below once you begin traveling toward the destination.',
+              style: AppTypography.bodySmall(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 12),
+            MashwarButton(
+              key: const ValueKey('carrier_start_transit_btn'),
+              text: isAr ? 'بدء التحرك بالطرد' : 'Start Transit',
+              icon: const Icon(
+                Icons.directions_car_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
+              onPressed: () {
+                parcelsProvider?.updateParcelStatus(
+                  liveParcel.id,
+                  ParcelStatusStep.inTransit,
+                );
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      isAr
+                          ? 'تم تحديث حالة الطرد: في الطريق للوجهة'
+                          : 'Parcel status updated: In Transit',
+                    ),
+                    backgroundColor: AppColors.teal,
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+            ),
+          ] else if (status == ParcelStatusStep.inTransit) ...[
+            Text(
+              isAr
+                  ? 'عند الوصول وتسليم الطرد للمستلم (${liveParcel.receiverName})، اطلب منه كود التسليم المكون من 4 أرقام.'
+                  : 'Upon arriving and handing the parcel to ${liveParcel.receiverName}, ask for their 4-digit Delivery OTP.',
+              style: AppTypography.bodySmall(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 12),
+            MashwarButton(
+              key: const ValueKey('carrier_verify_delivery_otp_btn'),
+              text: isAr
+                  ? 'تأكيد التسليم للمستلم (كود التسليم)'
+                  : 'Verify Delivery OTP',
+              icon: const Icon(
+                Icons.verified_user_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
+              onPressed: () => _showCarrierOtpVerificationModal(
+                context: context,
+                parcel: liveParcel,
+                isPickup: false,
+                isAr: isAr,
+              ),
+            ),
+          ] else ...[
+            Text(
+              isAr
+                  ? 'بانتظار قبول وتأكيد طلب الشحن قبل إدخال كود الاستلام.'
+                  : 'Waiting for parcel request confirmation before pickup OTP verification.',
+              style: AppTypography.bodySmall(color: AppColors.textSecondary),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -679,8 +1082,12 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     );
   }
 
-  Widget _buildStatusBanner(bool isAr, {required bool hasTraveler}) {
-    switch (_status) {
+  Widget _buildStatusBanner(
+    bool isAr, {
+    required ParcelStatusStep status,
+    required bool hasTraveler,
+  }) {
+    switch (status) {
       case ParcelStatusStep.requested:
         return AlertBanner(
           message: hasTraveler
@@ -725,10 +1132,13 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
 
   Widget _buildActionButton(
     BuildContext context,
+    ParcelModel liveParcel,
+    ParcelStatusStep status,
     bool isAr, {
     required bool hasTraveler,
+    required bool isCarrier,
   }) {
-    if (_status == ParcelStatusStep.requested) {
+    if (status == ParcelStatusStep.requested && !isCarrier) {
       return MashwarButton(
         text: isAr ? 'إلغاء طلب الشحن' : 'Cancel Parcel Request',
         variant: MashwarButtonVariant.secondary,
@@ -737,10 +1147,10 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               Provider.of<ParcelsProvider?>(context, listen: false);
           final messenger = ScaffoldMessenger.maybeOf(context);
           final ok =
-              await parcelsProvider?.cancelParcel(widget.parcel.id) ?? true;
+              await parcelsProvider?.cancelParcel(liveParcel.id) ?? true;
           if (!mounted) return;
           if (ok) {
-            setState(() => _isCancelled = true);
+            setState(() => _isCancelledLocally = true);
           } else {
             messenger?.showSnackBar(
               SnackBar(
@@ -758,16 +1168,18 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
       );
     }
 
-    if (_status == ParcelStatusStep.accepted ||
-        _status == ParcelStatusStep.handedOver) {
+    if (status == ParcelStatusStep.accepted ||
+        status == ParcelStatusStep.handedOver) {
       return MashwarButton(
-        text: hasTraveler
-            ? (isAr ? 'تواصل مع المسافر' : 'Contact Traveler')
-            : (isAr ? 'مشاركة تفاصيل الطرد' : 'Share Parcel Details'),
+        text: isCarrier
+            ? (isAr ? 'تواصل مع المرسل' : 'Contact Sender')
+            : (hasTraveler
+                ? (isAr ? 'تواصل مع المسافر' : 'Contact Traveler')
+                : (isAr ? 'مشاركة تفاصيل الطرد' : 'Share Parcel Details')),
         icon: const Icon(Icons.chat_bubble_outline_rounded,
             color: Colors.white, size: 19),
         onPressed: () {
-          if (!hasTraveler) {
+          if (!hasTraveler && !isCarrier) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
@@ -779,28 +1191,23 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
             );
             return;
           }
-          final currentUid =
-              Provider.of<AuthProvider?>(context, listen: false)?.user.id.trim();
-          final isDriver = currentUid != null &&
-              currentUid.isNotEmpty &&
-              currentUid == widget.parcel.driverId;
-          final peerId =
-              isDriver ? widget.parcel.senderId : widget.parcel.driverId;
-          final peerName = isDriver &&
-                  (widget.parcel.senderName?.trim().isNotEmpty ?? false)
-              ? widget.parcel.senderName!.trim()
-              : widget.parcel.driverName;
+          final peerId = isCarrier ? liveParcel.senderId : liveParcel.driverId;
+          final peerName = isCarrier &&
+                  (liveParcel.senderName?.trim().isNotEmpty ?? false)
+              ? liveParcel.senderName!.trim()
+              : liveParcel.driverName;
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) => ChatScreen(
                 driverName: peerName,
                 driverCar: isAr
-                    ? 'شحن طرد #${widget.parcel.id}'
-                    : 'Route Parcel #${widget.parcel.id}',
-                tripRoute: context.trRoute(widget.parcel.route),
+                    ? 'شحن طرد #${liveParcel.id}'
+                    : 'Route Parcel #${liveParcel.id}',
+                driverPhone: isCarrier ? liveParcel.senderPhone : null,
+                tripRoute: context.trRoute(liveParcel.route),
                 recipientId: peerId,
                 contextType: 'parcel',
-                contextId: widget.parcel.id,
+                contextId: liveParcel.id,
               ),
             ),
           );
@@ -808,7 +1215,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
       );
     }
 
-    if (_status == ParcelStatusStep.inTransit) {
+    if (status == ParcelStatusStep.inTransit) {
       return Column(
         children: [
           MashwarButton(
@@ -824,8 +1231,8 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                 SnackBar(
                   content: Text(
                     isAr
-                        ? 'تم نسخ رابط تتبع الطرد المباشر: https://mashwar.app/track/p_${widget.parcel.id}'
-                        : 'Tracking link copied: https://mashwar.app/track/p_${widget.parcel.id}',
+                        ? 'تم نسخ رابط تتبع الطرد المباشر: https://mashwar.app/track/p_${liveParcel.id}'
+                        : 'Tracking link copied: https://mashwar.app/track/p_${liveParcel.id}',
                   ),
                   backgroundColor: AppColors.emerald,
                 ),
@@ -838,7 +1245,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>
-                      ParcelDisputeScreen(reportId: widget.parcel.id),
+                      ParcelDisputeScreen(reportId: liveParcel.id),
                 ),
               );
             },
@@ -1018,7 +1425,11 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     );
   }
 
-  Widget _buildRecipientLiveShareCard(BuildContext context, bool isAr) {
+  Widget _buildRecipientLiveShareCard(
+    BuildContext context,
+    ParcelModel liveParcel,
+    bool isAr,
+  ) {
     return Container(
       padding: const EdgeInsets.all(AppDimens.space16),
       decoration: BoxDecoration(
@@ -1110,8 +1521,8 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                 SnackBar(
                   content: Text(
                     isAr
-                        ? 'تم نسخ رسالة ورابط تتبع الطرد المباشر للمستلم: https://mashwar.app/track/p_${widget.parcel.id}'
-                        : 'Tracking link copied: https://mashwar.app/track/p_${widget.parcel.id}',
+                        ? 'تم نسخ رسالة ورابط تتبع الطرد المباشر للمستلم: https://mashwar.app/track/p_${liveParcel.id}'
+                        : 'Tracking link copied: https://mashwar.app/track/p_${liveParcel.id}',
                   ),
                   backgroundColor: AppColors.navy,
                 ),

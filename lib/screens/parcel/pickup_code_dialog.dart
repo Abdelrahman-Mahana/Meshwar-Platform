@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
@@ -8,6 +9,7 @@ import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_handover_qr_panel.dart';
 import '../../core/localization/app_strings.dart';
 import '../../data/models/parcel_model.dart';
+import '../../state/auth_provider.dart';
 import '../../state/parcels_provider.dart';
 import 'parcel_tracking_screen.dart';
 
@@ -21,24 +23,121 @@ class PickupCodeDialog extends StatefulWidget {
 }
 
 class _PickupCodeDialogState extends State<PickupCodeDialog> {
-  bool _isHandedOver = false;
+  List<String> _parseOtpDigits(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return const ['4', '8', '2', '1'];
+    if (trimmed.contains(' ')) {
+      return trimmed
+          .split(RegExp(r'\s+'))
+          .where((s) => s.isNotEmpty)
+          .toList();
+    }
+    return trimmed.split('');
+  }
 
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
+    final parcelsProvider = context.watch<ParcelsProvider?>();
+    final authProvider = context.watch<AuthProvider?>();
 
-    if (_isHandedOver) {
-      return _buildHandoverConfirmedView(context, isAr);
+    ParcelModel liveParcel = widget.parcel;
+    if (parcelsProvider != null) {
+      for (final p in parcelsProvider.parcels) {
+        if (p.id == widget.parcel.id) {
+          liveParcel = p;
+          break;
+        }
+      }
     }
+
+    final currentUid = authProvider?.user.id.trim();
+    final isCarrier = currentUid != null &&
+        currentUid.isNotEmpty &&
+        liveParcel.driverId != null &&
+        liveParcel.driverId!.trim().isNotEmpty &&
+        currentUid == liveParcel.driverId!.trim();
+
+    if (liveParcel.status.index >= ParcelStatusStep.handedOver.index) {
+      return _buildHandoverConfirmedView(context, liveParcel, isAr);
+    }
+
+    if (isCarrier) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
+            isAr ? 'التحقق من كود الاستلام' : 'Pickup Verification',
+            style: AppTypography.title(),
+          ),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                color: AppColors.navy),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppDimens.space24),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Icon(
+                      Icons.lock_outline_rounded,
+                      size: 56,
+                      color: AppColors.navy,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      isAr
+                          ? 'كود الاستلام يظهر للمرسل فقط'
+                          : 'Pickup OTP Is Visible to Sender Only',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.title(),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isAr
+                          ? 'اطلب الكود المكون من 4 أرقام من المرسل عند استلام الطرد وأدخله في شاشة تتبع الطرد لتأكيد الاستلام.'
+                          : 'Ask the sender for their 4-digit Pickup OTP at handover and enter it on the Parcel Tracking screen to verify.',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodySecondary(),
+                    ),
+                    const SizedBox(height: 24),
+                    MashwarButton(
+                      text: isAr ? 'العودة لتتبع الطرد' : 'Back to Tracking',
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final digits = _parseOtpDigits(liveParcel.pickupOtp);
+    final compactOtp = digits.join();
 
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text(isAr ? 'كود الاستلام' : 'Pickup OTP Code', style: AppTypography.title()),
+        title: Text(
+          isAr ? 'كود الاستلام' : 'Pickup OTP Code',
+          style: AppTypography.title(),
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.navy),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+              color: AppColors.navy),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -69,8 +168,8 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                         const SizedBox(height: 12),
                         Text(
                           isAr
-                              ? 'اعرض رمز QR أو أعطِ الكود للمسافر عند تسليمه الطرد'
-                              : 'Show this QR code or share the 4-digit OTP with the traveler at pickup',
+                              ? 'اعرض رمز QR أو أعطِ الكود للمسافر عند تسليمه الطرد ليدخله في تطبيقه'
+                              : 'Show this QR code or share the 4-digit OTP with the carrier at pickup so they can verify handover',
                           textAlign: TextAlign.center,
                           style: AppTypography.bodySecondary(),
                         ),
@@ -80,7 +179,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                         MashwarQrMatrixWidget(
                           key: const ValueKey('pickup_dialog_qr_code'),
                           data:
-                              'MASHWAR|PARCEL_PICKUP|${widget.parcel.id}|${widget.parcel.pickupOtp.replaceAll(" ", "")}',
+                              'MASHWAR|PARCEL_PICKUP|${liveParcel.id}|$compactOtp',
                           size: 152,
                           moduleColor: AppColors.navy,
                         ),
@@ -93,8 +192,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                             alignment: WrapAlignment.center,
                             spacing: 10,
                             runSpacing: 8,
-                            children:
-                                widget.parcel.pickupOtp.split(' ').map((digit) {
+                            children: digits.map((digit) {
                               return Container(
                                 width: 56,
                                 height: 62,
@@ -147,8 +245,8 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                         Expanded(
                           child: Text(
                             isAr
-                                ? 'يعمل رمز QR والكود بدون إنترنت ويؤكدان استلام المسافر للطرد فعلياً'
-                                : 'QR & OTP work 100% offline and verify physical handover to the traveler',
+                                ? 'بمجرد أن يُدخل المسافر هذا الكود في تطبيقه، ستتحدث حالة الشحنة تلقائياً إلى "تم تسليم الطرد للمسافر".'
+                                : 'Once the carrier enters this code in their app, shipment status automatically updates to Handed Over.',
                             style: AppTypography.label(color: AppColors.navy),
                           ),
                         ),
@@ -173,9 +271,8 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                     onPressed: () => showMashwarHandoverContingencySheet(
                       context,
                       isAr: isAr,
-                      referenceId: widget.parcel.id,
-                      handoverCode:
-                          widget.parcel.pickupOtp.replaceAll(' ', ''),
+                      referenceId: liveParcel.id,
+                      handoverCode: compactOtp,
                     ),
                     icon: const Icon(
                       Icons.battery_alert_rounded,
@@ -192,39 +289,33 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                   ),
                   const SizedBox(height: 22),
                   MashwarButton(
-                    text: isAr ? 'تم تسليم الطرد' : 'Parcel Handed Over',
-                    onPressed: () async {
-                      final parcelsProvider = Provider.of<ParcelsProvider?>(
-                        context,
-                        listen: false,
-                      );
-                      final messenger = ScaffoldMessenger.maybeOf(context);
-                      bool ok = true;
-                      if (parcelsProvider != null &&
-                          parcelsProvider.parcels
-                              .any((p) => p.id == widget.parcel.id)) {
-                        ok = await parcelsProvider.verifyPickupOtp(
-                          widget.parcel.id,
-                          widget.parcel.pickupOtp,
-                        );
-                      }
-                      if (!mounted) return;
-                      if (!ok) {
-                        messenger?.showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              parcelsProvider?.lastError ??
-                                  (isAr
-                                      ? 'تعذّر توثيق كود الاستلام'
-                                      : 'Failed to verify pickup OTP'),
-                            ),
-                            backgroundColor: AppColors.danger,
+                    key: const ValueKey('pickup_dialog_copy_btn'),
+                    text: isAr ? 'نسخ كود الاستلام' : 'Copy Pickup Code',
+                    icon: const Icon(
+                      Icons.copy_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: compactOtp));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            isAr
+                                ? 'تم نسخ كود الاستلام: $compactOtp'
+                                : 'Pickup OTP copied: $compactOtp',
                           ),
-                        );
-                        return;
-                      }
-                      setState(() => _isHandedOver = true);
+                          backgroundColor: AppColors.teal,
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
                     },
+                  ),
+                  const SizedBox(height: 10),
+                  MashwarButton(
+                    text: isAr ? 'العودة لتتبع الطرد' : 'Back to Tracking',
+                    variant: MashwarButtonVariant.secondary,
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -237,7 +328,11 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
   }
 
   // Handover Confirmed (Page 34)
-  Widget _buildHandoverConfirmedView(BuildContext context, bool isAr) {
+  Widget _buildHandoverConfirmedView(
+    BuildContext context,
+    ParcelModel liveParcel,
+    bool isAr,
+  ) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -253,10 +348,14 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                   color: AppColors.teal,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check_rounded, color: Colors.white, size: 40),
+                child: const Icon(Icons.check_rounded,
+                    color: Colors.white, size: 40),
               ),
               const SizedBox(height: 16),
-              Text(isAr ? 'تم استلام الطرد' : 'Parcel Received', style: AppTypography.largeTitle()),
+              Text(
+                isAr ? 'تم استلام الطرد' : 'Parcel Received',
+                style: AppTypography.largeTitle(),
+              ),
               const SizedBox(height: 8),
               Text(
                 isAr
@@ -271,9 +370,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                 onPressed: () {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
-                      builder: (_) => ParcelTrackingScreen(
-                        parcel: widget.parcel.copyWith(status: ParcelStatusStep.handedOver),
-                      ),
+                      builder: (_) => ParcelTrackingScreen(parcel: liveParcel),
                     ),
                   );
                 },
