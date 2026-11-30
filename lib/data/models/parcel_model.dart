@@ -38,6 +38,8 @@ class ParcelModel {
   final bool isCancelled;
   final bool isDisputed;
   final String rawStatus;
+  final bool declinedByCarrier;
+  final String? declineReason;
 
   const ParcelModel({
     required this.id,
@@ -60,13 +62,22 @@ class ParcelModel {
     required this.fee,
     required this.pickupOtp,
     this.deliveryOtp,
-    this.status = ParcelStatusStep.accepted,
+    this.status = ParcelStatusStep.requested,
     this.isCancelled = false,
     this.isDisputed = false,
     this.rawStatus = '',
+    this.declinedByCarrier = false,
+    this.declineReason,
   });
 
-  bool get hasAssignedTraveler => driverName.trim().isNotEmpty;
+  bool get hasAssignedTraveler =>
+      driverName.trim().isNotEmpty &&
+      status.index >= ParcelStatusStep.accepted.index &&
+      !isCancelled;
+
+  bool get hasRequestedTraveler =>
+      (driverId != null && driverId!.trim().isNotEmpty) ||
+      driverName.trim().isNotEmpty;
 
   String get effectiveStatus {
     if (isCancelled) return 'cancelled';
@@ -116,6 +127,8 @@ class ParcelModel {
     bool? isCancelled,
     bool? isDisputed,
     String? rawStatus,
+    bool? declinedByCarrier,
+    String? declineReason,
   }) {
     final resolvedCancelled = isCancelled ?? this.isCancelled;
     final resolvedDisputed = isDisputed ?? this.isDisputed;
@@ -151,6 +164,8 @@ class ParcelModel {
       isCancelled: resolvedCancelled,
       isDisputed: resolvedDisputed,
       rawStatus: resolvedRawStatus,
+      declinedByCarrier: declinedByCarrier ?? this.declinedByCarrier,
+      declineReason: declineReason ?? this.declineReason,
     );
   }
 
@@ -190,6 +205,7 @@ class ParcelModel {
     final cleanFrom = fromCity?.trim();
     final cleanTo = toCity?.trim();
     final cleanDeliveryOtp = deliveryOtp?.trim();
+    final cleanDeclineReason = declineReason?.trim();
 
     return {
       'id': id,
@@ -222,6 +238,11 @@ class ParcelModel {
           cleanDeliveryOtp.length >= 4 &&
           cleanDeliveryOtp.length <= 8)
         'deliveryOtp': cleanDeliveryOtp,
+      if (declinedByCarrier) 'declinedByCarrier': true,
+      if (cleanDeclineReason != null && cleanDeclineReason.isNotEmpty)
+        'declineReason': cleanDeclineReason.length > 500
+            ? cleanDeclineReason.substring(0, 500)
+            : cleanDeclineReason,
       'status': isCancelled
           ? 'cancelled'
           : (isDisputed
@@ -276,6 +297,8 @@ class ParcelModel {
       isCancelled: isCancelled,
       isDisputed: isDisputed,
       rawStatus: rawStatusStr,
+      declinedByCarrier: json['declinedByCarrier'] == true,
+      declineReason: json['declineReason']?.toString(),
     );
   }
 }

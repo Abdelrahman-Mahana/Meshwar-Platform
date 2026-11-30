@@ -21,6 +21,17 @@ abstract interface class IParcelsLiveRepository {
     String? route,
     int? fee,
   });
+  Future<bool> requestTravelerForParcel({
+    required String parcelId,
+    required String driverId,
+    String? driverName,
+    String? route,
+    int? fee,
+  });
+  Future<bool> declineParcelRequest({
+    required String parcelId,
+    String? reason,
+  });
 }
 
 extension ParcelsRepositoryLiveExtension on IParcelsRepository {
@@ -50,5 +61,39 @@ extension ParcelsRepositoryLiveExtension on IParcelsRepository {
       );
     }
     return updateParcelStatus(parcelId, ParcelStatusStep.accepted);
+  }
+
+  Future<bool> requestTravelerForParcel({
+    required String parcelId,
+    required String driverId,
+    String? driverName,
+    String? route,
+    int? fee,
+  }) {
+    final self = this;
+    if (self is IParcelsLiveRepository) {
+      return (self as IParcelsLiveRepository).requestTravelerForParcel(
+        parcelId: parcelId,
+        driverId: driverId,
+        driverName: driverName,
+        route: route,
+        fee: fee,
+      );
+    }
+    return Future<bool>.value(true);
+  }
+
+  Future<bool> declineParcelRequest({
+    required String parcelId,
+    String? reason,
+  }) {
+    final self = this;
+    if (self is IParcelsLiveRepository) {
+      return (self as IParcelsLiveRepository).declineParcelRequest(
+        parcelId: parcelId,
+        reason: reason,
+      );
+    }
+    return Future<bool>.value(true);
   }
 }

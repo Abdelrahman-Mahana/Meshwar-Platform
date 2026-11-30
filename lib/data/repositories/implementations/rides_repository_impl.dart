@@ -97,6 +97,7 @@ class RidesRepositoryImpl implements IRidesRepository, IRidesLiveRepository {
         totalPrice: currentRide.pricePerSeat * seats,
         pickupLocation: pickupLocation,
         dropoffLocation: dropoffLocation,
+        status: BookingStatus.pending,
         otpCode: '5912',
         createdAt: DateTime.now(),
       );

@@ -106,6 +106,12 @@ abstract interface class IWorksiteLiveRepository {
   Stream<WorkRequest?> streamRequestById(String requestId);
 
   Stream<List<WorkOffer>> streamOffersForRequest(String requestId);
+
+  Future<bool> rejectOffer({
+    required String requestId,
+    required String offerId,
+    String? reason,
+  });
 }
 
 extension WorksiteRepositoryLiveExtension on IWorksiteRepository {
@@ -144,5 +150,21 @@ extension WorksiteRepositoryLiveExtension on IWorksiteRepository {
           .streamOffersForRequest(requestId);
     }
     return const Stream<List<WorkOffer>>.empty();
+  }
+
+  Future<bool> rejectOffer({
+    required String requestId,
+    required String offerId,
+    String? reason,
+  }) {
+    final self = this;
+    if (self is IWorksiteLiveRepository) {
+      return (self as IWorksiteLiveRepository).rejectOffer(
+        requestId: requestId,
+        offerId: offerId,
+        reason: reason,
+      );
+    }
+    return Future<bool>.value(true);
   }
 }

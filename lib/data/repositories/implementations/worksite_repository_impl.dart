@@ -880,6 +880,81 @@ class WorksiteRepositoryImpl
       metadata: {'offerId': existing.id, 'providerId': uid},
       createdAt: now,
     );
+    _emitWorksiteChanged();
+  }
+
+  @override
+  Future<bool> rejectOffer({
+    required String requestId,
+    required String offerId,
+    String? reason,
+  }) async {
+    _requireDevMockMode();
+    final reqId = requestId.trim();
+    final cleanOfferId = offerId.trim();
+    final cleanReason = reason?.trim();
+    final request = _requests[reqId];
+    if (request == null) {
+      throw const WorksiteRepositoryException(
+        code: 'not-found',
+        messageAr: 'طلب التوريد غير موجود.',
+        messageEn: 'Work request not found.',
+      );
+    }
+    final offers = _offersByRequest[reqId] ?? [];
+    final idx = offers.indexWhere((o) => o.id == cleanOfferId);
+    if (idx < 0) {
+      throw const WorksiteRepositoryException(
+        code: 'not-found',
+        messageAr: 'العرض المطلوب غير موجود.',
+        messageEn: 'Offer not found.',
+      );
+    }
+    final existing = offers[idx];
+    if (existing.status != 'pending') {
+      throw const WorksiteRepositoryException(
+        code: 'failed-precondition',
+        messageAr: 'يمكن رفض العروض المعلقة فقط.',
+        messageEn: 'Only pending offers can be declined.',
+      );
+    }
+
+    final now = _now();
+    offers[idx] = existing.copyWith(
+      status: 'rejected',
+      isSelected: false,
+      updatedAt: now,
+    );
+
+    final remainingCount = offers.where((o) => o.status == 'pending').length;
+    final nextStatus = remainingCount == 0
+        ? WorkRequestStatus.open
+        : WorkRequestStatus.offerReceived;
+    _requests[reqId] = request.copyWith(
+      status: nextStatus,
+      offerCount: remainingCount,
+      updatedAt: now,
+    );
+
+    _appendEvent(
+      reqId,
+      actorId: request.requesterId,
+      actorRole: 'requester',
+      eventType: 'offer_rejected',
+      fromStatus: request.status,
+      toStatus: nextStatus,
+      note: (cleanReason != null && cleanReason.isNotEmpty)
+          ? 'تم رفض العرض ${existing.id}: $cleanReason'
+          : 'تم رفض العرض ${existing.id} من قبل صاحب الطلب.',
+      metadata: {
+        'offerId': existing.id,
+        if (cleanReason != null && cleanReason.isNotEmpty)
+          'reason': cleanReason,
+      },
+      createdAt: now,
+    );
+    _emitWorksiteChanged();
+    return true;
   }
 
   @override

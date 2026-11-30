@@ -408,28 +408,58 @@ class RidesProvider extends ChangeNotifier {
   List<BookingModel> get driverBookings => List.unmodifiable(_driverBookings);
   List<BookingModel> get passengerBookings =>
       List.unmodifiable(_passengerBookings);
+  List<BookingModel> get declinedPassengerBookings {
+    final declined = _passengerBookings
+        .where((b) => b.status == BookingStatus.cancelled)
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List.unmodifiable(declined);
+  }
   Map<String, RideRatingRecord> get rideRatings =>
       Map.unmodifiable(_rideRatings);
 
-  /// Returns the current user's booking for [rideId] (preferring non-cancelled
-  /// passenger bookings, falling back to driver bookings if present).
+  /// Returns the current user's latest booking for [rideId], preferring
+  /// non-cancelled passenger bookings and falling back to cancelled/declined
+  /// passenger bookings (or driver bookings) so UI can clearly show declined state.
   BookingModel? bookingForRide(String rideId) {
     final cleanId = rideId.trim();
     if (cleanId.isEmpty) return null;
-    for (final b in _passengerBookings) {
-      if (b.rideId == cleanId && b.status != BookingStatus.cancelled) {
-        return b;
+    BookingModel? latestOf(Iterable<BookingModel> items) {
+      BookingModel? latest;
+      for (final b in items) {
+        if (latest == null || b.createdAt.isAfter(latest.createdAt)) {
+          latest = b;
+        }
       }
+      return latest;
     }
-    for (final b in _passengerBookings) {
-      if (b.rideId == cleanId) return b;
-    }
-    for (final b in _driverBookings) {
-      if (b.rideId == cleanId && b.status != BookingStatus.cancelled) {
-        return b;
-      }
-    }
-    return null;
+
+    final activePassenger = latestOf(
+      _passengerBookings.where(
+        (b) => b.rideId == cleanId && b.status != BookingStatus.cancelled,
+      ),
+    );
+    if (activePassenger != null) return activePassenger;
+
+    final cancelledPassenger = latestOf(
+      _passengerBookings.where(
+        (b) => b.rideId == cleanId && b.status == BookingStatus.cancelled,
+      ),
+    );
+    if (cancelledPassenger != null) return cancelledPassenger;
+
+    final activeDriver = latestOf(
+      _driverBookings.where(
+        (b) => b.rideId == cleanId && b.status != BookingStatus.cancelled,
+      ),
+    );
+    if (activeDriver != null) return activeDriver;
+
+    return latestOf(
+      _driverBookings.where(
+        (b) => b.rideId == cleanId && b.status == BookingStatus.cancelled,
+      ),
+    );
   }
 
   /// Returns all confirmed/active bookings for [rideId].
@@ -694,17 +724,35 @@ class RidesProvider extends ChangeNotifier {
         return false;
       }
       final idx = _driverBookings.indexWhere((b) => b.id == bookingId);
+      final parsedStatus = status == 'rejected'
+          ? BookingStatus.cancelled
+          : BookingStatus.values.firstWhere(
+              (e) => e.name == status,
+              orElse: () => idx != -1
+                  ? _driverBookings[idx].status
+                  : BookingStatus.pending,
+            );
       if (idx != -1) {
-        final parsedStatus = status == 'rejected'
-            ? BookingStatus.cancelled
-            : BookingStatus.values.firstWhere(
-                (e) => e.name == status,
-                orElse: () => _driverBookings[idx].status,
-              );
         _driverBookings[idx] = _driverBookings[idx].copyWith(
           status: parsedStatus,
           cancellationReason: reason,
         );
+      }
+      final pIdx = _passengerBookings.indexWhere((b) => b.id == bookingId);
+      if (pIdx != -1) {
+        _passengerBookings[pIdx] = _passengerBookings[pIdx].copyWith(
+          status: parsedStatus,
+          cancellationReason: reason,
+        );
+        if (parsedStatus == BookingStatus.cancelled) {
+          final declinedRideId = _passengerBookings[pIdx].rideId;
+          _bookingIdsByRideId.remove(declinedRideId);
+          _bookedRides.removeWhere((r) => r.id == declinedRideId);
+          if (_activeBooking?.id == declinedRideId) {
+            _activeBooking = null;
+            _activeBookingId = null;
+          }
+        }
       }
       notifyListeners();
       return true;
@@ -1146,6 +1194,19 @@ class RidesProvider extends ChangeNotifier {
         _bookingIdsByRideId.remove(cancelledRideId);
         _bookedRides.removeWhere((r) => r.id == cancelledRideId);
       }
+      final pIdx = _passengerBookings.indexWhere(
+        (b) =>
+            b.id == realBookingId ||
+            (cancelledRideId.isNotEmpty &&
+                b.rideId == cancelledRideId &&
+                b.status != BookingStatus.cancelled),
+      );
+      if (pIdx != -1) {
+        _passengerBookings[pIdx] = _passengerBookings[pIdx].copyWith(
+          status: BookingStatus.cancelled,
+          cancellationReason: reason,
+        );
+      }
       _activeBooking = null;
       _activeBookingId = null;
       notifyListeners();
@@ -1446,7 +1507,7 @@ class RidesProvider extends ChangeNotifier {
     String? maxParcelSize,
     String? notes,
     bool isLadiesOnly = false,
-    bool isInstantBooking = true,
+    bool isInstantBooking = false,
     bool isVerified = false,
     double driverRating = 0.0,
   }) {

@@ -196,7 +196,6 @@ class FirebaseRidesRepository
         }
 
         final pricePerSeat = (rideData['pricePerSeat'] as num?)?.toInt() ?? 35;
-        final isInstant = rideData['isInstantBooking'] as bool? ?? true;
         driverId =
             (rideData['driverId']?.toString().trim().isNotEmpty ?? false)
                 ? rideData['driverId'].toString().trim()
@@ -225,8 +224,7 @@ class FirebaseRidesRepository
           dropoffLocation: dropoffLocation.trim().isNotEmpty
               ? dropoffLocation.trim()
               : 'Dropoff Hub',
-          status:
-              isInstant ? BookingStatus.confirmed : BookingStatus.pending,
+          status: BookingStatus.pending,
           otpCode: otpCode,
           createdAt: now,
         );
@@ -270,15 +268,15 @@ class FirebaseRidesRepository
         senderName: passengerName,
         type: 'ride_booking_request',
         category: 'rides',
-        title: 'حجز جديد على رحلتك ($routeAr)',
-        titleAr: 'حجز جديد على رحلتك ($routeAr)',
-        titleEn: 'New ride booking ($routeEn)',
+        title: 'طلب حجز مقعد بانتظار موافقتك ($routeAr)',
+        titleAr: 'طلب حجز مقعد بانتظار موافقتك ($routeAr)',
+        titleEn: 'New seat request awaiting your approval ($routeEn)',
         body:
-            'حجز $passengerName عدد ${createdBooking.seats} مقعداً (${createdBooking.totalPrice} ر.ق).',
+            'طلب $passengerName حجز ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) — افتح الطلبات الواردة للقبول أو الرفض',
         bodyAr:
-            'حجز $passengerName عدد ${createdBooking.seats} مقعداً (${createdBooking.totalPrice} ر.ق).',
+            'طلب $passengerName حجز ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) — افتح الطلبات الواردة للقبول أو الرفض',
         bodyEn:
-            '$passengerName booked ${createdBooking.seats} seat(s) (${createdBooking.totalPrice} QAR).',
+            '$passengerName requested ${createdBooking.seats} seat(s) (${createdBooking.totalPrice} QAR) — open incoming requests to accept or decline.',
         rideId: rideId,
         bookingId: createdBooking.id,
         targetRoute: '/driver/requests',
@@ -752,7 +750,9 @@ class FirebaseRidesRepository
             : 'The booking was declined/cancelled by the driver$reasonSuffix.',
         rideId: rideId.isNotEmpty ? rideId : null,
         bookingId: cleanBookingId,
-        targetRoute: '/trips/active',
+        targetRoute: isConfirmed
+            ? '/trips/active'
+            : '/booking/result/$cleanBookingId',
       );
     }
 
@@ -941,7 +941,7 @@ class FirebaseRidesRepository
               bodyEn: 'Your pending booking on ($routeEn) was auto-cancelled because the ride departed.',
               rideId: cleanRideId,
               bookingId: doc.id,
-              targetRoute: '/trips/active',
+              targetRoute: '/booking/result/${doc.id}',
             );
           }
         }
@@ -1298,7 +1298,9 @@ class FirebaseRidesRepository
               : 'Your booking was cancelled by the driver$reasonSuffix.',
           rideId: rideId.isNotEmpty ? rideId : null,
           bookingId: cleanId,
-          targetRoute: isPassengerCaller ? '/driver/requests' : '/trips/active',
+          targetRoute: isPassengerCaller
+              ? '/driver/requests'
+              : '/booking/result/$cleanId',
         );
       }
 
