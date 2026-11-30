@@ -850,7 +850,8 @@ service cloud.firestore {
         'route', 'fromCity', 'toCity', 'description', 'size',
         'weightKg', 'estimatedValue', 'fee', 'pickupOtp',
         'deliveryOtp', 'status', 'submittedOtp', 'submittedPickupOtp',
-        'submittedDeliveryOtp', 'createdAt', 'updatedAt'
+        'submittedDeliveryOtp', 'declinedByCarrier', 'declineReason',
+        'createdAt', 'updatedAt'
       ];
       let required = [
         'id', 'senderId', 'receiverName', 'receiverPhone',
@@ -869,6 +870,8 @@ service cloud.firestore {
         isValidOptStringVal(data.get('submittedOtp', null), 4, 8) &&
         isValidOptStringVal(data.get('submittedPickupOtp', null), 4, 8) &&
         isValidOptStringVal(data.get('submittedDeliveryOtp', null), 4, 8) &&
+        isValidOptBoolVal(data.get('declinedByCarrier', null)) &&
+        validOptionalString(data, 'declineReason', 0, 500) &&
         isValidOptTimestampOrIsoString(data.get('updatedAt', null));
     }
 
@@ -917,6 +920,15 @@ service cloud.firestore {
             prev.get('driverId', '') in [null, '', request.auth.uid] &&
             next.driverId == request.auth.uid &&
             changed.hasOnly(['driverId', 'driverName', 'status', 'updatedAt'])
+          ) ||
+          // Pre-selected carrier declining an assigned parcel request
+          (
+            prev.status in ['requested', 'pending'] &&
+            prev.get('driverId', '') == request.auth.uid &&
+            request.auth.uid != prev.get('senderId', '') &&
+            next.status == 'cancelled' &&
+            next.get('declinedByCarrier', false) == true &&
+            changed.hasOnly(['status', 'declinedByCarrier', 'declineReason', 'updatedAt'])
           ) ||
           // Sender or assigned carrier opening a dispute on an active parcel
           (
@@ -1696,6 +1708,15 @@ service cloud.firestore {
           isValidOptStringVal(next.get('cancellationReason', null), 0, 500) &&
           next.diff(prev).affectedKeys().hasOnly(['status', 'cancellationReason', 'updatedAt'])
         ) ||
+        // Reject individual pending offer: decrement offerCount and revert offer_received -> open when no offers remain
+        (
+          prev.status == 'offer_received' &&
+          next.status in ['open', 'offer_received'] &&
+          next.offerCount is int &&
+          next.offerCount >= 0 &&
+          next.offerCount <= prev.get('offerCount', 0) &&
+          next.diff(prev).affectedKeys().hasOnly(['offerCount', 'status', 'updatedAt'])
+        ) ||
         // Open dispute on active request
         (
           next.status == 'disputed' &&
@@ -2237,18 +2258,20 @@ service cloud.firestore {
         (!('driverId' in resource.data) || resource.data.driverId == null || resource.data.driverId == '')
       );
 
-      // Create: Authenticated sender creates a delivery request
+      // Create: Authenticated sender creates a delivery request (carrier approval required unless admin)
       allow create: if isAuthenticated() &&
         request.resource.data.senderId == request.auth.uid &&
-        request.resource.data.status in ['requested', 'pending', 'accepted'] &&
+        (request.resource.data.status in ['requested', 'pending'] || isAdmin()) &&
         request.resource.data.get('submittedOtp', null) == null &&
         request.resource.data.get('submittedPickupOtp', null) == null &&
         request.resource.data.get('submittedDeliveryOtp', null) == null &&
+        isNullOrFalse(request.resource.data.get('declinedByCarrier', null)) &&
         isValidParcel(request.resource.data);
 
       // Update:
       //   - Sender can cancel while status is still 'requested' or 'pending'
       //   - Authenticated non-sender carrier can accept an unassigned OR pre-selected parcel (`requested|pending -> accepted`)
+      //   - Pre-selected carrier can decline an assigned parcel (`requested|pending -> cancelled`, `declinedByCarrier: true`)
       //   - Sender or assigned carrier can flag an active parcel (`accepted|handedOver|inTransit -> disputed`)
       //   - Assigned carrier can advance status:
       //       * accepted -> handedOver: REQUIRES matching `submittedOtp == resource.data.pickupOtp` (or `submittedPickupOtp`)
@@ -2279,10 +2302,10 @@ service cloud.firestore {
         isAdmin()
       );
 
-      // Create: Authenticated passenger booking seats on a published ride
+      // Create: Authenticated passenger booking seats on a published ride (always pending driver approval unless admin)
       allow create: if isAuthenticated() &&
         request.resource.data.passengerId == request.auth.uid &&
-        request.resource.data.status in ['pending', 'confirmed'] &&
+        (request.resource.data.status == 'pending' || isAdmin()) &&
         isValidBooking(request.resource.data) &&
         exists(/databases/$(database)/documents/rides/$(request.resource.data.rideId));
 
