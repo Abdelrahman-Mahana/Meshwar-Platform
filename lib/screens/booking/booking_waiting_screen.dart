@@ -9,6 +9,7 @@ import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
+import '../../data/models/booking_model.dart';
 import '../../data/models/ride_model.dart';
 import '../../state/rides_provider.dart';
 import 'booking_result_screen.dart';
@@ -35,6 +36,10 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
   bool _isTimedOut = false;
   bool _isRefreshing = false;
   bool _hasNavigated = false;
+
+  /// Booking ids already cancelled when this screen opened (stale attempts on
+  /// the same ride) — they must not be mistaken for a fresh driver decline.
+  Set<String>? _staleCancelledBookingIds;
 
   void _cancelTimers() {
     _countdownTimer?.cancel();
@@ -78,15 +83,25 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
     return null;
   }
 
+  /// Watches the passenger's LIVE booking for this ride and transitions:
+  /// `confirmed`/`active` -> confirmed result, `cancelled` -> declined result.
   void _checkBookingStatusAndTransition(RidesProvider? rides) {
+    if (rides == null) return;
+    _staleCancelledBookingIds ??= rides.passengerBookings
+        .where((b) =>
+            b.rideId == widget.ride.id && b.status == BookingStatus.cancelled)
+        .map((b) => b.id)
+        .toSet();
     if (_hasNavigated || _isTimedOut) return;
-    final tracked = _findTrackedRide(rides);
-    if (tracked == null) return;
-    final status = tracked.status.trim().toLowerCase();
-    final isConfirmed = status == 'confirmed' || status == 'accepted';
-    final isRejected = status == 'rejected' || status == 'cancelled';
+    final booking = rides.bookingForRide(widget.ride.id);
+    if (booking == null) return;
+    final isConfirmed = booking.status == BookingStatus.confirmed ||
+        booking.status == BookingStatus.active;
+    final isRejected = booking.status == BookingStatus.cancelled &&
+        !(_staleCancelledBookingIds?.contains(booking.id) ?? false);
     if (!isConfirmed && !isRejected) return;
 
+    final tracked = _findTrackedRide(rides) ?? widget.ride;
     _hasNavigated = true;
     _cancelTimers();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -133,7 +148,8 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
 
   void _handleCancelRequest(bool isAr) {
     _cancelTimers();
-    context.read<RidesProvider?>()?.cancelBooking();
+    final rides = context.read<RidesProvider?>();
+    rides?.cancelBooking(bookingId: rides.bookingForRide(widget.ride.id)?.id);
     final messenger = ScaffoldMessenger.maybeOf(context);
     Navigator.of(context).popUntil((route) => route.isFirst);
     messenger?.showSnackBar(
@@ -383,7 +399,10 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
               MashwarButton(
                 text: isAr ? 'البحث عن رحلة أخرى' : 'Search other rides',
                 onPressed: () {
-                  context.read<RidesProvider?>()?.cancelBooking();
+                  final rides = context.read<RidesProvider?>();
+                  rides?.cancelBooking(
+                    bookingId: rides.bookingForRide(widget.ride.id)?.id,
+                  );
                   Navigator.of(context).popUntil((route) => route.isFirst);
                 },
               ),

@@ -68,6 +68,144 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
     super.dispose();
   }
 
+  static const List<String> _weekdayKeysAr = [
+    'اثنين',
+    'ثلاثاء',
+    'اربعاء',
+    'خميس',
+    'جمعه',
+    'سبت',
+    'احد',
+  ];
+  static const List<String> _weekdayKeysEn = [
+    'mon',
+    'tue',
+    'wed',
+    'thu',
+    'fri',
+    'sat',
+    'sun',
+  ];
+  static const List<String> _monthKeysAr = [
+    'يناير',
+    'فبراير',
+    'مارس',
+    'ابريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'اغسطس',
+    'سبتمبر',
+    'اكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+  static const List<String> _monthKeysEn = [
+    'jan',
+    'feb',
+    'mar',
+    'apr',
+    'may',
+    'jun',
+    'jul',
+    'aug',
+    'sep',
+    'oct',
+    'nov',
+    'dec',
+  ];
+
+  static String _normalizeLabel(String input) {
+    var out = input.toLowerCase();
+    const ar = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    for (var i = 0; i < 10; i++) {
+      out = out.replaceAll(ar[i], '$i');
+    }
+    return out
+        .replaceAll('أ', 'ا')
+        .replaceAll('إ', 'ا')
+        .replaceAll('آ', 'ا')
+        .replaceAll('ة', 'ه')
+        .replaceAll('ى', 'ي');
+  }
+
+  /// Resolves the real departure [DateTime] from the human date/time labels
+  /// picked in the wizard (`اليوم`/`غداً`/weekday name/`weekday N month` +
+  /// `7:30 ص`), so the 30-minute departure reminder can fire automatically.
+  /// Returns `null` when the labels cannot be resolved (e.g. "Any time").
+  @visibleForTesting
+  static DateTime? resolveDepartureAt(
+    String datePart,
+    String timePart, {
+    DateTime? now,
+  }) {
+    final ref = (now ?? DateTime.now()).toLocal();
+    final direct = RidesProvider.parseDateTimeLabels(
+      departureDate: datePart,
+      departureTime: timePart,
+      now: ref,
+    );
+    if (direct != null) return direct;
+
+    final today = DateTime(ref.year, ref.month, ref.day);
+    final norm = _normalizeLabel(datePart);
+    DateTime? base;
+
+    final dayMatch = RegExp(r'(\d{1,2})').firstMatch(norm);
+    int? monthIdx;
+    for (var i = 0; i < 12; i++) {
+      if (norm.contains(_monthKeysAr[i]) ||
+          norm.contains(_monthKeysEn[i])) {
+        monthIdx = i + 1;
+        break;
+      }
+    }
+    if (dayMatch != null) {
+      final d = int.parse(dayMatch.group(1)!);
+      if (monthIdx != null) {
+        var candidate = DateTime(today.year, monthIdx, d);
+        if (candidate.isBefore(today)) {
+          candidate = DateTime(today.year + 1, monthIdx, d);
+        }
+        if (candidate.day == d) base = candidate;
+      } else {
+        var candidate = DateTime(today.year, today.month, d);
+        if (candidate.isBefore(today)) {
+          candidate = DateTime(today.year, today.month + 1, d);
+        }
+        if (candidate.day == d) base = candidate;
+      }
+    } else {
+      int? weekday;
+      for (var i = 0; i < 7; i++) {
+        if (norm.contains(_weekdayKeysAr[i]) ||
+            norm.contains(_weekdayKeysEn[i])) {
+          weekday = i + 1;
+          break;
+        }
+      }
+      if (weekday != null) {
+        final delta = (weekday - today.weekday) % 7;
+        base = today.add(Duration(days: delta));
+      }
+    }
+    if (base == null) return null;
+
+    var resolved = RidesProvider.parseDateTimeLabels(
+      departureDate: 'today',
+      departureTime: timePart,
+      now: base,
+    );
+    if (resolved != null &&
+        resolved.isBefore(ref) &&
+        dayMatch == null &&
+        base == today) {
+      // Same weekday as today but the time already passed -> next week.
+      resolved = resolved.add(const Duration(days: 7));
+    }
+    return resolved;
+  }
+
   Future<void> _selectCity({
     required bool isFrom,
     bool isStopover = false,
@@ -212,6 +350,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
     final parts = _date.split('·');
     final datePart = parts.isNotEmpty ? parts.first.trim() : _date;
     final timePart = parts.length > 1 ? parts.last.trim() : '7:30 ص';
+    final DateTime? departureAt = resolveDepartureAt(datePart, timePart);
     final extraNoteParts = <String>[
       if (_isCustomFlex && _customFlexController.text.trim().isNotEmpty)
         isAr
@@ -241,6 +380,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
       dropoffPoint: isAr ? 'مركز $_toCity' : '$_toCity Dropoff',
       departureTime: timePart,
       departureDate: datePart,
+      departureAt: departureAt,
       availableSeats: _seatsCount,
       pricePerSeat: seatPrice,
       acceptsParcels: _acceptParcels,

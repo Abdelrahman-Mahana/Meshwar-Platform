@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
@@ -12,8 +13,10 @@ import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_embedded_google_map.dart';
 import '../../core/widgets/mashwar_google_map_panel.dart';
 import '../../core/widgets/mashwar_user_avatar.dart';
+import '../../data/models/booking_model.dart';
 import '../../data/models/ride_model.dart';
 import '../../data/services/google_maps_service.dart';
+import '../../state/auth_provider.dart';
 import '../../state/rides_provider.dart';
 import '../booking/cancellation_sheet.dart';
 import '../chat/chat_screen.dart';
@@ -186,18 +189,63 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
     );
   }
 
+  /// Derives the furthest phase implied by LIVE ride/booking state so the
+  /// passenger screen advances automatically when the driver starts/ends the trip.
+  TripTrackingPhase? _livePhaseFor(RideModel ride, BookingModel? booking) {
+    if (ride.status == 'completed' ||
+        booking?.status == BookingStatus.completed) {
+      return TripTrackingPhase.completed;
+    }
+    if (ride.status == 'in_transit' || booking?.status == BookingStatus.active) {
+      return TripTrackingPhase.inTransit;
+    }
+    return null;
+  }
+
   void _completeTrip(BuildContext context, RideModel ride) {
-    Provider.of<RidesProvider?>(context, listen: false)?.completeRide(
-      ride.id,
-      fallbackRide: ride,
-    );
+    final rides = Provider.of<RidesProvider?>(context, listen: false);
+    final uid = Provider.of<AuthProvider?>(context, listen: false)?.user.id ?? '';
+    final isDriver = uid.isNotEmpty && ride.driverId == uid;
+    final isLive =
+        AppEnvironment.isFirebaseRuntimeActive && !AppEnvironment.useDevMocks;
+
+    if (isDriver) {
+      // Driver-owned ride: completes ride + bookings and notifies passengers.
+      rides?.completeRide(ride.id);
+      setState(() => _phase = TripTrackingPhase.completed);
+      return;
+    }
+    if (!isLive) {
+      // Local dev-mock only: keep the in-memory demo flow completing locally.
+      rides?.completeRide(ride.id, fallbackRide: ride);
+      setState(() => _phase = TripTrackingPhase.completed);
+      return;
+    }
+
+    // Live passenger: `completeRide` is driver-only — never call it. The driver
+    // ends the trip; the passenger simply proceeds to rate it.
     setState(() => _phase = TripTrackingPhase.completed);
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => RateTripScreen(
+          rideId: ride.id,
+          driverName: ride.driverName,
+          route: context.trRoute('${ride.fromCity} ← ${ride.toCity}'),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
     final ride = _resolveLiveRide(context);
+    final liveBooking =
+        Provider.of<RidesProvider?>(context)?.bookingForRide(ride.id);
+    final livePhase = _livePhaseFor(ride, liveBooking);
+    if (livePhase != null && livePhase.index > _phase.index) {
+      _phase = livePhase;
+    }
     switch (_phase) {
       case TripTrackingPhase.preTrip:
         return _buildPreTripView(context, ride, isAr);

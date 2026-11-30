@@ -365,25 +365,6 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
     );
   }
 
-  void _completeRide(RideModel ride, bool isAr) {
-    Provider.of<RidesProvider?>(context, listen: false)
-        ?.completeRide(ride.id, fallbackRide: ride);
-    setState(() {
-      _completedRideIds.add(ride.id);
-      _sessionCompletedEarningsQar += ride.pricePerSeat * 2;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          isAr
-              ? 'تم إتمام الرحلة (${ride.fromCity} ← ${ride.toCity}) وتسجيل العائد بنجاح'
-              : 'Trip (${ride.fromCity} → ${ride.toCity}) marked completed',
-        ),
-        backgroundColor: AppColors.teal,
-      ),
-    );
-  }
-
   void _confirmCancelRide(BuildContext context, RideModel ride, bool isAr) {
     showModalBottomSheet<void>(
       context: context,
@@ -703,6 +684,8 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                     const SizedBox(height: 12),
                                 itemBuilder: (context, idx) {
                                   final ride = upcomingRides[idx];
+                                  final isInTransit =
+                                      ride.status == 'in_transit';
                                   return _buildTripCard(
                                     context: context,
                                     fromCity: context.trCity(ride.fromCity),
@@ -714,28 +697,68 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                     stats: isAr
                                         ? '${ride.remainingSeats} مقاعد متاحة · ${ride.pricePerSeat} ر.ق/مقعد'
                                         : '${ride.remainingSeats} seats left · ${ride.pricePerSeat} QAR/seat',
-                                    badge: isAr ? 'منشورة' : 'Active',
-                                    badgeType: BadgeType.verified,
+                                    badge: isInTransit
+                                        ? (isAr ? 'جارية الآن' : 'In Transit')
+                                        : (isAr ? 'منشورة' : 'Open'),
+                                    badgeType: isInTransit
+                                        ? BadgeType.newBadge
+                                        : BadgeType.verified,
                                     isAr: isAr,
-                                    onTap: () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              DriverRequestsScreen(ride: ride),
-                                        ),
-                                      );
-                                    },
-                                    onReschedule: () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              RescheduleRideScreen(ride: ride),
-                                        ),
-                                      );
-                                    },
-                                    onComplete: () => _completeRide(ride, isAr),
-                                    onCancel: () =>
-                                        _confirmCancelRide(context, ride, isAr),
+                                    onTap: isInTransit
+                                        ? null
+                                        : () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    DriverRequestsScreen(
+                                                  ride: ride,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                    onRoster: isInTransit
+                                        ? null
+                                        : () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    DriverPreTripScreen(
+                                                  ride: ride,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                    onFollow: isInTransit
+                                        ? () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    DriverInTransitScreen(
+                                                  ride: ride,
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        : null,
+                                    onReschedule: isInTransit
+                                        ? null
+                                        : () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    RescheduleRideScreen(
+                                                  ride: ride,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                    onCancel: isInTransit
+                                        ? null
+                                        : () => _confirmCancelRide(
+                                              context,
+                                              ride,
+                                              isAr,
+                                            ),
                                   );
                                 },
                               ))
@@ -817,6 +840,8 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
     required BadgeType badgeType,
     required bool isAr,
     VoidCallback? onTap,
+    VoidCallback? onRoster,
+    VoidCallback? onFollow,
     VoidCallback? onReschedule,
     VoidCallback? onComplete,
     VoidCallback? onCancel,
@@ -892,6 +917,53 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                         icon: const Icon(Icons.people_outline_rounded, size: 15),
                         label: Text(
                           isAr ? 'الطلبات' : 'Requests',
+                          style: AppTypography.label(color: Colors.white)
+                              .copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  if (onRoster != null)
+                    SizedBox(
+                      height: 36,
+                      child: ElevatedButton.icon(
+                        key: const ValueKey('driver_trip_roster_start_btn'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.teal,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: onRoster,
+                        icon: const Icon(Icons.playlist_add_check_rounded,
+                            size: 16),
+                        label: Text(
+                          isAr ? 'قائمة الركاب والانطلاق' : 'Roster & Start',
+                          style: AppTypography.label(color: Colors.white)
+                              .copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  if (onFollow != null)
+                    SizedBox(
+                      height: 36,
+                      child: ElevatedButton.icon(
+                        key: const ValueKey('driver_trip_follow_btn'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.teal,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: onFollow,
+                        icon: const Icon(Icons.navigation_rounded, size: 16),
+                        label: Text(
+                          isAr ? 'متابعة الرحلة' : 'Follow Trip',
                           style: AppTypography.label(color: Colors.white)
                               .copyWith(fontWeight: FontWeight.w700),
                         ),
@@ -1073,6 +1145,12 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
 
   bool _didRequestLiveBookings = false;
 
+  /// Open parcels the driver dismissed from this list (session-local).
+  final Set<String> _dismissedParcelIds = <String>{};
+
+  /// Parcels accepted by this driver from this screen (covers dev-mock rows).
+  final Set<String> _acceptedParcelIds = <String>{};
+
   @override
   void initState() {
     super.initState();
@@ -1095,6 +1173,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
     if (_isLiveMode) {
       final rides = Provider.of<RidesProvider?>(context);
       final parcels = Provider.of<ParcelsProvider?>(context);
+      final currentUid = _currentUidOf(context);
       final bookings = (rides?.driverBookings ?? const <BookingModel>[])
           .where((b) =>
               (widget.ride == null || b.rideId == widget.ride!.id) &&
@@ -1144,10 +1223,21 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
         ..clear()
         ..addAll(
           (parcels?.parcels ?? const <ParcelModel>[])
-              .where((p) => p.status == ParcelStatusStep.requested)
+              .where((p) =>
+                  !p.isCancelled &&
+                  !p.isDisputed &&
+                  !_dismissedParcelIds.contains(p.id) &&
+                  ((p.status == ParcelStatusStep.requested &&
+                          (p.driverId == null ||
+                              p.driverId!.trim().isEmpty ||
+                              p.driverId == currentUid)) ||
+                      (p.status == ParcelStatusStep.accepted &&
+                          currentUid.isNotEmpty &&
+                          p.driverId == currentUid)))
               .map(
                 (p) => {
                   'id': p.id,
+                  'status': p.status.name,
                   'senderId': p.senderId ?? '',
                   'sender': p.senderName ?? '',
                   'phone': p.senderPhone ?? '',
@@ -1208,15 +1298,24 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
     );
   }
 
+  /// Confirms a pending passenger (`pending -> confirmed`) and STAYS on the
+  /// requests list so the driver can keep accepting passengers & parcels. The
+  /// trip is only started explicitly from the Pre-Trip Roster.
   Future<void> _acceptRideRequest(Map<String, dynamic> item) async {
     final rides = Provider.of<RidesProvider?>(context, listen: false);
     final messenger = ScaffoldMessenger.maybeOf(context);
     final isAr = context.read<SettingsProvider>().isArabic;
     final id = item['id'] as String;
+    final passengerName = (item['passenger'] as String?) ?? '';
     final currentStatus = (item['status'] as String?) ?? 'pending';
     final alreadyConfirmed =
         currentStatus == 'confirmed' || currentStatus == 'active';
-    if (_isLiveMode && rides != null && !alreadyConfirmed) {
+    if (alreadyConfirmed) {
+      // Explicit "Manage / Roster" action on an already-confirmed passenger.
+      _openPreTripRoster(item['ride'] as RideModel?);
+      return;
+    }
+    if (_isLiveMode && rides != null) {
       final ok = await rides.respondToBooking(
         bookingId: id,
         status: 'confirmed',
@@ -1237,15 +1336,102 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
         return;
       }
     }
-    if (!alreadyConfirmed) {
-      setState(() {
-        item['status'] = 'confirmed';
-      });
+    setState(() {
+      item['status'] = 'confirmed';
+    });
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          isAr
+              ? 'تم تأكيد حجز $passengerName — يمكنك قبول باقي الركاب والانطلاق عند موعد الرحلة'
+              : 'Confirmed $passengerName — keep accepting passengers and start when ready',
+        ),
+        backgroundColor: AppColors.teal,
+      ),
+    );
+  }
+
+  RideModel? _targetRide() {
+    if (widget.ride != null) return widget.ride;
+    for (final r in _rideRequests) {
+      final status = r['status'] as String?;
+      if ((status == 'confirmed' || status == 'active') &&
+          r['ride'] is RideModel) {
+        return r['ride'] as RideModel;
+      }
     }
-    final targetRide = (item['ride'] as RideModel?) ?? widget.ride;
+    return null;
+  }
+
+  void _openPreTripRoster(RideModel? ride) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => DriverPreTripScreen(ride: targetRide),
+        builder: (_) => DriverPreTripScreen(ride: ride ?? _targetRide()),
+      ),
+    );
+  }
+
+  Future<void> _acceptParcelItem(Map<String, dynamic> item) async {
+    final parcels = Provider.of<ParcelsProvider?>(context, listen: false);
+    final auth = Provider.of<AuthProvider?>(context, listen: false);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final isAr = context.read<SettingsProvider>().isArabic;
+    final id = item['id'] as String;
+    final senderName = (item['sender'] as String?) ?? '';
+    final alreadyAccepted = (item['status'] as String?) == 'accepted';
+    if (alreadyAccepted) return;
+
+    bool ok = true;
+    final knownToProvider = parcels?.parcels.any((p) => p.id == id) ?? false;
+    if (parcels != null && (_isLiveMode || knownToProvider)) {
+      ok = await parcels.acceptParcelRequest(
+        id,
+        driverName: auth?.user.fullName,
+      );
+      if (!mounted) return;
+    }
+    if (!ok) {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            parcels?.lastError ??
+                (isAr ? 'تعذّر قبول الطرد' : 'Failed to accept parcel'),
+          ),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+      return;
+    }
+    setState(() {
+      item['status'] = 'accepted';
+      _acceptedParcelIds.add(id);
+    });
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          isAr
+              ? 'تم قبول طرد ${senderName.isNotEmpty ? senderName : ''} — سيُضاف إلى قائمة الرحلة'
+              : 'Parcel ${senderName.isNotEmpty ? 'from $senderName ' : ''}accepted — added to your trip roster',
+        ),
+        backgroundColor: AppColors.teal,
+      ),
+    );
+  }
+
+  void _declineParcelItem(Map<String, dynamic> item) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final isAr = context.read<SettingsProvider>().isArabic;
+    final id = item['id'] as String;
+    setState(() {
+      _dismissedParcelIds.add(id);
+      _parcelRequests.removeWhere((p) => p['id'] == id);
+    });
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          isAr ? 'تم تجاهل طلب الطرد' : 'Parcel request dismissed',
+        ),
+        backgroundColor: AppColors.navy,
       ),
     );
   }
@@ -1301,7 +1487,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                     child: MashwarButton(
                       text: ((item['status'] as String?) == 'confirmed' ||
                               (item['status'] as String?) == 'active')
-                          ? (isAr ? 'متابعة الرحلة' : 'Manage Trip')
+                          ? (isAr ? 'قائمة الرحلة' : 'Trip Roster')
                           : (isAr ? 'قبول' : 'Accept'),
                       onPressed: () {
                         Navigator.of(ctx).pop();
@@ -1348,6 +1534,76 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                 ],
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  int _confirmedPassengerCount() => _rideRequests.where((r) {
+        final s = r['status'] as String?;
+        return s == 'confirmed' || s == 'active';
+      }).length;
+
+  int _acceptedParcelCount(BuildContext context) {
+    final parcels = Provider.of<ParcelsProvider?>(context);
+    final uid = _currentUidOf(context);
+    final ids = <String>{..._acceptedParcelIds};
+    if (parcels != null && uid.isNotEmpty) {
+      for (final p in parcels.parcels) {
+        if (p.driverId == uid &&
+            !p.isCancelled &&
+            !p.isDisputed &&
+            (p.status == ParcelStatusStep.accepted ||
+                p.status == ParcelStatusStep.handedOver ||
+                p.status == ParcelStatusStep.inTransit)) {
+          ids.add(p.id);
+        }
+      }
+    }
+    return ids.length;
+  }
+
+  Widget _buildRosterSummaryBar(BuildContext context, bool isAr) {
+    final confirmedCount = _confirmedPassengerCount();
+    final acceptedParcelsCount = _acceptedParcelCount(context);
+    return SafeArea(
+      top: false,
+      child: Container(
+        key: const ValueKey('driver_requests_roster_bar'),
+        padding: const EdgeInsets.fromLTRB(
+          AppDimens.space16,
+          AppDimens.space12,
+          AppDimens.space16,
+          AppDimens.space12,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: const Border(top: BorderSide(color: AppColors.slateBorder)),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.navy.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, -4),
+            ),
+          ],
+        ),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: MashwarButton(
+              key: const ValueKey('driver_requests_open_roster_btn'),
+              text: isAr
+                  ? 'قائمة الرحلة والانطلاق ($confirmedCount ركاب · $acceptedParcelsCount طرود)'
+                  : 'Pre-Trip Roster & Start ($confirmedCount passengers · $acceptedParcelsCount parcels)',
+              icon: const Icon(
+                Icons.playlist_add_check_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+              onPressed: () => _openPreTripRoster(null),
+            ),
           ),
         ),
       ),
@@ -1404,6 +1660,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           style: AppTypography.title(),
         ),
       ),
+      bottomNavigationBar: _buildRosterSummaryBar(context, isAr),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -1921,36 +2178,67 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                       );
                                                     },
                                                   ),
-                                                  ElevatedButton(
-                                                    style:
-                                                        ElevatedButton.styleFrom(
-                                                      backgroundColor:
-                                                          AppColors.navy,
-                                                      foregroundColor:
-                                                          Colors.white,
-                                                      elevation: 0,
-                                                      shape:
-                                                          RoundedRectangleBorder(
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                          10,
+                                                  if (p['status'] ==
+                                                      'accepted')
+                                                    MashwarBadge(
+                                                      type: BadgeType.verified,
+                                                      customLabel: isAr
+                                                          ? 'مقبول ✓'
+                                                          : 'Accepted ✓',
+                                                    )
+                                                  else ...[
+                                                    OutlinedButton(
+                                                      key: ValueKey(
+                                                        'driver_parcel_decline_${p['id']}',
+                                                      ),
+                                                      style: OutlinedButton
+                                                          .styleFrom(
+                                                        foregroundColor:
+                                                            AppColors.danger,
+                                                        backgroundColor:
+                                                            Colors.white,
+                                                        side: const BorderSide(
+                                                          color: AppColors
+                                                              .slateBorder,
+                                                        ),
+                                                        shape:
+                                                            RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(10),
                                                         ),
                                                       ),
+                                                      onPressed: () =>
+                                                          _declineParcelItem(p),
+                                                      child: Text(
+                                                        isAr ? 'رفض' : 'Decline',
+                                                      ),
                                                     ),
-                                                    onPressed: () {
-                                                      Navigator.of(context).push(
-                                                        MaterialPageRoute(
-                                                          builder: (_) =>
-                                                              DriverPreTripScreen(
-                                                            ride: widget.ride,
-                                                          ),
+                                                    ElevatedButton(
+                                                      key: ValueKey(
+                                                        'driver_parcel_accept_${p['id']}',
+                                                      ),
+                                                      style: ElevatedButton
+                                                          .styleFrom(
+                                                        backgroundColor:
+                                                            AppColors.navy,
+                                                        foregroundColor:
+                                                            Colors.white,
+                                                        elevation: 0,
+                                                        shape:
+                                                            RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(10),
                                                         ),
-                                                      );
-                                                    },
-                                                    child: Text(
-                                                      isAr ? 'قبول' : 'Accept',
+                                                      ),
+                                                      onPressed: () =>
+                                                          _acceptParcelItem(p),
+                                                      child: Text(
+                                                        isAr ? 'قبول' : 'Accept',
+                                                      ),
                                                     ),
-                                                  ),
+                                                  ],
                                                 ],
                                               ),
                                             ],
@@ -1973,6 +2261,10 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
 }
 
 // Page 47: قائمة الركاب والطرود قبل ما تتحرك (Driver Pre-Trip Manifest)
+//
+// Shows the REAL confirmed passengers (live Firestore bookings, with boarding
+// OTPs) and the carrier's own accepted parcels. The driver explicitly starts the
+// trip from here (`active -> in_transit`) — accepting a passenger NEVER does.
 class DriverPreTripScreen extends StatefulWidget {
   final RideModel? ride;
 
@@ -1986,7 +2278,10 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
   bool get _isLiveMode =>
       AppEnvironment.isFirebaseRuntimeActive && !AppEnvironment.useDevMocks;
 
-  late final List<Map<String, String>> _passengers = _isLiveMode
+  bool _isStarting = false;
+
+  /// Dev-mock sample passengers (never used in live Firebase mode).
+  late final List<Map<String, String>> _mockPassengers = _isLiveMode
       ? <Map<String, String>>[]
       : [
           {
@@ -2005,7 +2300,49 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
           },
         ];
 
-  void _reportNoShow(BuildContext context, String id, String name) {
+  List<BookingModel> _liveBookings(RidesProvider? rides) {
+    if (rides == null) return const <BookingModel>[];
+    final rideId = widget.ride?.id ?? '';
+    if (rideId.isNotEmpty) return rides.confirmedBookingsForRide(rideId);
+    return rides.driverBookings
+        .where((b) =>
+            b.status == BookingStatus.confirmed ||
+            b.status == BookingStatus.active)
+        .toList();
+  }
+
+  RideModel? _resolveRide(RidesProvider? rides, List<BookingModel> bookings) {
+    final base = widget.ride;
+    if (rides == null) return base;
+    final wantedId = base?.id ??
+        (bookings.isNotEmpty ? bookings.first.rideId : '');
+    if (wantedId.isEmpty) return base;
+    for (final r in [...rides.myPublishedRides, ...rides.allRides]) {
+      if (r.id == wantedId) return r;
+    }
+    return base;
+  }
+
+  List<ParcelModel> _carrierParcels(ParcelsProvider? parcels, String uid) {
+    if (parcels == null || uid.isEmpty) return const <ParcelModel>[];
+    return parcels.parcels
+        .where((p) =>
+            p.driverId == uid &&
+            !p.isCancelled &&
+            !p.isDisputed &&
+            (p.status == ParcelStatusStep.accepted ||
+                p.status == ParcelStatusStep.handedOver ||
+                p.status == ParcelStatusStep.inTransit))
+        .toList();
+  }
+
+  void _reportNoShow(
+    BuildContext context, {
+    required String name,
+    required String routeLabel,
+    BookingModel? booking,
+    String? mockId,
+  }) {
     final isAr = context.read<SettingsProvider>().isArabic;
     showModalBottomSheet<void>(
       context: context,
@@ -2044,14 +2381,45 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
               ),
               const SizedBox(height: 18),
               MashwarButton(
+                key: const ValueKey('driver_pretrip_confirm_no_show_btn'),
                 text: isAr ? 'تأكيد: لم يحضر' : 'Confirm: No Show',
                 variant: MashwarButtonVariant.danger,
-                onPressed: () {
+                onPressed: () async {
+                  final rides =
+                      Provider.of<RidesProvider?>(this.context, listen: false);
+                  final messenger = ScaffoldMessenger.maybeOf(this.context);
                   Navigator.of(ctx).pop();
-                  setState(() {
-                    _passengers.removeWhere((p) => p['id'] == id);
-                  });
-                  ScaffoldMessenger.of(this.context).showSnackBar(
+                  bool ok = true;
+                  if (booking != null && rides != null) {
+                    ok = await rides.respondToBooking(
+                      bookingId: booking.id,
+                      status: 'cancelled',
+                      reason: 'no_show',
+                      passengerId: booking.passengerId,
+                      rideTitle: routeLabel,
+                    );
+                  }
+                  if (!mounted) return;
+                  if (!ok) {
+                    messenger?.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          rides?.lastError ??
+                              (isAr
+                                  ? 'تعذّر تسجيل عدم الحضور'
+                                  : 'Failed to record no-show'),
+                        ),
+                        backgroundColor: AppColors.danger,
+                      ),
+                    );
+                    return;
+                  }
+                  if (mockId != null) {
+                    setState(() {
+                      _mockPassengers.removeWhere((p) => p['id'] == mockId);
+                    });
+                  }
+                  messenger?.showSnackBar(
                     SnackBar(
                       content: Text(
                         isAr
@@ -2076,11 +2444,136 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
     );
   }
 
+  Future<void> _verifyParcelPickup(
+    BuildContext context,
+    ParcelModel parcel,
+    bool isAr,
+  ) async {
+    final parcels = Provider.of<ParcelsProvider?>(context, listen: false);
+    if (parcels == null) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final ok = await _showParcelOtpSheet(
+      context,
+      isAr: isAr,
+      title: isAr ? 'استلام الطرد' : 'Parcel Pickup',
+      subtitle: isAr
+          ? 'اطلب رمز الاستلام المكون من 4 أرقام من المرسل'
+          : 'Enter the 4-digit pickup code from the sender',
+      confirmLabel: isAr ? 'تأكيد الاستلام' : 'Confirm Pickup',
+      errorText: isAr
+          ? 'رمز الاستلام غير صحيح. يرجى التأكد من المرسل'
+          : 'Incorrect pickup code. Please verify with the sender',
+      onSubmit: (code) => parcels.verifyPickupOtp(parcel.id, code),
+    );
+    if (ok == true) {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            isAr ? 'تم استلام الطرد بنجاح' : 'Parcel picked up successfully',
+          ),
+          backgroundColor: AppColors.teal,
+        ),
+      );
+    }
+  }
+
+  Future<void> _startTrip({
+    required bool isAr,
+    required RideModel? targetRide,
+  }) async {
+    if (_isStarting) return;
+    final rides = Provider.of<RidesProvider?>(context, listen: false);
+    final parcels = Provider.of<ParcelsProvider?>(context, listen: false);
+    final uid = _currentUidOf(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final navigator = Navigator.of(context);
+
+    RideModel? nextRide = targetRide;
+    if (targetRide != null && rides != null) {
+      if (targetRide.status != 'in_transit') {
+        setState(() => _isStarting = true);
+        final ok = await rides.startRide(targetRide.id);
+        if (!mounted) return;
+        setState(() => _isStarting = false);
+        if (!ok) {
+          messenger?.showSnackBar(
+            SnackBar(
+              content: Text(
+                rides.lastError ??
+                    (isAr ? 'تعذّر بدء الرحلة' : 'Failed to start the trip'),
+              ),
+              backgroundColor: AppColors.danger,
+            ),
+          );
+          return;
+        }
+      }
+      // Parcels already handed over to this carrier start moving with the ride.
+      if (parcels != null && uid.isNotEmpty) {
+        for (final p in parcels.parcels) {
+          if (p.driverId == uid &&
+              p.status == ParcelStatusStep.handedOver &&
+              !p.isCancelled &&
+              !p.isDisputed) {
+            parcels.updateParcelStatus(p.id, ParcelStatusStep.inTransit);
+          }
+        }
+      }
+      nextRide = targetRide.copyWith(status: 'in_transit');
+      for (final r in [...rides.myPublishedRides, ...rides.allRides]) {
+        if (r.id == targetRide.id) {
+          nextRide = r;
+          break;
+        }
+      }
+    } else if (targetRide == null && _isLiveMode) {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            isAr
+                ? 'لا توجد رحلة محددة لبدء الانطلاق'
+                : 'No ride selected to start',
+          ),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+      return;
+    }
+
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          isAr
+              ? 'بدأت الرحلة — تم إشعار الركاب المؤكدين'
+              : 'Trip started — confirmed passengers notified',
+        ),
+        backgroundColor: AppColors.teal,
+      ),
+    );
+    navigator.pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => DriverInTransitScreen(ride: nextRide),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isAr = context.watch<SettingsProvider>().isArabic;
-    final origin = widget.ride?.fromCity ?? 'الدوحة';
-    final destination = widget.ride?.toCity ?? 'الخور';
+    final rides = Provider.of<RidesProvider?>(context);
+    final parcelsProvider = Provider.of<ParcelsProvider?>(context);
+    final uid = _currentUidOf(context);
+
+    final bookings = _liveBookings(rides);
+    final targetRide = _resolveRide(rides, bookings);
+    final origin = targetRide?.fromCity ?? 'الدوحة';
+    final destination = targetRide?.toCity ?? 'الخور';
+    final routeLabel = '$origin ← $destination';
+    final liveParcels = _carrierParcels(parcelsProvider, uid);
+    final showMockPassengers = !_isLiveMode && bookings.isEmpty;
+    final passengerCount =
+        showMockPassengers ? _mockPassengers.length : bookings.length;
+    final isInTransit = targetRide?.status == 'in_transit';
 
     return Scaffold(
       backgroundColor: AppColors.slateBg,
@@ -2135,240 +2628,102 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                       children: [
                         Text(
                           isAr
-                              ? 'الركاب (${_passengers.length})'
-                              : 'Passengers (${_passengers.length})',
+                              ? 'الركاب ($passengerCount)'
+                              : 'Passengers ($passengerCount)',
                           style: AppTypography.title().copyWith(fontSize: 16),
                         ),
                         const SizedBox(height: 8),
-                        if (_passengers.isEmpty)
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.slateBorder),
-                            ),
-                            child: Text(
-                              isAr
-                                  ? 'لا يوجد ركاب حالياً في القائمة'
-                                  : 'No active passengers in manifest',
-                              style: AppTypography.bodySecondary(),
-                            ),
+                        if (passengerCount == 0)
+                          _buildEmptyCard(
+                            isAr
+                                ? 'لا يوجد ركاب مؤكدون حالياً في القائمة'
+                                : 'No confirmed passengers in manifest',
                           )
-                        else
-                          ..._passengers.map((p) {
+                        else if (showMockPassengers)
+                          ..._mockPassengers.map((p) {
                             final name = p['name']!;
-                            final subtitle =
-                                isAr ? p['pickupAr']! : p['pickupEn']!;
-                            final phone = p['phone']!;
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: _buildManifestItem(
                                 title: name,
-                                subtitle: subtitle,
-                                phone: phone,
-                                routeLabel: '$origin ← $destination',
+                                subtitle:
+                                    isAr ? p['pickupAr']! : p['pickupEn']!,
+                                phone: p['phone']!,
+                                routeLabel: routeLabel,
                                 onCall: () => _launchDialerCall(
                                   context,
-                                  rawPhone: phone,
+                                  rawPhone: p['phone']!,
                                   contactName: name,
                                   isAr: isAr,
                                 ),
-                                onNoShow: () =>
-                                    _reportNoShow(context, p['id']!, name),
+                                onNoShow: () => _reportNoShow(
+                                  context,
+                                  name: name,
+                                  routeLabel: routeLabel,
+                                  mockId: p['id'],
+                                ),
+                                isAr: isAr,
+                              ),
+                            );
+                          })
+                        else
+                          ...bookings.map((b) {
+                            final name = b.passengerName.isNotEmpty
+                                ? b.passengerName
+                                : (isAr ? 'راكب مشوار' : 'MASHWAR Passenger');
+                            final pickup = b.pickupLocation.isNotEmpty
+                                ? b.pickupLocation
+                                : origin;
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: _buildManifestItem(
+                                title: name,
+                                subtitle: pickup,
+                                phone: b.passengerPhone,
+                                routeLabel: routeLabel,
+                                seats: b.seats,
+                                otpCode: b.otpCode,
+                                recipientId: b.passengerId,
+                                contextId: b.rideId,
+                                onCall: () => _launchDialerCall(
+                                  context,
+                                  rawPhone: b.passengerPhone,
+                                  contactName: name,
+                                  isAr: isAr,
+                                ),
+                                onNoShow: b.status == BookingStatus.active
+                                    ? null
+                                    : () => _reportNoShow(
+                                          context,
+                                          name: name,
+                                          routeLabel: routeLabel,
+                                          booking: b,
+                                        ),
                                 isAr: isAr,
                               ),
                             );
                           }),
-
                         const SizedBox(height: AppDimens.space16),
-
-                        Builder(
-                          builder: (context) {
-                            final parcelsProvider =
-                                Provider.of<ParcelsProvider?>(context);
-                            final liveParcels = _isLiveMode
-                                ? (parcelsProvider?.parcels ??
-                                        const <ParcelModel>[])
-                                    .where((p) =>
-                                        p.status ==
-                                            ParcelStatusStep.accepted ||
-                                        p.status ==
-                                            ParcelStatusStep.handedOver ||
-                                        p.status ==
-                                            ParcelStatusStep.inTransit)
-                                    .toList()
-                                : const <ParcelModel>[];
-                            final parcelCount =
-                                _isLiveMode ? liveParcels.length : 1;
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(
-                                  isAr
-                                      ? 'الطرود ($parcelCount)'
-                                      : 'Parcels ($parcelCount)',
-                                  style: AppTypography.title()
-                                      .copyWith(fontSize: 16),
-                                ),
-                                const SizedBox(height: 8),
-                                if (_isLiveMode && liveParcels.isEmpty)
-                                  Container(
-                                    padding: const EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(
-                                        color: AppColors.slateBorder,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      isAr
-                                          ? 'لا توجد طرود مخصصة لهذه الرحلة حالياً'
-                                          : 'No parcels assigned to this trip yet',
-                                      style: AppTypography.bodySecondary(),
-                                    ),
-                                  )
-                                else if (_isLiveMode)
-                                  ...liveParcels.map(
-                                    (p) => Padding(
-                                      padding: const EdgeInsets.only(bottom: 8),
-                                      child: Container(
-                                        padding: const EdgeInsets.all(16),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius:
-                                              BorderRadius.circular(14),
-                                          border: Border.all(
-                                            color: AppColors.slateBorder,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              width: 40,
-                                              height: 40,
-                                              decoration: BoxDecoration(
-                                                color: AppColors.slateBg,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                border: Border.all(
-                                                  color: AppColors.slateBorder,
-                                                ),
-                                              ),
-                                              child: const Icon(
-                                                Icons.inventory_2_outlined,
-                                                color: AppColors.navy,
-                                                size: 20,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 12),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    '${p.description} · ${p.size.name}',
-                                                    style: AppTypography.body(
-                                                      color: AppColors.navy,
-                                                    ).copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                      fontSize: 14.5,
-                                                    ),
-                                                  ),
-                                                  Text(
-                                                    isAr
-                                                        ? 'تسليم إلى ${p.receiverName}'
-                                                        : 'Deliver to ${p.receiverName}',
-                                                    style: AppTypography
-                                                        .bodySecondary(),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            MashwarBadge(
-                                              type: BadgeType.verified,
-                                              customLabel: isAr
-                                                  ? 'في عهدتك'
-                                                  : 'With Driver',
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                else
-                                  Container(
-                                    padding: const EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(
-                                        color: AppColors.slateBorder,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          width: 40,
-                                          height: 40,
-                                          decoration: BoxDecoration(
-                                            color: AppColors.slateBg,
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            border: Border.all(
-                                              color: AppColors.slateBorder,
-                                            ),
-                                          ),
-                                          child: const Icon(
-                                            Icons.inventory_2_outlined,
-                                            color: AppColors.navy,
-                                            size: 20,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                isAr
-                                                    ? 'أوراق · صغير'
-                                                    : 'Documents · Small',
-                                                style: AppTypography.body(
-                                                  color: AppColors.navy,
-                                                ).copyWith(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 14.5,
-                                                ),
-                                              ),
-                                              Text(
-                                                isAr
-                                                    ? 'تسليم إلى سارة المالك'
-                                                    : 'Deliver to Sara Al-Malik',
-                                                style: AppTypography
-                                                    .bodySecondary(),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        MashwarBadge(
-                                          type: BadgeType.verified,
-                                          customLabel: isAr
-                                              ? 'في عهدتك'
-                                              : 'With Driver',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            );
-                          },
+                        Text(
+                          isAr
+                              ? 'الطرود (${liveParcels.length})'
+                              : 'Parcels (${liveParcels.length})',
+                          style: AppTypography.title().copyWith(fontSize: 16),
                         ),
-
+                        const SizedBox(height: 8),
+                        if (liveParcels.isEmpty)
+                          _buildEmptyCard(
+                            isAr
+                                ? 'لا توجد طرود مخصصة لهذه الرحلة حالياً'
+                                : 'No parcels assigned to this trip yet',
+                          )
+                        else
+                          ...liveParcels.map(
+                            (p) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: _buildParcelCard(context, p, isAr),
+                            ),
+                          ),
                         const SizedBox(height: 14),
                         MashwarButton(
                           text: isAr
@@ -2390,20 +2745,17 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 12),
 
-                  // Start Trip CTA
+                  // Start Trip CTA — the ONLY place a ride is started.
                   MashwarButton(
-                    text: isAr ? 'بدأت الرحلة' : 'Start Trip Now',
-                    onPressed: () {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              DriverInTransitScreen(ride: widget.ride),
-                        ),
-                      );
-                    },
+                    key: const ValueKey('driver_start_trip_btn'),
+                    text: isInTransit
+                        ? (isAr ? 'متابعة الرحلة' : 'Continue Trip')
+                        : (isAr ? 'بدأت الرحلة الآن' : 'Start Trip Now'),
+                    isLoading: _isStarting,
+                    onPressed: () =>
+                        _startTrip(isAr: isAr, targetRide: targetRide),
                   ),
                 ],
               ),
@@ -2414,15 +2766,115 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
     );
   }
 
+  Widget _buildEmptyCard(String message) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.slateBorder),
+      ),
+      child: Text(message, style: AppTypography.bodySecondary()),
+    );
+  }
+
+  Widget _buildParcelCard(BuildContext context, ParcelModel p, bool isAr) {
+    final awaitingPickup = p.status == ParcelStatusStep.accepted;
+    final inTransit = p.status == ParcelStatusStep.inTransit;
+    final badgeLabel = awaitingPickup
+        ? (isAr ? 'بانتظار الاستلام' : 'Awaiting pickup')
+        : inTransit
+            ? (isAr ? 'في الطريق' : 'In Transit')
+            : (isAr ? 'في عهدتك' : 'With Driver');
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.slateBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.slateBg,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.slateBorder),
+                ),
+                child: const Icon(
+                  Icons.inventory_2_outlined,
+                  color: AppColors.navy,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${p.description} · ${p.size.name}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.body(color: AppColors.navy).copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                      ),
+                    ),
+                    Text(
+                      isAr
+                          ? 'تسليم إلى ${p.receiverName}'
+                          : 'Deliver to ${p.receiverName}',
+                      style: AppTypography.bodySecondary(),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              MashwarBadge(
+                type: awaitingPickup ? BadgeType.newBadge : BadgeType.verified,
+                customLabel: badgeLabel,
+              ),
+            ],
+          ),
+          if (awaitingPickup) ...[
+            const SizedBox(height: 12),
+            MashwarButton(
+              key: ValueKey('driver_parcel_pickup_otp_${p.id}'),
+              text: isAr ? 'تأكيد الاستلام بالكود' : 'Verify Pickup OTP',
+              height: 42,
+              icon: const Icon(
+                Icons.pin_outlined,
+                color: Colors.white,
+                size: 18,
+              ),
+              onPressed: () => _verifyParcelPickup(context, p, isAr),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildManifestItem({
     required String title,
     required String subtitle,
     required String phone,
     required String routeLabel,
     required VoidCallback onCall,
-    required VoidCallback onNoShow,
+    required VoidCallback? onNoShow,
     required bool isAr,
+    int? seats,
+    String? otpCode,
+    String? recipientId,
+    String? contextId,
   }) {
+    final hasOtp = otpCode != null && otpCode.trim().isNotEmpty;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -2430,79 +2882,122 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.slateBorder),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MashwarUserAvatar(
-            avatarUrl: null,
-            fullName: title,
-            size: 38,
-            borderWidth: 1.0,
-            borderColor: AppColors.slateBorder,
-            autoCommunityPortrait: true,
+          Row(
+            children: [
+              MashwarUserAvatar(
+                avatarUrl: null,
+                fullName: title,
+                size: 38,
+                borderWidth: 1.0,
+                borderColor: AppColors.slateBorder,
+                autoCommunityPortrait: true,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.body(color: AppColors.navy).copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySecondary()
+                          .copyWith(fontSize: 12.5),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: isAr ? 'محادثة' : 'Chat',
+                icon: const Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  color: AppColors.navy,
+                  size: 19,
+                ),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ChatScreen(
+                        driverName: title,
+                        driverCar: subtitle,
+                        tripRoute: routeLabel,
+                        driverPhone: phone,
+                        recipientId: recipientId,
+                        contextType: recipientId != null ? 'ride' : null,
+                        contextId: contextId,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: isAr ? 'اتصال' : 'Call',
+                icon: const Icon(
+                  Icons.phone_outlined,
+                  color: AppColors.teal,
+                  size: 19,
+                ),
+                onPressed: onCall,
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          if (seats != null || hasOtp || onNoShow != null) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14.5,
+                if (seats != null)
+                  MashwarBadge(
+                    type: BadgeType.newBadge,
+                    customLabel: isAr ? '$seats مقعد' : '$seats seat(s)',
                   ),
-                ),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
-                ),
+                if (hasOtp)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.tealSurface,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.teal.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Text(
+                      isAr ? 'كود الصعود: $otpCode' : 'Boarding code: $otpCode',
+                      style: AppTypography.label(color: AppColors.teal)
+                          .copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                if (onNoShow != null)
+                  TextButton(
+                    onPressed: onNoShow,
+                    child: Text(
+                      isAr ? 'لم يحضر' : 'No Show',
+                      style: AppTypography.label(color: AppColors.danger)
+                          .copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
               ],
             ),
-          ),
-          TextButton(
-            onPressed: onNoShow,
-            child: Text(
-              isAr ? 'لم يحضر' : 'No Show',
-              style: AppTypography.label(color: AppColors.danger).copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            tooltip: isAr ? 'محادثة' : 'Chat',
-            icon: const Icon(
-              Icons.chat_bubble_outline_rounded,
-              color: AppColors.navy,
-              size: 19,
-            ),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => ChatScreen(
-                    driverName: title,
-                    driverCar: subtitle,
-                    tripRoute: routeLabel,
-                    driverPhone: phone,
-                  ),
-                ),
-              );
-            },
-          ),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            tooltip: isAr ? 'اتصال' : 'Call',
-            icon: const Icon(
-              Icons.phone_outlined,
-              color: AppColors.teal,
-              size: 19,
-            ),
-            onPressed: onCall,
-          ),
+          ],
         ],
       ),
     );
@@ -2520,157 +3015,147 @@ class DriverInTransitScreen extends StatefulWidget {
 }
 
 class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
-  bool _parcelDelivered = false;
+  bool get _isLiveMode =>
+      AppEnvironment.isFirebaseRuntimeActive && !AppEnvironment.useDevMocks;
 
-  void _openHandoverCodeSheet(BuildContext parentContext) {
+  final Set<String> _deliveredParcelIds = <String>{};
+  bool _isEnding = false;
+
+  RideModel? _resolveRide(RidesProvider? rides) {
+    final base = widget.ride;
+    if (rides == null || base == null) return base;
+    for (final r in [...rides.myPublishedRides, ...rides.allRides]) {
+      if (r.id == base.id) return r;
+    }
+    return base;
+  }
+
+  /// REAL carrier parcels currently on board (plus ones delivered this session).
+  List<ParcelModel> _onBoardParcels(ParcelsProvider? parcels, String uid) {
+    if (parcels == null || uid.isEmpty) return const <ParcelModel>[];
+    return parcels.parcels
+        .where((p) =>
+            p.driverId == uid &&
+            !p.isCancelled &&
+            !p.isDisputed &&
+            (p.status == ParcelStatusStep.handedOver ||
+                p.status == ParcelStatusStep.inTransit ||
+                _deliveredParcelIds.contains(p.id)))
+        .toList();
+  }
+
+  Future<void> _openDeliveryCodeSheet(
+    BuildContext parentContext,
+    ParcelModel parcel,
+  ) async {
     final isAr = parentContext.read<SettingsProvider>().isArabic;
-    final parcelsProvider = Provider.of<ParcelsProvider?>(
+    final parcels = Provider.of<ParcelsProvider?>(
       parentContext,
       listen: false,
     );
-    final activeParcel = parcelsProvider?.activeTrackingParcel;
-    final codeCtrl = TextEditingController();
-    bool isError = false;
-
-    showModalBottomSheet<void>(
-      context: parentContext,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppDimens.radiusBottomSheet),
+    if (parcels == null) return;
+    final messenger = ScaffoldMessenger.maybeOf(parentContext);
+    final ok = await _showParcelOtpSheet(
+      parentContext,
+      isAr: isAr,
+      title: isAr ? 'تسليم الطرد' : 'Parcel Handover',
+      subtitle: isAr
+          ? 'اطلب رمز التسليم المكون من 4 أرقام من المستلم'
+          : 'Enter the 4-digit recipient delivery code',
+      confirmLabel: isAr ? 'تأكيد التسليم' : 'Confirm Delivery',
+      errorText: isAr
+          ? 'رمز التسليم غير صحيح. يرجى التأكد من المستلم'
+          : 'Incorrect delivery code. Please verify with recipient',
+      onSubmit: (code) => parcels.verifyDeliveryOtp(parcel.id, code),
+    );
+    if (ok == true) {
+      if (!mounted) return;
+      setState(() => _deliveredParcelIds.add(parcel.id));
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            isAr
+                ? 'تم توثيق تسليم الطرد بنجاح!'
+                : 'Parcel delivery verified and completed!',
+          ),
+          backgroundColor: AppColors.teal,
         ),
-      ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) {
-          return SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: AppDimens.space24,
-                right: AppDimens.space24,
-                top: AppDimens.space16,
-                bottom: MediaQuery.of(sheetContext).viewInsets.bottom +
-                    AppDimens.space24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  MashwarSheetHeader(
-                    title: isAr ? 'تسليم الطرد' : 'Parcel Handover',
-                    subtitle: isAr
-                        ? 'اطلب رمز التسليم المكون من 4 أرقام من المستلم'
-                        : 'Enter the 4-digit recipient delivery code',
-                    onClose: () => Navigator.of(ctx).pop(),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: codeCtrl,
-                    keyboardType: TextInputType.number,
-                    maxLength: 4,
-                    textAlign: TextAlign.center,
-                    onChanged: (_) {
-                      if (isError) {
-                        setSheetState(() => isError = false);
-                      }
-                    },
-                    style: AppTypography.largeTitle().copyWith(
-                      letterSpacing: 8,
-                      fontSize: 24,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: '••••',
-                      counterText: '',
-                      filled: true,
-                      fillColor: AppColors.slateBg,
-                      errorText: isError
-                          ? (isAr
-                              ? 'رمز التسليم غير صحيح. يرجى التأكد من المستلم'
-                              : 'Incorrect delivery code. Please verify with recipient')
-                          : null,
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.slateBorder),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(
-                          color: AppColors.navy,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  MashwarButton(
-                    text: isAr ? 'تأكيد التسليم' : 'Confirm Delivery',
-                    onPressed: () async {
-                      final entered = codeCtrl.text.replaceAll(' ', '').trim();
-                      final isLiveMode = AppEnvironment.isFirebaseRuntimeActive &&
-                          !AppEnvironment.useDevMocks;
-                      bool verified = !isLiveMode &&
-                          (entered == '4821' || entered == '7394');
-                      if (!verified &&
-                          parcelsProvider != null &&
-                          activeParcel != null) {
-                        verified = await parcelsProvider.verifyDeliveryOtp(
-                          activeParcel.id,
-                          entered,
-                        );
-                      } else if (verified &&
-                          parcelsProvider != null &&
-                          activeParcel != null) {
-                        parcelsProvider.updateParcelStatus(
-                          activeParcel.id,
-                          ParcelStatusStep.delivered,
-                        );
-                      }
+      );
+    }
+  }
 
-                      if (!ctx.mounted) return;
-                      if (verified) {
-                        Navigator.of(ctx).pop();
-                        if (!mounted) return;
-                        setState(() => _parcelDelivered = true);
-                        ScaffoldMessenger.of(parentContext).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              isAr
-                                  ? 'تم توثيق تسليم الطرد بنجاح!'
-                                  : 'Parcel delivery verified and completed!',
-                            ),
-                            backgroundColor: AppColors.teal,
-                          ),
-                        );
-                      } else {
-                        setSheetState(() => isError = true);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  MashwarButton(
-                    text: isAr ? 'رجوع' : 'Back',
-                    variant: MashwarButtonVariant.secondary,
-                    onPressed: () => Navigator.of(ctx).pop(),
-                  ),
-                ],
-              ),
+  Future<void> _endTrip(bool isAr) async {
+    if (_isEnding) return;
+    final rides = Provider.of<RidesProvider?>(context, listen: false);
+    final auth = Provider.of<AuthProvider?>(context, listen: false);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final navigator = Navigator.of(context);
+    final ride = _resolveRide(rides);
+
+    if (ride != null && rides != null) {
+      setState(() => _isEnding = true);
+      // Marks the ride + confirmed/active bookings `completed` and notifies
+      // passengers to rate the trip (persisted via the rides repository).
+      final updated = rides.completeRide(ride.id);
+      if (updated == null && _isLiveMode) {
+        setState(() => _isEnding = false);
+        messenger?.showSnackBar(
+          SnackBar(
+            content: Text(
+              rides.lastError ??
+                  (isAr ? 'تعذّر إنهاء الرحلة' : 'Failed to end the trip'),
             ),
-          );
-        },
+            backgroundColor: AppColors.danger,
+          ),
+        );
+        return;
+      }
+    } else if (_isLiveMode) {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            isAr ? 'لا توجد رحلة محددة لإنهائها' : 'No ride selected to end',
+          ),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+      return;
+    }
+
+    // Local demo wallet credit is dev-mock only; live earnings are server-side.
+    if (!_isLiveMode && auth != null && auth.isAuthenticated) {
+      final earnedQar = (ride?.pricePerSeat ?? 35) * 2;
+      auth.depositWalletFunds(
+        amount: earnedQar.toDouble(),
+        methodAr: 'عائد رحلة تشاركية',
+        methodEn: 'Shared Trip Earning',
+      );
+    }
+    navigator.pop();
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          isAr
+              ? 'تم إنهاء الرحلة وإشعار الركاب لتقييمها'
+              : 'Trip completed — passengers notified to rate',
+        ),
+        backgroundColor: AppColors.teal,
       ),
-    ).whenComplete(() {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        codeCtrl.dispose();
-      });
-    });
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final isAr = context.watch<SettingsProvider>().isArabic;
-    final origin = widget.ride?.fromCity ?? 'الدوحة';
-    final destination = widget.ride?.toCity ?? 'الخور';
+    final rides = Provider.of<RidesProvider?>(context);
+    final parcelsProvider = Provider.of<ParcelsProvider?>(context);
+    final uid = _currentUidOf(context);
+    final ride = _resolveRide(rides);
+    final origin = ride?.fromCity ?? 'الدوحة';
+    final destination = ride?.toCity ?? 'الخور';
+    final parcels = _onBoardParcels(parcelsProvider, uid);
+    final onBoardPassengers =
+        ride != null && rides != null ? rides.confirmedBookingsForRide(ride.id).length : 0;
 
     return Scaffold(
       backgroundColor: AppColors.slateBg,
@@ -2705,7 +3190,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ETA & Navigation Card
+                  // Live route & navigation card
                   Container(
                     padding: const EdgeInsets.all(AppDimens.space16),
                     decoration: BoxDecoration(
@@ -2737,8 +3222,8 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
                                 children: [
                                   Text(
                                     isAr
-                                        ? 'الوصول 9:40 ص تقريباً'
-                                        : 'ETA 9:40 AM',
+                                        ? '${context.trCity(origin)} ← ${context.trCity(destination)}'
+                                        : '${context.trCity(origin)} → ${context.trCity(destination)}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.body(
@@ -2747,8 +3232,8 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
                                   ),
                                   Text(
                                     isAr
-                                        ? '${context.trCity(origin)} ← ${context.trCity(destination)} · 45 كم'
-                                        : '${context.trCity(origin)} → ${context.trCity(destination)} · 45 km',
+                                        ? '$onBoardPassengers ركاب على متن الرحلة · ${parcels.length} طرود'
+                                        : '$onBoardPassengers passengers on board · ${parcels.length} parcels',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.bodySecondary(),
@@ -2789,119 +3274,40 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
 
                   const SizedBox(height: AppDimens.space16),
 
-                  // Deliver with code tile
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.slateBorder),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: _parcelDelivered
-                                ? AppColors.tealSurface
-                                : AppColors.slateBg,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.slateBorder),
-                          ),
-                          child: Icon(
-                            _parcelDelivered
-                                ? Icons.check_circle_rounded
-                                : Icons.inventory_2_outlined,
-                            color: _parcelDelivered
-                                ? AppColors.teal
-                                : AppColors.navy,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                isAr
-                                    ? 'طرد للتسليم: أوراق ← سارة'
-                                    : 'Parcel to deliver: Docs → Sara',
-                                style: AppTypography.body(
-                                  color: AppColors.navy,
-                                ).copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14.5,
-                                ),
+                  // REAL parcels on board with Delivery OTP handover
+                  Expanded(
+                    child: parcels.isEmpty
+                        ? Align(
+                            alignment: Alignment.topCenter,
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: AppColors.slateBorder),
                               ),
-                              Text(
-                                _parcelDelivered
-                                    ? (isAr
-                                        ? 'تم التحقق من رمز التسليم ✓'
-                                        : 'Delivery OTP verified ✓')
-                                    : (isAr
-                                        ? 'اطلب الرمز عند الالتقاء'
-                                        : 'Verify recipient OTP code'),
+                              child: Text(
+                                isAr
+                                    ? 'لا توجد طرود للتسليم في هذه الرحلة'
+                                    : 'No parcels to deliver on this trip',
                                 style: AppTypography.bodySecondary(),
                               ),
-                            ],
-                          ),
-                        ),
-                        if (_parcelDelivered)
-                          MashwarBadge(
-                            type: BadgeType.verified,
-                            customLabel: isAr ? 'تم التسليم' : 'Delivered',
+                            ),
                           )
-                        else
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.navy,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                            onPressed: () => _openHandoverCodeSheet(context),
-                            child: Text(
-                              isAr ? 'سلّم بالكود' : 'Deliver Code',
-                            ),
+                        : ListView(
+                            children: parcels
+                                .map((p) => _buildDeliveryTile(p, isAr))
+                                .toList(),
                           ),
-                      ],
-                    ),
                   ),
-
-                  const Spacer(),
 
                   // End Trip CTA
                   MashwarButton(
+                    key: const ValueKey('driver_end_trip_btn'),
                     text: isAr ? 'انتهت الرحلة' : 'End Trip',
-                    onPressed: () {
-                      final auth = Provider.of<AuthProvider?>(
-                        context,
-                        listen: false,
-                      );
-                      final earnedQar = (widget.ride?.pricePerSeat ?? 35) * 2;
-                      if (auth != null && auth.isAuthenticated) {
-                        auth.depositWalletFunds(
-                          amount: earnedQar.toDouble(),
-                          methodAr: 'عائد رحلة تشاركية',
-                          methodEn: 'Shared Trip Earning',
-                        );
-                      }
-                      Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            isAr
-                                ? 'تم إنهاء الرحلة وتسجيل الأرباح في المحفظة'
-                                : 'Trip ended & earnings credited',
-                          ),
-                          backgroundColor: AppColors.teal,
-                        ),
-                      );
-                    },
+                    isLoading: _isEnding,
+                    onPressed: () => _endTrip(isAr),
                   ),
                   const SizedBox(height: 10),
                   MashwarButton(
@@ -2925,4 +3331,218 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
       ),
     );
   }
+
+  Widget _buildDeliveryTile(ParcelModel p, bool isAr) {
+    final delivered =
+        _deliveredParcelIds.contains(p.id) ||
+            p.status == ParcelStatusStep.delivered;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.slateBorder),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: delivered ? AppColors.tealSurface : AppColors.slateBg,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.slateBorder),
+            ),
+            child: Icon(
+              delivered
+                  ? Icons.check_circle_rounded
+                  : Icons.inventory_2_outlined,
+              color: delivered ? AppColors.teal : AppColors.navy,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isAr
+                      ? 'طرد للتسليم: ${p.description} ← ${p.receiverName}'
+                      : 'Parcel to deliver: ${p.description} → ${p.receiverName}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.body(color: AppColors.navy).copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14.5,
+                  ),
+                ),
+                Text(
+                  delivered
+                      ? (isAr
+                          ? 'تم التحقق من رمز التسليم ✓'
+                          : 'Delivery OTP verified ✓')
+                      : (isAr
+                          ? 'اطلب الرمز عند الالتقاء'
+                          : 'Verify recipient OTP code'),
+                  style: AppTypography.bodySecondary(),
+                ),
+              ],
+            ),
+          ),
+          if (delivered)
+            MashwarBadge(
+              type: BadgeType.verified,
+              customLabel: isAr ? 'تم التسليم' : 'Delivered',
+            )
+          else
+            ElevatedButton(
+              key: ValueKey('driver_parcel_delivery_otp_${p.id}'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.navy,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              onPressed: () => _openDeliveryCodeSheet(context, p),
+              child: Text(isAr ? 'تسليم بالكود' : 'Delivery OTP'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+String _currentUidOf(BuildContext context) {
+  final auth = Provider.of<AuthProvider?>(context, listen: false);
+  return auth?.user.id ?? '';
+}
+
+/// Shared 4-digit OTP entry sheet used for parcel pickup and delivery
+/// verification. Resolves `true` once [onSubmit] verifies the code.
+Future<bool?> _showParcelOtpSheet(
+  BuildContext parentContext, {
+  required bool isAr,
+  required String title,
+  required String subtitle,
+  required String confirmLabel,
+  required String errorText,
+  required Future<bool> Function(String code) onSubmit,
+}) {
+  final codeCtrl = TextEditingController();
+  bool isError = false;
+  bool isBusy = false;
+
+  return showModalBottomSheet<bool>(
+    context: parentContext,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppDimens.radiusBottomSheet),
+      ),
+    ),
+    builder: (ctx) => StatefulBuilder(
+      builder: (sheetContext, setSheetState) {
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: AppDimens.space24,
+              right: AppDimens.space24,
+              top: AppDimens.space16,
+              bottom:
+                  MediaQuery.of(sheetContext).viewInsets.bottom +
+                      AppDimens.space24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                MashwarSheetHeader(
+                  title: title,
+                  subtitle: subtitle,
+                  onClose: () => Navigator.of(ctx).pop(false),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  key: const ValueKey('driver_parcel_otp_field'),
+                  controller: codeCtrl,
+                  keyboardType: TextInputType.number,
+                  maxLength: 4,
+                  textAlign: TextAlign.center,
+                  onChanged: (_) {
+                    if (isError) {
+                      setSheetState(() => isError = false);
+                    }
+                  },
+                  style: AppTypography.largeTitle().copyWith(
+                    letterSpacing: 8,
+                    fontSize: 24,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: '••••',
+                    counterText: '',
+                    filled: true,
+                    fillColor: AppColors.slateBg,
+                    errorText: isError ? errorText : null,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.slateBorder),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                        color: AppColors.navy,
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                MashwarButton(
+                  key: const ValueKey('driver_parcel_otp_confirm_btn'),
+                  text: confirmLabel,
+                  isLoading: isBusy,
+                  onPressed: () async {
+                    if (isBusy) return;
+                    final entered = codeCtrl.text.replaceAll(' ', '').trim();
+                    setSheetState(() => isBusy = true);
+                    bool verified = false;
+                    try {
+                      verified = entered.isNotEmpty && await onSubmit(entered);
+                    } catch (_) {
+                      verified = false;
+                    }
+                    if (!ctx.mounted) return;
+                    if (verified) {
+                      Navigator.of(ctx).pop(true);
+                    } else {
+                      setSheetState(() {
+                        isBusy = false;
+                        isError = true;
+                      });
+                    }
+                  },
+                ),
+                const SizedBox(height: 8),
+                MashwarButton(
+                  text: isAr ? 'رجوع' : 'Back',
+                  variant: MashwarButtonVariant.secondary,
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  ).whenComplete(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      codeCtrl.dispose();
+    });
+  });
 }

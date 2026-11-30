@@ -15,6 +15,8 @@ import '../../core/widgets/mashwar_handover_qr_panel.dart';
 import '../../core/widgets/mashwar_user_avatar.dart';
 import '../../data/models/ride_model.dart';
 import '../../data/services/google_maps_service.dart';
+import '../../core/config/app_environment.dart';
+import '../../data/models/booking_model.dart';
 import '../../state/auth_provider.dart';
 import '../../state/rides_provider.dart';
 import '../../state/settings_provider.dart';
@@ -46,6 +48,17 @@ class BookingConfirmationScreen extends StatelessWidget {
     }
     final fourDigits = 1000 + (hash % 9000);
     return '$fourDigits';
+  }
+
+  /// Boarding OTP shown on the pass: the REAL booking OTP when a booking exists
+  /// (live Firestore booking), falling back to the deterministic ride hash only
+  /// in local mock mode. Never invents a code in live mode.
+  static String boardingOtpFor(RideModel ride, BookingModel? booking) {
+    final real = booking?.otpCode.trim() ?? '';
+    if (real.isNotEmpty) return real;
+    final isLive =
+        AppEnvironment.isFirebaseRuntimeActive && !AppEnvironment.useDevMocks;
+    return isLive ? '----' : handoverOtpForRide(ride);
   }
 
   static String normalizeDialPhone(String rawPhone) {
@@ -165,7 +178,8 @@ class BookingConfirmationScreen extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (_) => CancellationSheet(
         onCancelled: () {
-          context.read<RidesProvider?>()?.cancelBooking();
+          final rides = context.read<RidesProvider?>();
+          rides?.cancelBooking(bookingId: rides.bookingForRide(ride.id)?.id);
         },
       ),
     );
@@ -190,7 +204,9 @@ class BookingConfirmationScreen extends StatelessWidget {
     final isAr = settings.isArabic;
     final methodLabel = _paymentLabel(auth.selectedPaymentMethod, isAr);
     final effectiveTotal = totalPrice ?? (ride.pricePerSeat * seatsCount);
-    final otpCode = handoverOtpForRide(ride);
+    final liveBooking =
+        context.watch<RidesProvider?>()?.bookingForRide(ride.id);
+    final otpCode = boardingOtpFor(ride, liveBooking);
     final qrPayload = 'MASHWAR|RIDE|${ride.id}|$otpCode';
 
     return Scaffold(

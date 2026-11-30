@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
@@ -10,6 +11,7 @@ import '../../core/localization/app_strings.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_handover_qr_panel.dart';
+import '../../data/models/booking_model.dart';
 import '../../data/models/ride_model.dart';
 import '../../state/rides_provider.dart';
 import '../chat/chat_screen.dart';
@@ -40,10 +42,22 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
     if (widget.isConfirmed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          context.read<RidesProvider?>()?.confirmBooking(widget.ride);
+          _ensureTracked(context.read<RidesProvider?>());
         }
       });
     }
+  }
+
+  /// Tracks the ride locally without ever creating a duplicate booking:
+  /// skips entirely when a cancelled booking exists for this ride.
+  void _ensureTracked(RidesProvider? rides) {
+    if (rides == null) return;
+    final existing = rides.bookingForRide(widget.ride.id);
+    if (existing != null && existing.status == BookingStatus.cancelled) return;
+    final isLive =
+        AppEnvironment.isFirebaseRuntimeActive && !AppEnvironment.useDevMocks;
+    if (isLive && existing == null) return;
+    rides.confirmBooking(widget.ride);
   }
 
   RideModel get ride => widget.ride;
@@ -86,7 +100,9 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
   }
 
   Widget _buildConfirmedView(BuildContext context, bool isAr) {
-    final otpCode = BookingConfirmationScreen.handoverOtpForRide(ride);
+    final liveBooking =
+        context.watch<RidesProvider?>()?.bookingForRide(ride.id);
+    final otpCode = BookingConfirmationScreen.boardingOtpFor(ride, liveBooking);
     final qrPayload = 'MASHWAR|RIDE|${ride.id}|$otpCode';
     final driverFirst = ride.driverName.trim().isNotEmpty
         ? ride.driverName.trim().split(' ').first
@@ -293,7 +309,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                     MashwarButton(
                       text: isAr ? 'تفاصيل الرحلة' : 'Ride Details',
                       onPressed: () {
-                        context.read<RidesProvider?>()?.confirmBooking(ride);
+                        _ensureTracked(context.read<RidesProvider?>());
                         Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
                             builder: (_) => ActiveTripScreen(ride: ride),
