@@ -15,6 +15,7 @@ import 'firebase_options.dart';
 import 'screens/admin/admin_login_screen.dart';
 import 'screens/admin/admin_shell.dart';
 import 'screens/splash_screen.dart';
+import 'screens/system/system_screens.dart';
 import 'state/admin_provider.dart';
 import 'state/alerts_provider.dart';
 import 'state/auth_provider.dart';
@@ -126,6 +127,7 @@ class _MashwarAppState extends State<MashwarApp> {
   BoardProvider? _ownedBoardProvider;
   AlertsProvider? _ownedAlertsProvider;
   ChatProvider? _ownedChatProvider;
+  late final AdminProvider _adminProvider;
   String? _startupError;
   bool _isRetrying = false;
 
@@ -175,6 +177,9 @@ class _MashwarAppState extends State<MashwarApp> {
       _ownedChatProvider = ChatProvider(initialUserId: initialUid);
     }
 
+    _adminProvider = AdminProvider();
+    _startLiveConsumerConfigIfNeeded();
+
     _syncSessionProviders(
       uid: initialUser.id,
       fullName: initialUser.fullName,
@@ -189,6 +194,17 @@ class _MashwarAppState extends State<MashwarApp> {
         }
       });
     }
+  }
+
+  /// Live Firebase only: streams platform_config/global, feature flags, etc.
+  /// so the Home broadcast banner and maintenance gate react in real time.
+  bool get _isLiveFirebaseMode =>
+      AppEnvironment.isFirebaseRuntimeActive && !AppEnvironment.useDevMocks;
+
+  void _startLiveConsumerConfigIfNeeded() {
+    if (_startupError != null || !_isLiveFirebaseMode) return;
+    if (_shouldBootAdminPortal()) return;
+    _adminProvider.startConsumerConfigStream();
   }
 
   void _syncSessionProviders({
@@ -224,6 +240,8 @@ class _MashwarAppState extends State<MashwarApp> {
     _ownedBoardProvider?.dispose();
     _ownedAlertsProvider?.dispose();
     _ownedChatProvider?.dispose();
+    _adminProvider.stopConsumerConfigStream();
+    _adminProvider.dispose();
     super.dispose();
   }
 
@@ -237,6 +255,8 @@ class _MashwarAppState extends State<MashwarApp> {
         await _effectiveAuth.restoreSession();
       }
       if (mounted) {
+        _startupError = error;
+        _startLiveConsumerConfigIfNeeded();
         setState(() {
           _startupError = error;
           _isRetrying = false;
@@ -283,10 +303,10 @@ class _MashwarAppState extends State<MashwarApp> {
         ChangeNotifierProvider<BoardProvider>.value(value: _effectiveBoard),
         ChangeNotifierProvider<AlertsProvider>.value(value: _effectiveAlerts),
         ChangeNotifierProvider<ChatProvider>.value(value: _effectiveChat),
-        ChangeNotifierProvider(create: (_) => AdminProvider()),
+        ChangeNotifierProvider<AdminProvider>.value(value: _adminProvider),
       ],
-      child: Consumer<SettingsProvider>(
-        builder: (context, settings, child) {
+      child: Consumer2<SettingsProvider, AdminProvider>(
+        builder: (context, settings, admin, child) {
           final Widget homeWidget;
           if (_startupError != null && !openAdminAtBoot) {
             homeWidget = ServiceUnavailableScreen(
@@ -296,6 +316,13 @@ class _MashwarAppState extends State<MashwarApp> {
             );
           } else if (openAdminAtBoot) {
             homeWidget = const AdminShell();
+          } else if (_isLiveFirebaseMode && admin.isMaintenanceMode) {
+            homeWidget = MaintenanceScreen(
+              onRetry: () {
+                admin.stopConsumerConfigStream();
+                admin.startConsumerConfigStream();
+              },
+            );
           } else {
             homeWidget = const SplashScreen();
           }
