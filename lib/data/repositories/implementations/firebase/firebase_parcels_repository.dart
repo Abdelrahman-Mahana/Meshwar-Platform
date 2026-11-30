@@ -358,15 +358,15 @@ class FirebaseParcelsRepository
           senderName: resolvedSenderName,
           type: 'parcel_requested',
           category: 'parcels',
-          title: 'طلب شحن طرد جديد (${resolvedParcel.route})',
-          titleAr: 'طلب شحن طرد جديد (${resolvedParcel.route})',
-          titleEn: 'New parcel request (${resolvedParcel.route})',
+          title: 'طلب شحن طرد بانتظار موافقتك (${resolvedParcel.route})',
+          titleAr: 'طلب شحن طرد بانتظار موافقتك (${resolvedParcel.route})',
+          titleEn: 'New parcel request awaiting your approval (${resolvedParcel.route})',
           body:
-              '${resolvedSenderName ?? "مرسل"} يطلب توصيل: ${resolvedParcel.description} (${resolvedParcel.fee} ر.ق).',
+              '${resolvedSenderName ?? "مرسل"} يطلب توصيل: ${resolvedParcel.description} (${resolvedParcel.fee} ر.ق) — افتح الطلب للقبول أو الرفض.',
           bodyAr:
-              '${resolvedSenderName ?? "مرسل"} يطلب توصيل: ${resolvedParcel.description} (${resolvedParcel.fee} ر.ق).',
+              '${resolvedSenderName ?? "مرسل"} يطلب توصيل: ${resolvedParcel.description} (${resolvedParcel.fee} ر.ق) — افتح الطلب للقبول أو الرفض.',
           bodyEn:
-              '${resolvedSenderName ?? "Sender"} requested parcel delivery: ${resolvedParcel.description} (${resolvedParcel.fee} QAR).',
+              '${resolvedSenderName ?? "Sender"} requested parcel delivery: ${resolvedParcel.description} (${resolvedParcel.fee} QAR) — open to accept or decline.',
           parcelId: resolvedParcel.id,
           targetRoute: '/parcels/${resolvedParcel.id}',
         );
@@ -562,6 +562,185 @@ class FirebaseParcelsRepository
       return true;
     } catch (e) {
       _logError('assignDriver($parcelId)', e);
+      return false;
+    }
+  }
+
+  /// Requests a specific traveler/carrier to carry an existing parcel while
+  /// keeping status strictly `requested` (NEVER auto-approving!) and sends a
+  /// bilingual `parcel_requested` notification to the requested carrier.
+  @override
+  Future<bool> requestTravelerForParcel({
+    required String parcelId,
+    required String driverId,
+    String? driverName,
+    String? route,
+    int? fee,
+  }) async {
+    _lastError = null;
+    final cleanId = parcelId.trim();
+    final targetDriverId = driverId.trim();
+    if (cleanId.isEmpty || targetDriverId.isEmpty) {
+      _lastError = 'Missing parcelId or driverId';
+      return false;
+    }
+
+    try {
+      final parcelRef =
+          _firestore.collection(FirestoreCollections.parcels).doc(cleanId);
+      final snap = await parcelRef.get();
+      final data = snap.data();
+
+      final resolvedDriverName =
+          (driverName != null && driverName.trim().length >= 2)
+              ? driverName.trim()
+              : null;
+      final patch = <String, dynamic>{
+        'driverId': targetDriverId,
+        if (resolvedDriverName != null) 'driverName': resolvedDriverName,
+        'status': ParcelStatusStep.requested.name,
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+      try {
+        await parcelRef.update(patch);
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint(
+            '[FirebaseParcelsRepository] requestTravelerForParcel($cleanId) update warning: $e',
+          );
+        }
+      }
+
+      final callerUid = _currentUser?.uid.trim() ?? '';
+      final senderId = callerUid.isNotEmpty
+          ? callerUid
+          : (data?['senderId']?.toString().trim() ?? '');
+      final senderName = _currentUser?.displayName?.trim().isNotEmpty == true
+          ? _currentUser!.displayName!.trim()
+          : data?['senderName']?.toString().trim();
+      final parcelRoute =
+          route?.trim().isNotEmpty == true ? route!.trim() : (data?['route']?.toString().trim() ?? cleanId);
+      final description = data?['description']?.toString().trim() ?? 'طرد على المسار';
+      final effectiveFee = fee ?? (data?['fee'] as num?)?.toInt() ?? 25;
+
+      if (targetDriverId != senderId) {
+        await FirebaseNotificationWriter.send(
+          firestore: _firestore,
+          auth: _injectedAuth,
+          recipientId: targetDriverId,
+          senderId: senderId.isNotEmpty ? senderId : null,
+          senderName: senderName,
+          type: 'parcel_requested',
+          category: 'parcels',
+          title: 'طلب شحن طرد بانتظار موافقتك ($parcelRoute)',
+          titleAr: 'طلب شحن طرد بانتظار موافقتك ($parcelRoute)',
+          titleEn: 'New parcel request awaiting your approval ($parcelRoute)',
+          body:
+              '${senderName ?? "مرسل"} يطلب توصيل: $description ($effectiveFee ر.ق) — افتح الطلب للقبول أو الرفض.',
+          bodyAr:
+              '${senderName ?? "مرسل"} يطلب توصيل: $description ($effectiveFee ر.ق) — افتح الطلب للقبول أو الرفض.',
+          bodyEn:
+              '${senderName ?? "Sender"} requested parcel delivery: $description ($effectiveFee QAR) — open to accept or decline.',
+          parcelId: cleanId,
+          targetRoute: '/parcels/$cleanId',
+        );
+      }
+      return true;
+    } catch (e) {
+      _logError('requestTravelerForParcel($cleanId)', e);
+      return false;
+    }
+  }
+
+  /// Carrier declines a pending parcel request:
+  /// - If pre-selected to the current user (`driverId == uid && status in ['requested', 'pending']`),
+  ///   marks the parcel `cancelled` with `declinedByCarrier: true` (and optional `declineReason`)
+  ///   and sends a bilingual `parcel_declined` notification to `senderId`.
+  /// - If open unassigned (`driverId == null || driverId == ''`), returns `true` so the carrier
+  ///   simply passes on the open pool without cancelling it for other carriers.
+  @override
+  Future<bool> declineParcelRequest({
+    required String parcelId,
+    String? reason,
+  }) async {
+    _lastError = null;
+    final cleanId = parcelId.trim();
+    if (cleanId.isEmpty) {
+      _lastError = 'Invalid parcelId';
+      return false;
+    }
+
+    final uid = _currentUser?.uid.trim() ?? '';
+    final cleanReason = reason?.trim() ?? '';
+    final boundedReason =
+        cleanReason.length > 500 ? cleanReason.substring(0, 500) : cleanReason;
+
+    try {
+      final parcelRef =
+          _firestore.collection(FirestoreCollections.parcels).doc(cleanId);
+      final snap = await parcelRef.get();
+      if (!snap.exists || snap.data() == null) {
+        _lastError = 'Parcel not found';
+        return false;
+      }
+
+      final data = snap.data()!;
+      final assignedDriverId = data['driverId']?.toString().trim() ?? '';
+      final currentStatus = data['status']?.toString().trim() ?? '';
+      final senderId = data['senderId']?.toString().trim() ?? '';
+      final route = data['route']?.toString().trim() ?? cleanId;
+
+      // Open unassigned pool parcel: carrier simply passes without cancelling for others.
+      if (assignedDriverId.isEmpty) {
+        return true;
+      }
+
+      if (uid.isEmpty ||
+          assignedDriverId != uid ||
+          (currentStatus != 'requested' && currentStatus != 'pending')) {
+        _lastError =
+            'Only the requested carrier can decline a pending parcel request.';
+        return false;
+      }
+
+      final patch = <String, dynamic>{
+        'status': 'cancelled',
+        'declinedByCarrier': true,
+        if (boundedReason.isNotEmpty) 'declineReason': boundedReason,
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+      await parcelRef.update(patch);
+
+      if (senderId.isNotEmpty && senderId != uid) {
+        final carrierName = _currentUser?.displayName?.trim().isNotEmpty == true
+            ? _currentUser!.displayName!.trim()
+            : (data['driverName']?.toString().trim() ?? '');
+        final reasonSuffix =
+            boundedReason.isNotEmpty ? ' ($boundedReason)' : '';
+        await FirebaseNotificationWriter.send(
+          firestore: _firestore,
+          auth: _injectedAuth,
+          recipientId: senderId,
+          senderId: uid,
+          senderName: carrierName.isNotEmpty ? carrierName : null,
+          type: 'parcel_declined',
+          category: 'parcels',
+          title: 'تم رفض طلب الطرد ($route)',
+          titleAr: 'تم رفض طلب الطرد ($route)',
+          titleEn: 'Parcel request declined ($route)',
+          body:
+              'اعتذر المسافر${carrierName.isNotEmpty ? " $carrierName" : ""} عن توصيل طردك$reasonSuffix.',
+          bodyAr:
+              'اعتذر المسافر${carrierName.isNotEmpty ? " $carrierName" : ""} عن توصيل طردك$reasonSuffix.',
+          bodyEn:
+              '${carrierName.isNotEmpty ? carrierName : "The carrier"} declined your parcel request$reasonSuffix.',
+          parcelId: cleanId,
+          targetRoute: '/parcels/$cleanId',
+        );
+      }
+      return true;
+    } catch (e) {
+      _logError('declineParcelRequest($cleanId)', e);
       return false;
     }
   }

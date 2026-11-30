@@ -549,6 +549,23 @@ class _FirestoreWorksiteStore
     });
   }
 
+  Future<void> updateRequestAfterOfferRejectionSpark({
+    required String requestId,
+    required int remainingPendingCount,
+    required dynamic ts,
+  }) async {
+    await _firestore
+        .collection(FirestoreCollections.workRequests)
+        .doc(requestId)
+        .update({
+      'offerCount': remainingPendingCount,
+      'status': remainingPendingCount == 0
+          ? WorkRequestStatus.open.value
+          : WorkRequestStatus.offerReceived.value,
+      'updatedAt': ts,
+    });
+  }
+
   Stream<List<WorkRequest>> streamWorkRequests({
     WorkRequestStatus? status,
     String? municipality,
@@ -1473,6 +1490,172 @@ class FirebaseWorksiteRepository
         permissionDeniedEn: 'Cannot withdraw offer in its current state.',
       );
     }
+  }
+
+  /// Requester declines an individual pending offer (Spark-safe), updating
+  /// `work_offers/{offerId}` to `rejected`, recalculating `work_requests/{requestId}`
+  /// `offerCount` & `status` (`open` if 0 remaining pending offers, else `offer_received`),
+  /// and sending a bilingual `worksite_offer_rejected` notification to the provider.
+  @override
+  Future<bool> rejectOffer({
+    required String requestId,
+    required String offerId,
+    String? reason,
+  }) async {
+    final uid = await _requireSignedInUid();
+    final cleanReqId = requestId.trim();
+    final cleanOfferId = offerId.trim();
+    final cleanReason = reason?.trim() ?? '';
+    if (cleanReqId.isEmpty || cleanOfferId.isEmpty) {
+      throw const WorksiteRepositoryException(
+        code: 'invalid-argument',
+        messageAr: 'معرف الطلب ومعرف العرض مطلوبان.',
+        messageEn: 'requestId and offerId are required.',
+      );
+    }
+
+    final reqDoc = await _store.getWorkRequestDoc(cleanReqId);
+    if (reqDoc == null) {
+      throw const WorksiteRepositoryException(
+        code: 'not-found',
+        messageAr: 'طلب التوريد غير موجود.',
+        messageEn: 'Work request not found.',
+      );
+    }
+    if (reqDoc['requesterId']?.toString().trim() != uid) {
+      throw const WorksiteRepositoryException(
+        code: 'permission-denied',
+        messageAr: 'صاحب الطلب فقط يمكنه رفض العرض.',
+        messageEn: 'Only the request owner may decline an offer.',
+      );
+    }
+
+    final gateway = _sparkGateway;
+    Map<String, dynamic>? offerDoc;
+    if (gateway != null) {
+      offerDoc = await gateway.getWorkOfferDoc(cleanOfferId);
+    }
+    if (offerDoc == null) {
+      final allOffers = await _store.queryWorkOffers(cleanReqId);
+      for (final item in allOffers) {
+        if (item['id']?.toString().trim() == cleanOfferId) {
+          offerDoc = item;
+          break;
+        }
+      }
+    }
+    if (offerDoc == null || offerDoc['requestId']?.toString().trim() != cleanReqId) {
+      throw const WorksiteRepositoryException(
+        code: 'not-found',
+        messageAr: 'العرض المطلوب غير موجود.',
+        messageEn: 'Offer not found.',
+      );
+    }
+    if (offerDoc['status']?.toString().trim() != 'pending') {
+      throw const WorksiteRepositoryException(
+        code: 'failed-precondition',
+        messageAr: 'يمكن رفض العروض المعلقة فقط.',
+        messageEn: 'Only pending offers can be declined.',
+      );
+    }
+
+    final ts = _timestampToken();
+    final store = _store;
+    try {
+      if (store is _FirestoreWorksiteStore) {
+        await store.rejectWorkOfferSpark(offerId: cleanOfferId, ts: ts);
+      } else if (gateway != null) {
+        await gateway.withdrawWorkOffer(
+          offerId: cleanOfferId,
+          patch: {
+            'status': 'rejected',
+            'isSelected': false,
+            'respondedAt': ts,
+            'updatedAt': ts,
+          },
+        );
+      } else {
+        throw const WorksiteRepositoryException(
+          code: 'unavailable',
+          messageAr: 'خدمة رفض العرض غير متاحة في هذه البيئة.',
+          messageEn: 'Offer rejection is unavailable in this store configuration.',
+        );
+      }
+    } catch (err) {
+      if (err is WorksiteRepositoryException) rethrow;
+      throw _mapSparkPermissionError(
+        err,
+        permissionDeniedAr: 'تعذّر رفض العرض وفق قواعد أمان Firestore.',
+        permissionDeniedEn: 'Firestore rules denied rejecting this work offer.',
+      );
+    }
+
+    // Recompute remaining pending offers and sync work_requests/{requestId}.
+    try {
+      final allOffers = await _store.queryWorkOffers(cleanReqId);
+      final remainingCount = allOffers
+          .where(
+            (o) =>
+                o['id']?.toString().trim() != cleanOfferId &&
+                o['status']?.toString().trim() == 'pending',
+          )
+          .length;
+      if (store is _FirestoreWorksiteStore) {
+        await store.updateRequestAfterOfferRejectionSpark(
+          requestId: cleanReqId,
+          remainingPendingCount: remainingCount,
+          ts: ts,
+        );
+      } else if (gateway != null) {
+        await gateway.updateWorkRequestAndAppendEvent(
+          requestId: cleanReqId,
+          requestPatch: {
+            'offerCount': remainingCount,
+            'status': remainingCount == 0
+                ? WorkRequestStatus.open.value
+                : WorkRequestStatus.offerReceived.value,
+            'updatedAt': ts,
+          },
+        );
+      }
+    } catch (err) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseWorksiteRepository] rejectOffer($cleanReqId/$cleanOfferId) request offerCount/status sync warning: $err',
+        );
+      }
+    }
+
+    if (store is _FirestoreWorksiteStore) {
+      final providerId = offerDoc['providerId']?.toString().trim() ?? '';
+      final reqTitle = reqDoc['title']?.toString().trim().isNotEmpty == true
+          ? reqDoc['title'].toString().trim()
+          : 'طلب التوريد';
+      final requesterName = reqDoc['requesterName']?.toString().trim();
+      final reasonSuffix = cleanReason.isNotEmpty ? ' ($cleanReason)' : '';
+      if (providerId.isNotEmpty && providerId != uid) {
+        await FirebaseNotificationWriter.send(
+          firestore: store._firestore,
+          auth: store._injectedAuth,
+          recipientId: providerId,
+          senderId: uid,
+          senderName: requesterName,
+          type: 'worksite_offer_rejected',
+          category: 'worksite_supply',
+          title: 'تم رفض عرضك: $reqTitle',
+          titleAr: 'تم رفض عرضك: $reqTitle',
+          titleEn: 'Your offer was declined: $reqTitle',
+          body: 'قام صاحب الطلب برفض عرضك المقدم على $reqTitle$reasonSuffix.',
+          bodyAr: 'قام صاحب الطلب برفض عرضك المقدم على $reqTitle$reasonSuffix.',
+          bodyEn: 'The requester declined your offer on $reqTitle$reasonSuffix.',
+          requestId: cleanReqId,
+          offerId: cleanOfferId,
+          targetRoute: '/work-requests/$cleanReqId',
+        );
+      }
+    }
+
+    return true;
   }
 
   /// Cancels an open/offer-received request owned by [requesterId], appending

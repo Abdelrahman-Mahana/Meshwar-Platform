@@ -33,7 +33,7 @@ class BookingModel {
     required this.totalPrice,
     required this.pickupLocation,
     required this.dropoffLocation,
-    this.status = BookingStatus.confirmed,
+    this.status = BookingStatus.pending,
     required this.otpCode,
     required this.createdAt,
     this.cancellationReason,
@@ -106,7 +106,7 @@ class BookingModel {
       dropoffLocation: (json['dropoffLocation'] ?? '').toString(),
       status: BookingStatus.values.firstWhere(
         (e) => e.name == json['status'],
-        orElse: () => BookingStatus.confirmed,
+        orElse: () => BookingStatus.pending,
       ),
       otpCode: (json['otpCode'] ?? '0000').toString(),
       createdAt: json['createdAt'] != null

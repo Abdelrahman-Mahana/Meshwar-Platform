@@ -103,6 +103,59 @@ class ParcelsRepositoryImpl implements IParcelsRepository, IParcelsLiveRepositor
   }
 
   @override
+  Future<bool> requestTravelerForParcel({
+    required String parcelId,
+    required String driverId,
+    String? driverName,
+    String? route,
+    int? fee,
+  }) async {
+    final index = _parcels.indexWhere((p) => p.id == parcelId);
+    if (index == -1) return false;
+    _parcels[index] = _parcels[index].copyWith(
+      driverId: driverId.trim().isNotEmpty ? driverId.trim() : null,
+      driverName: (driverName != null && driverName.trim().isNotEmpty)
+          ? driverName.trim()
+          : _parcels[index].driverName,
+      route: (route != null && route.trim().isNotEmpty)
+          ? route.trim()
+          : _parcels[index].route,
+      fee: fee ?? _parcels[index].fee,
+      status: ParcelStatusStep.requested,
+      rawStatus: ParcelStatusStep.requested.name,
+    );
+    _emitChanged();
+    return true;
+  }
+
+  @override
+  Future<bool> declineParcelRequest({
+    required String parcelId,
+    String? reason,
+  }) async {
+    final cleanId = parcelId.trim();
+    if (cleanId.isEmpty) return false;
+    final index = _parcels.indexWhere((p) => p.id == cleanId);
+    if (index == -1) return true;
+    final parcel = _parcels[index];
+    final assignedDriver = parcel.driverId?.trim() ?? '';
+    if (assignedDriver.isEmpty) {
+      // Open unassigned pool parcel: carrier passes without cancelling for other carriers.
+      return true;
+    }
+    final cleanReason = reason?.trim();
+    _parcels[index] = parcel.copyWith(
+      isCancelled: true,
+      declinedByCarrier: true,
+      declineReason:
+          (cleanReason != null && cleanReason.isNotEmpty) ? cleanReason : null,
+      rawStatus: 'cancelled',
+    );
+    _emitChanged();
+    return true;
+  }
+
+  @override
   Stream<List<ParcelModel>> streamParcelsForUser(String uid) {
     final cleanUid = uid.trim();
     if (cleanUid.isEmpty) return Stream<List<ParcelModel>>.value(const []);

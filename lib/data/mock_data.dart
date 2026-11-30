@@ -76,7 +76,7 @@ class MockData {
       notes: 'مرور عبر مارينا لوسيل · إمكانية استلام مظاريف وطرود خفيفة بكود OTP',
       isVerified: true,
       isLadiesOnly: false,
-      isInstantBooking: true,
+      isInstantBooking: false,
       driverRating: 4.9,
     ),
     const RideModel(
@@ -99,7 +99,7 @@ class MockData {
       notes: 'مساحة صندوق واسعة للطرود المتوسطة والكبيرة مع تسليم فوري',
       isVerified: true,
       isLadiesOnly: false,
-      isInstantBooking: true,
+      isInstantBooking: false,
       driverRating: 4.8,
     ),
     const RideModel(
@@ -122,7 +122,7 @@ class MockData {
       notes: 'رحلة مريحة ومباشرة مخصصة للسيدات مع التزام تام بالموعد',
       isVerified: true,
       isLadiesOnly: true,
-      isInstantBooking: true,
+      isInstantBooking: false,
       driverRating: 5.0,
     ),
     const RideModel(
@@ -146,7 +146,7 @@ class MockData {
       notes: 'توقف اختياري في لوسيل · مناسب للمستندات والطرود الخفيفة',
       isVerified: true,
       isLadiesOnly: false,
-      isInstantBooking: true,
+      isInstantBooking: false,
       driverRating: 4.9,
     ),
     const RideModel(
@@ -194,7 +194,7 @@ class MockData {
       notes: 'صندوق خلفي واسع للحقائب والطرود المغلفة · انطلاق مباشر في الموعد',
       isVerified: true,
       isLadiesOnly: false,
-      isInstantBooking: true,
+      isInstantBooking: false,
       driverRating: 4.9,
     ),
     const RideModel(
@@ -217,7 +217,7 @@ class MockData {
       notes: 'رحلة هادئة مخصصة للسيدات مع إمكانية توصيل ملفات أو مستلزمات خفيفة',
       isVerified: true,
       isLadiesOnly: true,
-      isInstantBooking: true,
+      isInstantBooking: false,
       driverRating: 5.0,
     ),
     const RideModel(
@@ -241,7 +241,7 @@ class MockData {
       notes: 'خط صباحي يومي للمهندسين والفنيين · أستقبل طرود ومعدات خفيفة بكود OTP',
       isVerified: true,
       isLadiesOnly: false,
-      isInstantBooking: true,
+      isInstantBooking: false,
       driverRating: 4.8,
     ),
     const RideModel(
@@ -265,7 +265,7 @@ class MockData {
       notes: 'التزام دقيق بالوقت ومرور سريع عبر الخور لاستلام أو تسليم الطرود الموثقة',
       isVerified: true,
       isLadiesOnly: false,
-      isInstantBooking: true,
+      isInstantBooking: false,
       driverRating: 4.9,
     ),
     const RideModel(
@@ -289,7 +289,7 @@ class MockData {
       notes: 'تم إتمام الرحلة بنجاح في الموعد المحدد',
       isVerified: true,
       isLadiesOnly: false,
-      isInstantBooking: true,
+      isInstantBooking: false,
       driverRating: 5.0,
       status: 'completed',
     ),

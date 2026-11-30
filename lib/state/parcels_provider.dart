@@ -346,10 +346,7 @@ class ParcelsProvider extends ChangeNotifier {
       deliveryOtp = _generate4DigitOtp();
     }
 
-    final initialStatus =
-        (ride != null && ride.isInstantBooking && resolvedDriverName.isNotEmpty)
-            ? ParcelStatusStep.accepted
-            : ParcelStatusStep.requested;
+    const initialStatus = ParcelStatusStep.requested;
 
     final newParcel = ParcelModel(
       id: 'parcel_${DateTime.now().millisecondsSinceEpoch}',
@@ -477,10 +474,7 @@ class ParcelsProvider extends ChangeNotifier {
     if (deliveryOtp == pickupOtp) {
       deliveryOtp = _generate4DigitOtp();
     }
-    final initialStatus =
-        (ride != null && ride.isInstantBooking && resolvedDriverName.isNotEmpty)
-            ? ParcelStatusStep.accepted
-            : ParcelStatusStep.requested;
+    const initialStatus = ParcelStatusStep.requested;
 
     final newParcel = ParcelModel(
       id: 'parcel_${DateTime.now().millisecondsSinceEpoch}',
@@ -623,7 +617,64 @@ class ParcelsProvider extends ChangeNotifier {
     }
   }
 
-  /// Matches an unassigned standalone route parcel request to a traveler's [RideModel].
+  /// Declines a pending parcel request as a carrier:
+  /// - For pre-selected parcels, persists `cancelled` + `declinedByCarrier: true`
+  ///   and sends a bilingual `parcel_declined` notification to the sender.
+  /// - For open unassigned pool parcels, dismisses locally without cancelling for others.
+  Future<bool> declineParcelRequest({
+    required String parcelId,
+    String? reason,
+  }) async {
+    _lastError = null;
+    final cleanId = parcelId.trim();
+    if (cleanId.isEmpty) {
+      _lastError = 'Invalid parcelId';
+      notifyListeners();
+      return false;
+    }
+
+    final cleanReason = reason?.trim();
+    final repo = AppRepositories.instance.parcels;
+    try {
+      final ok = await repo.declineParcelRequest(
+        parcelId: cleanId,
+        reason: cleanReason,
+      );
+      if (!ok) {
+        _lastError =
+            (repo is FirebaseParcelsRepository && repo.lastError != null)
+                ? repo.lastError
+                : 'Failed to decline parcel request.';
+        notifyListeners();
+        return false;
+      }
+
+      _openRouteParcels.removeWhere((p) => p.id == cleanId);
+      final idx = _parcels.indexWhere((p) => p.id == cleanId);
+      if (idx != -1) {
+        _parcels[idx] = _parcels[idx].copyWith(
+          isCancelled: true,
+          declinedByCarrier: true,
+          declineReason:
+              (cleanReason != null && cleanReason.isNotEmpty) ? cleanReason : null,
+          rawStatus: 'cancelled',
+        );
+      }
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _lastError = e.toString();
+      if (kDebugMode) {
+        debugPrint('[ParcelsProvider] declineParcelRequest($cleanId) failed: $e');
+      }
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Requests a specific traveler's [RideModel] to carry a standalone route parcel
+  /// while keeping status strictly `requested` (NEVER auto-accepting!) and notifying
+  /// the requested traveler for explicit approval.
   void assignTravelerToParcel({
     required String parcelId,
     required RideModel ride,
@@ -635,7 +686,7 @@ class ParcelsProvider extends ChangeNotifier {
     final resolvedFee = ride.parcelPrice > 0 ? ride.parcelPrice : current.fee;
     final resolvedDriverId = (ride.driverId != null && ride.driverId!.trim().isNotEmpty)
         ? ride.driverId!.trim()
-        : (_resolveCurrentAuthUser()?.uid ?? '');
+        : '';
     _parcels[index] = current.copyWith(
       driverId: resolvedDriverId.isNotEmpty ? resolvedDriverId : ride.driverId,
       driverName: ride.driverName,
@@ -643,27 +694,31 @@ class ParcelsProvider extends ChangeNotifier {
       toCity: current.toCity ?? ride.toCity,
       route: resolvedRoute,
       fee: resolvedFee,
-      status: ParcelStatusStep.accepted,
+      status: ParcelStatusStep.requested,
+      rawStatus: ParcelStatusStep.requested.name,
     );
     notifyListeners();
     final repo = AppRepositories.instance.parcels;
-    if (repo is FirebaseParcelsRepository) {
+    if (resolvedDriverId.isNotEmpty) {
       unawaited(
         repo
-            .assignDriver(
+            .requestTravelerForParcel(
               parcelId: parcelId,
               driverId: resolvedDriverId,
               driverName: ride.driverName,
+              route: resolvedRoute,
+              fee: resolvedFee,
             )
             .then((ok) {
           if (!ok) {
-            _lastError = repo.lastError;
+            _lastError =
+                (repo is FirebaseParcelsRepository && repo.lastError != null)
+                    ? repo.lastError
+                    : 'Failed to request traveler for parcel.';
             notifyListeners();
           }
         }),
       );
-    } else {
-      unawaited(repo.updateParcelStatus(parcelId, ParcelStatusStep.accepted));
     }
   }
 

@@ -1536,6 +1536,161 @@ class WorksiteProvider extends ChangeNotifier {
     }
   }
 
+  /// Requester declines an individual pending offer on their worksite request,
+  /// updating local offers/requests state and surfacing [errorMessage] on failure.
+  Future<bool> rejectOffer({
+    required String requestId,
+    required String offerId,
+    String? reason,
+  }) async {
+    _isSubmitting = true;
+    _clearErrorSilently();
+    notifyListeners();
+
+    try {
+      final cleanReqId = requestId.trim();
+      final cleanOfferId = offerId.trim();
+      final cleanReason = reason?.trim();
+
+      if (_isDemoShowcaseMode && _showcaseBundle != null) {
+        final offers = _demoOffersByRequest[cleanReqId];
+        if (offers == null) {
+          throw const WorksiteRepositoryException(
+            code: 'not-found',
+            messageAr: 'العرض المطلوب غير موجود.',
+            messageEn: 'Offer not found.',
+          );
+        }
+        final idx = offers.indexWhere((o) => o.id == cleanOfferId);
+        if (idx < 0) {
+          throw const WorksiteRepositoryException(
+            code: 'not-found',
+            messageAr: 'العرض المطلوب غير موجود.',
+            messageEn: 'Offer not found.',
+          );
+        }
+        final existing = offers[idx];
+        if (existing.status != 'pending') {
+          throw const WorksiteRepositoryException(
+            code: 'failed-precondition',
+            messageAr: 'يمكن رفض العروض المعلقة فقط.',
+            messageEn: 'Only pending offers can be declined.',
+          );
+        }
+        final now = DateTime.now().toUtc();
+        offers[idx] = existing.copyWith(
+          status: 'rejected',
+          isSelected: false,
+          updatedAt: now,
+        );
+        final req = _findShowcaseRequest(cleanReqId);
+        if (req != null) {
+          final remainingCount =
+              offers.where((o) => o.status == 'pending').length;
+          final nextStatus = remainingCount == 0
+              ? WorkRequestStatus.open
+              : WorkRequestStatus.offerReceived;
+          final updatedReq = req.copyWith(
+            status: nextStatus,
+            offerCount: remainingCount,
+            updatedAt: now,
+          );
+          _upsertRequestInCache(updatedReq);
+          final events = _demoEventsByRequest.putIfAbsent(cleanReqId, () => []);
+          events.add(
+            RequestEvent(
+              id: 'demo_evt_reject_${now.microsecondsSinceEpoch}',
+              requestId: cleanReqId,
+              actorId: currentUserId ?? req.requesterId,
+              actorRole: 'requester',
+              eventType: 'offer_rejected',
+              fromStatus: req.status,
+              toStatus: nextStatus,
+              note: (cleanReason != null && cleanReason.isNotEmpty)
+                  ? cleanReason
+                  : 'تم رفض العرض من قبل صاحب الطلب.',
+              metadata: {'offerId': cleanOfferId},
+              createdAt: now,
+            ),
+          );
+          if (_selectedRequest?.id == cleanReqId) {
+            _selectedRequest = updatedReq;
+            _selectedOffers = List.unmodifiable(offers);
+            _selectedEvents = List.unmodifiable(events);
+          }
+        }
+        await _refreshNotifications(notify: false);
+        return true;
+      }
+
+      final ok = await _worksiteRepo.rejectOffer(
+        requestId: cleanReqId,
+        offerId: cleanOfferId,
+        reason: cleanReason,
+      );
+      if (!ok) {
+        _errorMessage = 'تعذر رفض العرض حالياً. / Failed to decline offer.';
+        return false;
+      }
+
+      // Update local selected offers immediately, then refresh from repository.
+      if (_selectedRequest?.id == cleanReqId) {
+        final now = DateTime.now().toUtc();
+        _selectedOffers = _selectedOffers
+            .map(
+              (o) => o.id == cleanOfferId
+                  ? o.copyWith(
+                      status: 'rejected',
+                      isSelected: false,
+                      updatedAt: now,
+                    )
+                  : o,
+            )
+            .toList(growable: false);
+        try {
+          _selectedOffers = await _worksiteRepo.listOffersForRequest(cleanReqId);
+        } catch (_) {}
+        try {
+          _selectedEvents = await _worksiteRepo.listRequestEvents(cleanReqId);
+        } catch (_) {}
+      }
+
+      WorkRequest? refreshedRequest;
+      try {
+        refreshedRequest = await _worksiteRepo.getRequestById(cleanReqId);
+      } catch (_) {}
+      if (refreshedRequest != null) {
+        _upsertRequestInCache(refreshedRequest);
+      } else {
+        final reqIdx =
+            _allLoadedRequests.indexWhere((r) => r.id == cleanReqId);
+        if (reqIdx != -1) {
+          final currentReq = _allLoadedRequests[reqIdx];
+          final remainingCount = _selectedRequest?.id == cleanReqId
+              ? _selectedOffers.where((o) => o.status == 'pending').length
+              : (currentReq.offerCount - 1).clamp(0, 1000);
+          _upsertRequestInCache(
+            currentReq.copyWith(
+              offerCount: remainingCount,
+              status: remainingCount == 0
+                  ? WorkRequestStatus.open
+                  : WorkRequestStatus.offerReceived,
+              updatedAt: DateTime.now().toUtc(),
+            ),
+          );
+        }
+      }
+      await _refreshNotifications(notify: false);
+      return true;
+    } catch (e) {
+      _recordError(e);
+      return false;
+    } finally {
+      _isSubmitting = false;
+      notifyListeners();
+    }
+  }
+
   /// Advances request fulfillment or cancels before pickup, optionally attaching receipt/invoice proof URLs.
   Future<WorkRequest?> advanceStatus({
     required String requestId,
