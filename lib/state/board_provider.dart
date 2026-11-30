@@ -313,13 +313,20 @@ class BoardProvider extends ChangeNotifier {
   }
 
   Future<void> loadMySentOffers() async {
+    final uidAtStart = _boundUserId;
     try {
       final sent = await AppRepositories.instance.board.getMySentOffers();
+      if (_isDisposed || (_isLiveBackendMode && _boundUserId != uidAtStart)) {
+        return;
+      }
       _mySentOfferAds
         ..clear()
         ..addAll(sent);
       notifyListeners();
     } catch (e) {
+      if (_isDisposed || (_isLiveBackendMode && _boundUserId != uidAtStart)) {
+        return;
+      }
       _lastError = e.toString();
       if (kDebugMode) {
         debugPrint('[BoardProvider] loadMySentOffers failed: $e');
@@ -334,6 +341,7 @@ class BoardProvider extends ChangeNotifier {
   /// Fetches live `board_ads` and user-owned ads from [AppRepositories.instance.board].
   /// In live Firebase/production mode, never merges [MockData.initialBoardAds].
   Future<void> loadBoardAds() async {
+    final uidAtStart = _boundUserId;
     _isLoading = true;
     _lastError = null;
     notifyListeners();
@@ -345,6 +353,9 @@ class BoardProvider extends ChangeNotifier {
           repo.getMyAds(),
           repo.getMySentOffers(),
         ]);
+        if (_isDisposed || _boundUserId != uidAtStart) {
+          return;
+        }
         final remoteAds = results[0];
         final remoteMyAds = results[1];
         final remoteSentOffers = results[2];

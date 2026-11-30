@@ -5,7 +5,7 @@ import '../../models/board_ad_model.dart';
 import '../contracts/i_board_repository.dart';
 
 class BoardRepositoryImpl implements IBoardRepository, IBoardLiveRepository {
-  final List<BoardAdModel> _ads = List.from(MockData.initialBoardAds);
+  final List<BoardAdModel> _ads;
   final List<BoardAdModel> _myOffers = [];
   final Map<String, List<BoardOfferModel>> _offersByAd = {};
   final Map<String, StreamController<List<BoardOfferModel>>> _offerControllers =
@@ -13,6 +13,11 @@ class BoardRepositoryImpl implements IBoardRepository, IBoardLiveRepository {
   final StreamController<void> _adsChangeController =
       StreamController<void>.broadcast();
   int _offerSeq = 0;
+
+  BoardRepositoryImpl({bool seedSampleData = true})
+      : _ads = seedSampleData
+            ? List<BoardAdModel>.from(MockData.initialBoardAds)
+            : <BoardAdModel>[];
 
   void _emitAdsChanged() {
     if (!_adsChangeController.isClosed) {

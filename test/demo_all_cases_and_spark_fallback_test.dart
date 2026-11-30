@@ -831,7 +831,7 @@ void main() {
         contains('https://storage.mashwar.qa/invoices/inv_1.jpg'),
       );
 
-      // Verify handover requires Blaze functions (never raw 404)
+      // Spark fallback verifies 6-char handoverCode: throws when missing, rejects wrong code, and completes when valid
       await expectLater(
         () => repo.verifyHandoverCode(
           requestId: 'req_active_1',
@@ -841,9 +841,45 @@ void main() {
         throwsA(
           isA<WorksiteRepositoryException>()
               .having((e) => e.code, 'code', 'failed-precondition')
-              .having((e) => e.messageEn, 'messageEn', contains('Blaze')),
+              .having(
+                (e) => e.messageEn,
+                'messageEn',
+                contains('No handover code is recorded'),
+              ),
         ),
       );
+
+      store.requests['req_handover_ok'] = {
+        ...store.requests['req_active_1']!,
+        'id': 'req_handover_ok',
+        'status': 'delivered_pending_confirmation',
+        'handoverCode': 'T5K9B3',
+      };
+      await expectLater(
+        () => repo.verifyHandoverCode(
+          requestId: 'req_handover_ok',
+          providerId: 'prov_approved',
+          code: 'WRONG9',
+        ),
+        throwsA(
+          isA<WorksiteRepositoryException>()
+              .having((e) => e.code, 'code', 'failed-precondition')
+              .having(
+                (e) => e.messageEn,
+                'messageEn',
+                contains('Invalid handover code'),
+              ),
+        ),
+      );
+      final handoverDone = await repo.verifyHandoverCode(
+        requestId: 'req_handover_ok',
+        providerId: 'prov_approved',
+        code: 'T5K9B3',
+      );
+      expect(handoverDone.verified, isTrue);
+      expect(handoverDone.resultingStatus, WorkRequestStatus.completed);
+      expect(store.requests['req_handover_ok']?['status'], 'completed');
+      expect(store.requests['req_handover_ok']?['isHandoverVerified'], isTrue);
 
       // flagDisputed works in Spark mode
       final disputed = await repo.reportDispute(

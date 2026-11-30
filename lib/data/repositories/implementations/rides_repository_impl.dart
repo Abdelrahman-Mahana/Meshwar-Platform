@@ -6,13 +6,18 @@ import '../../models/ride_model.dart';
 import '../contracts/i_rides_repository.dart';
 
 class RidesRepositoryImpl implements IRidesRepository, IRidesLiveRepository {
-  final List<RideModel> _rides = List.from(MockData.initialRides);
+  final List<RideModel> _rides;
   final List<RideModel> _bookedRides = [];
   final List<BookingModel> _bookings = [];
   final StreamController<void> _bookingsChangeController =
       StreamController<void>.broadcast();
   final StreamController<void> _ridesChangeController =
       StreamController<void>.broadcast();
+
+  RidesRepositoryImpl({bool seedSampleData = true})
+      : _rides = seedSampleData
+            ? List<RideModel>.from(MockData.initialRides)
+            : <RideModel>[];
 
   void _emitRidesChanged() {
     if (!_ridesChangeController.isClosed) {

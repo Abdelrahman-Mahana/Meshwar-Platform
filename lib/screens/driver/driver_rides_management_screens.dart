@@ -368,6 +368,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
   void _confirmCancelRide(BuildContext context, RideModel ride, bool isAr) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -376,7 +377,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
       ),
       builder: (ctx) => SafeArea(
         top: false,
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppDimens.space24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1219,10 +1220,17 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
             };
           }),
         );
+      final mergedPool = <String, ParcelModel>{
+        for (final p in [
+          ...?parcels?.openParcels,
+          ...?parcels?.parcels,
+        ])
+          if (p.id.isNotEmpty) p.id: p,
+      };
       _parcelRequests
         ..clear()
         ..addAll(
-          (parcels?.parcels ?? const <ParcelModel>[])
+          mergedPool.values
               .where((p) =>
                   !p.isCancelled &&
                   !p.isDisputed &&
@@ -1382,7 +1390,8 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
     if (alreadyAccepted) return;
 
     bool ok = true;
-    final knownToProvider = parcels?.parcels.any((p) => p.id == id) ?? false;
+    final knownToProvider = (parcels?.parcels.any((p) => p.id == id) ?? false) ||
+        (parcels?.openParcels.any((p) => p.id == id) ?? false);
     if (parcels != null && (_isLiveMode || knownToProvider)) {
       ok = await parcels.acceptParcelRequest(
         id,
@@ -1443,6 +1452,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
 
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -1451,7 +1461,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
       ),
       builder: (ctx) => SafeArea(
         top: false,
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppDimens.space24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -2346,6 +2356,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
     final isAr = context.read<SettingsProvider>().isArabic;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -2354,7 +2365,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
       ),
       builder: (ctx) => SafeArea(
         top: false,
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppDimens.space24),
           child: Column(
             mainAxisSize: MainAxisSize.min,

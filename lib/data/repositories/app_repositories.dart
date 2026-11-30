@@ -70,10 +70,11 @@ class AppRepositories {
     bool? allowDevMocks,
     bool? seedSampleData,
   }) {
+    final effectiveSeed = seedSampleData ?? true;
     auth = AuthRepositoryImpl(allowDevMocks: allowDevMocks);
-    rides = RidesRepositoryImpl();
-    board = BoardRepositoryImpl();
-    parcels = ParcelsRepositoryImpl();
+    rides = RidesRepositoryImpl(seedSampleData: effectiveSeed);
+    board = BoardRepositoryImpl(seedSampleData: effectiveSeed);
+    parcels = ParcelsRepositoryImpl(seedSampleData: effectiveSeed);
     chat = ChatRepositoryImpl();
     wallet = WalletRepositoryImpl();
     maps = MapsRepositoryImpl();

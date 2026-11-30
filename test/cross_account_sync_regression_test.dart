@@ -1,18 +1,32 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mashwar/core/config/app_environment.dart';
 import 'package:mashwar/data/models/board_ad_model.dart';
+import 'package:mashwar/data/models/booking_model.dart';
 import 'package:mashwar/data/models/chat_message_model.dart';
+import 'package:mashwar/data/models/user_model.dart';
 import 'package:mashwar/data/models/worksite_models.dart';
 import 'package:mashwar/data/repositories/app_repositories.dart';
+import 'package:mashwar/data/repositories/contracts/i_auth_repository.dart';
 import 'package:mashwar/data/repositories/contracts/i_board_repository.dart';
 import 'package:mashwar/data/repositories/contracts/i_chat_repository.dart';
 import 'package:mashwar/data/repositories/contracts/i_worksite_repository.dart';
+import 'package:mashwar/data/repositories/implementations/parcels_repository_impl.dart';
+import 'package:mashwar/data/repositories/implementations/rides_repository_impl.dart';
 import 'package:mashwar/data/repositories/implementations/worksite_repository_impl.dart';
+import 'package:mashwar/screens/driver/driver_rides_management_screens.dart';
+import 'package:mashwar/state/admin_provider.dart';
+import 'package:mashwar/state/auth_provider.dart';
 import 'package:mashwar/state/board_provider.dart';
 import 'package:mashwar/state/chat_provider.dart';
+import 'package:mashwar/state/parcels_provider.dart';
+import 'package:mashwar/state/rides_provider.dart';
+import 'package:mashwar/state/settings_provider.dart';
 import 'package:mashwar/state/worksite_provider.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _StubChatRepo implements IChatRepository {
   int clearCacheCalls = 0;
@@ -348,6 +362,183 @@ class _LiveStreamWorksiteRepo implements IWorksiteRepository {
   }
 }
 
+class _DriverAuthStub implements IAuthRepository {
+  UserModel? _current;
+  _DriverAuthStub(this._current);
+
+  @override
+  bool get isPhoneOtpSupported => false;
+
+  @override
+  Future<String?> currentUid() async => _current?.id;
+
+  @override
+  Future<void> deleteAccount({String? reason}) async {
+    _current = null;
+  }
+
+  @override
+  Future<UserModel?> getCurrentUser() async => _current;
+
+  @override
+  Future<bool> isSignedIn() async => _current != null;
+
+  @override
+  Future<UserModel> loginWithEmail(String email, String password) async =>
+      _current!;
+
+  @override
+  Future<UserModel> registerWithEmail({
+    required String email,
+    required String password,
+    String? fullName,
+    String? phone,
+  }) async =>
+      _current!;
+
+  @override
+  Future<void> sendPasswordReset(String email) async {}
+
+  @override
+  Future<bool> sendPhoneOtp(String phone) async => false;
+
+  @override
+  Future<void> signOut() async {
+    _current = null;
+  }
+
+  @override
+  Future<bool> submitNationalId({
+    required String nationalId,
+    required String idFrontImage,
+    required String idBackImage,
+    required String selfieImage,
+  }) async =>
+      true;
+
+  @override
+  Future<UserModel> updateProfile(UserModel user) async {
+    _current = user;
+    return user;
+  }
+
+  @override
+  Future<UserModel> verifyPhoneOtp(String phone, String code) async =>
+      _current!;
+}
+
+class _SeedableLiveRidesRepo extends RidesRepositoryImpl {
+  final List<BookingModel> _customBookings = [];
+  final StreamController<void> _customBookingsChanged =
+      StreamController<void>.broadcast();
+  int bookRideCallCount = 0;
+
+  _SeedableLiveRidesRepo() : super(seedSampleData: false);
+
+  void seedBooking(BookingModel booking) {
+    _customBookings.removeWhere((b) => b.id == booking.id);
+    _customBookings.insert(0, booking);
+    if (!_customBookingsChanged.isClosed) {
+      _customBookingsChanged.add(null);
+    }
+  }
+
+  @override
+  Future<BookingModel> bookRide({
+    required String rideId,
+    required int seats,
+    required String pickupLocation,
+    required String dropoffLocation,
+  }) async {
+    bookRideCallCount++;
+    final created = await super.bookRide(
+      rideId: rideId,
+      seats: seats,
+      pickupLocation: pickupLocation,
+      dropoffLocation: dropoffLocation,
+    );
+    _customBookings.insert(0, created);
+    if (!_customBookingsChanged.isClosed) {
+      _customBookingsChanged.add(null);
+    }
+    return created;
+  }
+
+  List<BookingModel> _driverSlice(String driverId) =>
+      List<BookingModel>.unmodifiable(
+        _customBookings.where((b) => b.driverId == driverId),
+      );
+
+  @override
+  Future<List<BookingModel>> getBookingsForMyRides(String driverId) async =>
+      _driverSlice(driverId.trim());
+
+  @override
+  Stream<List<BookingModel>> streamBookingsForDriver(String driverId) {
+    final clean = driverId.trim();
+    return Stream<List<BookingModel>>.multi((sub) {
+      sub.add(_driverSlice(clean));
+      final s = _customBookingsChanged.stream.listen((_) {
+        if (!sub.isClosed) sub.add(_driverSlice(clean));
+      });
+      sub.onCancel = s.cancel;
+    });
+  }
+
+  @override
+  Stream<List<BookingModel>> streamDriverBookings(String driverId) =>
+      streamBookingsForDriver(driverId);
+
+  @override
+  Future<bool> respondToBooking({
+    required String bookingId,
+    required String status,
+    String? passengerId,
+    String? rideTitle,
+    String? reason,
+  }) async {
+    final idx = _customBookings.indexWhere((b) => b.id == bookingId);
+    if (idx == -1) return false;
+    final parsed = BookingStatus.values.firstWhere(
+      (e) => e.name == status,
+      orElse: () => status == 'rejected'
+          ? BookingStatus.cancelled
+          : BookingStatus.confirmed,
+    );
+    _customBookings[idx] = _customBookings[idx].copyWith(
+      status: parsed,
+      cancellationReason: reason,
+    );
+    if (!_customBookingsChanged.isClosed) {
+      _customBookingsChanged.add(null);
+    }
+    return true;
+  }
+
+  @override
+  Future<bool> startRide(String rideId) async {
+    final ok = await super.startRide(rideId);
+    for (var i = 0; i < _customBookings.length; i++) {
+      final b = _customBookings[i];
+      if (b.rideId != rideId) continue;
+      if (b.status == BookingStatus.confirmed) {
+        _customBookings[i] = b.copyWith(status: BookingStatus.active);
+      } else if (b.status == BookingStatus.pending) {
+        _customBookings[i] = b.copyWith(
+          status: BookingStatus.cancelled,
+          cancellationReason: 'ride_departed',
+        );
+      }
+    }
+    if (!_customBookingsChanged.isClosed) {
+      _customBookingsChanged.add(null);
+    }
+    return ok;
+  }
+
+  Future<void> dispose() => _customBookingsChanged.close();
+}
+
 void main() {
   tearDown(() {
     AppEnvironment.setFirebaseRuntimeActive(false);
@@ -580,6 +771,273 @@ void main() {
 
         provider.dispose();
         await repo.dispose();
+      },
+    );
+
+    testWidgets(
+      'DriverRequestsScreen accepting a pending booking confirms it, stays on screen (no auto-push to DriverPreTripScreen), and updates Roster & Start bar',
+      (tester) async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        AppEnvironment.setFirebaseRuntimeActive(true);
+        final ridesRepo = _SeedableLiveRidesRepo();
+        final parcelsRepo = ParcelsRepositoryImpl(seedSampleData: false);
+        AppRepositories.instance.configure(
+          ridesRepo: ridesRepo,
+          parcelsRepo: parcelsRepo,
+        );
+
+        const driverUser = UserModel(
+          id: 'driver_live_01',
+          fullName: 'سالم القحطاني',
+          phone: '55998877',
+          gender: UserGender.male,
+          email: 'driver@mashwar.qa',
+          isVerified: true,
+        );
+        final auth = AuthProvider(
+          authRepository: _DriverAuthStub(driverUser),
+          useDevMockAuth: false,
+        );
+        await auth.loginWithEmail('driver@mashwar.qa', 'Pass1234!');
+
+        final rides = RidesProvider(initialUserId: driverUser.id);
+        rides.syncAuthSession(uid: driverUser.id);
+        final parcels = ParcelsProvider(initialUserId: driverUser.id);
+        parcels.syncAuthSession(uid: driverUser.id);
+        final settings = SettingsProvider();
+
+        final published = rides.publishRide(
+          driverId: driverUser.id,
+          driverName: driverUser.fullName,
+          driverCar: 'لاندكروزر 2025',
+          driverPhone: driverUser.phone,
+          fromCity: 'الدوحة',
+          toCity: 'لوسيل',
+          departureTime: '08:00 ص',
+          departureDate: 'اليوم',
+          availableSeats: 3,
+          pricePerSeat: 25,
+        );
+        await tester.pump(const Duration(milliseconds: 450));
+
+        ridesRepo.seedBooking(
+          BookingModel(
+            id: 'bk_pending_01',
+            rideId: published.id,
+            driverId: driverUser.id,
+            passengerId: 'passenger_live_01',
+            passengerName: 'راشد المري',
+            passengerPhone: '55112233',
+            seats: 1,
+            totalPrice: 25,
+            pickupLocation: 'مشيرب',
+            dropoffLocation: 'مارينا لوسيل',
+            status: BookingStatus.pending,
+            otpCode: '4821',
+            createdAt: DateTime.now().toUtc(),
+          ),
+        );
+        await rides.loadDriverBookings(driverId: driverUser.id);
+
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<SettingsProvider>.value(value: settings),
+              ChangeNotifierProvider<AuthProvider>.value(value: auth),
+              ChangeNotifierProvider<RidesProvider>.value(value: rides),
+              ChangeNotifierProvider<ParcelsProvider>.value(value: parcels),
+            ],
+            child: MaterialApp(
+              home: DriverRequestsScreen(ride: published),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Sticky Roster & Start bar is visible initially with 0 confirmed passengers
+        expect(
+          find.byKey(const ValueKey('driver_requests_roster_bar')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('driver_requests_open_roster_btn')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('0 ركاب'), findsOneWidget);
+        expect(find.byType(DriverPreTripScreen), findsNothing);
+
+        // Tap Accept on the pending booking card -> opens passenger details sheet
+        await tester.tap(find.widgetWithText(ElevatedButton, 'قبول'));
+        await tester.pumpAndSettle();
+
+        // Tap Accept inside the confirmation sheet
+        await tester.tap(find.text('قبول').last);
+        await tester.pumpAndSettle();
+
+        // Booking is confirmed, DriverRequestsScreen remains active (NO auto-push to DriverPreTripScreen),
+        // and sticky Roster & Start bar updates to 1 confirmed passenger!
+        expect(find.byType(DriverRequestsScreen), findsOneWidget);
+        expect(find.byType(DriverPreTripScreen), findsNothing);
+        expect(
+          rides.confirmedBookingsForRide(published.id).map((b) => b.id),
+          contains('bk_pending_01'),
+        );
+        expect(find.textContaining('1 ركاب'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        parcels.dispose();
+        rides.dispose();
+        auth.dispose();
+        settings.dispose();
+        await ridesRepo.dispose();
+      },
+    );
+
+    test(
+      'RidesProvider.confirmBooking is idempotent and startRide transitions active -> in_transit with bookingForRide & confirmedBookingsForRide',
+      () async {
+        AppEnvironment.setFirebaseRuntimeActive(true);
+        final ridesRepo = _SeedableLiveRidesRepo();
+        AppRepositories.instance.configure(ridesRepo: ridesRepo);
+
+        final passengerRides = RidesProvider(initialUserId: 'usr_me_01');
+        passengerRides.syncAuthSession(uid: 'usr_me_01');
+
+        final ride = passengerRides.publishRide(
+          driverId: 'driver_01',
+          driverName: 'سالم القحطاني',
+          driverCar: 'برادو 2025',
+          driverPhone: '55998877',
+          fromCity: 'الدوحة',
+          toCity: 'الخور',
+          departureTime: '09:00 ص',
+          departureDate: 'اليوم',
+          availableSeats: 3,
+          pricePerSeat: 30,
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 450));
+
+        // First confirmBooking books 1 seat; second confirmBooking is idempotent (no duplicate booking)
+        final firstOk = await passengerRides.confirmBooking(ride, seats: 1);
+        final secondOk = await passengerRides.confirmBooking(ride, seats: 1);
+        expect(firstOk, isTrue);
+        expect(secondOk, isTrue);
+        expect(ridesRepo.bookRideCallCount, 1);
+        expect(passengerRides.passengerBookings.length, 1);
+        final booked = passengerRides.bookingForRide(ride.id);
+        expect(booked, isNotNull);
+        expect(booked!.rideId, ride.id);
+
+        // Driver view: 1 confirmed booking + 1 lingering pending booking
+        final driverRides = RidesProvider(initialUserId: 'driver_01');
+        driverRides.syncAuthSession(uid: 'driver_01');
+        ridesRepo.seedBooking(
+          BookingModel(
+            id: 'bk_confirmed_a',
+            rideId: ride.id,
+            driverId: 'driver_01',
+            passengerId: 'pass_a',
+            passengerName: 'Passenger A',
+            passengerPhone: '55110011',
+            seats: 1,
+            totalPrice: 30,
+            pickupLocation: 'الدوحة',
+            dropoffLocation: 'الخور',
+            status: BookingStatus.confirmed,
+            otpCode: '1122',
+            createdAt: DateTime.now().toUtc(),
+          ),
+        );
+        ridesRepo.seedBooking(
+          BookingModel(
+            id: 'bk_pending_b',
+            rideId: ride.id,
+            driverId: 'driver_01',
+            passengerId: 'pass_b',
+            passengerName: 'Passenger B',
+            passengerPhone: '55220022',
+            seats: 1,
+            totalPrice: 30,
+            pickupLocation: 'الدوحة',
+            dropoffLocation: 'الخور',
+            status: BookingStatus.pending,
+            otpCode: '3344',
+            createdAt: DateTime.now().toUtc(),
+          ),
+        );
+        await driverRides.loadDriverBookings(driverId: 'driver_01');
+        expect(
+          driverRides.confirmedBookingsForRide(ride.id).map((b) => b.id),
+          containsAll(['bk_confirmed_a', booked.id]),
+        );
+
+        final started = await driverRides.startRide(ride.id);
+        await Future<void>.delayed(Duration.zero);
+        expect(started, isTrue);
+        expect(
+          driverRides.allRides.firstWhere((r) => r.id == ride.id).status,
+          'in_transit',
+        );
+        final activeConfirmed = driverRides.confirmedBookingsForRide(ride.id);
+        expect(activeConfirmed.length, 2);
+        expect(
+          activeConfirmed.every((b) => b.status == BookingStatus.active),
+          isTrue,
+        );
+        final cancelledPending = driverRides.driverBookings
+            .firstWhere((b) => b.id == 'bk_pending_b');
+        expect(cancelledPending.status, BookingStatus.cancelled);
+        expect(cancelledPending.cancellationReason, 'ride_departed');
+
+        passengerRides.dispose();
+        driverRides.dispose();
+        await ridesRepo.dispose();
+      },
+    );
+
+    test(
+      'AdminProvider live config state updates isMaintenanceMode, broadcastBanner, and thresholds cleanly',
+      () {
+        final admin = AdminProvider.forTesting();
+        expect(admin.isMaintenanceMode, isFalse);
+        expect(admin.broadcastBanner.isEnabled, isFalse);
+
+        admin.applyPlatformConfigForTesting({
+          'maintenanceMode': true,
+          'bannerActive': true,
+          'bannerType': 'warning',
+          'bannerAr': 'تحديث مجدول للمنصة الساعة 2 صباحاً',
+          'bannerEn': 'Scheduled platform upgrade at 2:00 AM',
+          'thresholds': {'match_radius_m': '4500'},
+        });
+
+        expect(admin.isMaintenanceMode, isTrue);
+        expect(admin.broadcastBanner.isEnabled, isTrue);
+        expect(admin.broadcastBanner.severity, 'warning');
+        expect(
+          admin.broadcastBanner.messageAr,
+          'تحديث مجدول للمنصة الساعة 2 صباحاً',
+        );
+        expect(
+          admin.broadcastBanner.messageEn,
+          'Scheduled platform upgrade at 2:00 AM',
+        );
+        expect(
+          admin.settingsList
+              .firstWhere((s) => s.key == 'match_radius_m')
+              .value,
+          '4500',
+        );
+
+        admin.applyPlatformConfigForTesting({
+          'maintenanceMode': false,
+          'bannerActive': false,
+        });
+        expect(admin.isMaintenanceMode, isFalse);
+        expect(admin.broadcastBanner.isEnabled, isFalse);
+
+        admin.dispose();
       },
     );
   });

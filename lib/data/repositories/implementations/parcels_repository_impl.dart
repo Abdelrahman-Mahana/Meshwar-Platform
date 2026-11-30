@@ -5,9 +5,13 @@ import '../../mock_data.dart';
 import '../contracts/i_parcels_repository.dart';
 
 class ParcelsRepositoryImpl implements IParcelsRepository, IParcelsLiveRepository {
-  final List<ParcelModel> _parcels = [MockData.activeParcel];
+  final List<ParcelModel> _parcels;
   final StreamController<void> _changeController =
       StreamController<void>.broadcast();
+
+  ParcelsRepositoryImpl({bool seedSampleData = true})
+      : _parcels =
+            seedSampleData ? [MockData.activeParcel] : <ParcelModel>[];
 
   void _emitChanged() {
     if (!_changeController.isClosed) {
@@ -102,7 +106,17 @@ class ParcelsRepositoryImpl implements IParcelsRepository, IParcelsLiveRepositor
   Stream<List<ParcelModel>> streamParcelsForUser(String uid) {
     final cleanUid = uid.trim();
     if (cleanUid.isEmpty) return Stream<List<ParcelModel>>.value(const []);
-    List<ParcelModel> snapshot() => List<ParcelModel>.unmodifiable(_parcels);
+    List<ParcelModel> snapshot() => List<ParcelModel>.unmodifiable(
+          _parcels.where(
+            (p) =>
+                p.senderId == cleanUid ||
+                p.driverId == cleanUid ||
+                (p.status == ParcelStatusStep.requested &&
+                    !p.isCancelled &&
+                    !p.isDisputed &&
+                    (p.driverId == null || p.driverId!.trim().isEmpty)),
+          ),
+        );
     return Stream<List<ParcelModel>>.multi((subscriber) {
       subscriber.add(snapshot());
       final sub = _changeController.stream.listen((_) {

@@ -40,6 +40,7 @@ class ParcelsProvider extends ChangeNotifier {
 
   String? _boundUserId;
   final List<ParcelModel> _parcels = [];
+  final List<ParcelModel> _openRouteParcels = [];
   final Map<String, ParcelDisputeRecord> _disputes = {};
   bool _isLoading = false;
   String? _lastError;
@@ -62,6 +63,29 @@ class ParcelsProvider extends ChangeNotifier {
     _activeStreamUid = null;
   }
 
+  void _partitionLiveParcels(Iterable<ParcelModel> incoming, String uid) {
+    final owned = <String, ParcelModel>{};
+    final openPool = <String, ParcelModel>{};
+    for (final p in incoming) {
+      if (p.id.isEmpty) continue;
+      final isOwned = p.senderId == uid || p.driverId == uid;
+      if (isOwned) {
+        owned[p.id] = p;
+      } else if (p.status == ParcelStatusStep.requested &&
+          !p.isCancelled &&
+          !p.isDisputed &&
+          (p.driverId == null || p.driverId!.trim().isEmpty)) {
+        openPool[p.id] = p;
+      }
+    }
+    _parcels
+      ..clear()
+      ..addAll(owned.values);
+    _openRouteParcels
+      ..clear()
+      ..addAll(openPool.values);
+  }
+
   void _bindLiveStream(String uid) {
     if (!_isLiveBackendMode || AppEnvironment.useDevMocks) return;
     if (_activeStreamUid == uid && _parcelsSub != null) return;
@@ -73,9 +97,7 @@ class ParcelsProvider extends ChangeNotifier {
       _parcelsSub = repo.streamParcelsForUser(uid).listen(
         (remote) {
           if (_isDisposed || _boundUserId != uid) return;
-          _parcels
-            ..clear()
-            ..addAll(remote);
+          _partitionLiveParcels(remote, uid);
           notifyListeners();
         },
         onError: (Object e) {
@@ -103,11 +125,15 @@ class ParcelsProvider extends ChangeNotifier {
     final uidChanged = previousUid != normalizedNext;
     final shouldClearOnNull = normalizedNext == null &&
         (_isLiveBackendMode || uidChanged) &&
-        (_parcels.isNotEmpty || _disputes.isNotEmpty || _parcelsSub != null);
+        (_parcels.isNotEmpty ||
+            _openRouteParcels.isNotEmpty ||
+            _disputes.isNotEmpty ||
+            _parcelsSub != null);
 
     if (uidChanged || shouldClearOnNull) {
       _cancelLiveSubscription();
       _parcels.clear();
+      _openRouteParcels.clear();
       _disputes.clear();
       _lastError = null;
       notifyListeners();
@@ -139,17 +165,21 @@ class ParcelsProvider extends ChangeNotifier {
   }
 
   List<ParcelModel> get parcels => List.unmodifiable(_parcels);
-  List<ParcelModel> get openParcels => List.unmodifiable(
-        _parcels.where(
-          (p) =>
-              p.status == ParcelStatusStep.requested &&
-              !p.isCancelled &&
-              !p.isDisputed &&
-              (p.driverId == null ||
-                  p.driverId!.trim().isEmpty ||
-                  p.driverId == _boundUserId),
-        ),
-      );
+  List<ParcelModel> get openParcels {
+    final byId = <String, ParcelModel>{};
+    for (final p in [..._openRouteParcels, ..._parcels]) {
+      if (p.id.isNotEmpty &&
+          p.status == ParcelStatusStep.requested &&
+          !p.isCancelled &&
+          !p.isDisputed &&
+          (p.driverId == null ||
+              p.driverId!.trim().isEmpty ||
+              p.driverId == _boundUserId)) {
+        byId.putIfAbsent(p.id, () => p);
+      }
+    }
+    return List.unmodifiable(byId.values);
+  }
   List<ParcelModel> get mySentParcels => List.unmodifiable(
         _parcels.where(
           (p) => _boundUserId != null && p.senderId == _boundUserId,
@@ -197,12 +227,17 @@ class ParcelsProvider extends ChangeNotifier {
   }
 
   /// Loads parcels from [AppRepositories.instance.parcels].
-  /// In live Firebase/production mode, never merges [MockData.initialParcels].
+  /// In live Firebase/production mode, never merges [MockData.initialParcels]
+  /// and strictly isolates user-owned parcels per [_boundUserId].
   Future<void> loadParcels() async {
+    final uidAtStart = _boundUserId;
     _isLoading = true;
     notifyListeners();
     try {
       final remote = await AppRepositories.instance.parcels.getParcels();
+      if (_isDisposed || (_isLiveBackendMode && _boundUserId != uidAtStart)) {
+        return;
+      }
       final mergedById = <String, ParcelModel>{};
       for (final p in remote) {
         if (p.id.isNotEmpty) {
@@ -218,10 +253,15 @@ class ParcelsProvider extends ChangeNotifier {
         for (final seed in MockData.initialParcels) {
           mergedById.putIfAbsent(seed.id, () => seed);
         }
+        _parcels
+          ..clear()
+          ..addAll(mergedById.values);
+      } else if (uidAtStart == null || uidAtStart.isEmpty) {
+        _parcels.clear();
+        _openRouteParcels.clear();
+      } else {
+        _partitionLiveParcels(mergedById.values, uidAtStart);
       }
-      _parcels
-        ..clear()
-        ..addAll(mergedById.values);
     } catch (_) {
       if (!_isLiveBackendMode && _parcels.isEmpty) {
         _parcels.addAll(MockData.initialParcels);
@@ -335,11 +375,16 @@ class ParcelsProvider extends ChangeNotifier {
       rawStatus: initialStatus.name,
     );
     _lastError = null;
+    final uidAtSend = _boundUserId;
     _parcels.insert(0, newParcel);
     notifyListeners();
     unawaited(
       AppRepositories.instance.parcels.createParcel(newParcel).then(
         (persisted) {
+          if (_isDisposed ||
+              (_isLiveBackendMode && _boundUserId != uidAtSend)) {
+            return;
+          }
           final idx = _parcels.indexWhere((p) => p.id == persisted.id);
           if (idx != -1) {
             _parcels[idx] = persisted;
@@ -347,6 +392,10 @@ class ParcelsProvider extends ChangeNotifier {
           }
         },
         onError: (Object e) {
+          if (_isDisposed ||
+              (_isLiveBackendMode && _boundUserId != uidAtSend)) {
+            return;
+          }
           _lastError = e.toString();
           if (kDebugMode) {
             debugPrint('[ParcelsProvider] sendParcel(${newParcel.id}) failed: $e');
@@ -516,13 +565,24 @@ class ParcelsProvider extends ChangeNotifier {
                     : MockData.currentUser.fullName));
 
     final index = _parcels.indexWhere((p) => p.id == cleanId);
-    final previous = index != -1 ? _parcels[index] : null;
-    if (index != -1 && previous != null) {
-      _parcels[index] = previous.copyWith(
+    final openIndex =
+        index == -1 ? _openRouteParcels.indexWhere((p) => p.id == cleanId) : -1;
+    final previous = index != -1
+        ? _parcels[index]
+        : (openIndex != -1 ? _openRouteParcels[openIndex] : null);
+    final promotedFromOpen = index == -1 && openIndex != -1;
+    if (previous != null) {
+      final accepted = previous.copyWith(
         driverId: resolvedDriverId.isNotEmpty ? resolvedDriverId : previous.driverId,
         driverName: resolvedDriverName,
         status: ParcelStatusStep.accepted,
       );
+      if (index != -1) {
+        _parcels[index] = accepted;
+      } else {
+        _openRouteParcels.removeAt(openIndex);
+        _parcels.insert(0, accepted);
+      }
       notifyListeners();
     }
 
@@ -534,7 +594,10 @@ class ParcelsProvider extends ChangeNotifier {
         driverName: resolvedDriverName,
       );
       if (!ok) {
-        if (index != -1 && previous != null && index < _parcels.length) {
+        if (promotedFromOpen && previous != null) {
+          _parcels.removeWhere((p) => p.id == cleanId);
+          _openRouteParcels.insert(0, previous);
+        } else if (index != -1 && previous != null && index < _parcels.length) {
           _parcels[index] = previous;
         }
         _lastError = (repo is FirebaseParcelsRepository && repo.lastError != null)
@@ -545,7 +608,10 @@ class ParcelsProvider extends ChangeNotifier {
       }
       return true;
     } catch (e) {
-      if (index != -1 && previous != null && index < _parcels.length) {
+      if (promotedFromOpen && previous != null) {
+        _parcels.removeWhere((p) => p.id == cleanId);
+        _openRouteParcels.insert(0, previous);
+      } else if (index != -1 && previous != null && index < _parcels.length) {
         _parcels[index] = previous;
       }
       _lastError = e.toString();

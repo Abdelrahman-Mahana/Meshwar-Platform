@@ -5436,6 +5436,12 @@ class AdminProvider extends ChangeNotifier {
     _worksiteProviders = merged;
   }
 
+  @visibleForTesting
+  void applyPlatformConfigForTesting(Map<String, dynamic> data) {
+    _applyPlatformConfigDoc(data);
+    notifyListeners();
+  }
+
   void _applyPlatformConfigDoc(Map<String, dynamic> data) {
     final bannerAr =
         (data['bannerAr'] ?? data['broadcastBannerAr'] ?? '').toString();
