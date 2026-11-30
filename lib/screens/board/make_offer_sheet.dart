@@ -577,6 +577,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           note: _noteController.text.trim(),
                           driverName: auth?.user.fullName,
                           driverId: auth?.user.id,
+                          driverPhone: auth?.user.phone,
                           timeText: currentAd.timeText,
                         );
                         if (!mounted) return;

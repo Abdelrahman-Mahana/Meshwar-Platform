@@ -15,6 +15,7 @@ import '../../data/models/parcel_model.dart';
 import '../../data/models/ride_model.dart';
 import '../../data/models/user_model.dart';
 import '../../data/models/worksite_models.dart';
+import '../../data/repositories/app_repositories.dart';
 import '../../state/auth_provider.dart';
 import '../../state/board_provider.dart';
 import '../../state/parcels_provider.dart';
@@ -24,10 +25,14 @@ import '../../state/worksite_provider.dart';
 import '../auth/welcome_screen.dart';
 import '../board/board_extra_screens.dart';
 import '../chat/chat_screen.dart';
+import '../driver/driver_onboarding_screens.dart';
 import '../driver/driver_rides_management_screens.dart';
+import '../parcel/parcel_dispute_screen.dart';
 import '../parcel/parcel_tracking_screen.dart';
 import '../settings/settings_screen.dart';
 import '../trip/active_trip_screen.dart';
+import '../trips/trips_and_parcels_hub_screen.dart';
+import '../wallet/wallet_screen.dart';
 import '../worksite/provider_profile_screen.dart';
 import '../worksite/work_request_details_screen.dart';
 
@@ -1883,11 +1888,61 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
 
   (IconData, Color, Color) _iconForType(String type) {
     final normalized = type.trim().toLowerCase();
-    if (normalized.contains('chat') || normalized.contains('message')) {
+    if (normalized == 'chat_message' ||
+        normalized.contains('chat') ||
+        normalized.contains('message')) {
       return (
         Icons.chat_bubble_outline_rounded,
         AppColors.navy,
         AppColors.slateBg,
+      );
+    }
+    if (normalized.contains('dispute') ||
+        normalized.contains('admin_dispute')) {
+      return (
+        Icons.report_problem_outlined,
+        AppColors.danger,
+        AppColors.dangerBg,
+      );
+    }
+    if (normalized.contains('payout') ||
+        normalized.contains('wallet') ||
+        normalized.contains('settlement')) {
+      return (
+        Icons.account_balance_wallet_outlined,
+        AppColors.emerald,
+        AppColors.emeraldSurface,
+      );
+    }
+    if (normalized.contains('verification') ||
+        normalized.contains('kyc') ||
+        normalized.contains('verified')) {
+      final rejected = normalized.contains('reject');
+      return (
+        Icons.verified_user_outlined,
+        rejected ? AppColors.danger : AppColors.teal,
+        rejected ? AppColors.dangerBg : AppColors.tealSurface,
+      );
+    }
+    if (normalized == 'ride_reminder' || normalized.contains('reminder')) {
+      return (
+        Icons.alarm_rounded,
+        AppColors.warning,
+        AppColors.warningBg,
+      );
+    }
+    if (normalized == 'ride_started') {
+      return (
+        Icons.play_circle_outline_rounded,
+        AppColors.teal,
+        AppColors.tealSurface,
+      );
+    }
+    if (normalized == 'ride_completed') {
+      return (
+        Icons.task_alt_rounded,
+        AppColors.emerald,
+        AppColors.emeraldSurface,
       );
     }
     if (normalized.contains('booking') || normalized.contains('ride')) {
@@ -1897,40 +1952,36 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
         AppColors.slateBg,
       );
     }
-    if (normalized.contains('parcel')) {
+    if (normalized.startsWith('parcel_') || normalized.contains('parcel')) {
       return (
         Icons.inventory_2_outlined,
         AppColors.teal,
         AppColors.tealSurface,
       );
     }
+    if (normalized.startsWith('worksite_offer_') ||
+        normalized.startsWith('board_offer_') ||
+        normalized.contains('offer')) {
+      final rejected =
+          normalized.contains('reject') || normalized.contains('declin');
+      return (
+        Icons.local_offer_outlined,
+        rejected ? AppColors.danger : AppColors.teal,
+        rejected ? AppColors.dangerBg : AppColors.tealSurface,
+      );
+    }
     switch (normalized) {
-      case 'new_offer':
-      case 'board_offer':
-      case 'offer_accepted':
-      case 'offer_rejected':
-        return (
-          Icons.local_offer_outlined,
-          AppColors.teal,
-          AppColors.tealSurface,
-        );
       case 'handover_pending':
         return (
-          Icons.verified_user_outlined,
+          Icons.qr_code_2_rounded,
           AppColors.teal,
           AppColors.tealSurface,
-        );
-      case 'dispute_alert':
-        return (
-          Icons.report_problem_outlined,
-          AppColors.danger,
-          AppColors.dangerBg,
         );
       case 'request_completed':
         return (
           Icons.task_alt_rounded,
-          AppColors.teal,
-          AppColors.tealSurface,
+          AppColors.emerald,
+          AppColors.emeraldSurface,
         );
       case 'status_update':
       default:
@@ -1940,6 +1991,29 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
           AppColors.slateBg,
         );
     }
+  }
+
+  /// Extracts an entity ID from `targetRoute` such as `/rides/<id>`,
+  /// `/parcels/<id>`, `/work-requests/<id>`, `/chat/<id>`, or `/board/<id>`.
+  String? _extractRouteEntityId(String? targetRoute, String prefix) {
+    final raw = targetRoute?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    final cleanPath = raw.split('?').first.split('#').first;
+    final normalizedPrefix = prefix.endsWith('/') ? prefix : '$prefix/';
+    final idx = cleanPath.indexOf(normalizedPrefix);
+    if (idx == -1) return null;
+    final remainder = cleanPath.substring(idx + normalizedPrefix.length);
+    final segments = remainder
+        .split('/')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (segments.isEmpty) return null;
+    final candidate = segments.first;
+    if (candidate == 'active' || candidate == 'list' || candidate == 'new') {
+      return null;
+    }
+    return candidate;
   }
 
   String _formatTimestamp(DateTime createdAt, bool isAr) {
@@ -2284,26 +2358,68 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                               final n = displayed[index];
                               final visual = _iconForType(n.type);
                               final isUnread = !n.isRead;
-                              final reqId = n.requestId?.trim();
-                              final adId = n.adId?.trim();
-                              final convId = n.conversationId?.trim();
-                              final rideId = n.rideId?.trim();
-                              final bookingId = n.bookingId?.trim();
-                              final parcelId = n.parcelId?.trim();
+                              final reqId = (n.requestId?.trim().isNotEmpty == true)
+                                  ? n.requestId!.trim()
+                                  : _extractRouteEntityId(
+                                      n.targetRoute,
+                                      '/work-requests',
+                                    );
+                              final adId = (n.adId?.trim().isNotEmpty == true)
+                                  ? n.adId!.trim()
+                                  : _extractRouteEntityId(
+                                      n.targetRoute,
+                                      '/board',
+                                    );
+                              final convId =
+                                  (n.conversationId?.trim().isNotEmpty == true)
+                                      ? n.conversationId!.trim()
+                                      : _extractRouteEntityId(
+                                          n.targetRoute,
+                                          '/chat',
+                                        );
+                              final rideId = (n.rideId?.trim().isNotEmpty == true)
+                                  ? n.rideId!.trim()
+                                  : _extractRouteEntityId(
+                                      n.targetRoute,
+                                      '/rides',
+                                    );
+                              final bookingId =
+                                  (n.bookingId?.trim().isNotEmpty == true)
+                                      ? n.bookingId!.trim()
+                                      : null;
+                              final parcelId =
+                                  (n.parcelId?.trim().isNotEmpty == true)
+                                      ? n.parcelId!.trim()
+                                      : _extractRouteEntityId(
+                                          n.targetRoute,
+                                          '/parcels',
+                                        );
                               final cat = n.category.trim().toLowerCase();
-                              final hasRequestTarget =
-                                  (reqId != null && reqId.isNotEmpty) ||
-                                      (adId != null && adId.isNotEmpty) ||
-                                      (convId != null && convId.isNotEmpty) ||
-                                      (rideId != null && rideId.isNotEmpty) ||
-                                      (bookingId != null &&
-                                          bookingId.isNotEmpty) ||
-                                      (parcelId != null &&
-                                          parcelId.isNotEmpty) ||
-                                      cat == 'chat' ||
-                                      cat == 'board' ||
-                                      cat == 'rides' ||
-                                      cat == 'parcels';
+                              final typeLower = n.type.trim().toLowerCase();
+                              final routeLower =
+                                  (n.targetRoute ?? '').trim().toLowerCase();
+                              final hasRequestTarget = reqId != null ||
+                                  adId != null ||
+                                  convId != null ||
+                                  rideId != null ||
+                                  bookingId != null ||
+                                  parcelId != null ||
+                                  cat == 'chat' ||
+                                  cat == 'board' ||
+                                  cat == 'rides' ||
+                                  cat == 'parcels' ||
+                                  cat == 'wallet' ||
+                                  cat == 'payout' ||
+                                  cat == 'provider_kyc' ||
+                                  cat == 'admin_verification' ||
+                                  cat == 'verification' ||
+                                  cat == 'admin_dispute' ||
+                                  cat == 'dispute' ||
+                                  typeLower.contains('wallet') ||
+                                  typeLower.contains('payout') ||
+                                  typeLower.contains('kyc') ||
+                                  typeLower.contains('verification') ||
+                                  typeLower.contains('dispute');
 
                               void markSingleReadOnly() {
                                 if (!isUnread) return;
@@ -2325,22 +2441,90 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                   );
                               }
 
-                              void openNotificationTarget() {
+                              Future<void> openNotificationTarget() async {
                                 worksite?.markNotificationRead(n.id);
                                 final nav = Navigator.of(context);
+                                final currentUid = Provider.of<AuthProvider?>(
+                                  context,
+                                  listen: false,
+                                )?.user.id.trim();
 
-                                // 1. Chat / Messages notifications
-                                if ((convId != null && convId.isNotEmpty) ||
+                                // 1. Wallet & Payouts notifications
+                                if (cat == 'wallet' ||
+                                    cat == 'payout' ||
+                                    typeLower.contains('wallet') ||
+                                    typeLower.contains('payout') ||
+                                    routeLower.startsWith('/wallet')) {
+                                  nav.push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const WalletScreen(),
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                // 2. Provider KYC / Driver Verification notifications
+                                if (cat == 'provider_kyc' ||
+                                    cat == 'admin_verification' ||
+                                    cat == 'verification' ||
+                                    typeLower.contains('kyc') ||
+                                    typeLower.contains('verification')) {
+                                  final isDriverDoc =
+                                      typeLower.contains('driver') ||
+                                          routeLower.contains('driver');
+                                  nav.push(
+                                    MaterialPageRoute(
+                                      builder: (_) => isDriverDoc
+                                          ? const DriverVerificationStepsScreen()
+                                          : const ProviderProfileScreen(),
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                // 3. Admin / User Dispute notifications
+                                if (cat == 'admin_dispute' ||
+                                    cat == 'dispute' ||
+                                    typeLower.contains('dispute')) {
+                                  if (reqId != null) {
+                                    nav.push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            WorkRequestDetailsScreen(
+                                          requestId: reqId,
+                                        ),
+                                      ),
+                                    );
+                                  } else if (parcelId != null) {
+                                    nav.push(
+                                      MaterialPageRoute(
+                                        builder: (_) => ParcelDisputeScreen(
+                                          reportId: parcelId,
+                                          parcelId: parcelId,
+                                        ),
+                                      ),
+                                    );
+                                  } else {
+                                    nav.push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const HelpSupportScreen(),
+                                      ),
+                                    );
+                                  }
+                                  return;
+                                }
+
+                                // 4. Chat / Messages notifications
+                                if (convId != null ||
                                     cat == 'chat' ||
-                                    n.type.toLowerCase().contains('chat') ||
-                                    n.type.toLowerCase().contains('message')) {
+                                    typeLower == 'chat_message' ||
+                                    typeLower.contains('chat') ||
+                                    typeLower.contains('message')) {
                                   nav.push(
                                     MaterialPageRoute(
                                       builder: (_) => ChatScreen(
-                                        chatId: (convId != null &&
-                                                convId.isNotEmpty)
-                                            ? convId
-                                            : null,
+                                        chatId: convId,
                                         recipientId: n.senderId,
                                         driverName:
                                             (n.senderName?.trim().isNotEmpty ==
@@ -2354,25 +2538,22 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                         tripRoute: n.localizedTitle(
                                           isArabic: isAr,
                                         ),
-                                        contextType: 'chat',
-                                        contextId: convId,
                                       ),
                                     ),
                                   );
                                   return;
                                 }
 
-                                // 2. Board Ads & Offers notifications
-                                if ((adId != null && adId.isNotEmpty) ||
-                                    cat == 'board') {
+                                // 5. Board Ads & Offers notifications
+                                if (adId != null ||
+                                    cat == 'board' ||
+                                    typeLower.startsWith('board_')) {
                                   final board = Provider.of<BoardProvider?>(
                                     context,
                                     listen: false,
                                   );
                                   BoardAdModel? matchedAd;
-                                  if (board != null &&
-                                      adId != null &&
-                                      adId.isNotEmpty) {
+                                  if (board != null && adId != null) {
                                     for (final candidate in [
                                       ...board.myAds,
                                       ...board.allAds,
@@ -2384,7 +2565,8 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                       }
                                     }
                                   }
-                                  if (matchedAd != null) {
+                                  if (matchedAd != null &&
+                                      matchedAd.isOwnedBy(currentUid)) {
                                     nav.push(
                                       MaterialPageRoute(
                                         builder: (_) =>
@@ -2394,26 +2576,27 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                   } else {
                                     nav.push(
                                       MaterialPageRoute(
-                                        builder: (_) => const MyBoardAdsScreen(),
+                                        builder: (_) => const MyBoardAdsScreen(
+                                          initialTab: 1,
+                                        ),
                                       ),
                                     );
                                   }
                                   return;
                                 }
 
-                                // 3. Rides / Bookings notifications
-                                if ((rideId != null && rideId.isNotEmpty) ||
-                                    (bookingId != null &&
-                                        bookingId.isNotEmpty) ||
-                                    cat == 'rides') {
+                                // 6. Rides / Bookings / Ride Reminder notifications
+                                if (rideId != null ||
+                                    bookingId != null ||
+                                    cat == 'rides' ||
+                                    typeLower.startsWith('ride_') ||
+                                    typeLower.contains('booking')) {
                                   final rides = Provider.of<RidesProvider?>(
                                     context,
                                     listen: false,
                                   );
                                   RideModel? matchedRide;
-                                  if (rides != null &&
-                                      rideId != null &&
-                                      rideId.isNotEmpty) {
+                                  if (rides != null && rideId != null) {
                                     for (final r in [
                                       ...rides.myPublishedRides,
                                       ...rides.bookedRides,
@@ -2425,27 +2608,35 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                       }
                                     }
                                   }
-                                  final currentUid =
-                                      Provider.of<AuthProvider?>(
-                                    context,
-                                    listen: false,
-                                  )?.user.id.trim();
+                                  if (matchedRide == null && rideId != null) {
+                                    try {
+                                      matchedRide = await AppRepositories
+                                          .instance.rides
+                                          .getRideDetails(rideId);
+                                    } catch (_) {
+                                      matchedRide = null;
+                                    }
+                                  }
+                                  if (!mounted) return;
                                   final isDriverOwner = matchedRide != null &&
                                       currentUid != null &&
                                       currentUid.isNotEmpty &&
-                                      matchedRide.driverId == currentUid;
-                                  if (isDriverOwner ||
-                                      n.type
-                                          .toLowerCase()
-                                          .contains('booking_request') ||
-                                      n.type
-                                          .toLowerCase()
-                                          .contains('new_booking')) {
+                                      matchedRide.driverId?.trim() ==
+                                          currentUid;
+                                  if (isDriverOwner) {
+                                    final targetRide = matchedRide;
+                                    final isPreTrip =
+                                        typeLower == 'ride_reminder' ||
+                                            typeLower == 'ride_started';
                                     nav.push(
                                       MaterialPageRoute(
-                                        builder: (_) => DriverRequestsScreen(
-                                          ride: matchedRide,
-                                        ),
+                                        builder: (_) => isPreTrip
+                                            ? DriverPreTripScreen(
+                                                ride: targetRide,
+                                              )
+                                            : DriverRequestsScreen(
+                                                ride: targetRide,
+                                              ),
                                       ),
                                     );
                                   } else if (matchedRide != null) {
@@ -2461,34 +2652,44 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                     nav.push(
                                       MaterialPageRoute(
                                         builder: (_) =>
-                                            const DriverRequestsScreen(),
+                                            const TripsAndParcelsHubScreen(),
                                       ),
                                     );
                                   }
                                   return;
                                 }
 
-                                // 4. Parcels notifications
-                                if ((parcelId != null && parcelId.isNotEmpty) ||
-                                    cat == 'parcels') {
+                                // 7. Parcels notifications
+                                if (parcelId != null ||
+                                    cat == 'parcels' ||
+                                    typeLower.startsWith('parcel_')) {
                                   final parcels = Provider.of<ParcelsProvider?>(
                                     context,
                                     listen: false,
                                   );
                                   ParcelModel? matchedParcel;
-                                  if (parcels != null) {
-                                    if (parcelId != null &&
-                                        parcelId.isNotEmpty) {
-                                      for (final p in parcels.parcels) {
-                                        if (p.id == parcelId) {
-                                          matchedParcel = p;
-                                          break;
-                                        }
+                                  if (parcels != null && parcelId != null) {
+                                    for (final p in parcels.parcels) {
+                                      if (p.id == parcelId) {
+                                        matchedParcel = p;
+                                        break;
                                       }
                                     }
-                                    matchedParcel ??=
-                                        parcels.currentTrackingParcel;
                                   }
+                                  if (matchedParcel == null &&
+                                      parcelId != null) {
+                                    try {
+                                      matchedParcel = await AppRepositories
+                                          .instance.parcels
+                                          .getParcelDetails(parcelId);
+                                    } catch (_) {
+                                      matchedParcel = null;
+                                    }
+                                  }
+                                  if (!mounted) return;
+                                  matchedParcel ??= (parcelId == null
+                                      ? parcels?.currentTrackingParcel
+                                      : null);
                                   if (matchedParcel != null) {
                                     final targetParcel = matchedParcel;
                                     nav.push(
@@ -2498,12 +2699,22 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                         ),
                                       ),
                                     );
+                                  } else {
+                                    nav.push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const TripsAndParcelsHubScreen(
+                                          initialTabIndex: 1,
+                                          initialRequestFilter: 2,
+                                        ),
+                                      ),
+                                    );
                                   }
                                   return;
                                 }
 
-                                // 5. Worksite Supply requests notifications
-                                if (reqId != null && reqId.isNotEmpty) {
+                                // 8. Worksite Supply requests notifications
+                                if (reqId != null) {
                                   nav.push(
                                     MaterialPageRoute(
                                       builder: (_) => WorkRequestDetailsScreen(

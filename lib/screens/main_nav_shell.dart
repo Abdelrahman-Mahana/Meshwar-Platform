@@ -1399,22 +1399,80 @@ class _MainNavShellState extends State<MainNavShell> {
                 spacing: 8,
                 runSpacing: 6,
                 children: [
-                  OutlinedButton.icon(
-                    style: _activitySecondaryBtnStyle,
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ChatScreen(
-                            driverName: ride.driverName,
-                            driverCar: ride.driverCar,
-                            tripRoute: '${ride.fromCity} ← ${ride.toCity}',
-                          ),
+                  Builder(
+                    builder: (btnCtx) {
+                      final currentUid = Provider.of<AuthProvider?>(
+                        btnCtx,
+                        listen: false,
+                      )?.user.id.trim();
+                      final ridesProv = Provider.of<RidesProvider?>(
+                        btnCtx,
+                        listen: false,
+                      );
+                      final isOwnDriver = isPublished ||
+                          (currentUid != null &&
+                              currentUid.isNotEmpty &&
+                              ride.driverId?.trim() == currentUid);
+                      String? peerId;
+                      String peerName = ride.driverName;
+                      String? peerPhone = ride.driverPhone.trim().isNotEmpty
+                          ? ride.driverPhone.trim()
+                          : null;
+                      if (isOwnDriver) {
+                        final bookings =
+                            ridesProv?.confirmedBookingsForRide(ride.id) ??
+                                const [];
+                        final peerBooking = bookings.isNotEmpty
+                            ? bookings.first
+                            : ridesProv?.bookingForRide(ride.id);
+                        final candidateId = peerBooking?.passengerId.trim();
+                        if (peerBooking != null &&
+                            candidateId != null &&
+                            candidateId.isNotEmpty &&
+                            candidateId != currentUid) {
+                          peerId = candidateId;
+                          peerName = peerBooking.passengerName.trim().isNotEmpty
+                              ? peerBooking.passengerName.trim()
+                              : (isAr ? 'الراكب' : 'Passenger');
+                          peerPhone =
+                              peerBooking.passengerPhone.trim().isNotEmpty
+                                  ? peerBooking.passengerPhone.trim()
+                                  : null;
+                        } else {
+                          return const SizedBox.shrink();
+                        }
+                      } else {
+                        peerId = ride.driverId?.trim();
+                        if (currentUid != null &&
+                            currentUid.isNotEmpty &&
+                            peerId == currentUid) {
+                          return const SizedBox.shrink();
+                        }
+                      }
+                      return OutlinedButton.icon(
+                        style: _activitySecondaryBtnStyle,
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => ChatScreen(
+                                driverName: peerName,
+                                driverCar: ride.driverCar,
+                                driverPhone: peerPhone,
+                                tripRoute: '${ride.fromCity} ← ${ride.toCity}',
+                                recipientId: peerId,
+                                contextType: 'ride',
+                                contextId: ride.id,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 15,
                         ),
+                        label: Text(isAr ? 'محادثة' : 'Chat'),
                       );
                     },
-                    icon: const Icon(Icons.chat_bubble_outline_rounded,
-                        size: 15),
-                    label: Text(isAr ? 'محادثة' : 'Chat'),
                   ),
                   ElevatedButton(
                     style: _activityPrimaryBtnStyle,

@@ -1065,6 +1065,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     bool isAr,
     int index,
   ) {
+    final currentUid = context.watch<AuthProvider?>()?.user.id.trim();
+    final isOwnRide = currentUid != null &&
+        currentUid.isNotEmpty &&
+        ride.driverId?.trim() == currentUid;
     return MashwarFadeSlideIn(
       duration: Duration(milliseconds: 220 + (index.clamp(0, 4) * 25)),
       offsetY: 10,
@@ -1307,39 +1311,40 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     ],
                   ),
                 ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: isAr ? 'محادثة المسافر' : 'Chat Traveler',
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ChatScreen(
-                          driverName: ride.driverName,
-                          driverCar: ride.driverCar,
-                          driverPhone: ride.driverPhone,
-                          tripRoute: context
-                              .trRoute('${ride.fromCity} ← ${ride.toCity}'),
-                          recipientId: ride.driverId,
-                          contextType: 'ride',
-                          contextId: ride.id,
+                if (!isOwnRide)
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: isAr ? 'محادثة المسافر' : 'Chat Traveler',
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ChatScreen(
+                            driverName: ride.driverName,
+                            driverCar: ride.driverCar,
+                            driverPhone: ride.driverPhone,
+                            tripRoute: context
+                                .trRoute('${ride.fromCity} ← ${ride.toCity}'),
+                            recipientId: ride.driverId,
+                            contextType: 'ride',
+                            contextId: ride.id,
+                          ),
                         ),
+                      );
+                    },
+                    icon: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: AppColors.slateBorder),
                       ),
-                    );
-                  },
-                  icon: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: AppColors.slateBorder),
-                    ),
-                    child: const Icon(
-                      Icons.chat_bubble_outline_rounded,
-                      size: 16,
-                      color: AppColors.navy,
+                      child: const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        size: 16,
+                        color: AppColors.navy,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 10),

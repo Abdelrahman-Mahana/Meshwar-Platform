@@ -93,15 +93,22 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
   );
 
   List<String> _extractReferenceImageUrls(WorkRequest req) {
-    final rawNotes = req.itemNotes;
-    if (rawNotes == null || rawNotes.trim().isEmpty) return const [];
     final urls = <String>[];
-    for (final match in _refPhotoPattern.allMatches(rawNotes)) {
-      final candidate = match.group(1)?.trim();
-      if (candidate != null &&
-          candidate.isNotEmpty &&
-          !urls.contains(candidate)) {
-        urls.add(candidate);
+    for (final raw in req.referenceImageUrls) {
+      final clean = raw.trim();
+      if (clean.isNotEmpty && !urls.contains(clean)) {
+        urls.add(clean);
+      }
+    }
+    final rawNotes = req.itemNotes;
+    if (rawNotes != null && rawNotes.trim().isNotEmpty) {
+      for (final match in _refPhotoPattern.allMatches(rawNotes)) {
+        final candidate = match.group(1)?.trim();
+        if (candidate != null &&
+            candidate.isNotEmpty &&
+            !urls.contains(candidate)) {
+          urls.add(candidate);
+        }
       }
     }
     return urls;
@@ -299,6 +306,18 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             if (isRequester && provider.activeHandoverCode != null) ...[
               _buildRequesterHandoverCard(
                   context, provider.activeHandoverCode!, isAr),
+              const SizedBox(height: 14),
+            ],
+
+            // 2b. Contractor / Requester Confirm Receipt & Complete CTA when provider arrived at worksite
+            if (isRequester &&
+                req.status == WorkRequestStatus.deliveredPendingConfirmation) ...[
+              _buildRequesterConfirmReceiptCard(
+                context,
+                provider,
+                req,
+                isAr,
+              ),
               const SizedBox(height: 14),
             ],
 
@@ -779,6 +798,208 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             backgroundColor: AppColors.teal,
             behavior: SnackBarBehavior.floating,
           ),
+        );
+      },
+    );
+  }
+
+  Widget _buildRequesterConfirmReceiptCard(
+    BuildContext context,
+    WorksiteProvider provider,
+    WorkRequest req,
+    bool isAr,
+  ) {
+    final activeCode = provider.activeHandoverCode?.trim();
+    return Container(
+      key: const ValueKey('requester_confirm_receipt_card'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.emeraldSurface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.emerald.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.task_alt_rounded,
+                color: AppColors.emerald,
+                size: 22,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isAr
+                      ? 'وصل المزود بالمواد — بانتظار تأكيد الاستلام'
+                      : 'Provider Arrived — Awaiting Your Receipt Confirmation',
+                  style: AppTypography.title().copyWith(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.navy,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            isAr
+                ? 'بعد فحص المواد ومطابقة فاتورة الشراء في موقع العمل، اضغط أدناه لتأكيد الاستلام وإتمام الطلب رسمياً.'
+                : 'After inspecting the delivered items and store receipt on-site, tap below to confirm receipt and complete the request.',
+            style: AppTypography.bodySmall(color: AppColors.textSecondary)
+                .copyWith(fontSize: 12.5, height: 1.4),
+          ),
+          const SizedBox(height: 12),
+          MashwarButton(
+            key: const ValueKey('requester_confirm_receipt_btn'),
+            text: isAr
+                ? 'تأكيد الاستلام وإتمام الطلب'
+                : 'Confirm Receipt & Complete',
+            isLoading: provider.isSubmitting,
+            icon: const Icon(
+              Icons.verified_rounded,
+              color: Colors.white,
+              size: 18,
+            ),
+            onPressed: () {
+              if (activeCode != null && activeCode.isNotEmpty) {
+                _showRequesterConfirmReceiptSheet(
+                  context,
+                  provider,
+                  req,
+                  activeCode,
+                  isAr,
+                );
+              } else {
+                _showHandoverVerificationModal(context, provider, req, isAr);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showRequesterConfirmReceiptSheet(
+    BuildContext context,
+    WorksiteProvider provider,
+    WorkRequest req,
+    String handoverCode,
+    bool isAr,
+  ) {
+    String? modalErr;
+    bool isSubmittingLocal = false;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppDimens.radiusBottomSheet),
+        ),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (sheetCtx, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 20,
+                bottom: MediaQuery.viewInsetsOf(sheetCtx).bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    isAr
+                        ? 'تأكيد الاستلام وإتمام الطلب'
+                        : 'Confirm Receipt & Complete',
+                    style: AppTypography.title().copyWith(fontSize: 18),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    isAr
+                        ? 'بتأكيد الاستلام ستُغلق عملية التوريد باستخدام رمز التسليم المعتمد ($handoverCode) ويُخطر المزود فوراً.'
+                        : 'Confirming receipt completes this supply request using your verified handover code ($handoverCode) and notifies the provider.',
+                    style: AppTypography.bodySecondary(),
+                  ),
+                  if (modalErr != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.dangerBg,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        modalErr!,
+                        style: AppTypography.label(color: AppColors.danger)
+                            .copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  MashwarButton(
+                    key: const ValueKey('requester_confirm_receipt_submit_btn'),
+                    text: isAr
+                        ? 'نعم، استلمت المواد وأؤكد الإتمام'
+                        : 'Yes, Confirm Receipt & Complete',
+                    isLoading: isSubmittingLocal,
+                    onPressed: () async {
+                      setModalState(() {
+                        isSubmittingLocal = true;
+                        modalErr = null;
+                      });
+                      final result = await provider.verifyHandoverCode(
+                        req.id,
+                        handoverCode,
+                      );
+                      if (!sheetCtx.mounted) return;
+                      if (result != null && result.verified) {
+                        Navigator.of(sheetCtx).pop();
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                isAr
+                                    ? 'تم تأكيد الاستلام وإغلاق الطلب بنجاح!'
+                                    : 'Receipt confirmed and request completed!',
+                              ),
+                              backgroundColor: AppColors.emerald,
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        }
+                      } else {
+                        setModalState(() {
+                          isSubmittingLocal = false;
+                          modalErr = provider.localizedError(isArabic: isAr) ??
+                              (isAr
+                                  ? 'تعذّر إتمام تأكيد الاستلام. حاول مرة أخرى.'
+                                  : 'Failed to confirm receipt. Please try again.');
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: isSubmittingLocal
+                        ? null
+                        : () => Navigator.of(sheetCtx).pop(),
+                    child: Text(
+                      isAr ? 'إلغاء' : 'Cancel',
+                      style: AppTypography.label(color: AppColors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         );
       },
     );

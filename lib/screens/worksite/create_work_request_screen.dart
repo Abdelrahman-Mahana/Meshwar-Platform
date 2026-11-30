@@ -634,6 +634,15 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
         : _selectedArea;
     final photoUrl = _referencePhotoController.text.trim();
     final extraNotes = _instructionsController.text.trim();
+    final uploadedUrls = <String>[
+      if (_uploadedReferencePhoto != null &&
+          _uploadedReferencePhoto!.downloadUrl.trim().isNotEmpty)
+        _uploadedReferencePhoto!.downloadUrl.trim(),
+      if (photoUrl.isNotEmpty &&
+          _isSafeUrl(photoUrl) &&
+          photoUrl != _uploadedReferencePhoto?.downloadUrl.trim())
+        photoUrl,
+    ];
 
     final combinedNotesParts = <String>[
       if (_selectedCategory == 'other' && customCat.isNotEmpty)
@@ -674,6 +683,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
           : null,
       itemNotes: combinedNotesParts.join(' | '),
       requiresPurchaseReceipt: _requiresPurchaseReceipt,
+      referenceImageUrls: uploadedUrls,
       scheduledBy: _computeDeadlineUtc(),
       sourceRequestId: widget.initialDraft?.sourceRequestId,
     );

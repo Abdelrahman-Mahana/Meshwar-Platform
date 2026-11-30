@@ -397,6 +397,35 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final ad = sentOffers[index];
+        final offerStatus = (ad.myOfferStatus ?? 'pending').trim().toLowerCase();
+        final isAccepted = offerStatus == 'accepted';
+        final isRejected =
+            offerStatus == 'rejected' || offerStatus == 'declined';
+        final isWithdrawn = offerStatus == 'withdrawn';
+        final isPending = !isAccepted && !isRejected && !isWithdrawn;
+
+        final Color badgeColor = isAccepted
+            ? AppColors.emerald
+            : isRejected
+                ? AppColors.danger
+                : isWithdrawn
+                    ? AppColors.textSecondary
+                    : AppColors.warning;
+        final Color badgeBg = isAccepted
+            ? AppColors.emeraldSurface
+            : isRejected
+                ? AppColors.dangerBg
+                : isWithdrawn
+                    ? AppColors.slateBg
+                    : AppColors.warningBg;
+        final String badgeLabel = isAccepted
+            ? (isAr ? 'مقبول' : 'Accepted')
+            : isRejected
+                ? (isAr ? 'مرفوض' : 'Declined')
+                : isWithdrawn
+                    ? (isAr ? 'مسحوب' : 'Withdrawn')
+                    : (isAr ? 'بانتظار الرد' : 'Pending');
+
         return MashwarFadeSlideIn(
           offsetY: 10,
           child: Container(
@@ -404,7 +433,11 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-              border: Border.all(color: AppColors.slateBorder),
+              border: Border.all(
+                color: isAccepted
+                    ? AppColors.emerald.withValues(alpha: 0.45)
+                    : AppColors.slateBorder,
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -430,9 +463,31 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                             .copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
-                    MashwarBadge(
-                      type: BadgeType.confirmed,
-                      customLabel: isAr ? 'بانتظار الرد' : 'Offer Sent',
+                    Container(
+                      key: ValueKey('sent_offer_status_${ad.id}'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 3.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: badgeBg,
+                        borderRadius:
+                            BorderRadius.circular(AppDimens.radiusBadge),
+                        border: Border.all(
+                          color: badgeColor.withValues(alpha: 0.25),
+                          width: AppDimens.borderWidth,
+                        ),
+                      ),
+                      child: Text(
+                        badgeLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.label(color: badgeColor).copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11.5,
+                          height: 1.2,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -503,37 +558,39 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                             );
                           },
                         ),
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.navy,
-                            side: const BorderSide(
-                              color: AppColors.slateBorder,
+                        if (isPending) ...[
+                          OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.navy,
+                              side: const BorderSide(
+                                color: AppColors.slateBorder,
+                              ),
+                              visualDensity: VisualDensity.compact,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
-                            visualDensity: VisualDensity.compact,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                            onPressed: () {
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (_) => MakeOfferSheet(ad: ad),
+                              );
+                            },
+                            child: Text(isAr ? 'تعديل' : 'Edit'),
+                          ),
+                          const SizedBox(width: 6),
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.danger,
+                              visualDensity: VisualDensity.compact,
                             ),
+                            onPressed: () => boardProvider.withdrawOffer(ad.id),
+                            icon: const Icon(Icons.undo_rounded, size: 16),
+                            label: Text(isAr ? 'سحب العرض' : 'Withdraw'),
                           ),
-                          onPressed: () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: Colors.transparent,
-                              builder: (_) => MakeOfferSheet(ad: ad),
-                            );
-                          },
-                          child: Text(isAr ? 'تعديل' : 'Edit'),
-                        ),
-                        const SizedBox(width: 6),
-                        TextButton.icon(
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.danger,
-                            visualDensity: VisualDensity.compact,
-                          ),
-                          onPressed: () => boardProvider.withdrawOffer(ad.id),
-                          icon: const Icon(Icons.undo_rounded, size: 16),
-                          label: Text(isAr ? 'سحب العرض' : 'Withdraw'),
-                        ),
+                        ],
                       ],
                     ),
                   ],
@@ -867,9 +924,13 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                 border: Border.all(color: AppColors.slateBorder),
               ),
               child: Text(
-                isAr
-                    ? 'سيتم إغلاق باقي العروض ومشاركة رقم $driverName للتواصل المباشر.'
-                    : 'Other offers will close and $driverName\'s phone will be shared.',
+                driverPhone.trim().isNotEmpty
+                    ? (isAr
+                        ? 'سيتم إغلاق باقي العروض ومشاركة رقم $driverName للتواصل المباشر.'
+                        : 'Other offers will close and $driverName\'s phone will be shared.')
+                    : (isAr
+                        ? 'سيتم إغلاق باقي العروض وفتح المحادثة المباشرة مع $driverName.'
+                        : 'Other offers will close and direct chat with $driverName will remain active.'),
                 style: AppTypography.bodySmall(),
               ),
             ),
@@ -999,36 +1060,46 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        isAr
-                            ? 'رقمه: $_selectedDriverPhone · المسار: $routeText'
-                            : 'Phone: $_selectedDriverPhone · Route: $routeText',
+                        _selectedDriverPhone.trim().isNotEmpty
+                            ? (isAr
+                                ? 'رقمه: $_selectedDriverPhone · المسار: $routeText'
+                                : 'Phone: $_selectedDriverPhone · Route: $routeText')
+                            : (isAr
+                                ? 'المسار: $routeText'
+                                : 'Route: $routeText'),
                         textAlign: TextAlign.center,
                         style: AppTypography.bodySecondary(),
                       ),
                       const SizedBox(height: 24),
-                      MashwarButton(
-                        key: const ValueKey('board_accepted_call_btn'),
-                        text: isAr
-                            ? 'اتصل بـ $_selectedDriverName'
-                            : 'Call $_selectedDriverName',
-                        icon: const Icon(
-                          Icons.phone_rounded,
-                          color: Colors.white,
-                          size: 18,
+                      if (_selectedDriverPhone.trim().isNotEmpty) ...[
+                        MashwarButton(
+                          key: const ValueKey('board_accepted_call_btn'),
+                          text: isAr
+                              ? 'اتصل بـ $_selectedDriverName'
+                              : 'Call $_selectedDriverName',
+                          icon: const Icon(
+                            Icons.phone_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          onPressed: () => _dialBoardContactPhone(
+                            context,
+                            _selectedDriverPhone,
+                            isAr,
+                          ),
                         ),
-                        onPressed: () => _dialBoardContactPhone(
-                          context,
-                          _selectedDriverPhone,
-                          isAr,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
+                        const SizedBox(height: 10),
+                      ],
                       MashwarButton(
                         text: isAr ? 'محادثة مباشرة' : 'Open Chat',
-                        variant: MashwarButtonVariant.secondary,
-                        icon: const Icon(
+                        variant: _selectedDriverPhone.trim().isNotEmpty
+                            ? MashwarButtonVariant.secondary
+                            : MashwarButtonVariant.primary,
+                        icon: Icon(
                           Icons.chat_bubble_outline_rounded,
-                          color: AppColors.navy,
+                          color: _selectedDriverPhone.trim().isNotEmpty
+                              ? AppColors.navy
+                              : Colors.white,
                           size: 18,
                         ),
                         onPressed: () {
@@ -1039,6 +1110,10 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                 driverCar: isAr
                                     ? 'اتفاق عبر اللوحة'
                                     : 'Board Agreement',
+                                driverPhone:
+                                    _selectedDriverPhone.trim().isNotEmpty
+                                        ? _selectedDriverPhone.trim()
+                                        : null,
                                 tripRoute: routeText,
                                 recipientId: _selectedDriverId,
                                 contextType: 'board',
@@ -1362,11 +1437,13 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                                   : (isAr
                                                       ? 'قيد المراجعة'
                                                       : 'Pending');
+                                      final offerPhone =
+                                          offer.driverPhone?.trim() ?? '';
                                       return _buildOfferCard(
                                         context: context,
                                         driverName: offer.driverName,
                                         driverId: offer.driverId,
-                                        driverPhone: '',
+                                        driverPhone: offerPhone,
                                         stats:
                                             '★ ${offer.driverRating.toStringAsFixed(1)} · $statusLabel',
                                         note: offer.note,
@@ -1378,7 +1455,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                             ? () => _confirmSelection(
                                                   context,
                                                   offer.driverName,
-                                                  '',
+                                                  offerPhone,
                                                   offer.price,
                                                   offer.timeText,
                                                   offerId: offer.id,
@@ -1590,6 +1667,9 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                         builder: (_) => ChatScreen(
                           driverName: driverName,
                           driverCar: stats,
+                          driverPhone: driverPhone.trim().isNotEmpty
+                              ? driverPhone.trim()
+                              : null,
                           tripRoute: routeText,
                           recipientId: driverId,
                           contextType: 'board',
@@ -1658,19 +1738,149 @@ class RescheduleRideScreen extends StatefulWidget {
 }
 
 class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
-  int _state = 0; // 0: بانتظار قرارك, 1: تمت الموافقة, 2: اتلغى حجزك
+  int _state = 0; // 0: بانتظار قرارك / اختيار الموعد, 1: تمت الموافقة/التحديث, 2: اتلغى حجزك
+  late DateTime _selectedDate;
+  late TimeOfDay _selectedTime;
+  String? _savedScheduleLabel;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.ride?.departureAt?.toLocal() ??
+        DateTime.now().add(const Duration(hours: 2));
+    _selectedDate = DateTime(initial.year, initial.month, initial.day);
+    _selectedTime = TimeOfDay(hour: initial.hour, minute: initial.minute);
+  }
+
+  String _formatDateIso(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  String _formatDateDisplay(DateTime date, bool isAr) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = today.add(const Duration(days: 1));
+    if (date == today) return isAr ? 'اليوم (${_formatDateIso(date)})' : 'Today (${_formatDateIso(date)})';
+    if (date == tomorrow) return isAr ? 'غداً (${_formatDateIso(date)})' : 'Tomorrow (${_formatDateIso(date)})';
+    return _formatDateIso(date);
+  }
+
+  String _formatTimeLabel(TimeOfDay t, bool isAr) {
+    final hour12 = t.hourOfPeriod == 0 ? 12 : t.hourOfPeriod;
+    final min = t.minute.toString().padLeft(2, '0');
+    final isPm = t.period == DayPeriod.pm;
+    if (isAr) {
+      return '$hour12:$min ${isPm ? "م" : "ص"}';
+    }
+    return '$hour12:$min ${isPm ? "PM" : "AM"}';
+  }
+
+  DateTime _combinedDepartureAt() {
+    return DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      _selectedTime.hour,
+      _selectedTime.minute,
+    );
+  }
+
+  Future<void> _pickDate(bool isAr) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final initial = _selectedDate.isBefore(today) ? today : _selectedDate;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 90)),
+      helpText: isAr ? 'اختر تاريخ الانطلاق الجديد' : 'Select New Departure Date',
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedDate = DateTime(picked.year, picked.month, picked.day);
+      });
+    }
+  }
+
+  Future<void> _pickTime(bool isAr) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _selectedTime,
+      helpText: isAr ? 'اختر وقت الانطلاق الجديد' : 'Select New Departure Time',
+    );
+    if (picked != null && mounted) {
+      setState(() => _selectedTime = picked);
+    }
+  }
+
+  Future<void> _submitDriverReschedule(
+    BuildContext context,
+    RidesProvider? ridesProvider,
+    RideModel targetRide,
+    bool isAr,
+  ) async {
+    if (_isSaving) return;
+    final combined = _combinedDepartureAt();
+    final now = DateTime.now();
+    if (combined.isBefore(now.subtract(const Duration(minutes: 1)))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isAr
+                ? 'يرجى اختيار تاريخ ووقت مستقبلي للرحلة'
+                : 'Please choose a future departure date and time',
+          ),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    final newDate = _formatDateIso(_selectedDate);
+    final newTime = _formatTimeLabel(_selectedTime, isAr);
+
+    setState(() => _isSaving = true);
+    ridesProvider?.rescheduleRide(
+      rideId: targetRide.id,
+      newDate: newDate,
+      newTime: newTime,
+      departureAt: combined,
+    );
+    if (!mounted) return;
+    setState(() {
+      _isSaving = false;
+      _savedScheduleLabel = '$newDate · $newTime';
+      _state = 1;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final settings = Provider.of<SettingsProvider?>(context);
     final isAr = settings?.isArabic ?? context.isArabic;
     final ridesProvider = Provider.of<RidesProvider?>(context);
+    final authProvider = Provider.of<AuthProvider?>(context);
+    final currentUid = authProvider?.user.id.trim();
     final targetRide = widget.ride ?? ridesProvider?.activeBooking;
+    final isDriverOwner = targetRide != null &&
+        currentUid != null &&
+        currentUid.isNotEmpty &&
+        targetRide.driverId?.trim() == currentUid;
     final routeLabel = targetRide != null
         ? context.trRoute('${targetRide.fromCity} ← ${targetRide.toCity}')
         : (isAr ? 'الدوحة ← الخور' : 'Doha → Al Khor');
 
     if (_state == 1) {
+      final scheduleText = _savedScheduleLabel ??
+          (targetRide != null
+              ? '${targetRide.departureDate} · ${targetRide.departureTime}'
+              : (isAr ? 'الجمعة 9:00 ص' : 'Fri 9:00 AM'));
       return Scaffold(
         backgroundColor: AppColors.slateBg,
         body: Center(
@@ -1696,20 +1906,26 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        isAr ? 'تم تحديث موعدك' : 'Schedule Updated',
+                        isAr ? 'تم تحديث موعد الرحلة' : 'Schedule Updated',
                         style: AppTypography.largeTitle(),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        isAr
-                            ? 'تم حفظ موعد الانطلاق الجديد (الجمعة 9:00 ص).'
-                            : 'Trip now departs Friday at 9:00 AM.',
+                        isDriverOwner
+                            ? (isAr
+                                ? 'تم حفظ الموعد الجديد ($scheduleText) وإرسال إشعار لجميع الركاب المؤكدين.'
+                                : 'New departure saved ($scheduleText) and all booked passengers have been notified.')
+                            : (isAr
+                                ? 'تم تأكيد استمرار حجزك على الموعد الجديد ($scheduleText).'
+                                : 'Your booking is confirmed for the updated schedule ($scheduleText).'),
                         textAlign: TextAlign.center,
                         style: AppTypography.bodySecondary(),
                       ),
                       const SizedBox(height: 24),
                       MashwarButton(
-                        text: isAr ? 'عرض الحجز' : 'View Booking',
+                        text: isDriverOwner
+                            ? (isAr ? 'العودة لرحلاتي' : 'Back to My Rides')
+                            : (isAr ? 'عرض الحجز' : 'View Booking'),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                     ],
@@ -1789,7 +2005,9 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          isAr ? 'تغيير موعد الرحلة' : 'Ride Rescheduled',
+          isDriverOwner
+              ? (isAr ? 'تعديل موعد الرحلة' : 'Reschedule Ride')
+              : (isAr ? 'تغيير موعد الرحلة' : 'Ride Rescheduled'),
           style: AppTypography.title(),
         ),
       ),
@@ -1805,122 +2023,20 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 640),
                   child: MashwarFadeSlideIn(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: AppColors.warningBg,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: AppColors.warning.withValues(
-                                    alpha: 0.4,
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                isAr
-                                    ? 'قام السائق بتحديث موعد الانطلاق. يرجى التأكيد أو الإلغاء مجاناً.'
-                                    : 'Driver updated departure time. Confirm or cancel free of charge.',
-                                style: AppTypography.body(color: AppColors.navy)
-                                    .copyWith(fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(
-                                  AppDimens.radiusCard,
-                                ),
-                                border: Border.all(
-                                  color: AppColors.slateBorder,
-                                ),
-                              ),
-                              child: Column(
-                                children: [
-                                  _buildRow(
-                                    isAr ? 'الرحلة' : 'Route',
-                                    routeLabel,
-                                  ),
-                                  const Divider(
-                                    height: 20,
-                                    color: AppColors.slateBorder,
-                                  ),
-                                  _buildRow(
-                                    isAr ? 'الموعد السابق' : 'Previous Time',
-                                    targetRide?.departureTime ??
-                                        (isAr ? 'الجمعة 7:30 ص' : 'Fri 7:30 AM'),
-                                  ),
-                                  const Divider(
-                                    height: 20,
-                                    color: AppColors.slateBorder,
-                                  ),
-                                  _buildRow(
-                                    isAr ? 'الموعد الجديد' : 'New Time',
-                                    isAr ? 'الجمعة 9:00 ص' : 'Fri 9:00 AM',
-                                    isHighlighted: true,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              isAr
-                                  ? 'إذا كان الموعد الجديد لا يناسبك يمكنك إلغاء حجزك دون أي أثر على حسابك.'
-                                  : 'If the new time does not suit you, cancel penalty-free.',
-                              style: AppTypography.label(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 24),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              MashwarButton(
-                                text: isAr
-                                    ? 'وافق على الموعد الجديد'
-                                    : 'Accept New Time',
-                                onPressed: () {
-                                  if (targetRide != null) {
-                                    Provider.of<RidesProvider?>(
-                                      context,
-                                      listen: false,
-                                    )?.rescheduleRide(
-                                      rideId: targetRide.id,
-                                      newDate: targetRide.departureDate,
-                                      newTime: '9:00 ص',
-                                    );
-                                  }
-                                  setState(() => _state = 1);
-                                },
-                              ),
-                              const SizedBox(height: 10),
-                              MashwarButton(
-                                text: isAr ? 'ألغي حجزي' : 'Cancel My Booking',
-                                variant: MashwarButtonVariant.danger,
-                                onPressed: () {
-                                  Provider.of<RidesProvider?>(
-                                    context,
-                                    listen: false,
-                                  )?.cancelBooking();
-                                  setState(() => _state = 2);
-                                },
-                              ),
-                            ],
+                    child: isDriverOwner
+                        ? _buildDriverRescheduleBody(
+                            context,
+                            ridesProvider,
+                            targetRide,
+                            routeLabel,
+                            isAr,
+                          )
+                        : _buildPassengerRescheduleBody(
+                            context,
+                            targetRide,
+                            routeLabel,
+                            isAr,
                           ),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
               ),
@@ -1928,6 +2044,308 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildDriverRescheduleBody(
+    BuildContext context,
+    RidesProvider? ridesProvider,
+    RideModel targetRide,
+    String routeLabel,
+    bool isAr,
+  ) {
+    final dateDisplay = _formatDateDisplay(_selectedDate, isAr);
+    final timeDisplay = _formatTimeLabel(_selectedTime, isAr);
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.infoBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.info.withValues(alpha: 0.35),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.notifications_active_outlined,
+                    color: AppColors.info,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      isAr
+                          ? 'سيتم إشعار جميع الركاب المحجوزين فوراً بالموعد الجديد مع إمكانية الإلغاء المجاني.'
+                          : 'All booked passengers will be notified immediately and may confirm or cancel penalty-free.',
+                      style: AppTypography.body(color: AppColors.navy)
+                          .copyWith(fontWeight: FontWeight.w600, fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                border: Border.all(color: AppColors.slateBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildRow(isAr ? 'الرحلة' : 'Route', routeLabel),
+                  const Divider(height: 20, color: AppColors.slateBorder),
+                  _buildRow(
+                    isAr ? 'الموعد الحالي' : 'Current Schedule',
+                    '${context.trDate(targetRide.departureDate)} · ${targetRide.departureTime}',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              key: const ValueKey('driver_reschedule_picker_card'),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                border: Border.all(color: AppColors.teal.withValues(alpha: 0.35)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    isAr ? 'اختر الموعد الجديد للانطلاق' : 'Pick New Departure Schedule',
+                    style: AppTypography.title().copyWith(fontSize: 16),
+                  ),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    key: const ValueKey('driver_reschedule_date_btn'),
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => _pickDate(isAr),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.slateBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.slateBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_rounded,
+                            size: 18,
+                            color: AppColors.navy,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  isAr ? 'التاريخ الجديد' : 'New Date',
+                                  style: AppTypography.label(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                                Text(
+                                  dateDisplay,
+                                  style: AppTypography.body(color: AppColors.navy)
+                                      .copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.edit_calendar_rounded,
+                            size: 18,
+                            color: AppColors.teal,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  InkWell(
+                    key: const ValueKey('driver_reschedule_time_btn'),
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => _pickTime(isAr),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.slateBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.slateBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.access_time_rounded,
+                            size: 18,
+                            color: AppColors.navy,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  isAr ? 'الوقت الجديد' : 'New Time',
+                                  style: AppTypography.label(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                                Text(
+                                  timeDisplay,
+                                  style: AppTypography.body(color: AppColors.navy)
+                                      .copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.schedule_rounded,
+                            size: 18,
+                            color: AppColors.teal,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 24),
+          child: MashwarButton(
+            key: const ValueKey('driver_reschedule_save_btn'),
+            text: isAr
+                ? 'حفظ الموعد الجديد وإشعار الركاب'
+                : 'Save New Time & Notify Passengers',
+            isLoading: _isSaving,
+            onPressed: () => _submitDriverReschedule(
+              context,
+              ridesProvider,
+              targetRide,
+              isAr,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPassengerRescheduleBody(
+    BuildContext context,
+    RideModel? targetRide,
+    String routeLabel,
+    bool isAr,
+  ) {
+    final updatedTimeLabel = targetRide != null
+        ? '${context.trDate(targetRide.departureDate)} · ${targetRide.departureTime}'
+        : (isAr ? 'الجمعة 9:00 ص' : 'Fri 9:00 AM');
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.warningBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.warning.withValues(alpha: 0.4),
+                ),
+              ),
+              child: Text(
+                isAr
+                    ? 'قام السائق بتحديث موعد الانطلاق. يرجى التأكيد أو الإلغاء مجاناً.'
+                    : 'Driver updated departure time. Confirm or cancel free of charge.',
+                style: AppTypography.body(color: AppColors.navy)
+                    .copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                border: Border.all(color: AppColors.slateBorder),
+              ),
+              child: Column(
+                children: [
+                  _buildRow(isAr ? 'الرحلة' : 'Route', routeLabel),
+                  const Divider(height: 20, color: AppColors.slateBorder),
+                  _buildRow(
+                    isAr ? 'الموعد المحدّث' : 'Updated Time',
+                    updatedTimeLabel,
+                    isHighlighted: true,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              isAr
+                  ? 'إذا كان الموعد الجديد لا يناسبك يمكنك إلغاء حجزك دون أي أثر على حسابك.'
+                  : 'If the new time does not suit you, cancel penalty-free.',
+              style: AppTypography.label(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MashwarButton(
+                text: isAr ? 'وافق على الموعد الجديد' : 'Accept New Time',
+                onPressed: () {
+                  setState(() {
+                    _savedScheduleLabel = updatedTimeLabel;
+                    _state = 1;
+                  });
+                },
+              ),
+              const SizedBox(height: 10),
+              MashwarButton(
+                text: isAr ? 'ألغي حجزي' : 'Cancel My Booking',
+                variant: MashwarButtonVariant.danger,
+                onPressed: () {
+                  Provider.of<RidesProvider?>(
+                    context,
+                    listen: false,
+                  )?.cancelBooking();
+                  setState(() => _state = 2);
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

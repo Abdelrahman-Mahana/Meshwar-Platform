@@ -17,6 +17,7 @@ import '../../data/models/ride_model.dart';
 import '../../data/repositories/app_repositories.dart';
 import '../../data/repositories/contracts/i_maps_repository.dart';
 import '../../state/alerts_provider.dart';
+import '../../state/auth_provider.dart';
 import '../../state/rides_provider.dart';
 import '../chat/chat_screen.dart';
 import '../parcel/send_parcel_screen.dart';
@@ -363,6 +364,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
   }
 
   Widget _buildDriverCard(BuildContext context, RideModel ride, bool isAr) {
+    final currentUid = context.watch<AuthProvider?>()?.user.id.trim();
+    final isOwnRide = currentUid != null &&
+        currentUid.isNotEmpty &&
+        ride.driverId?.trim() == currentUid;
     return MashwarFadeSlideIn(
       duration: const Duration(milliseconds: 220),
       offsetY: 8,
@@ -529,42 +534,43 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     ],
                   ),
                 ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: isAr ? 'محادثة المسافر' : 'Chat Traveler',
-                  icon: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(
-                        color: AppColors.slateBorder,
-                        width: AppDimens.borderWidth,
-                      ),
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: const Icon(
-                      Icons.chat_bubble_outline_rounded,
-                      size: 16,
-                      color: AppColors.navy,
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ChatScreen(
-                          driverName: ride.driverName,
-                          driverCar: ride.driverCar,
-                          driverPhone: ride.driverPhone,
-                          tripRoute: context
-                              .trRoute('${ride.fromCity} ← ${ride.toCity}'),
-                          recipientId: ride.driverId,
-                          contextType: 'ride',
-                          contextId: ride.id,
+                if (!isOwnRide)
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: isAr ? 'محادثة المسافر' : 'Chat Traveler',
+                    icon: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(
+                          color: AppColors.slateBorder,
+                          width: AppDimens.borderWidth,
                         ),
+                        borderRadius: BorderRadius.circular(9),
                       ),
-                    );
-                  },
-                ),
+                      child: const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        size: 16,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ChatScreen(
+                            driverName: ride.driverName,
+                            driverCar: ride.driverCar,
+                            driverPhone: ride.driverPhone,
+                            tripRoute: context
+                                .trRoute('${ride.fromCity} ← ${ride.toCity}'),
+                            recipientId: ride.driverId,
+                            contextType: 'ride',
+                            contextId: ride.id,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
               ],
             ),
             const SizedBox(height: 10),

@@ -332,6 +332,10 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
   }
 
   Widget _buildDriverHeaderCard(BuildContext context, bool isAr) {
+    final currentUid = context.watch<AuthProvider?>()?.user.id.trim();
+    final isOwnRide = currentUid != null &&
+        currentUid.isNotEmpty &&
+        widget.ride.driverId?.trim() == currentUid;
     return MashwarFadeSlideIn(
       duration: const Duration(milliseconds: 280),
       offsetY: 10,
@@ -422,40 +426,42 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            MashwarCommunicationBar(
-              chatLabel: isAr ? 'محادثة المسافر' : 'Chat Traveler',
-              callLabel: isAr ? 'اتصال' : 'Call',
-              onChat: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => ChatScreen(
-                      driverName: widget.ride.driverName,
-                      driverCar: widget.ride.driverCar,
-                      driverPhone: widget.ride.driverPhone,
-                      tripRoute: context.trRoute(
-                        '${widget.ride.fromCity} ← ${widget.ride.toCity}',
+            if (!isOwnRide) ...[
+              const SizedBox(height: 14),
+              MashwarCommunicationBar(
+                chatLabel: isAr ? 'محادثة المسافر' : 'Chat Traveler',
+                callLabel: isAr ? 'اتصال' : 'Call',
+                onChat: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ChatScreen(
+                        driverName: widget.ride.driverName,
+                        driverCar: widget.ride.driverCar,
+                        driverPhone: widget.ride.driverPhone,
+                        tripRoute: context.trRoute(
+                          '${widget.ride.fromCity} ← ${widget.ride.toCity}',
+                        ),
+                        recipientId: widget.ride.driverId,
+                        contextType: 'ride',
+                        contextId: widget.ride.id,
                       ),
-                      recipientId: widget.ride.driverId,
-                      contextType: 'ride',
-                      contextId: widget.ride.id,
                     ),
-                  ),
-                );
-              },
-              onCall: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      isAr
-                          ? 'جاري الاتصال بـ ${widget.ride.driverName}...'
-                          : 'Calling ${widget.ride.driverName}...',
+                  );
+                },
+                onCall: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        isAr
+                            ? 'جاري الاتصال بـ ${widget.ride.driverName}...'
+                            : 'Calling ${widget.ride.driverName}...',
+                      ),
+                      backgroundColor: AppColors.teal,
                     ),
-                    backgroundColor: AppColors.teal,
-                  ),
-                );
-              },
-            ),
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ),
