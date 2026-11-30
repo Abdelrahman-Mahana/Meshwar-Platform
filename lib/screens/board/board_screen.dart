@@ -12,7 +12,6 @@ import '../../data/models/board_ad_model.dart';
 import '../../state/auth_provider.dart';
 import '../../state/board_provider.dart';
 import '../chat/chat_screen.dart';
-import '../escrow/service_escrow_screen.dart';
 import 'board_extra_screens.dart';
 import 'make_offer_sheet.dart';
 import 'post_ad_screen.dart';
@@ -1233,30 +1232,6 @@ class _BoardScreenState extends State<BoardScreen> {
                   final actionsRow = Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: isAr ? 'التسوية المباشرة و OTP' : 'Direct Settlement & OTP',
-                        icon: Container(
-                          padding: const EdgeInsets.all(7),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(color: AppColors.slateBorder),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.shield_outlined,
-                            size: 17,
-                            color: AppColors.teal,
-                          ),
-                        ),
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => ServiceEscrowScreen(ad: ad),
-                            ),
-                          );
-                        },
-                      ),
                       if (!isMyOwnAd)
                         IconButton(
                           visualDensity: VisualDensity.compact,

@@ -14,7 +14,6 @@ import '../../core/widgets/mashwar_user_avatar.dart';
 import '../../data/models/ride_model.dart';
 import '../../state/auth_provider.dart';
 import '../../state/rides_provider.dart';
-import 'booking_confirmation_screen.dart';
 import 'booking_waiting_screen.dart';
 
 class BookingReviewScreen extends StatefulWidget {
@@ -122,27 +121,15 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
     }
 
     final total = _seats * _unitPrice;
-    if (widget.ride.isInstantBooking) {
-      Navigator.of(context).pushReplacement(
-        MashwarPageRoute(
-          builder: (_) => BookingConfirmationScreen(
-            ride: widget.ride,
-            seatsCount: _seats,
-            totalPrice: total,
-          ),
+    Navigator.of(context).pushReplacement(
+      MashwarPageRoute(
+        builder: (_) => BookingWaitingScreen(
+          ride: widget.ride,
+          seatsCount: _seats,
+          totalPrice: total,
         ),
-      );
-    } else {
-      Navigator.of(context).pushReplacement(
-        MashwarPageRoute(
-          builder: (_) => BookingWaitingScreen(
-            ride: widget.ride,
-            seatsCount: _seats,
-            totalPrice: total,
-          ),
-        ),
-      );
-    }
+      ),
+    );
   }
 
   @override
@@ -257,25 +244,26 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                         ],
                                       ),
                                     ),
-                                    if (widget.ride.isInstantBooking)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.tealSurface,
-                                          borderRadius: BorderRadius.circular(
-                                            AppDimens.radiusSmall,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          isAr ? 'تأكيد فوري' : 'Instant',
-                                          style: AppTypography.label(
-                                            color: AppColors.teal,
-                                          ).copyWith(fontSize: 11),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.goldSurface,
+                                        borderRadius: BorderRadius.circular(
+                                          AppDimens.radiusSmall,
                                         ),
                                       ),
+                                      child: Text(
+                                        isAr
+                                            ? 'يتطلب موافقة الكابتن'
+                                            : 'Approval Required',
+                                        style: AppTypography.label(
+                                          color: AppColors.goldDark,
+                                        ).copyWith(fontSize: 11),
+                                      ),
+                                    ),
                                   ],
                                 ),
                                 const SizedBox(height: 12),
@@ -508,8 +496,8 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                       MashwarButton(
                         key: const ValueKey('booking_confirm_submit_btn'),
                         text: isAr
-                            ? 'تأكيد الحجز · $total ر.ق'
-                            : 'Confirm Booking · $total QAR',
+                            ? 'إرسال طلب الحجز للموافقة · $total ر.ق'
+                            : 'Send Booking Request · $total QAR',
                         isLoading: _isLoading,
                         onPressed: _submitBooking,
                       ),

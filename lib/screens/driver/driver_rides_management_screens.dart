@@ -1427,10 +1427,31 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
     );
   }
 
-  void _declineParcelItem(Map<String, dynamic> item) {
+  Future<void> _declineParcelItem(Map<String, dynamic> item) async {
+    final parcels = Provider.of<ParcelsProvider?>(context, listen: false);
     final messenger = ScaffoldMessenger.maybeOf(context);
     final isAr = context.read<SettingsProvider>().isArabic;
     final id = item['id'] as String;
+
+    final knownToProvider = (parcels?.parcels.any((p) => p.id == id) ?? false) ||
+        (parcels?.openParcels.any((p) => p.id == id) ?? false);
+    if (parcels != null && (_isLiveMode || knownToProvider)) {
+      final ok = await parcels.declineParcelRequest(parcelId: id);
+      if (!mounted) return;
+      if (!ok) {
+        messenger?.showSnackBar(
+          SnackBar(
+            content: Text(
+              parcels.lastError ??
+                  (isAr ? 'تعذّر رفض طلب الطرد' : 'Failed to decline parcel'),
+            ),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+        return;
+      }
+    }
+
     setState(() {
       _dismissedParcelIds.add(id);
       _parcelRequests.removeWhere((p) => p['id'] == id);
@@ -1438,7 +1459,9 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
     messenger?.showSnackBar(
       SnackBar(
         content: Text(
-          isAr ? 'تم تجاهل طلب الطرد' : 'Parcel request dismissed',
+          isAr
+              ? 'تم رفض طلب الطرد وإشعار المرسل'
+              : 'Parcel request declined & sender notified',
         ),
         backgroundColor: AppColors.navy,
       ),

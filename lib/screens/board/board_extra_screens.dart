@@ -343,15 +343,9 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                 );
               },
               onComplete: () {
-                boardProvider.acceptOfferOnMyAd(ad.id);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      isAr
-                          ? 'تم تحديث حالة الإعلان إلى مكتمل'
-                          : 'Ad marked as completed',
-                    ),
-                    backgroundColor: AppColors.teal,
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BoardAdOffersScreen(ad: ad),
                   ),
                 );
               },
@@ -519,46 +513,87 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: isAr ? 'الخريطة' : 'Google Maps',
-                          icon: const Icon(
-                            Icons.map_outlined,
-                            size: 18,
-                            color: AppColors.navy,
+                        if (!isRejected) ...[
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            tooltip: isAr ? 'الخريطة' : 'Google Maps',
+                            icon: const Icon(
+                              Icons.map_outlined,
+                              size: 18,
+                              color: AppColors.navy,
+                            ),
+                            onPressed: () => _openBoardRouteInGoogleMaps(
+                              context,
+                              fromCity: ad.fromCity,
+                              toCity: ad.toCity,
+                              stopoverCity: ad.stopoverCity,
+                              isAr: isAr,
+                            ),
                           ),
-                          onPressed: () => _openBoardRouteInGoogleMaps(
-                            context,
-                            fromCity: ad.fromCity,
-                            toCity: ad.toCity,
-                            stopoverCity: ad.stopoverCity,
-                            isAr: isAr,
-                          ),
-                        ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: isAr ? 'محادثة' : 'Chat',
-                          icon: const Icon(
-                            Icons.chat_bubble_outline_rounded,
-                            size: 18,
-                            color: AppColors.navy,
-                          ),
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => ChatScreen(
-                                  driverName: ad.authorName,
-                                  driverCar: ad.timeText,
-                                  tripRoute: context.trRoute(ad.route),
-                                  recipientId: ad.authorId,
-                                  contextType: 'board',
-                                  contextId: ad.id,
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            tooltip: isAr ? 'محادثة' : 'Chat',
+                            icon: const Icon(
+                              Icons.chat_bubble_outline_rounded,
+                              size: 18,
+                              color: AppColors.navy,
+                            ),
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => ChatScreen(
+                                    driverName: ad.authorName,
+                                    driverCar: ad.timeText,
+                                    tripRoute: context.trRoute(ad.route),
+                                    recipientId: ad.authorId,
+                                    contextType: 'board',
+                                    contextId: ad.id,
+                                  ),
                                 ),
+                              );
+                            },
+                          ),
+                        ],
+                        if (isAccepted) ...[
+                          const SizedBox(width: 4),
+                          ElevatedButton.icon(
+                            key: ValueKey('sent_offer_unlock_otp_${ad.id}'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.teal,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              visualDensity: VisualDensity.compact,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
                               ),
-                            );
-                          },
-                        ),
-                        if (isPending) ...[
+                            ),
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => ServiceEscrowScreen(ad: ad),
+                                ),
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.verified_user_rounded,
+                              size: 15,
+                            ),
+                            label: Text(
+                              isAr ? 'فتح OTP والتسليم' : 'Open OTP & Handover',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Cairo',
+                              ),
+                            ),
+                          ),
+                        ] else if (isRejected) ...[
+                          Text(
+                            isAr ? 'تم رفض عرضك' : 'Offer declined',
+                            style: AppTypography.label(color: AppColors.danger)
+                                .copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ] else if (isPending) ...[
                           OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.navy,

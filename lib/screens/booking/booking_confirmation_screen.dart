@@ -23,6 +23,7 @@ import '../../state/settings_provider.dart';
 import '../chat/chat_screen.dart';
 import '../escrow/service_escrow_screen.dart';
 import '../trip/active_trip_screen.dart';
+import 'booking_waiting_screen.dart';
 import 'cancellation_sheet.dart';
 
 class BookingConfirmationScreen extends StatelessWidget {
@@ -206,6 +207,16 @@ class BookingConfirmationScreen extends StatelessWidget {
     final effectiveTotal = totalPrice ?? (ride.pricePerSeat * seatsCount);
     final liveBooking =
         context.watch<RidesProvider?>()?.bookingForRide(ride.id);
+    if (liveBooking != null &&
+        (liveBooking.status == BookingStatus.pending ||
+            liveBooking.status == BookingStatus.cancelled)) {
+      return _buildApprovalLockedScaffold(
+        context: context,
+        isAr: isAr,
+        booking: liveBooking,
+        effectiveTotal: effectiveTotal,
+      );
+    }
     final otpCode = boardingOtpFor(ride, liveBooking);
     final qrPayload = 'MASHWAR|RIDE|${ride.id}|$otpCode';
 
@@ -521,6 +532,161 @@ class BookingConfirmationScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildApprovalLockedScaffold({
+    required BuildContext context,
+    required bool isAr,
+    required BookingModel booking,
+    required int effectiveTotal,
+  }) {
+    final isDeclined = booking.status == BookingStatus.cancelled;
+    final accentColor = isDeclined ? AppColors.danger : AppColors.goldDark;
+    final surfaceColor =
+        isDeclined ? AppColors.dangerBg : AppColors.goldSurface;
+
+    return Scaffold(
+      backgroundColor: AppColors.slateBg,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: AppColors.slateBorder),
+        ),
+        title: Text(
+          isDeclined
+              ? (isAr ? 'طلب الحجز مرفوض' : 'Booking Declined')
+              : (isAr ? 'بانتظار موافقة الكابتن' : 'Awaiting Driver Approval'),
+          style: AppTypography.title().copyWith(fontSize: 17),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.close_rounded, color: AppColors.navy),
+          onPressed: () =>
+              Navigator.of(context).popUntil((route) => route.isFirst),
+        ),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppDimens.space20),
+              child: Container(
+                key: const ValueKey('booking_confirmation_approval_gate_card'),
+                padding: const EdgeInsets.all(AppDimens.space20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                  border: Border.all(
+                    color: isDeclined ? AppColors.danger : AppColors.slateBorder,
+                    width: AppDimens.borderWidth,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          color: surfaceColor,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isDeclined
+                              ? Icons.cancel_outlined
+                              : Icons.hourglass_top_rounded,
+                          color: accentColor,
+                          size: 36,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppDimens.space16),
+                    Text(
+                      isDeclined
+                          ? (isAr
+                              ? 'تعذّر تأكيد الحجز — تم رفض الطلب'
+                              : 'Booking Request Declined')
+                          : (isAr
+                              ? 'طلبك بانتظار موافقة الكابتن'
+                              : 'Waiting for Driver Approval'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.largeTitle().copyWith(fontSize: 20),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isDeclined
+                          ? (isAr
+                              ? 'تم إلغاء أو رفض هذا الحجز، لذا تبقى بطاقة الصعود ورمز QR والتتبع المباشر مغلقة.'
+                              : 'This booking request was declined or cancelled, so boarding QR/OTP and live tracking remain locked.')
+                          : (isAr
+                              ? 'يظهر رمز الصعود QR وكود OTP والتتبع المباشر تلقائياً فور موافقة الكابتن على طلبك.'
+                              : 'Your boarding QR code, 4-digit OTP, and live trip tracking will unlock automatically once the driver approves your request.'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodySecondary(),
+                    ),
+                    const SizedBox(height: AppDimens.space16),
+                    _buildRow(
+                      isAr ? 'المسار' : 'Route',
+                      AppStrings.translateRoute(
+                        '${ride.fromCity} ← ${ride.toCity}',
+                        isArabic: isAr,
+                      ),
+                    ),
+                    const Divider(height: 20, color: AppColors.slateBorder),
+                    _buildRow(
+                      isAr ? 'الإجمالي' : 'Total Price',
+                      '$effectiveTotal ${isAr ? "ر.ق" : "QAR"}',
+                      isBold: true,
+                    ),
+                    const SizedBox(height: AppDimens.space20),
+                    if (!isDeclined) ...[
+                      MashwarButton(
+                        key: const ValueKey('booking_gate_open_waiting_btn'),
+                        text: isAr
+                            ? 'متابعة حالة الطلب'
+                            : 'View Approval Status',
+                        onPressed: () {
+                          Navigator.of(context).pushReplacement(
+                            MashwarPageRoute(
+                              builder: (_) => BookingWaitingScreen(
+                                ride: ride,
+                                seatsCount: seatsCount,
+                                totalPrice: effectiveTotal,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      Center(
+                        child: TextButton(
+                          key: const ValueKey('booking_cancel_btn'),
+                          onPressed: () => _openCancellationSheet(context),
+                          child: Text(
+                            isAr ? 'إلغاء الطلب' : 'Cancel Request',
+                            style: AppTypography.button(color: AppColors.danger),
+                          ),
+                        ),
+                      ),
+                    ] else
+                      MashwarButton(
+                        key: const ValueKey('booking_gate_return_home_btn'),
+                        text: isAr ? 'العودة للرحلات' : 'Back to Rides',
+                        onPressed: () => Navigator.of(context)
+                            .popUntil((route) => route.isFirst),
+                      ),
                   ],
                 ),
               ),

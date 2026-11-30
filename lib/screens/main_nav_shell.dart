@@ -14,6 +14,7 @@ import '../core/widgets/mashwar_button.dart';
 import '../core/widgets/mashwar_user_avatar.dart';
 import '../core/widgets/mashwar_worksite_icons.dart';
 import '../data/models/board_ad_model.dart';
+import '../data/models/booking_model.dart';
 import '../data/models/parcel_model.dart';
 import '../data/models/ride_model.dart';
 import '../data/models/user_model.dart';
@@ -30,6 +31,8 @@ import 'account/legal_and_backend_screens.dart';
 import 'auth/id_verification_screen.dart';
 import 'auth/welcome_screen.dart';
 import 'board/board_extra_screens.dart';
+import 'booking/booking_result_screen.dart';
+import 'booking/booking_waiting_screen.dart';
 import 'chat/chat_screen.dart';
 import 'chat/messages_inbox_screen.dart';
 import 'driver/driver_rides_management_screens.dart';
@@ -605,12 +608,31 @@ class _MainNavShellState extends State<MainNavShell> {
     for (final r in rides.bookedRides) {
       tripRideMap.putIfAbsent(r.id, () => (ride: r, isPublished: false));
     }
+    bool isBookingDeclinedFor(RideModel ride, bool isPublished) {
+      if (isPublished) return false;
+      return rides.bookingForRide(ride.id)?.status == BookingStatus.cancelled;
+    }
+
     final activeTripRides = tripRideMap.values
-        .where((e) => e.ride.status != 'completed' && e.ride.status != 'cancelled')
+        .where((e) =>
+            e.ride.status != 'completed' &&
+            e.ride.status != 'cancelled' &&
+            !isBookingDeclinedFor(e.ride, e.isPublished))
         .toList();
     final completedTripRides = tripRideMap.values
-        .where((e) => e.ride.status == 'completed' || e.ride.status == 'cancelled')
+        .where((e) =>
+            e.ride.status == 'completed' ||
+            e.ride.status == 'cancelled' ||
+            isBookingDeclinedFor(e.ride, e.isPublished))
         .toList();
+    final standaloneDeclinedBookings = rides.declinedPassengerBookings
+        .where((b) => !tripRideMap.containsKey(b.rideId))
+        .toList();
+
+    bool isOfferClosedForAd(BoardAdModel a) {
+      final os = (a.myOfferStatus ?? '').trim().toLowerCase();
+      return os == 'rejected' || os == 'declined' || os == 'withdrawn';
+    }
 
     final myRideAds = [
       ...board.myAds.where(
@@ -626,21 +648,29 @@ class _MainNavShellState extends State<MainNavShell> {
         .where((a) =>
             a.status != BoardAdStatus.completed &&
             a.status != BoardAdStatus.expired &&
-            a.status != BoardAdStatus.cancelled)
+            a.status != BoardAdStatus.cancelled &&
+            !isOfferClosedForAd(a))
         .toList();
     final completedRideAds = myRideAds
         .where((a) =>
             a.status == BoardAdStatus.completed ||
             a.status == BoardAdStatus.expired ||
-            a.status == BoardAdStatus.cancelled)
+            a.status == BoardAdStatus.cancelled ||
+            isOfferClosedForAd(a))
         .toList();
 
     // 2. Parcels (Tracked Parcels with OTP + Parcel Route Ads)
     final activeParcels = parcels.parcels
-        .where((p) => p.status != ParcelStatusStep.delivered)
+        .where((p) =>
+            p.status != ParcelStatusStep.delivered &&
+            !p.isCancelled &&
+            !p.declinedByCarrier)
         .toList();
     final completedParcels = parcels.parcels
-        .where((p) => p.status == ParcelStatusStep.delivered)
+        .where((p) =>
+            p.status == ParcelStatusStep.delivered ||
+            p.isCancelled ||
+            p.declinedByCarrier)
         .toList();
 
     final myParcelAds = [
@@ -655,13 +685,15 @@ class _MainNavShellState extends State<MainNavShell> {
         .where((a) =>
             a.status != BoardAdStatus.completed &&
             a.status != BoardAdStatus.expired &&
-            a.status != BoardAdStatus.cancelled)
+            a.status != BoardAdStatus.cancelled &&
+            !isOfferClosedForAd(a))
         .toList();
     final completedParcelAds = myParcelAds
         .where((a) =>
             a.status == BoardAdStatus.completed ||
             a.status == BoardAdStatus.expired ||
-            a.status == BoardAdStatus.cancelled)
+            a.status == BoardAdStatus.cancelled ||
+            isOfferClosedForAd(a))
         .toList();
 
     // 3. Supply & Tasks (WorkRequests)
@@ -703,6 +735,15 @@ class _MainNavShellState extends State<MainNavShell> {
             context: context,
             ride: entry.ride,
             isPublished: entry.isPublished,
+            isAr: isAr,
+          ),
+        );
+      }
+      for (final declined in standaloneDeclinedBookings) {
+        completedCards.add(
+          _buildDeclinedBookingActivityCard(
+            context: context,
+            booking: declined,
             isAr: isAr,
           ),
         );
@@ -768,6 +809,7 @@ class _MainNavShellState extends State<MainNavShell> {
         activeParcelAds.length +
         activeSupply.length;
     final totalCompletedCount = completedTripRides.length +
+        standaloneDeclinedBookings.length +
         completedRideAds.length +
         completedParcels.length +
         completedParcelAds.length +
@@ -1302,23 +1344,104 @@ class _MainNavShellState extends State<MainNavShell> {
     );
   }
 
+  Widget _buildDeclinedBookingActivityCard({
+    required BuildContext context,
+    required BookingModel booking,
+    required bool isAr,
+  }) {
+    return Container(
+      key: ValueKey('activity_declined_booking_${booking.id}'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.slateBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _buildActivityCategoryTag(
+                isAr ? 'طلب حجز مقعد' : 'Seat Booking Request',
+              ),
+              MashwarBadge(
+                type: BadgeType.rejected,
+                customLabel: isAr ? 'مرفوض' : 'Declined',
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          MashwarRouteTimeline(
+            from: context.trCity(booking.pickupLocation),
+            to: context.trCity(booking.dropoffLocation),
+            compact: true,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            isAr
+                ? '${booking.seats} مقاعد · ${booking.totalPrice} ر.ق'
+                : '${booking.seats} seats · ${booking.totalPrice} QAR',
+            style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTripActivityCard({
     required BuildContext context,
     required RideModel ride,
     required bool isPublished,
     required bool isAr,
   }) {
+    final ridesProv = context.watch<RidesProvider?>();
+    final booking = !isPublished ? ridesProv?.bookingForRide(ride.id) : null;
+    final isPending = !isPublished && booking?.status == BookingStatus.pending;
+    final isDeclined =
+        !isPublished && booking?.status == BookingStatus.cancelled;
+
+    void openCardTarget() {
+      if (isPending && booking != null) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => BookingWaitingScreen(
+              ride: ride,
+              seatsCount: booking.seats,
+              totalPrice: booking.totalPrice,
+            ),
+          ),
+        );
+        return;
+      }
+      if (isDeclined && booking != null) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => BookingResultScreen(
+              ride: ride,
+              isConfirmed: false,
+              totalPrice: booking.totalPrice,
+            ),
+          ),
+        );
+        return;
+      }
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => ActiveTripScreen(ride: ride)),
+      );
+    }
+
     return MashwarHoverCard(
       key: ValueKey('activity_trip_${ride.id}'),
       borderRadius: BorderRadius.circular(14),
       borderColor: AppColors.slateBorder,
       hoverBorderColor: AppColors.navy.withValues(alpha: 0.35),
       padding: const EdgeInsets.all(16),
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => ActiveTripScreen(ride: ride)),
-        );
-      },
+      onTap: openCardTarget,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1341,16 +1464,27 @@ class _MainNavShellState extends State<MainNavShell> {
                           ? (isAr ? 'رحلتي المنشورة' : 'Published Trip')
                           : (isAr ? 'مقعد محجوز' : 'Booked Seat'),
                     ),
-                    MashwarBadge(
-                      type: BadgeType.confirmed,
-                      customLabel: ride.acceptsParcels
-                          ? (isAr
-                              ? '${ride.remainingSeats} مقاعد · يقبل طرود'
-                              : '${ride.remainingSeats} seats · Parcels')
-                          : (isAr
-                              ? '${ride.remainingSeats} مقاعد'
-                              : '${ride.remainingSeats} seats'),
-                    ),
+                    if (isDeclined)
+                      MashwarBadge(
+                        type: BadgeType.rejected,
+                        customLabel: isAr ? 'مرفوض' : 'Declined',
+                      )
+                    else if (isPending)
+                      MashwarBadge(
+                        type: BadgeType.pending,
+                        customLabel: isAr ? 'بانتظار الموافقة' : 'Pending',
+                      )
+                    else
+                      MashwarBadge(
+                        type: BadgeType.confirmed,
+                        customLabel: ride.acceptsParcels
+                            ? (isAr
+                                ? '${ride.remainingSeats} مقاعد · يقبل طرود'
+                                : '${ride.remainingSeats} seats · Parcels')
+                            : (isAr
+                                ? '${ride.remainingSeats} مقاعد'
+                                : '${ride.remainingSeats} seats'),
+                      ),
                   ],
                 ),
               ),
@@ -1449,6 +1583,9 @@ class _MainNavShellState extends State<MainNavShell> {
                           return const SizedBox.shrink();
                         }
                       }
+                      if (isPending || isDeclined) {
+                        return const SizedBox.shrink();
+                      }
                       return OutlinedButton.icon(
                         style: _activitySecondaryBtnStyle,
                         onPressed: () {
@@ -1474,16 +1611,16 @@ class _MainNavShellState extends State<MainNavShell> {
                       );
                     },
                   ),
-                  ElevatedButton(
-                    style: _activityPrimaryBtnStyle,
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) => ActiveTripScreen(ride: ride)),
-                      );
-                    },
-                    child: Text(isAr ? 'متابعة الرحلة' : 'Track Trip'),
-                  ),
+                  if (!isDeclined)
+                    ElevatedButton(
+                      style: _activityPrimaryBtnStyle,
+                      onPressed: openCardTarget,
+                      child: Text(
+                        isPending
+                            ? (isAr ? 'حالة الموافقة' : 'Approval Status')
+                            : (isAr ? 'متابعة الرحلة' : 'Track Trip'),
+                      ),
+                    ),
                 ],
               ),
             ],
@@ -1498,6 +1635,15 @@ class _MainNavShellState extends State<MainNavShell> {
     required ParcelModel parcel,
     required bool isAr,
   }) {
+    final currentUid = context.watch<AuthProvider?>()?.user.id.trim();
+    final isCarrier = currentUid != null &&
+        currentUid.isNotEmpty &&
+        parcel.driverId != null &&
+        parcel.driverId!.trim() == currentUid;
+    final isDeclinedOrCancelled = parcel.isCancelled || parcel.declinedByCarrier;
+    final showOtpChips = !isCarrier &&
+        !isDeclinedOrCancelled &&
+        parcel.status.index >= ParcelStatusStep.accepted.index;
     final deliveryOtp = parcel.deliveryOtp ?? '';
     return MashwarHoverCard(
       key: ValueKey('activity_parcel_${parcel.id}'),
@@ -1535,10 +1681,20 @@ class _MainNavShellState extends State<MainNavShell> {
                           : (isAr ? 'طلب طرد مفتوح' : 'Open Parcel Request'),
                     ),
                     MashwarBadge(
-                      type: parcel.status == ParcelStatusStep.delivered
-                          ? BadgeType.verified
-                          : BadgeType.confirmed,
-                      customLabel: parcel.sizeLabel(isAr),
+                      type: isDeclinedOrCancelled
+                          ? BadgeType.rejected
+                          : (parcel.status == ParcelStatusStep.requested
+                              ? BadgeType.pending
+                              : (parcel.status == ParcelStatusStep.delivered
+                                  ? BadgeType.verified
+                                  : BadgeType.confirmed)),
+                      customLabel: parcel.declinedByCarrier
+                          ? (isAr ? 'مرفوض' : 'Declined')
+                          : (parcel.isCancelled
+                              ? (isAr ? 'ملغي' : 'Cancelled')
+                              : (parcel.status == ParcelStatusStep.requested
+                                  ? (isAr ? 'بانتظار الموافقة' : 'Pending')
+                                  : parcel.sizeLabel(isAr))),
                     ),
                   ],
                 ),
@@ -1560,66 +1716,22 @@ class _MainNavShellState extends State<MainNavShell> {
             '${context.trRoute(parcel.route)}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
             style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: parcel.pickupOtp));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        isAr
-                            ? 'تم نسخ كود الاستلام: ${parcel.pickupOtp}'
-                            : 'Pickup OTP copied: ${parcel.pickupOtp}',
-                      ),
-                      backgroundColor: AppColors.teal,
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: AppColors.slateBg,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.slateBorder),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.copy_rounded,
-                        size: 13,
-                        color: AppColors.navy,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        isAr
-                            ? 'كود الاستلام: ${parcel.pickupOtp}'
-                            : 'Pickup OTP: ${parcel.pickupOtp}',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w700),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (deliveryOtp.isNotEmpty)
+          if (showOtpChips) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
                 InkWell(
                   borderRadius: BorderRadius.circular(8),
                   onTap: () {
-                    Clipboard.setData(ClipboardData(text: deliveryOtp));
+                    Clipboard.setData(ClipboardData(text: parcel.pickupOtp));
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
                           isAr
-                              ? 'تم نسخ كود التسليم: $deliveryOtp'
-                              : 'Delivery OTP copied: $deliveryOtp',
+                              ? 'تم نسخ كود الاستلام: ${parcel.pickupOtp}'
+                              : 'Pickup OTP copied: ${parcel.pickupOtp}',
                         ),
                         backgroundColor: AppColors.teal,
                         behavior: SnackBarBehavior.floating,
@@ -1630,11 +1742,9 @@ class _MainNavShellState extends State<MainNavShell> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: AppColors.tealSurface,
+                      color: AppColors.slateBg,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: AppColors.teal.withValues(alpha: 0.25),
-                      ),
+                      border: Border.all(color: AppColors.slateBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1642,22 +1752,70 @@ class _MainNavShellState extends State<MainNavShell> {
                         const Icon(
                           Icons.copy_rounded,
                           size: 13,
-                          color: AppColors.teal,
+                          color: AppColors.navy,
                         ),
                         const SizedBox(width: 5),
                         Text(
                           isAr
-                              ? 'كود التسليم: $deliveryOtp'
-                              : 'Delivery OTP: $deliveryOtp',
-                          style: AppTypography.label(color: AppColors.teal)
+                              ? 'كود الاستلام: ${parcel.pickupOtp}'
+                              : 'Pickup OTP: ${parcel.pickupOtp}',
+                          style: AppTypography.label(color: AppColors.navy)
                               .copyWith(fontWeight: FontWeight.w700),
                         ),
                       ],
                     ),
                   ),
                 ),
-            ],
-          ),
+                if (deliveryOtp.isNotEmpty)
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: deliveryOtp));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            isAr
+                                ? 'تم نسخ كود التسليم: $deliveryOtp'
+                                : 'Delivery OTP copied: $deliveryOtp',
+                          ),
+                          backgroundColor: AppColors.teal,
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: AppColors.tealSurface,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AppColors.teal.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.copy_rounded,
+                            size: 13,
+                            color: AppColors.teal,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            isAr
+                                ? 'كود التسليم: $deliveryOtp'
+                                : 'Delivery OTP: $deliveryOtp',
+                            style: AppTypography.label(color: AppColors.teal)
+                                .copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: 12),
           const Divider(height: 1, color: AppColors.slateBorder),
           const SizedBox(height: 10),
@@ -1672,18 +1830,30 @@ class _MainNavShellState extends State<MainNavShell> {
                 style: AppTypography.body(color: AppColors.navy)
                     .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
               ),
-              ElevatedButton.icon(
-                style: _activityPrimaryBtnStyle,
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => ParcelTrackingScreen(parcel: parcel),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.qr_code_rounded, size: 16),
-                label: Text(isAr ? 'تتبع الطرد و OTP' : 'Track & OTP'),
-              ),
+              if (!isDeclinedOrCancelled)
+                ElevatedButton.icon(
+                  style: _activityPrimaryBtnStyle,
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ParcelTrackingScreen(parcel: parcel),
+                      ),
+                    );
+                  },
+                  icon: Icon(
+                    parcel.status == ParcelStatusStep.requested
+                        ? Icons.hourglass_top_rounded
+                        : Icons.qr_code_rounded,
+                    size: 16,
+                  ),
+                  label: Text(
+                    parcel.status == ParcelStatusStep.requested
+                        ? (isCarrier
+                            ? (isAr ? 'مراجعة الطلب' : 'Review Request')
+                            : (isAr ? 'حالة الموافقة' : 'View Status'))
+                        : (isAr ? 'تتبع الطرد و OTP' : 'Track & OTP'),
+                  ),
+                ),
             ],
           ),
         ],
@@ -1696,6 +1866,27 @@ class _MainNavShellState extends State<MainNavShell> {
     required BoardAdModel ad,
     required bool isAr,
   }) {
+    final offerStatus = (ad.myOfferStatus ?? '').trim().toLowerCase();
+    final hasOfferStatus =
+        offerStatus.isNotEmpty || ad.status == BoardAdStatus.offerSent;
+    final effectiveOfferStatus =
+        offerStatus.isNotEmpty ? offerStatus : 'pending';
+    final offerBadgeType = effectiveOfferStatus == 'accepted'
+        ? BadgeType.verified
+        : (effectiveOfferStatus == 'rejected' ||
+                effectiveOfferStatus == 'declined' ||
+                effectiveOfferStatus == 'withdrawn'
+            ? BadgeType.rejected
+            : BadgeType.pending);
+    final offerBadgeLabel = effectiveOfferStatus == 'accepted'
+        ? (isAr ? 'مقبول' : 'Accepted')
+        : (effectiveOfferStatus == 'rejected' ||
+                effectiveOfferStatus == 'declined'
+            ? (isAr ? 'مرفوض' : 'Declined')
+            : (effectiveOfferStatus == 'withdrawn'
+                ? (isAr ? 'مسحوب' : 'Withdrawn')
+                : (isAr ? 'بانتظار الموافقة' : 'Pending')));
+
     return MashwarHoverCard(
       key: ValueKey('activity_ad_${ad.id}'),
       borderRadius: BorderRadius.circular(14),
@@ -1717,10 +1908,22 @@ class _MainNavShellState extends State<MainNavShell> {
             runSpacing: 6,
             children: [
               _buildActivityCategoryTag(ad.displaySubTag(isAr)),
-              Text(
-                '${ad.myOfferPrice ?? ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
-                style: AppTypography.body(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (hasOfferStatus) ...[
+                    MashwarBadge(
+                      type: offerBadgeType,
+                      customLabel: offerBadgeLabel,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(
+                    '${ad.myOfferPrice ?? ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
+                    style: AppTypography.body(color: AppColors.navy)
+                        .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
+                  ),
+                ],
               ),
             ],
           ),

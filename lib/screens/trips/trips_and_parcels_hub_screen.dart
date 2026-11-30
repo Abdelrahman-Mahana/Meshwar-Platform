@@ -1124,26 +1124,27 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      if (ride.isInstantBooking)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.tealSurface,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            isAr ? 'حجز فوري' : 'Instant',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.tealDark,
-                              fontFamily: 'Cairo',
-                            ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.goldSurface,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          isAr
+                              ? 'يتطلب موافقة الكابتن'
+                              : 'Approval Required',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.goldDark,
+                            fontFamily: 'Cairo',
                           ),
                         ),
+                      ),
                     ],
                   ),
                 ),

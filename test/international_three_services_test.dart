@@ -9,6 +9,7 @@ import 'package:mashwar/core/theme/app_theme.dart';
 import 'package:mashwar/core/widgets/mashwar_animations.dart';
 import 'package:mashwar/core/widgets/mashwar_worksite_icons.dart';
 import 'package:mashwar/data/models/board_ad_model.dart';
+import 'package:mashwar/data/models/parcel_model.dart';
 import 'package:mashwar/data/models/user_model.dart';
 import 'package:mashwar/data/repositories/implementations/provider_repository_impl.dart';
 import 'package:mashwar/data/repositories/implementations/worksite_repository_impl.dart';
@@ -399,7 +400,7 @@ void main() {
     );
 
     testWidgets(
-      'Service 2A — RideDetailsScreen opens SendParcelScreen(ride: ...) and 3-step submission navigates to ParcelTrackingScreen with 4-digit Pickup & Delivery OTPs',
+      'Service 2A — RideDetailsScreen opens SendParcelScreen(ride: ...) and 3-step submission lands on ParcelTrackingScreen with OTPs locked until carrier accepts',
       (tester) async {
         tester.view.physicalSize = const Size(412, 900);
         tester.view.devicePixelRatio = 1.0;
@@ -456,7 +457,8 @@ void main() {
         expect(parcels.parcels.length, initialParcelsCount + 1);
 
         final createdParcel = parcels.parcels.first;
-        expect(createdParcel.hasAssignedTraveler, isTrue);
+        expect(createdParcel.status, ParcelStatusStep.requested);
+        expect(createdParcel.hasAssignedTraveler, isFalse);
         expect(createdParcel.driverName, parcelFriendlyRide.driverName);
         expect(RegExp(r'^\d{4}$').hasMatch(createdParcel.pickupOtp), isTrue);
         expect(createdParcel.deliveryOtp, isNotNull);
@@ -465,6 +467,34 @@ void main() {
           isTrue,
         );
 
+        // Zero auto-approval: OTPs and QR handover controls remain LOCKED while requested!
+        expect(
+          find.byKey(const ValueKey('parcel_waiting_approval_card')),
+          findsOneWidget,
+        );
+        expect(find.text('Waiting for Carrier Approval'), findsOneWidget);
+        expect(
+          find.text('Pickup OTP (Share with traveler at pickup)'),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('parcel_pickup_qr_code')),
+          findsNothing,
+        );
+
+        // Explicit carrier approval unlocks Pickup & Delivery OTPs and QR controls!
+        final accepted = await parcels.acceptParcelRequest(
+          createdParcel.id,
+          driverName: parcelFriendlyRide.driverName,
+          driverId: parcelFriendlyRide.driverId ?? 'driver_carrier_2a',
+        );
+        expect(accepted, isTrue);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('parcel_waiting_approval_card')),
+          findsNothing,
+        );
         expect(
           find.text('Pickup OTP (Share with traveler at pickup)'),
           findsOneWidget,

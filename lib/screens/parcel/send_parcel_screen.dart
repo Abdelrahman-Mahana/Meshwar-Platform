@@ -510,8 +510,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                               : ValueKey('send_parcel_next_$_currentStep'),
                           text: _currentStep == 3
                               ? (isAr
-                                  ? 'تأكيد وإصدار كود الأمان OTP'
-                                  : 'Confirm & Generate OTP')
+                                  ? 'إرسال طلب الطرد'
+                                  : 'Send Parcel Request')
                               : (isAr ? 'التالي' : 'Next Step'),
                           isLoading: _isSubmitting,
                           onPressed: () => _handleNextOrSubmit(isAr),
@@ -1358,8 +1358,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                     const SizedBox(height: 4),
                     Text(
                       isAr
-                          ? 'يُصدر النظام فوراً كود استلام (عند تسليمك الطرد للمسافر) وكود تسليم نهائي للمستلم لضمان وصول الأمانة بأمان تام.'
-                          : 'Generates a 4-digit Pickup OTP for traveler handover and a Delivery OTP for final recipient confirmation.',
+                          ? 'تتفعّل أكواد الأمان للاستلام والتسليم (OTP) تلقائياً فور موافقة المسافر على طلب الطرد.'
+                          : 'Pickup & Delivery OTP handover codes unlock automatically once the carrier approves your parcel request.',
                       style: AppTypography.bodySmall(
                         color: AppColors.textSecondary,
                       ).copyWith(

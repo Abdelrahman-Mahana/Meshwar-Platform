@@ -33,6 +33,7 @@ class ParcelTrackingScreen extends StatefulWidget {
 class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
   final bool _isRejected = false;
   bool _isCancelledLocally = false;
+  bool _isCarrierActionSubmitting = false;
 
   ({String origin, String destination}) _resolveParcelEndpoints(
     ParcelModel parcel,
@@ -265,27 +266,47 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
 
     ParcelModel liveParcel = widget.parcel;
     if (parcelsProvider != null) {
+      var found = false;
       for (final p in parcelsProvider.parcels) {
         if (p.id == widget.parcel.id) {
           liveParcel = p;
+          found = true;
           break;
+        }
+      }
+      if (!found) {
+        for (final p in parcelsProvider.openParcels) {
+          if (p.id == widget.parcel.id) {
+            liveParcel = p;
+            break;
+          }
         }
       }
     }
 
     final currentStatus = liveParcel.status;
     final isCancelled = _isCancelledLocally || liveParcel.isCancelled;
+    final isRejected = _isRejected || liveParcel.declinedByCarrier;
     final isDisputed = liveParcel.isDisputed ||
         (parcelsProvider?.isParcelDisputed(liveParcel.id) ?? false);
     final currentUid = authProvider?.user.id.trim();
-    final isCarrier = currentUid != null &&
+    final isExplicitCarrier = currentUid != null &&
         currentUid.isNotEmpty &&
         liveParcel.driverId != null &&
         liveParcel.driverId!.trim().isNotEmpty &&
         currentUid == liveParcel.driverId!.trim();
+    final isOpenCarrierViewer = currentUid != null &&
+        currentUid.isNotEmpty &&
+        !isExplicitCarrier &&
+        liveParcel.senderId != null &&
+        liveParcel.senderId!.trim().isNotEmpty &&
+        currentUid != liveParcel.senderId!.trim() &&
+        (liveParcel.driverId == null || liveParcel.driverId!.trim().isEmpty) &&
+        currentStatus == ParcelStatusStep.requested;
+    final isCarrier = isExplicitCarrier || isOpenCarrierViewer;
 
-    if (_isRejected) {
-      return _buildRejectedView(isAr);
+    if (isRejected) {
+      return _buildRejectedView(isAr, declineReason: liveParcel.declineReason);
     }
     if (isCancelled) {
       return _buildCancelledView(isAr);
@@ -523,19 +544,71 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     const SizedBox(height: 14),
 
                     // Role-Aware Dual-OTP Section:
-                    // Carrier NEVER sees plain-text OTP digits; Carrier gets OTP verification & transit controls.
+                    // Strictly locked behind accepted+ status; Carrier NEVER sees plain-text OTP digits.
                     if (isCarrier) ...[
                       _buildCarrierControlsCard(
                         context,
                         liveParcel: liveParcel,
                         status: currentStatus,
                         parcelsProvider: parcelsProvider,
+                        authProvider: authProvider,
                         isAr: isAr,
                       ),
                       const SizedBox(height: 14),
-                    ] else if (currentStatus == ParcelStatusStep.requested ||
-                        currentStatus == ParcelStatusStep.accepted ||
-                        deliveryDigits != null) ...[
+                    ] else if (currentStatus == ParcelStatusStep.requested) ...[
+                      MashwarSectionCard(
+                        key: const ValueKey('parcel_waiting_approval_card'),
+                        borderRadius: 16,
+                        borderColor: AppColors.gold.withValues(alpha: 0.45),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: AppColors.goldSurface,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(
+                                Icons.hourglass_top_rounded,
+                                color: AppColors.goldDark,
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    isAr
+                                        ? 'بانتظار موافقة المسافر'
+                                        : 'Waiting for Carrier Approval',
+                                    style: AppTypography.title().copyWith(
+                                      fontSize: 15.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    isAr
+                                        ? 'تُفتح أكواد الاستلام والتسليم (OTP) ورموز QR وأزرار التسليم تلقائياً فور موافقة المسافر على طلبك.'
+                                        : 'Pickup & Delivery OTPs, QR codes, and handover controls unlock automatically once the carrier accepts your request.',
+                                    style: AppTypography.bodySmall(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                    ] else if (currentStatus.index >=
+                            ParcelStatusStep.accepted.index &&
+                        (currentStatus == ParcelStatusStep.accepted ||
+                            deliveryDigits != null)) ...[
                       MashwarSectionCard(
                         borderRadius: 16,
                         borderColor: AppColors.teal.withValues(alpha: 0.35),
@@ -834,6 +907,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     required ParcelModel liveParcel,
     required ParcelStatusStep status,
     required ParcelsProvider? parcelsProvider,
+    required AuthProvider? authProvider,
     required bool isAr,
   }) {
     if (status == ParcelStatusStep.delivered) {
@@ -979,9 +1053,113 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
           ] else ...[
             Text(
               isAr
-                  ? 'بانتظار قبول وتأكيد طلب الشحن قبل إدخال كود الاستلام.'
-                  : 'Waiting for parcel request confirmation before pickup OTP verification.',
+                  ? 'طلب شحن جديد بانتظار قرارك. اقبل الطلب لفتح إجراءات الاستلام والتسليم بكود OTP، أو ارفضه لإشعار المرسل.'
+                  : 'New parcel request awaiting your decision. Accept to unlock OTP handover controls, or decline to notify the sender.',
               style: AppTypography.bodySmall(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('carrier_decline_parcel_btn'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.danger,
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: AppColors.danger),
+                      minimumSize: const Size(0, AppDimens.secondaryButtonHeight),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppDimens.radiusButton,
+                        ),
+                      ),
+                    ),
+                    onPressed: _isCarrierActionSubmitting
+                        ? null
+                        : () async {
+                            final messenger =
+                                ScaffoldMessenger.maybeOf(context);
+                            setState(() => _isCarrierActionSubmitting = true);
+                            final ok =
+                                await parcelsProvider?.declineParcelRequest(
+                                      parcelId: liveParcel.id,
+                                    ) ??
+                                    false;
+                            if (!mounted) return;
+                            setState(() => _isCarrierActionSubmitting = false);
+                            if (ok) {
+                              messenger?.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    isAr
+                                        ? 'تم رفض طلب الطرد وإشعار المرسل'
+                                        : 'Parcel request declined & sender notified',
+                                  ),
+                                  backgroundColor: AppColors.navy,
+                                ),
+                              );
+                              if (Navigator.of(this.context).canPop()) {
+                                Navigator.of(this.context).pop();
+                              }
+                            } else {
+                              messenger?.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    parcelsProvider?.lastError ??
+                                        (isAr
+                                            ? 'تعذّر رفض الطلب'
+                                            : 'Failed to decline parcel request'),
+                                  ),
+                                  backgroundColor: AppColors.danger,
+                                ),
+                              );
+                            }
+                          },
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                    label: Text(
+                      isAr ? 'رفض الطلب' : 'Decline Request',
+                      style: AppTypography.button(color: AppColors.danger)
+                          .copyWith(fontSize: 13.5),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: MashwarButton(
+                    key: const ValueKey('carrier_accept_parcel_btn'),
+                    text: isAr ? 'قبول الطلب' : 'Accept Request',
+                    isLoading: _isCarrierActionSubmitting,
+                    onPressed: () async {
+                      final messenger = ScaffoldMessenger.maybeOf(context);
+                      setState(() => _isCarrierActionSubmitting = true);
+                      final ok = await parcelsProvider?.acceptParcelRequest(
+                            liveParcel.id,
+                            driverName: authProvider?.user.fullName,
+                            driverId: authProvider?.user.id,
+                          ) ??
+                          false;
+                      if (!mounted) return;
+                      setState(() => _isCarrierActionSubmitting = false);
+                      messenger?.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ok
+                                ? (isAr
+                                    ? 'تم قبول طلب الطرد! يمكنك الآن توثيق الاستلام بكود OTP'
+                                    : 'Parcel request accepted! You can now verify Pickup OTP.')
+                                : (parcelsProvider?.lastError ??
+                                    (isAr
+                                        ? 'تعذّر قبول الطلب'
+                                        : 'Failed to accept parcel request')),
+                          ),
+                          backgroundColor:
+                              ok ? AppColors.teal : AppColors.danger,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ],
         ],
@@ -1318,7 +1496,8 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     );
   }
 
-  Widget _buildRejectedView(bool isAr) {
+  Widget _buildRejectedView(bool isAr, {String? declineReason}) {
+    final cleanReason = declineReason?.trim() ?? '';
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -1353,9 +1532,11 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                isAr
-                    ? 'يمكنك اختيار مسافر آخر على نفس المسار بضغطة واحدة.'
-                    : 'You can pick another traveler heading along the same route.',
+                cleanReason.isNotEmpty
+                    ? cleanReason
+                    : (isAr
+                        ? 'يمكنك اختيار مسافر آخر على نفس المسار بضغطة واحدة.'
+                        : 'You can pick another traveler heading along the same route.'),
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySecondary(),
               ),

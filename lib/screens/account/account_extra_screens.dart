@@ -11,6 +11,7 @@ import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_user_avatar.dart';
 import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../data/models/board_ad_model.dart';
+import '../../data/models/booking_model.dart';
 import '../../data/models/parcel_model.dart';
 import '../../data/models/ride_model.dart';
 import '../../data/models/user_model.dart';
@@ -24,6 +25,8 @@ import '../../state/settings_provider.dart';
 import '../../state/worksite_provider.dart';
 import '../auth/welcome_screen.dart';
 import '../board/board_extra_screens.dart';
+import '../booking/booking_result_screen.dart';
+import '../booking/booking_waiting_screen.dart';
 import '../chat/chat_screen.dart';
 import '../driver/driver_onboarding_screens.dart';
 import '../driver/driver_rides_management_screens.dart';
@@ -1946,17 +1949,23 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
       );
     }
     if (normalized.contains('booking') || normalized.contains('ride')) {
+      final cancelled = normalized.contains('cancel') ||
+          normalized.contains('declin') ||
+          normalized.contains('reject');
       return (
-        Icons.directions_car_outlined,
-        AppColors.navy,
-        AppColors.slateBg,
+        cancelled ? Icons.cancel_outlined : Icons.directions_car_outlined,
+        cancelled ? AppColors.danger : AppColors.navy,
+        cancelled ? AppColors.dangerBg : AppColors.slateBg,
       );
     }
     if (normalized.startsWith('parcel_') || normalized.contains('parcel')) {
+      final declined = normalized.contains('declin') ||
+          normalized.contains('cancel') ||
+          normalized.contains('reject');
       return (
-        Icons.inventory_2_outlined,
-        AppColors.teal,
-        AppColors.tealSurface,
+        declined ? Icons.cancel_outlined : Icons.inventory_2_outlined,
+        declined ? AppColors.danger : AppColors.teal,
+        declined ? AppColors.dangerBg : AppColors.tealSurface,
       );
     }
     if (normalized.startsWith('worksite_offer_') ||
@@ -2472,11 +2481,28 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                   final isDriverDoc =
                                       typeLower.contains('driver') ||
                                           routeLower.contains('driver');
+                                  Widget targetScreen;
+                                  if (isDriverDoc) {
+                                    if (typeLower.contains('approv') ||
+                                        typeLower.contains('verified')) {
+                                      targetScreen = const DriverStatusScreen(
+                                        statusType: DriverStatusType.approved,
+                                      );
+                                    } else if (typeLower.contains('reject') ||
+                                        typeLower.contains('declin')) {
+                                      targetScreen = const DriverStatusScreen(
+                                        statusType: DriverStatusType.rejected,
+                                      );
+                                    } else {
+                                      targetScreen =
+                                          const DriverVerificationStepsScreen();
+                                    }
+                                  } else {
+                                    targetScreen = const ProviderProfileScreen();
+                                  }
                                   nav.push(
                                     MaterialPageRoute(
-                                      builder: (_) => isDriverDoc
-                                          ? const DriverVerificationStepsScreen()
-                                          : const ProviderProfileScreen(),
+                                      builder: (_) => targetScreen,
                                     ),
                                   );
                                   return;
@@ -2641,13 +2667,45 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                     );
                                   } else if (matchedRide != null) {
                                     final targetRide = matchedRide;
-                                    nav.push(
-                                      MaterialPageRoute(
-                                        builder: (_) => ActiveTripScreen(
-                                          ride: targetRide,
+                                    final booking =
+                                        rides?.bookingForRide(targetRide.id);
+                                    final isCancelledBooking = typeLower ==
+                                            'ride_booking_cancelled' ||
+                                        typeLower.contains('declin') ||
+                                        typeLower.contains('reject') ||
+                                        booking?.status ==
+                                            BookingStatus.cancelled;
+                                    if (isCancelledBooking) {
+                                      nav.push(
+                                        MaterialPageRoute(
+                                          builder: (_) => BookingResultScreen(
+                                            ride: targetRide,
+                                            isConfirmed: false,
+                                            totalPrice: booking?.totalPrice ??
+                                                targetRide.pricePerSeat,
+                                          ),
                                         ),
-                                      ),
-                                    );
+                                      );
+                                    } else if (booking?.status ==
+                                        BookingStatus.pending) {
+                                      nav.push(
+                                        MaterialPageRoute(
+                                          builder: (_) => BookingWaitingScreen(
+                                            ride: targetRide,
+                                            seatsCount: booking!.seats,
+                                            totalPrice: booking.totalPrice,
+                                          ),
+                                        ),
+                                      );
+                                    } else {
+                                      nav.push(
+                                        MaterialPageRoute(
+                                          builder: (_) => ActiveTripScreen(
+                                            ride: targetRide,
+                                          ),
+                                        ),
+                                      );
+                                    }
                                   } else {
                                     nav.push(
                                       MaterialPageRoute(
@@ -2669,7 +2727,10 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                   );
                                   ParcelModel? matchedParcel;
                                   if (parcels != null && parcelId != null) {
-                                    for (final p in parcels.parcels) {
+                                    for (final p in [
+                                      ...parcels.parcels,
+                                      ...parcels.openParcels,
+                                    ]) {
                                       if (p.id == parcelId) {
                                         matchedParcel = p;
                                         break;

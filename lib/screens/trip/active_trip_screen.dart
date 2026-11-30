@@ -18,6 +18,7 @@ import '../../data/models/ride_model.dart';
 import '../../data/services/google_maps_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/rides_provider.dart';
+import '../booking/booking_waiting_screen.dart';
 import '../booking/cancellation_sheet.dart';
 import '../chat/chat_screen.dart';
 import '../ride_details/widgets/ride_route_map_view.dart';
@@ -242,6 +243,11 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
     final ride = _resolveLiveRide(context);
     final liveBooking =
         Provider.of<RidesProvider?>(context)?.bookingForRide(ride.id);
+    if (liveBooking != null &&
+        (liveBooking.status == BookingStatus.pending ||
+            liveBooking.status == BookingStatus.cancelled)) {
+      return _buildApprovalGateView(context, ride, liveBooking, isAr);
+    }
     final livePhase = _livePhaseFor(ride, liveBooking);
     if (livePhase != null && livePhase.index > _phase.index) {
       _phase = livePhase;
@@ -254,6 +260,137 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
       case TripTrackingPhase.completed:
         return _buildCompletedView(context, ride, isAr);
     }
+  }
+
+  Widget _buildApprovalGateView(
+    BuildContext context,
+    RideModel ride,
+    BookingModel booking,
+    bool isAr,
+  ) {
+    final isDeclined = booking.status == BookingStatus.cancelled;
+    return Scaffold(
+      backgroundColor: AppColors.slateBg,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        title: Text(
+          isDeclined
+              ? (isAr ? 'الطلب مرفوض' : 'Request Declined')
+              : (isAr ? 'بانتظار موافقة الكابتن' : 'Awaiting Approval'),
+          style: AppTypography.title(),
+        ),
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.navy,
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppDimens.space16),
+              child: Container(
+                key: const ValueKey('active_trip_approval_gate_card'),
+                padding: const EdgeInsets.all(AppDimens.space20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                  border: Border.all(
+                    color: isDeclined ? AppColors.danger : AppColors.slateBorder,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: isDeclined
+                              ? AppColors.dangerBg
+                              : AppColors.goldSurface,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isDeclined
+                              ? Icons.block_rounded
+                              : Icons.hourglass_top_rounded,
+                          color: isDeclined
+                              ? AppColors.danger
+                              : AppColors.goldDark,
+                          size: 32,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      isDeclined
+                          ? (isAr
+                              ? 'تم رفض طلب الحجز لهذه الرحلة'
+                              : 'Booking Request Declined')
+                          : (isAr
+                              ? 'التتبع المباشر مغلق حتى موافقة الكابتن'
+                              : 'Live Tracking Locked Until Approved'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.title().copyWith(fontSize: 18),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isDeclined
+                          ? (isAr
+                              ? 'لا يمكن بدء التتبع المباشر أو التواصل لطلب مرفوض أو ملغي.'
+                              : 'Live tracking and trip handover details are unavailable for declined or cancelled bookings.')
+                          : (isAr
+                              ? 'يُفتح التتبع المباشر والخريطة ورمز الصعود تلقائياً بمجرد قبول الكابتن لطلبك.'
+                              : 'Live map tracking, boarding pass, and trip actions will unlock as soon as the driver approves your request.'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodySecondary(),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildRow(
+                      isAr ? 'المسار' : 'Route',
+                      context.trRoute('${ride.fromCity} ← ${ride.toCity}'),
+                    ),
+                    const SizedBox(height: 20),
+                    if (!isDeclined)
+                      MashwarButton(
+                        key: const ValueKey('active_trip_gate_waiting_btn'),
+                        text: isAr
+                            ? 'متابعة انتظار الموافقة'
+                            : 'Open Waiting Status',
+                        onPressed: () {
+                          Navigator.of(context).pushReplacement(
+                            MashwarPageRoute(
+                              builder: (_) => BookingWaitingScreen(
+                                ride: ride,
+                                seatsCount: booking.seats,
+                                totalPrice: booking.totalPrice,
+                              ),
+                            ),
+                          );
+                        },
+                      )
+                    else
+                      MashwarButton(
+                        key: const ValueKey('active_trip_gate_back_btn'),
+                        text: isAr ? 'رجوع' : 'Go Back',
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildDriverIdentityCard(RideModel ride, bool isAr) {

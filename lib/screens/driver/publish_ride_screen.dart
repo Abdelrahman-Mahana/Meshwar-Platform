@@ -54,7 +54,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
   String? _parcelFeeError;
 
   // Step 3: Preferences & Notes
-  bool _instantBooking = true;
+  bool _instantBooking = false;
   bool _ladiesOnly = false;
   final TextEditingController _notesController = TextEditingController();
 
@@ -1253,26 +1253,54 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                activeTrackColor: AppColors.teal,
-                value: _instantBooking,
-                onChanged: (val) => setState(() => _instantBooking = val),
-                title: Text(
-                  isAr ? 'حجز فوري تلقائي' : 'Instant Booking',
-                  style: AppTypography.body().copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14.5,
-                    color: AppColors.navy,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.goldSurface.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.gold.withValues(alpha: 0.5),
                   ),
                 ),
-                subtitle: Text(
-                  isAr
-                      ? 'تأكيد المقاعد والطرود تلقائياً دون انتظار مراجعة يدوية'
-                      : 'Confirm bookings automatically without manual wait',
-                  style: AppTypography.bodySmall(
-                    color: AppColors.textSecondary,
-                  ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.verified_user_outlined,
+                      size: 20,
+                      color: AppColors.goldDark,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isAr
+                                ? 'موافقة الكابتن مطلوبة لكل طلب'
+                                : 'Driver approval required for every request',
+                            style: AppTypography.body().copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                              color: AppColors.navy,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            isAr
+                                ? 'تصل طلبات المقاعد والطرود قيد الانتظار حتى توافق عليها يدوياً'
+                                : 'All seat and parcel requests stay pending until you explicitly approve them',
+                            style: AppTypography.bodySmall(
+                              color: AppColors.textSecondary,
+                            ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const Divider(height: 12, color: AppColors.slateBorder),

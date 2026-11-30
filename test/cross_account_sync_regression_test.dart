@@ -6,6 +6,7 @@ import 'package:mashwar/core/config/app_environment.dart';
 import 'package:mashwar/data/models/board_ad_model.dart';
 import 'package:mashwar/data/models/booking_model.dart';
 import 'package:mashwar/data/models/chat_message_model.dart';
+import 'package:mashwar/data/models/parcel_model.dart';
 import 'package:mashwar/data/models/user_model.dart';
 import 'package:mashwar/data/models/worksite_models.dart';
 import 'package:mashwar/data/repositories/app_repositories.dart';
@@ -14,6 +15,7 @@ import 'package:mashwar/data/repositories/contracts/i_board_repository.dart';
 import 'package:mashwar/data/repositories/contracts/i_chat_repository.dart';
 import 'package:mashwar/data/repositories/contracts/i_worksite_repository.dart';
 import 'package:mashwar/data/repositories/implementations/parcels_repository_impl.dart';
+import 'package:mashwar/data/repositories/implementations/provider_repository_impl.dart';
 import 'package:mashwar/data/repositories/implementations/rides_repository_impl.dart';
 import 'package:mashwar/data/repositories/implementations/worksite_repository_impl.dart';
 import 'package:mashwar/screens/driver/driver_rides_management_screens.dart';
@@ -499,6 +501,13 @@ class _SeedableLiveRidesRepo extends RidesRepositoryImpl {
   }) async {
     final idx = _customBookings.indexWhere((b) => b.id == bookingId);
     if (idx == -1) return false;
+    await super.respondToBooking(
+      bookingId: bookingId,
+      status: status,
+      passengerId: passengerId,
+      rideTitle: rideTitle,
+      reason: reason,
+    );
     final parsed = BookingStatus.values.firstWhere(
       (e) => e.name == status,
       orElse: () => status == 'rejected'
@@ -928,10 +937,16 @@ void main() {
         final booked = passengerRides.bookingForRide(ride.id);
         expect(booked, isNotNull);
         expect(booked!.rideId, ride.id);
+        expect(booked.status, BookingStatus.pending);
 
-        // Driver view: 1 confirmed booking + 1 lingering pending booking
+        // Driver view: explicitly accept passenger booking + 1 confirmed booking + 1 lingering pending booking
         final driverRides = RidesProvider(initialUserId: 'driver_01');
         driverRides.syncAuthSession(uid: 'driver_01');
+        await driverRides.loadDriverBookings(driverId: 'driver_01');
+        await driverRides.respondToBooking(
+          bookingId: booked.id,
+          status: 'confirmed',
+        );
         ridesRepo.seedBooking(
           BookingModel(
             id: 'bk_confirmed_a',
@@ -1038,6 +1053,216 @@ void main() {
         expect(admin.broadcastBanner.isEnabled, isFalse);
 
         admin.dispose();
+      },
+    );
+
+    test(
+      'Approval Gate — Ride booking ALWAYS starts pending; driver Accept unlocks and driver Decline restores seats & marks declined',
+      () async {
+        AppEnvironment.setFirebaseRuntimeActive(true);
+        final ridesRepo = _SeedableLiveRidesRepo();
+        AppRepositories.instance.configure(ridesRepo: ridesRepo);
+
+        final passengerRides = RidesProvider(initialUserId: 'usr_me_01');
+        passengerRides.syncAuthSession(uid: 'usr_me_01');
+
+        final ride = passengerRides.publishRide(
+          driverId: 'driver_gate_01',
+          driverName: 'خالد الكواري',
+          driverCar: 'لاندكروزر',
+          driverPhone: '55112233',
+          fromCity: 'الدوحة',
+          toCity: 'الوكرة',
+          departureTime: '10:00 ص',
+          departureDate: 'اليوم',
+          availableSeats: 4,
+          pricePerSeat: 25,
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 450));
+
+        // 1. Booking ALWAYS creates BookingStatus.pending
+        final ok1 = await passengerRides.confirmBooking(ride, seats: 2);
+        expect(ok1, isTrue);
+        final pendingBooking = passengerRides.bookingForRide(ride.id);
+        expect(pendingBooking, isNotNull);
+        expect(pendingBooking!.status, BookingStatus.pending);
+        expect(passengerRides.confirmedBookingsForRide(ride.id), isEmpty);
+
+        // 2. Driver Decline marks cancelled, restores seats, and surfaces in declinedPassengerBookings
+        final declined = await passengerRides.respondToBooking(
+          bookingId: pendingBooking.id,
+          status: 'cancelled',
+          passengerId: 'usr_me_01',
+          reason: 'driver_declined',
+        );
+        expect(declined, isTrue);
+        await passengerRides.loadRides();
+        expect(
+          passengerRides.declinedPassengerBookings.map((b) => b.id),
+          contains(pendingBooking.id),
+        );
+        expect(
+          passengerRides.allRides
+              .firstWhere((r) => r.id == ride.id)
+              .remainingSeats,
+          4,
+        );
+
+        // 3. New booking starts pending -> Driver Accept unlocks confirmed status
+        final ok2 = await passengerRides.confirmBooking(ride, seats: 1);
+        expect(ok2, isTrue);
+        final secondBooking = passengerRides.bookingForRide(ride.id);
+        expect(secondBooking, isNotNull);
+        expect(secondBooking!.status, BookingStatus.pending);
+
+        final confirmed = await passengerRides.respondToBooking(
+          bookingId: secondBooking.id,
+          status: 'confirmed',
+          passengerId: 'usr_me_01',
+        );
+        expect(confirmed, isTrue);
+        expect(
+          passengerRides.bookingForRide(ride.id)?.status,
+          BookingStatus.confirmed,
+        );
+        expect(
+          passengerRides.confirmedBookingsForRide(ride.id).map((b) => b.id),
+          contains(secondBooking.id),
+        );
+
+        passengerRides.dispose();
+        await ridesRepo.dispose();
+      },
+    );
+
+    test(
+      'Approval Gate — Parcel request ALWAYS starts requested and carrier decline sets declinedByCarrier: true',
+      () async {
+        AppEnvironment.setFirebaseRuntimeActive(true);
+        final parcelsRepo = ParcelsRepositoryImpl(seedSampleData: false);
+        AppRepositories.instance.configure(parcelsRepo: parcelsRepo);
+
+        final senderParcels = ParcelsProvider(initialUserId: 'sender_gate_01');
+        senderParcels.syncAuthSession(uid: 'sender_gate_01');
+        await Future<void>.delayed(Duration.zero);
+
+        final created = await senderParcels.sendParcelAsync(
+          fromCity: 'الدوحة',
+          toCity: 'الخور',
+          description: 'وثائق رسمية',
+          size: ParcelSize.envelope,
+          weightKg: 0.5,
+          estimatedValue: 100,
+          receiverName: 'سعد المري',
+          receiverPhone: '55443322',
+          fee: 25,
+          senderId: 'sender_gate_01',
+          driverId: 'carrier_gate_01',
+          driverName: 'سالم النعيمي',
+        );
+        expect(created, isNotNull);
+        expect(created!.senderId, 'sender_gate_01');
+        expect(created.status, ParcelStatusStep.requested);
+        expect(created.hasAssignedTraveler, isFalse);
+
+        final declined = await senderParcels.declineParcelRequest(
+          parcelId: created.id,
+          reason: 'السيارة ممتلئة',
+        );
+        expect(declined, isTrue);
+        await Future<void>.delayed(Duration.zero);
+        expect(senderParcels.parcels.map((p) => p.id), contains(created.id));
+        final stored = senderParcels.parcels.firstWhere((p) => p.id == created.id);
+        expect(stored.isCancelled, isTrue);
+        expect(stored.declinedByCarrier, isTrue);
+        expect(stored.declineReason, 'السيارة ممتلئة');
+
+        senderParcels.dispose();
+      },
+    );
+
+    test(
+      'Approval Gate — Worksite rejectOffer marks offer rejected, reverts offerReceived -> open when last pending rejected, and notifies runner',
+      () async {
+        final provRepo = ProviderRepositoryImpl(allowDevMocks: true);
+        final worksiteRepo = WorksiteRepositoryImpl(
+          providerRepository: provRepo,
+          allowDevMocks: true,
+          seedSampleData: false,
+        );
+        const requesterId = 'req_gate_01';
+        const runnerId = ProviderRepositoryImpl.pilotApprovedProviderId;
+
+        final createdReq = await worksiteRepo.createRequest(
+          WorkRequest(
+            id: '',
+            requesterId: requesterId,
+            requesterName: 'المقاول حمد',
+            title: 'مواد سباكة موقع لوسيل',
+            description: 'أنابيب ومستلزمات',
+            supplyCategory: 'plumbing',
+            pickupLocation: 'المنطقة الصناعية',
+            dropoffWorksite: 'لوسيل بوليفارد',
+            municipality: 'الضعاين',
+            estimatedItemsCostMinor: const MoneyMinor(20000),
+            maxItemsCapMinor: const MoneyMinor(30000),
+            deliveryFeeBudgetMinor: const MoneyMinor(5000),
+            status: WorkRequestStatus.open,
+            paymentMethod: PaymentMethod.cashOnDelivery,
+            paymentSettlementStatus: PaymentSettlementStatus.unpaid,
+            requiresPurchaseReceipt: true,
+            createdAt: DateTime.now().toUtc(),
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
+
+        final submittedOffer = await worksiteRepo.submitOffer(
+          WorkOffer(
+            id: '',
+            requestId: createdReq.id,
+            providerId: runnerId,
+            providerName: 'مندوب التوريد علي',
+            proposedFeeMinor: const MoneyMinor(4500),
+            estimatedItemsCostMinor: const MoneyMinor(20000),
+            estimatedEtaMinutes: 40,
+            status: 'pending',
+            isSelected: false,
+            createdAt: DateTime.now().toUtc(),
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
+
+        final ws = WorksiteProvider(
+          worksiteRepository: worksiteRepo,
+          currentUidProvider: () => requesterId,
+        );
+        ws.syncAuthSession(uid: requesterId, fullName: 'المقاول حمد');
+        await ws.selectAndLoadRequest(createdReq.id);
+        expect(ws.selectedRequest?.status, WorkRequestStatus.offerReceived);
+
+        final rejected = await ws.rejectOffer(
+          requestId: createdReq.id,
+          offerId: submittedOffer.id,
+          reason: 'السعر مرتفع',
+        );
+        expect(rejected, isTrue);
+        expect(ws.selectedRequest?.status, WorkRequestStatus.open);
+        expect(
+          ws.selectedOffers
+              .firstWhere((o) => o.id == submittedOffer.id)
+              .status,
+          'rejected',
+        );
+
+        final runnerNotifs = await worksiteRepo
+            .streamNotifications(userId: runnerId)
+            .first;
+        expect(
+          runnerNotifs.any((n) => n.type == 'worksite_offer_rejected'),
+          isTrue,
+        );
+
+        ws.dispose();
       },
     );
   });

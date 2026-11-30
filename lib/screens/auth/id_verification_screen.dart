@@ -427,6 +427,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
           ? 'استلم فريق الأمان وثائقك وسيتم تأكيد التوثيق خلال 24 ساعة. يمكنك تحديث الصور أدناه عند الحاجة.'
           : 'Our safety team received your QID documents. You may update photos below if needed.';
     } else if (isRejected) {
+      final rejectionReason = auth.user.idRejectionReason?.trim() ?? '';
       statusCardBg = AppColors.dangerBg;
       statusCardBorder = AppColors.danger.withValues(alpha: 0.35);
       statusIconBg = AppColors.danger;
@@ -435,9 +436,11 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
       statusTitle = isAr
           ? 'يرجى إعادة رفع صور أوضح للهوية'
           : 'Please Re-upload Clearer ID Photos';
-      statusSubtitle = isAr
-          ? 'تعذرت قراءة البيانات في النسخة السابقة. يرجى رفع صور واضحة بدون انعكاس ضوئي.'
-          : 'Previous photos were unclear. Please upload sharp photos without glare.';
+      statusSubtitle = rejectionReason.isNotEmpty
+          ? rejectionReason
+          : (isAr
+              ? 'تعذرت قراءة البيانات في النسخة السابقة. يرجى رفع صور واضحة بدون انعكاس ضوئي.'
+              : 'Previous photos were unclear. Please upload sharp photos without glare.');
     }
 
     return Scaffold(

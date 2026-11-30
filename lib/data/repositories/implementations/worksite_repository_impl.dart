@@ -953,6 +953,37 @@ class WorksiteRepositoryImpl
       },
       createdAt: now,
     );
+    final providerId = existing.providerId.trim();
+    if (providerId.isNotEmpty) {
+      final notif = AppNotificationModel(
+        id: _nextId('notif'),
+        userId: providerId,
+        title: 'تم رفض عرضك على ${request.title}',
+        titleAr: 'تم رفض عرضك على ${request.title}',
+        titleEn: 'Your offer on ${request.title} was declined',
+        body: (cleanReason != null && cleanReason.isNotEmpty)
+            ? 'السبب: $cleanReason'
+            : 'اختار صاحب الطلب عرضاً آخر أو قام برفض العرض.',
+        bodyAr: (cleanReason != null && cleanReason.isNotEmpty)
+            ? 'السبب: $cleanReason'
+            : 'اختار صاحب الطلب عرضاً آخر أو قام برفض العرض.',
+        bodyEn: (cleanReason != null && cleanReason.isNotEmpty)
+            ? 'Reason: $cleanReason'
+            : 'The requester declined your offer.',
+        type: 'worksite_offer_rejected',
+        category: 'worksite',
+        requestId: reqId,
+        targetRoute: '/work-requests/$reqId',
+        isRead: false,
+        createdAt: now,
+      );
+      final list = _notificationsByUser.putIfAbsent(providerId, () => []);
+      list.insert(0, notif);
+      final ctrl = _notificationStreamControllers[providerId];
+      if (ctrl != null && !ctrl.isClosed) {
+        ctrl.add(List<AppNotificationModel>.unmodifiable(list));
+      }
+    }
     _emitWorksiteChanged();
     return true;
   }

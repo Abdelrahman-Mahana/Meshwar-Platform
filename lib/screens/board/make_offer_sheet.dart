@@ -157,9 +157,16 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
       ),
     );
     final isAr = context.isArabic;
-    final isOfferSent = currentAd.status == BoardAdStatus.offerSent;
-    final isExpired = currentAd.status == BoardAdStatus.expired ||
-        currentAd.status == BoardAdStatus.completed;
+    final offerStatus = (currentAd.myOfferStatus ?? '').trim().toLowerCase();
+    final isOfferAccepted = offerStatus == 'accepted';
+    final isOfferRejected =
+        offerStatus == 'rejected' || offerStatus == 'declined';
+    final isOfferSent = currentAd.status == BoardAdStatus.offerSent ||
+        (offerStatus == 'pending' && currentAd.myOfferPrice != null);
+    final isExpired = !isOfferAccepted &&
+        !isOfferRejected &&
+        (currentAd.status == BoardAdStatus.expired ||
+            currentAd.status == BoardAdStatus.completed);
 
     final int minFair = ((currentAd.priceOrBudget * 0.75) / 5).round() * 5;
     final int maxFair = ((currentAd.priceOrBudget * 1.25) / 5).round() * 5;
@@ -214,7 +221,130 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                     ),
                   ),
                   const SizedBox(height: AppDimens.space16),
-                  if (isExpired) ...[
+                  if (isOfferAccepted && !_isMakingOffer) ...[
+                    Container(
+                      key: const ValueKey('make_offer_accepted_card'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.emeraldSurface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.emerald.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.verified_rounded,
+                            color: AppColors.emerald,
+                            size: 24,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              isAr
+                                  ? 'تم قبول عرضك! (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.ق) من ${currentAd.authorName}.'
+                                  : 'Your offer was accepted! (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} QAR) by ${currentAd.authorName}.',
+                              style: AppTypography.body(color: AppColors.navy)
+                                  .copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildDetailsCard(context, currentAd, isAr),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: MashwarButton(
+                            text: isAr
+                                ? 'محادثة ${currentAd.authorName}'
+                                : 'Chat with ${currentAd.authorName}',
+                            icon: const Icon(
+                              Icons.chat_bubble_outline_rounded,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                            onPressed: () => _openChat(context, currentAd),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.teal,
+                          backgroundColor: AppColors.tealSurface,
+                          side: BorderSide(
+                            color: AppColors.teal.withValues(alpha: 0.4),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        icon: const Icon(Icons.verified_user_rounded, size: 18),
+                        label: Text(
+                          isAr
+                              ? 'فتح كود الأمان OTP وتوثيق التسليم'
+                              : 'Open OTP Handover Verification',
+                          style: AppTypography.label(color: AppColors.teal)
+                              .copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                        onPressed: () {
+                          final nav = Navigator.of(context);
+                          nav.pop();
+                          nav.push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  ServiceEscrowScreen(ad: currentAd),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ] else if (isOfferRejected) ...[
+                    Center(
+                      key: const ValueKey('make_offer_rejected_card'),
+                      child: Column(
+                        children: [
+                          const Icon(
+                            Icons.cancel_outlined,
+                            size: 54,
+                            color: AppColors.danger,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            isAr ? 'تم رفض عرضك' : 'Your offer was declined',
+                            style: AppTypography.largeTitle(),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            isAr
+                                ? 'لم يتم قبول عرضك لهذا الإعلان. يمكنك تصفح طلبات أخرى وتقديم عرض جديد.'
+                                : 'Your offer was not accepted for this listing. Browse other requests to submit a new offer.',
+                            style: AppTypography.bodySecondary(),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 24),
+                          MashwarButton(
+                            text: isAr
+                                ? 'تصفح طلبات أخرى'
+                                : 'Browse other requests',
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else if (isExpired) ...[
                     Center(
                       child: Column(
                         children: [
@@ -262,7 +392,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                       child: Row(
                         children: [
                           const Icon(
-                            Icons.check_circle_rounded,
+                            Icons.hourglass_top_rounded,
                             color: AppColors.teal,
                             size: 22,
                           ),
@@ -270,8 +400,8 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           Expanded(
                             child: Text(
                               isAr
-                                  ? 'تم إرسال عرضك (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.ق) إلى ${currentAd.authorName}. سنبلغك فور الرد.'
-                                  : 'Your offer (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} QAR) was sent to ${currentAd.authorName}.',
+                                  ? 'تم إرسال عرضك (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.ق) إلى ${currentAd.authorName} وبانتظار الموافقة.'
+                                  : 'Your offer (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} QAR) was sent to ${currentAd.authorName} and is awaiting approval.',
                               style: AppTypography.body(color: AppColors.navy)
                                   .copyWith(fontWeight: FontWeight.w700),
                             ),
@@ -307,45 +437,6 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.teal,
-                          backgroundColor: AppColors.tealSurface,
-                          side: BorderSide(
-                            color: AppColors.teal.withValues(alpha: 0.4),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        icon:
-                            const Icon(Icons.verified_user_rounded, size: 18),
-                        label: Text(
-                          isAr
-                              ? 'معاينة كود الأمان OTP وتوثيق التسليم'
-                              : 'Inspect OTP Handover Verification',
-                          style: AppTypography.label(color: AppColors.teal)
-                              .copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                        onPressed: () {
-                          final nav = Navigator.of(context);
-                          nav.pop();
-                          nav.push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  ServiceEscrowScreen(ad: currentAd),
-                            ),
-                          );
-                        },
-                      ),
                     ),
                     const SizedBox(height: 6),
                     Center(

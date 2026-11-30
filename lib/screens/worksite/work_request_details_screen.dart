@@ -1140,56 +1140,58 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          // Contextual ChatScreen button
-          OutlinedButton.icon(
-            key: const ValueKey('details_open_chat_btn'),
-            style: calmSecondaryStyle,
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => ChatScreen(
-                    driverName: counterpartyName,
-                    driverCar: req.title,
-                    driverPhone: req.siteContactPhone,
-                    tripRoute:
-                        '${req.pickupLocation} ← ${req.dropoffWorksite}',
-                    recipientId: isRequester
-                        ? req.assignedProviderId
-                        : req.requesterId,
-                    contextType: 'worksite',
-                    contextId: req.id,
-                  ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.chat_bubble_outline_rounded,
-                size: 16, color: AppColors.navy),
-            label: Text(
-              isAr ? 'محادثة الطلب' : 'Order Chat',
-              style: AppTypography.label(color: AppColors.navy)
-                  .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
-            ),
-          ),
-
-          // Real OS Phone Call button (tel:) when siteContactPhone is provided
-          if (req.siteContactPhone != null &&
-              req.siteContactPhone!.trim().isNotEmpty)
+          if (isRequester || isAssignedProvider) ...[
+            // Contextual ChatScreen button (only for requester & assigned runner)
             OutlinedButton.icon(
-              key: const ValueKey('details_call_contact_btn'),
+              key: const ValueKey('details_open_chat_btn'),
               style: calmSecondaryStyle,
-              onPressed: () => _launchSitePhoneCall(
-                context,
-                req.siteContactPhone!.trim(),
-                isAr,
-              ),
-              icon: const Icon(Icons.phone_in_talk_rounded,
-                  size: 16, color: AppColors.teal),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ChatScreen(
+                      driverName: counterpartyName,
+                      driverCar: req.title,
+                      driverPhone: req.siteContactPhone,
+                      tripRoute:
+                          '${req.pickupLocation} ← ${req.dropoffWorksite}',
+                      recipientId: isRequester
+                          ? req.assignedProviderId
+                          : req.requesterId,
+                      contextType: 'worksite',
+                      contextId: req.id,
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.chat_bubble_outline_rounded,
+                  size: 16, color: AppColors.navy),
               label: Text(
-                isAr ? 'اتصال بمسؤول الموقع' : 'Call Site Contact',
+                isAr ? 'محادثة الطلب' : 'Order Chat',
                 style: AppTypography.label(color: AppColors.navy)
                     .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
               ),
             ),
+
+            // Real OS Phone Call button (tel:) when siteContactPhone is provided
+            if (req.siteContactPhone != null &&
+                req.siteContactPhone!.trim().isNotEmpty)
+              OutlinedButton.icon(
+                key: const ValueKey('details_call_contact_btn'),
+                style: calmSecondaryStyle,
+                onPressed: () => _launchSitePhoneCall(
+                  context,
+                  req.siteContactPhone!.trim(),
+                  isAr,
+                ),
+                icon: const Icon(Icons.phone_in_talk_rounded,
+                    size: 16, color: AppColors.teal),
+                label: Text(
+                  isAr ? 'اتصال بمسؤول الموقع' : 'Call Site Contact',
+                  style: AppTypography.label(color: AppColors.navy)
+                      .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
+              ),
+          ],
 
           // Real OS Email Support Escalation (mailto:)
           OutlinedButton.icon(
@@ -1398,16 +1400,26 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     bool isAr,
   ) {
     final approved = provider.isApprovedProvider;
+    final uid = provider.currentUserId?.trim();
+    final hasMyPendingOffer = uid != null &&
+        uid.isNotEmpty &&
+        provider.selectedOffers.any(
+          (o) => o.providerId == uid && o.status == 'pending',
+        );
     return Container(
       key: const ValueKey('provider_offer_gate_card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: approved ? AppColors.tealSurface : Colors.white,
+        color: hasMyPendingOffer
+            ? AppColors.goldSurface.withValues(alpha: 0.45)
+            : (approved ? AppColors.tealSurface : Colors.white),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: approved
-              ? AppColors.teal.withValues(alpha: 0.35)
-              : AppColors.slateBorder,
+          color: hasMyPendingOffer
+              ? AppColors.gold.withValues(alpha: 0.5)
+              : (approved
+                  ? AppColors.teal.withValues(alpha: 0.35)
+                  : AppColors.slateBorder),
         ),
       ),
       child: Column(
@@ -1416,21 +1428,29 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
           Row(
             children: [
               Icon(
-                approved
-                    ? Icons.verified_user_rounded
-                    : Icons.lock_person_outlined,
-                color: approved ? AppColors.teal : AppColors.navy,
+                hasMyPendingOffer
+                    ? Icons.hourglass_top_rounded
+                    : (approved
+                        ? Icons.verified_user_rounded
+                        : Icons.lock_person_outlined),
+                color: hasMyPendingOffer
+                    ? AppColors.goldDark
+                    : (approved ? AppColors.teal : AppColors.navy),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  approved
+                  hasMyPendingOffer
                       ? (isAr
-                          ? 'أنت مزود معتمد — يمكنك تقديم عرض توريد لهذا الطلب'
-                          : 'Approved Provider — Submit a Supply Offer')
-                      : (isAr
-                          ? 'تقديم العروض متاح فقط للمزودين المعتمدين بالبطاقة القطرية (QID)'
-                          : 'Only Approved QID-Verified Providers Can Submit Offers'),
+                          ? 'عرضك بانتظار موافقة المقاول'
+                          : 'Your offer is pending approval')
+                      : (approved
+                          ? (isAr
+                              ? 'أنت مزود معتمد — يمكنك تقديم عرض توريد لهذا الطلب'
+                              : 'Approved Provider — Submit a Supply Offer')
+                          : (isAr
+                              ? 'تقديم العروض متاح فقط للمزودين المعتمدين بالبطاقة القطرية (QID)'
+                              : 'Only Approved QID-Verified Providers Can Submit Offers')),
                   style: AppTypography.title().copyWith(
                     fontWeight: FontWeight.w700,
                     fontSize: 15.5,
@@ -1441,51 +1461,58 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            approved
+            hasMyPendingOffer
                 ? (isAr
-                    ? 'حدد أتعاب التوصيل ووقت الوصول التقديري بالريال القطري.'
-                    : 'Propose your QAR delivery fee, item estimate, and ETA in minutes.')
-                : (isAr
-                    ? 'أكمل ملف المزود وارفع البطاقة القطرية للمراجعة والاعتماد قبل تقديم عروض التوريد.'
-                    : 'Complete your provider profile and 11-digit QID verification to unlock bidding on worksite requests.'),
+                    ? 'تم إرسال عرضك للمقاول بنجاح. سيُفتح التفاوض وتفاصيل التواصل بمجرد قبول عرضك.'
+                    : 'Your offer has been sent to the requester. Order chat and site contact unlock once your offer is accepted.')
+                : (approved
+                    ? (isAr
+                        ? 'حدد أتعاب التوصيل ووقت الوصول التقديري بالريال القطري.'
+                        : 'Propose your QAR delivery fee, item estimate, and ETA in minutes.')
+                    : (isAr
+                        ? 'أكمل ملف المزود وارفع البطاقة القطرية للمراجعة والاعتماد قبل تقديم عروض التوريد.'
+                        : 'Complete your provider profile and 11-digit QID verification to unlock bidding on worksite requests.')),
             style: AppTypography.bodySmall(color: AppColors.textSecondary)
                 .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
           ),
-          const SizedBox(height: 12),
-          if (approved)
-            MashwarButton(
-              key: const ValueKey('details_submit_offer_btn'),
-              text: isAr ? 'تقديم عرض توريد' : 'Submit Offer',
-              onPressed: () =>
-                  _showSubmitOfferSheet(context, provider, req, isAr),
-            )
-          else
-            OutlinedButton(
-              key: const ValueKey('details_verify_provider_btn'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.navy,
-                backgroundColor: Colors.white,
-                side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          if (!hasMyPendingOffer) ...[
+            const SizedBox(height: 12),
+            if (approved)
+              MashwarButton(
+                key: const ValueKey('details_submit_offer_btn'),
+                text: isAr ? 'تقديم عرض توريد' : 'Submit Offer',
+                onPressed: () =>
+                    _showSubmitOfferSheet(context, provider, req, isAr),
+              )
+            else
+              OutlinedButton(
+                key: const ValueKey('details_verify_provider_btn'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.navy,
+                  backgroundColor: Colors.white,
+                  side:
+                      const BorderSide(color: AppColors.slateBorder, width: 1.0),
+                  minimumSize: const Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const ProviderProfileScreen(),
+                    ),
+                  );
+                },
+                child: Text(
+                  isAr
+                      ? 'إعداد وتوثيق حساب المزود (QID)'
+                      : 'Complete Provider QID Verification',
+                  style: AppTypography.label(color: AppColors.navy)
+                      .copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
                 ),
               ),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const ProviderProfileScreen(),
-                  ),
-                );
-              },
-              child: Text(
-                isAr
-                    ? 'إعداد وتوثيق حساب المزود (QID)'
-                    : 'Complete Provider QID Verification',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
-              ),
-            ),
+          ],
         ],
       ),
     );
@@ -1721,17 +1748,109 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                     ],
                     if (canAccept && isPending) ...[
                       const SizedBox(height: 10),
-                      MashwarButton(
-                        key: ValueKey('accept_offer_btn_${offer.id}'),
-                        text: isAr ? 'قبول هذا العرض' : 'Accept Offer',
-                        height: 42,
-                        isLoading: provider.isSubmitting,
-                        onPressed: () {
-                          provider.acceptOffer(
-                            requestId: req.id,
-                            offerId: offer.id,
-                          );
-                        },
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              key: ValueKey('reject_offer_btn_${offer.id}'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.danger,
+                                backgroundColor: Colors.white,
+                                side: const BorderSide(color: AppColors.danger),
+                                minimumSize: const Size(0, 42),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              onPressed: provider.isSubmitting
+                                  ? null
+                                  : () async {
+                                      final confirmed = await showDialog<bool>(
+                                        context: context,
+                                        builder: (dlgCtx) => AlertDialog(
+                                          title: Text(
+                                            isAr
+                                                ? 'رفض العرض؟'
+                                                : 'Decline Offer?',
+                                          ),
+                                          content: Text(
+                                            isAr
+                                                ? 'سيتم إشعار ${offer.providerName} برفض عرضه.'
+                                                : '${offer.providerName} will be notified that their offer was declined.',
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.of(dlgCtx)
+                                                      .pop(false),
+                                              child: Text(
+                                                isAr ? 'تراجع' : 'Cancel',
+                                              ),
+                                            ),
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.of(dlgCtx).pop(true),
+                                              child: Text(
+                                                isAr ? 'رفض' : 'Decline',
+                                                style: const TextStyle(
+                                                  color: AppColors.danger,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      if (confirmed != true || !mounted) return;
+                                      final messenger =
+                                          ScaffoldMessenger.maybeOf(this.context);
+                                      final ok = await provider.rejectOffer(
+                                        requestId: req.id,
+                                        offerId: offer.id,
+                                      );
+                                      if (!mounted) return;
+                                      messenger?.showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            ok
+                                                ? (isAr
+                                                    ? 'تم رفض العرض بنجاح'
+                                                    : 'Offer declined')
+                                                : (provider.errorMessage ??
+                                                    (isAr
+                                                        ? 'تعذّر رفض العرض'
+                                                        : 'Failed to decline offer')),
+                                          ),
+                                          backgroundColor: ok
+                                              ? AppColors.navy
+                                              : AppColors.danger,
+                                        ),
+                                      );
+                                    },
+                              child: Text(
+                                isAr ? 'رفض' : 'Decline',
+                                style: AppTypography.button(
+                                  color: AppColors.danger,
+                                ).copyWith(fontSize: 13.5),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            flex: 2,
+                            child: MashwarButton(
+                              key: ValueKey('accept_offer_btn_${offer.id}'),
+                              text: isAr ? 'قبول هذا العرض' : 'Accept Offer',
+                              height: 42,
+                              isLoading: provider.isSubmitting,
+                              onPressed: () {
+                                provider.acceptOffer(
+                                  requestId: req.id,
+                                  offerId: offer.id,
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                     if (isOwnerProvider && isPending) ...[

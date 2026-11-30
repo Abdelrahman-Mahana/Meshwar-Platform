@@ -58,6 +58,81 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
         liveParcel.driverId!.trim().isNotEmpty &&
         currentUid == liveParcel.driverId!.trim();
 
+    if (liveParcel.status == ParcelStatusStep.requested ||
+        liveParcel.isCancelled) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
+            isAr ? 'كود الاستلام مقفل' : 'Pickup OTP Locked',
+            style: AppTypography.title(),
+          ),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                color: AppColors.navy),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppDimens.space24),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Column(
+                  key: const ValueKey('pickup_code_locked_view'),
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Icon(
+                      liveParcel.isCancelled
+                          ? Icons.cancel_outlined
+                          : Icons.hourglass_top_rounded,
+                      size: 56,
+                      color: liveParcel.isCancelled
+                          ? AppColors.danger
+                          : AppColors.goldDark,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      liveParcel.isCancelled
+                          ? (isAr
+                              ? 'تم إلغاء أو رفض طلب الطرد'
+                              : 'Parcel Request Closed')
+                          : (isAr
+                              ? 'بانتظار موافقة المسافر'
+                              : 'Waiting for Carrier Approval'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.title(),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      liveParcel.isCancelled
+                          ? (isAr
+                              ? 'أكواد الاستلام والتسليم غير متاحة للطلبات الملغاة أو المرفوضة.'
+                              : 'Pickup and delivery OTPs are unavailable for cancelled or declined requests.')
+                          : (isAr
+                              ? 'سيُفتح كود الاستلام ورمز QR تلقائياً بمجرد قبول المسافر لطلب الشحن.'
+                              : 'Pickup OTP and QR handover controls unlock automatically once the carrier accepts this parcel request.'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodySecondary(),
+                    ),
+                    const SizedBox(height: 24),
+                    MashwarButton(
+                      text: isAr ? 'العودة لتتبع الطرد' : 'Back to Tracking',
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     if (liveParcel.status.index >= ParcelStatusStep.handedOver.index) {
       return _buildHandoverConfirmedView(context, liveParcel, isAr);
     }

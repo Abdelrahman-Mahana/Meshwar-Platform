@@ -1105,15 +1105,22 @@ class DriverStatusScreen extends StatelessWidget {
         };
         break;
       case DriverStatusType.rejected:
+        final customReason = Provider.of<AuthProvider?>(context)
+                ?.user
+                .idRejectionReason
+                ?.trim() ??
+            '';
         title = isAr
             ? 'لم نتمكن من توثيق حسابك'
             : 'Could not verify account';
         subtitle = isAr
             ? 'عدّل البيانات وأعد الإرسال.'
             : 'Please update your documents and resubmit.';
-        reason = isAr
-            ? 'السبب: صورة الرخصة غير واضحة'
-            : 'Reason: Driving license photo was blurry';
+        reason = customReason.isNotEmpty
+            ? (isAr ? 'السبب: $customReason' : 'Reason: $customReason')
+            : (isAr
+                ? 'السبب: صورة الرخصة غير واضحة'
+                : 'Reason: Driving license photo was blurry');
         icon = Icons.cancel_rounded;
         iconColor = AppColors.danger;
         bgColor = AppColors.dangerBg;

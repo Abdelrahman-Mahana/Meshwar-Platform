@@ -13,13 +13,16 @@ import 'package:mashwar/core/widgets/mashwar_handover_qr_panel.dart';
 import 'package:mashwar/data/demo/demo_cases_catalog.dart';
 import 'package:mashwar/data/mock_data.dart';
 import 'package:mashwar/data/models/board_ad_model.dart';
+import 'package:mashwar/data/models/booking_model.dart';
 import 'package:mashwar/data/repositories/app_repositories.dart';
 import 'package:mashwar/data/services/google_maps_service.dart';
 import 'package:mashwar/screens/account/legal_and_backend_screens.dart';
 import 'package:mashwar/screens/alerts/my_alerts_screen.dart';
 import 'package:mashwar/screens/board/make_offer_sheet.dart';
 import 'package:mashwar/screens/booking/booking_confirmation_screen.dart';
+import 'package:mashwar/screens/booking/booking_result_screen.dart';
 import 'package:mashwar/screens/booking/booking_review_screen.dart';
+import 'package:mashwar/screens/booking/booking_waiting_screen.dart';
 import 'package:mashwar/screens/chat/chat_screen.dart';
 import 'package:mashwar/screens/driver/driver_rides_management_screens.dart';
 import 'package:mashwar/screens/home/city_search_modal.dart';
@@ -839,12 +842,12 @@ void main() {
 
   group('3. Full Multi-Screen End-to-End User Journeys', () {
     testWidgets(
-      'End-to-End Passenger Journey: BookingReview -> BookingConfirmation (QR + OTP + Google Maps) -> ActiveTrip (PreTrip -> InTransit -> Completed) -> RateTrip',
+      'End-to-End Passenger Journey: BookingReview -> BookingWaiting (pending) -> Driver Approve -> BookingResult -> BookingConfirmation (QR + OTP + Google Maps) -> ActiveTrip (PreTrip -> InTransit -> Completed) -> RateTrip',
       (tester) async {
         _configureTestViewport(tester);
         final rides = RidesProvider();
         final auth = AuthProvider.forTesting(user: MockData.currentUser);
-        final targetRide = MockData.initialRides[1]; // Doha -> Al Wakrah (3 seats, 25 QAR, instant)
+        final targetRide = MockData.initialRides[1]; // Doha -> Al Wakrah (3 seats, 25 QAR)
 
         Uri? confirmationMapsUri;
         BookingConfirmationScreen.debugUrlLauncher = (uri) async {
@@ -887,7 +890,29 @@ void main() {
         await tester.pump(const Duration(milliseconds: 220));
         await tester.pumpAndSettle();
 
-        // Step 2: Verify BookingConfirmationScreen (QR + 4-digit OTP + Google Maps pickup button)
+        // Step 2a: Zero auto-approval — lands on BookingWaitingScreen with pending status & NO QR/OTP
+        expect(find.byType(BookingWaitingScreen), findsOneWidget);
+        expect(find.byType(BookingConfirmationScreen), findsNothing);
+        expect(find.byType(MashwarQrMatrixWidget), findsNothing);
+        final pendingBooking = rides.bookingForRide(targetRide.id);
+        expect(pendingBooking, isNotNull);
+        expect(pendingBooking!.status, BookingStatus.pending);
+
+        // Step 2b: Driver explicitly confirms booking -> unlocks BookingResultScreen -> BookingConfirmationScreen
+        final accepted = await rides.respondToBooking(
+          bookingId: pendingBooking.id,
+          status: 'confirmed',
+        );
+        expect(accepted, isTrue);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(BookingResultScreen), findsOneWidget);
+        final fullPassBtn = find.text('بطاقة تأكيد الحجز الكاملة');
+        await tester.ensureVisible(fullPassBtn);
+        await tester.tap(fullPassBtn);
+        await tester.pumpAndSettle();
+
+        // Step 2c: Verify BookingConfirmationScreen (QR + 4-digit OTP + Google Maps pickup button)
         expect(find.byType(BookingConfirmationScreen), findsOneWidget);
         expect(
           find.byKey(const ValueKey('booking_handover_qr_card')),
