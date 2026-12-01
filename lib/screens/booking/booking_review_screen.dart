@@ -34,28 +34,39 @@ class BookingReviewScreen extends StatefulWidget {
 
 class _BookingReviewScreenState extends State<BookingReviewScreen> {
   late int _seats;
-  late int _unitPrice;
   late String _paymentMethod;
   bool _isLoading = false;
   bool _showSeatsWarning = false;
 
   int get _maxSeats => math.max(1, widget.ride.remainingSeats);
 
+  RideModel _resolveLiveRide(RidesProvider? rides) {
+    if (rides == null) return widget.ride;
+    final id = widget.ride.id;
+    for (final r in rides.allRides) {
+      if (r.id == id) return r;
+    }
+    for (final r in rides.myPublishedRides) {
+      if (r.id == id) return r;
+    }
+    for (final r in rides.bookedRides) {
+      if (r.id == id) return r;
+    }
+    return widget.ride;
+  }
+
   @override
   void initState() {
     super.initState();
     _seats = widget.initialSeats.clamp(1, _maxSeats);
-    _unitPrice = widget.hasPriceChanged
-        ? widget.ride.pricePerSeat + 10
-        : widget.ride.pricePerSeat;
     final currentMethod =
         context.read<AuthProvider?>()?.selectedPaymentMethod ?? 'cash';
     _paymentMethod =
         currentMethod == 'bank_transfer_manual' ? 'bank_transfer_manual' : 'cash';
   }
 
-  void _handleIncrement() {
-    if (_seats >= widget.ride.remainingSeats) {
+  void _handleIncrement(RideModel liveRide) {
+    if (_seats >= liveRide.remainingSeats) {
       setState(() => _showSeatsWarning = true);
     } else {
       final nextSeats = _seats + 1;
@@ -85,16 +96,32 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
 
   Future<void> _submitBooking() async {
     if (_isLoading) return;
-    setState(() => _isLoading = true);
+    final ridesProvider = context.read<RidesProvider?>();
+    final authProvider = context.read<AuthProvider?>();
+    final liveRide = _resolveLiveRide(ridesProvider);
+    final currentUid = authProvider?.user.id.trim() ?? '';
+    final isOwnRide =
+        currentUid.isNotEmpty && liveRide.driverId?.trim() == currentUid;
+    if (isOwnRide ||
+        liveRide.isFull ||
+        liveRide.isExpiredAt() ||
+        liveRide.status != 'active') {
+      return;
+    }
+
+    final int effectiveSeats =
+        _seats.clamp(1, math.max(1, liveRide.remainingSeats)).toInt();
+    setState(() {
+      _seats = effectiveSeats;
+      _isLoading = true;
+    });
 
     final isAr = context.isArabic;
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final ridesProvider = context.read<RidesProvider?>();
-    final authProvider = context.read<AuthProvider?>();
     authProvider?.setSelectedPaymentMethod(_paymentMethod);
-    ridesProvider?.setSeatsCount(_seats);
+    ridesProvider?.setSeatsCount(effectiveSeats);
     final ok = ridesProvider != null
-        ? await ridesProvider.bookRide(widget.ride, seats: _seats)
+        ? await ridesProvider.bookRide(liveRide, seats: effectiveSeats)
         : true;
 
     if (!mounted) return;
@@ -120,12 +147,15 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
       return;
     }
 
-    final total = _seats * _unitPrice;
+    final unitPrice = widget.hasPriceChanged
+        ? liveRide.pricePerSeat + 10
+        : liveRide.pricePerSeat;
+    final total = effectiveSeats * unitPrice;
     Navigator.of(context).pushReplacement(
       MashwarPageRoute(
         builder: (_) => BookingWaitingScreen(
-          ride: widget.ride,
-          seatsCount: _seats,
+          ride: liveRide,
+          seatsCount: effectiveSeats,
           totalPrice: total,
         ),
       ),
@@ -134,8 +164,53 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final total = _seats * _unitPrice;
+    final ridesProvider = context.watch<RidesProvider?>();
+    final authProvider = context.watch<AuthProvider?>();
+    final liveRide = _resolveLiveRide(ridesProvider);
+    final currentUid = authProvider?.user.id.trim() ?? '';
+    final isOwnRide =
+        currentUid.isNotEmpty && liveRide.driverId?.trim() == currentUid;
+    final isExpired = liveRide.isExpiredAt();
+    final isNotActive = liveRide.status != 'active';
+    final isFull = liveRide.isFull;
+    final canBook = !isOwnRide && !isExpired && !isNotActive && !isFull;
+
+    final int effectiveSeats = isFull
+        ? _seats
+        : _seats.clamp(1, math.max(1, liveRide.remainingSeats)).toInt();
+    final unitPrice = widget.hasPriceChanged
+        ? liveRide.pricePerSeat + 10
+        : liveRide.pricePerSeat;
+    final total = effectiveSeats * unitPrice;
     final isAr = context.isArabic;
+
+    String? blockedReason;
+    AlertBannerType blockedBannerType = AlertBannerType.warning;
+    if (isOwnRide) {
+      blockedReason = isAr
+          ? 'لا يمكنك حجز مقعد في رحلتك الخاصة'
+          : 'You cannot book a seat on your own trip';
+      blockedBannerType = AlertBannerType.info;
+    } else if (isNotActive) {
+      blockedReason = liveRide.status == 'cancelled'
+          ? (isAr
+              ? 'قام المسافر بإلغاء هذه الرحلة ولم تعد متاحة للحجز'
+              : 'The traveler cancelled this ride — booking is closed')
+          : (isAr
+              ? 'هذه الرحلة انطلقت أو اكتملت ولم تعد متاحة للحجز'
+              : 'This ride is already in progress or completed');
+      blockedBannerType = AlertBannerType.danger;
+    } else if (isExpired) {
+      blockedReason = isAr
+          ? 'انتهى موعد انطلاق هذه الرحلة ولم تعد متاحة للحجز'
+          : 'This ride\'s departure time has passed and it is no longer bookable';
+      blockedBannerType = AlertBannerType.danger;
+    } else if (isFull) {
+      blockedReason = isAr
+          ? 'اكتملت مقاعد هذه الرحلة بالكامل'
+          : 'All seats on this ride are now full';
+      blockedBannerType = AlertBannerType.warning;
+    }
 
     return Scaffold(
       backgroundColor: AppColors.slateBg,
@@ -172,20 +247,28 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (blockedReason != null) ...[
+                          AlertBanner(
+                            key: const ValueKey('booking_blocked_banner'),
+                            message: blockedReason,
+                            type: blockedBannerType,
+                          ),
+                          const SizedBox(height: AppDimens.space12),
+                        ],
                         if (widget.hasPriceChanged) ...[
                           AlertBanner(
                             message: isAr
-                                ? 'تم تعديل السعر من ${widget.ride.pricePerSeat} إلى $_unitPrice ر.ق. يرجى المراجعة قبل المتابعة'
-                                : 'Price changed from ${widget.ride.pricePerSeat} to $_unitPrice QAR. Review before confirming',
+                                ? 'تم تعديل السعر من ${liveRide.pricePerSeat} إلى $unitPrice ر.ق. يرجى المراجعة قبل المتابعة'
+                                : 'Price changed from ${liveRide.pricePerSeat} to $unitPrice QAR. Review before confirming',
                             type: AlertBannerType.warning,
                           ),
                           const SizedBox(height: AppDimens.space12),
                         ],
-                        if (_showSeatsWarning) ...[
+                        if (_showSeatsWarning && canBook) ...[
                           AlertBanner(
                             message: isAr
-                                ? 'المتاح في الرحلة ${widget.ride.remainingSeats} ${widget.ride.remainingSeats == 1 ? "مقعد فقط" : "مقاعد فقط"}'
-                                : 'Only ${widget.ride.remainingSeats} ${widget.ride.remainingSeats == 1 ? "seat" : "seats"} remaining on this ride',
+                                ? 'المتاح في الرحلة ${liveRide.remainingSeats} ${liveRide.remainingSeats == 1 ? "مقعد فقط" : "مقاعد فقط"}'
+                                : 'Only ${liveRide.remainingSeats} ${liveRide.remainingSeats == 1 ? "seat" : "seats"} remaining on this ride',
                             type: AlertBannerType.warning,
                           ),
                           const SizedBox(height: AppDimens.space12),
@@ -319,8 +402,8 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                     ),
                                     Text(
                                       isAr
-                                          ? 'المتاح: ${widget.ride.remainingSeats} · $_unitPrice ر.ق للمقعد'
-                                          : 'Available: ${widget.ride.remainingSeats} · $_unitPrice QAR / seat',
+                                          ? 'المتاح: ${liveRide.remainingSeats} · $unitPrice ر.ق للمقعد'
+                                          : 'Available: ${liveRide.remainingSeats} · $unitPrice QAR / seat',
                                       style: AppTypography.bodySmall(),
                                     ),
                                   ],
@@ -333,7 +416,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                       'booking_seats_decrement_btn',
                                     ),
                                     icon: Icons.remove_rounded,
-                                    enabled: _seats > 1,
+                                    enabled: canBook && effectiveSeats > 1,
                                     onTap: _handleDecrement,
                                   ),
                                   Padding(
@@ -341,7 +424,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                       horizontal: 18,
                                     ),
                                     child: Text(
-                                      '$_seats',
+                                      '$effectiveSeats',
                                       key: const ValueKey(
                                         'booking_seats_count_text',
                                       ),
@@ -353,8 +436,8 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                       'booking_seats_increment_btn',
                                     ),
                                     icon: Icons.add_rounded,
-                                    enabled: true,
-                                    onTap: _handleIncrement,
+                                    enabled: canBook,
+                                    onTap: () => _handleIncrement(liveRide),
                                   ),
                                 ],
                               ),
@@ -419,7 +502,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                               ),
                               _buildRow(
                                 isAr ? 'تفصيل المقاعد' : 'Seat Breakdown',
-                                '$_seats × $_unitPrice ${isAr ? "ر.ق" : "QAR"}',
+                                '$effectiveSeats × $unitPrice ${isAr ? "ر.ق" : "QAR"}',
                               ),
                               const SizedBox(height: 8),
                               _buildRow(
@@ -495,11 +578,23 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                     children: [
                       MashwarButton(
                         key: const ValueKey('booking_confirm_submit_btn'),
-                        text: isAr
-                            ? 'إرسال طلب الحجز للموافقة · $total ر.ق'
-                            : 'Send Booking Request · $total QAR',
+                        text: isOwnRide
+                            ? (isAr ? 'رحلتك الخاصة' : 'Your Own Trip')
+                            : isExpired
+                                ? (isAr ? 'انتهى موعد الرحلة' : 'Ride Expired')
+                                : isNotActive
+                                    ? (isAr
+                                        ? 'الرحلة مغلقة للحجز'
+                                        : 'Booking Closed')
+                                    : isFull
+                                        ? (isAr
+                                            ? 'المقاعد مكتملة'
+                                            : 'Seats Full')
+                                        : (isAr
+                                            ? 'إرسال طلب الحجز للموافقة · $total ر.ق'
+                                            : 'Send Booking Request · $total QAR'),
                         isLoading: _isLoading,
-                        onPressed: _submitBooking,
+                        onPressed: canBook ? _submitBooking : null,
                       ),
                       const SizedBox(height: 8),
                       Text(

@@ -57,12 +57,29 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         return isAr ? 'نشط' : 'Active';
       case BoardAdStatus.offerSent:
         return isAr ? 'عرض مرسل' : 'Offer Sent';
+      case BoardAdStatus.matched:
+        return isAr ? 'متطابق' : 'Matched';
       case BoardAdStatus.completed:
         return isAr ? 'مكتمل' : 'Completed';
       case BoardAdStatus.expired:
         return isAr ? 'منتهي' : 'Expired';
       case BoardAdStatus.cancelled:
         return isAr ? 'ملغي' : 'Cancelled';
+    }
+  }
+
+  BadgeType _boardStatusBadgeType(BoardAdStatus status) {
+    switch (status) {
+      case BoardAdStatus.active:
+      case BoardAdStatus.completed:
+        return BadgeType.verified;
+      case BoardAdStatus.matched:
+        return BadgeType.confirmed;
+      case BoardAdStatus.offerSent:
+        return BadgeType.pending;
+      case BoardAdStatus.expired:
+      case BoardAdStatus.cancelled:
+        return BadgeType.rejected;
     }
   }
 
@@ -615,7 +632,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
           DataCell(Text(ad.authorName)),
           DataCell(Text(ad.route)),
           DataCell(Text('${ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}', style: const TextStyle(fontWeight: FontWeight.bold))),
-          DataCell(MashwarBadge(type: ad.status == BoardAdStatus.active ? BadgeType.verified : BadgeType.pending, customLabel: _localizeBoardStatus(ad.status, isAr))),
+          DataCell(MashwarBadge(type: _boardStatusBadgeType(ad.status), customLabel: _localizeBoardStatus(ad.status, isAr))),
           DataCell(
             OutlinedButton(
               onPressed: () {

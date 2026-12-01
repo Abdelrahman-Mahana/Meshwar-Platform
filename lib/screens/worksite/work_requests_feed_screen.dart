@@ -111,7 +111,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
   bool _isUrgent(WorkRequest req) {
     if (req.scheduledBy == null) return false;
     final diff = req.scheduledBy!.difference(DateTime.now().toUtc());
-    return diff.inHours <= 6;
+    return diff.inSeconds > 0 && diff.inHours <= 6;
   }
 
   bool _isActiveStatus(WorkRequestStatus status) {

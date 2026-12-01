@@ -418,18 +418,24 @@ class _TwoPartyParcelsRepo implements IParcelsRepository, IParcelsLiveRepository
       Stream.value(List.unmodifiable(_parcels));
 }
 
-class _TwoPartyBoardRepo implements IBoardRepository, IBoardLiveRepository {
-  final List<BoardAdModel> allAds;
-  final List<BoardAdModel> myOwnAds;
-  final List<BoardAdModel> sentOfferAds;
+class _TwoPartyBoardRepo
+    implements
+        IBoardRepository,
+        IBoardLiveRepository,
+        IBoardLifecycleRepository {
+  List<BoardAdModel> allAds;
+  List<BoardAdModel> myOwnAds;
+  List<BoardAdModel> sentOfferAds;
   final Map<String, List<BoardOfferModel>> offersByAd;
 
   _TwoPartyBoardRepo({
-    this.allAds = const [],
-    this.myOwnAds = const [],
-    this.sentOfferAds = const [],
+    List<BoardAdModel> allAds = const [],
+    List<BoardAdModel> myOwnAds = const [],
+    List<BoardAdModel> sentOfferAds = const [],
     this.offersByAd = const {},
-  });
+  })  : allAds = List<BoardAdModel>.from(allAds),
+        myOwnAds = List<BoardAdModel>.from(myOwnAds),
+        sentOfferAds = List<BoardAdModel>.from(sentOfferAds);
 
   @override
   Future<BoardAdModel> createBoardAd(BoardAdModel ad) async => ad;
@@ -500,6 +506,24 @@ class _TwoPartyBoardRepo implements IBoardRepository, IBoardLiveRepository {
 
   @override
   Future<bool> withdrawOffer(String adId) async => true;
+
+  @override
+  Future<bool> completeMatchedAd({
+    required String adId,
+    String? peerUserId,
+    String? adTitle,
+  }) async {
+    allAds = allAds
+        .map((a) => a.id == adId ? a.copyWith(status: BoardAdStatus.completed) : a)
+        .toList();
+    myOwnAds = myOwnAds
+        .map((a) => a.id == adId ? a.copyWith(status: BoardAdStatus.completed) : a)
+        .toList();
+    sentOfferAds = sentOfferAds
+        .map((a) => a.id == adId ? a.copyWith(status: BoardAdStatus.completed) : a)
+        .toList();
+    return true;
+  }
 }
 
 Future<AuthProvider> _makeSignedInAuth(UserModel user) async {
@@ -1302,6 +1326,48 @@ void main() {
 
         expect(find.byType(BoardAdOffersScreen), findsOneWidget);
         expect(find.byType(MyBoardAdsScreen), findsNothing);
+        Navigator.of(tester.element(find.byType(BoardAdOffersScreen))).pop();
+        await tester.pumpAndSettle();
+
+        // Author accepts bo_1 -> Ad transitions to matched & stays in Active
+        await authorBoard.respondToOffer(
+          adId: authorAd.id,
+          offerId: 'bo_1',
+          status: 'accepted',
+          offererId: 'board_offerer_01',
+          acceptedPrice: 35,
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('activity_ad_ad_author_live_01')),
+          findsOneWidget,
+        );
+        expect(find.text('متطابق'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('activity_ad_complete_ad_author_live_01')),
+          findsOneWidget,
+        );
+
+        // Author taps Mark Completed -> Ad moves symmetrically to Past
+        await tester.tap(
+          find.byKey(const ValueKey('activity_ad_complete_ad_author_live_01')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('activity_ad_ad_author_live_01')),
+          findsNothing,
+        );
+
+        await tester.tap(
+          find.byKey(const ValueKey('activity_segment_completed')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('activity_ad_ad_author_live_01')),
+          findsOneWidget,
+        );
+        expect(find.text('مكتمل'), findsOneWidget);
 
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
@@ -1346,10 +1412,13 @@ void main() {
           timeText: 'اليوم 5:00 م',
           description: 'مشوار مسائي إلى لوسيل',
           priceOrBudget: 30,
-          status: BoardAdStatus.completed,
+          status: BoardAdStatus.matched,
           myOfferId: 'my_off_acc_1',
           myOfferPrice: 30,
           myOfferStatus: 'accepted',
+          acceptedOfferId: 'my_off_acc_1',
+          acceptedOffererId: 'board_offerer_01',
+          acceptedOffererName: 'تميم المهندي',
         );
         const rejectedSentAd = BoardAdModel(
           id: 'ad_offer_rejected_02',
@@ -1430,7 +1499,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('عرض مرسل مني'), findsOneWidget);
-        expect(find.text('مقبول'), findsOneWidget);
+        expect(find.text('متطابق'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('activity_ad_chat_ad_offer_accepted_01')),
           findsOneWidget,
@@ -1438,6 +1507,12 @@ void main() {
         expect(
           find.byKey(
             const ValueKey('activity_ad_details_ad_offer_accepted_01'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(
+            const ValueKey('activity_ad_complete_ad_offer_accepted_01'),
           ),
           findsOneWidget,
         );
@@ -1453,6 +1528,10 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byType(MakeOfferSheet), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('make_offer_complete_matched_btn')),
+          findsOneWidget,
+        );
         Navigator.of(tester.element(find.byType(MakeOfferSheet))).pop();
         await tester.pumpAndSettle();
 
@@ -1464,12 +1543,35 @@ void main() {
         Navigator.of(tester.element(find.byType(ChatScreen))).pop();
         await tester.pumpAndSettle();
 
-        // Switch to Completed -> Rejected offer appears with zero next steps
+        // Accepted Offerer taps Mark Completed -> moves symmetrically to Past
+        await tester.tap(
+          find.byKey(
+            const ValueKey('activity_ad_complete_ad_offer_accepted_01'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('activity_ad_ad_offer_accepted_01')),
+          findsNothing,
+        );
+
+        // Switch to Completed -> Completed deal + Rejected offer appear with zero active CTAs
         await tester.tap(
           find.byKey(const ValueKey('activity_segment_completed')),
         );
         await tester.pumpAndSettle();
 
+        expect(
+          find.byKey(const ValueKey('activity_ad_ad_offer_accepted_01')),
+          findsOneWidget,
+        );
+        expect(find.text('مكتمل'), findsOneWidget);
+        expect(
+          find.byKey(
+            const ValueKey('activity_ad_complete_ad_offer_accepted_01'),
+          ),
+          findsNothing,
+        );
         expect(
           find.byKey(const ValueKey('activity_ad_ad_offer_rejected_02')),
           findsOneWidget,

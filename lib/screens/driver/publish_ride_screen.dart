@@ -20,6 +20,17 @@ import '../home/date_time_picker_sheet.dart';
 class PublishRideScreen extends StatefulWidget {
   const PublishRideScreen({super.key});
 
+  static DateTime? resolveDepartureAt(
+    String datePart,
+    String timePart, {
+    DateTime? now,
+  }) =>
+      _PublishRideScreenState.resolveDepartureAt(
+        datePart,
+        timePart,
+        now: now,
+      );
+
   @override
   State<PublishRideScreen> createState() => _PublishRideScreenState();
 }
@@ -368,7 +379,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
     final safeParcelSizeCode =
         _maxParcelSize == 'other' ? 'medium' : _maxParcelSize;
 
-    rides.publishRide(
+    final createdRide = rides.publishRide(
       driverId: auth.user.id.isNotEmpty ? auth.user.id : null,
       driverName: auth.user.fullName,
       driverCar: auth.driverFormattedCar,
@@ -420,6 +431,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
           _acceptParcels ? 'مقاعد + طرود بالطريق' : '$_seatsCount مقاعد شاغرة',
       serviceSubTagEn:
           _acceptParcels ? 'Seats + Parcels' : '$_seatsCount Empty Seats',
+      linkedRideId: createdRide.id,
+      expiresAt: createdRide.departureAt,
     );
 
     setState(() => _isPublished = true);

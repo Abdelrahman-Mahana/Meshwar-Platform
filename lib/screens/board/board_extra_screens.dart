@@ -130,6 +130,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
     final activeAds = boardProvider.myAds
         .where(
           (a) =>
+              !a.isExpiredAt() &&
               a.status != BoardAdStatus.completed &&
               a.status != BoardAdStatus.expired &&
               a.status != BoardAdStatus.cancelled,
@@ -139,8 +140,10 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
     final completedAds = boardProvider.myAds
         .where(
           (a) =>
+              a.isExpiredAt() ||
               a.status == BoardAdStatus.completed ||
-              a.status == BoardAdStatus.expired,
+              a.status == BoardAdStatus.expired ||
+              a.status == BoardAdStatus.cancelled,
         )
         .toList();
 
@@ -393,32 +396,49 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
         final ad = sentOffers[index];
         final offerStatus = (ad.myOfferStatus ?? 'pending').trim().toLowerCase();
         final isAccepted = offerStatus == 'accepted';
+        final isCompletedDeal =
+            isAccepted && ad.status == BoardAdStatus.completed;
+        final isMatchedDeal =
+            isAccepted && ad.status != BoardAdStatus.completed;
         final isRejected =
             offerStatus == 'rejected' || offerStatus == 'declined';
         final isWithdrawn = offerStatus == 'withdrawn';
-        final isPending = !isAccepted && !isRejected && !isWithdrawn;
+        final isExpiredPending = !isAccepted &&
+            !isRejected &&
+            !isWithdrawn &&
+            (ad.isExpiredAt() ||
+                ad.status == BoardAdStatus.expired ||
+                ad.status == BoardAdStatus.cancelled ||
+                ad.status == BoardAdStatus.matched ||
+                ad.status == BoardAdStatus.completed);
+        final isPending =
+            !isAccepted && !isRejected && !isWithdrawn && !isExpiredPending;
 
         final Color badgeColor = isAccepted
             ? AppColors.emerald
-            : isRejected
+            : (isRejected || isExpiredPending)
                 ? AppColors.danger
                 : isWithdrawn
                     ? AppColors.textSecondary
                     : AppColors.warning;
         final Color badgeBg = isAccepted
             ? AppColors.emeraldSurface
-            : isRejected
+            : (isRejected || isExpiredPending)
                 ? AppColors.dangerBg
                 : isWithdrawn
                     ? AppColors.slateBg
                     : AppColors.warningBg;
-        final String badgeLabel = isAccepted
-            ? (isAr ? 'مقبول' : 'Accepted')
-            : isRejected
-                ? (isAr ? 'مرفوض' : 'Declined')
-                : isWithdrawn
-                    ? (isAr ? 'مسحوب' : 'Withdrawn')
-                    : (isAr ? 'بانتظار الرد' : 'Pending');
+        final String badgeLabel = isCompletedDeal
+            ? (isAr ? 'مكتمل' : 'Completed')
+            : isMatchedDeal
+                ? (isAr ? 'متطابق' : 'Matched')
+                : isRejected
+                    ? (isAr ? 'مرفوض' : 'Declined')
+                    : isWithdrawn
+                        ? (isAr ? 'مسحوب' : 'Withdrawn')
+                        : isExpiredPending
+                            ? (isAr ? 'منتهي الصلاحية' : 'Expired')
+                            : (isAr ? 'بانتظار الرد' : 'Pending');
 
         return MashwarFadeSlideIn(
           offsetY: 10,
@@ -554,14 +574,15 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                             },
                           ),
                         ],
-                        if (isAccepted) ...[
+                        if (isMatchedDeal) ...[
                           const SizedBox(width: 4),
-                          ElevatedButton.icon(
+                          OutlinedButton(
                             key: ValueKey('sent_offer_unlock_otp_${ad.id}'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.teal,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.teal,
+                              side: BorderSide(
+                                color: AppColors.teal.withValues(alpha: 0.4),
+                              ),
                               visualDensity: VisualDensity.compact,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
@@ -574,18 +595,52 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                                 ),
                               );
                             },
+                            child: const Text(
+                              'OTP',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Cairo',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          ElevatedButton.icon(
+                            key: ValueKey('sent_offer_complete_${ad.id}'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.navy,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              visualDensity: VisualDensity.compact,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            onPressed: () async {
+                              await boardProvider.completeMatchedAd(
+                                ad.id,
+                                peerUserId: ad.authorId,
+                                adTitle: ad.route,
+                              );
+                            },
                             icon: const Icon(
-                              Icons.verified_user_rounded,
+                              Icons.check_circle_outline_rounded,
                               size: 15,
                             ),
                             label: Text(
-                              isAr ? 'فتح OTP والتسليم' : 'Open OTP & Handover',
+                              isAr ? 'تم التنفيذ' : 'Mark Completed',
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 fontFamily: 'Cairo',
                               ),
                             ),
+                          ),
+                        ] else if (isCompletedDeal) ...[
+                          Text(
+                            isAr ? 'تم التنفيذ' : 'Completed',
+                            style: AppTypography.label(color: AppColors.teal)
+                                .copyWith(fontWeight: FontWeight.w700),
                           ),
                         ] else if (isRejected) ...[
                           Text(
@@ -722,14 +777,25 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         MashwarBadge(
-                          type: ad.status == BoardAdStatus.completed ||
-                                  ad.status == BoardAdStatus.expired
+                          type: ad.status == BoardAdStatus.matched
                               ? BadgeType.confirmed
-                              : BadgeType.verified,
-                          customLabel: ad.status == BoardAdStatus.completed ||
-                                  ad.status == BoardAdStatus.expired
-                              ? (isAr ? 'مكتمل' : 'Completed')
-                              : (isAr ? 'نشط' : 'Active'),
+                              : (ad.status == BoardAdStatus.completed
+                                  ? BadgeType.verified
+                                  : (ad.status == BoardAdStatus.expired ||
+                                          ad.status == BoardAdStatus.cancelled ||
+                                          ad.isExpiredAt()
+                                      ? BadgeType.rejected
+                                      : BadgeType.verified)),
+                          customLabel: ad.status == BoardAdStatus.matched
+                              ? (isAr ? 'متطابق' : 'Matched')
+                              : (ad.status == BoardAdStatus.completed
+                                  ? (isAr ? 'مكتمل' : 'Completed')
+                                  : (ad.status == BoardAdStatus.cancelled
+                                      ? (isAr ? 'ملغي' : 'Cancelled')
+                                      : (ad.status == BoardAdStatus.expired ||
+                                              ad.isExpiredAt()
+                                          ? (isAr ? 'منتهي الصلاحية' : 'Expired')
+                                          : (isAr ? 'نشط' : 'Active')))),
                         ),
                         const SizedBox(width: 6),
                         InkWell(
@@ -803,14 +869,19 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                             ? (isAr
                                 ? '$offersCount عروض واردة (اضغط للمراجعة والاختيار)'
                                 : '$offersCount incoming offer(s) (Tap to review)')
-                            : (ad.status == BoardAdStatus.completed ||
-                                    ad.status == BoardAdStatus.expired
+                            : (ad.status == BoardAdStatus.matched
                                 ? (isAr
-                                    ? 'تم الاتفاق وإغلاق الإعلان'
-                                    : 'Agreed & closed')
-                                : (isAr
-                                    ? 'لا توجد عروض واردة بعد · اضغط للعرض'
-                                    : 'No offers yet · Tap to inspect')),
+                                    ? 'تم التطابق والاتفاق · اضغط لإتمام التنفيذ'
+                                    : 'Matched & agreed · Tap to mark completed')
+                                : (ad.status == BoardAdStatus.completed ||
+                                        ad.status == BoardAdStatus.expired ||
+                                        ad.isExpiredAt()
+                                    ? (isAr
+                                        ? 'تم إغلاق الإعلان'
+                                        : 'Listing closed')
+                                    : (isAr
+                                        ? 'لا توجد عروض واردة بعد · اضغط للعرض'
+                                        : 'No offers yet · Tap to inspect'))),
                         style: AppTypography.label(
                           color: offersCount > 0
                               ? AppColors.teal
@@ -1046,10 +1117,44 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
   Widget build(BuildContext context) {
     final settings = Provider.of<SettingsProvider?>(context);
     final isAr = settings?.isArabic ?? context.isArabic;
-    final fromCity = widget.ad?.fromCity ?? 'الدوحة';
-    final toCity = widget.ad?.toCity ?? 'الخور';
+    final boardProvider = Provider.of<BoardProvider?>(context);
+    final authProvider = Provider.of<AuthProvider?>(context);
+    final currentUid = authProvider?.user.id.trim() ?? '';
+
+    BoardAdModel? liveAd = widget.ad;
+    if (widget.ad != null && boardProvider != null) {
+      final targetId = widget.ad!.id;
+      for (final candidate in [
+        ...boardProvider.myAds,
+        ...boardProvider.allAds,
+        ...boardProvider.mySentOffers,
+      ]) {
+        if (candidate.id == targetId) {
+          liveAd = candidate;
+          break;
+        }
+      }
+    }
+
+    final fromCity = liveAd?.fromCity ?? 'الدوحة';
+    final toCity = liveAd?.toCity ?? 'الخور';
     final routeText = context.trRoute('$fromCity ← $toCity');
-    final budgetPrice = widget.ad?.priceOrBudget ?? 80;
+    final budgetPrice = liveAd?.priceOrBudget ?? 80;
+    final isMatched = liveAd != null && liveAd.status == BoardAdStatus.matched;
+    final isCompleted =
+        liveAd != null && liveAd.status == BoardAdStatus.completed;
+    final isExpired = liveAd != null &&
+        (liveAd.status == BoardAdStatus.expired ||
+            liveAd.status == BoardAdStatus.cancelled ||
+            liveAd.isExpiredAt());
+    final isAuthor = liveAd != null &&
+        ((liveAd.authorId != null && liveAd.authorId!.trim().isNotEmpty)
+            ? liveAd.isOwnedBy(currentUid)
+            : (boardProvider?.myAds.any((m) => m.id == liveAd!.id) ?? true));
+    final canCompleteMatched = isMatched &&
+        (isAuthor ||
+            (currentUid.isNotEmpty &&
+                liveAd.acceptedOffererId?.trim() == currentUid));
 
     if (_accepted) {
       return Scaffold(
@@ -1085,7 +1190,16 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                           size: 50,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
+                      MashwarBadge(
+                        type: isCompleted
+                            ? BadgeType.verified
+                            : BadgeType.confirmed,
+                        customLabel: isCompleted
+                            ? (isAr ? 'مكتمل' : 'Completed')
+                            : (isAr ? 'متطابق' : 'Matched'),
+                      ),
+                      const SizedBox(height: 12),
                       Text(
                         isAr
                             ? 'اتفقت مع $_selectedDriverName'
@@ -1106,6 +1220,52 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                         style: AppTypography.bodySecondary(),
                       ),
                       const SizedBox(height: 24),
+                      if (!isCompleted &&
+                          liveAd != null &&
+                          boardProvider != null) ...[
+                        MashwarButton(
+                          key: const ValueKey('board_complete_matched_btn'),
+                          text: isAr ? 'تم التنفيذ' : 'Mark Completed',
+                          isLoading: _isResponding,
+                          icon: const Icon(
+                            Icons.task_alt_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          onPressed: () async {
+                            final adRef = liveAd!;
+                            final messenger =
+                                ScaffoldMessenger.maybeOf(context);
+                            setState(() => _isResponding = true);
+                            final ok = await boardProvider.completeMatchedAd(
+                              adRef.id,
+                              peerUserId:
+                                  _selectedDriverId ?? adRef.acceptedOffererId,
+                              adTitle: routeText,
+                            );
+                            if (!mounted) return;
+                            setState(() => _isResponding = false);
+                            messenger?.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ok
+                                      ? (isAr
+                                          ? 'تم تأكيد تنفيذ الاتفاق ونقله للسجل للطرفين'
+                                          : 'Deal marked completed for both parties')
+                                      : (boardProvider.lastError ??
+                                          (isAr
+                                              ? 'تعذّر إتمام الاتفاق'
+                                              : 'Failed to complete deal')),
+                                ),
+                                backgroundColor:
+                                    ok ? AppColors.teal : AppColors.danger,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                       if (_selectedDriverPhone.trim().isNotEmpty) ...[
                         MashwarButton(
                           key: const ValueKey('board_accepted_call_btn'),
@@ -1366,7 +1526,179 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
+                  if (isMatched || isCompleted || isExpired) ...[
+                    Container(
+                      key: const ValueKey('board_offers_status_banner'),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: isExpired
+                            ? AppColors.dangerBg
+                            : AppColors.tealSurface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isExpired
+                              ? AppColors.danger.withValues(alpha: 0.35)
+                              : AppColors.teal.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              MashwarBadge(
+                                type: isExpired
+                                    ? BadgeType.rejected
+                                    : (isCompleted
+                                        ? BadgeType.verified
+                                        : BadgeType.confirmed),
+                                customLabel: isExpired
+                                    ? (isAr ? 'منتهي الصلاحية' : 'Expired')
+                                    : (isCompleted
+                                        ? (isAr ? 'مكتمل' : 'Completed')
+                                        : (isAr ? 'متطابق' : 'Matched')),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  isExpired
+                                      ? (isAr
+                                          ? 'انتهت صلاحية هذا الإعلان وتم إيقاف استقبال العروض'
+                                          : 'This ad has expired and no longer accepts offers')
+                                      : isCompleted
+                                          ? (isAr
+                                              ? 'تم إتمام هذا الاتفاق بنجاح للطرفين'
+                                              : 'This agreement has been completed for both parties')
+                                          : (isAr
+                                              ? 'تم التطابق${liveAd.acceptedOffererName != null && liveAd.acceptedOffererName!.trim().isNotEmpty ? " مع ${liveAd.acceptedOffererName}" : ""} — أتم التنفيذ بعد التسليم'
+                                              : 'Matched${liveAd.acceptedOffererName != null && liveAd.acceptedOffererName!.trim().isNotEmpty ? " with ${liveAd.acceptedOffererName}" : ""} — mark completed after handover'),
+                                  style: AppTypography.bodySmall(
+                                    color: AppColors.navy,
+                                  ).copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (canCompleteMatched && boardProvider != null) ...[
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              alignment: WrapAlignment.end,
+                              children: [
+                                OutlinedButton.icon(
+                                  key: const ValueKey(
+                                    'board_offers_matched_chat_btn',
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.navy,
+                                    backgroundColor: Colors.white,
+                                    side: const BorderSide(
+                                      color: AppColors.slateBorder,
+                                    ),
+                                    visualDensity: VisualDensity.compact,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    final adRef = liveAd!;
+                                    final peerName = isAuthor
+                                        ? (adRef.acceptedOffererName ??
+                                            (isAr ? 'المنفذ' : 'Provider'))
+                                        : adRef.authorName;
+                                    final peerId = isAuthor
+                                        ? adRef.acceptedOffererId
+                                        : adRef.authorId;
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => ChatScreen(
+                                          driverName: peerName,
+                                          driverCar: adRef.displaySubTag(isAr),
+                                          tripRoute: routeText,
+                                          recipientId: peerId,
+                                          contextType: 'board',
+                                          contextId: adRef.id,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(
+                                    Icons.chat_bubble_outline_rounded,
+                                    size: 15,
+                                  ),
+                                  label: Text(isAr ? 'محادثة' : 'Chat'),
+                                ),
+                                ElevatedButton.icon(
+                                  key: const ValueKey(
+                                    'board_offers_mark_completed_btn',
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.navy,
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                    visualDensity: VisualDensity.compact,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  onPressed: _isResponding
+                                      ? null
+                                      : () async {
+                                          final adRef = liveAd!;
+                                          final messenger =
+                                              ScaffoldMessenger.maybeOf(
+                                                context,
+                                              );
+                                          setState(() => _isResponding = true);
+                                          final ok = await boardProvider
+                                              .completeMatchedAd(
+                                            adRef.id,
+                                            peerUserId: isAuthor
+                                                ? adRef.acceptedOffererId
+                                                : adRef.authorId,
+                                            adTitle: routeText,
+                                          );
+                                          if (!mounted) return;
+                                          setState(() => _isResponding = false);
+                                          messenger?.showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                ok
+                                                    ? (isAr
+                                                        ? 'تم تأكيد التنفيذ ونقل الإعلان للسجل للطرفين'
+                                                        : 'Marked completed and moved to Past for both parties')
+                                                    : (boardProvider.lastError ??
+                                                        (isAr
+                                                            ? 'تعذّر إتمام الاتفاق'
+                                                            : 'Failed to complete deal')),
+                                              ),
+                                              backgroundColor: ok
+                                                  ? AppColors.teal
+                                                  : AppColors.danger,
+                                              behavior:
+                                                  SnackBarBehavior.floating,
+                                            ),
+                                          );
+                                        },
+                                  icon: const Icon(
+                                    Icons.task_alt_rounded,
+                                    size: 15,
+                                  ),
+                                  label: Text(
+                                    isAr ? 'تم التنفيذ' : 'Mark Completed',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ] else
+                    const SizedBox(height: 4),
                   Expanded(
                     child: (widget.ad != null &&
                             Provider.of<BoardProvider?>(context) != null &&
@@ -1486,7 +1818,10 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                         price: offer.price,
                                         time: offer.timeText,
                                         routeText: routeText,
-                                        onSelect: offer.isPending
+                                        onSelect: (offer.isPending &&
+                                                !isMatched &&
+                                                !isCompleted &&
+                                                !isExpired)
                                             ? () => _confirmSelection(
                                                   context,
                                                   offer.driverName,
@@ -1498,7 +1833,10 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                                   routeText: routeText,
                                                 )
                                             : null,
-                                        onReject: offer.isPending
+                                        onReject: (offer.isPending &&
+                                                !isMatched &&
+                                                !isCompleted &&
+                                                !isExpired)
                                             ? () => _rejectOffer(
                                                   context,
                                                   offer,

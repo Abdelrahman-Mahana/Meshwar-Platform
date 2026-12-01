@@ -218,7 +218,9 @@ class _BoardScreenState extends State<BoardScreen> {
         .where(
           (a) =>
               a.status != BoardAdStatus.completed &&
-              a.status != BoardAdStatus.expired,
+              a.status != BoardAdStatus.expired &&
+              a.status != BoardAdStatus.cancelled &&
+              !a.isExpiredAt(),
         )
         .length;
     final sentOffersCount = board.mySentOffers.length;

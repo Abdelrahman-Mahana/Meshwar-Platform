@@ -149,24 +149,49 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
   @override
   Widget build(BuildContext context) {
     final board = context.watch<BoardProvider>();
-    final currentAd = board.allAds.firstWhere(
+    final auth = Provider.of<AuthProvider?>(context);
+    final currentUid = auth?.user.id.trim() ?? '';
+    final currentAd = board.myAds.firstWhere(
       (a) => a.id == widget.ad.id,
-      orElse: () => board.mySentOffers.firstWhere(
+      orElse: () => board.allAds.firstWhere(
         (a) => a.id == widget.ad.id,
-        orElse: () => widget.ad,
+        orElse: () => board.mySentOffers.firstWhere(
+          (a) => a.id == widget.ad.id,
+          orElse: () => widget.ad,
+        ),
       ),
     );
     final isAr = context.isArabic;
+    final isAuthor =
+        (currentAd.authorId != null && currentAd.authorId!.trim().isNotEmpty)
+            ? currentAd.isOwnedBy(currentUid)
+            : board.myAds.any((m) => m.id == currentAd.id);
     final offerStatus = (currentAd.myOfferStatus ?? '').trim().toLowerCase();
-    final isOfferAccepted = offerStatus == 'accepted';
+    final isOfferAccepted = offerStatus == 'accepted' ||
+        (!isAuthor &&
+            currentUid.isNotEmpty &&
+            currentAd.acceptedOffererId?.trim() == currentUid);
+    final isMatchedParticipant =
+        currentAd.status == BoardAdStatus.matched &&
+            (isAuthor || isOfferAccepted);
+    final isCompletedParticipant =
+        currentAd.status == BoardAdStatus.completed &&
+            (isAuthor || isOfferAccepted);
     final isOfferRejected =
         offerStatus == 'rejected' || offerStatus == 'declined';
-    final isOfferSent = currentAd.status == BoardAdStatus.offerSent ||
-        (offerStatus == 'pending' && currentAd.myOfferPrice != null);
+    final isAdClosedForNewOffers = currentAd.status == BoardAdStatus.matched ||
+        currentAd.status == BoardAdStatus.expired ||
+        currentAd.status == BoardAdStatus.completed ||
+        currentAd.status == BoardAdStatus.cancelled ||
+        currentAd.isExpiredAt();
+    final isOfferSent = !isAdClosedForNewOffers &&
+        (currentAd.status == BoardAdStatus.offerSent ||
+            (offerStatus == 'pending' && currentAd.myOfferPrice != null));
     final isExpired = !isOfferAccepted &&
+        !isMatchedParticipant &&
+        !isCompletedParticipant &&
         !isOfferRejected &&
-        (currentAd.status == BoardAdStatus.expired ||
-            currentAd.status == BoardAdStatus.completed);
+        isAdClosedForNewOffers;
 
     final int minFair = ((currentAd.priceOrBudget * 0.75) / 5).round() * 5;
     final int maxFair = ((currentAd.priceOrBudget * 1.25) / 5).round() * 5;
@@ -221,7 +246,10 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                     ),
                   ),
                   const SizedBox(height: AppDimens.space16),
-                  if (isOfferAccepted && !_isMakingOffer) ...[
+                  if ((isOfferAccepted ||
+                          isMatchedParticipant ||
+                          isCompletedParticipant) &&
+                      !_isMakingOffer) ...[
                     Container(
                       key: const ValueKey('make_offer_accepted_card'),
                       width: double.infinity,
@@ -243,12 +271,30 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              isAr
-                                  ? 'تم قبول عرضك! (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.ق) من ${currentAd.authorName}.'
-                                  : 'Your offer was accepted! (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} QAR) by ${currentAd.authorName}.',
+                              currentAd.status == BoardAdStatus.completed
+                                  ? (isAr
+                                      ? 'تم تنفيذ هذا الاتفاق بنجاح (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.ق).'
+                                      : 'This agreement has been completed (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} QAR).')
+                                  : isAuthor
+                                      ? (isAr
+                                          ? 'تم التطابق مع ${currentAd.acceptedOffererName ?? "مقدم العرض"} (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.ق).'
+                                          : 'Matched with ${currentAd.acceptedOffererName ?? "provider"} (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} QAR).')
+                                      : (isAr
+                                          ? 'تم قبول عرضك! (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.ق) من ${currentAd.authorName}.'
+                                          : 'Your offer was accepted! (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} QAR) by ${currentAd.authorName}.'),
                               style: AppTypography.body(color: AppColors.navy)
                                   .copyWith(fontWeight: FontWeight.w700),
                             ),
+                          ),
+                          const SizedBox(width: 8),
+                          MashwarBadge(
+                            type: currentAd.status == BoardAdStatus.completed
+                                ? BadgeType.verified
+                                : BadgeType.confirmed,
+                            customLabel:
+                                currentAd.status == BoardAdStatus.completed
+                                    ? (isAr ? 'مكتمل' : 'Completed')
+                                    : (isAr ? 'متطابق' : 'Matched'),
                           ),
                         ],
                       ),
@@ -260,19 +306,101 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                       children: [
                         Expanded(
                           child: MashwarButton(
-                            text: isAr
-                                ? 'محادثة ${currentAd.authorName}'
-                                : 'Chat with ${currentAd.authorName}',
+                            text: isAuthor
+                                ? (isAr
+                                    ? 'محادثة ${currentAd.acceptedOffererName ?? "المنفذ"}'
+                                    : 'Chat with ${currentAd.acceptedOffererName ?? "Provider"}')
+                                : (isAr
+                                    ? 'محادثة ${currentAd.authorName}'
+                                    : 'Chat with ${currentAd.authorName}'),
                             icon: const Icon(
                               Icons.chat_bubble_outline_rounded,
                               color: Colors.white,
                               size: 18,
                             ),
-                            onPressed: () => _openChat(context, currentAd),
+                            onPressed: () {
+                              if (isAuthor) {
+                                final nav = Navigator.of(context);
+                                nav.pop();
+                                nav.push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ChatScreen(
+                                      driverName:
+                                          currentAd.acceptedOffererName ??
+                                              (isAr ? 'المنفذ' : 'Provider'),
+                                      driverCar: currentAd.timeText,
+                                      tripRoute:
+                                          context.trRoute(currentAd.route),
+                                      recipientId: currentAd.acceptedOffererId,
+                                      contextType: 'board',
+                                      contextId: currentAd.id,
+                                    ),
+                                  ),
+                                );
+                              } else {
+                                _openChat(context, currentAd);
+                              }
+                            },
                           ),
                         ),
                       ],
                     ),
+                    if (currentAd.status == BoardAdStatus.matched) ...[
+                      const SizedBox(height: 10),
+                      MashwarButton(
+                        key: const ValueKey('make_offer_complete_matched_btn'),
+                        text: isAr ? 'تم التنفيذ' : 'Mark Completed',
+                        variant: MashwarButtonVariant.secondary,
+                        isLoading: _isSubmittingOffer,
+                        icon: const Icon(
+                          Icons.task_alt_rounded,
+                          color: AppColors.navy,
+                          size: 18,
+                        ),
+                        onPressed: () async {
+                          if (_isSubmittingOffer) return;
+                          final messenger = ScaffoldMessenger.maybeOf(context);
+                          final nav = Navigator.of(context);
+                          setState(() => _isSubmittingOffer = true);
+                          final ok = await board.completeMatchedAd(
+                            currentAd.id,
+                            peerUserId: isAuthor
+                                ? currentAd.acceptedOffererId
+                                : currentAd.authorId,
+                            adTitle: currentAd.route,
+                          );
+                          if (!mounted) return;
+                          setState(() => _isSubmittingOffer = false);
+                          if (ok) {
+                            nav.pop();
+                            messenger?.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  isAr
+                                      ? 'تم تأكيد التنفيذ ونقل الإعلان للسجل للطرفين'
+                                      : 'Deal marked completed and moved to Past for both parties',
+                                ),
+                                backgroundColor: AppColors.teal,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          } else {
+                            messenger?.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  board.lastError ??
+                                      (isAr
+                                          ? 'تعذّر إتمام الاتفاق'
+                                          : 'Failed to complete deal'),
+                                ),
+                                backgroundColor: AppColors.danger,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ],
                     const SizedBox(height: 10),
                     SizedBox(
                       width: double.infinity,
@@ -642,7 +770,9 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                       text: isAr ? 'إرسال العرض الآن' : 'Send Offer Now',
                       isLoading: _isSubmittingOffer,
                       onPressed: () async {
-                        if (_isSubmittingOffer) return;
+                        if (_isSubmittingOffer || isAdClosedForNewOffers) {
+                          return;
+                        }
                         final price =
                             int.tryParse(_priceController.text.trim());
                         if (price == null || price <= 0 || price > 50000) {

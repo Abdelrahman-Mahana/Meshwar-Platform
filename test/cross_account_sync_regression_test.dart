@@ -98,9 +98,10 @@ class _StubChatRepo implements IChatRepository {
   }
 }
 
-class _StubBoardRepo implements IBoardRepository {
+class _StubBoardRepo implements IBoardRepository, IBoardLifecycleRepository {
   bool shouldSucceed = true;
   final List<BoardOfferModel> storedOffers = [];
+  final List<String> completedAdIds = [];
 
   @override
   Future<BoardAdModel> createBoardAd(BoardAdModel ad) async => ad;
@@ -176,6 +177,17 @@ class _StubBoardRepo implements IBoardRepository {
 
   @override
   Future<bool> withdrawOffer(String adId) async => shouldSucceed;
+
+  @override
+  Future<bool> completeMatchedAd({
+    required String adId,
+    String? peerUserId,
+    String? adTitle,
+  }) async {
+    if (!shouldSucceed) return false;
+    completedAdIds.add(adId);
+    return true;
+  }
 }
 
 class _LiveStreamWorksiteRepo implements IWorksiteRepository {
@@ -656,6 +668,30 @@ void main() {
         expect(stubRepo.storedOffers.first.status, 'accepted');
         expect(
           provider.allAds.firstWhere((a) => a.id == ad.id).status,
+          BoardAdStatus.matched,
+        );
+        expect(
+          provider.myAds.firstWhere((a) => a.id == ad.id).status,
+          BoardAdStatus.matched,
+        );
+        expect(
+          provider.filteredAds.any((a) => a.id == ad.id),
+          isFalse,
+        );
+
+        final completed = await provider.completeMatchedAd(
+          ad.id,
+          peerUserId: 'uid_ahmed_002',
+          adTitle: ad.route,
+        );
+        expect(completed, isTrue);
+        expect(stubRepo.completedAdIds, contains(ad.id));
+        expect(
+          provider.allAds.firstWhere((a) => a.id == ad.id).status,
+          BoardAdStatus.completed,
+        );
+        expect(
+          provider.myAds.firstWhere((a) => a.id == ad.id).status,
           BoardAdStatus.completed,
         );
       },

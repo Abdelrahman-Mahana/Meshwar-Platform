@@ -244,8 +244,9 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     final isRequester = currentUid != null && currentUid == req.requesterId;
     final isAssignedProvider =
         currentUid != null && currentUid == req.assignedProviderId;
-    final canSubmitOfferStage = req.status == WorkRequestStatus.open ||
-        req.status == WorkRequestStatus.offerReceived;
+    final canSubmitOfferStage = (req.status == WorkRequestStatus.open ||
+            req.status == WorkRequestStatus.offerReceived) &&
+        !req.isExpiredAt();
     final nextStage = _nextProviderStage(req.status);
     final disputable = {
       WorkRequestStatus.accepted,

@@ -14,6 +14,7 @@ import '../../data/models/board_ad_model.dart';
 import '../../data/repositories/app_repositories.dart';
 import '../../data/repositories/contracts/i_maps_repository.dart';
 import '../../state/board_provider.dart';
+import '../driver/publish_ride_screen.dart';
 import '../home/city_search_modal.dart';
 import 'board_extra_screens.dart';
 
@@ -30,6 +31,126 @@ class PostAdScreen extends StatefulWidget {
     this.initialIntent,
     this.initialPresetIndex,
   });
+
+  /// Computes a concrete [DateTime] expiry from the user's selected schedule
+  /// string in [PostAdScreen]. Explicit ISO dates/times (including past dates
+  /// in tests) are preserved verbatim; human presets resolve relative to [now].
+  @visibleForTesting
+  static DateTime resolveAdExpiresAt(String rawTimeText, {DateTime? now}) {
+    final ref = (now ?? DateTime.now()).toLocal();
+    final trimmed = rawTimeText.trim();
+    if (trimmed.isEmpty) {
+      return ref.add(const Duration(hours: 48));
+    }
+
+    // 1. Explicit ISO date / datetime
+    final dateOnlyMatch =
+        RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(trimmed);
+    if (dateOnlyMatch != null) {
+      return DateTime(
+        int.parse(dateOnlyMatch.group(1)!),
+        int.parse(dateOnlyMatch.group(2)!),
+        int.parse(dateOnlyMatch.group(3)!),
+        23,
+        59,
+        59,
+      );
+    }
+    final isoParsed = DateTime.tryParse(trimmed);
+    if (isoParsed != null) {
+      return isoParsed.toLocal();
+    }
+
+    final lower = trimmed.toLowerCase();
+    // Normalize Eastern Arabic numerals for duration matching
+    var normDigits = lower;
+    const arNums = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    for (var i = 0; i < 10; i++) {
+      normDigits = normDigits.replaceAll(arNums[i], '$i');
+    }
+
+    // 2. Relative duration phrases ("Now / Instant", "Within 2 hours", "This week")
+    if (normDigits.contains('الآن') ||
+        normDigits.contains('فوري') ||
+        normDigits.contains('now') ||
+        normDigits.contains('instant')) {
+      return ref.add(const Duration(hours: 6));
+    }
+    if (normDigits.contains('خلال ساعتين') ||
+        normDigits.contains('within 2 hour')) {
+      return ref.add(const Duration(hours: 2));
+    }
+    final hoursMatch = RegExp(
+      r'(?:خلال|within)\s*(\d{1,2})\s*(?:ساع|hour|hr)',
+    ).firstMatch(normDigits);
+    if (hoursMatch != null) {
+      final h = int.parse(hoursMatch.group(1)!).clamp(1, 168);
+      return ref.add(Duration(hours: h));
+    }
+    if (normDigits.contains('خلال الأسبوع') ||
+        normDigits.contains('خلال الاسبوع') ||
+        normDigits.contains('this week')) {
+      return ref.add(const Duration(days: 7));
+    }
+
+    // 3. Day + slot / clock resolution via PublishRideScreen.resolveDepartureAt
+    final parts = trimmed.split('·');
+    final datePart = parts.first.trim();
+    final timePart = parts.length > 1 ? parts.last.trim() : trimmed;
+    final resolvedSlot = PublishRideScreen.resolveDepartureAt(
+      datePart,
+      timePart,
+      now: ref,
+    );
+    if (resolvedSlot != null) {
+      final hasExplicitDay = normDigits.contains('اليوم') ||
+          normDigits.contains('امس') ||
+          normDigits.contains('أمس') ||
+          normDigits.contains('today') ||
+          normDigits.contains('yesterday') ||
+          normDigits.contains('غد') ||
+          normDigits.contains('tomorrow');
+      if (!hasExplicitDay && resolvedSlot.isBefore(ref)) {
+        return resolvedSlot.add(const Duration(days: 1));
+      }
+      // Give a 2-hour grace window past departure/slot so offers right around
+      // the requested slot remain valid unless already strictly past.
+      if (resolvedSlot.isAfter(ref)) {
+        return resolvedSlot.add(const Duration(hours: 2));
+      }
+      return resolvedSlot;
+    }
+
+    // 4. Generic "Today" / "Tonight" / "Tomorrow" slots without clock digits
+    final todayEnd = DateTime(ref.year, ref.month, ref.day, 23, 59, 59);
+    if (normDigits.contains('غد') || normDigits.contains('tomorrow')) {
+      final tmr = todayEnd.add(const Duration(days: 1));
+      if (normDigits.contains('صباح') || normDigits.contains('morning')) {
+        return DateTime(tmr.year, tmr.month, tmr.day, 13, 0);
+      }
+      return tmr;
+    }
+    if (normDigits.contains('اليوم') ||
+        normDigits.contains('today') ||
+        normDigits.contains('tonight') ||
+        normDigits.contains('مساء')) {
+      return todayEnd.isAfter(ref)
+          ? todayEnd
+          : ref.add(const Duration(hours: 6));
+    }
+    final clockOnly = PublishRideScreen.resolveDepartureAt(
+      'today',
+      trimmed,
+      now: ref,
+    );
+    if (clockOnly != null) {
+      return clockOnly.isAfter(ref)
+          ? clockOnly.add(const Duration(hours: 1))
+          : clockOnly.add(const Duration(days: 1));
+    }
+
+    return ref.add(const Duration(hours: 48));
+  }
 
   @override
   State<PostAdScreen> createState() => _PostAdScreenState();
@@ -385,6 +506,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
           : 'Ride request · Budget: up to $price QAR per seat';
     }
 
+    final resolvedExpiresAt = PostAdScreen.resolveAdExpiresAt(timeText);
+
     board.postAd(
       type: type,
       fromCity: fromCity,
@@ -412,6 +535,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       requiresReceiptProof: _requiresReceiptProof,
       estimatedItemCost: itemCost,
       isProviderOffer: _intentIndex == 1 || type == BoardAdType.rideOffer,
+      expiresAt: resolvedExpiresAt,
     );
 
     setState(() {

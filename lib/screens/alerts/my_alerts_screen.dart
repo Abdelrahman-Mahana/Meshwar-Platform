@@ -482,7 +482,7 @@ class MyAlertsScreen extends StatelessWidget {
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                   style: AppTypography.bodySecondary(
-                                                    color: alert.isExpired
+                                                    color: alert.isExpiredAt()
                                                         ? AppColors.textSecondary
                                                         : AppColors.navy,
                                                   ).copyWith(fontSize: 13),
@@ -493,9 +493,9 @@ class MyAlertsScreen extends StatelessWidget {
                                           const SizedBox(width: 8),
                                           Switch.adaptive(
                                             value:
-                                                alert.isActive && !alert.isExpired,
+                                                alert.isActive && !alert.isExpiredAt(),
                                             activeTrackColor: AppColors.teal,
-                                            onChanged: alert.isExpired
+                                            onChanged: alert.isExpiredAt()
                                                 ? null
                                                 : (_) => alertsProvider
                                                     .toggleAlert(alert.id),
@@ -522,7 +522,7 @@ class MyAlertsScreen extends StatelessWidget {
                                                   WrapCrossAlignment.center,
                                               children: [
                                                 Text(
-                                                  alert.isExpired
+                                                  alert.isExpiredAt()
                                                       ? (isAr
                                                           ? 'منتهي الصلاحية'
                                                           : 'Expired')
@@ -534,7 +534,7 @@ class MyAlertsScreen extends StatelessWidget {
                                                               ? 'معطّل مؤقتاً'
                                                               : 'Paused')),
                                                   style: AppTypography.label(
-                                                    color: alert.isExpired
+                                                    color: alert.isExpiredAt()
                                                         ? AppColors.textSecondary
                                                         : (alert.isActive
                                                             ? AppColors.teal
@@ -544,7 +544,7 @@ class MyAlertsScreen extends StatelessWidget {
                                                     fontWeight: FontWeight.w700,
                                                   ),
                                                 ),
-                                                if (!alert.isExpired)
+                                                if (!alert.isExpiredAt())
                                                   InkWell(
                                                     borderRadius:
                                                         BorderRadius.circular(8),

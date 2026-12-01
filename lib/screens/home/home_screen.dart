@@ -307,16 +307,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final uid = worksite.currentUserId ??
         (auth.user.id.isNotEmpty ? auth.user.id : null);
     final allLoaded = worksite.allLoadedRequests;
-    final activeSupplyCount = allLoaded
-        .where((r) => !WorkRequestStatusMachine.isTerminal(r.status))
-        .length;
+    final publicOpen = worksite.publicOpenRequests;
+    final activeSupplyCount = publicOpen.length;
     final myRecent = uid == null
         ? const <WorkRequest>[]
         : allLoaded
             .where((r) => r.requesterId == uid || r.assignedProviderId == uid)
             .toList();
     final recentToShow =
-        (myRecent.isNotEmpty ? myRecent : allLoaded).take(3).toList();
+        (myRecent.isNotEmpty ? myRecent : publicOpen).take(3).toList();
     final topTrips = rides.filteredRides.take(3).toList();
 
     final unreadNotifications =
@@ -431,7 +430,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             board: board,
                             worksite: worksite,
                             activeSite: activeSite,
-                            activeTripsCount: rides.allRides.length,
+                            activeTripsCount: rides.publicActiveRides.length,
                             activeSupplyCount: activeSupplyCount,
                             isAr: isAr,
                             isWide: isWide,

@@ -43,12 +43,18 @@ class RideDetailsScreen extends StatefulWidget {
 }
 
 class _RideDetailsScreenState extends State<RideDetailsScreen> {
-  late RideDetailsState _state;
-
-  @override
-  void initState() {
-    super.initState();
-    _state = widget.initialState;
+  RideModel _resolveLiveRide(RidesProvider rides) {
+    final id = widget.ride.id;
+    for (final r in rides.allRides) {
+      if (r.id == id) return r;
+    }
+    for (final r in rides.myPublishedRides) {
+      if (r.id == id) return r;
+    }
+    for (final r in rides.bookedRides) {
+      if (r.id == id) return r;
+    }
+    return widget.ride;
   }
 
   @override
@@ -57,18 +63,14 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
     final auth = context.watch<AuthProvider>();
     final isAr = context.isArabic;
 
-    if (widget.ride.remainingSeats == 0 &&
-        _state == RideDetailsState.available) {
-      _state = RideDetailsState.full;
-    } else if (widget.ride.isLadiesOnly &&
-        auth.user.gender != UserGender.female &&
-        _state == RideDetailsState.available) {
-      _state = RideDetailsState.ladiesOnly;
-    }
-
-    if (_state == RideDetailsState.error) {
+    if (widget.initialState == RideDetailsState.error) {
       return _buildErrorView(isAr);
     }
+
+    final liveRide = _resolveLiveRide(rides);
+    final currentUid = auth.user.id.trim();
+    final isOwnRide =
+        currentUid.isNotEmpty && liveRide.driverId?.trim() == currentUid;
 
     return Scaffold(
       backgroundColor: AppColors.slateBg,
@@ -100,8 +102,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                 SnackBar(
                   content: Text(
                     isAr
-                        ? 'تم نسخ رابط الرحلة: مشوار ${widget.ride.fromCity} إلى ${widget.ride.toCity}'
-                        : 'Trip link copied: MASHWAR ${widget.ride.fromCity} to ${widget.ride.toCity}',
+                        ? 'تم نسخ رابط الرحلة: مشوار ${liveRide.fromCity} إلى ${liveRide.toCity}'
+                        : 'Trip link copied: MASHWAR ${liveRide.fromCity} to ${liveRide.toCity}',
                   ),
                   backgroundColor: AppColors.emerald,
                 ),
@@ -115,9 +117,23 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
           builder: (context, constraints) {
             final isWide = constraints.maxWidth >= 840;
             if (isWide) {
-              return _buildWideLayout(context, rides, isAr);
+              return _buildWideLayout(
+                context,
+                rides,
+                liveRide,
+                auth,
+                isOwnRide,
+                isAr,
+              );
             }
-            return _buildMobileLayout(context, rides, isAr);
+            return _buildMobileLayout(
+              context,
+              rides,
+              liveRide,
+              auth,
+              isOwnRide,
+              isAr,
+            );
           },
         ),
       ),
@@ -127,6 +143,9 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
   Widget _buildWideLayout(
     BuildContext context,
     RidesProvider rides,
+    RideModel liveRide,
+    AuthProvider auth,
+    bool isOwnRide,
     bool isAr,
   ) {
     return Center(
@@ -146,9 +165,9 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      RideRouteMapView(ride: widget.ride),
+                      RideRouteMapView(ride: liveRide),
                       const SizedBox(height: AppDimens.space16),
-                      _buildTripDetailsContainer(context, isAr),
+                      _buildTripDetailsContainer(context, liveRide, isAr),
                       const SizedBox(height: AppDimens.space16),
                       _buildCoPassengersCard(isAr),
                     ],
@@ -162,8 +181,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _buildStatusBanners(isAr),
-                      _buildDriverHeaderCard(context, isAr),
+                      _buildStatusBanners(liveRide, auth, isOwnRide, isAr),
+                      _buildDriverHeaderCard(context, liveRide, isOwnRide, isAr),
                       const SizedBox(height: AppDimens.space16),
                       _buildSafetyAndShareCard(context, isAr),
                       const SizedBox(height: AppDimens.space16),
@@ -188,7 +207,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${widget.ride.pricePerSeat} ${isAr ? "ر.ق" : "QAR"}',
+                                  '${liveRide.pricePerSeat} ${isAr ? "ر.ق" : "QAR"}',
                                   style: AppTypography.title(
                                     color: AppColors.navy,
                                   ).copyWith(
@@ -201,8 +220,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                             const SizedBox(height: 4),
                             Text(
                               isAr
-                                  ? 'المتبقي ${widget.ride.remainingSeats} مقاعد متاحة${widget.ride.acceptsParcels ? " · توصيل الطرود: ${widget.ride.parcelPrice} ر.ق" : ""}'
-                                  : '${widget.ride.remainingSeats} seats left${widget.ride.acceptsParcels ? " · Parcels: ${widget.ride.parcelPrice} QAR" : ""}',
+                                  ? 'المتبقي ${liveRide.remainingSeats} مقاعد متاحة${liveRide.acceptsParcels ? " · توصيل الطرود: ${liveRide.parcelPrice} ر.ق" : ""}'
+                                  : '${liveRide.remainingSeats} seats left${liveRide.acceptsParcels ? " · Parcels: ${liveRide.parcelPrice} QAR" : ""}',
                               style: AppTypography.bodySmall(
                                 color: AppColors.textSecondary,
                               ).copyWith(
@@ -211,7 +230,14 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                               ),
                             ),
                             const SizedBox(height: 16),
-                            _buildDualActionButtons(context, rides, isAr),
+                            _buildDualActionButtons(
+                              context,
+                              rides,
+                              liveRide,
+                              auth,
+                              isOwnRide,
+                              isAr,
+                            ),
                             const SizedBox(height: 12),
                             Text(
                               isAr
@@ -242,6 +268,9 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
   Widget _buildMobileLayout(
     BuildContext context,
     RidesProvider rides,
+    RideModel liveRide,
+    AuthProvider auth,
+    bool isOwnRide,
     bool isAr,
   ) {
     return Center(
@@ -258,12 +287,12 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    RideRouteMapView(ride: widget.ride),
+                    RideRouteMapView(ride: liveRide),
                     const SizedBox(height: AppDimens.space16),
-                    _buildStatusBanners(isAr),
-                    _buildDriverHeaderCard(context, isAr),
+                    _buildStatusBanners(liveRide, auth, isOwnRide, isAr),
+                    _buildDriverHeaderCard(context, liveRide, isOwnRide, isAr),
                     const SizedBox(height: AppDimens.space16),
-                    _buildTripDetailsContainer(context, isAr),
+                    _buildTripDetailsContainer(context, liveRide, isAr),
                     const SizedBox(height: AppDimens.space16),
                     _buildCoPassengersCard(isAr),
                     const SizedBox(height: AppDimens.space16),
@@ -288,7 +317,14 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   ),
                 ],
               ),
-              child: _buildDualActionButtons(context, rides, isAr),
+              child: _buildDualActionButtons(
+                context,
+                rides,
+                liveRide,
+                auth,
+                isOwnRide,
+                isAr,
+              ),
             ),
           ],
         ),
@@ -296,18 +332,24 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
     );
   }
 
-  Widget _buildStatusBanners(bool isAr) {
-    if (_state == RideDetailsState.full) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: AppDimens.space12),
-        child: AlertBanner(
-          message: isAr
-              ? 'اكتملت مقاعد الركاب في هذه الرحلة'
-              : 'Passenger seats are full for this ride',
-          type: AlertBannerType.warning,
-        ),
-      );
-    } else if (_state == RideDetailsState.cancelled) {
+  Widget _buildStatusBanners(
+    RideModel liveRide,
+    AuthProvider auth,
+    bool isOwnRide,
+    bool isAr,
+  ) {
+    final isCancelled =
+        widget.initialState == RideDetailsState.cancelled ||
+            liveRide.status == 'cancelled';
+    final isNotActive = !isCancelled && liveRide.status != 'active';
+    final isExpired = liveRide.isExpiredAt();
+    final isFull =
+        widget.initialState == RideDetailsState.full || liveRide.isFull;
+    final isLadiesOnly =
+        widget.initialState == RideDetailsState.ladiesOnly ||
+            (liveRide.isLadiesOnly && auth.user.gender != UserGender.female);
+
+    if (isCancelled) {
       return Padding(
         padding: const EdgeInsets.only(bottom: AppDimens.space12),
         child: AlertBanner(
@@ -317,7 +359,47 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
           type: AlertBannerType.danger,
         ),
       );
-    } else if (_state == RideDetailsState.ladiesOnly) {
+    } else if (isNotActive) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppDimens.space12),
+        child: AlertBanner(
+          message: isAr
+              ? 'هذه الرحلة قيد التنفيذ أو مكتملة ولم تعد متاحة للحجز'
+              : 'This ride is already in transit or completed',
+          type: AlertBannerType.warning,
+        ),
+      );
+    } else if (isExpired) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppDimens.space12),
+        child: AlertBanner(
+          message: isAr
+              ? 'انتهى موعد انطلاق هذه الرحلة ولم تعد متاحة للحجز'
+              : 'This ride\'s departure time has passed',
+          type: AlertBannerType.danger,
+        ),
+      );
+    } else if (isOwnRide) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppDimens.space12),
+        child: AlertBanner(
+          message: isAr
+              ? 'هذه رحلتك المنشورة — يمكنك إدارتها من قسم نشاطي'
+              : 'This is your published trip — manage it from My Activity',
+          type: AlertBannerType.info,
+        ),
+      );
+    } else if (isFull) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppDimens.space12),
+        child: AlertBanner(
+          message: isAr
+              ? 'اكتملت مقاعد الركاب في هذه الرحلة'
+              : 'Passenger seats are full for this ride',
+          type: AlertBannerType.warning,
+        ),
+      );
+    } else if (isLadiesOnly) {
       return Padding(
         padding: const EdgeInsets.only(bottom: AppDimens.space12),
         child: AlertBanner(
@@ -331,11 +413,12 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
     return const SizedBox.shrink();
   }
 
-  Widget _buildDriverHeaderCard(BuildContext context, bool isAr) {
-    final currentUid = context.watch<AuthProvider?>()?.user.id.trim();
-    final isOwnRide = currentUid != null &&
-        currentUid.isNotEmpty &&
-        widget.ride.driverId?.trim() == currentUid;
+  Widget _buildDriverHeaderCard(
+    BuildContext context,
+    RideModel liveRide,
+    bool isOwnRide,
+    bool isAr,
+  ) {
     return MashwarFadeSlideIn(
       duration: const Duration(milliseconds: 280),
       offsetY: 10,
@@ -348,12 +431,12 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               children: [
                 MashwarUserAvatar(
                   avatarUrl: null,
-                  fullName: widget.ride.driverName,
+                  fullName: liveRide.driverName,
                   size: 52,
                   borderWidth: 1.5,
                   borderColor: AppColors.slateBorder,
                   autoCommunityPortrait: true,
-                  showVerifiedBadge: widget.ride.isVerified,
+                  showVerifiedBadge: liveRide.isVerified,
                 ),
                 const SizedBox(width: AppDimens.space12),
                 Expanded(
@@ -364,7 +447,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                         children: [
                           Flexible(
                             child: Text(
-                              widget.ride.driverName,
+                              liveRide.driverName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.title().copyWith(
@@ -394,7 +477,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                                 ),
                                 const SizedBox(width: 2),
                                 Text(
-                                  '${widget.ride.driverRating}',
+                                  '${liveRide.driverRating}',
                                   style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -409,7 +492,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        widget.ride.driverCar,
+                        liveRide.driverCar,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.bodySmall(
@@ -435,15 +518,15 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => ChatScreen(
-                        driverName: widget.ride.driverName,
-                        driverCar: widget.ride.driverCar,
-                        driverPhone: widget.ride.driverPhone,
+                        driverName: liveRide.driverName,
+                        driverCar: liveRide.driverCar,
+                        driverPhone: liveRide.driverPhone,
                         tripRoute: context.trRoute(
-                          '${widget.ride.fromCity} ← ${widget.ride.toCity}',
+                          '${liveRide.fromCity} ← ${liveRide.toCity}',
                         ),
-                        recipientId: widget.ride.driverId,
+                        recipientId: liveRide.driverId,
                         contextType: 'ride',
-                        contextId: widget.ride.id,
+                        contextId: liveRide.id,
                       ),
                     ),
                   );
@@ -453,8 +536,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                     SnackBar(
                       content: Text(
                         isAr
-                            ? 'جاري الاتصال بـ ${widget.ride.driverName}...'
-                            : 'Calling ${widget.ride.driverName}...',
+                            ? 'جاري الاتصال بـ ${liveRide.driverName}...'
+                            : 'Calling ${liveRide.driverName}...',
                       ),
                       backgroundColor: AppColors.teal,
                     ),
@@ -468,7 +551,11 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
     );
   }
 
-  Widget _buildTripDetailsContainer(BuildContext context, bool isAr) {
+  Widget _buildTripDetailsContainer(
+    BuildContext context,
+    RideModel liveRide,
+    bool isAr,
+  ) {
     return MashwarFadeSlideIn(
       duration: const Duration(milliseconds: 320),
       offsetY: 12,
@@ -486,34 +573,34 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                 border: Border.all(color: AppColors.slateBorder),
               ),
               child: MashwarRouteTimeline(
-                from: widget.ride.pickupPoint,
-                to: widget.ride.dropoffPoint,
-                trailingTop: widget.ride.departureTime,
+                from: liveRide.pickupPoint,
+                to: liveRide.dropoffPoint,
+                trailingTop: liveRide.departureTime,
               ),
             ),
             const SizedBox(height: 12),
             _buildDetailRow(
               label: isAr ? 'موعد الانطلاق' : 'Departure Schedule',
               value:
-                  '${context.trDate(widget.ride.departureDate)} · ${widget.ride.departureTime} (± 15 ${isAr ? "د" : "mins"})',
+                  '${context.trDate(liveRide.departureDate)} · ${liveRide.departureTime} (± 15 ${isAr ? "د" : "mins"})',
             ),
-            if (widget.ride.stopoverCity != null &&
-                widget.ride.stopoverCity!.trim().isNotEmpty) ...[
+            if (liveRide.stopoverCity != null &&
+                liveRide.stopoverCity!.trim().isNotEmpty) ...[
               const SizedBox(height: 10),
               _buildDetailRow(
                 label: isAr ? 'محطة المرور' : 'Stopover City',
-                value: context.trCity(widget.ride.stopoverCity!),
+                value: context.trCity(liveRide.stopoverCity!),
               ),
             ],
-            if (widget.ride.notes != null &&
-                widget.ride.notes!.trim().isNotEmpty) ...[
+            if (liveRide.notes != null &&
+                liveRide.notes!.trim().isNotEmpty) ...[
               const SizedBox(height: 10),
               _buildDetailRow(
                 label: isAr ? 'ملاحظات المسافر' : 'Traveler Notes',
-                value: widget.ride.notes!,
+                value: liveRide.notes!,
               ),
             ],
-            if (widget.ride.acceptsParcels) ...[
+            if (liveRide.acceptsParcels) ...[
               const Divider(height: 22, color: AppColors.slateBorder),
               Container(
                 padding: const EdgeInsets.all(12),
@@ -545,8 +632,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                           ),
                           Text(
                             isAr
-                                ? 'رسوم التوصيل: ${widget.ride.parcelPrice} ر.ق · محمي بكود استلام وتسليم OTP'
-                                : 'Delivery fee: ${widget.ride.parcelPrice} QAR · OTP-protected handover',
+                                ? 'رسوم التوصيل: ${liveRide.parcelPrice} ر.ق · محمي بكود استلام وتسليم OTP'
+                                : 'Delivery fee: ${liveRide.parcelPrice} QAR · OTP-protected handover',
                             style: AppTypography.label(
                               color: AppColors.teal,
                             ).copyWith(fontWeight: FontWeight.w700),
@@ -567,16 +654,42 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
   Widget _buildDualActionButtons(
     BuildContext context,
     RidesProvider rides,
+    RideModel liveRide,
+    AuthProvider auth,
+    bool isOwnRide,
     bool isAr,
   ) {
-    if (_state == RideDetailsState.cancelled) {
+    final isCancelled =
+        widget.initialState == RideDetailsState.cancelled ||
+            liveRide.status == 'cancelled';
+    final isNotActive = !isCancelled && liveRide.status != 'active';
+    final isExpired = liveRide.isExpiredAt();
+    final isFull =
+        widget.initialState == RideDetailsState.full || liveRide.isFull;
+    final isLadiesOnly =
+        widget.initialState == RideDetailsState.ladiesOnly ||
+            (liveRide.isLadiesOnly && auth.user.gender != UserGender.female);
+
+    if (isCancelled) {
       return MashwarButton(
         text: isAr ? 'ابحث عن رحلة أخرى' : 'Find another ride',
         onPressed: () => Navigator.of(context).pop(),
       );
     }
 
-    final parcelBtn = widget.ride.acceptsParcels
+    if (isNotActive || isExpired || isOwnRide) {
+      return MashwarButton(
+        key: const ValueKey('ride_details_book_seat_btn'),
+        text: isOwnRide
+            ? (isAr ? 'رحلتك الخاصة' : 'Your Own Trip')
+            : isExpired
+                ? (isAr ? 'انتهى موعد الرحلة' : 'Ride Expired')
+                : (isAr ? 'الرحلة مغلقة للحجز' : 'Booking Closed'),
+        onPressed: null,
+      );
+    }
+
+    final parcelBtn = liveRide.acceptsParcels
         ? OutlinedButton.icon(
             key: const ValueKey('ride_details_send_parcel_btn'),
             style: OutlinedButton.styleFrom(
@@ -595,7 +708,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => SendParcelScreen(ride: widget.ride),
+                  builder: (_) => SendParcelScreen(ride: liveRide),
                 ),
               );
             },
@@ -606,8 +719,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
             ),
             label: Text(
               isAr
-                  ? 'أرسل طرداً / طلباً مع هذا المسافر (${widget.ride.parcelPrice} ر.ق)'
-                  : 'Send a Parcel / Item with Traveler (${widget.ride.parcelPrice} QAR)',
+                  ? 'أرسل طرداً / طلباً مع هذا المسافر (${liveRide.parcelPrice} ر.ق)'
+                  : 'Send a Parcel / Item with Traveler (${liveRide.parcelPrice} QAR)',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -620,12 +733,13 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
           )
         : null;
 
-    if (_state == RideDetailsState.full) {
+    if (isFull) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           MashwarButton(
+            key: const ValueKey('ride_details_book_seat_btn'),
             text: isAr ? 'المقاعد مكتملة' : 'Seats Full',
             onPressed: null,
           ),
@@ -637,12 +751,13 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
       );
     }
 
-    if (_state == RideDetailsState.ladiesOnly) {
+    if (isLadiesOnly) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           MashwarButton(
+            key: const ValueKey('ride_details_book_seat_btn'),
             text: isAr ? 'المقاعد للسيدات فقط' : 'Seats Ladies Only',
             onPressed: null,
           ),
@@ -655,13 +770,14 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
     }
 
     final seatBtn = MashwarButton(
+      key: const ValueKey('ride_details_book_seat_btn'),
       text: isAr
-          ? 'حجز مقعد في الرحلة · ${widget.ride.pricePerSeat} ر.ق'
-          : 'Book a Seat · ${widget.ride.pricePerSeat} QAR',
+          ? 'حجز مقعد في الرحلة · ${liveRide.pricePerSeat} ر.ق'
+          : 'Book a Seat · ${liveRide.pricePerSeat} QAR',
       onPressed: () {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => BookingReviewScreen(ride: widget.ride),
+            builder: (_) => BookingReviewScreen(ride: liveRide),
           ),
         );
       },

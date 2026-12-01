@@ -298,9 +298,14 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final nav = Navigator.of(context);
 
+    final parcelExpiresAt = _selectedRide?.departureAt ??
+        DateTime.now().add(const Duration(hours: 48));
+
     setState(() => _isSubmitting = true);
     final createdParcel = await parcels.sendParcelAsync(
       ride: _selectedRide,
+      rideId: _selectedRide?.id,
+      expiresAt: parcelExpiresAt,
       driverName: _selectedRide?.driverName ?? '',
       driverId: _selectedRide?.driverId,
       fromCity: effFrom,
@@ -360,6 +365,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
         maxParcelSize: _selectedSize.name,
         serviceSubTagAr: 'طرد على الطريق',
         serviceSubTagEn: 'Route Parcel',
+        linkedParcelId: createdParcel.id,
+        expiresAt: parcelExpiresAt,
       );
     }
 
@@ -373,11 +380,19 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
   List<RideModel> _matchingTravelers(BuildContext context) {
     final ridesProvider = Provider.of<RidesProvider?>(context);
     if (ridesProvider == null) return const [];
+    final currentUid =
+        Provider.of<AuthProvider?>(context)?.user.id.trim() ?? '';
+    final now = DateTime.now();
     final f = _fromCity.trim().toLowerCase();
     final t = _toCity.trim().toLowerCase();
 
     return ridesProvider.allRides.where((r) {
-      if (!r.acceptsParcels || r.status == 'cancelled') return false;
+      if (!r.acceptsParcels ||
+          r.status != 'active' ||
+          r.isExpiredAt(now) ||
+          (currentUid.isNotEmpty && r.driverId?.trim() == currentUid)) {
+        return false;
+      }
       final matchFrom = f.isEmpty ||
           r.fromCity.toLowerCase().contains(f) ||
           (r.stopoverCity?.toLowerCase().contains(f) ?? false);

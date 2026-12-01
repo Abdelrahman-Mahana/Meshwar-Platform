@@ -451,27 +451,29 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
     final analytics = _computeAnalytics(context);
     final formattedMonthly = _formatQarInteger(analytics.monthlyEarningsQar);
 
+    final authUid = context.watch<AuthProvider?>()?.user.id.trim() ?? '';
+    final now = DateTime.now();
+    bool isDriverRidePast(RideModel r) =>
+        r.status == 'completed' ||
+        r.status == 'cancelled' ||
+        (r.status == 'active' && r.isExpiredAt(now)) ||
+        _completedRideIds.contains(r.id) ||
+        _cancelledRideIds.contains(r.id);
+
     final upcomingRides = ridesProvider.myPublishedRides
-        .where(
-          (r) =>
-              r.status != 'completed' &&
-              r.status != 'cancelled' &&
-              !_completedRideIds.contains(r.id) &&
-              !_cancelledRideIds.contains(r.id),
-        )
+        .where((r) => !isDriverRidePast(r))
         .toList();
 
     final pastRides = <RideModel>[
-      ...ridesProvider.myPublishedRides.where(
-        (r) =>
-            r.status == 'completed' ||
-            r.status == 'cancelled' ||
-            _completedRideIds.contains(r.id) ||
-            _cancelledRideIds.contains(r.id),
-      ),
+      ...ridesProvider.myPublishedRides.where(isDriverRidePast),
       ...ridesProvider.allRides.where(
         (r) =>
-            (r.status == 'completed' || r.status == 'cancelled') &&
+            (r.status == 'completed' ||
+                r.status == 'cancelled' ||
+                (r.status == 'active' &&
+                    r.isExpiredAt(now) &&
+                    authUid.isNotEmpty &&
+                    r.driverId?.trim() == authUid)) &&
             !ridesProvider.myPublishedRides.any((p) => p.id == r.id),
       ),
     ];
@@ -781,6 +783,9 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                   final isCancelled =
                                       ride.status == 'cancelled' ||
                                           _cancelledRideIds.contains(ride.id);
+                                  final isExpired = !isCancelled &&
+                                      ride.status == 'active' &&
+                                      ride.isExpiredAt();
                                   return _buildTripCard(
                                     context: context,
                                     fromCity: context.trCity(ride.fromCity),
@@ -791,13 +796,19 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                         '${context.trDate(ride.departureDate)} · ${ride.departureTime}',
                                     stats: isCancelled
                                         ? (isAr ? 'تم إلغاء الرحلة' : 'Cancelled')
-                                        : (isAr
-                                            ? 'مكتملة بنجاح · ${ride.pricePerSeat} ر.ق/مقعد'
-                                            : 'Completed · ${ride.pricePerSeat} QAR/seat'),
+                                        : isExpired
+                                            ? (isAr
+                                                ? 'انتهى موعد الانطلاق دون بدء الرحلة'
+                                                : 'Departure time passed')
+                                            : (isAr
+                                                ? 'مكتملة بنجاح · ${ride.pricePerSeat} ر.ق/مقعد'
+                                                : 'Completed · ${ride.pricePerSeat} QAR/seat'),
                                     badge: isCancelled
                                         ? (isAr ? 'ملغاة' : 'Cancelled')
-                                        : (isAr ? 'مكتملة' : 'Completed'),
-                                    badgeType: isCancelled
+                                        : isExpired
+                                            ? (isAr ? 'منتهية الموعد' : 'Expired')
+                                            : (isAr ? 'مكتملة' : 'Completed'),
+                                    badgeType: (isCancelled || isExpired)
                                         ? BadgeType.rejected
                                         : BadgeType.verified,
                                     isAr: isAr,

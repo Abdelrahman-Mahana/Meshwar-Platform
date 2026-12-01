@@ -184,8 +184,11 @@ class _MashwarAppState extends State<MashwarApp> {
       uid: initialUser.id,
       fullName: initialUser.fullName,
     );
+    _syncLinkedBoardCatalogs();
 
     _effectiveAuth.addListener(_onAuthChanged);
+    _effectiveRides.addListener(_syncLinkedBoardCatalogs);
+    _effectiveParcels.addListener(_syncLinkedBoardCatalogs);
 
     if (_startupError == null && widget.authProvider == null) {
       Future.microtask(() async {
@@ -222,17 +225,27 @@ class _MashwarAppState extends State<MashwarApp> {
     _effectiveChat.syncAuthSession(uid: uid);
   }
 
+  void _syncLinkedBoardCatalogs() {
+    _effectiveBoard.syncLinkedCatalogStates(
+      closedRideIds: _effectiveRides.closedOrFullRideIds,
+      closedParcelIds: _effectiveParcels.closedOrMatchedParcelIds,
+    );
+  }
+
   void _onAuthChanged() {
     final user = _effectiveAuth.user;
     _syncSessionProviders(
       uid: user.id,
       fullName: user.fullName,
     );
+    _syncLinkedBoardCatalogs();
   }
 
   @override
   void dispose() {
     _effectiveAuth.removeListener(_onAuthChanged);
+    _effectiveRides.removeListener(_syncLinkedBoardCatalogs);
+    _effectiveParcels.removeListener(_syncLinkedBoardCatalogs);
     _ownedAuthProvider?.dispose();
     _ownedWorksiteProvider?.dispose();
     _ownedRidesProvider?.dispose();
