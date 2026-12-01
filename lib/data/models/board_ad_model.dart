@@ -49,8 +49,12 @@ class BoardAdModel {
   final String? maxParcelSize;
   final int? seatsNeeded;
 
-  /// Explicit expiry. `null` => never auto-expires (relative text dates).
+  /// Explicit expiry. `null` => falls back to explicit calendar date or
+  /// [createdAt] TTL on persisted docs; mock fixtures without either never expire.
   final DateTime? expiresAt;
+
+  /// Server-side creation time (read-only; never emitted by [toJson]).
+  final DateTime? createdAt;
   final String? linkedRideId;
   final String? linkedParcelId;
   final String? acceptedOfferId;
@@ -86,6 +90,7 @@ class BoardAdModel {
     this.maxParcelSize,
     this.seatsNeeded,
     this.expiresAt,
+    this.createdAt,
     this.linkedRideId,
     this.linkedParcelId,
     this.acceptedOfferId,
@@ -103,11 +108,75 @@ class BoardAdModel {
   bool get isOpenForOffers =>
       status == BoardAdStatus.active || status == BoardAdStatus.offerSent;
 
-  /// Expired only when an explicit [expiresAt] exists and is strictly past.
-  bool isExpiredAt([DateTime? now]) =>
-      (status == BoardAdStatus.active || status == BoardAdStatus.offerSent) &&
-      expiresAt != null &&
-      expiresAt!.isBefore(now ?? DateTime.now());
+  static DateTime? _parseExplicitCalendarEndOfDay(String raw) {
+    final cleaned = raw.trim();
+    if (cleaned.isEmpty) return null;
+    int? year;
+    int? month;
+    int? day;
+    final ymd = RegExp(r'(\d{4})[-/](\d{1,2})[-/](\d{1,2})').firstMatch(cleaned);
+    if (ymd != null) {
+      year = int.tryParse(ymd.group(1)!);
+      month = int.tryParse(ymd.group(2)!);
+      day = int.tryParse(ymd.group(3)!);
+    } else {
+      final dmy =
+          RegExp(r'(\d{1,2})[-/](\d{1,2})[-/](\d{4})').firstMatch(cleaned);
+      if (dmy != null) {
+        day = int.tryParse(dmy.group(1)!);
+        month = int.tryParse(dmy.group(2)!);
+        year = int.tryParse(dmy.group(3)!);
+      }
+    }
+    if (year == null ||
+        month == null ||
+        day == null ||
+        month < 1 ||
+        month > 12 ||
+        day < 1 ||
+        day > 31) {
+      return null;
+    }
+    return DateTime(year, month, day, 23, 59, 59);
+  }
+
+  /// Resolves the effective expiry timestamp:
+  /// 1. Explicit [expiresAt] if present.
+  /// 2. Explicit 4-digit calendar date in [timeText] -> end of that day local.
+  /// 3. ONLY when [createdAt] is present and > epoch 0 (real persisted docs),
+  ///    anchors relative labels (`اليوم`, `غداً`) or +48h fallback to
+  ///    `createdAt.toLocal()`.
+  DateTime? get effectiveExpiresAt {
+    if (expiresAt != null) return expiresAt;
+    final explicit = _parseExplicitCalendarEndOfDay(timeText);
+    if (explicit != null) return explicit;
+
+    final created = createdAt;
+    if (created == null || created.millisecondsSinceEpoch <= 0) {
+      return null;
+    }
+    final base = created.toLocal();
+    final lower = timeText.toLowerCase();
+    if (lower.contains('غداً') ||
+        lower.contains('غدا') ||
+        lower.contains('tomorrow')) {
+      return DateTime(base.year, base.month, base.day + 1, 23, 59, 59);
+    }
+    if (lower.contains('اليوم') || lower.contains('today')) {
+      return DateTime(base.year, base.month, base.day, 23, 59, 59);
+    }
+    return base.add(const Duration(hours: 48));
+  }
+
+  /// Expired when open (`active` / `offerSent`) and [effectiveExpiresAt] is
+  /// strictly in the past.
+  bool isExpiredAt([DateTime? now]) {
+    if (status != BoardAdStatus.active && status != BoardAdStatus.offerSent) {
+      return false;
+    }
+    final eff = effectiveExpiresAt;
+    return eff != null && eff.isBefore(now ?? DateTime.now());
+  }
 
   /// Returns this ad flagged as [BoardAdStatus.expired] when [isExpiredAt],
   /// otherwise `this` (used for author/offerer history lists).
@@ -201,6 +270,7 @@ class BoardAdModel {
     String? maxParcelSize,
     int? seatsNeeded,
     DateTime? expiresAt,
+    DateTime? createdAt,
     String? linkedRideId,
     String? linkedParcelId,
     String? acceptedOfferId,
@@ -238,6 +308,7 @@ class BoardAdModel {
       maxParcelSize: maxParcelSize ?? this.maxParcelSize,
       seatsNeeded: seatsNeeded ?? this.seatsNeeded,
       expiresAt: expiresAt ?? this.expiresAt,
+      createdAt: createdAt ?? this.createdAt,
       linkedRideId: linkedRideId ?? this.linkedRideId,
       linkedParcelId: linkedParcelId ?? this.linkedParcelId,
       acceptedOfferId: acceptedOfferId ?? this.acceptedOfferId,
@@ -311,6 +382,10 @@ class BoardAdModel {
     if (raw is int) {
       return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
     }
+    try {
+      final dynamic converted = (raw as dynamic).toDate();
+      if (converted is DateTime) return converted.toUtc();
+    } catch (_) {}
     return null;
   }
 
@@ -355,6 +430,7 @@ class BoardAdModel {
       maxParcelSize: json['maxParcelSize']?.toString(),
       seatsNeeded: (json['seatsNeeded'] as num?)?.toInt(),
       expiresAt: _parseNullableDateTime(json['expiresAt']),
+      createdAt: _parseNullableDateTime(json['createdAt']),
       linkedRideId: _nonEmpty(json['linkedRideId']),
       linkedParcelId: _nonEmpty(json['linkedParcelId']),
       acceptedOfferId: _nonEmpty(json['acceptedOfferId']),
@@ -469,6 +545,10 @@ class BoardOfferModel {
     if (raw is int) {
       return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
     }
+    try {
+      final dynamic converted = (raw as dynamic).toDate();
+      if (converted is DateTime) return converted.toUtc();
+    } catch (_) {}
     return null;
   }
 

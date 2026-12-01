@@ -409,12 +409,17 @@ class AlertsProvider extends ChangeNotifier {
     return true;
   }
 
-  /// Derives an explicit expiry (end of the last day) only when [dateRange]
-  /// contains explicit ISO dates (`yyyy-MM-dd`). Relative/free-text ranges
-  /// (e.g. "طوال الأسبوع", "اليوم") never expire automatically.
-  static DateTime? _deriveExpiresAt(String dateRange) {
-    final matches = RegExp(r'(\d{4})-(\d{2})-(\d{2})').allMatches(dateRange);
-    if (matches.isEmpty) return null;
+  /// Derives an explicit expiry (end of the resolved day) from explicit dates
+  /// (`yyyy-MM-dd` / `dd/MM/yyyy`) as well as relative Arabic/English labels
+  /// (`اليوم`, `غداً`, weekday names like `الجمعة القادمة` / `الأحد القادم`,
+  /// and `طوال الأسبوع` -> +7 days).
+  static DateTime? _deriveExpiresAt(String dateRange, {DateTime? now}) {
+    final trimmed = dateRange.trim();
+    if (trimmed.isEmpty) return null;
+
+    final matches = RegExp(r'(\d{4})[-/](\d{1,2})[-/](\d{1,2})')
+        .allMatches(trimmed)
+        .toList();
     DateTime? latest;
     for (final m in matches) {
       final y = int.tryParse(m.group(1)!);
@@ -425,7 +430,66 @@ class AlertsProvider extends ChangeNotifier {
       final candidate = DateTime(y, mo, d, 23, 59, 59);
       if (latest == null || candidate.isAfter(latest)) latest = candidate;
     }
-    return latest;
+    if (latest != null) return latest;
+
+    final dmyMatches = RegExp(r'(\d{1,2})[-/](\d{1,2})[-/](\d{4})')
+        .allMatches(trimmed)
+        .toList();
+    for (final m in dmyMatches) {
+      final d = int.tryParse(m.group(1)!);
+      final mo = int.tryParse(m.group(2)!);
+      final y = int.tryParse(m.group(3)!);
+      if (y == null || mo == null || d == null) continue;
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+      final candidate = DateTime(y, mo, d, 23, 59, 59);
+      if (latest == null || candidate.isAfter(latest)) latest = candidate;
+    }
+    if (latest != null) return latest;
+
+    final ref = (now ?? DateTime.now()).toLocal();
+    final lower = trimmed.toLowerCase();
+
+    if (lower.contains('طوال الأسبوع') ||
+        lower.contains('طوال الاسبوع') ||
+        lower.contains('all week') ||
+        lower.contains('this week') ||
+        lower.contains('next 7 days')) {
+      return DateTime(ref.year, ref.month, ref.day + 7, 23, 59, 59);
+    }
+    if (lower.contains('غداً') ||
+        lower.contains('غدا') ||
+        lower.contains('بكرة') ||
+        lower.contains('tomorrow')) {
+      return DateTime(ref.year, ref.month, ref.day + 1, 23, 59, 59);
+    }
+    if (lower.contains('اليوم') || lower.contains('today')) {
+      return DateTime(ref.year, ref.month, ref.day, 23, 59, 59);
+    }
+
+    const weekdayPatterns = <List<Object>>[
+      [DateTime.monday, ['الاثنين', 'الإثنين', 'الإثنین', 'monday']],
+      [DateTime.tuesday, ['الثلاثاء', 'tuesday']],
+      [DateTime.wednesday, ['الأربعاء', 'الاربعاء', 'wednesday']],
+      [DateTime.thursday, ['الخميس', 'thursday']],
+      [DateTime.friday, ['الجمعة', 'الجمعه', 'friday']],
+      [DateTime.saturday, ['السبت', 'saturday']],
+      [DateTime.sunday, ['الأحد', 'الاحد', 'sunday']],
+    ];
+    for (final entry in weekdayPatterns) {
+      final targetWeekday = entry[0] as int;
+      final tokens = entry[1] as List<String>;
+      if (tokens.any(lower.contains)) {
+        var delta = (targetWeekday - ref.weekday) % 7;
+        if (delta == 0 &&
+            (lower.contains('القادم') ||
+                lower.contains('القادمة') ||
+                lower.contains('next'))) {
+          delta = 7;
+        }
+        return DateTime(ref.year, ref.month, ref.day + delta, 23, 59, 59);
+      }
+    }
+    return null;
   }
 
   @override

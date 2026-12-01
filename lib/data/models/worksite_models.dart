@@ -723,6 +723,10 @@ DateTime _parseUtcDateTime(dynamic raw, {DateTime? fallback}) {
   if (raw is int) {
     return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
   }
+  try {
+    final dynamic converted = (raw as dynamic).toDate();
+    if (converted is DateTime) return converted.toUtc();
+  } catch (_) {}
   return (fallback ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true))
       .toUtc();
 }
@@ -736,6 +740,10 @@ DateTime? _parseNullableUtcDateTime(dynamic raw) {
   if (raw is int) {
     return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
   }
+  try {
+    final dynamic converted = (raw as dynamic).toDate();
+    if (converted is DateTime) return converted.toUtc();
+  } catch (_) {}
   return null;
 }
 
@@ -824,13 +832,28 @@ class WorkRequest {
             (agreedFeeMinor ?? deliveryFeeBudgetMinor).minorUnits,
       );
 
-  /// Open/offer-received requests whose explicit [scheduledBy] deadline is
-  /// strictly past. Requests with no `scheduledBy` never auto-expire.
-  bool isExpiredAt([DateTime? now]) =>
-      (status == WorkRequestStatus.open ||
-          status == WorkRequestStatus.offerReceived) &&
-      scheduledBy != null &&
-      scheduledBy!.isBefore(now ?? DateTime.now());
+  /// Unassigned `open`, `offerReceived`, or stale `offerSelected` (with no
+  /// `assignedProviderId`) requests whose [scheduledBy] deadline (or 7-day
+  /// fallback TTL from [createdAt] on non-seed persisted docs) is strictly past.
+  bool isExpiredAt([DateTime? now]) {
+    final isStaleOfferSelected = status == WorkRequestStatus.offerSelected &&
+        (assignedProviderId == null || assignedProviderId!.trim().isEmpty);
+    if (status != WorkRequestStatus.open &&
+        status != WorkRequestStatus.offerReceived &&
+        !isStaleOfferSelected) {
+      return false;
+    }
+    final ref = now ?? DateTime.now();
+    if (scheduledBy != null) {
+      return scheduledBy!.isBefore(ref);
+    }
+    if (!id.startsWith('dev_req_') &&
+        !id.startsWith('demo_wr_') &&
+        createdAt.millisecondsSinceEpoch > 0) {
+      return createdAt.add(const Duration(days: 7)).isBefore(ref);
+    }
+    return false;
+  }
 
   WorkRequest copyWith({
     String? id,

@@ -727,6 +727,40 @@ class FirebaseBoardRepository
     return true;
   }
 
+  Future<void> _rejectPendingOffersForAd(String adId) async {
+    final cleanAdId = adId.trim();
+    if (cleanAdId.isEmpty) return;
+    try {
+      final pendingSnap = await _firestore
+          .collection(FirestoreCollections.boardAds)
+          .doc(cleanAdId)
+          .collection(FirestoreCollections.boardOffers)
+          .where('status', isEqualTo: 'pending')
+          .get();
+      for (final doc in pendingSnap.docs) {
+        try {
+          await doc.reference.update({
+            'status': 'rejected',
+            'respondedAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint(
+              '[FirebaseBoardRepository] reject pending offer (${doc.id}) on $cleanAdId skipped: $e',
+            );
+          }
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseBoardRepository] _rejectPendingOffersForAd($cleanAdId) skipped: $e',
+        );
+      }
+    }
+  }
+
   Future<bool> updateMyAdStatus(
     String adId,
     BoardAdStatus status, {
@@ -743,6 +777,11 @@ class FirebaseBoardRepository
           'myOfferPrice': acceptedPrice,
         'updatedAt': FieldValue.serverTimestamp(),
       });
+      if (status == BoardAdStatus.cancelled ||
+          status == BoardAdStatus.completed ||
+          status == BoardAdStatus.expired) {
+        await _rejectPendingOffersForAd(adId);
+      }
       return true;
     } catch (e) {
       _logError('updateMyAdStatus($adId)', e);
@@ -802,41 +841,81 @@ class FirebaseBoardRepository
           .toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-      return await _resolveAdsForSentOffers(offers);
+      return await _resolveAdsForSentOffers(offers, viewerUid: user.uid);
     } catch (e) {
       _logError('getMySentOffers', e);
       return const [];
     }
   }
 
-  Future<List<BoardAdModel>> _resolveAdsForSentOffers(
-    List<BoardOfferModel> offers,
-  ) async {
-    int statusPriority(String status) {
-      switch (status) {
-        case 'accepted':
-          return 3;
-        case 'pending':
-          return 2;
-        case 'rejected':
-          return 1;
-        default:
-          return 0;
-      }
+  static int _offerStatusPriority(String status) {
+    switch (status) {
+      case 'accepted':
+        return 3;
+      case 'pending':
+        return 2;
+      case 'rejected':
+        return 1;
+      default:
+        return 0;
     }
+  }
 
+  static Map<String, BoardOfferModel> _selectBestOffersByAdId(
+    List<BoardOfferModel> offers,
+  ) {
     final bestByAdId = <String, BoardOfferModel>{};
     for (final offer in offers) {
       final adId = offer.adId.trim();
       if (adId.isEmpty || offer.status == 'withdrawn') continue;
       final prev = bestByAdId[adId];
       if (prev == null ||
-          statusPriority(offer.status) > statusPriority(prev.status) ||
-          (statusPriority(offer.status) == statusPriority(prev.status) &&
+          _offerStatusPriority(offer.status) >
+              _offerStatusPriority(prev.status) ||
+          (_offerStatusPriority(offer.status) ==
+                  _offerStatusPriority(prev.status) &&
               offer.createdAt.isAfter(prev.createdAt))) {
         bestByAdId[adId] = offer;
       }
     }
+    return bestByAdId;
+  }
+
+  static BoardAdModel _composeSentOfferAd({
+    required BoardOfferModel offer,
+    required BoardAdModel parsed,
+    required String viewerUid,
+  }) {
+    final cleanUid = viewerUid.trim();
+    final matchedToAnother = parsed.status == BoardAdStatus.matched &&
+        (cleanUid.isEmpty || parsed.acceptedOffererId?.trim() != cleanUid);
+    final parentClosed = parsed.status == BoardAdStatus.completed ||
+        parsed.status == BoardAdStatus.cancelled ||
+        parsed.status == BoardAdStatus.expired ||
+        matchedToAnother;
+    final resolvedStatus = offer.status == 'accepted'
+        // Accepted offers stay Active (matched) until the parent ad is
+        // completed/cancelled, so both parties move to History together.
+        ? (parentClosed ? parsed.status : BoardAdStatus.matched)
+        : (offer.status == 'rejected'
+            ? parsed.status
+            : (parentClosed ? parsed.status : BoardAdStatus.offerSent));
+    return parsed
+        .copyWith(
+          status: resolvedStatus,
+          myOfferPrice: offer.price > 0 ? offer.price : parsed.myOfferPrice,
+          myOfferStatus: offer.status,
+          myOfferId: offer.id,
+        )
+        .applyExpiry();
+  }
+
+  Future<List<BoardAdModel>> _resolveAdsForSentOffers(
+    List<BoardOfferModel> offers, {
+    String? viewerUid,
+  }) async {
+    final cleanUid = (viewerUid ?? _currentUser?.uid ?? '').trim();
+    final bestByAdId = _selectBestOffersByAdId(offers);
 
     final results = <BoardAdModel>[];
     for (final entry in bestByAdId.entries) {
@@ -850,25 +929,12 @@ class FirebaseBoardRepository
           final parsed = BoardAdModel.fromJson(
             normalizeFirestoreDocument(adSnap.data()!, fallbackId: adSnap.id),
           );
-          final parentClosed = parsed.status == BoardAdStatus.completed ||
-              parsed.status == BoardAdStatus.cancelled ||
-              parsed.status == BoardAdStatus.expired;
-          final resolvedStatus = offer.status == 'accepted'
-              // Accepted offers stay Active (matched) until the parent ad is
-              // completed/cancelled, so both parties move to History together.
-              ? (parentClosed ? parsed.status : BoardAdStatus.matched)
-              : (offer.status == 'rejected'
-                  ? parsed.status
-                  : (parentClosed ? parsed.status : BoardAdStatus.offerSent));
           results.add(
-            parsed
-                .copyWith(
-              status: resolvedStatus,
-              myOfferPrice: offer.price > 0 ? offer.price : parsed.myOfferPrice,
-              myOfferStatus: offer.status,
-              myOfferId: offer.id,
-            )
-                .applyExpiry(),
+            _composeSentOfferAd(
+              offer: offer,
+              parsed: parsed,
+              viewerUid: cleanUid,
+            ),
           );
         }
       } catch (_) {}
@@ -1053,8 +1119,85 @@ class FirebaseBoardRepository
     }
 
     return Stream<List<BoardAdModel>>.multi((subscriber) {
-      var resolveEpoch = 0;
       StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? sub;
+      final parentSubs =
+          <String, StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>>{};
+      var bestOffersByAdId = <String, BoardOfferModel>{};
+      final parentAdsById = <String, BoardAdModel?>{};
+      final resolvedParentIds = <String>{};
+
+      void emitComposed() {
+        if (subscriber.isClosed) return;
+        final list = <BoardAdModel>[];
+        for (final entry in bestOffersByAdId.entries) {
+          final parsed = parentAdsById[entry.key];
+          if (parsed == null) continue;
+          list.add(
+            _composeSentOfferAd(
+              offer: entry.value,
+              parsed: parsed,
+              viewerUid: cleanUid,
+            ),
+          );
+        }
+        subscriber.add(List<BoardAdModel>.unmodifiable(list));
+      }
+
+      void syncParentListeners(Map<String, BoardOfferModel> nextBest) {
+        bestOffersByAdId = nextBest;
+        final activeAdIds = nextBest.keys.toSet();
+
+        final staleIds =
+            parentSubs.keys.where((id) => !activeAdIds.contains(id)).toList();
+        for (final staleId in staleIds) {
+          unawaited(parentSubs.remove(staleId)?.cancel());
+          parentAdsById.remove(staleId);
+          resolvedParentIds.remove(staleId);
+        }
+
+        if (activeAdIds.isEmpty) {
+          emitComposed();
+          return;
+        }
+
+        var attachedNew = false;
+        for (final adId in activeAdIds) {
+          if (parentSubs.containsKey(adId)) continue;
+          attachedNew = true;
+          parentSubs[adId] = _firestore
+              .collection(FirestoreCollections.boardAds)
+              .doc(adId)
+              .snapshots()
+              .listen(
+            (docSnap) {
+              resolvedParentIds.add(adId);
+              if (docSnap.exists && docSnap.data() != null) {
+                parentAdsById[adId] = BoardAdModel.fromJson(
+                  normalizeFirestoreDocument(
+                    docSnap.data()!,
+                    fallbackId: docSnap.id,
+                  ),
+                );
+              } else {
+                parentAdsById[adId] = null;
+              }
+              emitComposed();
+            },
+            onError: (Object err) {
+              resolvedParentIds.add(adId);
+              if (kDebugMode) {
+                debugPrint(
+                  '[FirebaseBoardRepository] parent ad stream ($adId) error: $err',
+                );
+              }
+            },
+          );
+        }
+
+        if (!attachedNew || resolvedParentIds.isNotEmpty) {
+          emitComposed();
+        }
+      }
 
       try {
         sub = _firestore
@@ -1064,7 +1207,6 @@ class FirebaseBoardRepository
             .snapshots()
             .listen(
               (snap) {
-                final epoch = ++resolveEpoch;
                 final offers = snap.docs
                     .map(
                       (doc) => BoardOfferModel.fromJson(
@@ -1079,13 +1221,7 @@ class FirebaseBoardRepository
                     .toList()
                   ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-                unawaited(
-                  _resolveAdsForSentOffers(offers).then((resolved) {
-                    if (!subscriber.isClosed && epoch == resolveEpoch) {
-                      subscriber.add(List<BoardAdModel>.unmodifiable(resolved));
-                    }
-                  }),
-                );
+                syncParentListeners(_selectBestOffersByAdId(offers));
               },
               onError: (Object err, StackTrace st) {
                 _logError('streamMySentOffers($cleanUid)', err);
@@ -1099,6 +1235,11 @@ class FirebaseBoardRepository
 
       subscriber.onCancel = () async {
         await sub?.cancel();
+        final subs = parentSubs.values.toList(growable: false);
+        parentSubs.clear();
+        for (final pSub in subs) {
+          await pSub.cancel();
+        }
       };
     });
   }
@@ -1107,6 +1248,9 @@ class FirebaseBoardRepository
   Future<bool> deleteAd(String adId) async {
     _lastError = null;
     try {
+      // Reject pending subcollection offers BEFORE deleting the parent doc
+      // so offerers' `نشاطي` clears cleanly and authorId rule checks still pass.
+      await _rejectPendingOffersForAd(adId);
       await _firestore
           .collection(FirestoreCollections.boardAds)
           .doc(adId)

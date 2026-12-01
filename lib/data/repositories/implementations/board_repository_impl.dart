@@ -218,6 +218,50 @@ class BoardRepositoryImpl
     return false;
   }
 
+  void _rejectPendingOffersInMemory(String adId) {
+    final offers = _offersByAd[adId];
+    if (offers == null) return;
+    final nowUtc = DateTime.now().toUtc();
+    var changed = false;
+    for (var i = 0; i < offers.length; i++) {
+      if (offers[i].status == 'pending') {
+        offers[i] = offers[i].copyWith(
+          status: 'rejected',
+          respondedAt: nowUtc,
+        );
+        changed = true;
+      }
+    }
+    if (changed) _emitOffers(adId);
+  }
+
+  Future<bool> updateMyAdStatus(
+    String adId,
+    BoardAdStatus status, {
+    int? acceptedPrice,
+  }) async {
+    final cleanId = adId.trim();
+    if (cleanId.isEmpty) return false;
+    final idx = _ads.indexWhere((a) => a.id == cleanId);
+    if (idx != -1) {
+      _ads[idx] = _ads[idx].copyWith(
+        status: status,
+        myOfferPrice: acceptedPrice ?? _ads[idx].myOfferPrice,
+      );
+    }
+    final myIdx = _myOffers.indexWhere((a) => a.id == cleanId);
+    if (myIdx != -1) {
+      _myOffers[myIdx] = _myOffers[myIdx].copyWith(status: status);
+    }
+    if (status == BoardAdStatus.cancelled ||
+        status == BoardAdStatus.completed ||
+        status == BoardAdStatus.expired) {
+      _rejectPendingOffersInMemory(cleanId);
+    }
+    _emitAdsChanged();
+    return true;
+  }
+
   @override
   Future<bool> withdrawOffer(String adId) async {
     await Future.delayed(const Duration(milliseconds: 200));
@@ -230,16 +274,20 @@ class BoardRepositoryImpl
       }
       _emitOffers(adId);
     }
+    _myOffers.removeWhere((a) => a.id == adId);
     final index = _ads.indexWhere((a) => a.id == adId);
     if (index != -1) {
       _ads[index] = _ads[index].copyWith(
         status: BoardAdStatus.active,
         clearMyOfferPrice: true,
+        clearMyOfferStatus: true,
+        clearMyOfferId: true,
       );
-      _myOffers.removeWhere((a) => a.id == adId);
+      _emitAdsChanged();
       return true;
     }
-    return false;
+    _emitAdsChanged();
+    return true;
   }
 
   @override
@@ -271,6 +319,7 @@ class BoardRepositoryImpl
       _myOffers[myIdx] =
           _myOffers[myIdx].copyWith(status: BoardAdStatus.completed);
     }
+    _rejectPendingOffersInMemory(cleanId);
     _emitAdsChanged();
     return true;
   }
@@ -282,7 +331,9 @@ class BoardRepositoryImpl
 
   @override
   Future<bool> deleteAd(String adId) async {
+    _rejectPendingOffersInMemory(adId);
     _ads.removeWhere((a) => a.id == adId);
+    _myOffers.removeWhere((a) => a.id == adId);
     _offersByAd.remove(adId);
     _emitAdsChanged();
     return true;

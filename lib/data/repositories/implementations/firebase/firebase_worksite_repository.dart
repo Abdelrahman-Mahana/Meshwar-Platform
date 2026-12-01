@@ -2229,6 +2229,57 @@ class FirebaseWorksiteRepository
         );
       }
       final store = _store;
+      if (nextStatus == WorkRequestStatus.cancelled &&
+          store is _FirestoreWorksiteStore) {
+        // Batch-reject any remaining pending offers so runners' `نشاطي` clears cleanly.
+        try {
+          final pendingOffers = await _store.queryWorkOffers(cleanReqId);
+          final reqTitle = prevDoc['title']?.toString().trim() ?? 'طلب التوريد';
+          final requesterName = prevDoc['requesterName']?.toString().trim();
+          for (final offer in pendingOffers) {
+            final offerId = offer['id']?.toString().trim() ?? '';
+            if (offerId.isEmpty || offer['status']?.toString() != 'pending') {
+              continue;
+            }
+            try {
+              await store.rejectWorkOfferSpark(offerId: offerId, ts: ts);
+            } catch (rejectErr) {
+              if (kDebugMode) {
+                debugPrint(
+                  '[FirebaseWorksiteRepository] Spark reject pending offer ($offerId) on cancel warning: $rejectErr',
+                );
+              }
+            }
+            final runnerId = offer['providerId']?.toString().trim() ?? '';
+            if (runnerId.isNotEmpty && runnerId != uid) {
+              await FirebaseNotificationWriter.send(
+                firestore: store._firestore,
+                auth: store._injectedAuth,
+                recipientId: runnerId,
+                senderId: uid,
+                senderName: requesterName,
+                type: 'worksite_offer_rejected',
+                category: 'worksite_supply',
+                title: 'تم إلغاء طلب التوريد: $reqTitle',
+                titleAr: 'تم إلغاء طلب التوريد: $reqTitle',
+                titleEn: 'Worksite request cancelled: $reqTitle',
+                body: 'قام صاحب الطلب بإلغاء طلب التوريد وإغلاق العروض المعلقة.',
+                bodyAr: 'قام صاحب الطلب بإلغاء طلب التوريد وإغلاق العروض المعلقة.',
+                bodyEn: 'The requester cancelled this worksite request and closed pending offers.',
+                requestId: cleanReqId,
+                offerId: offerId,
+                targetRoute: '/work-requests/$cleanReqId',
+              );
+            }
+          }
+        } catch (offerErr) {
+          if (kDebugMode) {
+            debugPrint(
+              '[FirebaseWorksiteRepository] Spark cancel pending offers warning ($cleanReqId): $offerErr',
+            );
+          }
+        }
+      }
       if (store is _FirestoreWorksiteStore) {
         final counterpartyId = isRequester
             ? (prevDoc['assignedProviderId']?.toString().trim() ?? '')

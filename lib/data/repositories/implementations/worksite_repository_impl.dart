@@ -1465,6 +1465,21 @@ class WorksiteRepositoryImpl
     );
     _requests[reqId] = updated;
 
+    if (nextStatus == WorkRequestStatus.cancelled) {
+      final offers = _offersByRequest[reqId];
+      if (offers != null) {
+        for (var i = 0; i < offers.length; i++) {
+          if (offers[i].status == 'pending') {
+            offers[i] = offers[i].copyWith(
+              status: 'rejected',
+              isSelected: false,
+              updatedAt: now,
+            );
+          }
+        }
+      }
+    }
+
     _appendEvent(
       reqId,
       actorId: uid,
