@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../state/admin_provider.dart';
 
@@ -66,12 +68,22 @@ class AdminPageBody extends StatelessWidget {
 
 /// Enterprise KPI card with icon badge, tabular figure, delta pill, and sparkline.
 class AdminKpiCard extends StatelessWidget {
+  static const List<double> _defaultSparkPoints = [
+    0.3,
+    0.45,
+    0.4,
+    0.62,
+    0.58,
+    0.78,
+    0.92,
+  ];
+
   final String title;
   final String value;
   final String deltaText;
   final Color accentColor;
   final IconData icon;
-  final List<double> sparkPoints;
+  final List<double>? sparkPoints;
   final VoidCallback? onTap;
 
   const AdminKpiCard({
@@ -81,13 +93,23 @@ class AdminKpiCard extends StatelessWidget {
     required this.deltaText,
     required this.accentColor,
     required this.icon,
-    this.sparkPoints = const [0.3, 0.45, 0.4, 0.62, 0.58, 0.78, 0.92],
+    this.sparkPoints,
     this.onTap,
   });
+
+  static bool _isZeroMetricValue(String raw) {
+    final match = RegExp(r'-?\d+(?:[.,]\d+)?').firstMatch(raw);
+    if (match == null) return false;
+    final parsed = double.tryParse(match.group(0)!.replaceAll(',', ''));
+    return parsed != null && parsed == 0;
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = AdminThemeTokens.of(context);
+    final isZeroValue = sparkPoints == null && _isZeroMetricValue(value);
+    final effectiveSparkPoints =
+        isZeroValue ? const <double>[] : (sparkPoints ?? _defaultSparkPoints);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -158,17 +180,19 @@ class AdminKpiCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: 58,
-                    height: 24,
-                    child: CustomPaint(
-                      painter: _SparklinePainter(
-                        points: sparkPoints,
-                        color: accentColor,
+                  if (effectiveSparkPoints.length >= 2) ...[
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 58,
+                      height: 24,
+                      child: CustomPaint(
+                        painter: _SparklinePainter(
+                          points: effectiveSparkPoints,
+                          color: accentColor,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               const SizedBox(height: 10),
@@ -648,6 +672,420 @@ class _AdminCommandPaletteDialogState extends State<AdminCommandPaletteDialog> {
                           );
                         },
                       ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens a zoomable full-size lightbox modal for inspecting KYC documents,
+/// transfer proofs, or settlement receipts.
+Future<void> showAdminImageLightbox(
+  BuildContext context, {
+  required String imageUrl,
+  required String title,
+  String? subtitle,
+  required bool isAr,
+}) async {
+  final cleanUrl = imageUrl.trim();
+  if (cleanUrl.isEmpty) return;
+
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) {
+      final t = AdminThemeTokens.of(ctx);
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 880, maxHeight: 720),
+          child: Container(
+            decoration: BoxDecoration(
+              color: t.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: t.border),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.35),
+                  blurRadius: 28,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: t.textPrimary,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                              ),
+                            ),
+                            if (subtitle != null && subtitle.trim().isNotEmpty)
+                              Text(
+                                subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: t.textSecondary,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: isAr ? 'نسخ الرابط' : 'Copy URL',
+                            icon: Icon(Icons.copy_rounded, size: 18, color: t.textPrimary),
+                            onPressed: () {
+                              Clipboard.setData(ClipboardData(text: cleanUrl));
+                              ScaffoldMessenger.maybeOf(ctx)?.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    isAr ? 'تم نسخ رابط المستند' : 'Document URL copied',
+                                  ),
+                                  duration: const Duration(seconds: 1),
+                                ),
+                              );
+                            },
+                          ),
+                          IconButton(
+                            tooltip: isAr ? 'فتح في علامة تبويب جديدة' : 'Open in new tab',
+                            icon: Icon(Icons.open_in_new_rounded, size: 18, color: t.accentTeal),
+                            onPressed: () async {
+                              final uri = Uri.tryParse(cleanUrl);
+                              if (uri != null) {
+                                try {
+                                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                                } catch (_) {}
+                              }
+                            },
+                          ),
+                          IconButton(
+                            tooltip: isAr ? 'إغلاق' : 'Close',
+                            icon: Icon(Icons.close_rounded, size: 20, color: t.textPrimary),
+                            onPressed: () => Navigator.of(ctx).pop(),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Divider(height: 1, color: t.border),
+                Expanded(
+                  child: Container(
+                    color: Colors.black.withValues(alpha: t.isDark ? 0.45 : 0.06),
+                    child: InteractiveViewer(
+                      minScale: 0.6,
+                      maxScale: 5.0,
+                      child: Center(
+                        child: Image.network(
+                          cleanUrl,
+                          fit: BoxFit.contain,
+                          loadingBuilder: (context, child, progress) {
+                            if (progress == null) return child;
+                            return const Center(
+                              child: CircularProgressIndicator(strokeWidth: 2.4),
+                            );
+                          },
+                          errorBuilder: (context, _, __) {
+                            return Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.broken_image_outlined,
+                                    size: 44,
+                                    color: t.textSecondary,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    isAr
+                                        ? 'تعذّر عرض معاينة الصورة مباشرة'
+                                        : 'Unable to render image inline',
+                                    style: TextStyle(
+                                      color: t.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  SelectableText(
+                                    cleanUrl,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: t.textSecondary,
+                                      fontFamily: 'monospace',
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Text(
+                    isAr
+                        ? 'اسحب أو كبّر الصورة لفحص تفاصيل الهوية والوثائق بوضوح'
+                        : 'Pinch or scroll to zoom and inspect document details',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: t.textSecondary, fontSize: 11),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// Real `Image.network` thumbnail card with tap-to-zoom lightbox and an explicit
+/// muted "Not uploaded / لم يتم الرفع" placeholder when the URL is absent.
+class AdminDocumentThumbnailCard extends StatelessWidget {
+  final String label;
+  final String? imageUrl;
+  final IconData fallbackIcon;
+  final bool isAr;
+  final double width;
+  final double height;
+  final bool showCopyButton;
+  final String? subtitle;
+
+  const AdminDocumentThumbnailCard({
+    super.key,
+    required this.label,
+    required this.imageUrl,
+    required this.isAr,
+    this.fallbackIcon = Icons.badge_outlined,
+    this.width = 148,
+    this.height = 122,
+    this.showCopyButton = false,
+    this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AdminThemeTokens.of(context);
+    final cleanUrl = (imageUrl ?? '').trim();
+    final hasImage = cleanUrl.isNotEmpty;
+
+    if (!hasImage) {
+      return Container(
+        width: width,
+        height: height,
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: t.surfaceAlt,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: t.border),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.hide_image_outlined,
+              color: t.textSecondary.withValues(alpha: 0.65),
+              size: 22,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: t.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: t.surfaceMuted,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                isAr ? 'لم يتم الرفع' : 'Not uploaded',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  color: t.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => showAdminImageLightbox(
+          context,
+          imageUrl: cleanUrl,
+          title: label,
+          subtitle: subtitle,
+          isAr: isAr,
+        ),
+        child: Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: t.surfaceAlt,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: t.accentTeal.withValues(alpha: 0.55)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.network(
+                      cleanUrl,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return Center(
+                          child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: t.accentTeal,
+                            ),
+                          ),
+                        );
+                      },
+                      errorBuilder: (context, _, __) {
+                        return Container(
+                          color: t.surfaceMuted,
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.all(6),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(fallbackIcon, size: 20, color: t.accentTeal),
+                              const SizedBox(height: 2),
+                              Text(
+                                isAr ? 'اضغط للمعاينة' : 'Tap to view',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  color: t.textSecondary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                    PositionedDirectional(
+                      top: 5,
+                      end: 5,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.58),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Icon(
+                          Icons.zoom_in_rounded,
+                          color: Colors.white,
+                          size: 14,
+                        ),
+                      ),
+                    ),
+                    if (showCopyButton)
+                      PositionedDirectional(
+                        top: 5,
+                        start: 5,
+                        child: InkWell(
+                          onTap: () {
+                            Clipboard.setData(ClipboardData(text: cleanUrl));
+                            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  isAr ? 'تم نسخ رابط المستند' : 'Copied document URL',
+                                ),
+                                duration: const Duration(seconds: 1),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.58),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Icon(
+                              Icons.copy_rounded,
+                              color: Colors.white,
+                              size: 13,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                color: t.surface,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: t.textPrimary,
+                  ),
+                ),
               ),
             ],
           ),

@@ -90,7 +90,9 @@ class _AdminShellState extends State<AdminShell> {
   void _showNotificationsDialog(BuildContext context, AdminProvider admin, bool isAr) {
     final pendingDrivers = admin.driverRequests.where((r) => r.status == 'قيد المراجعة').length;
     final openDisputes = admin.disputes.where((d) => d.status == 'مفتوح').length;
-    final frozenEscrows = admin.escrowItems.where((e) => e.status == 'frozen').length;
+    final frozenEscrows = admin.escrowItems
+        .where((e) => e.status == 'frozen' || e.status == 'disputed' || e.status == 'held')
+        .length;
 
     showDialog(
       context: context,
@@ -479,29 +481,51 @@ class _AdminShellState extends State<AdminShell> {
                 ],
                 if (!isCollapsed) ...[
                   const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const MashwarLivePulseDot(color: Color(0xFF10B981), size: 7),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            isAr
-                                ? '${admin.activeEnvironment.toUpperCase()} · الأنظمة 99.9%'
-                                : '${admin.activeEnvironment.toUpperCase()} · 99.9% Healthy',
-                            style: const TextStyle(color: Color(0xFFD1D5DB), fontSize: 10, fontWeight: FontWeight.w700),
-                            overflow: TextOverflow.ellipsis,
+                  Builder(
+                    builder: (_) {
+                      final hasIssue =
+                          admin.lastStreamError != null || admin.lastError != null;
+                      final dotColor = hasIssue
+                          ? AppColors.coral
+                          : const Color(0xFF10B981);
+                      final statusText = hasIssue
+                          ? (isAr ? 'تنبيه اتصال' : 'Stream Issue')
+                          : (isAr ? 'متصل' : 'Live');
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: hasIssue
+                              ? AppColors.coral.withValues(alpha: 0.18)
+                              : Colors.white.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: hasIssue
+                                ? AppColors.coral.withValues(alpha: 0.55)
+                                : Colors.white.withValues(alpha: 0.12),
                           ),
                         ),
-                      ],
-                    ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            MashwarLivePulseDot(color: dotColor, size: 7),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                '${admin.activeEnvironment.toUpperCase()} · $statusText',
+                                style: TextStyle(
+                                  color: hasIssue
+                                      ? const Color(0xFFFCA5A5)
+                                      : const Color(0xFFD1D5DB),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ],
               ],
@@ -871,7 +895,16 @@ class _AdminShellState extends State<AdminShell> {
 
     final pendingDriversCount = admin.driverRequests.where((r) => r.status == 'قيد المراجعة').length;
     final openDisputesCount = admin.disputes.where((d) => d.status == 'مفتوح').length;
-    final pendingEscrowCount = admin.escrowItems.where((e) => e.status == 'frozen' || e.status == 'receipt_pending').length;
+    final pendingEscrowCount = admin.escrowItems
+        .where(
+          (e) =>
+              e.status == 'frozen' ||
+              e.status == 'disputed' ||
+              e.status == 'held' ||
+              e.status == 'pending' ||
+              e.status == 'receipt_pending',
+        )
+        .length;
     final totalAlertsCount =
         pendingDriversCount +
         openDisputesCount +
@@ -1016,6 +1049,88 @@ class _AdminShellState extends State<AdminShell> {
                   Expanded(
                     child: Column(
                       children: [
+                        // Prominent Dismissible Stream / Write Error Banner
+                        if (admin.lastStreamError != null || admin.lastError != null)
+                          Container(
+                            key: const ValueKey('admin_shell_error_banner'),
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isMobile ? 12 : 20,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.coral.withValues(alpha: t.isDark ? 0.22 : 0.12),
+                              border: const Border(
+                                bottom: BorderSide(color: AppColors.coral, width: 1.2),
+                              ),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.warning_amber_rounded,
+                                  color: AppColors.coral,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (admin.lastStreamError != null)
+                                        Text(
+                                          isAr
+                                              ? 'تنبيه اتصال مباشر / صلاحيات Firestore: ${admin.lastStreamError}'
+                                              : 'Live Firestore Stream Issue: ${admin.lastStreamError}',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: t.textPrimary,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      if (admin.lastError != null)
+                                        Text(
+                                          isAr
+                                              ? 'تعذّر حفظ الإجراء الإداري: ${admin.lastError}'
+                                              : 'Admin Action Failed: ${admin.lastError}',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: t.textPrimary,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 11.5,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: AppColors.coral,
+                                    visualDensity: VisualDensity.compact,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                  ),
+                                  onPressed: admin.clearLastError,
+                                  icon: const Icon(Icons.close_rounded, size: 16),
+                                  label: Text(
+                                    isAr ? 'إخفاء' : 'Dismiss',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
                         // Global Command Top Bar
                         Container(
                           width: double.infinity,

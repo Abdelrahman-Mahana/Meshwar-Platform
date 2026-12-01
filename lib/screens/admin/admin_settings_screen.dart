@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
+import '../../data/models/admin_platform_models.dart';
 import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
 import 'widgets/admin_ui_kit.dart';
@@ -56,9 +57,23 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(isAr ? 'رجوع' : 'Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
-            onPressed: () {
+            onPressed: () async {
+              final prevErr = admin.lastError;
               admin.updateSetting(setting.key, controller.text.trim());
+              if (!admin.canSwitchRoleLocally) {
+                await Future<void>.delayed(const Duration(milliseconds: 220));
+              }
+              if (!ctx.mounted) return;
+              final err = admin.lastError;
               Navigator.of(ctx).pop();
+              if (err != null && err != prevErr) {
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                  SnackBar(
+                    content: Text(err),
+                    backgroundColor: AppColors.coral,
+                  ),
+                );
+              }
             },
             child: Text(isAr ? 'تأكيد' : 'Confirm'),
           ),
@@ -130,7 +145,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(isAr ? 'إلغاء' : 'Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
-            onPressed: () {
+            onPressed: () async {
               final k = keyCtrl.text.trim();
               if (k.isEmpty || valCtrl.text.trim().isEmpty) {
                 ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -145,6 +160,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                 );
                 return;
               }
+              final prevErr = admin.lastError;
               admin.addSystemSetting(
                 AdminSystemSetting(
                   key: k,
@@ -157,7 +173,32 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   descriptionEn: 'Dynamically provisioned configuration parameter',
                 ),
               );
+              if (!admin.canSwitchRoleLocally) {
+                await Future<void>.delayed(const Duration(milliseconds: 220));
+              }
+              if (!ctx.mounted) return;
+              final err = admin.lastError;
               Navigator.of(ctx).pop();
+              if (!context.mounted) return;
+              if (err != null && err != prevErr) {
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                  SnackBar(
+                    content: Text(err),
+                    backgroundColor: AppColors.coral,
+                  ),
+                );
+                return;
+              }
+              ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                SnackBar(
+                  content: Text(
+                    isAr
+                        ? 'تم حفظ المعامل الجديد بنجاح'
+                        : 'New parameter saved & synced',
+                  ),
+                  backgroundColor: AppColors.teal,
+                ),
+              );
             },
             child: Text(isAr ? 'حفظ المعامل' : 'Save Parameter'),
           ),
@@ -260,10 +301,13 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                     for (final sev in ['info', 'warning', 'urgent'])
                       ChoiceChip(
                         label: Text(sev.toUpperCase()),
-                        selected: banner.severity == sev,
+                        selected: AdminBroadcastBanner.normalizeSeverity(
+                              banner.severity,
+                            ) ==
+                            sev,
                         onSelected: (_) => admin.updateBroadcastBanner(
                           banner.copyWith(
-                            severity: sev,
+                            severity: AdminBroadcastBanner.normalizeSeverity(sev),
                             messageAr: _bannerArCtrl.text.trim(),
                             messageEn: _bannerEnCtrl.text.trim(),
                           ),
@@ -273,14 +317,34 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                       style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
                       icon: const Icon(Icons.campaign_rounded, size: 17),
                       label: Text(isAr ? 'بث وتحديث النص' : 'Push Banner'),
-                      onPressed: () {
+                      onPressed: () async {
+                        final prevErr = admin.lastError;
                         admin.updateBroadcastBanner(
                           banner.copyWith(
                             isEnabled: true,
+                            severity: AdminBroadcastBanner.normalizeSeverity(
+                              banner.severity,
+                            ),
                             messageAr: _bannerArCtrl.text.trim(),
                             messageEn: _bannerEnCtrl.text.trim(),
                           ),
                         );
+                        if (!admin.canSwitchRoleLocally) {
+                          await Future<void>.delayed(
+                            const Duration(milliseconds: 220),
+                          );
+                        }
+                        if (!context.mounted) return;
+                        final err = admin.lastError;
+                        if (err != null && err != prevErr) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(err),
+                              backgroundColor: AppColors.coral,
+                            ),
+                          );
+                          return;
+                        }
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(isAr ? 'تم تفعيل شريط البث على التطبيق مباشرة' : 'Live banner pushed to client app'),
