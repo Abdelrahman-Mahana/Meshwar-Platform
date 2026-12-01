@@ -2158,11 +2158,6 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                       .copyWith(fontSize: 15.5),
                                                 ),
                                               ),
-                                              MashwarBadge(
-                                                type: BadgeType.verified,
-                                                customLabel:
-                                                    isAr ? 'موثق' : 'Verified',
-                                              ),
                                             ],
                                           ),
                                           const SizedBox(height: 8),

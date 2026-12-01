@@ -30,6 +30,7 @@ class ChatScreen extends StatefulWidget {
   final String? recipientId;
   final String? contextType;
   final String? contextId;
+  final bool isPeerVerified;
 
   const ChatScreen({
     super.key,
@@ -41,6 +42,7 @@ class ChatScreen extends StatefulWidget {
     this.recipientId,
     this.contextType,
     this.contextId,
+    this.isPeerVerified = false,
   });
 
   /// Deterministically derives a canonical conversation ID.
@@ -499,11 +501,13 @@ class _ChatScreenState extends State<ChatScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      MashwarBadge(
-                        type: BadgeType.verified,
-                        customLabel: isAr ? 'موثق' : 'Verified',
-                      ),
+                      if (widget.isPeerVerified) ...[
+                        const SizedBox(width: 6),
+                        MashwarBadge(
+                          type: BadgeType.verified,
+                          customLabel: isAr ? 'موثق' : 'Verified',
+                        ),
+                      ],
                     ],
                   ),
                   Text(

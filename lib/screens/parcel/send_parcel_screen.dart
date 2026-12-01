@@ -13,6 +13,7 @@ import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../data/models/board_ad_model.dart';
 import '../../data/models/parcel_model.dart';
 import '../../data/models/ride_model.dart';
+import '../../state/admin_provider.dart';
 import '../../state/auth_provider.dart';
 import '../../state/board_provider.dart';
 import '../../state/parcels_provider.dart';
@@ -194,6 +195,29 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
     final weight = double.tryParse(_weightController.text.trim()) ?? 0.0;
     final value = int.tryParse(_valController.text.trim()) ?? 0;
 
+    // Enforce live Admin thresholds (gracefully falling back to defaults when
+    // AdminProvider is absent in isolated widget tests).
+    double maxWeightKg = 25.0;
+    int maxDeclaredValue = 50000;
+    try {
+      final admin = Provider.of<AdminProvider?>(context, listen: false);
+      if (admin != null) {
+        for (final s in admin.settingsList) {
+          if (s.key == 'parcel_max_weight_kg') {
+            final parsed = double.tryParse(s.value.trim());
+            if (parsed != null && parsed >= 0.5) maxWeightKg = parsed;
+          } else if (s.key == 'parcel_max_declared_value') {
+            final parsed = int.tryParse(s.value.trim());
+            if (parsed != null && parsed >= 50) maxDeclaredValue = parsed;
+          }
+        }
+      }
+    } catch (_) {}
+
+    final maxWeightDisplay = maxWeightKg == maxWeightKg.roundToDouble()
+        ? maxWeightKg.toInt().toString()
+        : maxWeightKg.toStringAsFixed(1);
+
     setState(() {
       _customSizeError = _isCustomSize && customSize.length < 2
           ? (isAr
@@ -205,15 +229,15 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
               ? 'يرجى كتابة وصف الطرد أو الغرض'
               : 'Please describe the parcel contents')
           : null;
-      _weightError = (weight < 0.1 || weight > 25.0)
+      _weightError = (weight < 0.1 || weight > maxWeightKg)
           ? (isAr
-              ? 'الوزن المسموح بين 0.1 و 25 كجم'
-              : 'Allowed weight is 0.1 to 25 kg')
+              ? 'الوزن المسموح بين 0.1 و $maxWeightDisplay كجم'
+              : 'Allowed weight is 0.1 to $maxWeightDisplay kg')
           : null;
-      _valueError = (value <= 0 || value > 50000)
+      _valueError = (value <= 0 || value > maxDeclaredValue)
           ? (isAr
-              ? 'أدخل قيمة تقديرية صحيحة (1 - 50,000)'
-              : 'Enter a valid declared value (1 - 50,000)')
+              ? 'أدخل قيمة تقديرية صحيحة (1 - $maxDeclaredValue)'
+              : 'Enter a valid declared value (1 - $maxDeclaredValue)')
           : null;
     });
 
@@ -366,6 +390,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
         serviceSubTagAr: 'طرد على الطريق',
         serviceSubTagEn: 'Route Parcel',
         linkedParcelId: createdParcel.id,
+        isVerified: auth?.user.isVerified ?? false,
         expiresAt: parcelExpiresAt,
       );
     }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
@@ -10,12 +11,17 @@ import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_chip.dart';
 import '../../core/widgets/mashwar_text_field.dart';
 import '../../core/widgets/mashwar_worksite_icons.dart';
+import '../../data/models/admin_platform_models.dart';
 import '../../data/models/board_ad_model.dart';
+import '../../data/models/user_model.dart';
+import '../../state/admin_provider.dart';
 import '../../state/auth_provider.dart';
 import '../../state/board_provider.dart';
 import '../../state/rides_provider.dart';
+import '../auth/id_verification_screen.dart';
 import '../home/city_search_modal.dart';
 import '../home/date_time_picker_sheet.dart';
+import 'driver_onboarding_screens.dart';
 
 class PublishRideScreen extends StatefulWidget {
   const PublishRideScreen({super.key});
@@ -38,6 +44,7 @@ class PublishRideScreen extends StatefulWidget {
 class _PublishRideScreenState extends State<PublishRideScreen> {
   int _currentStep = 1; // 1..3
   bool _isPublished = false;
+  bool _isPublishing = false;
   double _swapTurns = 0.0;
 
   // Step 1: Route & Schedule
@@ -295,28 +302,60 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
     return true;
   }
 
+  AdminProvider? _tryReadAdmin(BuildContext context, {bool listen = false}) {
+    try {
+      return Provider.of<AdminProvider?>(context, listen: listen);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  AdminServiceDefinition? _findService(AdminProvider? admin, String code) {
+    if (admin == null) return null;
+    for (final s in admin.servicesCatalog) {
+      if (s.code == code || s.id == 'svc_$code') return s;
+    }
+    return null;
+  }
+
   bool _validateStep2(bool isAr) {
+    final admin = _tryReadAdmin(context);
+    final seatsSvc = _findService(admin, 'shared_seats');
+    final parcelSvc = _findService(admin, 'doc_parcel');
+
+    final int minSeatPrice =
+        (seatsSvc != null && seatsSvc.minFeeQar > 0) ? seatsSvc.minFeeQar : 5;
+    final int maxSeatPrice = (seatsSvc != null && seatsSvc.maxFeeQar >= minSeatPrice)
+        ? seatsSvc.maxFeeQar
+        : 2000;
+    final int minParcelFee =
+        (parcelSvc != null && parcelSvc.minFeeQar > 0) ? parcelSvc.minFeeQar : 5;
+    final int maxParcelFee =
+        (parcelSvc != null && parcelSvc.maxFeeQar >= minParcelFee)
+            ? parcelSvc.maxFeeQar
+            : 2000;
+
     final parsedSeatPrice = int.tryParse(_priceController.text.trim());
     if (parsedSeatPrice == null ||
-        parsedSeatPrice < 5 ||
-        parsedSeatPrice > 2000) {
+        parsedSeatPrice < minSeatPrice ||
+        parsedSeatPrice > maxSeatPrice) {
       setState(() {
         _priceError = isAr
-            ? 'أدخل مساهمة مقعد مرنة بين 5 و 2000'
-            : 'Enter a seat contribution between 5 and 2000';
+            ? 'أدخل مساهمة مقعد بين $minSeatPrice و $maxSeatPrice ر.ق'
+            : 'Enter a seat contribution between $minSeatPrice and $maxSeatPrice QAR';
       });
       return false;
     }
     if (_acceptParcels) {
       final parsedParcelFee = int.tryParse(_parcelFeeController.text.trim());
       if (parsedParcelFee == null ||
-          parsedParcelFee < 5 ||
-          parsedParcelFee > 2000) {
+          parsedParcelFee < minParcelFee ||
+          parsedParcelFee > maxParcelFee) {
         setState(() {
           _priceError = null;
           _parcelFeeError = isAr
-              ? 'أدخل رسوم توصيل الطرد بين 5 و 2000'
-              : 'Enter a parcel fee between 5 and 2000';
+              ? 'أدخل رسوم توصيل الطرد بين $minParcelFee و $maxParcelFee ر.ق'
+              : 'Enter a parcel fee between $minParcelFee and $maxParcelFee QAR';
         });
         return false;
       }
@@ -328,7 +367,67 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
     return true;
   }
 
-  void _nextOrPublish(bool isAr) {
+  Future<void> _showDriverVerificationGateDialog(bool isAr) async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: Row(
+          children: [
+            const Icon(Icons.verified_user_outlined, color: AppColors.navy),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                isAr ? 'مطلوب توثيق الهوية والمركبة' : 'Verification Required',
+                style: AppTypography.title().copyWith(fontSize: 16),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          isAr
+              ? 'لحماية الركاب، يجب رفع البطاقة القطرية (QID) ورخص القيادة وموافقة إدارة مشوار قبل نشر الرحلات.'
+              : 'For passenger safety, please submit your Qatar ID (QID) and driver documents for Mashwar Admin approval before publishing live trips.',
+          style: AppTypography.bodySecondary(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(isAr ? 'إلغاء' : 'Cancel'),
+          ),
+          OutlinedButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const IdVerificationScreen(isOnboarding: false),
+                ),
+              );
+            },
+            child: Text(isAr ? 'توثيق الهوية (QID)' : 'Verify QID'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.navy,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const DriverVerificationStepsScreen(),
+                ),
+              );
+            },
+            child: Text(isAr ? 'توثيق السائق' : 'Driver KYC'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _nextOrPublish(bool isAr) async {
+    if (_isPublishing) return;
     if (_currentStep == 1) {
       if (_validateStep1(isAr)) {
         setState(() => _currentStep = 2);
@@ -354,6 +453,17 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
     final auth = context.read<AuthProvider>();
     final rides = context.read<RidesProvider>();
     final board = Provider.of<BoardProvider?>(context, listen: false);
+    final admin = _tryReadAdmin(context);
+    final seatsSvc = _findService(admin, 'shared_seats');
+    final allowsLadiesOnly = seatsSvc?.allowsLadiesOnly ?? true;
+    final effectiveLadiesOnly = allowsLadiesOnly && _ladiesOnly;
+
+    final isVerifiedDriver = auth.user.isVerified &&
+        auth.user.idVerificationStatus == IdVerificationStatus.verified;
+    if (AppEnvironment.isFirebaseRuntimeActive && !isVerifiedDriver) {
+      await _showDriverVerificationGateDialog(isAr);
+      return;
+    }
 
     final seatPrice = int.tryParse(_priceController.text.trim()) ?? 35;
     final parcelFee =
@@ -379,63 +489,94 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
     final safeParcelSizeCode =
         _maxParcelSize == 'other' ? 'medium' : _maxParcelSize;
 
-    final createdRide = rides.publishRide(
-      driverId: auth.user.id.isNotEmpty ? auth.user.id : null,
-      driverName: auth.user.fullName,
-      driverCar: auth.driverFormattedCar,
-      driverPhone: auth.user.phone,
-      fromCity: _fromCity,
-      toCity: _toCity,
-      stopoverCity: _stopover,
-      pickupPoint: isAr ? 'نقطة تجمع $_fromCity' : '$_fromCity Main Hub',
-      dropoffPoint: isAr ? 'مركز $_toCity' : '$_toCity Dropoff',
-      departureTime: timePart,
-      departureDate: datePart,
-      departureAt: departureAt,
-      availableSeats: _seatsCount,
-      pricePerSeat: seatPrice,
-      acceptsParcels: _acceptParcels,
-      parcelPrice: parcelFee,
-      maxParcelSize: _acceptParcels ? safeParcelSizeCode : null,
-      notes: cleanNotes.isNotEmpty ? cleanNotes : null,
-      isLadiesOnly: _ladiesOnly,
-      isInstantBooking: _instantBooking,
-    );
+    setState(() => _isPublishing = true);
+    try {
+      final createdRide = await rides.publishRideAsync(
+        driverId: auth.user.id.isNotEmpty ? auth.user.id : null,
+        driverName: auth.user.fullName,
+        driverCar: auth.driverFormattedCar,
+        driverPhone: auth.user.phone,
+        fromCity: _fromCity,
+        toCity: _toCity,
+        stopoverCity: _stopover,
+        pickupPoint: isAr ? 'نقطة تجمع $_fromCity' : '$_fromCity Main Hub',
+        dropoffPoint: isAr ? 'مركز $_toCity' : '$_toCity Dropoff',
+        departureTime: timePart,
+        departureDate: datePart,
+        departureAt: departureAt,
+        availableSeats: _seatsCount,
+        pricePerSeat: seatPrice,
+        acceptsParcels: _acceptParcels,
+        parcelPrice: parcelFee,
+        maxParcelSize: _acceptParcels ? safeParcelSizeCode : null,
+        notes: cleanNotes.isNotEmpty ? cleanNotes : null,
+        isLadiesOnly: effectiveLadiesOnly,
+        isInstantBooking: _instantBooking,
+        isVerified: auth.user.isVerified,
+      );
 
-    board?.postAd(
-      type: BoardAdType.rideOffer,
-      fromCity: _fromCity,
-      toCity: _toCity,
-      stopoverCity: _stopover,
-      timeText: isAr
-          ? '$_date · $_seatsCount مقاعد شاغرة'
-          : '$_date · $_seatsCount empty seats',
-      description: _acceptParcels
-          ? (isAr
-              ? 'مسافر بمقاعد شاغرة ويقبل توصيل طرود خفيفة في طريقه ($parcelFee ر.ق للطرد)'
-              : 'Traveler with empty seats & accepts parcels along route ($parcelFee QAR)')
-          : (isAr
-              ? 'رحلة تشاركية مباشرة · $_seatsCount مقاعد متاحة'
-              : 'Direct shared trip · $_seatsCount seats available'),
-      priceOrBudget: seatPrice,
-      authorName: auth.user.fullName.trim().length >= 2
-          ? auth.user.fullName
-          : null,
-      authorId: auth.user.id.isNotEmpty ? auth.user.id : null,
-      maxParcelSize: _acceptParcels ? safeParcelSizeCode : null,
-      seatsNeeded: _seatsCount,
-      notes: cleanNotes.isNotEmpty ? cleanNotes : null,
-      isLadiesOnly: _ladiesOnly,
-      isProviderOffer: true,
-      serviceSubTagAr:
-          _acceptParcels ? 'مقاعد + طرود بالطريق' : '$_seatsCount مقاعد شاغرة',
-      serviceSubTagEn:
-          _acceptParcels ? 'Seats + Parcels' : '$_seatsCount Empty Seats',
-      linkedRideId: createdRide.id,
-      expiresAt: createdRide.departureAt,
-    );
+      board?.postAd(
+        type: BoardAdType.rideOffer,
+        fromCity: _fromCity,
+        toCity: _toCity,
+        stopoverCity: _stopover,
+        timeText: isAr
+            ? '$_date · $_seatsCount مقاعد شاغرة'
+            : '$_date · $_seatsCount empty seats',
+        description: _acceptParcels
+            ? (isAr
+                ? 'مسافر بمقاعد شاغرة ويقبل توصيل طرود خفيفة في طريقه ($parcelFee ر.ق للطرد)'
+                : 'Traveler with empty seats & accepts parcels along route ($parcelFee QAR)')
+            : (isAr
+                ? 'رحلة تشاركية مباشرة · $_seatsCount مقاعد متاحة'
+                : 'Direct shared trip · $_seatsCount seats available'),
+        priceOrBudget: seatPrice,
+        authorName: auth.user.fullName.trim().length >= 2
+            ? auth.user.fullName
+            : null,
+        authorId: auth.user.id.isNotEmpty ? auth.user.id : null,
+        maxParcelSize: _acceptParcels ? safeParcelSizeCode : null,
+        seatsNeeded: _seatsCount,
+        notes: cleanNotes.isNotEmpty ? cleanNotes : null,
+        isLadiesOnly: effectiveLadiesOnly,
+        isVerified: auth.user.isVerified,
+        isProviderOffer: true,
+        serviceSubTagAr:
+            _acceptParcels ? 'مقاعد + طرود بالطريق' : '$_seatsCount مقاعد شاغرة',
+        serviceSubTagEn:
+            _acceptParcels ? 'Seats + Parcels' : '$_seatsCount Empty Seats',
+        linkedRideId: createdRide.id,
+        expiresAt: createdRide.departureAt,
+      );
 
-    setState(() => _isPublished = true);
+      if (!mounted) return;
+      setState(() {
+        _isPublishing = false;
+        _isPublished = true;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isPublishing = false);
+      final errStr = e.toString().toLowerCase();
+      final isPermDenied = errStr.contains('permission-denied') ||
+          errStr.contains('permission_denied') ||
+          errStr.contains('unverified');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isPermDenied
+                ? (isAr
+                    ? 'تعذّر نشر الرحلة: يتطلب النشر توثيق هويتك واعتماد حساب السائق من الإدارة.'
+                    : 'Unable to publish trip: Admin-verified identity & driver approval are required.')
+                : (isAr
+                    ? 'تعذّر نشر الرحلة حالياً. يرجى المحاولة مرة أخرى.'
+                    : 'Could not publish trip right now. Please try again.'),
+          ),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   String _parcelSizeLabel(String code, bool isAr) {
@@ -582,7 +723,10 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                           text: _currentStep == 3
                               ? (isAr ? 'انشر الرحلة الآن' : 'Publish Trip Now')
                               : (isAr ? 'التالي' : 'Next Step'),
-                          onPressed: () => _nextOrPublish(isAr),
+                          isLoading: _isPublishing,
+                          onPressed: _isPublishing
+                              ? null
+                              : () => _nextOrPublish(isAr),
                         ),
                       ),
                     ],
@@ -1316,29 +1460,35 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   ],
                 ),
               ),
-              const Divider(height: 12, color: AppColors.slateBorder),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                activeTrackColor: AppColors.ladiesPink,
-                value: _ladiesOnly,
-                onChanged: (val) => setState(() => _ladiesOnly = val),
-                title: Text(
-                  isAr ? 'مخصص للسيدات فقط' : 'Ladies Only',
-                  style: AppTypography.body().copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14.5,
-                    color: AppColors.navy,
+              if (_findService(
+                    _tryReadAdmin(context, listen: true),
+                    'shared_seats',
+                  )?.allowsLadiesOnly ??
+                  true) ...[
+                const Divider(height: 12, color: AppColors.slateBorder),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  activeTrackColor: AppColors.ladiesPink,
+                  value: _ladiesOnly,
+                  onChanged: (val) => setState(() => _ladiesOnly = val),
+                  title: Text(
+                    isAr ? 'مخصص للسيدات فقط' : 'Ladies Only',
+                    style: AppTypography.body().copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                  subtitle: Text(
+                    isAr
+                        ? 'حصر حجز المقاعد على المسافرات الموثقات'
+                        : 'Restrict passenger seat bookings to verified women',
+                    style: AppTypography.bodySmall(
+                      color: AppColors.textSecondary,
+                    ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
                   ),
                 ),
-                subtitle: Text(
-                  isAr
-                      ? 'حصر حجز المقاعد على المسافرات الموثقات'
-                      : 'Restrict passenger seat bookings to verified women',
-                  style: AppTypography.bodySmall(
-                    color: AppColors.textSecondary,
-                  ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
-                ),
-              ),
+              ],
               const SizedBox(height: 10),
               MashwarTextField(
                 controller: _notesController,

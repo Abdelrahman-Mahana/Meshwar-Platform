@@ -1999,8 +1999,8 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                 driverName: 'جاسم الكواري',
                                 driverPhone: '5523 4567',
                                 stats: isAr
-                                    ? 'موثق · 14 رحلة · ★ 4.9'
-                                    : 'Verified · 14 rides · ★ 4.9',
+                                    ? '14 رحلة · ★ 4.9'
+                                    : '14 rides · ★ 4.9',
                                 price: (budgetPrice - 5).clamp(20, 9999),
                                 time: isAr ? 'الجمعة 1:15 م' : 'Fri 1:15 PM',
                                 routeText: routeText,
@@ -2019,8 +2019,8 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                 driverName: 'علي الهاجري',
                                 driverPhone: '6612 3456',
                                 stats: isAr
-                                    ? 'موثق · 6 رحلات · ★ 4.8'
-                                    : 'Verified · 6 rides · ★ 4.8',
+                                    ? '6 رحلات · ★ 4.8'
+                                    : '6 rides · ★ 4.8',
                                 price: budgetPrice,
                                 time: isAr ? 'الجمعة 2:00 م' : 'Fri 2:00 PM',
                                 routeText: routeText,
@@ -2039,8 +2039,8 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                 driverName: 'آمنة السويدي',
                                 driverPhone: '7710 2345',
                                 stats: isAr
-                                    ? 'موثقة · 9 رحلات · ★ 4.9'
-                                    : 'Verified · 9 rides · ★ 4.9',
+                                    ? '9 رحلات · ★ 4.9'
+                                    : '9 rides · ★ 4.9',
                                 price: budgetPrice + 5,
                                 time: isAr ? 'الجمعة 12:30 م' : 'Fri 12:30 PM',
                                 routeText: routeText,
@@ -2079,6 +2079,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
     required VoidCallback? onSelect,
     VoidCallback? onReject,
     required bool isAr,
+    bool isVerified = false,
   }) {
     return MashwarFadeSlideIn(
       offsetY: 10,
@@ -2105,7 +2106,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                   borderWidth: 1.5,
                   borderColor: AppColors.slateBorder,
                   autoCommunityPortrait: true,
-                  showVerifiedBadge: true,
+                  showVerifiedBadge: isVerified,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

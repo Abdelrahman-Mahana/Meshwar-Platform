@@ -23,6 +23,7 @@ import '../../state/parcels_provider.dart';
 import '../../state/rides_provider.dart';
 import '../../state/settings_provider.dart';
 import '../../state/worksite_provider.dart';
+import '../auth/id_verification_screen.dart';
 import '../auth/welcome_screen.dart';
 import '../board/board_extra_screens.dart';
 import '../booking/booking_result_screen.dart';
@@ -51,8 +52,12 @@ class UserProfileScreen extends StatelessWidget {
     final rides = context.watch<RidesProvider?>();
     final parcels = context.watch<ParcelsProvider?>();
     final board = context.watch<BoardProvider?>();
-    final isIdVerified =
+    final isIdVerified = user.isVerified &&
         user.idVerificationStatus == IdVerificationStatus.verified;
+    final isIdUnderReview =
+        user.idVerificationStatus == IdVerificationStatus.underReview;
+    final isIdRejected =
+        user.idVerificationStatus == IdVerificationStatus.rejected;
     final prov = worksite?.providerProfile;
     final uid = worksite?.currentUserId ?? user.id;
 
@@ -242,11 +247,82 @@ class UserProfileScreen extends StatelessWidget {
                     MashwarBadge(
                       type: isIdVerified
                           ? BadgeType.verified
-                          : BadgeType.pending,
+                          : isIdUnderReview
+                              ? BadgeType.underReview
+                              : isIdRejected
+                                  ? BadgeType.rejected
+                                  : BadgeType.pending,
                       customLabel: isIdVerified
                           ? (isAr ? 'هوية موثّقة' : 'Identity Verified')
-                          : (isAr ? 'بانتظار التوثيق' : 'Unverified'),
+                          : isIdUnderReview
+                              ? (isAr ? 'قيد المراجعة' : 'Under Review')
+                              : isIdRejected
+                                  ? (isAr ? 'مرفوض' : 'Rejected')
+                                  : (isAr ? 'غير موثق' : 'Unverified'),
                     ),
+                    if (isIdRejected) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.dangerBg,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.danger.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              (user.idRejectionReason?.trim().isNotEmpty ??
+                                      false)
+                                  ? (isAr
+                                      ? 'سبب الرفض: ${user.idRejectionReason!.trim()}'
+                                      : 'Rejection reason: ${user.idRejectionReason!.trim()}')
+                                  : (isAr
+                                      ? 'تم رفض مستندات الهوية. يرجى إعادة التقديم بصور واضحة.'
+                                      : 'Identity documents were rejected. Please resubmit clear photos.'),
+                              style: AppTypography.bodySmall(
+                                color: AppColors.danger,
+                              ).copyWith(fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              height: 36,
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.danger,
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.refresh_rounded, size: 16),
+                                label: Text(
+                                  isAr ? 'إعادة التقديم' : 'Resubmit',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const IdVerificationScreen(
+                                        isOnboarding: false,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 18),
                     const Divider(height: 1, color: AppColors.slateBorder),
                     const SizedBox(height: 14),
@@ -481,6 +557,29 @@ class UserProfileScreen extends StatelessWidget {
                   clipBehavior: Clip.antiAlias,
                   child: Column(
                     children: [
+                      _buildActionTile(
+                        icon: Icons.verified_user_outlined,
+                        title: isAr
+                            ? 'توثيق الهوية والمستندات'
+                            : 'Identity & KYC Verification',
+                        trailingText: isIdVerified
+                            ? (isAr ? 'موثّق' : 'Verified')
+                            : isIdUnderReview
+                                ? (isAr ? 'قيد المراجعة' : 'Under Review')
+                                : isIdRejected
+                                    ? (isAr ? 'إعادة التقديم' : 'Resubmit')
+                                    : (isAr ? 'غير موثق' : 'Unverified'),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const IdVerificationScreen(
+                                isOnboarding: false,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      _buildIndentedDivider(),
                       _buildActionTile(
                         icon: Icons.assignment_outlined,
                         title: isAr ? 'طلباتي للتوريد والمهام' : 'My Requests',
@@ -2424,6 +2523,11 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                   cat == 'verification' ||
                                   cat == 'admin_dispute' ||
                                   cat == 'dispute' ||
+                                  typeLower == 'admin_driver_approved' ||
+                                  typeLower == 'admin_driver_rejected' ||
+                                  typeLower == 'provider_kyc' ||
+                                  typeLower == 'provider_review' ||
+                                  routeLower == '/account' ||
                                   typeLower.contains('wallet') ||
                                   typeLower.contains('payout') ||
                                   typeLower.contains('kyc') ||
@@ -2476,19 +2580,28 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                 if (cat == 'provider_kyc' ||
                                     cat == 'admin_verification' ||
                                     cat == 'verification' ||
+                                    typeLower == 'admin_driver_approved' ||
+                                    typeLower == 'admin_driver_rejected' ||
+                                    typeLower == 'provider_kyc' ||
+                                    typeLower == 'provider_review' ||
                                     typeLower.contains('kyc') ||
                                     typeLower.contains('verification')) {
                                   final isDriverDoc =
-                                      typeLower.contains('driver') ||
+                                      typeLower == 'admin_driver_approved' ||
+                                          typeLower == 'admin_driver_rejected' ||
+                                          typeLower.contains('driver') ||
                                           routeLower.contains('driver');
                                   Widget targetScreen;
                                   if (isDriverDoc) {
-                                    if (typeLower.contains('approv') ||
+                                    if (typeLower == 'admin_driver_approved' ||
+                                        typeLower.contains('approv') ||
                                         typeLower.contains('verified')) {
                                       targetScreen = const DriverStatusScreen(
                                         statusType: DriverStatusType.approved,
                                       );
-                                    } else if (typeLower.contains('reject') ||
+                                    } else if (typeLower ==
+                                            'admin_driver_rejected' ||
+                                        typeLower.contains('reject') ||
                                         typeLower.contains('declin')) {
                                       targetScreen = const DriverStatusScreen(
                                         statusType: DriverStatusType.rejected,
@@ -2774,13 +2887,22 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                   return;
                                 }
 
-                                // 8. Worksite Supply requests notifications
+                                // 8. Worksite Supply requests & Account fallback notifications
                                 if (reqId != null) {
                                   nav.push(
                                     MaterialPageRoute(
                                       builder: (_) => WorkRequestDetailsScreen(
                                         requestId: reqId,
                                       ),
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                if (routeLower == '/account') {
+                                  nav.push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const UserProfileScreen(),
                                     ),
                                   );
                                 }

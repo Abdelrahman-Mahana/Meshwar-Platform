@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
@@ -12,6 +13,7 @@ import '../../data/models/location_item.dart';
 import '../../data/repositories/app_repositories.dart';
 import '../../data/repositories/contracts/i_maps_repository.dart';
 import '../../data/services/google_maps_service.dart';
+import '../../state/admin_provider.dart';
 
 class CitySearchModal extends StatefulWidget {
   const CitySearchModal({
@@ -29,9 +31,11 @@ class CitySearchModal extends StatefulWidget {
 
 class _CitySearchModalState extends State<CitySearchModal> {
   final TextEditingController _searchController = TextEditingController();
+  List<LocationItem> _baseLocations = MockData.locations;
   List<LocationItem> _filtered = MockData.locations;
   final Map<String, LocationSearchResult> _geoMetaByName = {};
   bool _showCustomMeetingPoint = false;
+  bool _mergedAdminCorridors = false;
   int _searchSeq = 0;
 
   final TextEditingController _customPointController = TextEditingController();
@@ -43,6 +47,58 @@ class _CitySearchModalState extends State<CitySearchModal> {
     if (widget.initialValue != null && widget.initialValue!.trim().isNotEmpty) {
       _searchController.text = widget.initialValue!;
       _filterList(widget.initialValue!);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_mergedAdminCorridors) {
+      _mergedAdminCorridors = true;
+      _mergeActiveAdminCorridors();
+    }
+  }
+
+  void _mergeActiveAdminCorridors() {
+    AdminProvider? admin;
+    try {
+      admin = Provider.of<AdminProvider?>(context, listen: false);
+    } catch (_) {
+      admin = null;
+    }
+    if (admin == null || admin.corridors.isEmpty) return;
+
+    final merged = <LocationItem>[...MockData.locations];
+    final existingNames =
+        merged.map((l) => l.name.trim().toLowerCase()).toSet();
+
+    for (final corridor in admin.corridors) {
+      if (corridor.status.toLowerCase() == 'paused') continue;
+      final municipality = corridor.municipalityAr.trim().isNotEmpty
+          ? corridor.municipalityAr.trim()
+          : (corridor.municipalityEn.trim().isNotEmpty
+              ? corridor.municipalityEn.trim()
+              : 'قطر');
+      for (final city in [corridor.fromCityAr.trim(), corridor.toCityAr.trim()]) {
+        if (city.isEmpty) continue;
+        if (!existingNames.contains(city.toLowerCase())) {
+          existingNames.add(city.toLowerCase());
+          merged.add(
+            LocationItem(
+              name: city,
+              region: municipality,
+              typeLabel: corridor.status == 'peak' ? 'محور نشط' : 'مسار مشوار',
+            ),
+          );
+        }
+      }
+    }
+
+    _baseLocations = merged;
+    if (_searchController.text.trim().isEmpty) {
+      _filtered = _baseLocations;
+    } else {
+      _filterList(_searchController.text);
     }
   }
 
@@ -87,12 +143,12 @@ class _CitySearchModalState extends State<CitySearchModal> {
 
     if (q.isEmpty) {
       setState(() {
-        _filtered = MockData.locations;
+        _filtered = _baseLocations;
       });
       return;
     }
 
-    final localMatches = MockData.locations.where((loc) {
+    final localMatches = _baseLocations.where((loc) {
       return loc.name.toLowerCase().contains(q) ||
           loc.region.toLowerCase().contains(q) ||
           AppStrings.translateCity(loc.name, isArabic: false)

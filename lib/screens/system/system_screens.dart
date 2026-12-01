@@ -164,13 +164,25 @@ class ForceUpdateScreen extends StatelessWidget {
 
 // SYS-03: Maintenance Screen
 class MaintenanceScreen extends StatelessWidget {
-  const MaintenanceScreen({super.key, this.onRetry});
+  const MaintenanceScreen({
+    super.key,
+    this.onRetry,
+    this.messageAr,
+    this.messageEn,
+  });
 
   final VoidCallback? onRetry;
+  final String? messageAr;
+  final String? messageEn;
 
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
+    final customAr = messageAr?.trim() ?? '';
+    final customEn = messageEn?.trim() ?? '';
+    final customMsg = isAr
+        ? (customAr.isNotEmpty ? customAr : customEn)
+        : (customEn.isNotEmpty ? customEn : customAr);
     return _buildSystemStateScaffold(
       context: context,
       icon: Icons.build_circle_outlined,
@@ -178,9 +190,11 @@ class MaintenanceScreen extends StatelessWidget {
       accentSurface: AppColors.tealSurface,
       badgeLabel: isAr ? 'صيانة مجدولة' : 'Maintenance',
       title: isAr ? 'نُجري تحديثات لتحسين الخدمة' : 'Scheduled Maintenance',
-      subtitle: isAr
-          ? 'سنعود خلال وقت قصير. شكراً لتفهمك وصبرك.'
-          : 'We will be back shortly. Thank you for your patience.',
+      subtitle: customMsg.isNotEmpty
+          ? customMsg
+          : (isAr
+              ? 'سنعود خلال وقت قصير. شكراً لتفهمك وصبرك.'
+              : 'We will be back shortly. Thank you for your patience.'),
       actions: [
         MashwarButton(
           key: const ValueKey('system_maintenance_retry_btn'),
@@ -313,6 +327,68 @@ class SessionExpiredScreen extends StatelessWidget {
                   (route) => false,
                 );
               },
+        ),
+      ],
+    );
+  }
+}
+
+// SYS-06: Account Suspended / Banned Screen (Live Admin Enforcement)
+class AccountSuspendedScreen extends StatelessWidget {
+  const AccountSuspendedScreen({
+    super.key,
+    this.reason,
+    required this.onSignOut,
+  });
+
+  final String? reason;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final isAr = context.isArabic;
+    final cleanReason = reason?.trim() ?? '';
+    final baseMessage = isAr
+        ? 'تم إيقاف أو حظر حسابك بواسطة فريق عمليات مشوار. لا يمكنك الوصول إلى الخدمات حالياً.'
+        : 'Your account has been suspended or banned by Mashwar Operations. Access to services is currently restricted.';
+    final fullSubtitle = cleanReason.isNotEmpty
+        ? (isAr
+            ? '$baseMessage\n\nالسبب: $cleanReason\n\nللاستفسار أو تقديم تظلم: ops@mashwar.qa'
+            : '$baseMessage\n\nReason: $cleanReason\n\nFor inquiries or appeals, contact: ops@mashwar.qa')
+        : (isAr
+            ? '$baseMessage\n\nللاستفسار أو تقديم تظلم تواصل مع الدعم: ops@mashwar.qa'
+            : '$baseMessage\n\nFor inquiries or appeals, contact Support: ops@mashwar.qa');
+
+    return _buildSystemStateScaffold(
+      context: context,
+      icon: Icons.gpp_bad_outlined,
+      accentColor: AppColors.danger,
+      accentSurface: AppColors.dangerBg,
+      badgeLabel: isAr ? 'الحساب موقوف' : 'Account Suspended',
+      title: isAr ? 'تم تقييد الوصول لحسابك' : 'Your Account Is Suspended',
+      subtitle: fullSubtitle,
+      actions: [
+        MashwarButton(
+          key: const ValueKey('system_suspended_signout_btn'),
+          text: isAr ? 'تسجيل الخروج' : 'Sign Out',
+          onPressed: onSignOut,
+        ),
+        const SizedBox(height: AppDimens.space12),
+        MashwarButton(
+          key: const ValueKey('system_suspended_support_btn'),
+          text: isAr ? 'مراسلة ops@mashwar.qa' : 'Email ops@mashwar.qa',
+          variant: MashwarButtonVariant.secondary,
+          onPressed: () async {
+            final uri = Uri(
+              scheme: 'mailto',
+              path: 'ops@mashwar.qa',
+              query: 'subject=Mashwar%20Account%20Suspension%20Review',
+            );
+            await launchMashwarExternalUri(
+              uri,
+              mode: LaunchMode.externalApplication,
+            );
+          },
         ),
       ],
     );

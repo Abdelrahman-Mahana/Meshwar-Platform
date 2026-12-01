@@ -17,6 +17,7 @@ class RateTripScreen extends StatefulWidget {
   final String driverName;
   final String route;
   final bool isParcel;
+  final bool isVerified;
 
   const RateTripScreen({
     super.key,
@@ -24,6 +25,7 @@ class RateTripScreen extends StatefulWidget {
     this.driverName = 'جاسم الكواري',
     this.route = 'الدوحة ← الخور',
     this.isParcel = false,
+    this.isVerified = false,
   });
 
   @override
@@ -111,6 +113,14 @@ class _RateTripScreenState extends State<RateTripScreen> {
   Widget build(BuildContext context) {
     final settings = Provider.of<SettingsProvider?>(context);
     final isAr = settings?.isArabic ?? context.isArabic;
+    final ridesProvider = Provider.of<RidesProvider?>(context, listen: false);
+    final matchedRide = widget.rideId != null
+        ? ridesProvider?.allRides
+            .where((r) => r.id == widget.rideId)
+            .firstOrNull
+        : null;
+    final bool isDriverVerified =
+        widget.isVerified || (matchedRide?.isVerified ?? false);
     final compliments = widget.isParcel
         ? (isAr ? _complimentsParcelAr : _complimentsParcelEn)
         : (isAr ? _complimentsRideAr : _complimentsRideEn);
@@ -159,7 +169,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                             borderWidth: 2,
                             borderColor: AppColors.slateBorder,
                             autoCommunityPortrait: true,
-                            showVerifiedBadge: true,
+                            showVerifiedBadge: isDriverVerified,
                           ),
                           const SizedBox(height: 12),
                           Row(
@@ -173,11 +183,13 @@ class _RateTripScreenState extends State<RateTripScreen> {
                                   style: AppTypography.title(),
                                 ),
                               ),
-                              const SizedBox(width: 6),
-                              MashwarBadge(
-                                type: BadgeType.verified,
-                                customLabel: isAr ? 'موثق' : 'Verified',
-                              ),
+                              if (isDriverVerified) ...[
+                                const SizedBox(width: 6),
+                                MashwarBadge(
+                                  type: BadgeType.verified,
+                                  customLabel: isAr ? 'موثق' : 'Verified',
+                                ),
+                              ],
                             ],
                           ),
                           const SizedBox(height: 4),
