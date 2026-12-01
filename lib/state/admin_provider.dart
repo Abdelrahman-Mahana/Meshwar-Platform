@@ -1164,6 +1164,47 @@ class AdminProvider extends ChangeNotifier {
   String? get lastError => _lastError;
   String? get lastStreamError => _lastStreamError;
 
+  @visibleForTesting
+  void setErrorsForTesting({
+    String? lastError,
+    String? lastStreamError,
+  }) {
+    _lastError = lastError;
+    _lastStreamError = lastStreamError;
+    notifyListeners();
+  }
+
+  /// Maps Arabic Admin UI ride status labels to canonical Firestore `rides.status` values.
+  static String mapRideUiStatusToFirestore(String uiStatus) {
+    switch (uiStatus.trim()) {
+      case 'جارية':
+        return 'in_transit';
+      case 'ملغاة':
+        return 'cancelled';
+      case 'مكتملة الحجز':
+        return 'completed';
+      default:
+        return 'active';
+    }
+  }
+
+  /// Maps Arabic Admin UI parcel status labels to canonical Firestore `parcels.status` values.
+  static String mapParcelUiStatusToFirestore(String uiStatus) {
+    switch (uiStatus.trim()) {
+      case 'في الطريق':
+        return 'inTransit';
+      case 'تم التسليم':
+        return 'delivered';
+      case 'متنازع عليه':
+        return 'disputed';
+      case 'ملغى':
+      case 'ملغاة':
+        return 'cancelled';
+      default:
+        return 'pending';
+    }
+  }
+
   void clearLastError() {
     if (_lastError != null || _lastStreamError != null) {
       _lastError = null;
@@ -7150,20 +7191,7 @@ class AdminProvider extends ChangeNotifier {
     required String reason,
   }) async {
     try {
-      final String fsStatus;
-      switch (uiStatus.trim()) {
-        case 'جارية':
-          fsStatus = 'in_transit';
-          break;
-        case 'ملغاة':
-          fsStatus = 'cancelled';
-          break;
-        case 'مكتملة الحجز':
-          fsStatus = 'completed';
-          break;
-        default:
-          fsStatus = 'active';
-      }
+      final fsStatus = mapRideUiStatusToFirestore(uiStatus);
       await FirebaseFirestore.instance
           .collection(FirestoreCollections.rides)
           .doc(rideId)
@@ -7243,24 +7271,7 @@ class AdminProvider extends ChangeNotifier {
     required String reason,
   }) async {
     try {
-      final String fsStatus;
-      switch (uiStatus.trim()) {
-        case 'في الطريق':
-          fsStatus = 'inTransit';
-          break;
-        case 'تم التسليم':
-          fsStatus = 'delivered';
-          break;
-        case 'متنازع عليه':
-          fsStatus = 'disputed';
-          break;
-        case 'ملغى':
-        case 'ملغاة':
-          fsStatus = 'cancelled';
-          break;
-        default:
-          fsStatus = 'pending';
-      }
+      final fsStatus = mapParcelUiStatusToFirestore(uiStatus);
       await FirebaseFirestore.instance
           .collection(FirestoreCollections.parcels)
           .doc(parcelId)

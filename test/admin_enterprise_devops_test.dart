@@ -235,7 +235,7 @@ void main() {
       admin.approveEscrowReceipt('#QA-8503');
       final pending = admin.escrowItems.firstWhere((e) => e.id == '#QA-8503');
       expect(pending.receiptApproved, true);
-      expect(pending.status, 'in_transit');
+      expect(pending.status, 'held');
 
       admin.freezeEscrow('#QA-8524', 'مراجعة فاتورة التوريد');
       expect(admin.escrowItems.firstWhere((e) => e.id == '#QA-8524').status, 'frozen');
@@ -370,7 +370,8 @@ void main() {
       await admin.updateInquiryStatus('inq_test_99', 'contacted', note: 'Sent deck & model');
       final updated = admin.inquiries.firstWhere((e) => e.id == 'inq_test_99');
       expect(updated.status, 'contacted');
-      expect(updated.notes, 'Sent deck & model');
+      expect(updated.notes, 'Interested in QDB tranche schedule');
+      expect(updated.adminNotes, 'Sent deck & model');
       expect(admin.newInquiriesCount, beforeNew);
 
       await admin.syncInquiriesFromFirestore();

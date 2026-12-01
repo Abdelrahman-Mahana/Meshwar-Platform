@@ -44,10 +44,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Verify Co-passengers card exists
+    // Verify Co-passengers card exists with honest seat status (no fake verified profiles)
     expect(find.text('من يسافر معك في نفس الرحلة؟'), findsOneWidget);
-    expect(find.text('نورة م.'), findsOneWidget);
-    expect(find.text('حمد ك.'), findsOneWidget);
+    expect(find.text('مقعد محجوز #1'), findsOneWidget);
+    expect(find.text('مقعد محجوز #2'), findsOneWidget);
+    expect(find.text('نورة م.'), findsNothing);
+    expect(find.text('حمد ك.'), findsNothing);
 
     // Verify Safety & Family Share card exists
     expect(find.text('الأمان وضمان السفر'), findsOneWidget);

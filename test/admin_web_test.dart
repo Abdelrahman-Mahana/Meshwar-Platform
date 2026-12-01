@@ -103,12 +103,13 @@ void main() {
 
       admin.banUser('user_1', 'مخالفة معايير الأمان 3 مرات');
       expect(user.status, 'محظور');
-      expect(admin.auditLogs.first.action, 'حظر مستخدم');
+      expect(user.qidStatus, 'غير موثق');
+      expect(admin.auditLogs.first.action, 'حظر مستخدم نهائياً');
       expect(admin.auditLogs.first.beforeAfter, contains('مخالفة معايير الأمان'));
 
       admin.unbanUser('user_1');
       expect(user.status, 'نشط');
-      expect(admin.auditLogs.first.action, 'رفع الإيقاف');
+      expect(admin.auditLogs.first.action, 'رفع الإيقاف / فك الحظر');
     });
 
     test('Ride Manual Status Override with Mandatory Reason (Page 73)', () {
