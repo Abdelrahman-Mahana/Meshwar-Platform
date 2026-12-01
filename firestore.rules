@@ -1702,7 +1702,7 @@ service cloud.firestore {
     function isValidWorkRequestUpdate(data, prev) {
       return data.category == 'worksite_supply' &&
         data.status in [
-          'open', 'offer_received', 'accepted', 'in_progress',
+          'open', 'offer_received', 'offer_selected', 'accepted', 'in_progress',
           'picked_up', 'in_transit', 'delivered', 'delivered_pending_confirmation',
           'completed', 'cancelled', 'disputed'
         ] &&
@@ -1748,9 +1748,9 @@ service cloud.firestore {
     // Requester update validator (scalar status/role guards precede diff() to minimize AST evaluation cost)
     function isValidWorkRequestRequesterUpdate(prev, next) {
       return prev.requesterId == request.auth.uid && (
-        // Cancel open/offer_received request
+        // Cancel open/offer_received/offer_selected/accepted request
         (
-          prev.status in ['open', 'offer_received'] &&
+          prev.status in ['open', 'offer_received', 'offer_selected', 'accepted'] &&
           next.status == 'cancelled' &&
           isValidOptStringVal(next.get('cancellationReason', null), 0, 500) &&
           next.diff(prev).affectedKeys().hasOnly(['status', 'cancellationReason', 'updatedAt'])
@@ -2375,7 +2375,7 @@ service cloud.firestore {
 
       // Update:
       //   - Passenger can cancel their booking (`pending|confirmed -> cancelled`)
-      //   - Driver can confirm or cancel incoming bookings (`pending -> confirmed|cancelled`, `confirmed -> cancelled`)
+      //   - Driver can confirm or cancel incoming/active bookings (`pending -> confirmed`, `pending|confirmed|active -> cancelled`)
       //     AND activate/complete confirmed trips (`confirmed|active -> active|completed`)
       //   - Administrator can resolve disputes
       //   - Immutable fields protected: booking ID, rideId, passengerId, driverId, seats, totalPrice, otpCode, createdAt.
@@ -2391,16 +2391,16 @@ service cloud.firestore {
             request.resource.data.status == 'cancelled' &&
             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelReason', 'cancellationReason', 'updatedAt'])
           ) ||
-          // Driver accept / reject / cancel incoming booking
+          // Driver accept / reject / cancel incoming or active booking
           (
             resource.data.driverId == request.auth.uid &&
             (
               (
                 resource.data.status == 'pending' &&
-                request.resource.data.status in ['confirmed', 'cancelled']
+                request.resource.data.status == 'confirmed'
               ) ||
               (
-                resource.data.status == 'confirmed' &&
+                resource.data.status in ['pending', 'confirmed', 'active'] &&
                 request.resource.data.status == 'cancelled'
               )
             ) &&
