@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -31,6 +33,7 @@ import 'account/legal_and_backend_screens.dart';
 import 'auth/id_verification_screen.dart';
 import 'auth/welcome_screen.dart';
 import 'board/board_extra_screens.dart';
+import 'board/make_offer_sheet.dart';
 import 'booking/booking_result_screen.dart';
 import 'booking/booking_waiting_screen.dart';
 import 'chat/chat_screen.dart';
@@ -81,9 +84,58 @@ class _MainNavShellState extends State<MainNavShell> {
   BoardProvider? _fallbackBoardProvider;
   bool _didAttemptInitialSync = false;
 
+  Future<void> _refreshMyActivityData({
+    required WorksiteProvider? worksite,
+    required RidesProvider? rides,
+    required ParcelsProvider? parcels,
+    required BoardProvider? board,
+    required String? uid,
+  }) async {
+    final cleanUid = (uid != null && uid.trim().isNotEmpty) ? uid.trim() : null;
+    await Future.wait([
+      if (rides != null) rides.loadRides(),
+      if (rides != null && cleanUid != null)
+        rides.loadDriverBookings(driverId: cleanUid),
+      if (parcels != null) parcels.loadParcels(),
+      if (board != null)
+        () async {
+          await board.loadBoardAds();
+          await Future.wait([
+            board.loadMySentOffers(),
+            board.refreshIncomingOfferCountsForMyAds(),
+          ]);
+        }(),
+      if (worksite != null) worksite.loadRequests(),
+      if (worksite != null)
+        worksite.loadMySubmittedOffers(providerId: cleanUid),
+      if (worksite != null) worksite.loadNotifications(),
+    ]);
+  }
+
   void setTab(int index) {
     if (!mounted) return;
-    setState(() => _currentIndex = index.clamp(0, 4));
+    final nextIndex = index.clamp(0, 4);
+    final wasOnActivity = _currentIndex == 3;
+    setState(() => _currentIndex = nextIndex);
+    if (nextIndex == 3 && !wasOnActivity) {
+      final auth = context.read<AuthProvider?>();
+      final ws = context.read<WorksiteProvider?>() ?? _fallbackWorksiteProvider;
+      final rides = context.read<RidesProvider?>() ?? _fallbackRidesProvider;
+      final parcels =
+          context.read<ParcelsProvider?>() ?? _fallbackParcelsProvider;
+      final board = context.read<BoardProvider?>() ?? _fallbackBoardProvider;
+      final uid = ws?.currentUserId ??
+          ((auth != null && auth.user.id.isNotEmpty) ? auth.user.id : null);
+      unawaited(
+        _refreshMyActivityData(
+          worksite: ws,
+          rides: rides,
+          parcels: parcels,
+          board: board,
+          uid: uid,
+        ),
+      );
+    }
   }
 
   WorksiteProvider _resolveWorksite(BuildContext context, AuthProvider auth) {
@@ -126,15 +178,31 @@ class _MainNavShellState extends State<MainNavShell> {
       final board = context.read<BoardProvider?>();
       final auth = context.read<AuthProvider?>();
 
+      final uid = ws?.currentUserId ?? auth?.user.id ?? '';
       rides?.loadRides();
+      if (uid.trim().isNotEmpty) {
+        rides?.loadDriverBookings(driverId: uid.trim());
+      }
       parcels?.loadParcels();
-      board?.loadBoardAds();
+      if (board != null) {
+        unawaited(
+          () async {
+            await board.loadBoardAds();
+            await Future.wait([
+              board.loadMySentOffers(),
+              board.refreshIncomingOfferCountsForMyAds(),
+            ]);
+          }(),
+        );
+      }
 
       if (ws != null) {
-        final uid = ws.currentUserId ?? auth?.user.id ?? '';
         if (ws.allLoadedRequests.isEmpty && !ws.isLoading && !ws.hasError) {
           ws.loadRequests();
         }
+        ws.loadMySubmittedOffers(
+          providerId: uid.trim().isNotEmpty ? uid.trim() : null,
+        );
         ws.loadNotifications();
         if (uid.isNotEmpty && ws.providerProfile == null) {
           ws.loadProviderProfile(uid);
@@ -327,9 +395,19 @@ class _MainNavShellState extends State<MainNavShell> {
     final activeParcelsAttention = currentUid == null
         ? 0
         : parcels.parcels
-            .where((p) => p.status != ParcelStatusStep.delivered)
+            .where((p) =>
+                p.status != ParcelStatusStep.delivered &&
+                !p.isCancelled &&
+                !p.declinedByCarrier)
             .length;
-    final activityBadgeCount = supplyAttentionCount + activeParcelsAttention;
+    final driverPendingAttention =
+        currentUid == null ? 0 : rides.allPendingDriverBookings.length;
+    final boardPendingAttention =
+        currentUid == null ? 0 : board.totalPendingIncomingBoardOffers;
+    final activityBadgeCount = supplyAttentionCount +
+        activeParcelsAttention +
+        driverPendingAttention +
+        boardPendingAttention;
 
     final pages = <Widget>[
       const HomeScreen(),
@@ -458,8 +536,7 @@ class _MainNavShellState extends State<MainNavShell> {
               children: [
                 NavigationRail(
                   selectedIndex: safeIndex,
-                  onDestinationSelected: (index) =>
-                      setState(() => _currentIndex = index),
+                  onDestinationSelected: setTab,
                   extended: isExtended,
                   minWidth: 84,
                   minExtendedWidth: 236,
@@ -566,7 +643,7 @@ class _MainNavShellState extends State<MainNavShell> {
             ),
             child: BottomNavigationBar(
               currentIndex: safeIndex,
-              onTap: (index) => setState(() => _currentIndex = index),
+              onTap: setTab,
               selectedLabelStyle: AppTypography.label(color: AppColors.navy)
                   .copyWith(fontWeight: FontWeight.w700, fontSize: 11),
               unselectedLabelStyle:
@@ -597,13 +674,28 @@ class _MainNavShellState extends State<MainNavShell> {
     required AuthProvider auth,
     required bool isAr,
   }) {
-    final uid = worksite.currentUserId ??
-        (auth.user.id.isNotEmpty ? auth.user.id : null);
+    final authUid = auth.user.id.trim().isNotEmpty
+        ? auth.user.id.trim()
+        : (worksite.currentUserId?.trim() ?? '');
+    final worksiteUid =
+        (worksite.currentUserId != null &&
+                worksite.currentUserId!.trim().isNotEmpty)
+            ? worksite.currentUserId!.trim()
+            : authUid;
+    final uid = authUid.isNotEmpty ? authUid : (worksiteUid.isNotEmpty ? worksiteUid : null);
+    final cleanUid = authUid;
 
     // 1. Trips (Booked & Published Rides + Ride Route Ads)
     final tripRideMap = <String, ({RideModel ride, bool isPublished})>{};
     for (final r in rides.myPublishedRides) {
       tripRideMap[r.id] = (ride: r, isPublished: true);
+    }
+    if (cleanUid.isNotEmpty) {
+      for (final r in rides.allRides) {
+        if (r.driverId?.trim() == cleanUid) {
+          tripRideMap.putIfAbsent(r.id, () => (ride: r, isPublished: true));
+        }
+      }
     }
     for (final r in rides.bookedRides) {
       tripRideMap.putIfAbsent(r.id, () => (ride: r, isPublished: false));
@@ -629,35 +721,52 @@ class _MainNavShellState extends State<MainNavShell> {
         .where((b) => !tripRideMap.containsKey(b.rideId))
         .toList();
 
-    bool isOfferClosedForAd(BoardAdModel a) {
-      final os = (a.myOfferStatus ?? '').trim().toLowerCase();
-      return os == 'rejected' || os == 'declined' || os == 'withdrawn';
+    bool isAdAuthor(BoardAdModel a) {
+      if (a.authorId != null && a.authorId!.trim().isNotEmpty) {
+        return a.isOwnedBy(cleanUid);
+      }
+      return board.myAds.any((m) => m.id == a.id);
     }
 
+    bool isBoardAdActiveForUser(BoardAdModel a) {
+      if (isAdAuthor(a)) {
+        return a.status != BoardAdStatus.completed &&
+            a.status != BoardAdStatus.expired &&
+            a.status != BoardAdStatus.cancelled;
+      }
+      final os = (a.myOfferStatus ?? '').trim().toLowerCase();
+      if (os == 'accepted') {
+        return a.status != BoardAdStatus.cancelled &&
+            a.status != BoardAdStatus.expired;
+      }
+      if (os == 'rejected' || os == 'declined' || os == 'withdrawn') {
+        return false;
+      }
+      return a.status != BoardAdStatus.completed &&
+          a.status != BoardAdStatus.expired &&
+          a.status != BoardAdStatus.cancelled;
+    }
+
+    bool isRideBoardType(BoardAdType t) =>
+        t == BoardAdType.rideRequest ||
+        t == BoardAdType.rideOffer ||
+        t == BoardAdType.localTrip;
+
+    bool isParcelBoardType(BoardAdType t) =>
+        t == BoardAdType.parcelRequest ||
+        t == BoardAdType.errandService ||
+        t == BoardAdType.goodsDelivery;
+
     final myRideAds = [
-      ...board.myAds.where(
-        (a) => a.type == BoardAdType.rideRequest || a.type == BoardAdType.rideOffer,
-      ),
+      ...board.myAds.where((a) => isRideBoardType(a.type)),
       ...board.mySentOffers.where(
         (a) =>
-            (a.type == BoardAdType.rideRequest || a.type == BoardAdType.rideOffer) &&
-            !board.myAds.any((m) => m.id == a.id),
+            isRideBoardType(a.type) && !board.myAds.any((m) => m.id == a.id),
       ),
     ];
-    final activeRideAds = myRideAds
-        .where((a) =>
-            a.status != BoardAdStatus.completed &&
-            a.status != BoardAdStatus.expired &&
-            a.status != BoardAdStatus.cancelled &&
-            !isOfferClosedForAd(a))
-        .toList();
-    final completedRideAds = myRideAds
-        .where((a) =>
-            a.status == BoardAdStatus.completed ||
-            a.status == BoardAdStatus.expired ||
-            a.status == BoardAdStatus.cancelled ||
-            isOfferClosedForAd(a))
-        .toList();
+    final activeRideAds = myRideAds.where(isBoardAdActiveForUser).toList();
+    final completedRideAds =
+        myRideAds.where((a) => !isBoardAdActiveForUser(a)).toList();
 
     // 2. Parcels (Tracked Parcels with OTP + Parcel Route Ads)
     final activeParcels = parcels.parcels
@@ -674,40 +783,81 @@ class _MainNavShellState extends State<MainNavShell> {
         .toList();
 
     final myParcelAds = [
-      ...board.myAds.where((a) => a.type == BoardAdType.parcelRequest),
+      ...board.myAds.where((a) => isParcelBoardType(a.type)),
       ...board.mySentOffers.where(
         (a) =>
-            a.type == BoardAdType.parcelRequest &&
-            !board.myAds.any((m) => m.id == a.id),
+            isParcelBoardType(a.type) && !board.myAds.any((m) => m.id == a.id),
       ),
     ];
-    final activeParcelAds = myParcelAds
-        .where((a) =>
-            a.status != BoardAdStatus.completed &&
-            a.status != BoardAdStatus.expired &&
-            a.status != BoardAdStatus.cancelled &&
-            !isOfferClosedForAd(a))
-        .toList();
-    final completedParcelAds = myParcelAds
-        .where((a) =>
-            a.status == BoardAdStatus.completed ||
-            a.status == BoardAdStatus.expired ||
-            a.status == BoardAdStatus.cancelled ||
-            isOfferClosedForAd(a))
-        .toList();
+    final activeParcelAds = myParcelAds.where(isBoardAdActiveForUser).toList();
+    final completedParcelAds =
+        myParcelAds.where((a) => !isBoardAdActiveForUser(a)).toList();
 
-    // 3. Supply & Tasks (WorkRequests)
-    final ownedSupply = uid == null
+    // 3. Supply & Tasks (WorkRequests — Requester, Assigned Runner & Submitted Offers)
+    final ownedSupply = worksiteUid.isEmpty
         ? const <WorkRequest>[]
-        : worksite.allLoadedRequests
-            .where((r) => r.requesterId == uid || r.assignedProviderId == uid)
-            .toList();
-    final activeSupply = ownedSupply
-        .where((r) => !WorkRequestStatusMachine.isTerminal(r.status))
-        .toList();
-    final completedSupply = ownedSupply
-        .where((r) => WorkRequestStatusMachine.isTerminal(r.status))
-        .toList();
+        : (worksite.currentUserId != null &&
+                worksite.currentUserId!.trim().isNotEmpty
+            ? worksite.myActivityWorkRequests
+            : worksite.allLoadedRequests
+                .where((r) =>
+                    r.requesterId == worksiteUid ||
+                    r.assignedProviderId == worksiteUid)
+                .toList());
+
+    bool isWorkRequestActiveForUser(WorkRequest r) {
+      if (WorkRequestStatusMachine.isTerminal(r.status)) {
+        return false;
+      }
+      final isRequester = r.requesterId == worksiteUid;
+      final isAssigned = r.assignedProviderId != null &&
+          r.assignedProviderId!.trim() == worksiteUid;
+      if (isRequester || isAssigned) {
+        return true;
+      }
+      final assignedToOther = r.assignedProviderId != null &&
+          r.assignedProviderId!.trim().isNotEmpty &&
+          r.assignedProviderId!.trim() != worksiteUid;
+      if (assignedToOther) {
+        return false;
+      }
+      final myOffer = worksite.myOfferForRequest(r.id);
+      final offerStatus = (myOffer?.status ?? '').trim().toLowerCase();
+      return (offerStatus == 'pending' ||
+              offerStatus == 'accepted' ||
+              myOffer?.isSelected == true) &&
+          (r.assignedProviderId == null ||
+              r.assignedProviderId!.trim().isEmpty);
+    }
+
+    final activeSupply = ownedSupply.where(isWorkRequestActiveForUser).toList();
+    final completedSupply =
+        ownedSupply.where((r) => !isWorkRequestActiveForUser(r)).toList();
+
+    // Live "Needs Your Action" counts
+    final pendingRideReqs =
+        cleanUid.isEmpty ? 0 : rides.allPendingDriverBookings.length;
+    final pendingParcelReqs = cleanUid.isEmpty
+        ? 0
+        : activeParcels
+            .where((p) =>
+                p.driverId?.trim() == cleanUid &&
+                p.status == ParcelStatusStep.requested)
+            .length;
+    final pendingBoardOffers =
+        cleanUid.isEmpty ? 0 : board.totalPendingIncomingBoardOffers;
+    final pendingWorksiteReqs = worksiteUid.isEmpty
+        ? 0
+        : activeSupply
+            .where((r) =>
+                r.requesterId == worksiteUid &&
+                r.status == WorkRequestStatus.offerReceived &&
+                r.offerCount > 0)
+            .length;
+    final actionNeededCount = pendingRideReqs +
+        pendingParcelReqs +
+        pendingBoardOffers +
+        pendingWorksiteReqs;
 
     // Assemble cards for current filter & segment
     final activeCards = <Widget>[];
@@ -718,6 +868,7 @@ class _MainNavShellState extends State<MainNavShell> {
         activeCards.add(
           _buildTripActivityCard(
             context: context,
+            rides: rides,
             ride: entry.ride,
             isPublished: entry.isPublished,
             isAr: isAr,
@@ -726,13 +877,20 @@ class _MainNavShellState extends State<MainNavShell> {
       }
       for (final ad in activeRideAds) {
         activeCards.add(
-          _buildRouteAdActivityCard(context: context, ad: ad, isAr: isAr),
+          _buildRouteAdActivityCard(
+            context: context,
+            board: board,
+            ad: ad,
+            uid: uid,
+            isAr: isAr,
+          ),
         );
       }
       for (final entry in completedTripRides) {
         completedCards.add(
           _buildTripActivityCard(
             context: context,
+            rides: rides,
             ride: entry.ride,
             isPublished: entry.isPublished,
             isAr: isAr,
@@ -750,7 +908,13 @@ class _MainNavShellState extends State<MainNavShell> {
       }
       for (final ad in completedRideAds) {
         completedCards.add(
-          _buildRouteAdActivityCard(context: context, ad: ad, isAr: isAr),
+          _buildRouteAdActivityCard(
+            context: context,
+            board: board,
+            ad: ad,
+            uid: uid,
+            isAr: isAr,
+          ),
         );
       }
     }
@@ -758,22 +922,48 @@ class _MainNavShellState extends State<MainNavShell> {
     if (_activityServiceFilter == 0 || _activityServiceFilter == 2) {
       for (final p in activeParcels) {
         activeCards.add(
-          _buildParcelActivityCard(context: context, parcel: p, isAr: isAr),
+          _buildParcelActivityCard(
+            context: context,
+            parcels: parcels,
+            auth: auth,
+            parcel: p,
+            uid: uid,
+            isAr: isAr,
+          ),
         );
       }
       for (final ad in activeParcelAds) {
         activeCards.add(
-          _buildRouteAdActivityCard(context: context, ad: ad, isAr: isAr),
+          _buildRouteAdActivityCard(
+            context: context,
+            board: board,
+            ad: ad,
+            uid: uid,
+            isAr: isAr,
+          ),
         );
       }
       for (final p in completedParcels) {
         completedCards.add(
-          _buildParcelActivityCard(context: context, parcel: p, isAr: isAr),
+          _buildParcelActivityCard(
+            context: context,
+            parcels: parcels,
+            auth: auth,
+            parcel: p,
+            uid: uid,
+            isAr: isAr,
+          ),
         );
       }
       for (final ad in completedParcelAds) {
         completedCards.add(
-          _buildRouteAdActivityCard(context: context, ad: ad, isAr: isAr),
+          _buildRouteAdActivityCard(
+            context: context,
+            board: board,
+            ad: ad,
+            uid: uid,
+            isAr: isAr,
+          ),
         );
       }
     }
@@ -785,7 +975,7 @@ class _MainNavShellState extends State<MainNavShell> {
             context: context,
             worksite: worksite,
             req: req,
-            uid: uid,
+            uid: worksiteUid,
             isAr: isAr,
           ),
         );
@@ -796,7 +986,7 @@ class _MainNavShellState extends State<MainNavShell> {
             context: context,
             worksite: worksite,
             req: req,
-            uid: uid,
+            uid: worksiteUid,
             isAr: isAr,
           ),
         );
@@ -815,7 +1005,23 @@ class _MainNavShellState extends State<MainNavShell> {
         completedParcelAds.length +
         completedSupply.length;
 
-    final shownCards = _isActiveOrders ? activeCards : completedCards;
+    final shownCards = _isActiveOrders
+        ? <Widget>[
+            if (actionNeededCount > 0)
+              _buildActionNeededBanner(
+                context: context,
+                board: board,
+                activeSupply: activeSupply,
+                cleanUid: worksiteUid,
+                pendingRideReqs: pendingRideReqs,
+                pendingParcelReqs: pendingParcelReqs,
+                pendingBoardOffers: pendingBoardOffers,
+                pendingWorksiteReqs: pendingWorksiteReqs,
+                isAr: isAr,
+              ),
+            ...activeCards,
+          ]
+        : completedCards;
     final unreadCount = worksite.unreadNotificationsCount;
 
     return Scaffold(
@@ -879,13 +1085,13 @@ class _MainNavShellState extends State<MainNavShell> {
             onPressed: worksite.isLoading
                 ? null
                 : () async {
-                    await Future.wait([
-                      rides.loadRides(),
-                      parcels.loadParcels(),
-                      board.loadBoardAds(),
-                      worksite.loadRequests(),
-                      worksite.loadNotifications(),
-                    ]);
+                    await _refreshMyActivityData(
+                      worksite: worksite,
+                      rides: rides,
+                      parcels: parcels,
+                      board: board,
+                      uid: uid,
+                    );
                   },
           ),
         ],
@@ -1062,13 +1268,13 @@ class _MainNavShellState extends State<MainNavShell> {
                       child: RefreshIndicator(
                         color: AppColors.navy,
                         onRefresh: () async {
-                          await Future.wait([
-                            rides.loadRides(),
-                            parcels.loadParcels(),
-                            board.loadBoardAds(),
-                            worksite.loadRequests(),
-                            worksite.loadNotifications(),
-                          ]);
+                          await _refreshMyActivityData(
+                            worksite: worksite,
+                            rides: rides,
+                            parcels: parcels,
+                            board: board,
+                            uid: uid,
+                          );
                         },
                         child: shownCards.isEmpty
                             ? _buildEmptyActivityState(context, auth, isAr)
@@ -1393,19 +1599,258 @@ class _MainNavShellState extends State<MainNavShell> {
     );
   }
 
+  Widget _buildActionNeededBanner({
+    required BuildContext context,
+    required BoardProvider board,
+    required List<WorkRequest> activeSupply,
+    required String cleanUid,
+    required int pendingRideReqs,
+    required int pendingParcelReqs,
+    required int pendingBoardOffers,
+    required int pendingWorksiteReqs,
+    required bool isAr,
+  }) {
+    final total = pendingRideReqs +
+        pendingParcelReqs +
+        pendingBoardOffers +
+        pendingWorksiteReqs;
+
+    BoardAdModel? firstPendingBoardAd;
+    for (final ad in board.myAds) {
+      if (board.pendingOffersCountForAd(ad.id) > 0) {
+        firstPendingBoardAd = ad;
+        break;
+      }
+    }
+
+    WorkRequest? firstPendingSupplyReq;
+    for (final r in activeSupply) {
+      if (r.requesterId == cleanUid &&
+          r.status == WorkRequestStatus.offerReceived &&
+          r.offerCount > 0) {
+        firstPendingSupplyReq = r;
+        break;
+      }
+    }
+
+    Widget buildChip({
+      required Key key,
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+    }) {
+      return OutlinedButton.icon(
+        key: key,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.navy,
+          backgroundColor: Colors.white,
+          side: BorderSide(color: AppColors.gold.withValues(alpha: 0.55)),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        onPressed: onTap,
+        icon: Icon(icon, size: 15, color: AppColors.navy),
+        label: Text(
+          label,
+          style: AppTypography.label(color: AppColors.navy).copyWith(
+            fontWeight: FontWeight.w700,
+            fontSize: 12,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      key: const ValueKey('activity_action_needed_banner'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.55)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppColors.gold.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: const Icon(
+                  Icons.notification_important_rounded,
+                  size: 18,
+                  color: Color(0xFF92400E),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isAr
+                          ? 'تحتاج إجراءك الآن ($total)'
+                          : 'Needs Your Action ($total)',
+                      style: AppTypography.body(color: AppColors.navy).copyWith(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isAr
+                          ? 'لديك طلبات أو عروض واردة بانتظار قبولك أو رفضك لفتح الخطوة التالية.'
+                          : 'Incoming requests or offers are waiting for your explicit approval.',
+                      style: AppTypography.bodySecondary().copyWith(
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (pendingRideReqs > 0)
+                buildChip(
+                  key: const ValueKey('activity_action_chip_rides'),
+                  icon: Icons.directions_car_outlined,
+                  label: isAr
+                      ? 'طلبات مقاعد ($pendingRideReqs)'
+                      : 'Ride Requests ($pendingRideReqs)',
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const DriverRequestsScreen(),
+                      ),
+                    );
+                  },
+                ),
+              if (pendingParcelReqs > 0)
+                buildChip(
+                  key: const ValueKey('activity_action_chip_parcels'),
+                  icon: Icons.inventory_2_outlined,
+                  label: isAr
+                      ? 'طلبات طرود ($pendingParcelReqs)'
+                      : 'Parcel Requests ($pendingParcelReqs)',
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const DriverRequestsScreen(),
+                      ),
+                    );
+                  },
+                ),
+              if (pendingBoardOffers > 0)
+                buildChip(
+                  key: const ValueKey('activity_action_chip_board'),
+                  icon: Icons.campaign_outlined,
+                  label: isAr
+                      ? 'عروض إعلاناتي ($pendingBoardOffers)'
+                      : 'Board Offers ($pendingBoardOffers)',
+                  onTap: () {
+                    final targetAd = firstPendingBoardAd;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => targetAd != null
+                            ? BoardAdOffersScreen(ad: targetAd)
+                            : const MyBoardAdsScreen(),
+                      ),
+                    );
+                  },
+                ),
+              if (pendingWorksiteReqs > 0)
+                buildChip(
+                  key: const ValueKey('activity_action_chip_worksite'),
+                  icon: Icons.fact_check_outlined,
+                  label: isAr
+                      ? 'عروض التوريد ($pendingWorksiteReqs)'
+                      : 'Worksite Offers ($pendingWorksiteReqs)',
+                  onTap: () {
+                    final targetReq = firstPendingSupplyReq;
+                    if (targetReq != null) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => WorkRequestDetailsScreen(
+                            requestId: targetReq.id,
+                          ),
+                        ),
+                      );
+                    } else {
+                      setState(() => _activityServiceFilter = 3);
+                    }
+                  },
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTripActivityCard({
     required BuildContext context,
+    required RidesProvider rides,
     required RideModel ride,
     required bool isPublished,
     required bool isAr,
   }) {
-    final ridesProv = context.watch<RidesProvider?>();
-    final booking = !isPublished ? ridesProv?.bookingForRide(ride.id) : null;
+    final booking = !isPublished ? rides.bookingForRide(ride.id) : null;
     final isPending = !isPublished && booking?.status == BookingStatus.pending;
     final isDeclined =
         !isPublished && booking?.status == BookingStatus.cancelled;
+    final pendingCount =
+        isPublished ? rides.pendingBookingsForRide(ride.id).length : 0;
+    final confirmedCount =
+        isPublished ? rides.confirmedBookingsForRide(ride.id).length : 0;
+
+    void openDriverRequests() {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => DriverRequestsScreen(ride: ride),
+        ),
+      );
+    }
+
+    void openDriverPreTrip() {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => DriverPreTripScreen(ride: ride),
+        ),
+      );
+    }
+
+    void openDriverInTransit() {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => DriverInTransitScreen(ride: ride),
+        ),
+      );
+    }
 
     void openCardTarget() {
+      if (isPublished) {
+        if (ride.isInTransit) {
+          openDriverInTransit();
+        } else if (pendingCount > 0) {
+          openDriverRequests();
+        } else {
+          openDriverPreTrip();
+        }
+        return;
+      }
       if (isPending && booking != null) {
         Navigator.of(context).push(
           MaterialPageRoute(
@@ -1435,6 +1880,65 @@ class _MainNavShellState extends State<MainNavShell> {
       );
     }
 
+    Widget statusBadge;
+    if (isPublished) {
+      if (ride.isCompleted) {
+        statusBadge = MashwarBadge(
+          type: BadgeType.verified,
+          customLabel: isAr ? 'مكتملة' : 'Completed',
+        );
+      } else if (ride.isCancelled) {
+        statusBadge = MashwarBadge(
+          type: BadgeType.rejected,
+          customLabel: isAr ? 'ملغاة' : 'Cancelled',
+        );
+      } else if (ride.isInTransit) {
+        statusBadge = MashwarBadge(
+          type: BadgeType.confirmed,
+          customLabel: isAr ? 'جارية الآن' : 'In Transit',
+        );
+      } else if (pendingCount > 0) {
+        statusBadge = MashwarBadge(
+          type: BadgeType.pending,
+          customLabel: isAr
+              ? 'طلب جديد ($pendingCount)'
+              : '$pendingCount New Request(s)',
+        );
+      } else {
+        statusBadge = MashwarBadge(
+          type: BadgeType.confirmed,
+          customLabel: ride.acceptsParcels
+              ? (isAr
+                  ? '${ride.remainingSeats} مقاعد · يقبل طرود'
+                  : '${ride.remainingSeats} seats · Parcels')
+              : (isAr
+                  ? '${ride.remainingSeats} مقاعد'
+                  : '${ride.remainingSeats} seats'),
+        );
+      }
+    } else if (isDeclined) {
+      statusBadge = MashwarBadge(
+        type: BadgeType.rejected,
+        customLabel: isAr ? 'مرفوض' : 'Declined',
+      );
+    } else if (isPending) {
+      statusBadge = MashwarBadge(
+        type: BadgeType.pending,
+        customLabel: isAr ? 'بانتظار الموافقة' : 'Pending',
+      );
+    } else {
+      statusBadge = MashwarBadge(
+        type: BadgeType.confirmed,
+        customLabel: ride.acceptsParcels
+            ? (isAr
+                ? '${ride.remainingSeats} مقاعد · يقبل طرود'
+                : '${ride.remainingSeats} seats · Parcels')
+            : (isAr
+                ? '${ride.remainingSeats} مقاعد'
+                : '${ride.remainingSeats} seats'),
+      );
+    }
+
     return MashwarHoverCard(
       key: ValueKey('activity_trip_${ride.id}'),
       borderRadius: BorderRadius.circular(14),
@@ -1461,30 +1965,10 @@ class _MainNavShellState extends State<MainNavShell> {
                   children: [
                     _buildActivityCategoryTag(
                       isPublished
-                          ? (isAr ? 'رحلتي المنشورة' : 'Published Trip')
+                          ? (isAr ? 'رحلتي المنشورة (كابتن)' : 'My Published Trip')
                           : (isAr ? 'مقعد محجوز' : 'Booked Seat'),
                     ),
-                    if (isDeclined)
-                      MashwarBadge(
-                        type: BadgeType.rejected,
-                        customLabel: isAr ? 'مرفوض' : 'Declined',
-                      )
-                    else if (isPending)
-                      MashwarBadge(
-                        type: BadgeType.pending,
-                        customLabel: isAr ? 'بانتظار الموافقة' : 'Pending',
-                      )
-                    else
-                      MashwarBadge(
-                        type: BadgeType.confirmed,
-                        customLabel: ride.acceptsParcels
-                            ? (isAr
-                                ? '${ride.remainingSeats} مقاعد · يقبل طرود'
-                                : '${ride.remainingSeats} seats · Parcels')
-                            : (isAr
-                                ? '${ride.remainingSeats} مقاعد'
-                                : '${ride.remainingSeats} seats'),
-                      ),
+                    statusBadge,
                   ],
                 ),
               ),
@@ -1497,6 +1981,32 @@ class _MainNavShellState extends State<MainNavShell> {
             trailingTop: '${ride.departureDate} · ${ride.departureTime}',
             compact: true,
           ),
+          if (isPublished && (pendingCount > 0 || confirmedCount > 0)) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: pendingCount > 0
+                    ? const Color(0xFFFFFBEB)
+                    : AppColors.slateBg,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: pendingCount > 0
+                      ? AppColors.gold.withValues(alpha: 0.45)
+                      : AppColors.slateBorder,
+                ),
+              ),
+              child: Text(
+                isAr
+                    ? 'طلبات جديدة: $pendingCount · ركاب مؤكدون: $confirmedCount'
+                    : 'New requests: $pendingCount · Confirmed: $confirmedCount',
+                style: AppTypography.label(color: AppColors.navy).copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           const Divider(height: 1, color: AppColors.slateBorder),
           const SizedBox(height: 10),
@@ -1539,10 +2049,6 @@ class _MainNavShellState extends State<MainNavShell> {
                         btnCtx,
                         listen: false,
                       )?.user.id.trim();
-                      final ridesProv = Provider.of<RidesProvider?>(
-                        btnCtx,
-                        listen: false,
-                      );
                       final isOwnDriver = isPublished ||
                           (currentUid != null &&
                               currentUid.isNotEmpty &&
@@ -1553,12 +2059,9 @@ class _MainNavShellState extends State<MainNavShell> {
                           ? ride.driverPhone.trim()
                           : null;
                       if (isOwnDriver) {
-                        final bookings =
-                            ridesProv?.confirmedBookingsForRide(ride.id) ??
-                                const [];
-                        final peerBooking = bookings.isNotEmpty
-                            ? bookings.first
-                            : ridesProv?.bookingForRide(ride.id);
+                        final bookings = rides.confirmedBookingsForRide(ride.id);
+                        final peerBooking =
+                            bookings.isNotEmpty ? bookings.first : null;
                         final candidateId = peerBooking?.passengerId.trim();
                         if (peerBooking != null &&
                             candidateId != null &&
@@ -1611,8 +2114,56 @@ class _MainNavShellState extends State<MainNavShell> {
                       );
                     },
                   ),
-                  if (!isDeclined)
+                  if (isPublished && !ride.isCompleted && !ride.isCancelled) ...[
+                    if (ride.isInTransit)
+                      ElevatedButton(
+                        key: ValueKey('activity_trip_primary_${ride.id}'),
+                        style: _activityPrimaryBtnStyle,
+                        onPressed: openDriverInTransit,
+                        child: Text(
+                          isAr ? 'متابعة الرحلة الجارية' : 'Manage In-Transit',
+                        ),
+                      )
+                    else if (pendingCount > 0) ...[
+                      OutlinedButton(
+                        key: ValueKey('activity_trip_secondary_${ride.id}'),
+                        style: _activitySecondaryBtnStyle,
+                        onPressed: openDriverPreTrip,
+                        child: Text(
+                          isAr ? 'قائمة الركاب والانطلاق' : 'Pre-Trip',
+                        ),
+                      ),
+                      ElevatedButton(
+                        key: ValueKey('activity_trip_primary_${ride.id}'),
+                        style: _activityPrimaryBtnStyle,
+                        onPressed: openDriverRequests,
+                        child: Text(
+                          isAr
+                              ? 'مراجعة الطلبات ($pendingCount)'
+                              : 'Review Requests',
+                        ),
+                      ),
+                    ] else ...[
+                      OutlinedButton(
+                        key: ValueKey('activity_trip_secondary_${ride.id}'),
+                        style: _activitySecondaryBtnStyle,
+                        onPressed: openDriverRequests,
+                        child: Text(
+                          isAr ? 'الطلبات الواردة' : 'Requests',
+                        ),
+                      ),
+                      ElevatedButton(
+                        key: ValueKey('activity_trip_primary_${ride.id}'),
+                        style: _activityPrimaryBtnStyle,
+                        onPressed: openDriverPreTrip,
+                        child: Text(
+                          isAr ? 'قائمة الركاب والانطلاق' : 'Pre-Trip Roster',
+                        ),
+                      ),
+                    ],
+                  ] else if (!isPublished && !isDeclined)
                     ElevatedButton(
+                      key: ValueKey('activity_trip_primary_${ride.id}'),
                       style: _activityPrimaryBtnStyle,
                       onPressed: openCardTarget,
                       child: Text(
@@ -1632,32 +2183,47 @@ class _MainNavShellState extends State<MainNavShell> {
 
   Widget _buildParcelActivityCard({
     required BuildContext context,
+    required ParcelsProvider parcels,
+    required AuthProvider auth,
     required ParcelModel parcel,
+    required String? uid,
     required bool isAr,
   }) {
-    final currentUid = context.watch<AuthProvider?>()?.user.id.trim();
-    final isCarrier = currentUid != null &&
-        currentUid.isNotEmpty &&
+    final cleanUid = (uid ?? auth.user.id).trim();
+    final isCarrier = cleanUid.isNotEmpty &&
         parcel.driverId != null &&
-        parcel.driverId!.trim() == currentUid;
+        parcel.driverId!.trim() == cleanUid;
     final isDeclinedOrCancelled = parcel.isCancelled || parcel.declinedByCarrier;
     final showOtpChips = !isCarrier &&
         !isDeclinedOrCancelled &&
         parcel.status.index >= ParcelStatusStep.accepted.index;
+    final showSenderLockedOtpHint = !isCarrier &&
+        !isDeclinedOrCancelled &&
+        parcel.status == ParcelStatusStep.requested;
     final deliveryOtp = parcel.deliveryOtp ?? '';
+
+    final roleCategoryLabel =
+        isCarrier && parcel.status == ParcelStatusStep.requested
+            ? (isAr ? 'طلب طرد وارد لك (ناقل)' : 'Incoming Parcel Request')
+            : (isCarrier
+                ? (isAr ? 'طرد قيد النقل (بصفتك ناقلاً)' : 'Carrying Parcel')
+                : (isAr ? 'طرد أرسلته' : 'Sent Parcel'));
+
+    void openParcelDetails() {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ParcelTrackingScreen(parcel: parcel),
+        ),
+      );
+    }
+
     return MashwarHoverCard(
       key: ValueKey('activity_parcel_${parcel.id}'),
       borderRadius: BorderRadius.circular(14),
       borderColor: AppColors.slateBorder,
       hoverBorderColor: AppColors.navy.withValues(alpha: 0.35),
       padding: const EdgeInsets.all(16),
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => ParcelTrackingScreen(parcel: parcel),
-          ),
-        );
-      },
+      onTap: openParcelDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1675,11 +2241,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   spacing: 8,
                   runSpacing: 6,
                   children: [
-                    _buildActivityCategoryTag(
-                      parcel.hasAssignedTraveler
-                          ? (isAr ? 'طرد مع مسافر' : 'Matched Route Parcel')
-                          : (isAr ? 'طلب طرد مفتوح' : 'Open Parcel Request'),
-                    ),
+                    _buildActivityCategoryTag(roleCategoryLabel),
                     MashwarBadge(
                       type: isDeclinedOrCancelled
                           ? BadgeType.rejected
@@ -1716,6 +2278,38 @@ class _MainNavShellState extends State<MainNavShell> {
             '${context.trRoute(parcel.route)}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
             style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
           ),
+          if (showSenderLockedOtpHint) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.slateBg,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.slateBorder),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.lock_clock_outlined,
+                    size: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      isAr
+                          ? 'رموز الاستلام والتسليم مقفلة حتى موافقة الناقل'
+                          : 'OTP codes locked until carrier accepts',
+                      style: AppTypography.label(
+                        color: AppColors.textSecondary,
+                      ).copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (showOtpChips) ...[
             const SizedBox(height: 10),
             Wrap(
@@ -1831,29 +2425,124 @@ class _MainNavShellState extends State<MainNavShell> {
                     .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
               ),
               if (!isDeclinedOrCancelled)
-                ElevatedButton.icon(
-                  style: _activityPrimaryBtnStyle,
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ParcelTrackingScreen(parcel: parcel),
+                if (isCarrier && parcel.status == ParcelStatusStep.requested)
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      OutlinedButton(
+                        key: ValueKey('activity_parcel_details_${parcel.id}'),
+                        style: _activitySecondaryBtnStyle,
+                        onPressed: openParcelDetails,
+                        child: Text(isAr ? 'التفاصيل' : 'Details'),
                       ),
-                    );
-                  },
-                  icon: Icon(
-                    parcel.status == ParcelStatusStep.requested
-                        ? Icons.hourglass_top_rounded
-                        : Icons.qr_code_rounded,
-                    size: 16,
+                      OutlinedButton(
+                        key: ValueKey('activity_parcel_decline_${parcel.id}'),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: const Color(0xFFB91C1C),
+                          side: const BorderSide(color: Color(0xFFFECACA)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 9,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          textStyle: AppTypography.label(
+                            color: const Color(0xFFB91C1C),
+                          ).copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                        onPressed: () async {
+                          final messenger = ScaffoldMessenger.maybeOf(context);
+                          final ok = await parcels.declineParcelRequest(
+                            parcelId: parcel.id,
+                          );
+                          messenger?.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ok
+                                    ? (isAr
+                                        ? 'تم رفض طلب الطرد وإشعار المرسل'
+                                        : 'Parcel request declined & sender notified')
+                                    : (parcels.lastError ??
+                                        (isAr
+                                            ? 'تعذر رفض طلب الطرد'
+                                            : 'Failed to decline parcel request')),
+                              ),
+                              backgroundColor: ok
+                                  ? AppColors.navy
+                                  : const Color(0xFFB91C1C),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        },
+                        child: Text(isAr ? 'رفض' : 'Decline'),
+                      ),
+                      ElevatedButton(
+                        key: ValueKey('activity_parcel_accept_${parcel.id}'),
+                        style: _activityPrimaryBtnStyle,
+                        onPressed: () async {
+                          final messenger = ScaffoldMessenger.maybeOf(context);
+                          final ok = await parcels.acceptParcelRequest(
+                            parcel.id,
+                            driverName: auth.user.fullName,
+                            driverId: cleanUid,
+                          );
+                          messenger?.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ok
+                                    ? (isAr
+                                        ? 'تم قبول الطرد بنجاح — يمكنك استلامه بكود OTP'
+                                        : 'Parcel accepted — ready for OTP pickup')
+                                    : (parcels.lastError ??
+                                        (isAr
+                                            ? 'تعذر قبول طلب الطرد'
+                                            : 'Failed to accept parcel request')),
+                              ),
+                              backgroundColor: ok
+                                  ? AppColors.teal
+                                  : const Color(0xFFB91C1C),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        },
+                        child: Text(isAr ? 'قبول' : 'Accept'),
+                      ),
+                    ],
+                  )
+                else if (isCarrier)
+                  ElevatedButton.icon(
+                    key: ValueKey('activity_parcel_manage_${parcel.id}'),
+                    style: _activityPrimaryBtnStyle,
+                    onPressed: openParcelDetails,
+                    icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
+                    label: Text(
+                      parcel.status == ParcelStatusStep.delivered
+                          ? (isAr ? 'التفاصيل' : 'Details')
+                          : (isAr ? 'إدارة التسليم و OTP' : 'Manage Handover'),
+                    ),
+                  )
+                else
+                  ElevatedButton.icon(
+                    style: _activityPrimaryBtnStyle,
+                    onPressed: openParcelDetails,
+                    icon: Icon(
+                      parcel.status == ParcelStatusStep.requested
+                          ? Icons.hourglass_top_rounded
+                          : Icons.qr_code_rounded,
+                      size: 16,
+                    ),
+                    label: Text(
+                      parcel.status == ParcelStatusStep.requested
+                          ? (isAr ? 'حالة الموافقة' : 'View Status')
+                          : (isAr ? 'تتبع الطرد و OTP' : 'Track & OTP'),
+                    ),
                   ),
-                  label: Text(
-                    parcel.status == ParcelStatusStep.requested
-                        ? (isCarrier
-                            ? (isAr ? 'مراجعة الطلب' : 'Review Request')
-                            : (isAr ? 'حالة الموافقة' : 'View Status'))
-                        : (isAr ? 'تتبع الطرد و OTP' : 'Track & OTP'),
-                  ),
-                ),
             ],
           ),
         ],
@@ -1863,29 +2552,95 @@ class _MainNavShellState extends State<MainNavShell> {
 
   Widget _buildRouteAdActivityCard({
     required BuildContext context,
+    required BoardProvider board,
     required BoardAdModel ad,
+    required String? uid,
     required bool isAr,
   }) {
+    final cleanUid = (uid ?? '').trim();
+    final isAuthor = (ad.authorId != null && ad.authorId!.trim().isNotEmpty)
+        ? ad.isOwnedBy(cleanUid)
+        : board.myAds.any((m) => m.id == ad.id);
+    final pendingOffers = isAuthor ? board.pendingOffersCountForAd(ad.id) : 0;
+
     final offerStatus = (ad.myOfferStatus ?? '').trim().toLowerCase();
-    final hasOfferStatus =
-        offerStatus.isNotEmpty || ad.status == BoardAdStatus.offerSent;
     final effectiveOfferStatus =
         offerStatus.isNotEmpty ? offerStatus : 'pending';
-    final offerBadgeType = effectiveOfferStatus == 'accepted'
-        ? BadgeType.verified
-        : (effectiveOfferStatus == 'rejected' ||
-                effectiveOfferStatus == 'declined' ||
-                effectiveOfferStatus == 'withdrawn'
-            ? BadgeType.rejected
-            : BadgeType.pending);
-    final offerBadgeLabel = effectiveOfferStatus == 'accepted'
-        ? (isAr ? 'مقبول' : 'Accepted')
-        : (effectiveOfferStatus == 'rejected' ||
-                effectiveOfferStatus == 'declined'
-            ? (isAr ? 'مرفوض' : 'Declined')
-            : (effectiveOfferStatus == 'withdrawn'
-                ? (isAr ? 'مسحوب' : 'Withdrawn')
-                : (isAr ? 'بانتظار الموافقة' : 'Pending')));
+    final isClosedOffererAd = !isAuthor &&
+        (effectiveOfferStatus == 'rejected' ||
+            effectiveOfferStatus == 'declined' ||
+            effectiveOfferStatus == 'withdrawn' ||
+            ad.status == BoardAdStatus.cancelled ||
+            ad.status == BoardAdStatus.expired);
+
+    void openAuthorOffers() {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => BoardAdOffersScreen(ad: ad),
+        ),
+      );
+    }
+
+    void openOfferSheet() {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => MakeOfferSheet(ad: ad),
+      );
+    }
+
+    Widget statusBadge;
+    if (isAuthor) {
+      if (ad.status == BoardAdStatus.completed) {
+        statusBadge = MashwarBadge(
+          type: BadgeType.verified,
+          customLabel: isAr ? 'مكتمل' : 'Completed',
+        );
+      } else if (ad.status == BoardAdStatus.cancelled ||
+          ad.status == BoardAdStatus.expired) {
+        statusBadge = MashwarBadge(
+          type: BadgeType.rejected,
+          customLabel: isAr ? 'مغلق' : 'Closed',
+        );
+      } else if (pendingOffers > 0) {
+        statusBadge = MashwarBadge(
+          type: BadgeType.pending,
+          customLabel: isAr
+              ? '$pendingOffers عرض وارد'
+              : '$pendingOffers Pending Offer(s)',
+        );
+      } else {
+        statusBadge = MashwarBadge(
+          type: BadgeType.confirmed,
+          customLabel: ad.displaySubTag(isAr),
+        );
+      }
+    } else {
+      final offerBadgeType = effectiveOfferStatus == 'accepted'
+          ? BadgeType.verified
+          : (effectiveOfferStatus == 'rejected' ||
+                  effectiveOfferStatus == 'declined' ||
+                  effectiveOfferStatus == 'withdrawn'
+              ? BadgeType.rejected
+              : BadgeType.pending);
+      final offerBadgeLabel = effectiveOfferStatus == 'accepted'
+          ? (isAr ? 'مقبول' : 'Accepted')
+          : (effectiveOfferStatus == 'rejected' ||
+                  effectiveOfferStatus == 'declined'
+              ? (isAr ? 'مرفوض' : 'Declined')
+              : (effectiveOfferStatus == 'withdrawn'
+                  ? (isAr ? 'مسحوب' : 'Withdrawn')
+                  : (isAr ? 'بانتظار الموافقة' : 'Pending')));
+      statusBadge = MashwarBadge(
+        type: offerBadgeType,
+        customLabel: offerBadgeLabel,
+      );
+    }
+
+    final VoidCallback? cardTap = isAuthor
+        ? openAuthorOffers
+        : (isClosedOffererAd ? null : openOfferSheet);
 
     return MashwarHoverCard(
       key: ValueKey('activity_ad_${ad.id}'),
@@ -1893,11 +2648,7 @@ class _MainNavShellState extends State<MainNavShell> {
       borderColor: AppColors.slateBorder,
       hoverBorderColor: AppColors.navy.withValues(alpha: 0.35),
       padding: const EdgeInsets.all(16),
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const MyBoardAdsScreen()),
-        );
-      },
+      onTap: cardTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1907,19 +2658,19 @@ class _MainNavShellState extends State<MainNavShell> {
             spacing: 8,
             runSpacing: 6,
             children: [
-              _buildActivityCategoryTag(ad.displaySubTag(isAr)),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              _buildActivityCategoryTag(
+                isAuthor
+                    ? (isAr ? 'إعلاني المنشور' : 'My Posted Ad')
+                    : (isAr ? 'عرض مرسل مني' : 'My Sent Offer'),
+              ),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
-                  if (hasOfferStatus) ...[
-                    MashwarBadge(
-                      type: offerBadgeType,
-                      customLabel: offerBadgeLabel,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
+                  statusBadge,
                   Text(
-                    '${ad.myOfferPrice ?? ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
+                    '${(!isAuthor ? ad.myOfferPrice : null) ?? ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
                     style: AppTypography.body(color: AppColors.navy)
                         .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
                   ),
@@ -1941,6 +2692,74 @@ class _MainNavShellState extends State<MainNavShell> {
             overflow: TextOverflow.ellipsis,
             style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
           ),
+          if (isAuthor &&
+              ad.status != BoardAdStatus.cancelled &&
+              ad.status != BoardAdStatus.expired) ...[
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: AppColors.slateBorder),
+            const SizedBox(height: 10),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: ElevatedButton(
+                key: ValueKey('activity_ad_review_${ad.id}'),
+                style: _activityPrimaryBtnStyle,
+                onPressed: openAuthorOffers,
+                child: Text(isAr ? 'مراجعة العروض' : 'Review Offers'),
+              ),
+            ),
+          ] else if (!isAuthor && !isClosedOffererAd) ...[
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: AppColors.slateBorder),
+            const SizedBox(height: 10),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  if (effectiveOfferStatus == 'accepted') ...[
+                    OutlinedButton(
+                      key: ValueKey('activity_ad_details_${ad.id}'),
+                      style: _activitySecondaryBtnStyle,
+                      onPressed: openOfferSheet,
+                      child: Text(isAr ? 'التفاصيل' : 'Details'),
+                    ),
+                    ElevatedButton.icon(
+                      key: ValueKey('activity_ad_chat_${ad.id}'),
+                      style: _activityPrimaryBtnStyle,
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => ChatScreen(
+                              driverName: ad.authorName,
+                              driverCar: ad.displaySubTag(isAr),
+                              tripRoute: '${ad.fromCity} ← ${ad.toCity}',
+                              recipientId: ad.authorId,
+                              contextType: 'board',
+                              contextId: ad.id,
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        size: 15,
+                      ),
+                      label: Text(isAr ? 'محادثة صاحب الإعلان' : 'Chat'),
+                    ),
+                  ] else
+                    ElevatedButton(
+                      key: ValueKey('activity_ad_offer_${ad.id}'),
+                      style: _activityPrimaryBtnStyle,
+                      onPressed: openOfferSheet,
+                      child: Text(
+                        isAr ? 'تعديل / متابعة عرضي' : 'View My Offer',
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -1953,17 +2772,94 @@ class _MainNavShellState extends State<MainNavShell> {
     required String? uid,
     required bool isAr,
   }) {
-    final isMyReq = req.requesterId == uid;
+    final cleanUid = (uid ?? '').trim();
+    final isMyReq = cleanUid.isNotEmpty && req.requesterId == cleanUid;
+    final isAssignedRunner =
+        cleanUid.isNotEmpty && req.assignedProviderId?.trim() == cleanUid;
+    final isOffererOnly = !isMyReq && !isAssignedRunner;
+    final myOffer = isOffererOnly ? worksite.myOfferForRequest(req.id) : null;
+    final myOfferStatus = (myOffer?.status ?? '').trim().toLowerCase();
     final isTerminal = WorkRequestStatusMachine.isTerminal(req.status);
+    final isPendingRunnerOffer = isOffererOnly &&
+        (myOfferStatus == 'pending' ||
+            myOfferStatus == 'accepted' ||
+            myOffer?.isSelected == true) &&
+        !isTerminal &&
+        (req.assignedProviderId == null ||
+            req.assignedProviderId!.trim().isEmpty);
+    final isClosedRunnerOffer = isOffererOnly && !isPendingRunnerOffer;
+
     final areaLabel =
         AppStrings.translateCity(req.municipality, isArabic: isAr);
-    final showHandoverReady = req.status ==
-            WorkRequestStatus.deliveredPendingConfirmation ||
-        (isMyReq &&
-            (req.status == WorkRequestStatus.accepted ||
-                req.status == WorkRequestStatus.inProgress ||
-                req.status == WorkRequestStatus.pickedUp ||
-                req.status == WorkRequestStatus.inTransit));
+    final showHandoverReady = !isOffererOnly &&
+        (req.status == WorkRequestStatus.deliveredPendingConfirmation ||
+            (isMyReq &&
+                (req.status == WorkRequestStatus.accepted ||
+                    req.status == WorkRequestStatus.inProgress ||
+                    req.status == WorkRequestStatus.pickedUp ||
+                    req.status == WorkRequestStatus.inTransit)));
+
+    final roleCategoryLabel = isMyReq
+        ? (isAr ? 'طلب توريد خاص بي' : 'My Supply Request')
+        : (isAssignedRunner
+            ? (isAr ? 'مهمة توريد مسندة إليك' : 'Assigned Supply Job')
+            : (isAr ? 'عرض توريد مرسل مني' : 'My Supply Offer'));
+
+    Widget statusBadge;
+    if (isPendingRunnerOffer) {
+      statusBadge = MashwarBadge(
+        type: BadgeType.pending,
+        customLabel: isAr ? 'بانتظار موافقة المقاول' : 'Pending',
+      );
+    } else if (isClosedRunnerOffer) {
+      statusBadge = MashwarBadge(
+        type: BadgeType.rejected,
+        customLabel: myOfferStatus == 'withdrawn'
+            ? (isAr ? 'مسحوب' : 'Withdrawn')
+            : (isAr ? 'مرفوض' : 'Declined'),
+      );
+    } else if (isMyReq &&
+        req.status == WorkRequestStatus.offerReceived &&
+        req.offerCount > 0) {
+      statusBadge = MashwarBadge(
+        type: BadgeType.pending,
+        customLabel: isAr
+            ? '${req.offerCount} عروض واردة'
+            : '${req.offerCount} Offers',
+      );
+    } else {
+      statusBadge = MashwarBadge(
+        type: req.status == WorkRequestStatus.completed
+            ? BadgeType.verified
+            : (req.status == WorkRequestStatus.disputed ||
+                    req.status == WorkRequestStatus.cancelled
+                ? BadgeType.rejected
+                : BadgeType.confirmed),
+        customLabel: req.status.label(isArabic: isAr),
+      );
+    }
+
+    String primaryBtnLabel;
+    if (isPendingRunnerOffer) {
+      primaryBtnLabel = isAr ? 'متابعة عرضي' : 'View Offer';
+    } else if (isMyReq &&
+        req.status == WorkRequestStatus.offerReceived &&
+        req.offerCount > 0) {
+      primaryBtnLabel =
+          isAr ? 'مراجعة العروض (${req.offerCount})' : 'Review Offers';
+    } else if (isAssignedRunner && !isTerminal) {
+      primaryBtnLabel = isAr ? 'إدارة المهمة' : 'Manage Job';
+    } else {
+      primaryBtnLabel = isAr ? 'التفاصيل' : 'Details';
+    }
+
+    void openRequestDetails() {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => WorkRequestDetailsScreen(requestId: req.id),
+        ),
+      );
+    }
 
     return MashwarHoverCard(
       key: ValueKey('activity_card_${req.id}'),
@@ -1971,13 +2867,7 @@ class _MainNavShellState extends State<MainNavShell> {
       borderColor: AppColors.slateBorder,
       hoverBorderColor: AppColors.navy.withValues(alpha: 0.35),
       padding: const EdgeInsets.all(16),
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => WorkRequestDetailsScreen(requestId: req.id),
-          ),
-        );
-      },
+      onTap: isClosedRunnerOffer ? null : openRequestDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1995,19 +2885,8 @@ class _MainNavShellState extends State<MainNavShell> {
                   spacing: 8,
                   runSpacing: 6,
                   children: [
-                    _buildActivityCategoryTag(
-                      isMyReq
-                          ? (isAr ? 'طلب توريد خاص بي' : 'My Supply Request')
-                          : (isAr ? 'مهمة مسندة لي' : 'Assigned Supply Job'),
-                    ),
-                    MashwarBadge(
-                      type: req.status == WorkRequestStatus.completed
-                          ? BadgeType.verified
-                          : (req.status == WorkRequestStatus.disputed
-                              ? BadgeType.rejected
-                              : BadgeType.confirmed),
-                      customLabel: req.status.label(isArabic: isAr),
-                    ),
+                    _buildActivityCategoryTag(roleCategoryLabel),
+                    statusBadge,
                   ],
                 ),
               ),
@@ -2027,7 +2906,7 @@ class _MainNavShellState extends State<MainNavShell> {
             to: '${req.dropoffWorksite} · $areaLabel',
             compact: true,
           ),
-          if (!isTerminal) ...[
+          if (!isTerminal && !isOffererOnly) ...[
             const SizedBox(height: 10),
             MashwarWorksiteStatusStepper(
               status: req.status,
@@ -2060,11 +2939,11 @@ class _MainNavShellState extends State<MainNavShell> {
                               WorkRequestStatus.deliveredPendingConfirmation
                           ? (isAr
                               ? (isMyReq
-                                  ? 'وصل المزود — افتح التفاصيل لمشاركة رمز التسليم (6 خانات)'
-                                  : 'جاهز للإغلاق — أدخل رمز التسليم المكون من 6 خانات')
+                                    ? 'وصل المزود — افتح التفاصيل لمشاركة رمز التسليم (6 خانات)'
+                                    : 'جاهز للإغلاق — أدخل رمز التسليم المكون من 6 خانات')
                               : (isMyReq
-                                  ? 'Handover ready — open details to share 6-char code'
-                                  : 'Handover ready — enter 6-char code to complete'))
+                                    ? 'Handover ready — open details to share 6-char code'
+                                    : 'Handover ready — enter 6-char code to complete'))
                           : (isAr
                               ? 'رمز التسليم السري نشط في تفاصيل الطلب'
                               : '6-char handover code active in request details'),
@@ -2088,46 +2967,43 @@ class _MainNavShellState extends State<MainNavShell> {
             runSpacing: 8,
             children: [
               Text(
-                req.effectiveTotalMinor.format(isArabic: isAr),
+                (myOffer != null
+                        ? myOffer.proposedFeeMinor
+                        : req.effectiveTotalMinor)
+                    .format(isArabic: isAr),
                 style: AppTypography.body(color: AppColors.navy)
                     .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
               ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  if (isMyReq)
-                    OutlinedButton.icon(
-                      key: ValueKey('activity_reorder_${req.id}'),
-                      style: _activitySecondaryBtnStyle,
-                      onPressed: () {
-                        final draft = worksite.buildReorderDraft(req);
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => CreateWorkRequestScreen(
-                              initialDraft: draft,
+              if (!isClosedRunnerOffer)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (isMyReq)
+                      OutlinedButton.icon(
+                        key: ValueKey('activity_reorder_${req.id}'),
+                        style: _activitySecondaryBtnStyle,
+                        onPressed: () {
+                          final draft = worksite.buildReorderDraft(req);
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => CreateWorkRequestScreen(
+                                initialDraft: draft,
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.replay_rounded, size: 15),
-                      label: Text(isAr ? 'إعادة طلب' : 'Quick Reorder'),
+                          );
+                        },
+                        icon: const Icon(Icons.replay_rounded, size: 15),
+                        label: Text(isAr ? 'إعادة طلب' : 'Quick Reorder'),
+                      ),
+                    ElevatedButton(
+                      key: ValueKey('activity_details_${req.id}'),
+                      style: _activityPrimaryBtnStyle,
+                      onPressed: openRequestDetails,
+                      child: Text(primaryBtnLabel),
                     ),
-                  ElevatedButton(
-                    key: ValueKey('activity_details_${req.id}'),
-                    style: _activityPrimaryBtnStyle,
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              WorkRequestDetailsScreen(requestId: req.id),
-                        ),
-                      );
-                    },
-                    child: Text(isAr ? 'التفاصيل' : 'Details'),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
         ],
