@@ -346,8 +346,14 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
       case 1:
         return now.add(const Duration(hours: 4));
       case 2:
-        final tomorrow = now.add(const Duration(days: 1));
-        return DateTime.utc(tomorrow.year, tomorrow.month, tomorrow.day, 5, 0);
+        final localNow = DateTime.now();
+        return DateTime(
+          localNow.year,
+          localNow.month,
+          localNow.day + 1,
+          8,
+          0,
+        ).toUtc();
       case 3:
       default:
         return now.add(const Duration(hours: 24));
@@ -566,6 +572,19 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
         return isAr
             ? 'يرجى إدخال ميزانية رسوم التوصيل والتوريد بالريال القطري (أكبر من 0).'
             : 'Please enter a valid positive delivery fee budget in QAR.';
+      }
+      if (_deadlinePresetIndex == 4) {
+        final custom = _customDeadlineLocal;
+        if (custom == null) {
+          return isAr
+              ? 'يرجى تحديد الموعد المخصص للتسليم.'
+              : 'Please select a custom delivery deadline.';
+        }
+        if (custom.isBefore(DateTime.now().add(const Duration(minutes: 5)))) {
+          return isAr
+              ? 'يجب أن يكون موعد التسليم المخصص بعد 5 دقائق على الأقل من الوقت الحالي.'
+              : 'Custom delivery deadline must be at least 5 minutes in the future.';
+        }
       }
       return null;
     }

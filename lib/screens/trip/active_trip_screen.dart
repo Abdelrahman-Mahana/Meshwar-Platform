@@ -768,7 +768,13 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                                 Provider.of<RidesProvider?>(
                                   context,
                                   listen: false,
-                                )?.cancelBooking();
+                                )?.cancelBooking(
+                                  bookingId: Provider.of<RidesProvider?>(
+                                    context,
+                                    listen: false,
+                                  )?.bookingForRide(widget.ride.id)?.id,
+                                  reason: 'passenger_cancelled',
+                                );
                               },
                             ),
                           );

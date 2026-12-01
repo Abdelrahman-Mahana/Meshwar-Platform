@@ -214,16 +214,40 @@ class _BoardScreenState extends State<BoardScreen> {
         ? intentFiltered.where((ad) => ad.hasEscrowProtection).toList()
         : intentFiltered;
 
+    final now = DateTime.now();
     final activeMyAdsCount = board.myAds
         .where(
           (a) =>
               a.status != BoardAdStatus.completed &&
               a.status != BoardAdStatus.expired &&
               a.status != BoardAdStatus.cancelled &&
-              !a.isExpiredAt(),
+              !a.isExpiredAt(now) &&
+              !(board.isLinkedCatalogClosed(a) &&
+                  a.status != BoardAdStatus.matched),
         )
         .length;
-    final sentOffersCount = board.mySentOffers.length;
+    final sentOffersCount = board.mySentOffers.where((a) {
+      if (a.status == BoardAdStatus.completed ||
+          a.status == BoardAdStatus.cancelled ||
+          a.status == BoardAdStatus.expired ||
+          a.isExpiredAt(now)) {
+        return false;
+      }
+      final os = (a.myOfferStatus ?? 'pending').trim().toLowerCase();
+      if (os == 'accepted') {
+        return a.status == BoardAdStatus.matched;
+      }
+      if (os == 'rejected' || os == 'declined' || os == 'withdrawn') {
+        return false;
+      }
+      if (board.isLinkedCatalogClosed(a)) return false;
+      if (a.acceptedOffererId != null &&
+          a.acceptedOffererId!.trim().isNotEmpty) {
+        return false;
+      }
+      return a.status == BoardAdStatus.active ||
+          a.status == BoardAdStatus.offerSent;
+    }).length;
     final categories = _categoryOptions(isAr);
 
     return Scaffold(

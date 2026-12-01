@@ -6,11 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mashwar/core/config/app_environment.dart';
 import 'package:mashwar/core/theme/app_theme.dart';
+import 'package:mashwar/data/mock_data.dart';
 import 'package:mashwar/data/models/board_ad_model.dart';
 import 'package:mashwar/data/models/booking_model.dart';
 import 'package:mashwar/data/models/chat_message_model.dart';
 import 'package:mashwar/data/models/parcel_model.dart';
 import 'package:mashwar/data/models/ride_model.dart';
+import 'package:mashwar/data/models/route_alert_model.dart';
 import 'package:mashwar/data/models/user_model.dart';
 import 'package:mashwar/data/models/worksite_models.dart';
 import 'package:mashwar/data/repositories/app_repositories.dart';
@@ -589,6 +591,50 @@ class _SharedParcelsRepo implements IParcelsRepository, IParcelsLiveRepository {
       Stream.value(List.unmodifiable(parcels));
 }
 
+class _TestProviderRepo extends ProviderRepositoryImpl {
+  _TestProviderRepo() : super(allowDevMocks: true);
+
+  @override
+  bool get isDevMockActive => true;
+}
+
+class _OverrideWorksiteRepo extends WorksiteRepositoryImpl {
+  final Map<String, WorkRequest> overrides = {};
+
+  _OverrideWorksiteRepo({
+    required super.providerRepository,
+    super.allowDevMocks = true,
+    super.seedSampleData = false,
+  });
+
+  @override
+  bool get isDevMockActive => true;
+
+  @override
+  Future<WorkRequest?> getRequestById(String requestId) async {
+    if (overrides.containsKey(requestId)) return overrides[requestId];
+    return super.getRequestById(requestId);
+  }
+
+  @override
+  Future<List<WorkRequest>> listRequests({
+    WorkRequestStatus? status,
+    String? municipality,
+    String? requesterId,
+    String? assignedProviderId,
+    int limit = 50,
+  }) async {
+    final base = await super.listRequests(
+      status: status,
+      municipality: municipality,
+      requesterId: requesterId,
+      assignedProviderId: assignedProviderId,
+      limit: limit,
+    );
+    return base.map((r) => overrides[r.id] ?? r).toList();
+  }
+}
+
 Future<AuthProvider> _makeSignedInAuth(UserModel user) async {
   final auth = AuthProvider(
     authRepository: _TestAuthRepo(user),
@@ -606,6 +652,8 @@ Widget _buildShellHarness({
   required BoardProvider board,
   required WorksiteProvider worksite,
   required ChatProvider chat,
+  bool? enableLiveClockTicker,
+  DateTime Function()? nowBuilder,
 }) {
   return MultiProvider(
     providers: [
@@ -627,7 +675,10 @@ Widget _buildShellHarness({
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const MainNavShell(),
+      home: MainNavShell(
+        enableLiveClockTicker: enableLiveClockTicker,
+        nowBuilder: nowBuilder,
+      ),
     ),
   );
 }
@@ -1036,7 +1087,7 @@ void main() {
           isTrue,
         );
 
-        // E. Route Alerts: past ISO date expires; relative string ('طوال الأسبوع') stays active
+        // E. Route Alerts: past ISO date expires; relative string ('طوال الأسبوع') resolves to +7d future expiresAt
         AppEnvironment.setFirebaseRuntimeActive(true);
         final alerts = AlertsProvider(initialUserId: 'usr_alerts_exp')
           ..syncAuthSession(uid: 'usr_alerts_exp');
@@ -1057,7 +1108,8 @@ void main() {
         final relativeAlert =
             alerts.alerts.firstWhere((a) => a.dateRange == 'طوال الأسبوع');
         expect(pastIsoAlert.isExpiredAt(now), isTrue);
-        expect(relativeAlert.expiresAt, isNull);
+        expect(relativeAlert.expiresAt, isNotNull);
+        expect(relativeAlert.expiresAt!.isAfter(now), isTrue);
         expect(relativeAlert.isExpiredAt(now), isFalse);
         expect(alerts.activeAlertsCount, 1);
 
@@ -1659,6 +1711,1076 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('ملغي'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        chat.dispose();
+        worksite.dispose();
+        board.dispose();
+        parcels.dispose();
+        rides.dispose();
+        auth.dispose();
+        settings.dispose();
+      },
+    );
+
+    test(
+      '7. Legacy Firestore docs (null departureAt/expiresAt/scheduledBy + createdAt 8 days ago) auto-expire, MockData stays active, and slot/weekday parsers resolve accurately',
+      () {
+        final now = DateTime(2026, 12, 1, 14, 0);
+        final eightDaysAgo = now.subtract(const Duration(days: 8)).toUtc();
+
+        // A. Legacy persisted Firestore docs with createdAt 8 days ago expire cleanly
+        final legacyRide = RideModel.fromJson({
+          'id': 'legacy_ride_01',
+          'driverId': 'drv_leg_1',
+          'driverName': 'كابتن قديم',
+          'driverCar': 'لاندكروزر',
+          'driverPhone': '55110011',
+          'fromCity': 'الدوحة',
+          'toCity': 'الخور',
+          'pickupPoint': 'مشيرب',
+          'dropoffPoint': 'الخور',
+          'departureDate': 'اليوم',
+          'departureTime': 'أي وقت',
+          'remainingSeats': 3,
+          'pricePerSeat': 25,
+          'status': 'active',
+          'createdAt': eightDaysAgo.toIso8601String(),
+        });
+        expect(legacyRide.departureAt, isNull);
+        expect(legacyRide.createdAt, isNotNull);
+        expect(legacyRide.toJson().containsKey('createdAt'), isFalse);
+        expect(legacyRide.isExpiredAt(now), isTrue);
+
+        final legacyBoardAd = BoardAdModel.fromJson({
+          'id': 'legacy_ad_01',
+          'type': BoardAdType.rideRequest.name,
+          'authorId': 'usr_leg_1',
+          'authorName': 'عضو قديم',
+          'fromCity': 'الدوحة',
+          'toCity': 'الوكرة',
+          'timeText': 'اليوم مساءً',
+          'description': 'طلب قديم بدون expiresAt',
+          'priceOrBudget': 30,
+          'status': BoardAdStatus.active.name,
+          'createdAt': eightDaysAgo.toIso8601String(),
+        });
+        expect(legacyBoardAd.expiresAt, isNull);
+        expect(legacyBoardAd.toJson().containsKey('createdAt'), isFalse);
+        expect(legacyBoardAd.isExpiredAt(now), isTrue);
+
+        final legacyParcel = ParcelModel(
+          id: 'legacy_parcel_01',
+          senderId: 'usr_leg_1',
+          route: 'الدوحة ← لوسيل',
+          description: 'طرد قديم بدون expiresAt',
+          size: ParcelSize.small,
+          weightKg: 1.0,
+          estimatedValue: 100,
+          receiverName: 'خالد',
+          receiverPhone: '55112233',
+          fee: 20,
+          pickupOtp: '1234',
+          status: ParcelStatusStep.requested,
+          createdAt: eightDaysAgo,
+        );
+        expect(legacyParcel.isExpiredAt(now), isTrue);
+
+        final legacyWorkReq = WorkRequest(
+          id: 'wr_legacy_real_01',
+          requesterId: 'usr_leg_1',
+          requesterName: 'مقاول',
+          title: 'طلب توريد قديم بدون scheduledBy',
+          description: 'مواد بناء',
+          supplyCategory: 'building_materials',
+          pickupLocation: 'الصناعية',
+          dropoffWorksite: 'لوسيل',
+          municipality: 'لوسيل',
+          estimatedItemsCostMinor: MoneyMinor.fromMajorQar(200),
+          maxItemsCapMinor: MoneyMinor.fromMajorQar(250),
+          deliveryFeeBudgetMinor: MoneyMinor.fromMajorQar(40),
+          status: WorkRequestStatus.open,
+          paymentMethod: PaymentMethod.cashOnDelivery,
+          createdAt: eightDaysAgo,
+          updatedAt: eightDaysAgo,
+        );
+        expect(legacyWorkReq.isExpiredAt(now), isTrue);
+
+        final legacyAlert = RouteAlertModel.fromJson({
+          'id': 'legacy_alert_01',
+          'fromCity': 'الدوحة',
+          'toCity': 'دخان',
+          'dateRange': 'غداً',
+          'category': 'ركاب',
+          'createdAt': eightDaysAgo.toIso8601String(),
+        });
+        expect(legacyAlert.toJson().containsKey('createdAt'), isFalse);
+        expect(legacyAlert.isExpiredAt(now), isTrue);
+
+        // B. MockData (createdAt == null) and dev_req_* seed items NEVER expire
+        for (final r in MockData.initialRides.where((r) => r.status == 'active')) {
+          expect(r.isExpiredAt(now), isFalse);
+        }
+        for (final a in MockData.initialBoardAds) {
+          expect(a.isExpiredAt(now), isFalse);
+        }
+        final devSeedWorkReq = legacyWorkReq.copyWith(id: 'dev_req_sample_01');
+        expect(devSeedWorkReq.isExpiredAt(now), isFalse);
+
+        // C. RidesProvider.parseDateTimeLabels for picker slots
+        final refMorning = DateTime(2026, 12, 1, 8, 30); // Tuesday
+        final anyTimeSlot = RidesProvider.parseDateTimeLabels(
+          departureDate: 'اليوم',
+          departureTime: 'أي وقت',
+          now: refMorning,
+        );
+        expect(anyTimeSlot, DateTime(2026, 12, 1, 23, 59, 59));
+
+        final morningRange = RidesProvider.parseDateTimeLabels(
+          departureDate: 'اليوم',
+          departureTime: 'صباحاً 5-12',
+          now: refMorning,
+        );
+        expect(morningRange, DateTime(2026, 12, 1, 12, 0));
+        expect(morningRange!.isAfter(refMorning), isTrue);
+
+        final noonRange = RidesProvider.parseDateTimeLabels(
+          departureDate: 'اليوم',
+          departureTime: 'ظهراً 12-4',
+          now: DateTime(2026, 12, 1, 13, 30),
+        );
+        expect(noonRange, DateTime(2026, 12, 1, 16, 0));
+
+        final eveningRange = RidesProvider.parseDateTimeLabels(
+          departureDate: 'اليوم',
+          departureTime: 'مساءً 4-9',
+          now: DateTime(2026, 12, 1, 17, 30),
+        );
+        expect(eveningRange, DateTime(2026, 12, 1, 21, 0));
+
+        // D. PostAdScreen.resolveAdExpiresAt for weekday-without-digits & before-noon
+        // 2026-12-01 is Tuesday -> next Friday is 2026-12-04 at 15:00
+        final friAfternoon = PostAdScreen.resolveAdExpiresAt(
+          'الجمعة بعد الظهر',
+          now: refMorning,
+        );
+        expect(friAfternoon, DateTime(2026, 12, 4, 15, 0));
+
+        final todayBeforeNoon = PostAdScreen.resolveAdExpiresAt(
+          'اليوم قبل الظهر',
+          now: refMorning,
+        );
+        expect(todayBeforeNoon, DateTime(2026, 12, 1, 12, 30));
+      },
+    );
+
+    testWidgets(
+      '8. Expired Ride, Board Ad, Parcel & Worksite Request all route to Past in نشاطي with منتهية الموعد / منتهي الصلاحية badges and ZERO Action Needed banner inflation',
+      (tester) async {
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        tester.view.physicalSize = const Size(430, 1200);
+        tester.view.devicePixelRatio = 1.0;
+
+        const user = UserModel(
+          id: 'usr_exp_all_08',
+          fullName: 'عبدالعزيز الكواري',
+          phone: '55112244',
+          gender: UserGender.male,
+          email: 'abdulaziz@mashwar.qa',
+          isVerified: true,
+        );
+
+        final ridesRepo = _InMemoryLiveRidesRepo(activeUid: user.id);
+        final parcelsRepo = _SharedParcelsRepo();
+        final boardRepo = _SharedBoardRepo(activeUid: user.id);
+        final provRepo = _TestProviderRepo();
+        final wsRepo = _OverrideWorksiteRepo(
+          providerRepository: provRepo,
+          allowDevMocks: true,
+          seedSampleData: false,
+        );
+        AppRepositories.instance.configure(
+          ridesRepo: ridesRepo,
+          parcelsRepo: parcelsRepo,
+          boardRepo: boardRepo,
+          chatRepo: _NoopChatRepo(),
+          worksiteRepo: wsRepo,
+          providerRepo: provRepo,
+        );
+
+        final pastTime = DateTime.now().subtract(const Duration(hours: 4));
+
+        // 1. Expired published ride + stale pending passenger booking on it
+        final expiredRide = RideModel(
+          id: 'ride_exp_ui_01',
+          driverId: user.id,
+          driverName: user.fullName,
+          driverCar: 'نيسان باترول',
+          driverPhone: user.phone,
+          fromCity: 'الدوحة',
+          toCity: 'الخور',
+          pickupPoint: 'مشيرب',
+          dropoffPoint: 'الخور',
+          departureDate: 'أمس',
+          departureTime: '08:00 ص',
+          departureAt: pastTime,
+          remainingSeats: 2,
+          pricePerSeat: 30,
+          status: 'active',
+        );
+        await ridesRepo.publishRide(expiredRide);
+        ridesRepo.bookings.add(
+          BookingModel(
+            id: 'bk_on_expired_ride',
+            rideId: expiredRide.id,
+            driverId: user.id,
+            passengerId: 'pass_other_99',
+            passengerName: 'راكب متأخر',
+            passengerPhone: '55998877',
+            seats: 1,
+            totalPrice: 30,
+            pickupLocation: 'الدوحة',
+            dropoffLocation: 'الخور',
+            status: BookingStatus.pending,
+            otpCode: '1111',
+            createdAt: pastTime.toUtc(),
+          ),
+        );
+
+        // 2. Expired Board Ad with a stale pending incoming offer
+        final expiredAd = BoardAdModel(
+          id: 'ad_exp_ui_01',
+          type: BoardAdType.rideRequest,
+          authorId: user.id,
+          authorName: user.fullName,
+          fromCity: 'لوسيل',
+          toCity: 'الدوحة',
+          timeText: 'أمس',
+          description: 'طلب رحلة منتهي الصلاحية',
+          priceOrBudget: 25,
+          postedAgo: 'أمس',
+          status: BoardAdStatus.active,
+          expiresAt: pastTime,
+        );
+        await boardRepo.createBoardAd(expiredAd);
+        await boardRepo.makeOffer(
+          adId: expiredAd.id,
+          offerPrice: 25,
+          timeText: 'أمس',
+          driverName: 'سائق خارجي',
+          driverId: 'other_offerer_01',
+        );
+
+        // 3. Expired unaccepted incoming Parcel
+        await parcelsRepo.createParcel(
+          ParcelModel(
+            id: 'parcel_exp_ui_01',
+            senderId: 'sender_other_01',
+            senderName: 'مرسل',
+            driverId: user.id,
+            driverName: user.fullName,
+            fromCity: 'الدوحة',
+            toCity: 'الوكرة',
+            route: 'الدوحة ← الوكرة',
+            description: 'طرد منتهي الموعد',
+            size: ParcelSize.small,
+            weightKg: 1.0,
+            estimatedValue: 100,
+            receiverName: 'مستلم',
+            receiverPhone: '55223344',
+            fee: 20,
+            pickupOtp: '2222',
+            deliveryOtp: '3333',
+            status: ParcelStatusStep.requested,
+            expiresAt: pastTime,
+          ),
+        );
+
+        // 4. Expired unassigned Worksite request with offerReceived
+        final expiredWorkReq = await wsRepo.createRequest(
+          WorkRequest(
+            id: 'wr_exp_ui_01',
+            requesterId: user.id,
+            requesterName: user.fullName,
+            title: 'طلب توريد منتهي الموعد',
+            description: 'أسمنت وحديد',
+            supplyCategory: 'building_materials',
+            pickupLocation: 'الصناعية',
+            dropoffWorksite: 'الريان',
+            municipality: 'الريان',
+            estimatedItemsCostMinor: MoneyMinor.fromMajorQar(300),
+            maxItemsCapMinor: MoneyMinor.fromMajorQar(350),
+            deliveryFeeBudgetMinor: MoneyMinor.fromMajorQar(50),
+            scheduledBy: pastTime.toUtc(),
+            status: WorkRequestStatus.open,
+            paymentMethod: PaymentMethod.cashOnDelivery,
+            createdAt: pastTime.subtract(const Duration(hours: 2)).toUtc(),
+            updatedAt: pastTime.toUtc(),
+          ),
+        );
+        await wsRepo.submitOffer(
+          WorkOffer(
+            id: 'wo_on_exp_08',
+            requestId: expiredWorkReq.id,
+            providerId: ProviderRepositoryImpl.pilotApprovedProviderId,
+            providerName: 'سالم المندوب',
+            providerRating: 4.9,
+            providerCompletedJobs: 12,
+            proposedFeeMinor: MoneyMinor.fromMajorQar(45),
+            estimatedEtaMinutes: 35,
+            createdAt: pastTime.subtract(const Duration(hours: 1)).toUtc(),
+            updatedAt: pastTime.subtract(const Duration(hours: 1)).toUtc(),
+          ),
+        );
+
+        final settings = SettingsProvider()..setLocale(const Locale('ar', 'QA'));
+        final auth = await _makeSignedInAuth(user);
+        final rides = RidesProvider(initialUserId: user.id)
+          ..syncAuthSession(uid: user.id);
+        final parcels = ParcelsProvider(initialUserId: user.id)
+          ..syncAuthSession(uid: user.id);
+        final board = BoardProvider(initialUserId: user.id)
+          ..syncAuthSession(uid: user.id);
+        final worksite = WorksiteProvider(
+          worksiteRepository: wsRepo,
+          providerRepository: provRepo,
+          initialUserId: user.id,
+          initialUserName: user.fullName,
+        );
+        final chat = ChatProvider(initialUserId: user.id);
+
+        await rides.loadRides();
+        await rides.loadDriverBookings(driverId: user.id);
+        await parcels.loadParcels();
+        await board.loadBoardAds();
+        await board.refreshIncomingOfferCountsForMyAds();
+        await worksite.loadRequests();
+
+        await tester.pumpWidget(
+          _buildShellHarness(
+            settings: settings,
+            auth: auth,
+            rides: rides,
+            parcels: parcels,
+            board: board,
+            worksite: worksite,
+            chat: chat,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('نشاطي').first);
+        await tester.pumpAndSettle();
+
+        // Active tab has 0 items, empty state is shown, and Action Needed banner is NOT rendered!
+        expect(find.text('النشطة والجارية (0)'), findsOneWidget);
+        expect(find.text('المكتملة والسابقة (4)'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('activity_action_needed_banner')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('activity_empty_state_card')),
+          findsOneWidget,
+        );
+
+        // Switch to Past -> all 4 expired cards appear with Expired badges and no stale Review Offers CTA
+        await tester.tap(
+          find.byKey(const ValueKey('activity_segment_completed')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(ValueKey('activity_trip_${expiredRide.id}')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ValueKey('activity_ad_${expiredAd.id}')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('activity_parcel_parcel_exp_ui_01')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ValueKey('activity_card_${expiredWorkReq.id}')),
+          findsOneWidget,
+        );
+        expect(find.text('منتهية الموعد'), findsOneWidget);
+        expect(find.text('منتهي الصلاحية'), findsOneWidget);
+        expect(find.text('منتهي الموعد'), findsNWidgets(2));
+        expect(find.textContaining('مراجعة العروض'), findsNothing);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        chat.dispose();
+        worksite.dispose();
+        board.dispose();
+        parcels.dispose();
+        rides.dispose();
+        auth.dispose();
+        settings.dispose();
+      },
+    );
+
+    testWidgets(
+      '9. Losing Board Offerer & Losing Worksite Runner (offerSelected/assigned to other) move to Past; Author mirrored BoardAds deduplicate & never stick in Active when linked ride/parcel closes',
+      (tester) async {
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        tester.view.physicalSize = const Size(430, 1200);
+        tester.view.devicePixelRatio = 1.0;
+
+        // Part A: Losing Runner / Offerer view
+        const runnerId = ProviderRepositoryImpl.pilotApprovedProviderId;
+        const runnerUser = UserModel(
+          id: runnerId,
+          fullName: 'سالم المندوب',
+          phone: '55334455',
+          gender: UserGender.male,
+          email: 'runner@mashwar.qa',
+          isVerified: true,
+        );
+
+        final ridesRepo = _InMemoryLiveRidesRepo(activeUid: runnerId);
+        final parcelsRepo = _SharedParcelsRepo();
+        final boardRepo = _SharedBoardRepo(activeUid: runnerId);
+        final provRepo = _TestProviderRepo();
+        final wsRepo = _OverrideWorksiteRepo(
+          providerRepository: provRepo,
+          allowDevMocks: true,
+          seedSampleData: false,
+        );
+        AppRepositories.instance.configure(
+          ridesRepo: ridesRepo,
+          parcelsRepo: parcelsRepo,
+          boardRepo: boardRepo,
+          chatRepo: _NoopChatRepo(),
+          worksiteRepo: wsRepo,
+          providerRepo: provRepo,
+        );
+
+        final futureTime = DateTime.now().add(const Duration(hours: 6));
+
+        // Board Ad matched to ANOTHER offerer while this user's offer doc remained 'pending'
+        final matchedOtherAd = BoardAdModel(
+          id: 'ad_lost_offer_09',
+          type: BoardAdType.rideRequest,
+          authorId: 'author_99',
+          authorName: 'صاحب الإعلان',
+          fromCity: 'الدوحة',
+          toCity: 'لوسيل',
+          timeText: 'اليوم 8:00 م',
+          description: 'مشوار مسائي',
+          priceOrBudget: 40,
+          postedAgo: 'الآن',
+          status: BoardAdStatus.matched,
+          acceptedOfferId: 'off_winner_99',
+          acceptedOffererId: 'winner_driver_99',
+          acceptedOffererName: 'الفائز',
+          expiresAt: futureTime,
+        );
+        await boardRepo.createBoardAd(matchedOtherAd);
+        boardRepo.offersByAd[matchedOtherAd.id] = [
+          BoardOfferModel(
+            id: 'off_loser_01',
+            adId: matchedOtherAd.id,
+            driverId: runnerId,
+            driverName: runnerUser.fullName,
+            price: 45,
+            timeText: 'اليوم 8:00 م',
+            status: 'pending',
+            createdAt: DateTime.now().toUtc(),
+          ),
+        ];
+
+        // Worksite Request in offerSelected where ANOTHER offer was selected
+        final selectedOtherReq = await wsRepo.createRequest(
+          WorkRequest(
+            id: 'wr_lost_offer_selected_09',
+            requesterId: 'contractor_99',
+            requesterName: 'مقاول',
+            title: 'توريد أخشاب',
+            description: 'أخشاب تسليح',
+            supplyCategory: 'building_materials',
+            pickupLocation: 'الصناعية',
+            dropoffWorksite: 'الدوحة',
+            municipality: 'الدوحة',
+            estimatedItemsCostMinor: MoneyMinor.fromMajorQar(500),
+            maxItemsCapMinor: MoneyMinor.fromMajorQar(600),
+            deliveryFeeBudgetMinor: MoneyMinor.fromMajorQar(60),
+            scheduledBy: futureTime.toUtc(),
+            status: WorkRequestStatus.open,
+            paymentMethod: PaymentMethod.cashOnDelivery,
+            createdAt: DateTime.now().toUtc(),
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
+        await wsRepo.submitOffer(
+          WorkOffer(
+            id: 'wo_loser_09',
+            requestId: selectedOtherReq.id,
+            providerId: runnerId,
+            providerName: runnerUser.fullName,
+            providerRating: 4.8,
+            providerCompletedJobs: 10,
+            proposedFeeMinor: MoneyMinor.fromMajorQar(65),
+            estimatedEtaMinutes: 45,
+            createdAt: DateTime.now().toUtc(),
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
+        wsRepo.overrides[selectedOtherReq.id] = selectedOtherReq.copyWith(
+          status: WorkRequestStatus.offerSelected,
+          selectedOfferId: 'wo_other_winner_99',
+          offerCount: 2,
+        );
+
+        final settings = SettingsProvider()..setLocale(const Locale('ar', 'QA'));
+        final runnerAuth = await _makeSignedInAuth(runnerUser);
+        final runnerRides = RidesProvider(initialUserId: runnerId)
+          ..syncAuthSession(uid: runnerId);
+        final runnerParcels = ParcelsProvider(initialUserId: runnerId)
+          ..syncAuthSession(uid: runnerId);
+        final runnerBoard = BoardProvider(initialUserId: runnerId)
+          ..syncAuthSession(uid: runnerId);
+        final runnerWs = WorksiteProvider(
+          worksiteRepository: wsRepo,
+          providerRepository: provRepo,
+          initialUserId: runnerId,
+          initialUserName: runnerUser.fullName,
+        );
+        final runnerChat = ChatProvider(initialUserId: runnerId);
+
+        await runnerBoard.loadBoardAds();
+        await runnerBoard.loadMySentOffers();
+        await runnerWs.loadRequests();
+        await runnerWs.loadMySubmittedOffers(providerId: runnerId);
+
+        await tester.pumpWidget(
+          _buildShellHarness(
+            settings: settings,
+            auth: runnerAuth,
+            rides: runnerRides,
+            parcels: runnerParcels,
+            board: runnerBoard,
+            worksite: runnerWs,
+            chat: runnerChat,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('نشاطي').first);
+        await tester.pumpAndSettle();
+
+        // Neither lost offer stays in Active!
+        expect(find.text('النشطة والجارية (0)'), findsOneWidget);
+        expect(find.text('المكتملة والسابقة (2)'), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const ValueKey('activity_segment_completed')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(ValueKey('activity_ad_${matchedOtherAd.id}')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ValueKey('activity_card_${selectedOtherReq.id}')),
+          findsOneWidget,
+        );
+        expect(find.text('مرفوض'), findsNWidgets(2));
+
+        // Part B: Author with published Ride + mirrored linkedRideId Board Ad & Sent Parcel + mirrored linkedParcelId Board Ad
+        const authorUser = UserModel(
+          id: 'usr_mirror_author_09',
+          fullName: 'ناصر العطية',
+          phone: '55667700',
+          gender: UserGender.male,
+          email: 'nasser@mashwar.qa',
+          isVerified: true,
+        );
+        ridesRepo.activeUid = authorUser.id;
+        boardRepo.activeUid = authorUser.id;
+
+        final myRide = RideModel(
+          id: 'ride_mirror_09',
+          driverId: authorUser.id,
+          driverName: authorUser.fullName,
+          driverCar: 'لكزس',
+          driverPhone: authorUser.phone,
+          fromCity: 'الدوحة',
+          toCity: 'الخور',
+          pickupPoint: 'اللؤلؤة',
+          dropoffPoint: 'الخور',
+          departureDate: 'غداً',
+          departureTime: '09:00 ص',
+          departureAt: futureTime,
+          remainingSeats: 2,
+          pricePerSeat: 30,
+          status: 'active',
+        );
+        await ridesRepo.publishRide(myRide);
+        await boardRepo.createBoardAd(
+          BoardAdModel(
+            id: 'ad_mirror_ride_09',
+            type: BoardAdType.rideOffer,
+            authorId: authorUser.id,
+            authorName: authorUser.fullName,
+            fromCity: 'الدوحة',
+            toCity: 'الخور',
+            timeText: 'غداً · 09:00 ص',
+            description: 'نسخة لوحة لرحلة منشورة',
+            priceOrBudget: 30,
+            postedAgo: 'الآن',
+            linkedRideId: myRide.id,
+            expiresAt: futureTime,
+          ),
+        );
+
+        const myParcel = ParcelModel(
+          id: 'parcel_mirror_09',
+          senderId: 'usr_mirror_author_09',
+          senderName: 'ناصر العطية',
+          fromCity: 'الدوحة',
+          toCity: 'الوكرة',
+          route: 'الدوحة ← الوكرة',
+          description: 'طرد مع إعلان مرآة',
+          size: ParcelSize.small,
+          weightKg: 1.0,
+          estimatedValue: 150,
+          receiverName: 'جاسم',
+          receiverPhone: '55009988',
+          fee: 25,
+          pickupOtp: '4455',
+          deliveryOtp: '6677',
+          status: ParcelStatusStep.requested,
+        );
+        await parcelsRepo.createParcel(myParcel);
+        await boardRepo.createBoardAd(
+          BoardAdModel(
+            id: 'ad_mirror_parcel_09',
+            type: BoardAdType.parcelRequest,
+            authorId: authorUser.id,
+            authorName: authorUser.fullName,
+            fromCity: 'الدوحة',
+            toCity: 'الوكرة',
+            timeText: 'غداً',
+            description: 'نسخة لوحة لطرد مرسل',
+            priceOrBudget: 25,
+            postedAgo: 'الآن',
+            linkedParcelId: myParcel.id,
+            expiresAt: futureTime,
+          ),
+        );
+
+        final authorAuth = await _makeSignedInAuth(authorUser);
+        final authorRides = RidesProvider(initialUserId: authorUser.id)
+          ..syncAuthSession(uid: authorUser.id);
+        final authorParcels = ParcelsProvider(initialUserId: authorUser.id)
+          ..syncAuthSession(uid: authorUser.id);
+        final authorBoard = BoardProvider(initialUserId: authorUser.id)
+          ..syncAuthSession(uid: authorUser.id);
+        final authorWs = WorksiteProvider(
+          worksiteRepository: wsRepo,
+          providerRepository: provRepo,
+          initialUserId: authorUser.id,
+          initialUserName: authorUser.fullName,
+        );
+        final authorChat = ChatProvider(initialUserId: authorUser.id);
+
+        await authorRides.loadRides();
+        await authorParcels.loadParcels();
+        await authorBoard.loadBoardAds();
+
+        await tester.pumpWidget(
+          _buildShellHarness(
+            settings: settings,
+            auth: authorAuth,
+            rides: authorRides,
+            parcels: authorParcels,
+            board: authorBoard,
+            worksite: authorWs,
+            chat: authorChat,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('نشاطي').first);
+        await tester.pumpAndSettle();
+
+        // Deduplicated: only 2 primary cards (1 Ride + 1 Parcel), NOT 4!
+        expect(find.text('النشطة والجارية (2)'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('activity_ad_ad_mirror_ride_09')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('activity_ad_ad_mirror_parcel_09')),
+          findsNothing,
+        );
+
+        // Now cancel both primary ride and primary parcel -> Active drops to 0 (neither mirrored ad sticks in Active!)
+        await authorRides.cancelRide(myRide.id);
+        await authorParcels.cancelParcel(myParcel.id);
+        await tester.pumpAndSettle();
+
+        expect(find.text('النشطة والجارية (0)'), findsOneWidget);
+        expect(find.text('المكتملة والسابقة (2)'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        authorChat.dispose();
+        authorWs.dispose();
+        authorBoard.dispose();
+        authorParcels.dispose();
+        authorRides.dispose();
+        authorAuth.dispose();
+        runnerChat.dispose();
+        runnerWs.dispose();
+        runnerBoard.dispose();
+        runnerParcels.dispose();
+        runnerRides.dispose();
+        runnerAuth.dispose();
+        settings.dispose();
+      },
+    );
+
+    testWidgets(
+      '10. Disputed requested parcel (read-only), requested parcel on closed rideId, stale in_transit ride (>18h), cancelled BoardAd, delivered parcel (no OTP chips), filtered segment counts & live 30s clock ticker',
+      (tester) async {
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        tester.view.physicalSize = const Size(430, 1400);
+        tester.view.devicePixelRatio = 1.0;
+
+        const user = UserModel(
+          id: 'usr_comprehensive_10',
+          fullName: 'تميم المهندي',
+          phone: '55881122',
+          gender: UserGender.male,
+          email: 'tamim@mashwar.qa',
+          isVerified: true,
+        );
+
+        final ridesRepo = _InMemoryLiveRidesRepo(activeUid: user.id);
+        final parcelsRepo = _SharedParcelsRepo();
+        final boardRepo = _SharedBoardRepo(activeUid: user.id);
+        final provRepo = ProviderRepositoryImpl(allowDevMocks: true);
+        final wsRepo = WorksiteRepositoryImpl(
+          providerRepository: provRepo,
+          allowDevMocks: true,
+          seedSampleData: false,
+        );
+        AppRepositories.instance.configure(
+          ridesRepo: ridesRepo,
+          parcelsRepo: parcelsRepo,
+          boardRepo: boardRepo,
+          chatRepo: _NoopChatRepo(),
+          worksiteRepo: wsRepo,
+          providerRepo: provRepo,
+        );
+
+        // 1. Stale in_transit ride (> 20h past departureAt) -> MUST move to Past with NO Track Trip CTA!
+        final staleInTransitRide = RideModel(
+          id: 'ride_stale_transit_10',
+          driverId: 'other_drv_10',
+          driverName: 'كابتن سابق',
+          driverCar: 'تويوتا',
+          driverPhone: '55119900',
+          fromCity: 'الدوحة',
+          toCity: 'الرويس',
+          pickupPoint: 'الدوحة',
+          dropoffPoint: 'الرويس',
+          departureDate: 'أمس',
+          departureTime: '10:00 ص',
+          departureAt: DateTime.now().subtract(const Duration(hours: 20)),
+          remainingSeats: 1,
+          pricePerSeat: 45,
+          status: 'in_transit',
+        );
+        await ridesRepo.publishRide(staleInTransitRide);
+        ridesRepo.bookings.add(
+          BookingModel(
+            id: 'bk_stale_transit_10',
+            rideId: staleInTransitRide.id,
+            driverId: 'other_drv_10',
+            passengerId: user.id,
+            passengerName: user.fullName,
+            passengerPhone: user.phone,
+            seats: 1,
+            totalPrice: 45,
+            pickupLocation: 'الدوحة',
+            dropoffLocation: 'الرويس',
+            status: BookingStatus.active,
+            otpCode: '5555',
+            createdAt:
+                DateTime.now().subtract(const Duration(hours: 21)).toUtc(),
+          ),
+        );
+
+        // 2. Cancelled ride referenced by a requested parcel -> parcel MUST move to Past!
+        const closedTargetRide = RideModel(
+          id: 'ride_cancelled_target_10',
+          driverId: 'other_drv_11',
+          driverName: 'كابتن ملغي',
+          driverCar: 'كامري',
+          driverPhone: '55229900',
+          fromCity: 'الدوحة',
+          toCity: 'الخور',
+          pickupPoint: 'الدوحة',
+          dropoffPoint: 'الخور',
+          departureDate: 'غداً',
+          departureTime: '04:00 م',
+          remainingSeats: 2,
+          pricePerSeat: 30,
+          status: 'cancelled',
+        );
+        ridesRepo.rides.add(closedTargetRide);
+
+        await parcelsRepo.createParcel(
+          ParcelModel(
+            id: 'parcel_linked_closed_ride_10',
+            senderId: 'sender_other_10',
+            senderName: 'مرسل',
+            driverId: user.id,
+            driverName: user.fullName,
+            rideId: closedTargetRide.id,
+            fromCity: 'الدوحة',
+            toCity: 'الخور',
+            route: 'الدوحة ← الخور',
+            description: 'طرد مرتبط برحلة ملغاة',
+            size: ParcelSize.small,
+            weightKg: 1.0,
+            estimatedValue: 100,
+            receiverName: 'مستلم',
+            receiverPhone: '55331122',
+            fee: 25,
+            pickupOtp: '1212',
+            deliveryOtp: '3434',
+            status: ParcelStatusStep.requested,
+            expiresAt: DateTime.now().add(const Duration(hours: 24)),
+          ),
+        );
+
+        // 3. Disputed parcel parsed with status: ParcelStatusStep.requested (carrier side)
+        // -> MUST render متنازع عليه, ZERO Accept/Decline buttons, ZERO Action Needed banner!
+        await parcelsRepo.createParcel(
+          ParcelModel.fromJson({
+            'id': 'parcel_disputed_req_10',
+            'senderId': 'sender_other_10',
+            'senderName': 'مرسل النزاع',
+            'driverId': user.id,
+            'driverName': user.fullName,
+            'fromCity': 'الدوحة',
+            'toCity': 'لوسيل',
+            'route': 'الدوحة ← لوسيل',
+            'description': 'طرد متنازع عليه',
+            'size': 'small',
+            'weightKg': 2.0,
+            'estimatedValue': 300,
+            'receiverName': 'مستلم',
+            'receiverPhone': '55441122',
+            'fee': 30,
+            'pickupOtp': '7878',
+            'deliveryOtp': '9090',
+            'status': 'disputed',
+          }),
+        );
+
+        // 4. Delivered parcel (sender side) -> Past, badge تم التسليم, ZERO OTP chips!
+        await parcelsRepo.createParcel(
+          ParcelModel(
+            id: 'parcel_delivered_10',
+            senderId: user.id,
+            senderName: user.fullName,
+            driverId: 'carrier_other_10',
+            driverName: 'ناقل أمين',
+            fromCity: 'لوسيل',
+            toCity: 'الدوحة',
+            route: 'لوسيل ← الدوحة',
+            description: 'طرد تم تسليمه',
+            size: ParcelSize.small,
+            weightKg: 1.2,
+            estimatedValue: 200,
+            receiverName: 'سعيد',
+            receiverPhone: '55661122',
+            fee: 20,
+            pickupOtp: '8182',
+            deliveryOtp: '9394',
+            status: ParcelStatusStep.delivered,
+          ),
+        );
+
+        // 5. Cancelled Board Ad on Offerer's sent offers -> Past with ملغي (NEVER بانتظار الموافقة / متطابق)
+        const cancelledAd = BoardAdModel(
+          id: 'ad_cancelled_offerer_10',
+          type: BoardAdType.rideRequest,
+          authorId: 'author_other_10',
+          authorName: 'صاحب طلب ملغي',
+          fromCity: 'الدوحة',
+          toCity: 'الوكرة',
+          timeText: 'غداً',
+          description: 'إعلان ألغاه صاحبه',
+          priceOrBudget: 35,
+          postedAgo: 'اليوم',
+          status: BoardAdStatus.cancelled,
+        );
+        await boardRepo.createBoardAd(cancelledAd);
+        boardRepo.offersByAd[cancelledAd.id] = [
+          BoardOfferModel(
+            id: 'off_on_cancelled_10',
+            adId: cancelledAd.id,
+            driverId: user.id,
+            driverName: user.fullName,
+            price: 35,
+            timeText: 'غداً',
+            status: 'accepted',
+            createdAt: DateTime.now().toUtc(),
+          ),
+        ];
+
+        // 6. Short-lived Board Ad (expires in 15s) to verify live 30s clock ticker auto-moves Active -> Past!
+        final startFakeClock = tester.binding.clock.now();
+        final startRealNow = DateTime.now();
+        DateTime currentTestNow() => startRealNow.add(
+              tester.binding.clock.now().difference(startFakeClock),
+            );
+
+        final shortLivedAd = BoardAdModel(
+          id: 'ad_live_tick_10',
+          type: BoardAdType.goodsDelivery,
+          authorId: user.id,
+          authorName: user.fullName,
+          fromCity: 'الصناعية',
+          toCity: 'لوسيل',
+          timeText: 'الآن',
+          description: 'إعلان ينتهي خلال ثوانٍ',
+          priceOrBudget: 50,
+          postedAgo: 'الآن',
+          status: BoardAdStatus.active,
+          expiresAt: startRealNow.add(const Duration(seconds: 15)),
+        );
+        await boardRepo.createBoardAd(shortLivedAd);
+
+        final settings = SettingsProvider()..setLocale(const Locale('ar', 'QA'));
+        final auth = await _makeSignedInAuth(user);
+        final rides = RidesProvider(initialUserId: user.id)
+          ..syncAuthSession(uid: user.id);
+        final parcels = ParcelsProvider(initialUserId: user.id)
+          ..syncAuthSession(uid: user.id);
+        final board = BoardProvider(initialUserId: user.id)
+          ..syncAuthSession(uid: user.id);
+        final worksite = WorksiteProvider(
+          worksiteRepository: wsRepo,
+          providerRepository: provRepo,
+          initialUserId: user.id,
+          initialUserName: user.fullName,
+        );
+        final chat = ChatProvider(initialUserId: user.id);
+
+        await rides.loadRides();
+        await parcels.loadParcels();
+        await board.loadBoardAds();
+        await board.loadMySentOffers();
+
+        await tester.pumpWidget(
+          _buildShellHarness(
+            settings: settings,
+            auth: auth,
+            rides: rides,
+            parcels: parcels,
+            board: board,
+            worksite: worksite,
+            chat: chat,
+            enableLiveClockTicker: true,
+            nowBuilder: currentTestNow,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('نشاطي').first);
+        await tester.pumpAndSettle();
+
+        // All filter (0): Active = 2 (disputed parcel + short-lived supply ad), Past = 4
+        expect(find.text('النشطة والجارية (2)'), findsOneWidget);
+        expect(find.text('المكتملة والسابقة (4)'), findsOneWidget);
+        // Zero Action Needed banner inflation from disputed parcel!
+        expect(
+          find.byKey(const ValueKey('activity_action_needed_banner')),
+          findsNothing,
+        );
+        // Disputed parcel has متنازع عليه badge and ZERO Accept/Decline buttons!
+        expect(find.text('متنازع عليه'), findsOneWidget);
+        expect(
+          find.byKey(
+            const ValueKey('activity_parcel_accept_parcel_disputed_req_10'),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.byKey(
+            const ValueKey('activity_parcel_decline_parcel_disputed_req_10'),
+          ),
+          findsNothing,
+        );
+
+        // Verify filtered segment counts match exact rendered cards per filter!
+        // Trips filter (1): Active = 0, Past = 2 (stale in_transit ride + cancelled ride ad)
+        await tester.tap(find.byKey(const ValueKey('activity_filter_trips')));
+        await tester.pumpAndSettle();
+        expect(find.text('النشطة والجارية (0)'), findsOneWidget);
+        expect(find.text('المكتملة والسابقة (2)'), findsOneWidget);
+
+        // Parcels filter (2): Active = 1 (disputed parcel), Past = 2 (linked-closed parcel + delivered parcel)
+        await tester.tap(find.byKey(const ValueKey('activity_filter_parcels')));
+        await tester.pumpAndSettle();
+        expect(find.text('النشطة والجارية (1)'), findsOneWidget);
+        expect(find.text('المكتملة والسابقة (2)'), findsOneWidget);
+
+        // Supply filter (3): Active = 1 (shortLivedAd), Past = 0
+        final supplyFilter =
+            find.byKey(const ValueKey('activity_filter_supply'));
+        await tester.ensureVisible(supplyFilter);
+        await tester.pumpAndSettle();
+        await tester.tap(supplyFilter);
+        await tester.pumpAndSettle();
+        expect(find.text('النشطة والجارية (1)'), findsOneWidget);
+        expect(find.text('المكتملة والسابقة (0)'), findsOneWidget);
+
+        // Advance clock by 31s -> live 30s ticker auto-moves shortLivedAd from Active (1->0) to Past (0->1)!
+        await tester.pump(const Duration(seconds: 31));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('النشطة والجارية (0)'), findsOneWidget);
+        expect(find.text('المكتملة والسابقة (1)'), findsOneWidget);
+
+        // Switch to All + Past -> verify Stale in_transit (no Track Trip CTA), Cancelled Ad ('ملغي'), and Delivered Parcel ('تم التسليم', no OTP)
+        final allFilter = find.byKey(const ValueKey('activity_filter_all'));
+        await tester.ensureVisible(allFilter);
+        await tester.pumpAndSettle();
+        await tester.tap(allFilter);
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('activity_segment_completed')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('المكتملة والسابقة (5)'), findsOneWidget);
+        expect(
+          find.byKey(
+            ValueKey('activity_trip_primary_${staleInTransitRide.id}'),
+          ),
+          findsNothing,
+        );
+        expect(find.text('ملغي'), findsOneWidget);
+        expect(find.text('تم التسليم'), findsOneWidget);
+        expect(find.textContaining('8182'), findsNothing);
+        expect(find.textContaining('9394'), findsNothing);
 
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();

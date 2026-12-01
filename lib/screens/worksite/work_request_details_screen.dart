@@ -439,10 +439,13 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                     type: req.status == WorkRequestStatus.completed
                         ? BadgeType.verified
                         : (req.status == WorkRequestStatus.cancelled ||
-                                req.status == WorkRequestStatus.disputed
+                                req.status == WorkRequestStatus.disputed ||
+                                req.isExpiredAt()
                             ? BadgeType.rejected
                             : BadgeType.confirmed),
-                    customLabel: req.status.label(isArabic: isAr),
+                    customLabel: req.isExpiredAt()
+                        ? (isAr ? 'منتهي الموعد' : 'Expired')
+                        : req.status.label(isArabic: isAr),
                   ),
                   Container(
                     padding: const EdgeInsetsDirectional.fromSTEB(5, 3, 10, 3),
@@ -1231,10 +1234,13 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
               ),
             ),
 
-          // Requester Cancel Request (before offer acceptance)
+          // Requester Cancel Request (open / offerReceived / offerSelected / accepted, non-expired)
           if (isRequester &&
+              !req.isExpiredAt() &&
               (req.status == WorkRequestStatus.open ||
-                  req.status == WorkRequestStatus.offerReceived))
+                  req.status == WorkRequestStatus.offerReceived ||
+                  req.status == WorkRequestStatus.offerSelected ||
+                  req.status == WorkRequestStatus.accepted))
             OutlinedButton.icon(
               key: const ValueKey('details_cancel_request_btn'),
               style: calmDangerStyle,
@@ -1528,7 +1534,9 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     required bool isAr,
   }) {
     final offers = provider.selectedOffers;
+    final isExpired = req.isExpiredAt();
     final canAccept = isRequester &&
+        !isExpired &&
         (req.status == WorkRequestStatus.open ||
             req.status == WorkRequestStatus.offerReceived);
 
@@ -1854,7 +1862,10 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                         ],
                       ),
                     ],
-                    if (isOwnerProvider && isPending) ...[
+                    if (isOwnerProvider &&
+                        isPending &&
+                        !isExpired &&
+                        !WorkRequestStatusMachine.isTerminal(req.status)) ...[
                       const SizedBox(height: 10),
                       OutlinedButton.icon(
                         key: ValueKey('withdraw_offer_btn_${offer.id}'),

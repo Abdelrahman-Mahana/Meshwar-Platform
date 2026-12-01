@@ -127,25 +127,18 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
     final settings = Provider.of<SettingsProvider?>(context);
     final isAr = settings?.isArabic ?? context.isArabic;
     final boardProvider = context.watch<BoardProvider>();
-    final activeAds = boardProvider.myAds
-        .where(
-          (a) =>
-              !a.isExpiredAt() &&
-              a.status != BoardAdStatus.completed &&
-              a.status != BoardAdStatus.expired &&
-              a.status != BoardAdStatus.cancelled,
-        )
-        .toList();
+    final now = DateTime.now();
+    bool isMyAdDone(BoardAdModel a) =>
+        a.isExpiredAt(now) ||
+        a.status == BoardAdStatus.completed ||
+        a.status == BoardAdStatus.expired ||
+        a.status == BoardAdStatus.cancelled ||
+        (boardProvider.isLinkedCatalogClosed(a) &&
+            a.status != BoardAdStatus.matched);
+    final activeAds =
+        boardProvider.myAds.where((a) => !isMyAdDone(a)).toList();
     final sentOffers = boardProvider.mySentOffers;
-    final completedAds = boardProvider.myAds
-        .where(
-          (a) =>
-              a.isExpiredAt() ||
-              a.status == BoardAdStatus.completed ||
-              a.status == BoardAdStatus.expired ||
-              a.status == BoardAdStatus.cancelled,
-        )
-        .toList();
+    final completedAds = boardProvider.myAds.where(isMyAdDone).toList();
 
     return Scaffold(
       backgroundColor: AppColors.slateBg,
@@ -352,12 +345,74 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                   ),
                 );
               },
-              onDelete: () => boardProvider.deleteMyAd(ad.id),
+              onDelete: ad.status == BoardAdStatus.completed
+                  ? null
+                  : () => _confirmCancelOrDeleteAd(
+                        context: context,
+                        boardProvider: boardProvider,
+                        ad: ad,
+                        isAr: isAr,
+                        cancelInsteadOfDelete: true,
+                      ),
             );
           },
         );
       },
     );
+  }
+
+  Future<void> _confirmCancelOrDeleteAd({
+    required BuildContext context,
+    required BoardProvider boardProvider,
+    required BoardAdModel ad,
+    required bool isAr,
+    required bool cancelInsteadOfDelete,
+  }) async {
+    if (ad.status == BoardAdStatus.completed) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dlgCtx) => AlertDialog(
+        title: Text(
+          cancelInsteadOfDelete
+              ? (isAr ? 'إلغاء الإعلان؟' : 'Cancel Ad?')
+              : (isAr ? 'حذف الإعلان؟' : 'Delete Ad?'),
+        ),
+        content: Text(
+          cancelInsteadOfDelete
+              ? (isAr
+                  ? 'سيتم إغلاق هذا الإعلان وإلغاء أي عروض معلقة عليه.'
+                  : 'This ad will be cancelled and any pending offers will be closed.')
+              : (isAr
+                  ? 'سيتم إزالة هذا الإعلان المنتهي من قائمتك نهائياً.'
+                  : 'This closed ad will be permanently removed from your list.'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dlgCtx).pop(false),
+            child: Text(isAr ? 'تراجع' : 'Keep'),
+          ),
+          TextButton(
+            key: ValueKey('confirm_my_ad_delete_${ad.id}'),
+            onPressed: () => Navigator.of(dlgCtx).pop(true),
+            child: Text(
+              cancelInsteadOfDelete
+                  ? (isAr ? 'تأكيد الإلغاء' : 'Cancel Ad')
+                  : (isAr ? 'حذف' : 'Delete'),
+              style: const TextStyle(
+                color: AppColors.danger,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    if (cancelInsteadOfDelete) {
+      await boardProvider.cancelMyAd(ad.id);
+    } else {
+      boardProvider.deleteMyAd(ad.id);
+    }
   }
 
   Widget _buildSentOffersList(
@@ -389,6 +444,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
       );
     }
 
+    final now = DateTime.now();
     return ListView.separated(
       itemCount: sentOffers.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -396,49 +452,62 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
         final ad = sentOffers[index];
         final offerStatus = (ad.myOfferStatus ?? 'pending').trim().toLowerCase();
         final isAccepted = offerStatus == 'accepted';
+        final isCancelledAd = ad.status == BoardAdStatus.cancelled;
         final isCompletedDeal =
-            isAccepted && ad.status == BoardAdStatus.completed;
+            !isCancelledAd && isAccepted && ad.status == BoardAdStatus.completed;
         final isMatchedDeal =
-            isAccepted && ad.status != BoardAdStatus.completed;
-        final isRejected =
-            offerStatus == 'rejected' || offerStatus == 'declined';
-        final isWithdrawn = offerStatus == 'withdrawn';
-        final isExpiredPending = !isAccepted &&
-            !isRejected &&
-            !isWithdrawn &&
-            (ad.isExpiredAt() ||
-                ad.status == BoardAdStatus.expired ||
-                ad.status == BoardAdStatus.cancelled ||
+            !isCancelledAd && isAccepted && ad.status == BoardAdStatus.matched;
+        final isOtherWinner = !isCancelledAd &&
+            !isAccepted &&
+            ((ad.acceptedOffererId != null &&
+                    ad.acceptedOffererId!.trim().isNotEmpty) ||
                 ad.status == BoardAdStatus.matched ||
                 ad.status == BoardAdStatus.completed);
-        final isPending =
-            !isAccepted && !isRejected && !isWithdrawn && !isExpiredPending;
+        final isRejected = !isCancelledAd &&
+            (offerStatus == 'rejected' ||
+                offerStatus == 'declined' ||
+                isOtherWinner);
+        final isWithdrawn = !isCancelledAd && offerStatus == 'withdrawn';
+        final isExpiredPending = !isCancelledAd &&
+            !isAccepted &&
+            !isRejected &&
+            !isWithdrawn &&
+            (ad.isExpiredAt(now) ||
+                ad.status == BoardAdStatus.expired ||
+                boardProvider.isLinkedCatalogClosed(ad));
+        final isPending = !isCancelledAd &&
+            !isAccepted &&
+            !isRejected &&
+            !isWithdrawn &&
+            !isExpiredPending;
 
-        final Color badgeColor = isAccepted
+        final Color badgeColor = (isCompletedDeal || isMatchedDeal)
             ? AppColors.emerald
-            : (isRejected || isExpiredPending)
+            : (isCancelledAd || isRejected || isExpiredPending)
                 ? AppColors.danger
                 : isWithdrawn
                     ? AppColors.textSecondary
                     : AppColors.warning;
-        final Color badgeBg = isAccepted
+        final Color badgeBg = (isCompletedDeal || isMatchedDeal)
             ? AppColors.emeraldSurface
-            : (isRejected || isExpiredPending)
+            : (isCancelledAd || isRejected || isExpiredPending)
                 ? AppColors.dangerBg
                 : isWithdrawn
                     ? AppColors.slateBg
                     : AppColors.warningBg;
-        final String badgeLabel = isCompletedDeal
-            ? (isAr ? 'مكتمل' : 'Completed')
-            : isMatchedDeal
-                ? (isAr ? 'متطابق' : 'Matched')
-                : isRejected
-                    ? (isAr ? 'مرفوض' : 'Declined')
-                    : isWithdrawn
-                        ? (isAr ? 'مسحوب' : 'Withdrawn')
-                        : isExpiredPending
-                            ? (isAr ? 'منتهي الصلاحية' : 'Expired')
-                            : (isAr ? 'بانتظار الرد' : 'Pending');
+        final String badgeLabel = isCancelledAd
+            ? (isAr ? 'ملغي' : 'Cancelled')
+            : isCompletedDeal
+                ? (isAr ? 'مكتمل' : 'Completed')
+                : isMatchedDeal
+                    ? (isAr ? 'متطابق' : 'Matched')
+                    : isRejected
+                        ? (isAr ? 'مرفوض' : 'Declined')
+                        : isWithdrawn
+                            ? (isAr ? 'مسحوب' : 'Withdrawn')
+                            : isExpiredPending
+                                ? (isAr ? 'منتهي الصلاحية' : 'Expired')
+                                : (isAr ? 'بانتظار الرد' : 'Pending');
 
         return MashwarFadeSlideIn(
           offsetY: 10,
@@ -448,7 +517,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(AppDimens.radiusCard),
               border: Border.all(
-                color: isAccepted
+                color: (isCompletedDeal || isMatchedDeal)
                     ? AppColors.emerald.withValues(alpha: 0.45)
                     : AppColors.slateBorder,
               ),
@@ -533,7 +602,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (!isRejected) ...[
+                        if (isPending || isMatchedDeal || isCompletedDeal) ...[
                           IconButton(
                             visualDensity: VisualDensity.compact,
                             tooltip: isAr ? 'الخريطة' : 'Google Maps',
@@ -636,6 +705,12 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                               ),
                             ),
                           ),
+                        ] else if (isCancelledAd) ...[
+                          Text(
+                            isAr ? 'تم إلغاء الإعلان' : 'Ad cancelled',
+                            style: AppTypography.label(color: AppColors.danger)
+                                .copyWith(fontWeight: FontWeight.w700),
+                          ),
                         ] else if (isCompletedDeal) ...[
                           Text(
                             isAr ? 'تم التنفيذ' : 'Completed',
@@ -716,13 +791,22 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
         return _buildAdCard(
           context: context,
           ad: ad,
-          typeLabel: isAr ? 'مكتمل' : 'Completed',
+          typeLabel: ad.typeTitle(isAr),
           route: context.trRoute('${ad.fromCity} ← ${ad.toCity}'),
           details: '${ad.timeText} · ${ad.description}',
           priceText: '${ad.myOfferPrice ?? ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
           offersCount: 0,
           isAr: isAr,
-          onDelete: () => boardProvider.deleteMyAd(ad.id),
+          isLinkedClosed: boardProvider.isLinkedCatalogClosed(ad),
+          onDelete: ad.status == BoardAdStatus.completed
+              ? null
+              : () => _confirmCancelOrDeleteAd(
+                    context: context,
+                    boardProvider: boardProvider,
+                    ad: ad,
+                    isAr: isAr,
+                    cancelInsteadOfDelete: false,
+                  ),
         );
       },
     );
@@ -737,6 +821,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
     required String priceText,
     required int offersCount,
     required bool isAr,
+    bool isLinkedClosed = false,
     VoidCallback? onTap,
     VoidCallback? onComplete,
     VoidCallback? onDelete,
@@ -779,7 +864,11 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                         MashwarBadge(
                           type: ad.status == BoardAdStatus.matched
                               ? BadgeType.confirmed
-                              : (ad.status == BoardAdStatus.completed
+                              : (ad.status == BoardAdStatus.completed ||
+                                      (isLinkedClosed &&
+                                          ad.status != BoardAdStatus.cancelled &&
+                                          ad.status != BoardAdStatus.expired &&
+                                          !ad.isExpiredAt())
                                   ? BadgeType.verified
                                   : (ad.status == BoardAdStatus.expired ||
                                           ad.status == BoardAdStatus.cancelled ||
@@ -795,7 +884,9 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                                       : (ad.status == BoardAdStatus.expired ||
                                               ad.isExpiredAt()
                                           ? (isAr ? 'منتهي الصلاحية' : 'Expired')
-                                          : (isAr ? 'نشط' : 'Active')))),
+                                          : (isLinkedClosed
+                                              ? (isAr ? 'مكتمل' : 'Completed')
+                                              : (isAr ? 'نشط' : 'Active'))))),
                         ),
                         const SizedBox(width: 6),
                         InkWell(
@@ -873,15 +964,20 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                                 ? (isAr
                                     ? 'تم التطابق والاتفاق · اضغط لإتمام التنفيذ'
                                     : 'Matched & agreed · Tap to mark completed')
-                                : (ad.status == BoardAdStatus.completed ||
-                                        ad.status == BoardAdStatus.expired ||
-                                        ad.isExpiredAt()
+                                : (ad.status == BoardAdStatus.cancelled
                                     ? (isAr
-                                        ? 'تم إغلاق الإعلان'
-                                        : 'Listing closed')
-                                    : (isAr
-                                        ? 'لا توجد عروض واردة بعد · اضغط للعرض'
-                                        : 'No offers yet · Tap to inspect'))),
+                                        ? 'تم إلغاء الإعلان'
+                                        : 'Ad cancelled')
+                                    : (ad.status == BoardAdStatus.completed ||
+                                            ad.status == BoardAdStatus.expired ||
+                                            ad.isExpiredAt() ||
+                                            isLinkedClosed
+                                        ? (isAr
+                                            ? 'تم إغلاق الإعلان'
+                                            : 'Listing closed')
+                                        : (isAr
+                                            ? 'لا توجد عروض واردة بعد · اضغط للعرض'
+                                            : 'No offers yet · Tap to inspect')))),
                         style: AppTypography.label(
                           color: offersCount > 0
                               ? AppColors.teal
@@ -1143,10 +1239,16 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
     final isMatched = liveAd != null && liveAd.status == BoardAdStatus.matched;
     final isCompleted =
         liveAd != null && liveAd.status == BoardAdStatus.completed;
+    final isCancelled =
+        liveAd != null && liveAd.status == BoardAdStatus.cancelled;
     final isExpired = liveAd != null &&
+        !isCancelled &&
         (liveAd.status == BoardAdStatus.expired ||
-            liveAd.status == BoardAdStatus.cancelled ||
-            liveAd.isExpiredAt());
+            liveAd.isExpiredAt() ||
+            (boardProvider != null &&
+                boardProvider.isLinkedCatalogClosed(liveAd) &&
+                !isMatched &&
+                !isCompleted));
     final isAuthor = liveAd != null &&
         ((liveAd.authorId != null && liveAd.authorId!.trim().isNotEmpty)
             ? liveAd.isOwnedBy(currentUid)
@@ -1403,17 +1505,49 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
           style: AppTypography.title(),
         ),
         actions: [
-          if (widget.ad != null)
+          if (liveAd != null && isAuthor && !isCompleted && !isCancelled)
             IconButton(
-              tooltip: isAr ? 'حذف الإعلان' : 'Cancel Ad',
+              key: const ValueKey('board_offers_cancel_ad_btn'),
+              tooltip: isAr ? 'إلغاء الإعلان' : 'Cancel Ad',
               icon: const Icon(
                 Icons.delete_outline_rounded,
                 color: AppColors.danger,
               ),
-              onPressed: () {
-                Provider.of<BoardProvider?>(context, listen: false)
-                    ?.deleteMyAd(widget.ad!.id);
-                Navigator.of(context).pop();
+              onPressed: () async {
+                final bp = Provider.of<BoardProvider?>(context, listen: false);
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dlgCtx) => AlertDialog(
+                    title: Text(isAr ? 'إلغاء الإعلان؟' : 'Cancel Ad?'),
+                    content: Text(
+                      isAr
+                          ? 'سيتم إلغاء هذا الإعلان وإغلاق أي عروض معلقة عليه.'
+                          : 'This ad will be cancelled and any pending offers will be closed.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(dlgCtx).pop(false),
+                        child: Text(isAr ? 'تراجع' : 'Keep'),
+                      ),
+                      TextButton(
+                        key: const ValueKey('confirm_board_offers_cancel_btn'),
+                        onPressed: () => Navigator.of(dlgCtx).pop(true),
+                        child: Text(
+                          isAr ? 'تأكيد الإلغاء' : 'Cancel Ad',
+                          style: const TextStyle(
+                            color: AppColors.danger,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed != true || !context.mounted) return;
+                await bp?.cancelMyAd(liveAd!.id);
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                }
               },
             ),
         ],
@@ -1527,17 +1661,17 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  if (isMatched || isCompleted || isExpired) ...[
+                  if (isMatched || isCompleted || isCancelled || isExpired) ...[
                     Container(
                       key: const ValueKey('board_offers_status_banner'),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: isExpired
+                        color: (isCancelled || isExpired)
                             ? AppColors.dangerBg
                             : AppColors.tealSurface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: isExpired
+                          color: (isCancelled || isExpired)
                               ? AppColors.danger.withValues(alpha: 0.35)
                               : AppColors.teal.withValues(alpha: 0.35),
                         ),
@@ -1548,31 +1682,37 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                           Row(
                             children: [
                               MashwarBadge(
-                                type: isExpired
+                                type: (isCancelled || isExpired)
                                     ? BadgeType.rejected
                                     : (isCompleted
                                         ? BadgeType.verified
                                         : BadgeType.confirmed),
-                                customLabel: isExpired
-                                    ? (isAr ? 'منتهي الصلاحية' : 'Expired')
-                                    : (isCompleted
-                                        ? (isAr ? 'مكتمل' : 'Completed')
-                                        : (isAr ? 'متطابق' : 'Matched')),
+                                customLabel: isCancelled
+                                    ? (isAr ? 'ملغي' : 'Cancelled')
+                                    : (isExpired
+                                        ? (isAr ? 'منتهي الصلاحية' : 'Expired')
+                                        : (isCompleted
+                                            ? (isAr ? 'مكتمل' : 'Completed')
+                                            : (isAr ? 'متطابق' : 'Matched'))),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  isExpired
+                                  isCancelled
                                       ? (isAr
-                                          ? 'انتهت صلاحية هذا الإعلان وتم إيقاف استقبال العروض'
-                                          : 'This ad has expired and no longer accepts offers')
-                                      : isCompleted
+                                          ? 'تم إلغاء هذا الإعلان وإيقاف استقبال العروض'
+                                          : 'This ad was cancelled and no longer accepts offers')
+                                      : isExpired
                                           ? (isAr
-                                              ? 'تم إتمام هذا الاتفاق بنجاح للطرفين'
-                                              : 'This agreement has been completed for both parties')
-                                          : (isAr
-                                              ? 'تم التطابق${liveAd.acceptedOffererName != null && liveAd.acceptedOffererName!.trim().isNotEmpty ? " مع ${liveAd.acceptedOffererName}" : ""} — أتم التنفيذ بعد التسليم'
-                                              : 'Matched${liveAd.acceptedOffererName != null && liveAd.acceptedOffererName!.trim().isNotEmpty ? " with ${liveAd.acceptedOffererName}" : ""} — mark completed after handover'),
+                                              ? 'انتهت صلاحية هذا الإعلان وتم إيقاف استقبال العروض'
+                                              : 'This ad has expired and no longer accepts offers')
+                                          : isCompleted
+                                              ? (isAr
+                                                  ? 'تم إتمام هذا الاتفاق بنجاح للطرفين'
+                                                  : 'This agreement has been completed for both parties')
+                                              : (isAr
+                                                  ? 'تم التطابق${liveAd.acceptedOffererName != null && liveAd.acceptedOffererName!.trim().isNotEmpty ? " مع ${liveAd.acceptedOffererName}" : ""} — أتم التنفيذ بعد التسليم'
+                                                  : 'Matched${liveAd.acceptedOffererName != null && liveAd.acceptedOffererName!.trim().isNotEmpty ? " with ${liveAd.acceptedOffererName}" : ""} — mark completed after handover'),
                                   style: AppTypography.bodySmall(
                                     color: AppColors.navy,
                                   ).copyWith(fontWeight: FontWeight.w700),

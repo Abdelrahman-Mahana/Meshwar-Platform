@@ -229,6 +229,7 @@ class _MashwarAppState extends State<MashwarApp> {
     _effectiveBoard.syncLinkedCatalogStates(
       closedRideIds: _effectiveRides.closedOrFullRideIds,
       closedParcelIds: _effectiveParcels.closedOrMatchedParcelIds,
+      permanentlyClosedRideIds: _effectiveRides.permanentlyClosedRideIds,
     );
   }
 

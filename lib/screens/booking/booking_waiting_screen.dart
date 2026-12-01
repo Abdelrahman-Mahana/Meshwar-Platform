@@ -149,7 +149,10 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
   void _handleCancelRequest(bool isAr) {
     _cancelTimers();
     final rides = context.read<RidesProvider?>();
-    rides?.cancelBooking(bookingId: rides.bookingForRide(widget.ride.id)?.id);
+    rides?.cancelBooking(
+      bookingId: rides.bookingForRide(widget.ride.id)?.id,
+      reason: 'passenger_cancelled',
+    );
     final messenger = ScaffoldMessenger.maybeOf(context);
     Navigator.of(context).popUntil((route) => route.isFirst);
     messenger?.showSnackBar(
@@ -402,6 +405,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                   final rides = context.read<RidesProvider?>();
                   rides?.cancelBooking(
                     bookingId: rides.bookingForRide(widget.ride.id)?.id,
+                    reason: 'passenger_cancelled',
                   );
                   Navigator.of(context).popUntil((route) => route.isFirst);
                 },

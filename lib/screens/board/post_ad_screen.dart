@@ -121,19 +121,93 @@ class PostAdScreen extends StatefulWidget {
       return resolvedSlot;
     }
 
-    // 4. Generic "Today" / "Tonight" / "Tomorrow" slots without clock digits
+    // 4. Weekday / Today / Tomorrow slots without explicit clock digits
+    const weekdayTokens = <String, int>{
+      'الاثنين': DateTime.monday,
+      'الإثنين': DateTime.monday,
+      'monday': DateTime.monday,
+      'الثلاثاء': DateTime.tuesday,
+      'tuesday': DateTime.tuesday,
+      'الأربعاء': DateTime.wednesday,
+      'الاربعاء': DateTime.wednesday,
+      'wednesday': DateTime.wednesday,
+      'الخميس': DateTime.thursday,
+      'thursday': DateTime.thursday,
+      'الجمعة': DateTime.friday,
+      'friday': DateTime.friday,
+      'السبت': DateTime.saturday,
+      'saturday': DateTime.saturday,
+      'الأحد': DateTime.sunday,
+      'الاحد': DateTime.sunday,
+      'sunday': DateTime.sunday,
+    };
+
+    (int, int, int) resolvePeriodSlot(String s) {
+      if (s.contains('قبل الظهر') ||
+          s.contains('before noon') ||
+          s.contains('late morning')) {
+        return (12, 30, 0);
+      }
+      if (s.contains('بعد الظهر') ||
+          s.contains('عصر') ||
+          s.contains('ظهر') ||
+          s.contains('afternoon')) {
+        return (15, 0, 0);
+      }
+      if (s.contains('صباح') || s.contains('morning')) {
+        return (13, 0, 0);
+      }
+      if (s.contains('مساء') ||
+          s.contains('ليل') ||
+          s.contains('evening') ||
+          s.contains('tonight') ||
+          s.contains('night')) {
+        return (21, 0, 0);
+      }
+      return (23, 59, 59);
+    }
+
+    int? matchedWeekday;
+    for (final entry in weekdayTokens.entries) {
+      if (normDigits.contains(entry.key)) {
+        matchedWeekday = entry.value;
+        break;
+      }
+    }
+    if (matchedWeekday != null) {
+      final todayStart = DateTime(ref.year, ref.month, ref.day);
+      final delta = (matchedWeekday - todayStart.weekday) % 7;
+      final base = todayStart.add(Duration(days: delta));
+      final (hh, mm, ss) = resolvePeriodSlot(normDigits);
+      var candidate = DateTime(base.year, base.month, base.day, hh, mm, ss);
+      if (delta == 0 && candidate.isBefore(ref)) {
+        candidate = candidate.add(const Duration(days: 7));
+      }
+      return candidate;
+    }
+
     final todayEnd = DateTime(ref.year, ref.month, ref.day, 23, 59, 59);
     if (normDigits.contains('غد') || normDigits.contains('tomorrow')) {
-      final tmr = todayEnd.add(const Duration(days: 1));
-      if (normDigits.contains('صباح') || normDigits.contains('morning')) {
-        return DateTime(tmr.year, tmr.month, tmr.day, 13, 0);
-      }
-      return tmr;
+      final tmr = DateTime(ref.year, ref.month, ref.day).add(
+        const Duration(days: 1),
+      );
+      final (hh, mm, ss) = resolvePeriodSlot(normDigits);
+      return DateTime(tmr.year, tmr.month, tmr.day, hh, mm, ss);
     }
     if (normDigits.contains('اليوم') ||
         normDigits.contains('today') ||
         normDigits.contains('tonight') ||
+        normDigits.contains('قبل الظهر') ||
+        normDigits.contains('بعد الظهر') ||
         normDigits.contains('مساء')) {
+      if (normDigits.contains('قبل الظهر') ||
+          normDigits.contains('before noon')) {
+        return DateTime(ref.year, ref.month, ref.day, 12, 30);
+      }
+      if (normDigits.contains('بعد الظهر') ||
+          normDigits.contains('afternoon')) {
+        return DateTime(ref.year, ref.month, ref.day, 15, 0);
+      }
       return todayEnd.isAfter(ref)
           ? todayEnd
           : ref.add(const Duration(hours: 6));

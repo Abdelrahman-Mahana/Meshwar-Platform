@@ -17,6 +17,7 @@ import '../../data/models/parcel_model.dart';
 import '../../data/services/google_maps_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/parcels_provider.dart';
+import '../../state/rides_provider.dart';
 import '../chat/chat_screen.dart';
 import 'parcel_dispute_screen.dart';
 import 'pickup_code_dialog.dart';
@@ -289,6 +290,18 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     final isRejected = _isRejected || liveParcel.declinedByCarrier;
     final isDisputed = liveParcel.isDisputed ||
         (parcelsProvider?.isParcelDisputed(liveParcel.id) ?? false);
+    final ridesProvider = context.watch<RidesProvider?>();
+    final linkedRide =
+        (liveParcel.rideId != null && liveParcel.rideId!.trim().isNotEmpty)
+            ? ridesProvider?.rideById(liveParcel.rideId!)
+            : null;
+    final isLinkedRideClosed = linkedRide != null &&
+        (linkedRide.status != 'active' || linkedRide.isExpiredAt());
+    final isExpired = !isDisputed &&
+        !isRejected &&
+        !isCancelled &&
+        currentStatus == ParcelStatusStep.requested &&
+        (liveParcel.isExpiredAt() || isLinkedRideClosed);
     final currentUid = authProvider?.user.id.trim();
     final isExplicitCarrier = currentUid != null &&
         currentUid.isNotEmpty &&
@@ -302,14 +315,22 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
         liveParcel.senderId!.trim().isNotEmpty &&
         currentUid != liveParcel.senderId!.trim() &&
         (liveParcel.driverId == null || liveParcel.driverId!.trim().isEmpty) &&
+        !isDisputed &&
         currentStatus == ParcelStatusStep.requested;
     final isCarrier = isExplicitCarrier || isOpenCarrierViewer;
 
     if (isRejected) {
-      return _buildRejectedView(isAr, declineReason: liveParcel.declineReason);
+      return _buildRejectedView(
+        isAr,
+        isCarrier: isCarrier,
+        declineReason: liveParcel.declineReason,
+      );
     }
     if (isCancelled) {
-      return _buildCancelledView(isAr);
+      return _buildCancelledView(isAr, isCarrier: isCarrier);
+    }
+    if (isExpired) {
+      return _buildExpiredView(isAr, isCarrier: isCarrier);
     }
 
     final hasTraveler = liveParcel.hasAssignedTraveler;
@@ -516,14 +537,14 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                         type: AlertBannerType.warning,
                       ),
                       const SizedBox(height: 12),
+                    ] else ...[
+                      _buildStatusBanner(
+                        isAr,
+                        status: currentStatus,
+                        hasTraveler: hasTraveler,
+                      ),
+                      const SizedBox(height: 12),
                     ],
-
-                    _buildStatusBanner(
-                      isAr,
-                      status: currentStatus,
-                      hasTraveler: hasTraveler,
-                    ),
-                    const SizedBox(height: 12),
 
                     // Live Corridor Map & In-App Full-Screen Google Maps Route Tracking
                     Builder(
@@ -545,7 +566,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
 
                     // Role-Aware Dual-OTP Section:
                     // Strictly locked behind accepted+ status; Carrier NEVER sees plain-text OTP digits.
-                    if (isCarrier) ...[
+                    if (!isDisputed && isCarrier) ...[
                       _buildCarrierControlsCard(
                         context,
                         liveParcel: liveParcel,
@@ -555,7 +576,8 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                         isAr: isAr,
                       ),
                       const SizedBox(height: 14),
-                    ] else if (currentStatus == ParcelStatusStep.requested) ...[
+                    ] else if (!isDisputed &&
+                        currentStatus == ParcelStatusStep.requested) ...[
                       MashwarSectionCard(
                         key: const ValueKey('parcel_waiting_approval_card'),
                         borderRadius: 16,
@@ -605,7 +627,8 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                    ] else if (currentStatus.index >=
+                    ] else if (!isDisputed &&
+                        currentStatus.index >=
                             ParcelStatusStep.accepted.index &&
                         (currentStatus == ParcelStatusStep.accepted ||
                             deliveryDigits != null)) ...[
@@ -890,6 +913,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                       isAr,
                       hasTraveler: hasTraveler,
                       isCarrier: isCarrier,
+                      isDisputed: isDisputed,
                     ),
                     const SizedBox(height: 24),
                   ],
@@ -1315,7 +1339,15 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     bool isAr, {
     required bool hasTraveler,
     required bool isCarrier,
+    required bool isDisputed,
   }) {
+    if (isDisputed) {
+      return MashwarButton(
+        text: isAr ? 'رجوع' : 'Back',
+        variant: MashwarButtonVariant.secondary,
+        onPressed: () => Navigator.of(context).pop(),
+      );
+    }
     if (status == ParcelStatusStep.requested && !isCarrier) {
       return MashwarButton(
         text: isAr ? 'إلغاء طلب الشحن' : 'Cancel Parcel Request',
@@ -1496,7 +1528,11 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     );
   }
 
-  Widget _buildRejectedView(bool isAr, {String? declineReason}) {
+  Widget _buildRejectedView(
+    bool isAr, {
+    required bool isCarrier,
+    String? declineReason,
+  }) {
     final cleanReason = declineReason?.trim() ?? '';
     return Scaffold(
       backgroundColor: Colors.white,
@@ -1525,24 +1561,35 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                isAr
-                    ? 'تعذّر قبول الطرد من هذا المسافر'
-                    : 'Traveler could not take parcel',
+                isCarrier
+                    ? (isAr
+                        ? 'تم رفض طلب نقل الطرد'
+                        : 'Parcel Request Declined')
+                    : (isAr
+                        ? 'تعذّر قبول الطرد من هذا المسافر'
+                        : 'Traveler could not take parcel'),
                 style: AppTypography.largeTitle(),
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
                 cleanReason.isNotEmpty
                     ? cleanReason
-                    : (isAr
-                        ? 'يمكنك اختيار مسافر آخر على نفس المسار بضغطة واحدة.'
-                        : 'You can pick another traveler heading along the same route.'),
+                    : (isCarrier
+                        ? (isAr
+                            ? 'تم إشعار المرسل بعدم إمكانية نقل هذا الطرد.'
+                            : 'The sender was notified that you declined this parcel request.')
+                        : (isAr
+                            ? 'يمكنك اختيار مسافر آخر على نفس المسار بضغطة واحدة.'
+                            : 'You can pick another traveler heading along the same route.')),
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySecondary(),
               ),
               const Spacer(flex: 4),
               MashwarButton(
-                text: isAr ? 'ابحث عن مسافر آخر' : 'Find Another Traveler',
+                text: isCarrier
+                    ? (isAr ? 'رجوع' : 'Back')
+                    : (isAr ? 'ابحث عن مسافر آخر' : 'Find Another Traveler'),
                 onPressed: () => Navigator.of(context).pop(),
               ),
               const SizedBox(height: 24),
@@ -1553,7 +1600,65 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     );
   }
 
-  Widget _buildCancelledView(bool isAr) {
+  Widget _buildExpiredView(bool isAr, {required bool isCarrier}) {
+    return Scaffold(
+      key: const ValueKey('parcel_expired_view'),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.navy,
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppDimens.space24),
+          child: Column(
+            children: [
+              const Spacer(flex: 3),
+              const Icon(
+                Icons.schedule_rounded,
+                size: 72,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                isAr ? 'انتهى موعد طلب الطرد' : 'Parcel Request Expired',
+                style: AppTypography.largeTitle(),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                isCarrier
+                    ? (isAr
+                        ? 'انتهت صلاحية هذا الطلب أو أُغلقت الرحلة المرتبطة به ولم يعد متاحاً للقبول.'
+                        : 'This parcel request expired or its linked trip closed and can no longer be accepted.')
+                    : (isAr
+                        ? 'انتهى موعد هذا الطلب دون تأكيد ناقل. يمكنك إرسال طلب جديد على مسار نشط.'
+                        : 'This request expired before carrier confirmation. You can create a new parcel request.'),
+                textAlign: TextAlign.center,
+                style: AppTypography.bodySecondary(),
+              ),
+              const Spacer(flex: 4),
+              MashwarButton(
+                text: isAr ? 'رجوع' : 'Back',
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCancelledView(bool isAr, {bool isCarrier = false}) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -1586,17 +1691,28 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                isAr
-                    ? 'ألغيت طلب الشحن بنجاح ولم يتم احتساب أي رسوم.'
-                    : 'You cancelled the parcel request with zero charges.',
+                isCarrier
+                    ? (isAr
+                        ? 'قام المرسل بإلغاء طلب الشحن هذا.'
+                        : 'The sender cancelled this parcel request.')
+                    : (isAr
+                        ? 'ألغيت طلب الشحن بنجاح ولم يتم احتساب أي رسوم.'
+                        : 'You cancelled the parcel request with zero charges.'),
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySecondary(),
               ),
               const Spacer(flex: 4),
               MashwarButton(
-                text: isAr ? 'الرجوع للرئيسية' : 'Back to Home',
-                onPressed: () =>
-                    Navigator.of(context).popUntil((route) => route.isFirst),
+                text: isCarrier
+                    ? (isAr ? 'رجوع' : 'Back')
+                    : (isAr ? 'الرجوع للرئيسية' : 'Back to Home'),
+                onPressed: () {
+                  if (isCarrier) {
+                    Navigator.of(context).pop();
+                  } else {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  }
+                },
               ),
               const SizedBox(height: 24),
             ],

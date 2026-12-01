@@ -1059,7 +1059,9 @@ class WorksiteProvider extends ChangeNotifier {
         } else {
           fetched = await _worksiteRepo.listRequests(limit: limit);
         }
-        if (uid != null && uid.isNotEmpty) {
+        if (uid != null &&
+            uid.isNotEmpty &&
+            (hasActiveRepoFilters || fetched.length >= limit)) {
           final scopedById = <String, WorkRequest>{};
           try {
             final mine = await _worksiteRepo.listRequests(

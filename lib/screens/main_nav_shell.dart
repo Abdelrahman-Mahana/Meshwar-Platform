@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -59,7 +60,19 @@ import 'worksite/work_requests_feed_screen.dart';
 /// 4. `نشاطي` / `My Activity` (Unified multi-service activity hub)
 /// 5. `حسابي` / `Account` (Clean international account hub)
 class MainNavShell extends StatefulWidget {
-  const MainNavShell({super.key});
+  const MainNavShell({
+    super.key,
+    this.enableLiveClockTicker,
+    this.nowBuilder,
+  });
+
+  /// Optional override for tests. When `null`, a 30s live clock ticker runs
+  /// automatically in real Firebase runtime (`isFirebaseRuntimeActive && !useDevMocks`
+  /// with an initialized `Firebase.apps`).
+  final bool? enableLiveClockTicker;
+
+  /// Optional clock source for deterministic widget tests (`binding.clock.now`).
+  final DateTime Function()? nowBuilder;
 
   static bool switchToTab(BuildContext context, int tabIndex) {
     final state = context.findAncestorStateOfType<_MainNavShellState>();
@@ -83,9 +96,28 @@ class _MainNavShellState extends State<MainNavShell> {
   RidesProvider? _fallbackRidesProvider;
   ParcelsProvider? _fallbackParcelsProvider;
   BoardProvider? _fallbackBoardProvider;
-  bool _didAttemptInitialSync = false;
+  Timer? _activityClockTimer;
+  String? _lastSyncedUid;
   Set<String> _lastSyncedClosedRideIds = const <String>{};
   Set<String> _lastSyncedClosedParcelIds = const <String>{};
+  Set<String> _lastSyncedPermanentlyClosedRideIds = const <String>{};
+
+  static bool get _hasInitializedFirebaseApp {
+    try {
+      return Firebase.apps.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool get _shouldRunLiveClockTicker {
+    if (widget.enableLiveClockTicker != null) {
+      return widget.enableLiveClockTicker!;
+    }
+    return AppEnvironment.isFirebaseRuntimeActive &&
+        !AppEnvironment.useDevMocks &&
+        _hasInitializedFirebaseApp;
+  }
 
   Future<void> _refreshMyActivityData({
     required WorksiteProvider? worksite,
@@ -169,23 +201,16 @@ class _MainNavShellState extends State<MainNavShell> {
     return _fallbackBoardProvider ??= BoardProvider();
   }
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _didAttemptInitialSync) return;
-      _didAttemptInitialSync = true;
-      final ws = context.read<WorksiteProvider?>();
-      final rides = context.read<RidesProvider?>();
-      final parcels = context.read<ParcelsProvider?>();
-      final board = context.read<BoardProvider?>();
-      final auth = context.read<AuthProvider?>();
-
-      final uid = ws?.currentUserId ?? auth?.user.id ?? '';
+  void _syncUserSessionData({
+    required WorksiteProvider? ws,
+    required RidesProvider? rides,
+    required ParcelsProvider? parcels,
+    required BoardProvider? board,
+    required String cleanUid,
+    required bool isInitialMount,
+  }) {
+    if (isInitialMount) {
       rides?.loadRides();
-      if (uid.trim().isNotEmpty) {
-        rides?.loadDriverBookings(driverId: uid.trim());
-      }
       parcels?.loadParcels();
       if (board != null) {
         unawaited(
@@ -198,25 +223,69 @@ class _MainNavShellState extends State<MainNavShell> {
           }(),
         );
       }
-
-      if (ws != null) {
-        if (ws.allLoadedRequests.isEmpty && !ws.isLoading && !ws.hasError) {
-          ws.loadRequests();
-        }
-        ws.loadMySubmittedOffers(
-          providerId: uid.trim().isNotEmpty ? uid.trim() : null,
-        );
-        ws.loadNotifications();
-        if (uid.isNotEmpty && ws.providerProfile == null) {
-          ws.loadProviderProfile(uid);
-          ws.loadSavedWorksites(uid);
-        }
+      if (ws != null &&
+          ws.allLoadedRequests.isEmpty &&
+          !ws.isLoading &&
+          !ws.hasError) {
+        ws.loadRequests();
       }
+    }
+
+    if (cleanUid.isNotEmpty) {
+      rides?.loadDriverBookings(driverId: cleanUid);
+    }
+    if (ws != null) {
+      ws.loadMySubmittedOffers(
+        providerId: cleanUid.isNotEmpty ? cleanUid : null,
+      );
+      ws.loadNotifications();
+      if (cleanUid.isNotEmpty && ws.providerProfile == null) {
+        ws.loadProviderProfile(cleanUid);
+        ws.loadSavedWorksites(cleanUid);
+      }
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (_shouldRunLiveClockTicker) {
+      _activityClockTimer = Timer.periodic(
+        const Duration(seconds: 30),
+        (timer) {
+          if (!mounted) {
+            timer.cancel();
+            return;
+          }
+          setState(() {});
+        },
+      );
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _lastSyncedUid != null) return;
+      final ws = context.read<WorksiteProvider?>();
+      final rides = context.read<RidesProvider?>();
+      final parcels = context.read<ParcelsProvider?>();
+      final board = context.read<BoardProvider?>();
+      final auth = context.read<AuthProvider?>();
+
+      final cleanUid = (ws?.currentUserId ?? auth?.user.id ?? '').trim();
+      _lastSyncedUid = cleanUid;
+      _syncUserSessionData(
+        ws: ws,
+        rides: rides,
+        parcels: parcels,
+        board: board,
+        cleanUid: cleanUid,
+        isInitialMount: true,
+      );
     });
   }
 
   @override
   void dispose() {
+    _activityClockTimer?.cancel();
+    _activityClockTimer = null;
     _fallbackWorksiteProvider?.dispose();
     _fallbackRidesProvider?.dispose();
     _fallbackParcelsProvider?.dispose();
@@ -375,24 +444,66 @@ class _MainNavShellState extends State<MainNavShell> {
     final chat = context.watch<ChatProvider?>();
     final isAr = settings.isArabic;
 
+    final activeSyncUid = (worksite.currentUserId ?? auth.user.id).trim();
+    if (_lastSyncedUid != null && _lastSyncedUid != activeSyncUid) {
+      _lastSyncedUid = activeSyncUid;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _syncUserSessionData(
+          ws: worksite,
+          rides: rides,
+          parcels: parcels,
+          board: board,
+          cleanUid: activeSyncUid,
+          isInitialMount: false,
+        );
+      });
+    }
+
     final closedRideIds = rides.closedOrFullRideIds;
     final closedParcelIds = parcels.closedOrMatchedParcelIds;
+    final permanentlyClosedRideIds = rides.permanentlyClosedRideIds;
     if (!setEquals(closedRideIds, _lastSyncedClosedRideIds) ||
-        !setEquals(closedParcelIds, _lastSyncedClosedParcelIds)) {
+        !setEquals(closedParcelIds, _lastSyncedClosedParcelIds) ||
+        !setEquals(
+          permanentlyClosedRideIds,
+          _lastSyncedPermanentlyClosedRideIds,
+        )) {
       _lastSyncedClosedRideIds = closedRideIds;
       _lastSyncedClosedParcelIds = closedParcelIds;
+      _lastSyncedPermanentlyClosedRideIds = permanentlyClosedRideIds;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         board.syncLinkedCatalogStates(
           closedRideIds: rides.closedOrFullRideIds,
           closedParcelIds: parcels.closedOrMatchedParcelIds,
+          permanentlyClosedRideIds: rides.permanentlyClosedRideIds,
         );
       });
     }
 
-    final nowForBadges = DateTime.now();
-    final currentUid = worksite.currentUserId ??
-        (auth.user.id.isNotEmpty ? auth.user.id : null);
+    final missingParcelRideIds = parcels.parcels
+        .where((p) =>
+            p.status == ParcelStatusStep.requested &&
+            !p.isCancelled &&
+            !p.declinedByCarrier &&
+            !p.isDisputed &&
+            p.rideId != null &&
+            p.rideId!.trim().isNotEmpty &&
+            rides.rideById(p.rideId!) == null)
+        .map((p) => p.rideId!.trim())
+        .toSet();
+    if (missingParcelRideIds.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(rides.hydrateRidesByIds(missingParcelRideIds));
+      });
+    }
+
+    final now = (widget.nowBuilder ?? DateTime.now)();
+    final currentUid = worksite.currentUserId?.trim().isNotEmpty == true
+        ? worksite.currentUserId!.trim()
+        : (auth.user.id.trim().isNotEmpty ? auth.user.id.trim() : null);
     final unreadNotificationsCount =
         currentUid == null ? 0 : worksite.unreadNotificationsCount;
     final unreadMessagesCount =
@@ -402,36 +513,74 @@ class _MainNavShellState extends State<MainNavShell> {
     final supplyAttentionCount = currentUid == null
         ? 0
         : worksite.allLoadedRequests.where((r) {
+            if (WorkRequestStatusMachine.isTerminal(r.status)) return false;
             if ((r.status == WorkRequestStatus.open ||
-                    r.status == WorkRequestStatus.offerReceived) &&
+                    r.status == WorkRequestStatus.offerReceived ||
+                    r.status == WorkRequestStatus.offerSelected) &&
                 (r.assignedProviderId == null ||
                     r.assignedProviderId!.trim().isEmpty) &&
-                r.isExpiredAt(nowForBadges)) {
+                r.isExpiredAt(now)) {
               return false;
             }
             if (r.requesterId == currentUid) {
-              return r.status == WorkRequestStatus.offerReceived ||
+              return (r.status == WorkRequestStatus.offerReceived &&
+                      r.offerCount > 0) ||
                   r.status == WorkRequestStatus.deliveredPendingConfirmation;
             }
-            if (r.assignedProviderId == currentUid) {
+            if (r.assignedProviderId?.trim() == currentUid) {
               return r.status == WorkRequestStatus.deliveredPendingConfirmation;
             }
             return false;
           }).length;
     final activeParcelsAttention = currentUid == null
         ? 0
-        : parcels.parcels
-            .where((p) =>
-                p.status != ParcelStatusStep.delivered &&
-                !p.isCancelled &&
-                !p.declinedByCarrier &&
-                !(p.status == ParcelStatusStep.requested &&
-                    p.isExpiredAt(nowForBadges)))
-            .length;
-    final driverPendingAttention =
-        currentUid == null ? 0 : rides.allPendingDriverBookings.length;
-    final boardPendingAttention =
-        currentUid == null ? 0 : board.totalPendingIncomingBoardOffers;
+        : parcels.parcels.where((p) {
+            if (p.driverId?.trim() != currentUid) return false;
+            if (p.status != ParcelStatusStep.requested) return false;
+            if (p.isCancelled ||
+                p.declinedByCarrier ||
+                p.isDisputed ||
+                parcels.isParcelDisputed(p.id) ||
+                p.isExpiredAt(now)) {
+              return false;
+            }
+            final rid = p.rideId?.trim();
+            if (rid != null && rid.isNotEmpty) {
+              final lr = rides.rideById(rid);
+              if (lr != null && (lr.status != 'active' || lr.isExpiredAt(now))) {
+                return false;
+              }
+            }
+            return true;
+          }).length;
+    final driverPendingAttention = currentUid == null
+        ? 0
+        : rides.allPendingDriverBookings.where((b) {
+            final r = rides.rideById(b.rideId);
+            return r != null && r.status == 'active' && !r.isExpiredAt(now);
+          }).length;
+    final boardPendingAttention = currentUid == null
+        ? 0
+        : board.myAds.fold<int>(0, (sum, ad) {
+            if (!ad.isOpenForOffers ||
+                ad.isExpiredAt(now) ||
+                board.isLinkedCatalogClosed(ad)) {
+              return sum;
+            }
+            final lRideId = ad.linkedRideId?.trim();
+            if (lRideId != null &&
+                lRideId.isNotEmpty &&
+                closedRideIds.contains(lRideId)) {
+              return sum;
+            }
+            final lParcelId = ad.linkedParcelId?.trim();
+            if (lParcelId != null &&
+                lParcelId.isNotEmpty &&
+                closedParcelIds.contains(lParcelId)) {
+              return sum;
+            }
+            return sum + board.pendingOffersCountForAd(ad.id);
+          });
     final activityBadgeCount = supplyAttentionCount +
         activeParcelsAttention +
         driverPendingAttention +
@@ -449,6 +598,7 @@ class _MainNavShellState extends State<MainNavShell> {
         board: board,
         auth: auth,
         isAr: isAr,
+        now: now,
       ),
       _buildInternationalAccountTab(
         context: context,
@@ -701,6 +851,7 @@ class _MainNavShellState extends State<MainNavShell> {
     required BoardProvider board,
     required AuthProvider auth,
     required bool isAr,
+    required DateTime now,
   }) {
     final authUid = auth.user.id.trim().isNotEmpty
         ? auth.user.id.trim()
@@ -710,9 +861,10 @@ class _MainNavShellState extends State<MainNavShell> {
                 worksite.currentUserId!.trim().isNotEmpty)
             ? worksite.currentUserId!.trim()
             : authUid;
-    final uid = authUid.isNotEmpty ? authUid : (worksiteUid.isNotEmpty ? worksiteUid : null);
+    final uid = authUid.isNotEmpty
+        ? authUid
+        : (worksiteUid.isNotEmpty ? worksiteUid : null);
     final cleanUid = authUid;
-    final now = DateTime.now();
 
     // 1. Trips (Booked & Published Rides + Ride Route Ads)
     final tripRideMap = <String, ({RideModel ride, bool isPublished})>{};
@@ -729,10 +881,21 @@ class _MainNavShellState extends State<MainNavShell> {
     for (final r in rides.bookedRides) {
       tripRideMap.putIfAbsent(r.id, () => (ride: r, isPublished: false));
     }
+    // Hydrate passenger booking parent rides via rides.rideById (including cancelled/completed)
+    for (final b in rides.passengerBookings) {
+      final rid = b.rideId.trim();
+      if (rid.isEmpty || tripRideMap.containsKey(rid)) continue;
+      final parentRide = rides.rideById(rid);
+      if (parentRide != null) {
+        tripRideMap[parentRide.id] = (ride: parentRide, isPublished: false);
+      }
+    }
 
     bool isTripPastForEntry(({RideModel ride, bool isPublished}) e) {
       final r = e.ride;
-      if (r.status == 'completed' || r.status == 'cancelled') {
+      if (r.status == 'completed' ||
+          r.status == 'cancelled' ||
+          r.isStaleInTransitAt(now)) {
         return true;
       }
       if (e.isPublished) {
@@ -756,14 +919,38 @@ class _MainNavShellState extends State<MainNavShell> {
       return false;
     }
 
-    final activeTripRides = tripRideMap.values
-        .where((e) => !isTripPastForEntry(e))
-        .toList();
+    final activeTripRides =
+        tripRideMap.values.where((e) => !isTripPastForEntry(e)).toList();
     final completedTripRides =
         tripRideMap.values.where(isTripPastForEntry).toList();
-    final standaloneDeclinedBookings = rides.declinedPassengerBookings
-        .where((b) => !tripRideMap.containsKey(b.rideId))
+
+    // Standalone fallback cards for passenger bookings whose parent ride is missing
+    final orphanBookingsByKey = <String, BookingModel>{};
+    for (final b in rides.passengerBookings) {
+      if (tripRideMap.containsKey(b.rideId.trim())) continue;
+      final key = b.rideId.trim().isNotEmpty ? b.rideId.trim() : b.id;
+      final prev = orphanBookingsByKey[key];
+      if (prev == null || b.createdAt.isAfter(prev.createdAt)) {
+        orphanBookingsByKey[key] = b;
+      }
+    }
+    bool isStandaloneBookingPast(BookingModel b) {
+      if (b.status == BookingStatus.cancelled ||
+          b.status == BookingStatus.completed) {
+        return true;
+      }
+      if (b.status == BookingStatus.pending &&
+          now.difference(b.createdAt.toLocal()) > const Duration(hours: 24)) {
+        return true;
+      }
+      return false;
+    }
+
+    final activeStandaloneBookings = orphanBookingsByKey.values
+        .where((b) => !isStandaloneBookingPast(b))
         .toList();
+    final pastStandaloneBookings =
+        orphanBookingsByKey.values.where(isStandaloneBookingPast).toList();
 
     bool isAdAuthor(BoardAdModel a) {
       if (a.authorId != null && a.authorId!.trim().isNotEmpty) {
@@ -778,6 +965,23 @@ class _MainNavShellState extends State<MainNavShell> {
       return cleanUid.isNotEmpty && a.acceptedOffererId?.trim() == cleanUid;
     }
 
+    final closedRideIdsNow = rides.closedOrFullRideIds;
+    final closedParcelIdsNow = parcels.closedOrMatchedParcelIds;
+    bool isAdLinkedCatalogClosedNow(BoardAdModel a) {
+      if (board.isLinkedCatalogClosed(a)) return true;
+      final lRideId = a.linkedRideId?.trim();
+      if (lRideId != null && lRideId.isNotEmpty) {
+        if (closedRideIdsNow.contains(lRideId)) return true;
+        final lr = rides.rideById(lRideId);
+        if (lr != null && !lr.isPubliclyBookableAt(now)) return true;
+      }
+      final lParcelId = a.linkedParcelId?.trim();
+      if (lParcelId != null && lParcelId.isNotEmpty) {
+        if (closedParcelIdsNow.contains(lParcelId)) return true;
+      }
+      return false;
+    }
+
     bool isBoardAdActiveForUser(BoardAdModel a) {
       if (a.status == BoardAdStatus.completed ||
           a.status == BoardAdStatus.cancelled ||
@@ -785,11 +989,22 @@ class _MainNavShellState extends State<MainNavShell> {
           a.isExpiredAt(now)) {
         return false;
       }
+      final linkedClosed = isAdLinkedCatalogClosedNow(a);
       if (isAdAuthor(a)) {
+        if (linkedClosed && a.status != BoardAdStatus.matched) {
+          return false;
+        }
         return true;
       }
       if (isAcceptedOffererOnAd(a)) {
         return true;
+      }
+      if (linkedClosed) {
+        return false;
+      }
+      if (a.acceptedOffererId != null &&
+          a.acceptedOffererId!.trim().isNotEmpty) {
+        return false;
       }
       final os = (a.myOfferStatus ?? '').trim().toLowerCase();
       if (os == 'rejected' || os == 'declined' || os == 'withdrawn') {
@@ -809,12 +1024,31 @@ class _MainNavShellState extends State<MainNavShell> {
 
     bool isSupplyBoardType(BoardAdType t) => t == BoardAdType.goodsDelivery;
 
+    final representedParcelIds = parcels.parcels.map((p) => p.id.trim()).toSet();
+
+    bool shouldHidePureMirroredAuthorAd(BoardAdModel a) {
+      if (!isAdAuthor(a)) return false;
+      final lRideId = a.linkedRideId?.trim() ?? '';
+      final lParcelId = a.linkedParcelId?.trim() ?? '';
+      final primaryRepresented =
+          (lRideId.isNotEmpty && tripRideMap.containsKey(lRideId)) ||
+              (lParcelId.isNotEmpty && representedParcelIds.contains(lParcelId));
+      if (!primaryRepresented) return false;
+      final hasOwnBoardOffersOrMatch = a.status == BoardAdStatus.matched ||
+          board.pendingOffersCountForAd(a.id) > 0 ||
+          (a.acceptedOffererId != null &&
+              a.acceptedOffererId!.trim().isNotEmpty);
+      return !hasOwnBoardOffersOrMatch;
+    }
+
     List<BoardAdModel> collectMyAdsForPredicate(
       bool Function(BoardAdType) matchesType,
     ) {
       final byId = <String, BoardAdModel>{};
       for (final a in board.myAds) {
-        if (matchesType(a.type) && a.id.isNotEmpty) {
+        if (matchesType(a.type) &&
+            a.id.isNotEmpty &&
+            !shouldHidePureMirroredAuthorAd(a)) {
           byId[a.id] = a;
         }
       }
@@ -828,7 +1062,8 @@ class _MainNavShellState extends State<MainNavShell> {
           if (matchesType(a.type) &&
               a.id.isNotEmpty &&
               (a.isOwnedBy(cleanUid) ||
-                  a.acceptedOffererId?.trim() == cleanUid)) {
+                  a.acceptedOffererId?.trim() == cleanUid) &&
+              !shouldHidePureMirroredAuthorAd(a)) {
             byId.putIfAbsent(a.id, () => a);
           }
         }
@@ -842,11 +1077,29 @@ class _MainNavShellState extends State<MainNavShell> {
         myRideAds.where((a) => !isBoardAdActiveForUser(a)).toList();
 
     // 2. Parcels (Tracked Parcels with OTP + Parcel Route Ads)
+    bool isParcelDisputed(ParcelModel p) =>
+        p.isDisputed || parcels.isParcelDisputed(p.id);
+
+    bool isParcelLinkedRideClosed(ParcelModel p) {
+      if (p.status != ParcelStatusStep.requested ||
+          p.isCancelled ||
+          p.declinedByCarrier ||
+          isParcelDisputed(p)) {
+        return false;
+      }
+      final rid = p.rideId?.trim();
+      if (rid == null || rid.isEmpty) return false;
+      final lr = rides.rideById(rid);
+      if (lr == null) return false;
+      return lr.status != 'active' || lr.isExpiredAt(now);
+    }
+
     bool isExpiredUnacceptedParcel(ParcelModel p) =>
         p.status == ParcelStatusStep.requested &&
         !p.isCancelled &&
         !p.declinedByCarrier &&
-        p.isExpiredAt(now);
+        !isParcelDisputed(p) &&
+        (p.isExpiredAt(now) || isParcelLinkedRideClosed(p));
 
     final activeParcels = parcels.parcels
         .where((p) =>
@@ -874,6 +1127,8 @@ class _MainNavShellState extends State<MainNavShell> {
         mySupplyAds.where((a) => !isBoardAdActiveForUser(a)).toList();
 
     // 3. Supply & Tasks (WorkRequests — Requester, Assigned Runner & Submitted Offers)
+    final submittedOfferRequestIds =
+        worksite.mySubmittedOffers.map((o) => o.requestId).toSet();
     final ownedSupply = worksiteUid.isEmpty
         ? const <WorkRequest>[]
         : (worksite.currentUserId != null &&
@@ -882,12 +1137,14 @@ class _MainNavShellState extends State<MainNavShell> {
             : worksite.allLoadedRequests
                 .where((r) =>
                     r.requesterId == worksiteUid ||
-                    r.assignedProviderId == worksiteUid)
+                    r.assignedProviderId?.trim() == worksiteUid ||
+                    submittedOfferRequestIds.contains(r.id))
                 .toList());
 
     bool isExpiredUnassignedWorkRequest(WorkRequest r) =>
         (r.status == WorkRequestStatus.open ||
-            r.status == WorkRequestStatus.offerReceived) &&
+            r.status == WorkRequestStatus.offerReceived ||
+            r.status == WorkRequestStatus.offerSelected) &&
         (r.assignedProviderId == null || r.assignedProviderId!.trim().isEmpty) &&
         r.isExpiredAt(now);
 
@@ -909,6 +1166,12 @@ class _MainNavShellState extends State<MainNavShell> {
         return false;
       }
       final myOffer = worksite.myOfferForRequest(r.id);
+      if (r.status == WorkRequestStatus.offerSelected) {
+        final selectedId = r.selectedOfferId?.trim() ?? '';
+        return myOffer != null &&
+            ((selectedId.isNotEmpty && myOffer.id == selectedId) ||
+                myOffer.isSelected);
+      }
       final offerStatus = (myOffer?.status ?? '').trim().toLowerCase();
       return (offerStatus == 'pending' ||
               offerStatus == 'accepted' ||
@@ -921,30 +1184,58 @@ class _MainNavShellState extends State<MainNavShell> {
     final completedSupply =
         ownedSupply.where((r) => !isWorkRequestActiveForUser(r)).toList();
 
-    // Live "Needs Your Action" counts
-    final pendingRideReqs = cleanUid.isEmpty
+    // Live "Needs Your Action" counts (aligned with bottom-nav badge & scoped to filter)
+    final includeTrips =
+        _activityServiceFilter == 0 || _activityServiceFilter == 1;
+    final includeParcels =
+        _activityServiceFilter == 0 || _activityServiceFilter == 2;
+    final includeSupply =
+        _activityServiceFilter == 0 || _activityServiceFilter == 3;
+
+    final pendingRideReqs = (!includeTrips || cleanUid.isEmpty)
         ? 0
         : rides.allPendingDriverBookings.where((b) {
-            final r = tripRideMap[b.rideId]?.ride;
-            return r == null || (r.status == 'active' && !r.isExpiredAt(now));
+            final r = tripRideMap[b.rideId]?.ride ?? rides.rideById(b.rideId);
+            return r != null && r.status == 'active' && !r.isExpiredAt(now);
           }).length;
-    final pendingParcelReqs = cleanUid.isEmpty
+    final pendingParcelReqs = (!includeParcels || cleanUid.isEmpty)
         ? 0
         : activeParcels
             .where((p) =>
                 p.driverId?.trim() == cleanUid &&
-                p.status == ParcelStatusStep.requested)
+                p.status == ParcelStatusStep.requested &&
+                !isParcelDisputed(p) &&
+                !isParcelLinkedRideClosed(p))
             .length;
-    final pendingBoardOffers =
-        cleanUid.isEmpty ? 0 : board.totalPendingIncomingBoardOffers;
-    final pendingWorksiteReqs = worksiteUid.isEmpty
+
+    final scopedActiveAuthorBoardAds = <BoardAdModel>[
+      if (includeTrips) ...activeRideAds.where(isAdAuthor),
+      if (includeParcels) ...activeParcelAds.where(isAdAuthor),
+      if (includeSupply) ...activeSupplyAds.where(isAdAuthor),
+    ]
+        .where((a) => a.isOpenForOffers && !isAdLinkedCatalogClosedNow(a))
+        .toList();
+
+    final pendingBoardOffers = cleanUid.isEmpty
         ? 0
-        : activeSupply
-            .where((r) =>
-                r.requesterId == worksiteUid &&
-                r.status == WorkRequestStatus.offerReceived &&
-                r.offerCount > 0)
-            .length;
+        : scopedActiveAuthorBoardAds.fold<int>(
+            0,
+            (sum, ad) => sum + board.pendingOffersCountForAd(ad.id),
+          );
+
+    final pendingWorksiteReqs = (!includeSupply || worksiteUid.isEmpty)
+        ? 0
+        : activeSupply.where((r) {
+            if (r.requesterId == worksiteUid) {
+              return (r.status == WorkRequestStatus.offerReceived &&
+                      r.offerCount > 0) ||
+                  r.status == WorkRequestStatus.deliveredPendingConfirmation;
+            }
+            if (r.assignedProviderId?.trim() == worksiteUid) {
+              return r.status == WorkRequestStatus.deliveredPendingConfirmation;
+            }
+            return false;
+          }).length;
     final actionNeededCount = pendingRideReqs +
         pendingParcelReqs +
         pendingBoardOffers +
@@ -954,7 +1245,7 @@ class _MainNavShellState extends State<MainNavShell> {
     final activeCards = <Widget>[];
     final completedCards = <Widget>[];
 
-    if (_activityServiceFilter == 0 || _activityServiceFilter == 1) {
+    if (includeTrips) {
       for (final entry in activeTripRides) {
         activeCards.add(
           _buildTripActivityCard(
@@ -963,6 +1254,18 @@ class _MainNavShellState extends State<MainNavShell> {
             ride: entry.ride,
             isPublished: entry.isPublished,
             isAr: isAr,
+            now: now,
+          ),
+        );
+      }
+      for (final orphan in activeStandaloneBookings) {
+        activeCards.add(
+          _buildStandaloneBookingActivityCard(
+            context: context,
+            rides: rides,
+            booking: orphan,
+            isAr: isAr,
+            now: now,
           ),
         );
       }
@@ -974,6 +1277,8 @@ class _MainNavShellState extends State<MainNavShell> {
             ad: ad,
             uid: uid,
             isAr: isAr,
+            now: now,
+            isLinkedClosed: isAdLinkedCatalogClosedNow(ad),
           ),
         );
       }
@@ -985,15 +1290,18 @@ class _MainNavShellState extends State<MainNavShell> {
             ride: entry.ride,
             isPublished: entry.isPublished,
             isAr: isAr,
+            now: now,
           ),
         );
       }
-      for (final declined in standaloneDeclinedBookings) {
+      for (final orphan in pastStandaloneBookings) {
         completedCards.add(
-          _buildDeclinedBookingActivityCard(
+          _buildStandaloneBookingActivityCard(
             context: context,
-            booking: declined,
+            rides: rides,
+            booking: orphan,
             isAr: isAr,
+            now: now,
           ),
         );
       }
@@ -1005,12 +1313,14 @@ class _MainNavShellState extends State<MainNavShell> {
             ad: ad,
             uid: uid,
             isAr: isAr,
+            now: now,
+            isLinkedClosed: isAdLinkedCatalogClosedNow(ad),
           ),
         );
       }
     }
 
-    if (_activityServiceFilter == 0 || _activityServiceFilter == 2) {
+    if (includeParcels) {
       for (final p in activeParcels) {
         activeCards.add(
           _buildParcelActivityCard(
@@ -1020,6 +1330,8 @@ class _MainNavShellState extends State<MainNavShell> {
             parcel: p,
             uid: uid,
             isAr: isAr,
+            now: now,
+            isLinkedRideClosed: isParcelLinkedRideClosed(p),
           ),
         );
       }
@@ -1031,6 +1343,8 @@ class _MainNavShellState extends State<MainNavShell> {
             ad: ad,
             uid: uid,
             isAr: isAr,
+            now: now,
+            isLinkedClosed: isAdLinkedCatalogClosedNow(ad),
           ),
         );
       }
@@ -1043,6 +1357,8 @@ class _MainNavShellState extends State<MainNavShell> {
             parcel: p,
             uid: uid,
             isAr: isAr,
+            now: now,
+            isLinkedRideClosed: isParcelLinkedRideClosed(p),
           ),
         );
       }
@@ -1054,12 +1370,14 @@ class _MainNavShellState extends State<MainNavShell> {
             ad: ad,
             uid: uid,
             isAr: isAr,
+            now: now,
+            isLinkedClosed: isAdLinkedCatalogClosedNow(ad),
           ),
         );
       }
     }
 
-    if (_activityServiceFilter == 0 || _activityServiceFilter == 3) {
+    if (includeSupply) {
       for (final req in activeSupply) {
         activeCards.add(
           _buildSupplyActivityCard(
@@ -1068,6 +1386,7 @@ class _MainNavShellState extends State<MainNavShell> {
             req: req,
             uid: worksiteUid,
             isAr: isAr,
+            now: now,
           ),
         );
       }
@@ -1079,6 +1398,8 @@ class _MainNavShellState extends State<MainNavShell> {
             ad: ad,
             uid: uid,
             isAr: isAr,
+            now: now,
+            isLinkedClosed: isAdLinkedCatalogClosedNow(ad),
           ),
         );
       }
@@ -1090,6 +1411,7 @@ class _MainNavShellState extends State<MainNavShell> {
             req: req,
             uid: worksiteUid,
             isAr: isAr,
+            now: now,
           ),
         );
       }
@@ -1101,31 +1423,23 @@ class _MainNavShellState extends State<MainNavShell> {
             ad: ad,
             uid: uid,
             isAr: isAr,
+            now: now,
+            isLinkedClosed: isAdLinkedCatalogClosedNow(ad),
           ),
         );
       }
     }
 
-    final totalActiveCount = activeTripRides.length +
-        activeRideAds.length +
-        activeParcels.length +
-        activeParcelAds.length +
-        activeSupply.length +
-        activeSupplyAds.length;
-    final totalCompletedCount = completedTripRides.length +
-        standaloneDeclinedBookings.length +
-        completedRideAds.length +
-        completedParcels.length +
-        completedParcelAds.length +
-        completedSupply.length +
-        completedSupplyAds.length;
+    final displayedActiveCount = activeCards.length;
+    final displayedCompletedCount = completedCards.length;
 
     final shownCards = _isActiveOrders
         ? <Widget>[
-            if (actionNeededCount > 0)
+            if (actionNeededCount > 0 && activeCards.isNotEmpty)
               _buildActionNeededBanner(
                 context: context,
                 board: board,
+                eligibleBoardAds: scopedActiveAuthorBoardAds,
                 activeSupply: activeSupply,
                 cleanUid: worksiteUid,
                 pendingRideReqs: pendingRideReqs,
@@ -1263,8 +1577,8 @@ class _MainNavShellState extends State<MainNavShell> {
                                   child: Center(
                                     child: Text(
                                       isAr
-                                          ? 'النشطة والجارية ($totalActiveCount)'
-                                          : 'Active ($totalActiveCount)',
+                                          ? 'النشطة والجارية ($displayedActiveCount)'
+                                          : 'Active ($displayedActiveCount)',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.bodySecondary(
@@ -1311,8 +1625,8 @@ class _MainNavShellState extends State<MainNavShell> {
                                   child: Center(
                                     child: Text(
                                       isAr
-                                          ? 'المكتملة والسابقة ($totalCompletedCount)'
-                                          : 'Completed ($totalCompletedCount)',
+                                          ? 'المكتملة والسابقة ($displayedCompletedCount)'
+                                          : 'Completed ($displayedCompletedCount)',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.bodySecondary(
@@ -1665,13 +1979,182 @@ class _MainNavShellState extends State<MainNavShell> {
     );
   }
 
-  Widget _buildDeclinedBookingActivityCard({
+  bool _isPassengerCancelledReason(String? rawReason) {
+    final r = (rawReason ?? '').trim().toLowerCase();
+    if (r.isEmpty) return false;
+    if (r.contains('reject') ||
+        r.contains('decline') ||
+        r == 'no_show' ||
+        r.contains('رفض')) {
+      return false;
+    }
+    return r.contains('passenger') ||
+        r.contains('user') ||
+        r.contains('cancel') ||
+        r.contains('إلغاء') ||
+        r.contains('الغاء');
+  }
+
+  Future<void> _confirmCancelPublishedRide({
     required BuildContext context,
+    required RidesProvider rides,
+    required RideModel ride,
+    required bool isAr,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dlgCtx) => AlertDialog(
+        title: Text(
+          isAr ? 'إلغاء الرحلة المنشورة؟' : 'Cancel Published Trip?',
+        ),
+        content: Text(
+          isAr
+              ? 'سيتم إلغاء هذه الرحلة وإشعار أي ركاب مرتبطين بها فوراً.'
+              : 'This trip will be cancelled and any booked passengers will be notified.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dlgCtx).pop(false),
+            child: Text(isAr ? 'تراجع' : 'Keep Trip'),
+          ),
+          TextButton(
+            key: ValueKey('confirm_cancel_trip_${ride.id}'),
+            onPressed: () => Navigator.of(dlgCtx).pop(true),
+            child: Text(
+              isAr ? 'تأكيد الإلغاء' : 'Cancel Trip',
+              style: const TextStyle(
+                color: Color(0xFFB91C1C),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final ok = await rides.cancelRide(ride.id, reason: 'driver_cancelled');
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? (isAr
+                  ? 'تم إلغاء الرحلة ونقلها إلى السجل'
+                  : 'Trip cancelled and moved to Past')
+              : (rides.lastError ??
+                  (isAr ? 'تعذّر إلغاء الرحلة' : 'Failed to cancel trip')),
+        ),
+        backgroundColor: ok ? AppColors.navy : const Color(0xFFB91C1C),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _confirmCancelBoardAd({
+    required BuildContext context,
+    required BoardProvider board,
+    required BoardAdModel ad,
+    required bool isAr,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dlgCtx) => AlertDialog(
+        title: Text(isAr ? 'إلغاء الإعلان؟' : 'Cancel Ad?'),
+        content: Text(
+          isAr
+              ? 'سيتم إغلاق هذا الإعلان وإلغاء أي عروض معلقة عليه.'
+              : 'This ad will be cancelled and any pending offers will be closed.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dlgCtx).pop(false),
+            child: Text(isAr ? 'تراجع' : 'Keep Ad'),
+          ),
+          TextButton(
+            key: ValueKey('confirm_cancel_ad_${ad.id}'),
+            onPressed: () => Navigator.of(dlgCtx).pop(true),
+            child: Text(
+              isAr ? 'تأكيد الإلغاء' : 'Cancel Ad',
+              style: const TextStyle(
+                color: Color(0xFFB91C1C),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final ok = await board.cancelMyAd(ad.id);
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? (isAr
+                  ? 'تم إلغاء الإعلان ونقله إلى السجل'
+                  : 'Ad cancelled and moved to Past')
+              : (board.lastError ??
+                  (isAr ? 'تعذّر إلغاء الإعلان' : 'Failed to cancel ad')),
+        ),
+        backgroundColor: ok ? AppColors.navy : const Color(0xFFB91C1C),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Widget _buildStandaloneBookingActivityCard({
+    required BuildContext context,
+    required RidesProvider rides,
     required BookingModel booking,
     required bool isAr,
+    required DateTime now,
   }) {
+    final reason = (booking.cancellationReason ?? '').trim().toLowerCase();
+    final isStalePending = booking.status == BookingStatus.pending &&
+        now.difference(booking.createdAt.toLocal()) >
+            const Duration(hours: 24);
+    final isMissedReason =
+        reason == 'ride_departed' || reason == 'ride_completed';
+    final isCancelledByPassengerOrRide = reason == 'ride_cancelled' ||
+        _isPassengerCancelledReason(booking.cancellationReason);
+
+    BadgeType badgeType;
+    String badgeLabel;
+    if (booking.status == BookingStatus.completed) {
+      badgeType = BadgeType.verified;
+      badgeLabel = isAr ? 'مكتملة' : 'Completed';
+    } else if (booking.status == BookingStatus.cancelled) {
+      badgeType = BadgeType.rejected;
+      if (isMissedReason) {
+        badgeLabel = isAr ? 'منتهية الموعد' : 'Expired';
+      } else if (isCancelledByPassengerOrRide) {
+        badgeLabel = isAr ? 'ملغي' : 'Cancelled';
+      } else {
+        badgeLabel = isAr ? 'مرفوض' : 'Declined';
+      }
+    } else if (isStalePending) {
+      badgeType = BadgeType.rejected;
+      badgeLabel = isAr ? 'منتهية الموعد' : 'Expired';
+    } else if (booking.status == BookingStatus.pending) {
+      badgeType = BadgeType.pending;
+      badgeLabel = isAr ? 'بانتظار الموافقة' : 'Pending';
+    } else if (booking.status == BookingStatus.active) {
+      badgeType = BadgeType.confirmed;
+      badgeLabel = isAr ? 'جارية الآن' : 'In Transit';
+    } else {
+      badgeType = BadgeType.confirmed;
+      badgeLabel = isAr ? 'مؤكد' : 'Confirmed';
+    }
+
+    final canCancelBooking = !isStalePending &&
+        (booking.status == BookingStatus.pending ||
+            booking.status == BookingStatus.confirmed);
+
     return Container(
-      key: ValueKey('activity_declined_booking_${booking.id}'),
+      key: booking.status == BookingStatus.cancelled
+          ? ValueKey('activity_declined_booking_${booking.id}')
+          : ValueKey('activity_orphan_booking_${booking.id}'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1688,11 +2171,15 @@ class _MainNavShellState extends State<MainNavShell> {
             runSpacing: 6,
             children: [
               _buildActivityCategoryTag(
-                isAr ? 'طلب حجز مقعد' : 'Seat Booking Request',
+                booking.status == BookingStatus.confirmed ||
+                        booking.status == BookingStatus.active ||
+                        booking.status == BookingStatus.completed
+                    ? (isAr ? 'مقعد محجوز' : 'Booked Seat')
+                    : (isAr ? 'طلب حجز مقعد' : 'Seat Booking Request'),
               ),
               MashwarBadge(
-                type: BadgeType.rejected,
-                customLabel: isAr ? 'مرفوض' : 'Declined',
+                type: badgeType,
+                customLabel: badgeLabel,
               ),
             ],
           ),
@@ -1703,11 +2190,42 @@ class _MainNavShellState extends State<MainNavShell> {
             compact: true,
           ),
           const SizedBox(height: 8),
-          Text(
-            isAr
-                ? '${booking.seats} مقاعد · ${booking.totalPrice} ر.ق'
-                : '${booking.seats} seats · ${booking.totalPrice} QAR',
-            style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              Text(
+                isAr
+                    ? '${booking.seats} مقاعد · ${booking.totalPrice} ر.ق'
+                    : '${booking.seats} seats · ${booking.totalPrice} QAR',
+                style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+              ),
+              if (canCancelBooking)
+                OutlinedButton(
+                  key: ValueKey('activity_booking_cancel_${booking.id}'),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xFFB91C1C),
+                    side: const BorderSide(color: Color(0xFFFECACA)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onPressed: () async {
+                    await rides.cancelBooking(
+                      bookingId: booking.id,
+                      reason: 'passenger_cancelled',
+                    );
+                  },
+                  child: Text(isAr ? 'إلغاء الحجز' : 'Cancel Booking'),
+                ),
+            ],
           ),
         ],
       ),
@@ -1717,6 +2235,7 @@ class _MainNavShellState extends State<MainNavShell> {
   Widget _buildActionNeededBanner({
     required BuildContext context,
     required BoardProvider board,
+    required List<BoardAdModel> eligibleBoardAds,
     required List<WorkRequest> activeSupply,
     required String cleanUid,
     required int pendingRideReqs,
@@ -1731,7 +2250,7 @@ class _MainNavShellState extends State<MainNavShell> {
         pendingWorksiteReqs;
 
     BoardAdModel? firstPendingBoardAd;
-    for (final ad in board.myAds) {
+    for (final ad in eligibleBoardAds) {
       if (board.pendingOffersCountForAd(ad.id) > 0) {
         firstPendingBoardAd = ad;
         break;
@@ -1740,9 +2259,12 @@ class _MainNavShellState extends State<MainNavShell> {
 
     WorkRequest? firstPendingSupplyReq;
     for (final r in activeSupply) {
-      if (r.requesterId == cleanUid &&
-          r.status == WorkRequestStatus.offerReceived &&
-          r.offerCount > 0) {
+      final isReqAction = r.requesterId == cleanUid &&
+          ((r.status == WorkRequestStatus.offerReceived && r.offerCount > 0) ||
+              r.status == WorkRequestStatus.deliveredPendingConfirmation);
+      final isRunnerAction = r.assignedProviderId?.trim() == cleanUid &&
+          r.status == WorkRequestStatus.deliveredPendingConfirmation;
+      if (isReqAction || isRunnerAction) {
         firstPendingSupplyReq = r;
         break;
       }
@@ -1921,23 +2443,31 @@ class _MainNavShellState extends State<MainNavShell> {
     required RideModel ride,
     required bool isPublished,
     required bool isAr,
+    required DateTime now,
   }) {
     final booking = !isPublished ? rides.bookingForRide(ride.id) : null;
     final isPending = !isPublished && booking?.status == BookingStatus.pending;
     final isDeclined =
         !isPublished && booking?.status == BookingStatus.cancelled;
-    final isRideExpired = ride.status == 'active' && ride.isExpiredAt();
+    final isBookingCompleted =
+        !isPublished && booking?.status == BookingStatus.completed;
+    final isStaleInTransit = ride.isStaleInTransitAt(now);
+    final isRideExpired =
+        (ride.status == 'active' && ride.isExpiredAt(now)) || isStaleInTransit;
     final isPendingMissed = isPending &&
         (isRideExpired ||
             ride.isInTransit ||
             ride.isCompleted ||
             ride.isCancelled);
     final isTerminalOrExpiredTrip = ride.isCompleted ||
+        isBookingCompleted ||
         ride.isCancelled ||
         isRideExpired ||
         isPendingMissed;
     final pendingCount =
-        isPublished ? rides.pendingBookingsForRide(ride.id).length : 0;
+        isPublished && !isTerminalOrExpiredTrip
+            ? rides.pendingBookingsForRide(ride.id).length
+            : 0;
     final confirmedCount =
         isPublished ? rides.confirmedBookingsForRide(ride.id).length : 0;
 
@@ -2040,6 +2570,11 @@ class _MainNavShellState extends State<MainNavShell> {
               ? 'طلب جديد ($pendingCount)'
               : '$pendingCount New Request(s)',
         );
+      } else if (ride.remainingSeats <= 0) {
+        statusBadge = MashwarBadge(
+          type: BadgeType.confirmed,
+          customLabel: isAr ? 'مكتمل المقاعد' : 'Full',
+        );
       } else {
         statusBadge = MashwarBadge(
           type: BadgeType.confirmed,
@@ -2052,25 +2587,38 @@ class _MainNavShellState extends State<MainNavShell> {
                   : '${ride.remainingSeats} seats'),
         );
       }
-    } else if (isDeclined) {
+    } else if (ride.isCompleted || isBookingCompleted) {
       statusBadge = MashwarBadge(
-        type: BadgeType.rejected,
-        customLabel: isAr ? 'مرفوض' : 'Declined',
+        type: BadgeType.verified,
+        customLabel: isAr ? 'مكتملة' : 'Completed',
       );
     } else if (ride.isCancelled) {
       statusBadge = MashwarBadge(
         type: BadgeType.rejected,
         customLabel: isAr ? 'ملغاة' : 'Cancelled',
       );
+    } else if (isDeclined) {
+      final reason = (booking?.cancellationReason ?? '').trim().toLowerCase();
+      final isMissed = reason == 'ride_departed' || reason == 'ride_completed';
+      final isPassengerCancelled = reason == 'ride_cancelled' ||
+          _isPassengerCancelledReason(booking?.cancellationReason);
+      statusBadge = MashwarBadge(
+        type: BadgeType.rejected,
+        customLabel: isMissed
+            ? (isAr ? 'منتهية الموعد' : 'Expired')
+            : (isPassengerCancelled
+                ? (isAr ? 'ملغي' : 'Cancelled')
+                : (isAr ? 'مرفوض' : 'Declined')),
+      );
     } else if (isRideExpired || isPendingMissed) {
       statusBadge = MashwarBadge(
         type: BadgeType.rejected,
         customLabel: isAr ? 'منتهية الموعد' : 'Expired',
       );
-    } else if (ride.isCompleted) {
+    } else if (ride.isInTransit) {
       statusBadge = MashwarBadge(
-        type: BadgeType.verified,
-        customLabel: isAr ? 'مكتملة' : 'Completed',
+        type: BadgeType.confirmed,
+        customLabel: isAr ? 'جارية الآن' : 'In Transit',
       );
     } else if (isPending) {
       statusBadge = MashwarBadge(
@@ -2080,13 +2628,7 @@ class _MainNavShellState extends State<MainNavShell> {
     } else {
       statusBadge = MashwarBadge(
         type: BadgeType.confirmed,
-        customLabel: ride.acceptsParcels
-            ? (isAr
-                ? '${ride.remainingSeats} مقاعد · يقبل طرود'
-                : '${ride.remainingSeats} seats · Parcels')
-            : (isAr
-                ? '${ride.remainingSeats} مقاعد'
-                : '${ride.remainingSeats} seats'),
+        customLabel: isAr ? 'مؤكد' : 'Confirmed',
       );
     }
 
@@ -2116,7 +2658,9 @@ class _MainNavShellState extends State<MainNavShell> {
                   children: [
                     _buildActivityCategoryTag(
                       isPublished
-                          ? (isAr ? 'رحلتي المنشورة (كابتن)' : 'My Published Trip')
+                          ? (isAr
+                              ? 'رحلتي المنشورة (كابتن)'
+                              : 'My Published Trip')
                           : (isAr ? 'مقعد محجوز' : 'Booked Seat'),
                     ),
                     statusBadge,
@@ -2271,6 +2815,35 @@ class _MainNavShellState extends State<MainNavShell> {
                       !ride.isCompleted &&
                       !ride.isCancelled &&
                       !isRideExpired) ...[
+                    if (!ride.isInTransit)
+                      OutlinedButton(
+                        key: ValueKey('activity_trip_cancel_${ride.id}'),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: const Color(0xFFB91C1C),
+                          side: const BorderSide(color: Color(0xFFFECACA)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 9,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          textStyle: AppTypography.label(
+                            color: const Color(0xFFB91C1C),
+                          ).copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                        onPressed: () => _confirmCancelPublishedRide(
+                          context: context,
+                          rides: rides,
+                          ride: ride,
+                          isAr: isAr,
+                        ),
+                        child: Text(isAr ? 'إلغاء' : 'Cancel'),
+                      ),
                     if (ride.isInTransit)
                       ElevatedButton(
                         key: ValueKey('activity_trip_primary_${ride.id}'),
@@ -2346,6 +2919,8 @@ class _MainNavShellState extends State<MainNavShell> {
     required ParcelModel parcel,
     required String? uid,
     required bool isAr,
+    required DateTime now,
+    required bool isLinkedRideClosed,
   }) {
     final cleanUid = (uid ?? auth.user.id).trim();
     final isCarrier = cleanUid.isNotEmpty &&
@@ -2356,24 +2931,73 @@ class _MainNavShellState extends State<MainNavShell> {
     final isExpiredUnaccepted = parcel.status == ParcelStatusStep.requested &&
         !parcel.isCancelled &&
         !parcel.declinedByCarrier &&
-        parcel.isExpiredAt();
+        !isDisputedParcel &&
+        (parcel.isExpiredAt(now) || isLinkedRideClosed);
     final isDeclinedOrCancelledOrExpired = parcel.isCancelled ||
         parcel.declinedByCarrier ||
         isExpiredUnaccepted;
+    final isDelivered = parcel.status == ParcelStatusStep.delivered;
     final showOtpChips = !isCarrier &&
+        !isDisputedParcel &&
         !isDeclinedOrCancelledOrExpired &&
+        !isDelivered &&
         parcel.status.index >= ParcelStatusStep.accepted.index;
     final showSenderLockedOtpHint = !isCarrier &&
+        !isDisputedParcel &&
         !isDeclinedOrCancelledOrExpired &&
         parcel.status == ParcelStatusStep.requested;
     final deliveryOtp = parcel.deliveryOtp ?? '';
 
-    final roleCategoryLabel =
-        isCarrier && parcel.status == ParcelStatusStep.requested
-            ? (isAr ? 'طلب طرد وارد لك (ناقل)' : 'Incoming Parcel Request')
-            : (isCarrier
-                ? (isAr ? 'طرد قيد النقل (بصفتك ناقلاً)' : 'Carrying Parcel')
-                : (isAr ? 'طرد أرسلته' : 'Sent Parcel'));
+    String roleCategoryLabel;
+    if (isCarrier) {
+      if (isDisputedParcel) {
+        roleCategoryLabel =
+            isAr ? 'شحنة قيد المراجعة (ناقل)' : 'Parcel Under Review';
+      } else if (isDeclinedOrCancelledOrExpired) {
+        roleCategoryLabel =
+            isAr ? 'طلب طرد (بصفتك ناقلاً)' : 'Parcel Request (Carrier)';
+      } else if (isDelivered) {
+        roleCategoryLabel =
+            isAr ? 'طرد تم توصيله (ناقل)' : 'Delivered Parcel';
+      } else if (parcel.status == ParcelStatusStep.requested) {
+        roleCategoryLabel =
+            isAr ? 'طلب طرد وارد لك (ناقل)' : 'Incoming Parcel Request';
+      } else {
+        roleCategoryLabel =
+            isAr ? 'طرد قيد النقل (بصفتك ناقلاً)' : 'Carrying Parcel';
+      }
+    } else {
+      roleCategoryLabel = isAr ? 'طرد أرسلته' : 'Sent Parcel';
+    }
+
+    String parcelStatusLabel;
+    if (isDisputedParcel) {
+      parcelStatusLabel = isAr ? 'متنازع عليه' : 'Disputed';
+    } else if (parcel.declinedByCarrier) {
+      parcelStatusLabel = isAr ? 'مرفوض' : 'Declined';
+    } else if (parcel.isCancelled) {
+      parcelStatusLabel = isAr ? 'ملغي' : 'Cancelled';
+    } else if (isExpiredUnaccepted) {
+      parcelStatusLabel = isAr ? 'منتهي الموعد' : 'Expired';
+    } else {
+      switch (parcel.status) {
+        case ParcelStatusStep.requested:
+          parcelStatusLabel = isAr ? 'بانتظار الموافقة' : 'Pending';
+          break;
+        case ParcelStatusStep.accepted:
+          parcelStatusLabel = isAr ? 'مقبول' : 'Accepted';
+          break;
+        case ParcelStatusStep.handedOver:
+          parcelStatusLabel = isAr ? 'تم الاستلام' : 'Picked Up';
+          break;
+        case ParcelStatusStep.inTransit:
+          parcelStatusLabel = isAr ? 'في الطريق' : 'In Transit';
+          break;
+        case ParcelStatusStep.delivered:
+          parcelStatusLabel = isAr ? 'تم التسليم' : 'Delivered';
+          break;
+      }
+    }
 
     void openParcelDetails() {
       Navigator.of(context).push(
@@ -2413,23 +3037,10 @@ class _MainNavShellState extends State<MainNavShell> {
                           ? BadgeType.rejected
                           : (parcel.status == ParcelStatusStep.requested
                               ? BadgeType.pending
-                              : (parcel.status == ParcelStatusStep.delivered
+                              : (isDelivered
                                   ? BadgeType.verified
                                   : BadgeType.confirmed)),
-                      customLabel: isDisputedParcel
-                          ? (isAr ? 'متنازع عليه' : 'Disputed')
-                          : parcel.declinedByCarrier
-                              ? (isAr ? 'مرفوض' : 'Declined')
-                              : (parcel.isCancelled
-                                  ? (isAr ? 'ملغي' : 'Cancelled')
-                                  : (isExpiredUnaccepted
-                                      ? (isAr ? 'منتهي الموعد' : 'Expired')
-                                      : (parcel.status ==
-                                              ParcelStatusStep.requested
-                                          ? (isAr
-                                              ? 'بانتظار الموافقة'
-                                              : 'Pending')
-                                          : parcel.sizeLabel(isAr)))),
+                      customLabel: parcelStatusLabel,
                     ),
                   ],
                 ),
@@ -2597,7 +3208,18 @@ class _MainNavShellState extends State<MainNavShell> {
                 style: AppTypography.body(color: AppColors.navy)
                     .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
               ),
-              if (!isDeclinedOrCancelledOrExpired)
+              if (isDisputedParcel || isDelivered)
+                OutlinedButton(
+                  key: ValueKey(
+                    isCarrier
+                        ? 'activity_parcel_manage_${parcel.id}'
+                        : 'activity_parcel_details_${parcel.id}',
+                  ),
+                  style: _activitySecondaryBtnStyle,
+                  onPressed: openParcelDetails,
+                  child: Text(isAr ? 'التفاصيل' : 'Details'),
+                )
+              else if (!isDeclinedOrCancelledOrExpired)
                 if (isCarrier && parcel.status == ParcelStatusStep.requested)
                   Wrap(
                     spacing: 8,
@@ -2729,6 +3351,8 @@ class _MainNavShellState extends State<MainNavShell> {
     required BoardAdModel ad,
     required String? uid,
     required bool isAr,
+    required DateTime now,
+    required bool isLinkedClosed,
   }) {
     final cleanUid = (uid ?? '').trim();
     final isAuthor = (ad.authorId != null && ad.authorId!.trim().isNotEmpty)
@@ -2742,18 +3366,27 @@ class _MainNavShellState extends State<MainNavShell> {
     final isAcceptedOfferer = !isAuthor &&
         (effectiveOfferStatus == 'accepted' ||
             (cleanUid.isNotEmpty && ad.acceptedOffererId?.trim() == cleanUid));
-    final isMatchedDeal =
-        ad.status == BoardAdStatus.matched && (isAuthor || isAcceptedOfferer);
-    final isCompletedDeal =
-        ad.status == BoardAdStatus.completed && (isAuthor || isAcceptedOfferer);
-    final isExpiredAd = ad.status == BoardAdStatus.expired || ad.isExpiredAt();
+    final isCancelledAd = ad.status == BoardAdStatus.cancelled;
+    final isMatchedDeal = !isCancelledAd &&
+        ad.status == BoardAdStatus.matched &&
+        (isAuthor || isAcceptedOfferer);
+    final isCompletedDeal = !isCancelledAd &&
+        ad.status == BoardAdStatus.completed &&
+        (isAuthor || isAcceptedOfferer);
+    final isExpiredAd = !isCancelledAd &&
+        (ad.status == BoardAdStatus.expired || ad.isExpiredAt(now));
+    final hasOtherAcceptedOfferer = !isAcceptedOfferer &&
+        ad.acceptedOffererId != null &&
+        ad.acceptedOffererId!.trim().isNotEmpty;
     final isClosedOffererAd = !isAuthor &&
         (effectiveOfferStatus == 'rejected' ||
             effectiveOfferStatus == 'declined' ||
             effectiveOfferStatus == 'withdrawn' ||
-            ad.status == BoardAdStatus.cancelled ||
+            isCancelledAd ||
             isExpiredAd ||
             isCompletedDeal ||
+            (!isAcceptedOfferer && isLinkedClosed) ||
+            hasOtherAcceptedOfferer ||
             (!isAcceptedOfferer &&
                 (ad.status == BoardAdStatus.matched ||
                     ad.status == BoardAdStatus.completed)));
@@ -2776,7 +3409,12 @@ class _MainNavShellState extends State<MainNavShell> {
     }
 
     Widget statusBadge;
-    if (isMatchedDeal) {
+    if (isCancelledAd) {
+      statusBadge = MashwarBadge(
+        type: BadgeType.rejected,
+        customLabel: isAr ? 'ملغي' : 'Cancelled',
+      );
+    } else if (isMatchedDeal) {
       statusBadge = MashwarBadge(
         type: BadgeType.confirmed,
         customLabel: isAr ? 'متطابق' : 'Matched',
@@ -2787,15 +3425,20 @@ class _MainNavShellState extends State<MainNavShell> {
         customLabel: isAr ? 'مكتمل' : 'Completed',
       );
     } else if (isAuthor) {
-      if (ad.status == BoardAdStatus.cancelled) {
+      if (ad.status == BoardAdStatus.completed) {
         statusBadge = MashwarBadge(
-          type: BadgeType.rejected,
-          customLabel: isAr ? 'ملغي' : 'Cancelled',
+          type: BadgeType.verified,
+          customLabel: isAr ? 'مكتمل' : 'Completed',
         );
       } else if (isExpiredAd) {
         statusBadge = MashwarBadge(
           type: BadgeType.rejected,
           customLabel: isAr ? 'منتهي الصلاحية' : 'Expired',
+        );
+      } else if (isLinkedClosed) {
+        statusBadge = MashwarBadge(
+          type: BadgeType.verified,
+          customLabel: isAr ? 'مكتمل' : 'Completed',
         );
       } else if (pendingOffers > 0) {
         statusBadge = MashwarBadge(
@@ -2810,16 +3453,21 @@ class _MainNavShellState extends State<MainNavShell> {
           customLabel: ad.displaySubTag(isAr),
         );
       }
-    } else if (isExpiredAd && !isAcceptedOfferer &&
-        effectiveOfferStatus == 'pending') {
+    } else if ((isExpiredAd || isLinkedClosed) &&
+        !isAcceptedOfferer &&
+        effectiveOfferStatus == 'pending' &&
+        !hasOtherAcceptedOfferer &&
+        ad.status != BoardAdStatus.matched &&
+        ad.status != BoardAdStatus.completed) {
       statusBadge = MashwarBadge(
         type: BadgeType.rejected,
         customLabel: isAr ? 'منتهي الصلاحية' : 'Expired',
       );
     } else {
-      final isOtherWinner = !isAcceptedOfferer &&
-          (ad.status == BoardAdStatus.matched ||
-              ad.status == BoardAdStatus.completed);
+      final isOtherWinner = hasOtherAcceptedOfferer ||
+          (!isAcceptedOfferer &&
+              (ad.status == BoardAdStatus.matched ||
+                  ad.status == BoardAdStatus.completed));
       final offerBadgeType = isAcceptedOfferer
           ? BadgeType.verified
           : (effectiveOfferStatus == 'rejected' ||
@@ -2845,8 +3493,9 @@ class _MainNavShellState extends State<MainNavShell> {
 
     final bool isTerminalAuthorAd = isAuthor &&
         (ad.status == BoardAdStatus.completed ||
-            ad.status == BoardAdStatus.cancelled ||
-            isExpiredAd);
+            isCancelledAd ||
+            isExpiredAd ||
+            (isLinkedClosed && !isMatchedDeal));
     final VoidCallback? cardTap = isAuthor
         ? (isTerminalAuthorAd ? null : openAuthorOffers)
         : (isClosedOffererAd ? null : openOfferSheet);
@@ -2987,11 +3636,45 @@ class _MainNavShellState extends State<MainNavShell> {
             const SizedBox(height: 10),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: ElevatedButton(
-                key: ValueKey('activity_ad_review_${ad.id}'),
-                style: _activityPrimaryBtnStyle,
-                onPressed: openAuthorOffers,
-                child: Text(isAr ? 'مراجعة العروض' : 'Review Offers'),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  OutlinedButton(
+                    key: ValueKey('activity_ad_cancel_${ad.id}'),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: const Color(0xFFB91C1C),
+                      side: const BorderSide(color: Color(0xFFFECACA)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 9,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      textStyle: AppTypography.label(
+                        color: const Color(0xFFB91C1C),
+                      ).copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                    onPressed: () => _confirmCancelBoardAd(
+                      context: context,
+                      board: board,
+                      ad: ad,
+                      isAr: isAr,
+                    ),
+                    child: Text(isAr ? 'إلغاء' : 'Cancel'),
+                  ),
+                  ElevatedButton(
+                    key: ValueKey('activity_ad_review_${ad.id}'),
+                    style: _activityPrimaryBtnStyle,
+                    onPressed: openAuthorOffers,
+                    child: Text(isAr ? 'مراجعة العروض' : 'Review Offers'),
+                  ),
+                ],
               ),
             ),
           ] else if (!isAuthor && !isClosedOffererAd) ...[
@@ -3058,6 +3741,7 @@ class _MainNavShellState extends State<MainNavShell> {
     required WorkRequest req,
     required String? uid,
     required bool isAr,
+    required DateTime now,
   }) {
     final cleanUid = (uid ?? '').trim();
     final isMyReq = cleanUid.isNotEmpty && req.requesterId == cleanUid;
@@ -3067,24 +3751,33 @@ class _MainNavShellState extends State<MainNavShell> {
     final myOffer = isOffererOnly ? worksite.myOfferForRequest(req.id) : null;
     final myOfferStatus = (myOffer?.status ?? '').trim().toLowerCase();
     final isTerminal = WorkRequestStatusMachine.isTerminal(req.status);
+    final isDisputedReq = req.status == WorkRequestStatus.disputed;
     final isExpiredUnassigned = (req.status == WorkRequestStatus.open ||
-            req.status == WorkRequestStatus.offerReceived) &&
+            req.status == WorkRequestStatus.offerReceived ||
+            req.status == WorkRequestStatus.offerSelected) &&
         (req.assignedProviderId == null ||
             req.assignedProviderId!.trim().isEmpty) &&
-        req.isExpiredAt();
+        req.isExpiredAt(now);
+    final selectedOfferId = req.selectedOfferId?.trim() ?? '';
+    final isSelectedRunnerOffer = myOffer != null &&
+        ((selectedOfferId.isNotEmpty && myOffer.id == selectedOfferId) ||
+            myOffer.isSelected);
     final isPendingRunnerOffer = isOffererOnly &&
-        (myOfferStatus == 'pending' ||
-            myOfferStatus == 'accepted' ||
-            myOffer?.isSelected == true) &&
         !isTerminal &&
         !isExpiredUnassigned &&
         (req.assignedProviderId == null ||
-            req.assignedProviderId!.trim().isEmpty);
+            req.assignedProviderId!.trim().isEmpty) &&
+        (req.status == WorkRequestStatus.offerSelected
+            ? isSelectedRunnerOffer
+            : (myOfferStatus == 'pending' ||
+                myOfferStatus == 'accepted' ||
+                isSelectedRunnerOffer));
     final isClosedRunnerOffer = isOffererOnly && !isPendingRunnerOffer;
 
     final areaLabel =
         AppStrings.translateCity(req.municipality, isArabic: isAr);
     final showHandoverReady = !isOffererOnly &&
+        !isDisputedReq &&
         (req.status == WorkRequestStatus.deliveredPendingConfirmation ||
             (isMyReq &&
                 (req.status == WorkRequestStatus.accepted ||
@@ -3119,9 +3812,12 @@ class _MainNavShellState extends State<MainNavShell> {
         type: BadgeType.rejected,
         customLabel: myOfferStatus == 'withdrawn'
             ? (isAr ? 'مسحوب' : 'Withdrawn')
-            : (isAr ? 'مرفوض' : 'Declined'),
+            : (req.status == WorkRequestStatus.cancelled
+                ? (isAr ? 'ملغى' : 'Cancelled')
+                : (isAr ? 'مرفوض' : 'Declined')),
       );
     } else if (isMyReq &&
+        !isExpiredUnassigned &&
         req.status == WorkRequestStatus.offerReceived &&
         req.offerCount > 0) {
       statusBadge = MashwarBadge(
@@ -3143,9 +3839,12 @@ class _MainNavShellState extends State<MainNavShell> {
     }
 
     String primaryBtnLabel;
-    if (isPendingRunnerOffer) {
+    if (isDisputedReq) {
+      primaryBtnLabel = isAr ? 'التفاصيل' : 'Details';
+    } else if (isPendingRunnerOffer) {
       primaryBtnLabel = isAr ? 'متابعة عرضي' : 'View Offer';
     } else if (isMyReq &&
+        !isExpiredUnassigned &&
         req.status == WorkRequestStatus.offerReceived &&
         req.offerCount > 0) {
       primaryBtnLabel =
@@ -3209,7 +3908,10 @@ class _MainNavShellState extends State<MainNavShell> {
             to: '${req.dropoffWorksite} · $areaLabel',
             compact: true,
           ),
-          if (!isTerminal && !isExpiredUnassigned && !isOffererOnly) ...[
+          if (!isTerminal &&
+              !isDisputedReq &&
+              !isExpiredUnassigned &&
+              !isOffererOnly) ...[
             const SizedBox(height: 10),
             MashwarWorksiteStatusStepper(
               status: req.status,

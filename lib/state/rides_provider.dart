@@ -84,6 +84,7 @@ class RidesProvider extends ChangeNotifier {
   String? _activeBookingId;
   final Map<String, String> _bookingIdsByRideId = {};
   final Map<String, RideModel> _hydratedPassengerRidesById = {};
+  final Set<String> _attemptedExternalRideHydrationIds = <String>{};
   final Map<String, DateTime> _pendingLocalPublishedRideIds = {};
   final Map<String, RideRatingRecord> _rideRatings = {};
   final Set<String> _inFlightBookingRideIds = <String>{};
@@ -387,6 +388,40 @@ class RidesProvider extends ChangeNotifier {
     return _hydratedPassengerRidesById[cleanId];
   }
 
+  /// Best-effort one-shot hydration for external ride IDs (such as `parcel.rideId`
+  /// targeting a ride that is no longer publicly active).
+  Future<void> hydrateRidesByIds(Iterable<String> rideIds) async {
+    if (_isDisposed) return;
+    final toFetch = <String>[];
+    for (final raw in rideIds) {
+      final id = raw.trim();
+      if (id.isEmpty ||
+          rideById(id) != null ||
+          _attemptedExternalRideHydrationIds.contains(id)) {
+        continue;
+      }
+      _attemptedExternalRideHydrationIds.add(id);
+      toFetch.add(id);
+    }
+    if (toFetch.isEmpty) return;
+
+    final repo = AppRepositories.instance.rides;
+    var anyLoaded = false;
+    for (final id in toFetch) {
+      try {
+        final fetched = await repo.getRideDetails(id);
+        if (_isDisposed) return;
+        if (fetched != null && fetched.id.isNotEmpty) {
+          _hydratedPassengerRidesById[fetched.id] = fetched;
+          anyLoaded = true;
+        }
+      } catch (_) {}
+    }
+    if (anyLoaded && !_isDisposed) {
+      notifyListeners();
+    }
+  }
+
   /// Syncs active auth user identity from [AuthProvider], clearing any previous
   /// account's rides, bookings, and ratings on sign-out or user switch and
   /// re-binding live streams whenever a signed-in UID is present.
@@ -422,6 +457,7 @@ class RidesProvider extends ChangeNotifier {
       _activeBookingId = null;
       _bookingIdsByRideId.clear();
       _hydratedPassengerRidesById.clear();
+      _attemptedExternalRideHydrationIds.clear();
       _pendingLocalPublishedRideIds.clear();
       _inFlightBookingRideIds.clear();
       _sentDepartureReminderKeys.clear();

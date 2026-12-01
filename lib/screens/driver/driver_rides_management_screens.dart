@@ -457,6 +457,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
         r.status == 'completed' ||
         r.status == 'cancelled' ||
         (r.status == 'active' && r.isExpiredAt(now)) ||
+        r.isStaleInTransitAt(now) ||
         _completedRideIds.contains(r.id) ||
         _cancelledRideIds.contains(r.id);
 
@@ -468,12 +469,9 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
       ...ridesProvider.myPublishedRides.where(isDriverRidePast),
       ...ridesProvider.allRides.where(
         (r) =>
-            (r.status == 'completed' ||
-                r.status == 'cancelled' ||
-                (r.status == 'active' &&
-                    r.isExpiredAt(now) &&
-                    authUid.isNotEmpty &&
-                    r.driverId?.trim() == authUid)) &&
+            authUid.isNotEmpty &&
+            r.driverId?.trim() == authUid &&
+            isDriverRidePast(r) &&
             !ridesProvider.myPublishedRides.any((p) => p.id == r.id),
       ),
     ];
@@ -1186,24 +1184,45 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
       final rides = Provider.of<RidesProvider?>(context);
       final parcels = Provider.of<ParcelsProvider?>(context);
       final currentUid = _currentUidOf(context);
+      final now = DateTime.now();
       final bookings = (rides?.driverBookings ?? const <BookingModel>[])
-          .where((b) =>
-              (widget.ride == null || b.rideId == widget.ride!.id) &&
-              b.status != BookingStatus.cancelled &&
-              b.status != BookingStatus.completed)
+          .where((b) {
+            if (widget.ride != null && b.rideId != widget.ride!.id) {
+              return false;
+            }
+            if (b.status == BookingStatus.cancelled ||
+                b.status == BookingStatus.completed) {
+              return false;
+            }
+            final matchedRide = rides?.rideById(b.rideId);
+            if (b.status == BookingStatus.pending) {
+              return matchedRide != null &&
+                  matchedRide.status == 'active' &&
+                  !matchedRide.isExpiredAt(now);
+            }
+            if (matchedRide != null &&
+                (matchedRide.isCompleted ||
+                    matchedRide.isCancelled ||
+                    matchedRide.isStaleInTransitAt(now))) {
+              return false;
+            }
+            return true;
+          })
           .toList();
       _rideRequests
         ..clear()
         ..addAll(
           bookings.map((b) {
-            RideModel? matchedRide;
-            for (final r in [
-              ...?rides?.myPublishedRides,
-              ...?rides?.allRides,
-            ]) {
-              if (r.id == b.rideId) {
-                matchedRide = r;
-                break;
+            RideModel? matchedRide = rides?.rideById(b.rideId);
+            if (matchedRide == null) {
+              for (final r in [
+                ...?rides?.myPublishedRides,
+                ...?rides?.allRides,
+              ]) {
+                if (r.id == b.rideId) {
+                  matchedRide = r;
+                  break;
+                }
               }
             }
             final fromCity = matchedRide?.fromCity ??
@@ -1242,17 +1261,37 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
         ..clear()
         ..addAll(
           mergedPool.values
-              .where((p) =>
-                  !p.isCancelled &&
-                  !p.isDisputed &&
-                  !_dismissedParcelIds.contains(p.id) &&
-                  ((p.status == ParcelStatusStep.requested &&
-                          (p.driverId == null ||
-                              p.driverId!.trim().isEmpty ||
-                              p.driverId == currentUid)) ||
-                      (p.status == ParcelStatusStep.accepted &&
-                          currentUid.isNotEmpty &&
-                          p.driverId == currentUid)))
+              .where((p) {
+                if (p.isCancelled ||
+                    p.declinedByCarrier ||
+                    p.isDisputed ||
+                    (parcels?.isParcelDisputed(p.id) ?? false) ||
+                    p.isExpiredAt(now) ||
+                    _dismissedParcelIds.contains(p.id)) {
+                  return false;
+                }
+                if (currentUid.isNotEmpty &&
+                    p.senderId != null &&
+                    p.senderId!.trim() == currentUid) {
+                  return false;
+                }
+                if (p.status == ParcelStatusStep.requested) {
+                  final rid = p.rideId?.trim();
+                  if (rid != null && rid.isNotEmpty) {
+                    final lr = rides?.rideById(rid);
+                    if (lr != null &&
+                        (lr.status != 'active' || lr.isExpiredAt(now))) {
+                      return false;
+                    }
+                  }
+                  return p.driverId == null ||
+                      p.driverId!.trim().isEmpty ||
+                      p.driverId!.trim() == currentUid;
+                }
+                return p.status == ParcelStatusStep.accepted &&
+                    currentUid.isNotEmpty &&
+                    p.driverId?.trim() == currentUid;
+              })
               .map(
                 (p) => {
                   'id': p.id,
