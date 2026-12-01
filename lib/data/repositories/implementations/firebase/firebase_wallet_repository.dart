@@ -151,7 +151,13 @@ class FirebaseWalletRepository implements IWalletRepository {
         timestamp: DateTime.now(),
       );
 
-      await txRef.set(tx.toJson()).timeout(const Duration(seconds: 4));
+      await txRef
+          .set({
+            ...tx.toJson(),
+            'timestamp': FieldValue.serverTimestamp(),
+            'createdAt': FieldValue.serverTimestamp(),
+          })
+          .timeout(const Duration(seconds: 4));
       return true;
     } catch (_) {
       return false;
@@ -199,7 +205,13 @@ class FirebaseWalletRepository implements IWalletRepository {
         timestamp: DateTime.now(),
       );
 
-      await txRef.set(tx.toJson()).timeout(const Duration(seconds: 4));
+      await txRef
+          .set({
+            ...tx.toJson(),
+            'timestamp': FieldValue.serverTimestamp(),
+            'createdAt': FieldValue.serverTimestamp(),
+          })
+          .timeout(const Duration(seconds: 4));
       return true;
     } catch (_) {
       return false;

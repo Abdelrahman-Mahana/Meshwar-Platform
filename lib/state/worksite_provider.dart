@@ -9,6 +9,7 @@ import '../data/models/worksite_models.dart';
 import '../data/repositories/app_repositories.dart';
 import '../data/repositories/contracts/i_provider_repository.dart';
 import '../data/repositories/contracts/i_worksite_repository.dart';
+import '../data/repositories/implementations/firebase/firebase_provider_repository.dart';
 import '../data/repositories/implementations/firebase/firebase_worksite_repository.dart';
 import '../data/services/firebase_firestore_service.dart';
 
@@ -168,6 +169,8 @@ class WorksiteProvider extends ChangeNotifier {
   StreamSubscription<WorkRequest?>? _selectedRequestSub;
   StreamSubscription<List<WorkOffer>>? _selectedOffersSub;
   String? _selectedStreamRequestId;
+  StreamSubscription<ProviderProfile?>? _providerProfileSub;
+  String? _providerProfileSubUserId;
   String? _lastNotificationError;
   bool _disposed = false;
   final Set<String> _locallyReadNotificationIds = <String>{};
@@ -223,6 +226,7 @@ class WorksiteProvider extends ChangeNotifier {
     unawaited(_mySubmittedOffersSub?.cancel());
     unawaited(_selectedRequestSub?.cancel());
     unawaited(_selectedOffersSub?.cancel());
+    unawaited(_providerProfileSub?.cancel());
     _requestsFeedSub = null;
     _myRequestedSub = null;
     _myAssignedSub = null;
@@ -232,6 +236,60 @@ class WorksiteProvider extends ChangeNotifier {
     _selectedRequestSub = null;
     _selectedOffersSub = null;
     _selectedStreamRequestId = null;
+    _providerProfileSub = null;
+    _providerProfileSubUserId = null;
+  }
+
+  /// Attaches a live `.snapshots()` stream on `provider_profiles/{uid}` so
+  /// [isApprovedProvider] updates immediately when Admin approves, rejects, or suspends.
+  void _startProviderProfileStream(String uid) {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty || _isDemoShowcaseMode || !_hasInitializedFirebaseApp) {
+      return;
+    }
+    final repo = _providerRepo;
+    if (repo is! FirebaseProviderRepository) return;
+    if (_providerProfileSubUserId == cleanUid && _providerProfileSub != null) {
+      return;
+    }
+    unawaited(_providerProfileSub?.cancel());
+    _providerProfileSubUserId = cleanUid;
+    try {
+      _providerProfileSub = repo.streamProviderProfile(cleanUid).listen(
+        (profile) {
+          if (_disposed || _boundUserId != cleanUid || _isDemoShowcaseMode) {
+            return;
+          }
+          if (profile != null) {
+            final prev = _providerProfile;
+            // Preserve locally hydrated QID fields if present on prior profile
+            // (which live in private provider_verifications/{uid}).
+            _providerProfile = profile.copyWith(
+              qidNumber: profile.qidNumber ?? prev?.qidNumber,
+              qidFrontUrl: profile.qidFrontUrl ?? prev?.qidFrontUrl,
+              qidBackUrl: profile.qidBackUrl ?? prev?.qidBackUrl,
+              selfieUrl: profile.selfieUrl ?? prev?.selfieUrl,
+            );
+          } else {
+            _providerProfile = null;
+          }
+          notifyListeners();
+        },
+        onError: (Object err) {
+          if (kDebugMode) {
+            debugPrint(
+              '[WorksiteProvider] Live provider_profiles stream error for $cleanUid: $err',
+            );
+          }
+        },
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[WorksiteProvider] Failed to bind provider_profiles stream for $cleanUid: $e',
+        );
+      }
+    }
   }
 
   void _rebuildMergedStreamRequests(String cleanUid) {
@@ -886,6 +944,10 @@ class WorksiteProvider extends ChangeNotifier {
     if (normalizedNext != null &&
         _mySubmittedOffersSubUserId != normalizedNext) {
       _startMySubmittedOffersStream(normalizedNext);
+    }
+    if (normalizedNext != null &&
+        _providerProfileSubUserId != normalizedNext) {
+      _startProviderProfileStream(normalizedNext);
     }
   }
 
@@ -2413,6 +2475,7 @@ class WorksiteProvider extends ChangeNotifier {
         profile = _buildPersonalizedDemoBundle(uid).providerProfileFor(uid);
       }
       _providerProfile = profile;
+      _startProviderProfileStream(uid);
       return profile;
     } catch (e) {
       _recordError(e);

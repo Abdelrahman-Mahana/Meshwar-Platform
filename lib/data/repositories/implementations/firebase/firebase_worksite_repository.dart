@@ -2698,13 +2698,86 @@ class FirebaseWorksiteRepository
         messageEn: 'Dispute reason is required.',
       );
     }
-    return updateFulfillmentStatus(
+    final updated = await updateFulfillmentStatus(
       requestId: requestId,
       nextStatus: WorkRequestStatus.disputed,
       actorId: reporterId,
       actorRole: reporterRole,
       note: cleanReason,
     );
+
+    // Best-effort mirror into top-level `disputes/{id}` so AdminDisputesScreen
+    // displays Worksite Supply disputes live alongside parcel/ride disputes.
+    if (Firebase.apps.isNotEmpty) {
+      try {
+        final authUser = fb_auth.FirebaseAuth.instance.currentUser;
+        final complainantUid = (authUser?.uid.trim().isNotEmpty == true)
+            ? authUser!.uid.trim()
+            : reporterId.trim();
+        if (complainantUid.isNotEmpty) {
+          final isRequesterReporter = complainantUid == updated.requesterId;
+          final rawComplainantName = isRequesterReporter
+              ? (updated.requesterName.trim().length >= 2
+                  ? updated.requesterName.trim()
+                  : (authUser?.displayName?.trim() ?? ''))
+              : ((updated.assignedProviderName ?? '').trim().length >= 2
+                  ? updated.assignedProviderName!.trim()
+                  : (authUser?.displayName?.trim() ?? ''));
+          final complainantName = rawComplainantName.length >= 2
+              ? (rawComplainantName.length > 100
+                  ? rawComplainantName.substring(0, 100)
+                  : rawComplainantName)
+              : 'عضو مشوار';
+          final respondentId = isRequesterReporter
+              ? (updated.assignedProviderId?.trim() ?? '')
+              : updated.requesterId.trim();
+          final rawAgainstName = isRequesterReporter
+              ? (updated.assignedProviderName?.trim() ?? '')
+              : updated.requesterName.trim();
+          final againstName = rawAgainstName.isNotEmpty
+              ? (rawAgainstName.length > 100
+                  ? rawAgainstName.substring(0, 100)
+                  : rawAgainstName)
+              : null;
+          final rawDetails =
+              '${updated.title} · ${updated.pickupLocation} ← ${updated.dropoffWorksite}';
+          final details = rawDetails.length > 500
+              ? rawDetails.substring(0, 500)
+              : rawDetails;
+          final clampedReason = cleanReason.length > 2000
+              ? cleanReason.substring(0, 2000)
+              : cleanReason;
+          final disputeId =
+              'disp_ws_${updated.id}_${DateTime.now().toUtc().millisecondsSinceEpoch}';
+          final clampedId =
+              disputeId.length > 128 ? disputeId.substring(0, 128) : disputeId;
+
+          await FirebaseFirestore.instance
+              .collection(FirestoreCollections.disputes)
+              .doc(clampedId)
+              .set({
+            'id': clampedId,
+            'type': 'worksite_supply',
+            'category': 'نزاع توريد مواقع',
+            'complainantId': complainantUid,
+            'complainantName': complainantName,
+            if (respondentId.isNotEmpty) 'respondentId': respondentId,
+            if (againstName != null) 'againstName': againstName,
+            'referenceId': updated.id,
+            'parcelOrRideDetails': details,
+            'description': clampedReason,
+            'status': 'open',
+            'timeline': <String>['تم فتح نزاع توريد مواقع: $clampedReason'],
+            'createdAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        }
+      } catch (_) {
+        // Best-effort mirror: never fail the primary work_requests dispute update.
+      }
+    }
+
+    return updated;
   }
 
   @override

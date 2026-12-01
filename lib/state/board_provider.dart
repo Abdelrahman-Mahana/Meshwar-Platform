@@ -815,9 +815,12 @@ class BoardProvider extends ChangeNotifier {
     _myAds.insert(0, newAd);
     notifyListeners();
     AppRepositories.instance.board.createBoardAd(newAd).catchError((Object e) {
+      _pendingLocalPostedAdIds.remove(newAd.id);
+      _ads.removeWhere((a) => a.id == newAd.id);
+      _myAds.removeWhere((a) => a.id == newAd.id);
       _lastError = e.toString();
       if (kDebugMode) {
-        debugPrint('[BoardProvider] createBoardAd failed: $e');
+        debugPrint('[BoardProvider] createBoardAd failed & rolled back: $e');
       }
       notifyListeners();
       return newAd;

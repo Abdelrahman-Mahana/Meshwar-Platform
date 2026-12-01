@@ -159,14 +159,29 @@ class FirebaseAdminRepository implements IAdminRepository {
             'descriptionEn':
                 _truncate((item['descriptionEn'] ?? '').toString(), 500),
             if (iconName.isNotEmpty) 'iconName': iconName,
+            if (item['accentHex'] is num)
+              'accentHex': (item['accentHex'] as num).toInt(),
             if (item['minFeeQar'] is num)
               'minPrice': (item['minFeeQar'] as num).clamp(0, 100000),
             if (item['maxFeeQar'] is num)
               'maxPrice': (item['maxFeeQar'] as num).clamp(0, 100000),
+            if (item['maxReceiptCapQar'] is num)
+              'maxReceiptCapQar':
+                  (item['maxReceiptCapQar'] as num).toInt().clamp(0, 100000),
             if (item['commissionPct'] is num)
               'commissionPct': (item['commissionPct'] as num).clamp(0, 100),
             if (item['requiresEscrow'] is bool)
               'escrowRequired': item['requiresEscrow'],
+            if (item['requiresReceiptPhoto'] is bool)
+              'requiresReceiptPhoto': item['requiresReceiptPhoto'],
+            if (item['requiresFourDigitOtp'] is bool)
+              'requiresFourDigitOtp': item['requiresFourDigitOtp'],
+            if (item['allowsLadiesOnly'] is bool)
+              'allowsLadiesOnly': item['allowsLadiesOnly'],
+            if (item['slaMinutes'] is num)
+              'slaMinutes': (item['slaMinutes'] as num).toInt().clamp(1, 10080),
+            if (item['isMaintenance'] is bool)
+              'isMaintenance': item['isMaintenance'],
             'isActive':
                 item['isEnabled'] as bool? ?? item['isActive'] as bool? ?? true,
             'sortOrder': i,
@@ -197,10 +212,14 @@ class FirebaseAdminRepository implements IAdminRepository {
           );
           if (id.isEmpty || fromCity.isEmpty || toCity.isEmpty) continue;
 
-          final fromEn = _truncate((item['fromCityEn'] ?? fromCity).toString(), 55);
-          final toEn = _truncate((item['toCityEn'] ?? toCity).toString(), 55);
+          final fromEn = _truncate((item['fromCityEn'] ?? fromCity).toString(), 100);
+          final toEn = _truncate((item['toCityEn'] ?? toCity).toString(), 100);
           final gov = _truncate(
             (item['municipalityAr'] ?? item['governorate'] ?? '').toString(),
+            60,
+          );
+          final govEn = _truncate(
+            (item['municipalityEn'] ?? '').toString(),
             60,
           );
           final status = (item['status'] ?? 'active').toString();
@@ -210,9 +229,15 @@ class FirebaseAdminRepository implements IAdminRepository {
             'nameEn': _truncate('$fromEn ↔ $toEn', 120),
             'fromCity': fromCity,
             'toCity': toCity,
+            if (fromEn.isNotEmpty) 'fromCityEn': fromEn,
+            if (toEn.isNotEmpty) 'toCityEn': toEn,
             if (gov.isNotEmpty) 'governorate': gov,
+            if (govEn.isNotEmpty) 'municipalityEn': govEn,
             if (item['avgEtaMin'] is num)
               'estimatedMinutes': (item['avgEtaMin'] as num).toInt().clamp(0, 2000),
+            if (item['incentiveMultiplier'] is num)
+              'incentiveMultiplier':
+                  (item['incentiveMultiplier'] as num).toDouble().clamp(0.5, 5.0),
             'isActive': status != 'paused',
             'isPopular': status == 'peak',
             'sortOrder': i,

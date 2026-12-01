@@ -253,6 +253,10 @@ class AdminEscrowLedgerItem {
   final String serviceTitleEn;
   final String requesterName;
   final String providerName;
+  final String? requesterId;
+  final String? providerId;
+  final String? receiptImageUrl;
+  final String? notes;
   final String corridorAr;
   final String corridorEn;
   final double serviceFeeQar;
@@ -274,6 +278,10 @@ class AdminEscrowLedgerItem {
     required this.serviceTitleEn,
     required this.requesterName,
     required this.providerName,
+    this.requesterId,
+    this.providerId,
+    this.receiptImageUrl,
+    this.notes,
     required this.corridorAr,
     required this.corridorEn,
     required this.serviceFeeQar,
@@ -298,6 +306,7 @@ class AdminEscrowLedgerItem {
     bool? receiptApproved,
     bool? otpVerified,
     String? status,
+    String? notes,
   }) {
     return AdminEscrowLedgerItem(
       id: id,
@@ -306,6 +315,10 @@ class AdminEscrowLedgerItem {
       serviceTitleEn: serviceTitleEn,
       requesterName: requesterName,
       providerName: providerName,
+      requesterId: requesterId,
+      providerId: providerId,
+      receiptImageUrl: receiptImageUrl,
+      notes: notes ?? this.notes,
       corridorAr: corridorAr,
       corridorEn: corridorEn,
       serviceFeeQar: serviceFeeQar,
@@ -329,6 +342,10 @@ class AdminEscrowLedgerItem {
         'serviceTitleEn': serviceTitleEn,
         'requesterName': requesterName,
         'providerName': providerName,
+        if (requesterId != null) 'requesterId': requesterId,
+        if (providerId != null) 'providerId': providerId,
+        if (receiptImageUrl != null) 'receiptImageUrl': receiptImageUrl,
+        if (notes != null) 'notes': notes,
         'corridorAr': corridorAr,
         'corridorEn': corridorEn,
         'serviceFeeQar': serviceFeeQar,
@@ -352,6 +369,10 @@ class AdminEscrowLedgerItem {
       serviceTitleEn: (json['serviceTitleEn'] ?? '').toString(),
       requesterName: (json['requesterName'] ?? '').toString(),
       providerName: (json['providerName'] ?? '').toString(),
+      requesterId: json['requesterId']?.toString(),
+      providerId: json['providerId']?.toString(),
+      receiptImageUrl: json['receiptImageUrl']?.toString(),
+      notes: json['notes']?.toString(),
       corridorAr: (json['corridorAr'] ?? '').toString(),
       corridorEn: (json['corridorEn'] ?? '').toString(),
       serviceFeeQar: (json['serviceFeeQar'] as num?)?.toDouble() ?? 0,
@@ -607,7 +628,7 @@ class AdminB2BAccountItem {
 
 class AdminBroadcastBanner {
   final bool isEnabled;
-  final String severity; // 'info', 'warning', 'urgent'
+  final String severity; // 'info', 'warning', 'urgent' (normalized from 'alert')
   final String messageAr;
   final String messageEn;
 
@@ -620,6 +641,29 @@ class AdminBroadcastBanner {
         'MASHWAR Qatar network live across 8 municipalities with Bilateral Escrow & live receipt verification.',
   });
 
+  static String normalizeSeverity(String raw) {
+    switch (raw.trim().toLowerCase()) {
+      case 'warning':
+        return 'warning';
+      case 'urgent':
+      case 'alert':
+        return 'urgent';
+      default:
+        return 'info';
+    }
+  }
+
+  bool get isUrgent =>
+      severity.toLowerCase() == 'urgent' || severity.toLowerCase() == 'alert';
+
+  bool get isWarning => severity.toLowerCase() == 'warning';
+
+  String localizedMessage(bool isAr) {
+    final primary = (isAr ? messageAr : messageEn).trim();
+    if (primary.isNotEmpty) return primary;
+    return (isAr ? messageEn : messageAr).trim();
+  }
+
   AdminBroadcastBanner copyWith({
     bool? isEnabled,
     String? severity,
@@ -628,7 +672,7 @@ class AdminBroadcastBanner {
   }) {
     return AdminBroadcastBanner(
       isEnabled: isEnabled ?? this.isEnabled,
-      severity: severity ?? this.severity,
+      severity: severity != null ? normalizeSeverity(severity) : this.severity,
       messageAr: messageAr ?? this.messageAr,
       messageEn: messageEn ?? this.messageEn,
     );
@@ -636,7 +680,7 @@ class AdminBroadcastBanner {
 
   Map<String, dynamic> toJson() => {
         'isEnabled': isEnabled,
-        'severity': severity,
+        'severity': normalizeSeverity(severity),
         'messageAr': messageAr,
         'messageEn': messageEn,
       };
@@ -644,7 +688,7 @@ class AdminBroadcastBanner {
   factory AdminBroadcastBanner.fromJson(Map<String, dynamic> json) {
     return AdminBroadcastBanner(
       isEnabled: json['isEnabled'] as bool? ?? false,
-      severity: (json['severity'] ?? 'info').toString(),
+      severity: normalizeSeverity((json['severity'] ?? 'info').toString()),
       messageAr: (json['messageAr'] ?? '').toString(),
       messageEn: (json['messageEn'] ?? '').toString(),
     );
@@ -693,6 +737,7 @@ class AdminInvestorInquiry {
   final String phone;
   final String inquiryType;
   final String notes;
+  final String adminNotes;
   final String lang;
   final String source;
   final String pageUrl;
@@ -707,6 +752,7 @@ class AdminInvestorInquiry {
     this.phone = '',
     required this.inquiryType,
     this.notes = '',
+    this.adminNotes = '',
     this.lang = 'ar',
     this.source = 'landing_page',
     this.pageUrl = '',
@@ -720,6 +766,7 @@ class AdminInvestorInquiry {
   AdminInvestorInquiry copyWith({
     String? status,
     String? notes,
+    String? adminNotes,
   }) {
     return AdminInvestorInquiry(
       id: id,
@@ -729,6 +776,7 @@ class AdminInvestorInquiry {
       phone: phone,
       inquiryType: inquiryType,
       notes: notes ?? this.notes,
+      adminNotes: adminNotes ?? this.adminNotes,
       lang: lang,
       source: source,
       pageUrl: pageUrl,
@@ -745,6 +793,7 @@ class AdminInvestorInquiry {
         'phone': phone,
         'inquiryType': inquiryType,
         'notes': notes,
+        'adminNotes': adminNotes,
         'lang': lang,
         'source': source,
         'pageUrl': pageUrl,
@@ -761,6 +810,7 @@ class AdminInvestorInquiry {
       phone: (json['phone'] ?? '').toString(),
       inquiryType: (json['inquiryType'] ?? '').toString(),
       notes: (json['notes'] ?? '').toString(),
+      adminNotes: (json['adminNotes'] ?? '').toString(),
       lang: (json['lang'] ?? 'ar').toString(),
       source: (json['source'] ?? 'landing_page').toString(),
       pageUrl: (json['pageUrl'] ?? '').toString(),
