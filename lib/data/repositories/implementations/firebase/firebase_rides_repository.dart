@@ -87,9 +87,10 @@ class FirebaseRidesRepository
             ),
           )
           .where((ride) {
-        if (ride.status == 'cancelled' ||
-            ride.status == 'completed' ||
-            ride.status == 'in_transit') {
+        // Public search only lists active, non-expired rides with open seats.
+        if (ride.status != 'active' ||
+            ride.remainingSeats <= 0 ||
+            ride.isExpiredAt()) {
           return false;
         }
         if (seats != null && ride.remainingSeats < seats) return false;
@@ -189,6 +190,19 @@ class FirebaseRidesRepository
         }
 
         final rideData = rideDoc.data()!;
+        if ((rideData['status']?.toString() ?? 'active') != 'active') {
+          throw StateError('Ride is no longer open for booking');
+        }
+        final rideSnapshotModel = RideModel.fromJson(
+          normalizeFirestoreDocument(rideData, fallbackId: rideDoc.id),
+        );
+        if (rideSnapshotModel.isExpiredAt()) {
+          throw StateError('Ride has already departed');
+        }
+        final rideDriverId = rideData['driverId']?.toString().trim() ?? '';
+        if (rideDriverId.isNotEmpty && rideDriverId == passengerId) {
+          throw StateError('Drivers cannot book their own ride');
+        }
         final currentSeats = (rideData['remainingSeats'] as num?)?.toInt() ?? 0;
         final clampedSeats = seats.clamp(1, 10);
         if (currentSeats < clampedSeats) {
@@ -768,7 +782,12 @@ class FirebaseRidesRepository
         if (!rideSnap.exists || rideSnap.data() == null) return;
         final currentSeats =
             (rideSnap.data()!['remainingSeats'] as num?)?.toInt() ?? 0;
-        final restored = (currentSeats + seatsToRestore).clamp(0, 10);
+        final rawTotal = (rideSnap.data()!['totalSeats'] as num?)?.toInt();
+        final totalSeats = (rawTotal != null && rawTotal >= 1)
+            ? rawTotal.clamp(1, 10)
+            : 10;
+        final restored =
+            (currentSeats + seatsToRestore).clamp(0, totalSeats).toInt();
         tx.update(rideRef, {
           'remainingSeats': restored,
           'updatedAt': FieldValue.serverTimestamp(),
@@ -843,6 +862,9 @@ class FirebaseRidesRepository
 
     final ok = await updateRideStatus(cleanRideId, 'in_transit');
     if (!ok) return false;
+
+    // A departed ride must vanish from public Board listings immediately.
+    await _closeLinkedBoardAds(cleanRideId, newStatus: 'completed');
 
     final user = _currentUser;
     String routeAr = cleanRideId;
@@ -974,6 +996,27 @@ class FirebaseRidesRepository
       eligibleStatuses: const {'confirmed', 'active'},
       targetRoute: '/trips/rate',
     );
+
+    // Lingering never-confirmed requests must not stay `pending` forever.
+    await _notifyRidePassengersAndSyncBookings(
+      rideId: cleanRideId,
+      targetBookingStatus: BookingStatus.cancelled.name,
+      notificationType: 'ride_booking_cancelled',
+      titleAr: 'انتهت الرحلة قبل تأكيد حجزك',
+      titleEn: 'Ride ended before your booking was confirmed',
+      bodyAr: 'تم إلغاء طلب حجزك المعلق تلقائياً لانتهاء الرحلة.',
+      bodyEn:
+          'Your pending booking request was auto-cancelled because the ride ended.',
+      cancellationReason: 'ride_completed',
+      eligibleStatuses: const {'pending'},
+      targetRoute: '/trips/history',
+    );
+
+    await _closeLinkedBoardAds(
+      cleanRideId,
+      newStatus: 'completed',
+      closeMatched: true,
+    );
     return true;
   }
 
@@ -997,7 +1040,57 @@ class FirebaseRidesRepository
       bodyEn: 'The driver cancelled the ride$reasonSuffix.',
       cancellationReason: reason,
     );
+    await _closeLinkedBoardAds(
+      cleanRideId,
+      newStatus: 'cancelled',
+      closeMatched: true,
+    );
     return true;
+  }
+
+  /// Best-effort: closes the current driver's mirrored `board_ads` documents
+  /// (`linkedRideId == rideId`) so Board listings never outlive their ride.
+  /// `active`/`offerSent` ads are always closed; `matched` ads only when
+  /// [closeMatched] is true (ride finished or cancelled).
+  Future<void> _closeLinkedBoardAds(
+    String rideId, {
+    required String newStatus,
+    bool closeMatched = false,
+  }) async {
+    final uid = _currentUser?.uid.trim() ?? '';
+    if (uid.isEmpty || rideId.isEmpty) return;
+    try {
+      final snap = await _firestore
+          .collection(FirestoreCollections.boardAds)
+          .where('authorId', isEqualTo: uid)
+          .where('linkedRideId', isEqualTo: rideId)
+          .get();
+      for (final doc in snap.docs) {
+        final status = doc.data()['status']?.toString() ?? '';
+        final closable = status == 'active' ||
+            status == 'offerSent' ||
+            (closeMatched && status == 'matched');
+        if (!closable) continue;
+        try {
+          await doc.reference.update({
+            'status': newStatus,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint(
+              '[FirebaseRidesRepository] close linked board ad (${doc.id}) skipped: $e',
+            );
+          }
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseRidesRepository] _closeLinkedBoardAds($rideId) skipped: $e',
+        );
+      }
+    }
   }
 
   Future<void> _notifyRidePassengersAndSyncBookings({

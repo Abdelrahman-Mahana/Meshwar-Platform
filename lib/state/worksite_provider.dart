@@ -506,6 +506,23 @@ class WorksiteProvider extends ChangeNotifier {
   }
 
   List<WorkRequest> get requests => List.unmodifiable(_filteredRequests);
+
+  /// Live public supply feed (open / offer-received, unassigned, non-expired),
+  /// newest first. Used by Home counters & recent cards.
+  List<WorkRequest> get publicOpenRequests {
+    final now = DateTime.now();
+    final list = _allLoadedRequests
+        .where(
+          (req) =>
+              (req.status == WorkRequestStatus.open ||
+                  req.status == WorkRequestStatus.offerReceived) &&
+              req.assignedProviderId == null &&
+              !req.isExpiredAt(now),
+        )
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List.unmodifiable(list);
+  }
   List<WorkRequest> get allLoadedRequests =>
       List.unmodifiable(_allLoadedRequests);
   bool get isEmpty => !_isLoading && !hasError && _filteredRequests.isEmpty;
@@ -1158,8 +1175,24 @@ class WorksiteProvider extends ChangeNotifier {
     final cleanCat = _filterCategory?.trim().toLowerCase();
     final cleanQuery = _searchQuery.trim().toLowerCase();
 
+    // Demo showcase intentionally displays all 11 lifecycle statuses at once;
+    // normal public browsing strictly lists open/offerReceived unassigned non-expired requests.
+    final isPublicFeed = !_isDemoShowcaseMode &&
+        !_filterOnlyMine &&
+        !_filterAssignedToMe &&
+        _filterStatus == null;
+    final now = DateTime.now();
+
     final list = _allLoadedRequests.where((req) {
       if (_filterStatus != null && req.status != _filterStatus) {
+        return false;
+      }
+      // Public open feed: only live, unassigned, non-expired requests.
+      if (isPublicFeed &&
+          !((req.status == WorkRequestStatus.open ||
+                  req.status == WorkRequestStatus.offerReceived) &&
+              req.assignedProviderId == null &&
+              !req.isExpiredAt(now))) {
         return false;
       }
       if (cleanArea != null &&

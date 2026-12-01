@@ -13,6 +13,10 @@ class RideModel {
   final String departureDate;
   final DateTime? departureAt;
   final int remainingSeats;
+
+  /// Original seat capacity published by the driver. Defaults to
+  /// [remainingSeats] (a freshly published ride has no bookings yet).
+  final int totalSeats;
   final int pricePerSeat;
   final bool acceptsParcels;
   final int parcelPrice;
@@ -39,6 +43,7 @@ class RideModel {
     required this.departureDate,
     this.departureAt,
     required this.remainingSeats,
+    int? totalSeats,
     required this.pricePerSeat,
     this.acceptsParcels = true,
     this.parcelPrice = 40,
@@ -49,12 +54,27 @@ class RideModel {
     this.isInstantBooking = false,
     this.driverRating = 4.9,
     this.status = 'active',
-  });
+  }) : totalSeats = totalSeats ?? (remainingSeats > 0 ? remainingSeats : 1);
 
   bool get isActive => status == 'active';
   bool get isInTransit => status == 'in_transit';
   bool get isCompleted => status == 'completed';
   bool get isCancelled => status == 'cancelled';
+
+  /// True when no seat is left to book.
+  bool get isFull => remainingSeats <= 0;
+
+  /// A ride is expired only when it is still `active` AND carries an explicit
+  /// `departureAt` that is strictly in the past. Rides with relative/legacy
+  /// text dates (`departureAt == null`) never auto-expire.
+  bool isExpiredAt([DateTime? now]) =>
+      status == 'active' &&
+      departureAt != null &&
+      departureAt!.isBefore(now ?? DateTime.now());
+
+  /// Visible & bookable in public catalogs: active, has seats, not expired.
+  bool isPubliclyBookableAt([DateTime? now]) =>
+      status == 'active' && remainingSeats > 0 && !isExpiredAt(now);
 
   RideModel copyWith({
     String? id,
@@ -72,6 +92,7 @@ class RideModel {
     DateTime? departureAt,
     bool clearDepartureAt = false,
     int? remainingSeats,
+    int? totalSeats,
     int? pricePerSeat,
     bool? acceptsParcels,
     int? parcelPrice,
@@ -98,6 +119,7 @@ class RideModel {
       departureDate: departureDate ?? this.departureDate,
       departureAt: clearDepartureAt ? null : (departureAt ?? this.departureAt),
       remainingSeats: remainingSeats ?? this.remainingSeats,
+      totalSeats: totalSeats ?? this.totalSeats,
       pricePerSeat: pricePerSeat ?? this.pricePerSeat,
       acceptsParcels: acceptsParcels ?? this.acceptsParcels,
       parcelPrice: parcelPrice ?? this.parcelPrice,
@@ -173,6 +195,8 @@ class RideModel {
       if (departureAt != null)
         'departureAt': departureAt!.toUtc().toIso8601String(),
       'remainingSeats': remainingSeats.clamp(0, 10),
+      'totalSeats': (totalSeats < remainingSeats ? remainingSeats : totalSeats)
+          .clamp(1, 10),
       'pricePerSeat': pricePerSeat.clamp(0, 5000),
       'acceptsParcels': acceptsParcels,
       'parcelPrice': parcelPrice.clamp(0, 5000),
@@ -185,6 +209,11 @@ class RideModel {
   }
 
   factory RideModel.fromJson(Map<String, dynamic> json) {
+    final remaining = (json['remainingSeats'] as num?)?.toInt() ?? 1;
+    final rawTotal = (json['totalSeats'] as num?)?.toInt();
+    final total = (rawTotal == null || rawTotal < remaining)
+        ? (remaining > 0 ? remaining : 1)
+        : rawTotal;
     return RideModel(
       id: (json['id'] ?? '').toString(),
       driverId: json['driverId']?.toString(),
@@ -199,7 +228,8 @@ class RideModel {
       departureTime: (json['departureTime'] ?? '').toString(),
       departureDate: (json['departureDate'] ?? '').toString(),
       departureAt: _parseNullableDateTime(json['departureAt']),
-      remainingSeats: (json['remainingSeats'] as num?)?.toInt() ?? 1,
+      remainingSeats: remaining,
+      totalSeats: total,
       pricePerSeat: (json['pricePerSeat'] as num?)?.toInt() ?? 35,
       acceptsParcels: json['acceptsParcels'] as bool? ?? true,
       parcelPrice: (json['parcelPrice'] as num?)?.toInt() ?? 20,

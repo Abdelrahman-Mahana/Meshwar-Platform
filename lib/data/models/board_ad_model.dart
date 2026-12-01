@@ -11,6 +11,10 @@ enum BoardAdType {
 enum BoardAdStatus {
   active,
   offerSent,
+
+  /// An offer was accepted: both author & offerer keep the deal in "Active"
+  /// until [completed] (or cancelled). Never listed in public feeds.
+  matched,
   completed,
   expired,
   cancelled,
@@ -45,6 +49,14 @@ class BoardAdModel {
   final String? maxParcelSize;
   final int? seatsNeeded;
 
+  /// Explicit expiry. `null` => never auto-expires (relative text dates).
+  final DateTime? expiresAt;
+  final String? linkedRideId;
+  final String? linkedParcelId;
+  final String? acceptedOfferId;
+  final String? acceptedOffererId;
+  final String? acceptedOffererName;
+
   const BoardAdModel({
     required this.id,
     this.authorId,
@@ -73,6 +85,12 @@ class BoardAdModel {
     this.isProviderOffer = false,
     this.maxParcelSize,
     this.seatsNeeded,
+    this.expiresAt,
+    this.linkedRideId,
+    this.linkedParcelId,
+    this.acceptedOfferId,
+    this.acceptedOffererId,
+    this.acceptedOffererName,
   });
 
   String get timeAgo => postedAgo;
@@ -80,6 +98,21 @@ class BoardAdModel {
   String get route => '$fromCity ← $toCity';
   int get suggestedPrice => priceOrBudget;
   bool get isOfferCard => isProviderOffer || type == BoardAdType.rideOffer;
+
+  /// Publicly listable states (`active` / `offerSent`).
+  bool get isOpenForOffers =>
+      status == BoardAdStatus.active || status == BoardAdStatus.offerSent;
+
+  /// Expired only when an explicit [expiresAt] exists and is strictly past.
+  bool isExpiredAt([DateTime? now]) =>
+      (status == BoardAdStatus.active || status == BoardAdStatus.offerSent) &&
+      expiresAt != null &&
+      expiresAt!.isBefore(now ?? DateTime.now());
+
+  /// Returns this ad flagged as [BoardAdStatus.expired] when [isExpiredAt],
+  /// otherwise `this` (used for author/offerer history lists).
+  BoardAdModel applyExpiry([DateTime? now]) =>
+      isExpiredAt(now) ? copyWith(status: BoardAdStatus.expired) : this;
 
   /// Returns `true` strictly when [uid] matches this ad's persisted `authorId`.
   bool isOwnedBy(String? uid) {
@@ -167,6 +200,12 @@ class BoardAdModel {
     bool? isProviderOffer,
     String? maxParcelSize,
     int? seatsNeeded,
+    DateTime? expiresAt,
+    String? linkedRideId,
+    String? linkedParcelId,
+    String? acceptedOfferId,
+    String? acceptedOffererId,
+    String? acceptedOffererName,
   }) {
     return BoardAdModel(
       id: id ?? this.id,
@@ -198,6 +237,12 @@ class BoardAdModel {
       isProviderOffer: isProviderOffer ?? this.isProviderOffer,
       maxParcelSize: maxParcelSize ?? this.maxParcelSize,
       seatsNeeded: seatsNeeded ?? this.seatsNeeded,
+      expiresAt: expiresAt ?? this.expiresAt,
+      linkedRideId: linkedRideId ?? this.linkedRideId,
+      linkedParcelId: linkedParcelId ?? this.linkedParcelId,
+      acceptedOfferId: acceptedOfferId ?? this.acceptedOfferId,
+      acceptedOffererId: acceptedOffererId ?? this.acceptedOffererId,
+      acceptedOffererName: acceptedOffererName ?? this.acceptedOffererName,
     );
   }
 
@@ -242,7 +287,36 @@ class BoardAdModel {
       'status': status.name,
       if (myOfferPrice != null && myOfferPrice! >= 0)
         'myOfferPrice': myOfferPrice,
+      if (expiresAt != null) 'expiresAt': expiresAt!.toUtc().toIso8601String(),
+      if (linkedRideId != null && linkedRideId!.trim().isNotEmpty)
+        'linkedRideId': linkedRideId!.trim(),
+      if (linkedParcelId != null && linkedParcelId!.trim().isNotEmpty)
+        'linkedParcelId': linkedParcelId!.trim(),
+      if (acceptedOfferId != null && acceptedOfferId!.trim().isNotEmpty)
+        'acceptedOfferId': acceptedOfferId!.trim(),
+      if (acceptedOffererId != null && acceptedOffererId!.trim().isNotEmpty)
+        'acceptedOffererId': acceptedOffererId!.trim(),
+      if (acceptedOffererName != null &&
+          acceptedOffererName!.trim().isNotEmpty)
+        'acceptedOffererName': acceptedOffererName!.trim(),
     };
+  }
+
+  static DateTime? _parseNullableDateTime(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is DateTime) return raw.toUtc();
+    if (raw is String && raw.trim().isNotEmpty) {
+      return DateTime.tryParse(raw.trim())?.toUtc();
+    }
+    if (raw is int) {
+      return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
+    }
+    return null;
+  }
+
+  static String? _nonEmpty(dynamic raw) {
+    final s = raw?.toString().trim();
+    return (s == null || s.isEmpty) ? null : s;
   }
 
   factory BoardAdModel.fromJson(Map<String, dynamic> json) {
@@ -280,6 +354,12 @@ class BoardAdModel {
       isProviderOffer: json['isProviderOffer'] as bool? ?? false,
       maxParcelSize: json['maxParcelSize']?.toString(),
       seatsNeeded: (json['seatsNeeded'] as num?)?.toInt(),
+      expiresAt: _parseNullableDateTime(json['expiresAt']),
+      linkedRideId: _nonEmpty(json['linkedRideId']),
+      linkedParcelId: _nonEmpty(json['linkedParcelId']),
+      acceptedOfferId: _nonEmpty(json['acceptedOfferId']),
+      acceptedOffererId: _nonEmpty(json['acceptedOffererId']),
+      acceptedOffererName: _nonEmpty(json['acceptedOffererName']),
     );
   }
 }

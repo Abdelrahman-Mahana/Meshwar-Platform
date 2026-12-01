@@ -41,6 +41,16 @@ class ParcelModel {
   final bool declinedByCarrier;
   final String? declineReason;
 
+  /// Server-side creation time (read-only; never emitted by [toJson]).
+  final DateTime? createdAt;
+
+  /// Explicit expiry for unassigned `requested` parcels. `null` => never
+  /// auto-expires (relative/legacy fixtures).
+  final DateTime? expiresAt;
+
+  /// Optional ride this parcel was requested against.
+  final String? rideId;
+
   const ParcelModel({
     required this.id,
     this.senderId,
@@ -68,7 +78,19 @@ class ParcelModel {
     this.rawStatus = '',
     this.declinedByCarrier = false,
     this.declineReason,
+    this.createdAt,
+    this.expiresAt,
+    this.rideId,
   });
+
+  /// Expired only while still an unassigned, un-cancelled `requested` parcel
+  /// with an explicit [expiresAt] strictly in the past.
+  bool isExpiredAt([DateTime? now]) =>
+      status == ParcelStatusStep.requested &&
+      !isCancelled &&
+      !declinedByCarrier &&
+      expiresAt != null &&
+      expiresAt!.isBefore(now ?? DateTime.now());
 
   bool get hasAssignedTraveler =>
       driverName.trim().isNotEmpty &&
@@ -129,6 +151,9 @@ class ParcelModel {
     String? rawStatus,
     bool? declinedByCarrier,
     String? declineReason,
+    DateTime? createdAt,
+    DateTime? expiresAt,
+    String? rideId,
   }) {
     final resolvedCancelled = isCancelled ?? this.isCancelled;
     final resolvedDisputed = isDisputed ?? this.isDisputed;
@@ -166,7 +191,22 @@ class ParcelModel {
       rawStatus: resolvedRawStatus,
       declinedByCarrier: declinedByCarrier ?? this.declinedByCarrier,
       declineReason: declineReason ?? this.declineReason,
+      createdAt: createdAt ?? this.createdAt,
+      expiresAt: expiresAt ?? this.expiresAt,
+      rideId: rideId ?? this.rideId,
     );
+  }
+
+  static DateTime? _parseNullableDateTime(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is DateTime) return raw.toUtc();
+    if (raw is String && raw.trim().isNotEmpty) {
+      return DateTime.tryParse(raw.trim())?.toUtc();
+    }
+    if (raw is int) {
+      return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
+    }
+    return null;
   }
 
   static String _normalizePhone(String raw) {
@@ -206,6 +246,7 @@ class ParcelModel {
     final cleanTo = toCity?.trim();
     final cleanDeliveryOtp = deliveryOtp?.trim();
     final cleanDeclineReason = declineReason?.trim();
+    final cleanRideId = rideId?.trim();
 
     return {
       'id': id,
@@ -238,6 +279,8 @@ class ParcelModel {
           cleanDeliveryOtp.length >= 4 &&
           cleanDeliveryOtp.length <= 8)
         'deliveryOtp': cleanDeliveryOtp,
+      if (expiresAt != null) 'expiresAt': expiresAt!.toUtc().toIso8601String(),
+      if (cleanRideId != null && cleanRideId.isNotEmpty) 'rideId': cleanRideId,
       if (declinedByCarrier) 'declinedByCarrier': true,
       if (cleanDeclineReason != null && cleanDeclineReason.isNotEmpty)
         'declineReason': cleanDeclineReason.length > 500
@@ -299,6 +342,11 @@ class ParcelModel {
       rawStatus: rawStatusStr,
       declinedByCarrier: json['declinedByCarrier'] == true,
       declineReason: json['declineReason']?.toString(),
+      createdAt: _parseNullableDateTime(json['createdAt']),
+      expiresAt: _parseNullableDateTime(json['expiresAt']),
+      rideId: (json['rideId']?.toString().trim().isNotEmpty ?? false)
+          ? json['rideId'].toString().trim()
+          : null,
     );
   }
 }

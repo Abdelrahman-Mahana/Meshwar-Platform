@@ -4,7 +4,8 @@ import '../../mock_data.dart';
 import '../../models/board_ad_model.dart';
 import '../contracts/i_board_repository.dart';
 
-class BoardRepositoryImpl implements IBoardRepository, IBoardLiveRepository {
+class BoardRepositoryImpl
+    implements IBoardRepository, IBoardLiveRepository, IBoardLifecycleRepository {
   final List<BoardAdModel> _ads;
   final List<BoardAdModel> _myOffers = [];
   final Map<String, List<BoardOfferModel>> _offersByAd = {};
@@ -42,6 +43,7 @@ class BoardRepositoryImpl implements IBoardRepository, IBoardLiveRepository {
   }) async {
     await Future.delayed(const Duration(milliseconds: 250));
     return _ads.where((ad) {
+      if (!ad.isOpenForOffers || ad.isExpiredAt()) return false;
       if (type != null && type != BoardAdType.all && ad.type != type) {
         return false;
       }
@@ -185,12 +187,27 @@ class BoardRepositoryImpl implements IBoardRepository, IBoardLiveRepository {
           }
           final adIdx = _ads.indexWhere((a) => a.id == cleanAdId);
           if (adIdx != -1) {
+            // Matched (not completed): both parties keep the deal in Active
+            // until `completeMatchedAd`.
             _ads[adIdx] = _ads[adIdx].copyWith(
-              status: BoardAdStatus.completed,
+              status: BoardAdStatus.matched,
               myOfferPrice: offers[idx].price,
               myOfferStatus: 'accepted',
               myOfferId: offers[idx].id,
+              acceptedOfferId: offers[idx].id,
+              acceptedOffererId: offers[idx].driverId,
+              acceptedOffererName: offers[idx].driverName,
             );
+            final myIdx = _myOffers.indexWhere((a) => a.id == cleanAdId);
+            if (myIdx != -1 && offers[idx].driverId == MockData.currentUser.id) {
+              _myOffers[myIdx] = _myOffers[myIdx].copyWith(
+                status: BoardAdStatus.matched,
+                myOfferStatus: 'accepted',
+                acceptedOfferId: offers[idx].id,
+                acceptedOffererId: offers[idx].driverId,
+                acceptedOffererName: offers[idx].driverName,
+              );
+            }
           }
         }
         _emitOffers(cleanAdId);
@@ -229,7 +246,33 @@ class BoardRepositoryImpl implements IBoardRepository, IBoardLiveRepository {
   Future<List<BoardAdModel>> getMyAds() async {
     return _ads
         .where((a) => a.authorName == 'أحمد محمود' || a.id.startsWith('my_ad_'))
+        .map((a) => a.applyExpiry())
         .toList();
+  }
+
+  @override
+  Future<bool> completeMatchedAd({
+    required String adId,
+    String? peerUserId,
+    String? adTitle,
+  }) async {
+    final cleanId = adId.trim();
+    final idx = _ads.indexWhere((a) => a.id == cleanId);
+    if (cleanId.isEmpty) return false;
+    // Lenient in the in-memory mock: provider-level state may be ahead of the
+    // repository copy, so an unknown/unmatched ad is simply a no-op success.
+    if (idx != -1 &&
+        _ads[idx].status != BoardAdStatus.cancelled &&
+        _ads[idx].status != BoardAdStatus.expired) {
+      _ads[idx] = _ads[idx].copyWith(status: BoardAdStatus.completed);
+    }
+    final myIdx = _myOffers.indexWhere((a) => a.id == cleanId);
+    if (myIdx != -1) {
+      _myOffers[myIdx] =
+          _myOffers[myIdx].copyWith(status: BoardAdStatus.completed);
+    }
+    _emitAdsChanged();
+    return true;
   }
 
   @override
@@ -253,6 +296,7 @@ class BoardRepositoryImpl implements IBoardRepository, IBoardLiveRepository {
   }) {
     List<BoardAdModel> filter() => List<BoardAdModel>.unmodifiable(
           _ads.where((ad) {
+            if (!ad.isOpenForOffers || ad.isExpiredAt()) return false;
             if (type != null && type != BoardAdType.all && ad.type != type) {
               return false;
             }
@@ -283,7 +327,7 @@ class BoardRepositoryImpl implements IBoardRepository, IBoardLiveRepository {
     final clean = authorId.trim();
     if (clean.isEmpty) return Stream<List<BoardAdModel>>.value(const []);
     List<BoardAdModel> filter() => List<BoardAdModel>.unmodifiable(
-          _ads.where((a) => a.authorId == clean),
+          _ads.where((a) => a.authorId == clean).map((a) => a.applyExpiry()),
         );
     return Stream<List<BoardAdModel>>.multi((subscriber) {
       subscriber.add(filter());

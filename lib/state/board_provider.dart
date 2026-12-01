@@ -86,6 +86,12 @@ class BoardProvider extends ChangeNotifier {
   final Map<String, List<BoardOfferModel>> _offersByAd = {};
   final Map<String, int> _pendingOffersCountByAdId = {};
 
+  /// IDs of rides/parcels that are full, matched, closed or expired. Board ads
+  /// mirrored from them (`linkedRideId` / `linkedParcelId`) are hidden from
+  /// public feeds and reappear automatically if the id leaves these sets.
+  Set<String> _closedLinkedRideIds = <String>{};
+  Set<String> _closedLinkedParcelIds = <String>{};
+
   StreamSubscription<List<BoardAdModel>>? _boardAdsSub;
   StreamSubscription<List<BoardAdModel>>? _myAdsSub;
   StreamSubscription<List<BoardAdModel>>? _mySentOffersSub;
@@ -128,7 +134,10 @@ class BoardProvider extends ChangeNotifier {
           status: sent.myOfferStatus == 'pending'
               ? BoardAdStatus.offerSent
               : (sent.myOfferStatus == 'accepted'
-                  ? BoardAdStatus.completed
+                  // Accepted => matched (stays Active) until completed.
+                  ? (sent.status == BoardAdStatus.completed
+                      ? BoardAdStatus.completed
+                      : BoardAdStatus.matched)
                   : _ads[i].status),
         );
       }
@@ -502,9 +511,38 @@ class BoardProvider extends ChangeNotifier {
     }
   }
 
+  /// Updates the closed ride/parcel catalogs used to hide mirrored ads.
+  /// Does NOT notify listeners when nothing changed.
+  void syncLinkedCatalogStates({
+    required Set<String> closedRideIds,
+    required Set<String> closedParcelIds,
+  }) {
+    final nextRides = Set<String>.unmodifiable(closedRideIds);
+    final nextParcels = Set<String>.unmodifiable(closedParcelIds);
+    if (setEquals(nextRides, _closedLinkedRideIds) &&
+        setEquals(nextParcels, _closedLinkedParcelIds)) {
+      return;
+    }
+    _closedLinkedRideIds = nextRides;
+    _closedLinkedParcelIds = nextParcels;
+    notifyListeners();
+  }
+
+  bool _isLinkedCatalogClosed(BoardAdModel ad) {
+    final rideId = ad.linkedRideId;
+    if (rideId != null && _closedLinkedRideIds.contains(rideId)) return true;
+    final parcelId = ad.linkedParcelId;
+    return parcelId != null && _closedLinkedParcelIds.contains(parcelId);
+  }
+
   List<BoardAdModel> get filteredAds {
+    final now = DateTime.now();
     Iterable<BoardAdModel> result = _ads.where(
-      (ad) => ad.status != BoardAdStatus.cancelled,
+      (ad) =>
+          (ad.status == BoardAdStatus.active ||
+              ad.status == BoardAdStatus.offerSent) &&
+          !ad.isExpiredAt(now) &&
+          !_isLinkedCatalogClosed(ad),
     );
     if (_selectedType != BoardAdType.all) {
       result = result.where((ad) => ad.type == _selectedType);
@@ -601,6 +639,9 @@ class BoardProvider extends ChangeNotifier {
     bool isProviderOffer = false,
     bool isVerified = false,
     int tripCount = 0,
+    DateTime? expiresAt,
+    String? linkedRideId,
+    String? linkedParcelId,
   }) {
     final authUser = _resolveCurrentAuthUser();
     final resolvedAuthorId = (authorId != null && authorId.trim().isNotEmpty)
@@ -645,6 +686,14 @@ class BoardProvider extends ChangeNotifier {
       isProviderOffer: isProviderOffer || type == BoardAdType.rideOffer,
       maxParcelSize: maxParcelSize,
       seatsNeeded: seatsNeeded,
+      expiresAt: expiresAt,
+      linkedRideId: (linkedRideId != null && linkedRideId.trim().isNotEmpty)
+          ? linkedRideId.trim()
+          : null,
+      linkedParcelId:
+          (linkedParcelId != null && linkedParcelId.trim().isNotEmpty)
+              ? linkedParcelId.trim()
+              : null,
     );
     _ads.insert(0, newAd);
     _myAds.insert(0, newAd);
@@ -819,18 +868,36 @@ class BoardProvider extends ChangeNotifier {
       }
 
       if (status == 'accepted') {
+        BoardOfferModel? acceptedOffer;
+        for (final o in _offersByAd[adId] ?? const <BoardOfferModel>[]) {
+          if (o.id == offerId) {
+            acceptedOffer = o;
+            break;
+          }
+        }
+        final resolvedOffererId = (offererId != null && offererId.trim().isNotEmpty)
+            ? offererId.trim()
+            : acceptedOffer?.driverId;
+        // `matched` (not `completed`): both parties stay Active until
+        // `completeMatchedAd` moves the deal to History for both.
         final myIdx = _myAds.indexWhere((a) => a.id == adId);
         if (myIdx != -1) {
           _myAds[myIdx] = _myAds[myIdx].copyWith(
-            status: BoardAdStatus.completed,
+            status: BoardAdStatus.matched,
             myOfferPrice: acceptedPrice ?? _myAds[myIdx].myOfferPrice,
+            acceptedOfferId: offerId,
+            acceptedOffererId: resolvedOffererId,
+            acceptedOffererName: acceptedOffer?.driverName,
           );
         }
         final allIdx = _ads.indexWhere((a) => a.id == adId);
         if (allIdx != -1) {
           _ads[allIdx] = _ads[allIdx].copyWith(
-            status: BoardAdStatus.completed,
+            status: BoardAdStatus.matched,
             myOfferPrice: acceptedPrice ?? _ads[allIdx].myOfferPrice,
+            acceptedOfferId: offerId,
+            acceptedOffererId: resolvedOffererId,
+            acceptedOffererName: acceptedOffer?.driverName,
           );
         }
       }
@@ -883,7 +950,7 @@ class BoardProvider extends ChangeNotifier {
               ? '${existing.notes != null && existing.notes!.isNotEmpty ? "${existing.notes} · " : ""}${providerName.trim()}'
               : existing.notes;
       _myAds[myIdx] = existing.copyWith(
-        status: BoardAdStatus.completed,
+        status: BoardAdStatus.matched,
         myOfferPrice: resolvedPrice,
         notes: updatedNote,
       );
@@ -894,7 +961,7 @@ class BoardProvider extends ChangeNotifier {
       final existing = _ads[allIdx];
       resolvedPrice ??= existing.myOfferPrice ?? existing.priceOrBudget;
       _ads[allIdx] = existing.copyWith(
-        status: BoardAdStatus.completed,
+        status: BoardAdStatus.matched,
         myOfferPrice: resolvedPrice,
       );
     }
@@ -905,7 +972,7 @@ class BoardProvider extends ChangeNotifier {
     if (repo is FirebaseBoardRepository) {
       final ok = await repo.updateMyAdStatus(
         adId,
-        BoardAdStatus.completed,
+        BoardAdStatus.matched,
         acceptedPrice: resolvedPrice,
       );
       if (!ok) {
@@ -943,8 +1010,78 @@ class BoardProvider extends ChangeNotifier {
     return ok;
   }
 
+  /// Marks a deal as finished. A `matched` ad is completed for BOTH parties via
+  /// [completeMatchedAd]; any other ad first transitions through acceptance.
   void markAdCompleted(String adId) {
-    unawaited(acceptOfferOnMyAd(adId));
+    final isMatched = [..._myAds, ..._ads, ..._mySentOfferAds]
+        .any((a) => a.id == adId && a.status == BoardAdStatus.matched);
+    if (isMatched) {
+      unawaited(completeMatchedAd(adId));
+    } else {
+      unawaited(acceptOfferOnMyAd(adId));
+    }
+  }
+
+  /// Completes a `matched` ad so BOTH author and accepted offerer move
+  /// symmetrically from Active to Past/History, notifying the counterparty
+  /// (`board_deal_completed`). Optimistic with rollback on failure.
+  Future<bool> completeMatchedAd(
+    String adId, {
+    String? peerUserId,
+    String? adTitle,
+  }) async {
+    _lastError = null;
+    final cleanId = adId.trim();
+    if (cleanId.isEmpty) return false;
+
+    int idxIn(List<BoardAdModel> list) => list.indexWhere((a) => a.id == cleanId);
+    final myIdx = idxIn(_myAds);
+    final allIdx = idxIn(_ads);
+    final sentIdx = idxIn(_mySentOfferAds);
+    final prevMy = myIdx != -1 ? _myAds[myIdx] : null;
+    final prevAll = allIdx != -1 ? _ads[allIdx] : null;
+    final prevSent = sentIdx != -1 ? _mySentOfferAds[sentIdx] : null;
+
+    if (prevMy != null) {
+      _myAds[myIdx] = prevMy.copyWith(status: BoardAdStatus.completed);
+    }
+    if (prevAll != null) {
+      _ads[allIdx] = prevAll.copyWith(status: BoardAdStatus.completed);
+    }
+    if (prevSent != null) {
+      _mySentOfferAds[sentIdx] =
+          prevSent.copyWith(status: BoardAdStatus.completed);
+    }
+    _pendingOffersCountByAdId.remove(cleanId);
+    notifyListeners();
+
+    final repo = AppRepositories.instance.board;
+    final resolvedTitle =
+        adTitle ?? (prevMy ?? prevAll ?? prevSent)?.route;
+    bool ok;
+    try {
+      ok = await repo.completeMatchedAd(
+        adId: cleanId,
+        peerUserId: peerUserId,
+        adTitle: resolvedTitle,
+      );
+    } catch (e) {
+      ok = false;
+      _lastError = e.toString();
+    }
+    if (!ok) {
+      final idxMy = idxIn(_myAds);
+      if (prevMy != null && idxMy != -1) _myAds[idxMy] = prevMy;
+      final idxAll = idxIn(_ads);
+      if (prevAll != null && idxAll != -1) _ads[idxAll] = prevAll;
+      final idxSent = idxIn(_mySentOfferAds);
+      if (prevSent != null && idxSent != -1) _mySentOfferAds[idxSent] = prevSent;
+      _lastError ??= (repo is FirebaseBoardRepository && repo.lastError != null)
+          ? repo.lastError
+          : 'Failed to complete deal.';
+      notifyListeners();
+    }
+    return ok;
   }
 
   Future<bool> deleteMyAd(String adId) async {
