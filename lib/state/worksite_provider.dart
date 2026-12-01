@@ -145,6 +145,7 @@ class WorksiteProvider extends ChangeNotifier {
 
   WorkRequest? _selectedRequest;
   List<WorkOffer> _selectedOffers = const [];
+  List<WorkOffer> _mySubmittedOffers = const [];
   List<RequestEvent> _selectedEvents = const [];
   String? _activeHandoverCode;
 
@@ -156,6 +157,8 @@ class WorksiteProvider extends ChangeNotifier {
   String? _notificationsSubUserId;
   StreamSubscription<List<WorkRequest>>? _requestsFeedSub;
   String? _requestsFeedSubUserId;
+  StreamSubscription<List<WorkOffer>>? _mySubmittedOffersSub;
+  String? _mySubmittedOffersSubUserId;
   StreamSubscription<WorkRequest?>? _selectedRequestSub;
   StreamSubscription<List<WorkOffer>>? _selectedOffersSub;
   String? _selectedStreamRequestId;
@@ -209,10 +212,13 @@ class WorksiteProvider extends ChangeNotifier {
 
   void _cancelWorksiteDataStreams() {
     unawaited(_requestsFeedSub?.cancel());
+    unawaited(_mySubmittedOffersSub?.cancel());
     unawaited(_selectedRequestSub?.cancel());
     unawaited(_selectedOffersSub?.cancel());
     _requestsFeedSub = null;
     _requestsFeedSubUserId = null;
+    _mySubmittedOffersSub = null;
+    _mySubmittedOffersSubUserId = null;
     _selectedRequestSub = null;
     _selectedOffersSub = null;
     _selectedStreamRequestId = null;
@@ -231,10 +237,29 @@ class WorksiteProvider extends ChangeNotifier {
           if (_disposed || _boundUserId != cleanUid || _isDemoShowcaseMode) {
             return;
           }
-          _allLoadedRequests = items;
+          final byId = <String, WorkRequest>{
+            for (final req in items) req.id: req,
+          };
+          if (_mySubmittedOffers.isNotEmpty) {
+            final offeredIds = {
+              for (final o in _mySubmittedOffers)
+                if (o.requestId.trim().isNotEmpty) o.requestId.trim(),
+            };
+            for (final existing in _allLoadedRequests) {
+              if (offeredIds.contains(existing.id)) {
+                byId.putIfAbsent(existing.id, () => existing);
+              }
+            }
+          }
+          final merged = byId.values.toList()
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          _allLoadedRequests = merged;
           _recomputeFilteredRequests();
           _mergeStreamedAndDerivedNotifications(cleanUid, notify: false);
           notifyListeners();
+          if (_mySubmittedOffers.isNotEmpty) {
+            unawaited(_hydrateMissingRequestsForSubmittedOffers(cleanUid));
+          }
         },
         onError: (Object err) {
           if (kDebugMode) {
@@ -249,6 +274,101 @@ class WorksiteProvider extends ChangeNotifier {
         debugPrint('[WorksiteProvider] Failed to bind requests feed stream: $e');
       }
     }
+  }
+
+  void _startMySubmittedOffersStream(String uid) {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty || !_canBindLiveWorksiteStreams) return;
+    if (_mySubmittedOffersSubUserId == cleanUid &&
+        _mySubmittedOffersSub != null) {
+      return;
+    }
+    unawaited(_mySubmittedOffersSub?.cancel());
+    _mySubmittedOffersSubUserId = cleanUid;
+
+    try {
+      _mySubmittedOffersSub = _worksiteRepo
+          .streamMySubmittedOffers(providerId: cleanUid)
+          .listen(
+            (offers) {
+              if (_disposed ||
+                  _boundUserId != cleanUid ||
+                  _isDemoShowcaseMode) {
+                return;
+              }
+              final sorted = List<WorkOffer>.from(offers)
+                ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+              _mySubmittedOffers = List<WorkOffer>.unmodifiable(sorted);
+              notifyListeners();
+              unawaited(_hydrateMissingRequestsForSubmittedOffers(cleanUid));
+            },
+            onError: (Object err) {
+              if (kDebugMode) {
+                debugPrint(
+                  '[WorksiteProvider] Live mySubmittedOffers stream error for $cleanUid: $err',
+                );
+              }
+            },
+          );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[WorksiteProvider] Failed to bind mySubmittedOffers stream: $e',
+        );
+      }
+    }
+  }
+
+  Future<void> _hydrateMissingRequestsForSubmittedOffers(String uid) async {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty || _mySubmittedOffers.isEmpty || _isDemoShowcaseMode) {
+      return;
+    }
+    final knownIds = {for (final r in _allLoadedRequests) r.id};
+    final missingIds = _mySubmittedOffers
+        .map((o) => o.requestId.trim())
+        .where((id) => id.isNotEmpty && !knownIds.contains(id))
+        .toSet();
+    if (missingIds.isEmpty) return;
+
+    var addedAny = false;
+    for (final requestId in missingIds) {
+      if (_disposed || currentUserId != cleanUid || _isDemoShowcaseMode) {
+        return;
+      }
+      try {
+        final fetched = await _worksiteRepo.getRequestById(requestId);
+        if (fetched != null &&
+            !_disposed &&
+            currentUserId == cleanUid &&
+            !_isDemoShowcaseMode) {
+          _upsertRequestInCache(fetched);
+          addedAny = true;
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint(
+            '[WorksiteProvider] Failed to hydrate request $requestId for submitted offer: $e',
+          );
+        }
+      }
+    }
+    if (addedAny && !_disposed && currentUserId == cleanUid) {
+      _mergeStreamedAndDerivedNotifications(cleanUid, notify: false);
+      notifyListeners();
+    }
+  }
+
+  void _upsertMySubmittedOffer(WorkOffer offer) {
+    final next = List<WorkOffer>.from(_mySubmittedOffers);
+    final idx = next.indexWhere((o) => o.id == offer.id);
+    if (idx >= 0) {
+      next[idx] = offer;
+    } else {
+      next.insert(0, offer);
+    }
+    next.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    _mySubmittedOffers = List<WorkOffer>.unmodifiable(next);
   }
 
   void _bindSelectedRequestStreams(String requestId) {
@@ -416,8 +536,46 @@ class WorksiteProvider extends ChangeNotifier {
 
   WorkRequest? get selectedRequest => _selectedRequest;
   List<WorkOffer> get selectedOffers => List.unmodifiable(_selectedOffers);
+  List<WorkOffer> get mySubmittedOffers =>
+      List.unmodifiable(_mySubmittedOffers);
   List<RequestEvent> get selectedEvents => List.unmodifiable(_selectedEvents);
   String? get activeHandoverCode => _activeHandoverCode;
+
+  /// Returns the current runner/provider's submitted offer for [requestId],
+  /// preferring active (`pending` or `accepted`) offers and falling back to the
+  /// newest `rejected` or `withdrawn` offer so My Activity shows full history.
+  WorkOffer? myOfferForRequest(String requestId) {
+    final cleanId = requestId.trim();
+    if (cleanId.isEmpty) return null;
+    WorkOffer? fallback;
+    for (final offer in _mySubmittedOffers) {
+      if (offer.requestId != cleanId) continue;
+      if (offer.status == 'pending' || offer.status == 'accepted') {
+        return offer;
+      }
+      fallback ??= offer;
+    }
+    return fallback;
+  }
+
+  /// Returns ALL worksite requests relevant to the current user in My Activity:
+  /// requests they created, requests assigned to them, or any request they
+  /// submitted an offer on (pending, accepted, rejected, or withdrawn).
+  List<WorkRequest> get myActivityWorkRequests {
+    final uid = currentUserId;
+    if (uid == null || uid.isEmpty) return const [];
+    final offeredRequestIds = <String>{
+      for (final offer in _mySubmittedOffers)
+        if (offer.requestId.trim().isNotEmpty) offer.requestId.trim(),
+    };
+    final list = _allLoadedRequests.where((r) {
+      return r.requesterId == uid ||
+          r.assignedProviderId == uid ||
+          offeredRequestIds.contains(r.id);
+    }).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List<WorkRequest>.unmodifiable(list);
+  }
 
   ProviderProfile? get providerProfile => _providerProfile;
   bool get isApprovedProvider => _providerProfile?.canAcceptWorksiteJobs ?? false;
@@ -452,6 +610,14 @@ class WorksiteProvider extends ChangeNotifier {
       for (final entry in bundle.offersByRequest.entries)
         entry.key: List<WorkOffer>.from(entry.value),
     };
+    final demoMyOffers = <WorkOffer>[];
+    for (final offers in _demoOffersByRequest.values) {
+      for (final offer in offers) {
+        if (offer.providerId == uid) demoMyOffers.add(offer);
+      }
+    }
+    demoMyOffers.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    _mySubmittedOffers = List<WorkOffer>.unmodifiable(demoMyOffers);
     _demoEventsByRequest = {
       for (final entry in bundle.eventsByRequest.entries)
         entry.key: List<RequestEvent>.from(entry.value),
@@ -492,6 +658,7 @@ class WorksiteProvider extends ChangeNotifier {
     _showcaseBundle = null;
     _demoOffersByRequest = {};
     _demoEventsByRequest = {};
+    _mySubmittedOffers = const [];
     _selectedRequest = null;
     _selectedOffers = const [];
     _selectedEvents = const [];
@@ -536,6 +703,7 @@ class WorksiteProvider extends ChangeNotifier {
         normalizedNext == null &&
         (_allLoadedRequests.isNotEmpty ||
             _filteredRequests.isNotEmpty ||
+            _mySubmittedOffers.isNotEmpty ||
             _selectedRequest != null ||
             _notifications.isNotEmpty ||
             _savedWorksites.isNotEmpty ||
@@ -547,6 +715,7 @@ class WorksiteProvider extends ChangeNotifier {
       _notificationsSubUserId = null;
       _cancelWorksiteDataStreams();
       _streamedNotifications = const [];
+      _mySubmittedOffers = const [];
       _lastNotificationError = null;
       _activeHandoverCode = null;
       _isDemoShowcaseMode = false;
@@ -590,6 +759,10 @@ class WorksiteProvider extends ChangeNotifier {
     }
     if (normalizedNext != null && _requestsFeedSubUserId != normalizedNext) {
       _startRequestsFeedStream(normalizedNext);
+    }
+    if (normalizedNext != null &&
+        _mySubmittedOffersSubUserId != normalizedNext) {
+      _startMySubmittedOffersStream(normalizedNext);
     }
   }
 
@@ -798,6 +971,39 @@ class WorksiteProvider extends ChangeNotifier {
         if (fetchError != null) throw fetchError;
         _allLoadedRequests = fetched;
       }
+
+      if (uid != null && uid.isNotEmpty) {
+        if (_worksiteRepo is IWorksiteLiveRepository) {
+          try {
+            final submitted = await _worksiteRepo.listMySubmittedOffers(
+              providerId: uid,
+            );
+            final byOfferId = <String, WorkOffer>{
+              for (final o in submitted) o.id: o,
+            };
+            if (_shouldHydrateRichDemoBaseline) {
+              for (final offers in _demoOffersByRequest.values) {
+                for (final o in offers) {
+                  if (o.providerId == uid) {
+                    byOfferId.putIfAbsent(o.id, () => o);
+                  }
+                }
+              }
+            }
+            final sorted = byOfferId.values.toList()
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+            _mySubmittedOffers = List<WorkOffer>.unmodifiable(sorted);
+          } catch (e) {
+            if (kDebugMode) {
+              debugPrint(
+                '[WorksiteProvider] loadRequests submitted offers refresh warning: $e',
+              );
+            }
+          }
+        }
+        await _hydrateMissingRequestsForSubmittedOffers(uid);
+      }
+
       _recomputeFilteredRequests();
       await _refreshNotifications(notify: false);
     } catch (e) {
@@ -805,6 +1011,66 @@ class WorksiteProvider extends ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  /// Loads all offers submitted by the active runner/provider and hydrates any
+  /// referenced [WorkRequest]s missing from [_allLoadedRequests].
+  Future<List<WorkOffer>> loadMySubmittedOffers({String? providerId}) async {
+    final uid = (providerId != null && providerId.trim().isNotEmpty)
+        ? providerId.trim()
+        : currentUserId;
+    if (uid == null || uid.isEmpty) {
+      _mySubmittedOffers = const [];
+      notifyListeners();
+      return const [];
+    }
+
+    if (_isDemoShowcaseMode && _showcaseBundle != null) {
+      final list = <WorkOffer>[];
+      for (final offers in _demoOffersByRequest.values) {
+        for (final offer in offers) {
+          if (offer.providerId == uid) list.add(offer);
+        }
+      }
+      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      _mySubmittedOffers = List<WorkOffer>.unmodifiable(list);
+      notifyListeners();
+      return mySubmittedOffers;
+    }
+
+    try {
+      final fetched = await _worksiteRepo.listMySubmittedOffers(
+        providerId: uid,
+      );
+      if (_disposed || (currentUserId != null && currentUserId != uid)) {
+        return const [];
+      }
+      final byId = <String, WorkOffer>{
+        for (final offer in fetched) offer.id: offer,
+      };
+      if (_shouldHydrateRichDemoBaseline) {
+        for (final offers in _demoOffersByRequest.values) {
+          for (final offer in offers) {
+            if (offer.providerId == uid) {
+              byId.putIfAbsent(offer.id, () => offer);
+            }
+          }
+        }
+      }
+      final sorted = byId.values.toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      _mySubmittedOffers = List<WorkOffer>.unmodifiable(sorted);
+      await _hydrateMissingRequestsForSubmittedOffers(uid);
+      notifyListeners();
+      return mySubmittedOffers;
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[WorksiteProvider] loadMySubmittedOffers($uid) failed: $e',
+        );
+      }
+      return mySubmittedOffers;
     }
   }
 
@@ -1263,10 +1529,26 @@ class WorksiteProvider extends ChangeNotifier {
       );
 
       final created = await _worksiteRepo.submitOffer(offer);
+      _upsertMySubmittedOffer(created);
+      if (_worksiteRepo is IWorksiteLiveRepository) {
+        try {
+          final latestOffers = await _worksiteRepo.listMySubmittedOffers(
+            providerId: uid,
+          );
+          final byId = <String, WorkOffer>{
+            for (final o in latestOffers) o.id: o,
+          };
+          byId.putIfAbsent(created.id, () => created);
+          final sorted = byId.values.toList()
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          _mySubmittedOffers = List<WorkOffer>.unmodifiable(sorted);
+        } catch (_) {}
+      }
       final refreshedRequest = await _worksiteRepo.getRequestById(requestId);
       if (refreshedRequest != null) {
         _upsertRequestInCache(refreshedRequest);
       }
+      await _hydrateMissingRequestsForSubmittedOffers(uid);
       if (_selectedRequest?.id == requestId) {
         _selectedOffers = await _worksiteRepo.listOffersForRequest(requestId);
         _selectedEvents = await _worksiteRepo.listRequestEvents(requestId);
@@ -1334,6 +1616,7 @@ class WorksiteProvider extends ChangeNotifier {
           isSelected: false,
           updatedAt: now,
         );
+        _upsertMySubmittedOffer(offers[idx]);
 
         final req = _findShowcaseRequest(cleanReqId);
         if (req != null) {
@@ -1378,10 +1661,35 @@ class WorksiteProvider extends ChangeNotifier {
         offerId: cleanOfferId,
         providerId: uid,
       );
+      final nowUtc = DateTime.now().toUtc();
+      _mySubmittedOffers = List<WorkOffer>.unmodifiable(
+        _mySubmittedOffers
+            .map(
+              (o) => o.id == cleanOfferId
+                  ? o.copyWith(
+                      status: 'withdrawn',
+                      isSelected: false,
+                      updatedAt: nowUtc,
+                    )
+                  : o,
+            )
+            .toList(),
+      );
+      if (_worksiteRepo is IWorksiteLiveRepository) {
+        try {
+          final latestOffers = await _worksiteRepo.listMySubmittedOffers(
+            providerId: uid,
+          );
+          final sorted = List<WorkOffer>.from(latestOffers)
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          _mySubmittedOffers = List<WorkOffer>.unmodifiable(sorted);
+        } catch (_) {}
+      }
       final refreshedRequest = await _worksiteRepo.getRequestById(cleanReqId);
       if (refreshedRequest != null) {
         _upsertRequestInCache(refreshedRequest);
       }
+      await _hydrateMissingRequestsForSubmittedOffers(uid);
       if (_selectedRequest?.id == cleanReqId) {
         _selectedOffers = await _worksiteRepo.listOffersForRequest(cleanReqId);
         _selectedEvents = await _worksiteRepo.listRequestEvents(cleanReqId);

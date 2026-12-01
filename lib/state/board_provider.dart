@@ -84,6 +84,7 @@ class BoardProvider extends ChangeNotifier {
   final List<BoardAdModel> _myAds = [];
   final List<BoardAdModel> _mySentOfferAds = [];
   final Map<String, List<BoardOfferModel>> _offersByAd = {};
+  final Map<String, int> _pendingOffersCountByAdId = {};
 
   StreamSubscription<List<BoardAdModel>>? _boardAdsSub;
   StreamSubscription<List<BoardAdModel>>? _myAdsSub;
@@ -175,6 +176,7 @@ class BoardProvider extends ChangeNotifier {
             ..clear()
             ..addAll(remoteMyAds);
           notifyListeners();
+          unawaited(refreshIncomingOfferCountsForMyAds());
         },
         onError: (Object e) {
           if (kDebugMode) {
@@ -220,6 +222,7 @@ class BoardProvider extends ChangeNotifier {
         (_myAds.isNotEmpty ||
             _mySentOfferAds.isNotEmpty ||
             _offersByAd.isNotEmpty ||
+            _pendingOffersCountByAdId.isNotEmpty ||
             _boardAdsSub != null ||
             (_isLiveBackendMode && _ads.isNotEmpty));
 
@@ -228,6 +231,7 @@ class BoardProvider extends ChangeNotifier {
       _myAds.clear();
       _mySentOfferAds.clear();
       _offersByAd.clear();
+      _pendingOffersCountByAdId.clear();
       _lastError = null;
       if (_isLiveBackendMode) {
         _ads.clear();
@@ -284,11 +288,81 @@ class BoardProvider extends ChangeNotifier {
   List<BoardOfferModel> offersForAd(String adId) =>
       List.unmodifiable(_offersByAd[adId.trim()] ?? const []);
 
+  int pendingOffersCountForAd(String adId) {
+    final cleanId = adId.trim();
+    if (cleanId.isEmpty) return 0;
+    return _pendingOffersCountByAdId[cleanId] ?? 0;
+  }
+
+  int get totalPendingIncomingBoardOffers =>
+      _pendingOffersCountByAdId.values.fold<int>(0, (sum, count) => sum + count);
+
+  void _updatePendingCountForAd(String adId, List<BoardOfferModel> offers) {
+    final cleanId = adId.trim();
+    if (cleanId.isEmpty) return;
+    final pendingCount = offers.where((o) => o.status == 'pending').length;
+    if (pendingCount > 0) {
+      _pendingOffersCountByAdId[cleanId] = pendingCount;
+    } else {
+      _pendingOffersCountByAdId.remove(cleanId);
+    }
+  }
+
+  /// Queries incoming offers for active ads in [myAds] and caches the number
+  /// of `pending` offers per author ad ID.
+  Future<void> refreshIncomingOfferCountsForMyAds() async {
+    final uidAtStart = _boundUserId;
+    final activeAds = _myAds
+        .where(
+          (ad) =>
+              ad.id.trim().isNotEmpty &&
+              (ad.status == BoardAdStatus.active ||
+                  ad.status == BoardAdStatus.offerSent),
+        )
+        .toList(growable: false);
+
+    final activeIds = {for (final ad in activeAds) ad.id.trim()};
+    _pendingOffersCountByAdId.removeWhere((id, _) => !activeIds.contains(id));
+
+    if (activeAds.isEmpty) {
+      notifyListeners();
+      return;
+    }
+
+    final repo = AppRepositories.instance.board;
+    await Future.wait(
+      activeAds.map((ad) async {
+        final cleanId = ad.id.trim();
+        try {
+          final offers = await repo.getOffersForAd(cleanId);
+          if (_isDisposed ||
+              (_isLiveBackendMode && _boundUserId != uidAtStart)) {
+            return;
+          }
+          _offersByAd[cleanId] = offers;
+          _updatePendingCountForAd(cleanId, offers);
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint(
+              '[BoardProvider] refreshIncomingOfferCountsForMyAds($cleanId) warning: $e',
+            );
+          }
+        }
+      }),
+    );
+
+    if (_isDisposed || (_isLiveBackendMode && _boundUserId != uidAtStart)) {
+      return;
+    }
+    notifyListeners();
+  }
+
   Stream<List<BoardOfferModel>> streamOffersForAd(String adId) {
     final cleanId = adId.trim();
     return AppRepositories.instance.board.streamOffersForAd(cleanId).map(
       (offers) {
         _offersByAd[cleanId] = offers;
+        _updatePendingCountForAd(cleanId, offers);
         return offers;
       },
     );
@@ -300,6 +374,7 @@ class BoardProvider extends ChangeNotifier {
     try {
       final offers = await AppRepositories.instance.board.getOffersForAd(cleanId);
       _offersByAd[cleanId] = offers;
+      _updatePendingCountForAd(cleanId, offers);
       notifyListeners();
       return offers;
     } catch (e) {
@@ -390,6 +465,7 @@ class BoardProvider extends ChangeNotifier {
         _ads
           ..clear()
           ..addAll(mergedById.values);
+        await refreshIncomingOfferCountsForMyAds();
         return;
       }
 
@@ -717,7 +793,7 @@ class BoardProvider extends ChangeNotifier {
       final cachedOffers = _offersByAd[adId];
       if (cachedOffers != null) {
         final nowUtc = DateTime.now().toUtc();
-        _offersByAd[adId] = cachedOffers
+        final updatedOffers = cachedOffers
             .map((o) {
               if (o.id == offerId) {
                 return o.copyWith(status: status, respondedAt: nowUtc);
@@ -728,6 +804,18 @@ class BoardProvider extends ChangeNotifier {
               return o;
             })
             .toList();
+        _offersByAd[adId] = updatedOffers;
+        _updatePendingCountForAd(adId, updatedOffers);
+      } else if (status == 'accepted') {
+        _pendingOffersCountByAdId.remove(adId.trim());
+      } else if (status == 'rejected') {
+        final cleanId = adId.trim();
+        final current = _pendingOffersCountByAdId[cleanId] ?? 0;
+        if (current <= 1) {
+          _pendingOffersCountByAdId.remove(cleanId);
+        } else {
+          _pendingOffersCountByAdId[cleanId] = current - 1;
+        }
       }
 
       if (status == 'accepted') {
@@ -810,6 +898,7 @@ class BoardProvider extends ChangeNotifier {
         myOfferPrice: resolvedPrice,
       );
     }
+    _pendingOffersCountByAdId.remove(adId.trim());
 
     notifyListeners();
     final repo = AppRepositories.instance.board;
@@ -862,6 +951,7 @@ class BoardProvider extends ChangeNotifier {
     _myAds.removeWhere((a) => a.id == adId);
     _ads.removeWhere((a) => a.id == adId);
     _offersByAd.remove(adId);
+    _pendingOffersCountByAdId.remove(adId.trim());
     notifyListeners();
     final ok = await AppRepositories.instance.board.deleteAd(adId);
     if (!ok) {

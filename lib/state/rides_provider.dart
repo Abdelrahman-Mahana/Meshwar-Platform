@@ -477,6 +477,41 @@ class RidesProvider extends ChangeNotifier {
     return List<BookingModel>.unmodifiable(byId.values);
   }
 
+  /// Returns all pending incoming booking requests for [rideId] on the driver's rides.
+  List<BookingModel> pendingBookingsForRide(String rideId) {
+    final cleanId = rideId.trim();
+    if (cleanId.isEmpty) return const [];
+    final list = _driverBookings
+        .where(
+          (b) => b.rideId == cleanId && b.status == BookingStatus.pending,
+        )
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List<BookingModel>.unmodifiable(list);
+  }
+
+  /// Returns all pending incoming booking requests across the driver's published rides.
+  List<BookingModel> get allPendingDriverBookings {
+    final list = _driverBookings
+        .where((b) => b.status == BookingStatus.pending)
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List<BookingModel>.unmodifiable(list);
+  }
+
+  /// Returns all confirmed or active passenger bookings across the driver's published rides.
+  List<BookingModel> get allActiveDriverBookings {
+    final list = _driverBookings
+        .where(
+          (b) =>
+              b.status == BookingStatus.confirmed ||
+              b.status == BookingStatus.active,
+        )
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List<BookingModel>.unmodifiable(list);
+  }
+
   RideRatingRecord? ratingForRide(String rideId) => _rideRatings[rideId];
 
   /// Smart parser for [RideModel.departureAt] with fallback for Arabic/English
@@ -769,20 +804,53 @@ class RidesProvider extends ChangeNotifier {
   /// Fetches live rides from [AppRepositories.instance.rides].
   /// In live Firebase/production mode, never merges [MockData.initialRides].
   Future<void> loadRides() async {
+    final uidAtStart = _boundUserId;
     _isLoading = true;
     _lastError = null;
     notifyListeners();
     try {
       final repo = AppRepositories.instance.rides;
       if (_isLiveBackendMode) {
+        final resolvedUid =
+            (_resolveCurrentAuthUid() ?? _boundUserId ?? '').trim();
+        if (resolvedUid.isNotEmpty &&
+            (_activeStreamUid != resolvedUid || _driverBookingsSub == null)) {
+          _bindLiveStreams(resolvedUid);
+        }
+
+        final Future<List<BookingModel>?> driverBookingsFuture =
+            resolvedUid.isNotEmpty
+                ? repo
+                    .getBookingsForMyRides(resolvedUid)
+                    .then<List<BookingModel>?>((list) => list)
+                    .catchError((Object e) {
+                    if (kDebugMode) {
+                      debugPrint(
+                        '[RidesProvider] loadRides driverBookings ($resolvedUid) warning: $e',
+                      );
+                    }
+                    return null;
+                  })
+                : Future<List<BookingModel>?>.value(null);
+
         final results = await Future.wait<List<RideModel>>([
           repo.searchRides(fromCity: '', toCity: ''),
           repo.getMyBookedRides(),
           repo.getMyDriverRides(),
         ]);
+        final remoteDriverBookings = await driverBookingsFuture;
+        if (_isDisposed || (uidAtStart != null && _boundUserId != uidAtStart)) {
+          return;
+        }
         final remotePublic = results[0];
         final remoteBooked = results[1];
         final remoteDriver = results[2];
+
+        if (remoteDriverBookings != null) {
+          _driverBookings
+            ..clear()
+            ..addAll(remoteDriverBookings);
+        }
 
         final driverById = <String, RideModel>{
           for (final ride in remoteDriver)
