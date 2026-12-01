@@ -95,6 +95,10 @@ textarea {
   font-family: inherit;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 :focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
@@ -640,6 +644,7 @@ textarea {
 .phone-frame {
   position: relative;
   width: 286px;
+  max-width: 100%;
   padding: 11px;
   border-radius: 44px;
   background: linear-gradient(160deg, #1E293B 0%, #09131F 100%);
@@ -1510,6 +1515,7 @@ html[dir="ltr"] .screen-tab:hover {
 .phone-device-stage {
   position: relative;
   width: 300px;
+  max-width: 100%;
   padding: 11px;
   border-radius: 44px;
   background: linear-gradient(155deg, #1E293B 0%, #071320 100%);
@@ -1573,6 +1579,10 @@ html[dir="ltr"] .screen-tab:hover {
 .carousel-arrow svg {
   width: 18px;
   height: 18px;
+}
+
+html[dir="rtl"] .carousel-arrow svg {
+  transform: scaleX(-1);
 }
 
 .carousel-dots {
@@ -2064,6 +2074,7 @@ html[dir="ltr"] .screen-tab:hover {
   width: 100%;
   height: auto;
   display: block;
+  direction: ltr;
 }
 
 .donut-layout {
@@ -2838,6 +2849,13 @@ html[dir="ltr"] .screen-tab:hover {
 
   .float-chip {
     display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .btn {
+    white-space: normal;
+    text-align: center;
   }
 }
 

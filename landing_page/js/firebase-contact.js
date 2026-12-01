@@ -22,7 +22,6 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 const INQUIRIES_COLLECTION = "investor_inquiries";
-const NOTIFY_ENDPOINT = "https://formsubmit.co/ajax/abdelrahmanmahana01@gmail.com";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function getCurrentLang() {
@@ -58,35 +57,6 @@ function setStatusState({ statusEl, statusRefEl, errorEl, type, message, refCode
   statusEl.classList.remove("is-visible");
   errorEl.textContent = message;
   errorEl.classList.add("is-visible");
-}
-
-function notifyFounderEmail(payload, shortRef) {
-  const emailBody = {
-    _subject: `MASHWAR Qatar — New Inquiry #${shortRef} (${payload.fullName})`,
-    _replyto: payload.email,
-    _template: "table",
-    _captcha: "false",
-    Reference_ID: `#${shortRef}`,
-    Firestore_Doc_ID: payload.id,
-    Full_Name: payload.fullName,
-    Organization: payload.organization,
-    Email: payload.email,
-    Phone: payload.phone || "Not provided",
-    Inquiry_Type: payload.inquiryType,
-    Language: (payload.lang || "ar").toUpperCase(),
-    Notes: payload.notes || "None",
-    Page_URL: payload.pageUrl || window.location.href,
-    Submitted_At_UTC: payload.createdAtIso,
-  };
-
-  return fetch(NOTIFY_ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify(emailBody),
-  }).catch(() => null);
 }
 
 function initInvestorContactForm() {
@@ -179,8 +149,6 @@ function initInvestorContactForm() {
       await setDoc(inquiryRef, record);
 
       const shortRef = inquiryRef.id.slice(0, 6).toUpperCase();
-      // Dispatch instant free email notification without blocking Firestore confirmation.
-      void notifyFounderEmail(record, shortRef);
 
       const baseSuccess = getI18nText(
         "f_success",

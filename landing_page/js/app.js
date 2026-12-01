@@ -250,7 +250,10 @@
     if (updateIframe !== false) {
       const iframe = document.getElementById("corridor-live-map");
       if (iframe) {
-        iframe.src = buildCorridorMapUrl(c);
+        const nextUrl = buildCorridorMapUrl(c);
+        if (iframe.getAttribute("src") !== nextUrl) {
+          iframe.src = nextUrl;
+        }
       }
     }
 
@@ -274,6 +277,11 @@
     document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
       const key = el.getAttribute("data-i18n-placeholder");
       if (dict[key] !== undefined) el.setAttribute("placeholder", dict[key]);
+    });
+
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-aria");
+      if (dict[key] !== undefined) el.setAttribute("aria-label", dict[key]);
     });
 
     document.querySelectorAll("[data-cor-ar]").forEach((btn) => {
@@ -384,6 +392,10 @@
 
     const slider = document.getElementById("calc-trips-slider");
     if (slider) {
+      const initialVal = Number(slider.value);
+      if (Number.isFinite(initialVal) && initialVal > 0) {
+        state.tripsPerMonth = Math.max(1, Math.min(22, initialVal));
+      }
       slider.addEventListener("input", () => {
         state.tripsPerMonth = Math.max(1, Math.min(22, Number(slider.value) || 1));
         renderCalculator();
@@ -404,6 +416,7 @@
     const stageImg = document.getElementById("mobile-screen-img");
     const prevBtn = document.getElementById("showcase-prev");
     const nextBtn = document.getElementById("showcase-next");
+    let transitionTimer = null;
 
     const setScreen = (idx) => {
       const normalized = ((idx % SCREENS.length) + SCREENS.length) % SCREENS.length;
@@ -417,10 +430,12 @@
       );
 
       if (stageImg && SCREENS[normalized]) {
+        if (transitionTimer) clearTimeout(transitionTimer);
         stageImg.style.opacity = "0.25";
-        setTimeout(() => {
+        transitionTimer = setTimeout(() => {
           stageImg.src = SCREENS[normalized];
           stageImg.style.opacity = "1";
+          transitionTimer = null;
         }, 110);
       }
     };
@@ -452,13 +467,17 @@
   }
 
   function initPortalLinksAndTracks() {
+    const isFile = window.location.protocol === "file:";
     const hostname = window.location.hostname || "127.0.0.1";
+    const targetHost = hostname === "0.0.0.0" ? "127.0.0.1" : hostname;
     const protocol = window.location.protocol === "https:" ? "https:" : "http:";
-    const isLocalLandingPort =
-      (hostname === "127.0.0.1" || hostname === "localhost") &&
-      window.location.port === "8088";
-    const consumerUrl = isLocalLandingPort ? `${protocol}//${hostname}:8080/` : "/";
-    const adminUrl = isLocalLandingPort ? `${protocol}//${hostname}:8080/admin/` : "/admin/";
+    const isLocalHost =
+      isFile || hostname === "127.0.0.1" || hostname === "localhost" || hostname === "0.0.0.0";
+    const isUnifiedLandingPath = /^\/landing(\/|$)/.test(window.location.pathname || "");
+    const isStandaloneLocalPort =
+      isLocalHost && window.location.port !== "8080" && !isUnifiedLandingPath;
+    const consumerUrl = isStandaloneLocalPort ? `${protocol}//${targetHost}:8080/` : "/";
+    const adminUrl = isStandaloneLocalPort ? `${protocol}//${targetHost}:8080/admin/` : "/admin/";
 
     document.querySelectorAll("[data-live-web-btn]").forEach((link) => {
       link.setAttribute("href", consumerUrl);
