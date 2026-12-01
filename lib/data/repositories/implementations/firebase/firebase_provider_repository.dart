@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../models/worksite_models.dart';
@@ -48,13 +49,55 @@ abstract interface class FirebaseProviderStore {
   Future<List<Map<String, dynamic>>> listSavedWorksiteDocs(String ownerUid);
 }
 
-class _FirestoreProviderStore implements FirebaseProviderStore {
+/// Optional live Firestore extensions implemented by [_FirestoreProviderStore]
+/// without breaking existing [FirebaseProviderStore] unit test fakes.
+abstract interface class FirebaseLiveProviderStore {
+  Future<Map<String, dynamic>?> getUserDoc(String uid);
+
+  Stream<Map<String, dynamic>?> streamProviderProfileDoc(String uid);
+}
+
+class _FirestoreProviderStore
+    implements FirebaseProviderStore, FirebaseLiveProviderStore {
   final FirebaseFirestore? _injectedFirestore;
 
   _FirestoreProviderStore([this._injectedFirestore]);
 
   FirebaseFirestore get _firestore =>
       _injectedFirestore ?? FirebaseFirestore.instance;
+
+  @override
+  Future<Map<String, dynamic>?> getUserDoc(String uid) async {
+    final snap = await _firestore
+        .collection(FirestoreCollections.users)
+        .doc(uid)
+        .get();
+    if (!snap.exists || snap.data() == null) return null;
+    return normalizeFirestoreDocument(snap.data()!, fallbackId: snap.id);
+  }
+
+  @override
+  Stream<Map<String, dynamic>?> streamProviderProfileDoc(String uid) {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty) return Stream<Map<String, dynamic>?>.value(null);
+    if (_injectedFirestore == null) {
+      try {
+        if (Firebase.apps.isEmpty) {
+          return const Stream<Map<String, dynamic>?>.empty();
+        }
+      } catch (_) {
+        return const Stream<Map<String, dynamic>?>.empty();
+      }
+    }
+    return _firestore
+        .collection(FirestoreCollections.providerProfiles)
+        .doc(cleanUid)
+        .snapshots()
+        .map((snap) {
+      if (!snap.exists || snap.data() == null) return null;
+      return normalizeFirestoreDocument(snap.data()!, fallbackId: snap.id);
+    });
+  }
 
   @override
   Future<Map<String, dynamic>?> getProviderProfileDoc(String uid) async {
@@ -231,6 +274,20 @@ class FirebaseProviderRepository implements IProviderRepository {
     return uid;
   }
 
+  /// Streams live changes to `provider_profiles/{userId}` so `isApprovedProvider`
+  /// updates immediately when an administrator approves, rejects, or suspends.
+  Stream<ProviderProfile?> streamProviderProfile(String userId) {
+    final targetUid = userId.trim();
+    if (targetUid.isEmpty) return const Stream<ProviderProfile?>.empty();
+    final store = _store;
+    if (store is FirebaseLiveProviderStore) {
+      return (store as FirebaseLiveProviderStore)
+          .streamProviderProfileDoc(targetUid)
+          .map((raw) => raw == null ? null : ProviderProfile.fromJson(raw));
+    }
+    return const Stream<ProviderProfile?>.empty();
+  }
+
   @override
   Future<ProviderProfile?> getProviderProfile(String userId) async {
     final callerUid = await _requireSignedInUid();
@@ -364,6 +421,8 @@ class FirebaseProviderRepository implements IProviderRepository {
     String? vehiclePlate,
     List<String> serviceMunicipalities = const [],
     List<String> supplySpecialties = const [],
+    String? fullName,
+    String? phone,
   }) async {
     final uid = await _requireSignedInUid(expectedUid: userId);
     final cleanQid = qidNumber.trim();
@@ -380,18 +439,31 @@ class FirebaseProviderRepository implements IProviderRepository {
     }
     if (!_isValidMvpUrl(cleanFront) ||
         !_isValidMvpUrl(cleanBack) ||
-        !_isValidMvpUrl(cleanSelfie)) {
+        (cleanSelfie.isNotEmpty && !_isValidMvpUrl(cleanSelfie))) {
       throw const WorksiteRepositoryException(
         code: 'invalid-argument',
         messageAr:
-            'روابط صور البطاقة القطرية وصورة السيلفي مطلوبة بصيغة HTTPS أو GS.',
+            'روابط صور البطاقة القطرية (والسيلفي إن أُضيفت) يجب أن تكون بصيغة HTTPS أو GS صالحة.',
         messageEn:
-            'Valid HTTPS/HTTP/GS URLs are required for QID front, back, and selfie.',
+            'Valid HTTPS/HTTP/GS URLs are required for QID front, back, and optional selfie.',
       );
     }
 
     try {
       var profileDoc = await _store.getProviderProfileDoc(uid);
+
+      Future<Map<String, dynamic>?> fetchUserDocBestEffort() async {
+        final store = _store;
+        if (store is FirebaseLiveProviderStore) {
+          try {
+            return await (store as FirebaseLiveProviderStore).getUserDoc(uid);
+          } catch (_) {
+            return null;
+          }
+        }
+        return null;
+      }
+
       if (profileDoc == null) {
         final cleanVehicleType = (vehicleType ?? '').trim();
         final cleanVehiclePlate = (vehiclePlate ?? '').trim();
@@ -403,11 +475,37 @@ class FirebaseProviderRepository implements IProviderRepository {
                 'Provider profile with vehicleType and vehiclePlate must be saved before submitting KYC.',
           );
         }
+
+        final userDoc = await fetchUserDocBestEffort();
+        final fbUser = Firebase.apps.isNotEmpty
+            ? fb_auth.FirebaseAuth.instance.currentUser
+            : null;
+        final resolvedFullName = [
+          fullName?.trim() ?? '',
+          userDoc?['fullName']?.toString().trim() ?? '',
+          fbUser?.displayName?.trim() ?? '',
+        ].firstWhere((v) => v.length >= 2, orElse: () => '');
+        final resolvedPhone = [
+          phone?.trim() ?? '',
+          userDoc?['phone']?.toString().trim() ?? '',
+          fbUser?.phoneNumber?.trim() ?? '',
+        ].firstWhere((v) => _phoneRegex.hasMatch(v), orElse: () => '');
+
+        if (resolvedFullName.length < 2 || resolvedPhone.isEmpty) {
+          throw const WorksiteRepositoryException(
+            code: 'failed-precondition',
+            messageAr:
+                'يرجى استكمال الاسم الكامل ورقم الجوال في ملف المزود قبل إرسال التوثيق.',
+            messageEn:
+                'Real fullName and phone must be saved on the provider profile before submitting KYC.',
+          );
+        }
+
         await _store.setProviderProfileDoc(uid, {
           'id': uid,
           'userId': uid,
-          'fullName': 'مزود خدمات',
-          'phone': '55000000',
+          'fullName': resolvedFullName,
+          'phone': resolvedPhone,
           'vehicleType': cleanVehicleType,
           'vehiclePlate': cleanVehiclePlate,
           'serviceAreas': serviceMunicipalities
@@ -426,29 +524,55 @@ class FirebaseProviderRepository implements IProviderRepository {
           'updatedAt': FieldValue.serverTimestamp(),
         });
         profileDoc = await _store.getProviderProfileDoc(uid);
-      } else if ((vehicleType != null && vehicleType.trim().isNotEmpty) ||
-          (vehiclePlate != null && vehiclePlate.trim().isNotEmpty) ||
-          serviceMunicipalities.isNotEmpty) {
-        await _store.updateProviderProfileDoc(uid, {
-          if (vehicleType != null && vehicleType.trim().isNotEmpty)
-            'vehicleType': vehicleType.trim(),
-          if (vehiclePlate != null && vehiclePlate.trim().isNotEmpty)
-            'vehiclePlate': vehiclePlate.trim(),
-          if (serviceMunicipalities.isNotEmpty)
-            'serviceAreas': serviceMunicipalities
-                .map((e) => e.trim())
-                .where((e) => e.isNotEmpty)
-                .take(15)
-                .toList(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-        profileDoc = await _store.getProviderProfileDoc(uid);
+      } else {
+        final currentStatus =
+            (profileDoc['approvalStatus'] ?? '').toString().trim();
+        final isResubmittingRejected =
+            currentStatus == ProviderApprovalStatus.rejected.value;
+        final hasVehicleUpdate =
+            (vehicleType != null && vehicleType.trim().isNotEmpty) ||
+                (vehiclePlate != null && vehiclePlate.trim().isNotEmpty) ||
+                serviceMunicipalities.isNotEmpty;
+        if (hasVehicleUpdate || isResubmittingRejected) {
+          await _store.updateProviderProfileDoc(uid, {
+            if (vehicleType != null && vehicleType.trim().isNotEmpty)
+              'vehicleType': vehicleType.trim(),
+            if (vehiclePlate != null && vehiclePlate.trim().isNotEmpty)
+              'vehiclePlate': vehiclePlate.trim(),
+            if (serviceMunicipalities.isNotEmpty)
+              'serviceAreas': serviceMunicipalities
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .take(15)
+                  .toList(),
+            if (isResubmittingRejected)
+              'approvalStatus': ProviderApprovalStatus.pending.value,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+          profileDoc = await _store.getProviderProfileDoc(uid);
+        }
       }
 
-      final providerName =
-          (profileDoc?['fullName']?.toString().trim().isNotEmpty == true)
-              ? profileDoc!['fullName'].toString().trim()
-              : 'مزود خدمات';
+      var providerName =
+          (profileDoc?['fullName']?.toString().trim() ?? '');
+      if (providerName.length < 2) {
+        final userDoc = await fetchUserDocBestEffort();
+        final fbUser = Firebase.apps.isNotEmpty
+            ? fb_auth.FirebaseAuth.instance.currentUser
+            : null;
+        providerName = [
+          fullName?.trim() ?? '',
+          userDoc?['fullName']?.toString().trim() ?? '',
+          fbUser?.displayName?.trim() ?? '',
+        ].firstWhere((v) => v.length >= 2, orElse: () => '');
+      }
+      if (providerName.length < 2) {
+        throw const WorksiteRepositoryException(
+          code: 'failed-precondition',
+          messageAr: 'الاسم الكامل للمزود مطلوب قبل إرسال التوثيق.',
+          messageEn: 'Provider fullName is required before submitting verification.',
+        );
+      }
 
       final existingVerification = await _store.getProviderVerificationDoc(uid);
       if (existingVerification == null) {
@@ -459,7 +583,7 @@ class FirebaseProviderRepository implements IProviderRepository {
           'qidNumber': cleanQid,
           'qidFrontUrl': cleanFront,
           'qidBackUrl': cleanBack,
-          'selfieUrl': cleanSelfie,
+          if (cleanSelfie.isNotEmpty) 'selfieUrl': cleanSelfie,
           'status': 'pending',
           'rejectionReason': null,
           'reviewedBy': null,
@@ -473,7 +597,7 @@ class FirebaseProviderRepository implements IProviderRepository {
           'qidNumber': cleanQid,
           'qidFrontUrl': cleanFront,
           'qidBackUrl': cleanBack,
-          'selfieUrl': cleanSelfie,
+          if (cleanSelfie.isNotEmpty) 'selfieUrl': cleanSelfie,
           'status': 'pending',
           'updatedAt': FieldValue.serverTimestamp(),
         });

@@ -31,6 +31,8 @@ abstract interface class FirebaseAuthUserStore {
 /// without breaking existing [FirebaseAuthUserStore] unit test mocks.
 abstract interface class FirebaseLiveAuthUserStore {
   Stream<Map<String, dynamic>?> streamUserDoc(String uid);
+
+  Future<Map<String, dynamic>?> getProviderVerificationDoc(String uid);
 }
 
 class _FirestoreAuthUserStore
@@ -83,6 +85,16 @@ class _FirestoreAuthUserStore
         .collection(FirestoreCollections.users)
         .doc(uid)
         .set(data, SetOptions(merge: merge));
+  }
+
+  @override
+  Future<Map<String, dynamic>?> getProviderVerificationDoc(String uid) async {
+    final doc = await _firestore
+        .collection(FirebaseAuthRepository.providerVerificationsCollection)
+        .doc(uid)
+        .get();
+    if (!doc.exists) return null;
+    return doc.data();
   }
 
   @override
@@ -839,12 +851,21 @@ class FirebaseAuthRepository implements IAuthRepository {
     return user.copyWith(id: uid);
   }
 
+  static bool _isValidMediaUrl(String value) {
+    final trimmed = value.trim();
+    return trimmed.length >= 8 &&
+        trimmed.length <= 1000 &&
+        (trimmed.startsWith('https://') ||
+            trimmed.startsWith('http://') ||
+            trimmed.startsWith('gs://'));
+  }
+
   @override
   Future<bool> submitNationalId({
     required String nationalId,
     required String idFrontImage,
     required String idBackImage,
-    required String selfieImage,
+    String selfieImage = '',
   }) async {
     final uid = _firebaseAuth.currentUser?.uid;
     if (uid == null) {
@@ -859,6 +880,10 @@ class FirebaseAuthRepository implements IAuthRepository {
         'Qatar QID must be exactly 11 numeric digits',
       );
     }
+
+    final cleanFront = idFrontImage.trim();
+    final cleanBack = idBackImage.trim();
+    final cleanSelfie = selfieImage.trim();
 
     String resolvedFullName =
         _firebaseAuth.currentUser?.displayName?.trim() ?? '';
@@ -877,17 +902,31 @@ class FirebaseAuthRepository implements IAuthRepository {
       resolvedFullName = 'MASHWAR Provider';
     }
 
+    // Check whether provider_verifications/{uid} already exists so resubmissions
+    // omit immutable `createdAt` (required by firestore.rules update rule).
+    bool isExistingVerification = false;
+    final store = _userStore;
+    if (store is FirebaseLiveAuthUserStore) {
+      try {
+        final existing =
+            await (store as FirebaseLiveAuthUserStore).getProviderVerificationDoc(uid);
+        isExistingVerification = existing != null;
+      } catch (_) {
+        isExistingVerification = false;
+      }
+    }
+
     // Strictly complies with `isValidProviderVerification` in `firestore.rules`.
     final verificationDoc = <String, dynamic>{
       'id': uid,
       'providerId': uid,
       'fullName': resolvedFullName,
       'qidNumber': trimmedQid,
-      'qidFrontUrl': idFrontImage.trim(),
-      'qidBackUrl': idBackImage.trim(),
-      'selfieUrl': selfieImage.trim(),
+      'qidFrontUrl': cleanFront,
+      'qidBackUrl': cleanBack,
+      if (cleanSelfie.isNotEmpty) 'selfieUrl': cleanSelfie,
       'status': 'pending',
-      'createdAt': FieldValue.serverTimestamp(),
+      if (!isExistingVerification) 'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
 
@@ -897,14 +936,19 @@ class FirebaseAuthRepository implements IAuthRepository {
       merge: true,
     );
 
+    final userPatch = <String, dynamic>{
+      'id': uid,
+      'nationalId': trimmedQid,
+      'idVerificationStatus': IdVerificationStatus.underReview.name,
+      if (_isValidMediaUrl(cleanFront)) 'idFrontImage': cleanFront,
+      if (_isValidMediaUrl(cleanBack)) 'idBackImage': cleanBack,
+      if (_isValidMediaUrl(cleanSelfie)) 'selfieImage': cleanSelfie,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
     await _userStore.setUserDoc(
       uid,
-      {
-        'id': uid,
-        'nationalId': trimmedQid,
-        'idVerificationStatus': IdVerificationStatus.underReview.name,
-        'updatedAt': FieldValue.serverTimestamp(),
-      },
+      userPatch,
       merge: true,
     );
     return true;

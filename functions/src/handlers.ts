@@ -27,7 +27,6 @@ import {
   BusinessProfileDoc,
   CreateWorkRequestInput,
   DomainError,
-  NotificationDoc,
   PAYMENT_METHODS,
   PROVIDER_APPROVAL_STATUSES,
   PaymentMethod,
@@ -337,23 +336,52 @@ function createNotificationDoc(
   deps: HandlerDeps | undefined,
   params: {
     userId: string;
-    requestId: string;
+    requestId: string | null;
     type: string;
     title: string;
     body: string;
     createdAt: string;
+    titleAr?: string;
+    titleEn?: string;
+    bodyAr?: string;
+    bodyEn?: string;
+    category?: string;
+    targetRoute?: string;
   },
-): NotificationDoc {
+): Record<string, unknown> & { id: string } {
   return {
     id: nextId('ntf', deps),
     userId: params.userId,
     requestId: params.requestId,
     type: params.type,
+    ...(params.category ? { category: params.category } : {}),
+    ...(params.targetRoute ? { targetRoute: params.targetRoute } : {}),
     title: params.title,
+    ...(params.titleAr ? { titleAr: params.titleAr } : {}),
+    ...(params.titleEn ? { titleEn: params.titleEn } : {}),
     body: params.body,
+    ...(params.bodyAr ? { bodyAr: params.bodyAr } : {}),
+    ...(params.bodyEn ? { bodyEn: params.bodyEn } : {}),
     isRead: false,
     createdAt: params.createdAt,
   };
+}
+
+async function assertUserNotSuspendedOrBanned(
+  tx: { get<T extends Record<string, unknown>>(collection: string, id: string): Promise<T | null> },
+  uid: string,
+): Promise<void> {
+  const userDoc = await tx.get<Record<string, unknown>>('users', uid);
+  const accountStatus =
+    typeof userDoc?.accountStatus === 'string'
+      ? userDoc.accountStatus.trim().toLowerCase()
+      : 'active';
+  if (accountStatus === 'suspended' || accountStatus === 'banned') {
+    throw new DomainError(
+      'permission-denied',
+      `Account is '${accountStatus}' and cannot perform this action.`,
+    );
+  }
 }
 
 /**
@@ -483,6 +511,7 @@ export async function createWorkRequest(
   });
 
   await store.runTransaction(async (tx) => {
+    await assertUserNotSuspendedOrBanned(tx, uid);
     await tx.set('work_requests', requestId, requestDoc);
     await tx.set('request_events', eventDoc.id, eventDoc);
   });
@@ -520,6 +549,8 @@ export async function submitWorkOffer(
   const offerId = nextId('off', deps);
 
   return store.runTransaction(async (tx) => {
+    await assertUserNotSuspendedOrBanned(tx, uid);
+
     const request = await tx.get<WorkRequestDoc>('work_requests', requestId);
     if (!request) {
       throw new DomainError('not-found', `Work request '${requestId}' not found.`);
@@ -624,6 +655,8 @@ export async function withdrawWorkOffer(
   const nowIso = nowDate(deps).toISOString();
 
   return store.runTransaction(async (tx) => {
+    await assertUserNotSuspendedOrBanned(tx, uid);
+
     const request = await tx.get<WorkRequestDoc>('work_requests', requestId);
     if (!request) {
       throw new DomainError('not-found', `Work request '${requestId}' not found.`);
@@ -744,6 +777,8 @@ export async function acceptWorkOffer(
   const expiresAtUtc = new Date(now.getTime() + HANDOVER_TTL_MS).toISOString();
 
   return store.runTransaction(async (tx) => {
+    await assertUserNotSuspendedOrBanned(tx, uid);
+
     const request = await tx.get<WorkRequestDoc>('work_requests', requestId);
     if (!request) {
       throw new DomainError('not-found', `Work request '${requestId}' not found.`);
@@ -945,6 +980,8 @@ export async function transitionWorkRequestStatus(
   const nowIso = nowDate(deps).toISOString();
 
   return store.runTransaction(async (tx) => {
+    await assertUserNotSuspendedOrBanned(tx, uid);
+
     const request = await tx.get<WorkRequestDoc>('work_requests', requestId);
     if (!request) {
       throw new DomainError('not-found', `Work request '${requestId}' not found.`);
@@ -1229,6 +1266,8 @@ export async function submitRequestRating(
   const nowIso = nowDate(deps).toISOString();
 
   return store.runTransaction(async (tx) => {
+    await assertUserNotSuspendedOrBanned(tx, uid);
+
     const request = await tx.get<WorkRequestDoc>('work_requests', requestId);
     if (!request) {
       throw new DomainError('not-found', `Work request '${requestId}' not found.`);
@@ -1360,6 +1399,8 @@ export async function recordPaymentStatus(
   const nowIso = nowDate(deps).toISOString();
 
   return store.runTransaction(async (tx) => {
+    await assertUserNotSuspendedOrBanned(tx, uid);
+
     const request = await tx.get<WorkRequestDoc>('work_requests', requestId);
     if (!request) {
       throw new DomainError('not-found', `Work request '${requestId}' not found.`);
@@ -1494,6 +1535,7 @@ export async function adminReviewProvider(
       'provider_verifications',
       providerId,
     );
+    const userDoc = await tx.get<Record<string, unknown>>('users', providerId);
 
     if (!profile && !verification) {
       throw new DomainError(
@@ -1503,6 +1545,7 @@ export async function adminReviewProvider(
     }
 
     const previousStatus = profile?.approvalStatus ?? verification?.status ?? null;
+    const isApproved = decision === 'approved';
 
     if (profile) {
       await tx.update('provider_profiles', providerId, {
@@ -1541,6 +1584,21 @@ export async function adminReviewProvider(
       });
     }
 
+    if (userDoc) {
+      const nextIdVerificationStatus = isApproved
+        ? 'verified'
+        : decision === 'pending'
+          ? 'underReview'
+          : 'rejected';
+      await tx.update('users', providerId, {
+        isVerified: isApproved,
+        idVerificationStatus: nextIdVerificationStatus,
+        idRejectionReason:
+          decision === 'rejected' || decision === 'suspended' ? reason : null,
+        updatedAt: nowIso,
+      });
+    }
+
     const auditDoc: AdminAuditLogDoc = {
       id: auditLogId,
       adminUid: uid,
@@ -1554,14 +1612,43 @@ export async function adminReviewProvider(
       createdAt: nowIso,
     };
 
+    const titleAr = isApproved
+      ? 'تم اعتماد حسابك كمزود توريد في مشوار!'
+      : decision === 'suspended'
+        ? 'تم تعليق حساب مزود التوريد'
+        : decision === 'rejected'
+          ? 'تحديث بخصوص طلب اعتماد المزوّد'
+          : 'طلب اعتماد المزوّد قيد المراجعة';
+    const titleEn = isApproved
+      ? 'Your MASHWAR Provider KYC is approved!'
+      : decision === 'suspended'
+        ? 'Provider Account Suspended'
+        : decision === 'rejected'
+          ? 'Provider KYC Review Update'
+          : 'Provider Application Under Review';
+    const bodyAr = isApproved
+      ? 'يمكنك الآن تقديم عروضك وتنفيذ طلبات التوريد الميداني عبر قطر.'
+      : reason
+        ? `السبب: ${reason}`
+        : 'يرجى مراجعة بيانات البطاقة القطرية وإعادة التقديم.';
+    const bodyEn = isApproved
+      ? 'You can now submit offers and fulfill worksite supply orders across Qatar.'
+      : reason
+        ? `Your provider review status is '${decision}': ${reason}`
+        : `Your provider review status is now '${decision}'.`;
+
     const notifDoc = createNotificationDoc(deps, {
       userId: providerId,
-      requestId: providerId,
+      requestId: null,
       type: 'provider_review',
-      title: `Provider account ${decision}`,
-      body: reason
-        ? `Your provider review status is '${decision}': ${reason}`
-        : `Your provider review status is now '${decision}'.`,
+      category: 'provider_kyc',
+      targetRoute: '/worksite/provider/register',
+      title: titleAr,
+      titleAr,
+      titleEn,
+      body: bodyAr,
+      bodyAr,
+      bodyEn,
       createdAt: nowIso,
     });
 
@@ -1639,15 +1726,19 @@ export async function adminModerateWorkRequest(
       if (
         input.targetStatus !== 'cancelled' &&
         input.targetStatus !== 'in_progress' &&
-        input.targetStatus !== 'delivered_pending_confirmation'
+        input.targetStatus !== 'delivered_pending_confirmation' &&
+        input.targetStatus !== 'completed'
       ) {
         throw new DomainError(
           'invalid-argument',
-          "Dispute resolution targetStatus must be 'cancelled', 'in_progress', or 'delivered_pending_confirmation'.",
+          "Dispute resolution targetStatus must be 'cancelled', 'in_progress', 'delivered_pending_confirmation', or 'completed'.",
         );
       }
       nextStatus = input.targetStatus;
       patch.status = input.targetStatus;
+      if (input.targetStatus === 'completed') {
+        patch.completedAtUtc = nowIso;
+      }
       if (reason) patch.moderationNotes = reason;
     } else if (action === 'verify_payment_settled') {
       assertPaymentStatusTransition(request.paymentStatus, 'verified_settled', {

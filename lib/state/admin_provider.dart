@@ -98,6 +98,9 @@ class AdminDriverVerificationRequest {
   final String licenseExpiryDate;
   final String qidMasked;
   final String? nationalId;
+  final String? idFrontImage;
+  final String? idBackImage;
+  final String? selfieImage;
   final String? licenseFrontImage;
   final String? licenseBackImage;
   final String? carFrontImage;
@@ -117,6 +120,9 @@ class AdminDriverVerificationRequest {
     required this.licenseExpiryDate,
     this.qidMasked = '294•••••812',
     this.nationalId,
+    this.idFrontImage,
+    this.idBackImage,
+    this.selfieImage,
     this.licenseFrontImage,
     this.licenseBackImage,
     this.carFrontImage,
@@ -131,7 +137,7 @@ class AdminUserItem {
   final String fullName;
   final String maskedPhone;
   final String rawPhone;
-  final String role; // 'راكب وسائق', 'راكب', 'سائق'
+  String role; // 'راكب وسائق', 'راكب', 'سائق'
   String status; // 'نشط', 'موقوف', 'محظور'
   final String registeredDate;
   final int rideCount;
@@ -139,7 +145,10 @@ class AdminUserItem {
   final String? currentStrikeReason;
   final String? internalNotes;
   double walletBalanceQar;
-  final String qidStatus;
+  String qidStatus;
+  final String? idFrontImage;
+  final String? idBackImage;
+  final String? selfieImage;
 
   AdminUserItem({
     required this.id,
@@ -155,6 +164,9 @@ class AdminUserItem {
     this.internalNotes,
     this.walletBalanceQar = 450.0,
     this.qidStatus = 'QID موثق',
+    this.idFrontImage,
+    this.idBackImage,
+    this.selfieImage,
   });
 }
 
@@ -599,6 +611,46 @@ class _FirebaseAdminBackendGateway implements AdminBackendGateway {
     return _normalizeDoc(first.id, first.data());
   }
 
+  static const Set<String> _allowedAuditLogKeys = {
+    'id',
+    'actorId',
+    'adminUid',
+    'actor',
+    'adminRole',
+    'action',
+    'targetCollection',
+    'targetEntityId',
+    'target',
+    'targetId',
+    'beforeAfter',
+    'previousState',
+    'newState',
+    'details',
+    'metadata',
+    'reason',
+    'time',
+    'createdAt',
+    'timestamp',
+    'serverTimestamp',
+  };
+
+  static const Set<String> _allowedAuditRoles = {
+    'superAdmin',
+    'reviewAdmin',
+    'supportAdmin',
+    'financeAdmin',
+    'devopsAdmin',
+    'compliance',
+    'operations',
+    'admin',
+  };
+
+  static String _clampAuditString(String value, int maxLen) {
+    final trimmed = value.trim();
+    if (trimmed.length <= maxLen) return trimmed;
+    return trimmed.substring(0, maxLen);
+  }
+
   @override
   Future<void> writeAuditLog(Map<String, dynamic> payload) async {
     if (Firebase.apps.isEmpty) return;
@@ -609,21 +661,85 @@ class _FirebaseAdminBackendGateway implements AdminBackendGateway {
             .toString()
             .trim();
     final resolvedUid =
-        rawUid.isEmpty ? 'admin_staff' : rawUid.substring(0, rawUid.length.clamp(0, 128));
-    final docId = (payload['id'] ?? '').toString().trim();
+        _clampAuditString(rawUid.isEmpty ? 'admin_staff' : rawUid, 128);
+    final rawRole = (payload['adminRole'] ?? 'superAdmin').toString().trim();
+    final resolvedRole =
+        _allowedAuditRoles.contains(rawRole) ? rawRole : 'superAdmin';
+    final rawAction = (payload['action'] ?? 'admin_action').toString().trim();
+    final resolvedAction =
+        _clampAuditString(rawAction.isEmpty ? 'admin_action' : rawAction, 150);
+    final docId = _clampAuditString((payload['id'] ?? '').toString(), 128);
     final createdAt =
         (payload['createdAt']?.toString().trim().isNotEmpty == true)
             ? payload['createdAt']
             : DateTime.now().toUtc().toIso8601String();
     final data = <String, dynamic>{
       for (final entry in payload.entries)
-        if (entry.value != null) entry.key: entry.value,
+        if (_allowedAuditLogKeys.contains(entry.key) && entry.value != null)
+          entry.key: entry.value,
       'adminUid': resolvedUid,
       'actorId': resolvedUid,
+      'adminRole': resolvedRole,
+      'action': resolvedAction,
       'createdAt': createdAt,
       'serverTimestamp': FieldValue.serverTimestamp(),
     };
+    if (data['actor'] != null) {
+      final v = _clampAuditString(data['actor'].toString(), 150);
+      if (v.isEmpty) {
+        data.remove('actor');
+      } else {
+        data['actor'] = v;
+      }
+    }
+    if (data['targetCollection'] != null) {
+      final v = _clampAuditString(data['targetCollection'].toString(), 100);
+      if (v.isEmpty) {
+        data.remove('targetCollection');
+      } else {
+        data['targetCollection'] = v;
+      }
+    }
+    if (data['targetEntityId'] != null) {
+      final v = _clampAuditString(data['targetEntityId'].toString(), 128);
+      if (v.isEmpty) {
+        data.remove('targetEntityId');
+      } else {
+        data['targetEntityId'] = v;
+      }
+    }
+    if (data['target'] != null) {
+      final v = _clampAuditString(data['target'].toString(), 200);
+      if (v.isEmpty) {
+        data.remove('target');
+      } else {
+        data['target'] = v;
+      }
+    }
+    if (data['targetId'] != null) {
+      final v = _clampAuditString(data['targetId'].toString(), 128);
+      if (v.isEmpty) {
+        data.remove('targetId');
+      } else {
+        data['targetId'] = v;
+      }
+    }
+    if (data['beforeAfter'] != null) {
+      data['beforeAfter'] = _clampAuditString(data['beforeAfter'].toString(), 1000);
+    }
+    if (data['reason'] != null) {
+      data['reason'] = _clampAuditString(data['reason'].toString(), 500);
+    }
+    if (data['time'] != null) {
+      final v = _clampAuditString(data['time'].toString(), 60);
+      if (v.isEmpty) {
+        data.remove('time');
+      } else {
+        data['time'] = v;
+      }
+    }
     if (docId.isNotEmpty) {
+      data['id'] = docId;
       await db
           .collection(FirestoreCollections.adminAuditLogs)
           .doc(docId)
@@ -798,7 +914,7 @@ class _FirebaseAdminBackendGateway implements AdminBackendGateway {
           : (cleanReason.isNotEmpty
               ? 'Reason: $cleanReason'
               : 'Please review your QID documents and resubmit.'),
-      targetRoute: '/provider/onboarding',
+      targetRoute: '/worksite/provider/register',
     );
 
     return {
@@ -948,8 +1064,14 @@ class AdminProvider extends ChangeNotifier {
   final Map<String, Map<String, dynamic>> _parcelMetaById = {};
   final Map<String, DateTime> _boardAdCreatedAtById = {};
   final Map<String, Map<String, dynamic>> _disputeMetaById = {};
+  final Map<String, Map<String, dynamic>> _escrowMetaById = {};
+  List<Map<String, dynamic>> _rawDriverVerifications = const [];
   List<Map<String, dynamic>> _rawProviderProfiles = const [];
   List<Map<String, dynamic>> _rawProviderVerifications = const [];
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>?
+      _consumerGlobalConfigSub;
+  String? _lastError;
+  String? _lastStreamError;
 
   AdminProvider({
     bool? useDevMockAuth,
@@ -976,6 +1098,7 @@ class AdminProvider extends ChangeNotifier {
       _bookings.clear();
       _parcels.clear();
       _boardAds.clear();
+      _b2bAccounts.clear();
       _disputes.clear();
       _escrowItems.clear();
       _staff.clear();
@@ -1038,6 +1161,16 @@ class AdminProvider extends ChangeNotifier {
   bool get isSyncingWorksiteOps => _isSyncingWorksiteOps;
   String? get worksiteSyncStatus => _worksiteSyncStatus;
   String? get worksiteActionError => _worksiteActionError;
+  String? get lastError => _lastError;
+  String? get lastStreamError => _lastStreamError;
+
+  void clearLastError() {
+    if (_lastError != null || _lastStreamError != null) {
+      _lastError = null;
+      _lastStreamError = null;
+      notifyListeners();
+    }
+  }
 
   int get pendingVerificationsCount => _worksiteProviders
       .where((p) => p.profile.approvalStatus == ProviderApprovalStatus.pending)
@@ -1995,33 +2128,270 @@ class AdminProvider extends ChangeNotifier {
 
   List<AdminUserItem> get users => _users;
 
+  void suspendUser(String userId, String reason) {
+    final idx = _users.indexWhere((u) => u.id == userId);
+    if (idx == -1) return;
+    final user = _users[idx];
+    final prev = user.status;
+    user.status = 'موقوف';
+    _recordAudit(
+      action: 'إيقاف مستخدم مؤقتاً',
+      target: 'مستخدم: ${user.fullName}',
+      beforeAfter: '$prev ← موقوف ($reason)',
+    );
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      unawaited(
+        _persistUserAccountStatus(
+          userId: userId,
+          targetStatus: 'suspended',
+          reason: reason,
+        ),
+      );
+    }
+    notifyListeners();
+  }
+
   void banUser(String userId, String reason) {
     final user = _users.firstWhere((u) => u.id == userId);
     final prev = user.status;
     user.status = 'محظور';
+    user.qidStatus = 'غير موثق';
+    user.role = 'راكب';
     _recordAudit(
-      action: 'حظر مستخدم',
+      action: 'حظر مستخدم نهائياً',
       target: 'مستخدم: ${user.fullName}',
       beforeAfter: '$prev ← محظور ($reason)',
     );
     if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
-      unawaited(_persistUserAccountStatus(userId: userId, banned: true, reason: reason));
+      unawaited(
+        _persistUserAccountStatus(
+          userId: userId,
+          targetStatus: 'banned',
+          reason: reason,
+        ),
+      );
     }
     notifyListeners();
   }
 
   void unbanUser(String userId) {
     final user = _users.firstWhere((u) => u.id == userId);
+    final prev = user.status;
     user.status = 'نشط';
     _recordAudit(
-      action: 'رفع الإيقاف',
+      action: 'رفع الإيقاف / فك الحظر',
       target: 'مستخدم: ${user.fullName}',
-      beforeAfter: 'موقوف ← نشط',
+      beforeAfter: '$prev ← نشط',
     );
     if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
-      unawaited(_persistUserAccountStatus(userId: userId, banned: false));
+      unawaited(
+        _persistUserAccountStatus(
+          userId: userId,
+          targetStatus: 'active',
+        ),
+      );
     }
     notifyListeners();
+  }
+
+  /// Directly marks a user as QID-verified (`isVerified: true`,
+  /// `idVerificationStatus: 'verified'`), clears any rejection reason,
+  /// notifies the user bilingually, and records an audit log.
+  Future<bool> verifyUser(String uid, {String? reason}) async {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty) return false;
+    final cleanReason = _clampText(reason ?? '', 500);
+    final idx = _users.indexWhere((u) => u.id == cleanUid);
+    final userName = idx != -1 ? _users[idx].fullName : cleanUid;
+    final prevQid = idx != -1 ? _users[idx].qidStatus : 'غير موثق';
+    final prevRole = idx != -1 ? _users[idx].role : 'راكب';
+
+    if (idx != -1) {
+      _users[idx].qidStatus = 'QID موثق';
+      _users[idx].role = 'راكب وسائق';
+      notifyListeners();
+    }
+
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(FirestoreCollections.users)
+            .doc(cleanUid)
+            .update({
+          'isVerified': true,
+          'idVerificationStatus': 'verified',
+          'idRejectionReason': FieldValue.delete(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+
+        await FirebaseNotificationWriter.send(
+          recipientId: cleanUid,
+          senderId: _resolveAuditUid(),
+          senderName: _staffName ?? 'MASHWAR Trust & Safety',
+          type: 'admin_verification_approved',
+          category: 'verification',
+          title: 'تم توثيق حسابك بنجاح في مشوار!',
+          titleAr: 'تم توثيق حسابك بنجاح في مشوار!',
+          titleEn: 'Your MASHWAR account is now verified!',
+          body: cleanReason.isNotEmpty
+              ? 'تم اعتماد توثيق هويتك القطرية ($cleanReason).'
+              : 'حسابك موثّق الآن بالبطاقة القطرية (QID) ويمكنك استخدام جميع الخدمات.',
+          bodyAr: cleanReason.isNotEmpty
+              ? 'تم اعتماد توثيق هويتك القطرية ($cleanReason).'
+              : 'حسابك موثّق الآن بالبطاقة القطرية (QID) ويمكنك استخدام جميع الخدمات.',
+          bodyEn: cleanReason.isNotEmpty
+              ? 'Your Qatar ID verification has been approved ($cleanReason).'
+              : 'Your account is now QID verified with full platform access.',
+          targetRoute: '/account',
+        );
+      } catch (e) {
+        if (idx != -1) {
+          _users[idx].qidStatus = prevQid;
+          _users[idx].role = prevRole;
+        }
+        _lastError = 'verifyUser($cleanUid): $e';
+        notifyListeners();
+        return false;
+      }
+    }
+
+    _recordAudit(
+      action: 'توثيق مستخدم إدارياً',
+      target: 'مستخدم: $userName',
+      beforeAfter:
+          '$prevQid ← QID موثق${cleanReason.isNotEmpty ? ' ($cleanReason)' : ''}',
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Revokes a user's QID verification (`isVerified: false`,
+  /// `idVerificationStatus: 'unverified'`), notifies the user bilingually,
+  /// and records an audit log.
+  Future<bool> revokeUserVerification(String uid, {String? reason}) async {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty) return false;
+    final cleanReason = _clampText(reason ?? '', 500);
+    final idx = _users.indexWhere((u) => u.id == cleanUid);
+    final userName = idx != -1 ? _users[idx].fullName : cleanUid;
+    final prevQid = idx != -1 ? _users[idx].qidStatus : 'QID موثق';
+    final prevRole = idx != -1 ? _users[idx].role : 'راكب وسائق';
+
+    if (idx != -1) {
+      _users[idx].qidStatus = 'غير موثق';
+      _users[idx].role = 'راكب';
+      notifyListeners();
+    }
+
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(FirestoreCollections.users)
+            .doc(cleanUid)
+            .update({
+          'isVerified': false,
+          'idVerificationStatus': 'unverified',
+          if (cleanReason.isNotEmpty)
+            'idRejectionReason': cleanReason
+          else
+            'idRejectionReason': FieldValue.delete(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+
+        await FirebaseNotificationWriter.send(
+          recipientId: cleanUid,
+          senderId: _resolveAuditUid(),
+          senderName: _staffName ?? 'MASHWAR Trust & Safety',
+          type: 'admin_verification_revoked',
+          category: 'verification',
+          title: 'تنبيه: تم إلغاء توثيق الهوية',
+          titleAr: 'تنبيه: تم إلغاء توثيق الهوية',
+          titleEn: 'Verification Status Revoked',
+          body: cleanReason.isNotEmpty
+              ? 'تم إلغاء توثيق حسابك. السبب: $cleanReason'
+              : 'تم إلغاء توثيق حسابك من قِبل فريق الثقة والأمان. يرجى إعادة التوثيق.',
+          bodyAr: cleanReason.isNotEmpty
+              ? 'تم إلغاء توثيق حسابك. السبب: $cleanReason'
+              : 'تم إلغاء توثيق حسابك من قِبل فريق الثقة والأمان. يرجى إعادة التوثيق.',
+          bodyEn: cleanReason.isNotEmpty
+              ? 'Your account verification was revoked. Reason: $cleanReason'
+              : 'Your account verification was revoked by Trust & Safety. Please re-verify.',
+          targetRoute: '/account',
+        );
+      } catch (e) {
+        if (idx != -1) {
+          _users[idx].qidStatus = prevQid;
+          _users[idx].role = prevRole;
+        }
+        _lastError = 'revokeUserVerification($cleanUid): $e';
+        notifyListeners();
+        return false;
+      }
+    }
+
+    _recordAudit(
+      action: 'إلغاء توثيق مستخدم',
+      target: 'مستخدم: $userName',
+      beforeAfter:
+          '$prevQid ← غير موثق${cleanReason.isNotEmpty ? ' ($cleanReason)' : ''}',
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Sends a direct bilingual admin notification to a specific user and logs an audit entry.
+  Future<bool> sendDirectUserNotification({
+    required String userId,
+    required String titleAr,
+    required String titleEn,
+    required String bodyAr,
+    required String bodyEn,
+  }) async {
+    final cleanUid = userId.trim();
+    final cleanTitleAr = _clampText(titleAr, 200);
+    final cleanTitleEn = _clampText(titleEn, 200);
+    final cleanBodyAr = _clampText(bodyAr, 1000);
+    final cleanBodyEn = _clampText(bodyEn, 1000);
+    if (cleanUid.isEmpty ||
+        (cleanTitleAr.isEmpty && cleanTitleEn.isEmpty) ||
+        (cleanBodyAr.isEmpty && cleanBodyEn.isEmpty)) {
+      return false;
+    }
+
+    final idx = _users.indexWhere((u) => u.id == cleanUid);
+    final userName = idx != -1 ? _users[idx].fullName : cleanUid;
+
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseNotificationWriter.send(
+          recipientId: cleanUid,
+          senderId: _resolveAuditUid(),
+          senderName: _staffName ?? 'MASHWAR Ops',
+          type: 'admin_direct_notice',
+          category: 'admin_direct',
+          title: cleanTitleAr.isNotEmpty ? cleanTitleAr : cleanTitleEn,
+          titleAr: cleanTitleAr.isNotEmpty ? cleanTitleAr : cleanTitleEn,
+          titleEn: cleanTitleEn.isNotEmpty ? cleanTitleEn : cleanTitleAr,
+          body: cleanBodyAr.isNotEmpty ? cleanBodyAr : cleanBodyEn,
+          bodyAr: cleanBodyAr.isNotEmpty ? cleanBodyAr : cleanBodyEn,
+          bodyEn: cleanBodyEn.isNotEmpty ? cleanBodyEn : cleanBodyAr,
+          targetRoute: '/notifications',
+        );
+      } catch (e) {
+        _lastError = 'sendDirectUserNotification($cleanUid): $e';
+        notifyListeners();
+        return false;
+      }
+    }
+
+    _recordAudit(
+      action: 'إرسال إشعار مباشر لمستخدم',
+      target: 'مستخدم: $userName',
+      beforeAfter:
+          '${cleanTitleAr.isNotEmpty ? cleanTitleAr : cleanTitleEn} — ${cleanBodyAr.isNotEmpty ? cleanBodyAr : cleanBodyEn}',
+    );
+    notifyListeners();
+    return true;
   }
 
   void adjustUserWalletBalance(String userId, double deltaQar, String reason) {
@@ -2281,6 +2651,209 @@ class AdminProvider extends ChangeNotifier {
       );
     }
     notifyListeners();
+  }
+
+  /// Permanently deletes a ride from Firestore + local cache and writes an audit log.
+  Future<bool> deleteRide(String rideId, {String reason = ''}) async {
+    final idx = _rides.indexWhere((r) => r.id == rideId);
+    final removed = idx != -1 ? _rides[idx] : null;
+    if (idx != -1) {
+      _rides.removeAt(idx);
+      notifyListeners();
+    }
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(FirestoreCollections.rides)
+            .doc(rideId)
+            .delete();
+      } catch (e) {
+        if (removed != null) {
+          _rides.insert(idx.clamp(0, _rides.length), removed);
+        }
+        _lastError = 'deleteRide($rideId): $e';
+        notifyListeners();
+        return false;
+      }
+    }
+    _recordAudit(
+      action: 'حذف رحلة إدارياً',
+      target: 'رحلة $rideId${removed != null ? ' (${removed.route})' : ''}',
+      beforeAfter:
+          '${removed?.status ?? 'active'} ← deleted${reason.trim().isNotEmpty ? ' (${reason.trim()})' : ''}',
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Permanently deletes a parcel from Firestore + local cache and writes an audit log.
+  Future<bool> deleteParcel(String parcelId, {String reason = ''}) async {
+    final idx = _parcels.indexWhere((p) => p.id == parcelId);
+    final removed = idx != -1 ? _parcels[idx] : null;
+    if (idx != -1) {
+      _parcels.removeAt(idx);
+      notifyListeners();
+    }
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(FirestoreCollections.parcels)
+            .doc(parcelId)
+            .delete();
+      } catch (e) {
+        if (removed != null) {
+          _parcels.insert(idx.clamp(0, _parcels.length), removed);
+        }
+        _lastError = 'deleteParcel($parcelId): $e';
+        notifyListeners();
+        return false;
+      }
+    }
+    _recordAudit(
+      action: 'حذف طرد إدارياً',
+      target: 'طرد $parcelId${removed != null ? ' (${removed.route})' : ''}',
+      beforeAfter:
+          '${removed?.status ?? 'pending'} ← deleted${reason.trim().isNotEmpty ? ' (${reason.trim()})' : ''}',
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Cancels a board ad (`status: 'cancelled'`) in Firestore + local cache and notifies author.
+  Future<bool> cancelBoardAd(String adId, {String reason = ''}) async {
+    final idx = _boardAds.indexWhere((a) => a.id == adId);
+    if (idx == -1) return false;
+    final ad = _boardAds[idx];
+    final prev = ad.status;
+    _boardAds[idx] = ad.copyWith(status: BoardAdStatus.cancelled);
+    notifyListeners();
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      try {
+        await _persistBoardAdModeration(
+          ad: ad,
+          newStatus: BoardAdStatus.cancelled,
+          reason: reason.trim().isNotEmpty ? reason.trim() : 'Admin moderation',
+          rethrowOnError: true,
+        );
+      } catch (e) {
+        _boardAds[idx] = ad.copyWith(status: prev);
+        _lastError = 'cancelBoardAd($adId): $e';
+        notifyListeners();
+        return false;
+      }
+    }
+    _recordAudit(
+      action: 'إلغاء إعلان باللوحة',
+      target: 'إعلان ${ad.id} (${ad.authorName})',
+      beforeAfter:
+          '${prev.name} ← cancelled${reason.trim().isNotEmpty ? ' (${reason.trim()})' : ''}',
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Permanently deletes a board ad from Firestore + local cache and writes an audit log.
+  Future<bool> deleteBoardAd(String adId, {String reason = ''}) async {
+    final idx = _boardAds.indexWhere((a) => a.id == adId);
+    final removed = idx != -1 ? _boardAds[idx] : null;
+    if (idx != -1) {
+      _boardAds.removeAt(idx);
+      notifyListeners();
+    }
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(FirestoreCollections.boardAds)
+            .doc(adId)
+            .delete();
+      } catch (e) {
+        if (removed != null) {
+          _boardAds.insert(idx.clamp(0, _boardAds.length), removed);
+        }
+        _lastError = 'deleteBoardAd($adId): $e';
+        notifyListeners();
+        return false;
+      }
+    }
+    _recordAudit(
+      action: 'حذف إعلان باللوحة',
+      target:
+          'إعلان $adId${removed != null ? ' (${removed.authorName})' : ''}',
+      beforeAfter:
+          '${removed?.status.name ?? 'active'} ← deleted${reason.trim().isNotEmpty ? ' (${reason.trim()})' : ''}',
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Cancels a booking (`status: 'cancelled'`) in Firestore, notifies passenger & driver,
+  /// and writes an audit log.
+  Future<bool> cancelBooking(String bookingId, {String reason = ''}) async {
+    final idx = _bookings.indexWhere((b) => b.id == bookingId);
+    if (idx == -1) return false;
+    final booking = _bookings[idx];
+    final prev = booking.status;
+    booking.status = 'ملغى';
+    notifyListeners();
+
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(FirestoreCollections.bookings)
+            .doc(bookingId)
+            .update({
+          'status': 'cancelled',
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+        final meta = _bookingMetaById[bookingId];
+        final recipients = <String>{
+          if (meta?['passengerId'] != null &&
+              meta!['passengerId'].toString().trim().isNotEmpty)
+            meta['passengerId'].toString().trim(),
+          if (meta?['driverId'] != null &&
+              meta!['driverId'].toString().trim().isNotEmpty)
+            meta['driverId'].toString().trim(),
+        };
+        final cleanReason = _clampText(reason, 300);
+        for (final uid in recipients) {
+          await FirebaseNotificationWriter.send(
+            recipientId: uid,
+            senderId: _resolveAuditUid(),
+            senderName: _staffName ?? 'MASHWAR Ops',
+            type: 'booking_cancelled_admin',
+            category: 'bookings',
+            rideId: meta?['rideId']?.toString(),
+            title: 'تم إلغاء الحجز إدارياً',
+            titleAr: 'تم إلغاء الحجز إدارياً',
+            titleEn: 'Booking Cancelled by Admin',
+            body: cleanReason.isNotEmpty
+                ? 'تم إلغاء الحجز (${booking.route}). السبب: $cleanReason'
+                : 'تم إلغاء الحجز (${booking.route}) من قِبل فريق التشغيل.',
+            bodyAr: cleanReason.isNotEmpty
+                ? 'تم إلغاء الحجز (${booking.route}). السبب: $cleanReason'
+                : 'تم إلغاء الحجز (${booking.route}) من قِبل فريق التشغيل.',
+            bodyEn: cleanReason.isNotEmpty
+                ? 'Booking (${booking.route}) was cancelled. Reason: $cleanReason'
+                : 'Booking (${booking.route}) was cancelled by Operations.',
+            targetRoute: '/trips',
+          );
+        }
+      } catch (e) {
+        booking.status = prev;
+        _lastError = 'cancelBooking($bookingId): $e';
+        notifyListeners();
+        return false;
+      }
+    }
+
+    _recordAudit(
+      action: 'إلغاء حجز إدارياً',
+      target: 'حجز $bookingId (${booking.passenger})',
+      beforeAfter:
+          '$prev ← ملغى${reason.trim().isNotEmpty ? ' (${reason.trim()})' : ''}',
+    );
+    notifyListeners();
+    return true;
   }
 
   void toggleB2BAccountStatus(String accountId) {
@@ -2910,15 +3483,36 @@ class AdminProvider extends ChangeNotifier {
     final idx = _escrowItems.indexWhere((e) => e.id == escrowId);
     if (idx == -1) return;
     final prev = _escrowItems[idx];
+    final nextUiStatus =
+        prev.status == 'receipt_pending' ? 'held' : prev.status;
     _escrowItems[idx] = prev.copyWith(
       receiptApproved: true,
-      status: prev.status == 'receipt_pending' ? 'in_transit' : prev.status,
+      status: nextUiStatus,
     );
     _recordAudit(
       action: 'اعتماد فاتورة ضمان مالي',
       target: 'Escrow $escrowId',
-      beforeAfter: 'بانتظار مراجعة الفاتورة ← معتمدة (${prev.actualReceiptQar} ر.ق)',
+      beforeAfter:
+          'بانتظار مراجعة الفاتورة ← معتمدة (${prev.actualReceiptQar} ر.ق)',
     );
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      unawaited(
+        _persistEscrowAction(
+          item: prev,
+          firestoreStatus:
+              const {'pending', 'held', 'locked', 'disputed', 'frozen', 'released', 'refunded', 'cancelled'}
+                      .contains(nextUiStatus)
+                  ? nextUiStatus
+                  : 'held',
+          receiptApproved: true,
+          actionType: 'escrow_receipt_approved',
+          titleAr: 'تم اعتماد فاتورة الضمان المالي',
+          titleEn: 'Escrow Receipt Approved',
+          bodyAr: 'تم اعتماد فاتورة الطلب ($escrowId) بنجاح.',
+          bodyEn: 'Receipt for escrow ($escrowId) has been approved.',
+        ),
+      );
+    }
     notifyListeners();
   }
 
@@ -2926,12 +3520,36 @@ class AdminProvider extends ChangeNotifier {
     final idx = _escrowItems.indexWhere((e) => e.id == escrowId);
     if (idx == -1) return;
     final prev = _escrowItems[idx];
-    _escrowItems[idx] = prev.copyWith(status: 'released', otpVerified: true, receiptApproved: true);
+    _escrowItems[idx] = prev.copyWith(
+      status: 'released',
+      otpVerified: true,
+      receiptApproved: true,
+      notes: note.trim().isNotEmpty ? note.trim() : prev.notes,
+    );
     _recordAudit(
       action: 'تحرير مبلغ الضمان للمنفذ',
       target: 'Escrow $escrowId (${prev.providerName})',
-      beforeAfter: '${prev.status} ← released (${prev.totalProtectedQar.toStringAsFixed(0)} ر.ق: $note)',
+      beforeAfter:
+          '${prev.status} ← released (${prev.totalProtectedQar.toStringAsFixed(0)} ر.ق: $note)',
     );
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      unawaited(
+        _persistEscrowAction(
+          item: prev,
+          firestoreStatus: 'released',
+          receiptApproved: true,
+          markReleased: true,
+          note: note,
+          actionType: 'escrow_released',
+          titleAr: 'تم تحرير مبلغ الضمان المالي',
+          titleEn: 'Escrow Funds Released',
+          bodyAr:
+              'تم تحرير مبلغ الضمان ($escrowId) بقيمة ${prev.totalProtectedQar.toStringAsFixed(0)} ر.ق.',
+          bodyEn:
+              'Escrow ($escrowId) of ${prev.totalProtectedQar.toStringAsFixed(0)} QAR has been released.',
+        ),
+      );
+    }
     notifyListeners();
   }
 
@@ -2939,12 +3557,30 @@ class AdminProvider extends ChangeNotifier {
     final idx = _escrowItems.indexWhere((e) => e.id == escrowId);
     if (idx == -1) return;
     final prev = _escrowItems[idx];
-    _escrowItems[idx] = prev.copyWith(status: 'refunded');
+    _escrowItems[idx] = prev.copyWith(
+      status: 'refunded',
+      notes: reason.trim().isNotEmpty ? reason.trim() : prev.notes,
+    );
     _recordAudit(
       action: 'استرداد مبلغ الضمان للطالب',
       target: 'Escrow $escrowId (${prev.requesterName})',
       beforeAfter: '${prev.status} ← refunded ($reason)',
     );
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      unawaited(
+        _persistEscrowAction(
+          item: prev,
+          firestoreStatus: 'refunded',
+          markReleased: true,
+          note: reason,
+          actionType: 'escrow_refunded',
+          titleAr: 'تم استرداد مبلغ الضمان المالي',
+          titleEn: 'Escrow Funds Refunded',
+          bodyAr: 'تم استرداد مبلغ الضمان ($escrowId). السبب: $reason',
+          bodyEn: 'Escrow ($escrowId) has been refunded. Reason: $reason',
+        ),
+      );
+    }
     notifyListeners();
   }
 
@@ -2952,12 +3588,30 @@ class AdminProvider extends ChangeNotifier {
     final idx = _escrowItems.indexWhere((e) => e.id == escrowId);
     if (idx == -1) return;
     final prev = _escrowItems[idx];
-    _escrowItems[idx] = prev.copyWith(status: 'frozen');
+    _escrowItems[idx] = prev.copyWith(
+      status: 'frozen',
+      notes: reason.trim().isNotEmpty ? reason.trim() : prev.notes,
+    );
     _recordAudit(
       action: 'تجميد مبلغ الضمان للتحقيق',
       target: 'Escrow $escrowId',
       beforeAfter: '${prev.status} ← frozen ($reason)',
     );
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      unawaited(
+        _persistEscrowAction(
+          item: prev,
+          firestoreStatus: 'frozen',
+          note: reason,
+          actionType: 'escrow_frozen',
+          titleAr: 'تم تجميد الضمان المالي للمراجعة',
+          titleEn: 'Escrow Hold Frozen for Review',
+          bodyAr: 'تم تجميد الضمان ($escrowId) مؤقتاً للتحقق. السبب: $reason',
+          bodyEn:
+              'Escrow ($escrowId) has been frozen pending review. Reason: $reason',
+        ),
+      );
+    }
     notifyListeners();
   }
 
@@ -3433,6 +4087,9 @@ class AdminProvider extends ChangeNotifier {
     _servicesCatalog = _buildDefaultServices();
     _corridors = _buildDefaultCorridors();
     AppRepositories.instance.admin.clearPlatformSnapshot();
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      unawaited(_persistSnapshot());
+    }
     _recordAudit(
       action: 'استعادة التكوين القياسي الآمن',
       target: 'platform_config',
@@ -4593,16 +5250,25 @@ class AdminProvider extends ChangeNotifier {
     String inquiryId,
     String newStatus, {
     String? note,
+    String? adminNotes,
   }) async {
     final idx = _inquiries.indexWhere((i) => i.id == inquiryId);
     if (idx == -1) return;
 
-    final clampedNote = note == null
+    final rawAdminNote = adminNotes ?? note;
+    final clampedAdminNote = rawAdminNote == null
         ? null
-        : (note.trim().length > 2000 ? note.trim().substring(0, 2000) : note.trim());
+        : (rawAdminNote.trim().length > 2000
+            ? rawAdminNote.trim().substring(0, 2000)
+            : rawAdminNote.trim());
 
     final prev = _inquiries[idx];
-    final updated = prev.copyWith(status: newStatus, notes: clampedNote);
+    // Keep visitor's original `notes` read-only and intact; store admin
+    // follow-up remarks exclusively in `adminNotes`.
+    final updated = prev.copyWith(
+      status: newStatus,
+      adminNotes: clampedAdminNote,
+    );
     _inquiries[idx] = updated;
 
     _recordAudit(
@@ -4619,12 +5285,48 @@ class AdminProvider extends ChangeNotifier {
             .doc(inquiryId)
             .update({
           'status': newStatus,
-          if (clampedNote != null) 'notes': clampedNote,
+          if (clampedAdminNote != null) 'adminNotes': clampedAdminNote,
         });
-      } catch (_) {
-        // Keep local UI responsive when operating without privileged Firebase Auth token.
+      } catch (e) {
+        _lastError = 'updateInquiryStatus($inquiryId): $e';
+        notifyListeners();
       }
     }
+  }
+
+  Future<bool> deleteInquiry(String inquiryId) async {
+    final idx = _inquiries.indexWhere((i) => i.id == inquiryId);
+    final removed = idx != -1 ? _inquiries[idx] : null;
+    if (idx != -1) {
+      _inquiries = List<AdminInvestorInquiry>.from(_inquiries)..removeAt(idx);
+      notifyListeners();
+    }
+    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(FirestoreCollections.investorInquiries)
+            .doc(inquiryId)
+            .delete();
+      } catch (e) {
+        if (removed != null) {
+          final restored = List<AdminInvestorInquiry>.from(_inquiries);
+          restored.insert(idx.clamp(0, restored.length), removed);
+          _inquiries = restored;
+        }
+        _lastError = 'deleteInquiry($inquiryId): $e';
+        notifyListeners();
+        return false;
+      }
+    }
+    _recordAudit(
+      action: 'حذف طلب تواصل / مستثمر',
+      target: removed != null
+          ? '${removed.fullName} (#${removed.shortRef})'
+          : inquiryId,
+      beforeAfter: '${removed?.status ?? 'new'} ← deleted',
+    );
+    notifyListeners();
+    return true;
   }
 
   // ---------------------------------------------------------------------------
@@ -4698,36 +5400,43 @@ class AdminProvider extends ChangeNotifier {
     return '${local.month}/${local.day} ${local.hour}:$mm';
   }
 
-  /// Starts lightweight real-time Firestore listeners for `platform_config/global`,
-  /// `feature_flags`, `service_catalog`, and `corridors` for the Consumer App.
+  /// Starts lightweight real-time Firestore listeners for `platform_config/global`
+  /// immediately (even before login so Maintenance Mode & Broadcast Banner work
+  /// pre-auth), and attaches auth-scoped streams (`feature_flags`, `service_catalog`,
+  /// `corridors`) once signed in.
   void startConsumerConfigStream() {
     if (_isTestingFixture || isDevMockMode || Firebase.apps.isEmpty) return;
     if (_isConsumerConfigStreamActive) return;
     _isConsumerConfigStreamActive = true;
 
-    void attach() {
+    final db = FirebaseFirestore.instance;
+
+    // 1. Public pre-login stream: `platform_config/global` (allowed unauthenticated).
+    _consumerGlobalConfigSub?.cancel();
+    _consumerGlobalConfigSub = db
+        .collection(FirestoreCollections.platformConfig)
+        .doc('global')
+        .snapshots()
+        .listen(
+      (doc) {
+        if (doc.exists && doc.data() != null) {
+          _applyPlatformConfigDoc(
+            _normalizeSnapshotDoc(doc.id, doc.data()!),
+          );
+          notifyListeners();
+        }
+      },
+      onError: (Object err) {
+        _lastStreamError = 'platform_config/global: $err';
+        notifyListeners();
+      },
+    );
+
+    void attachAuthStreams() {
       for (final sub in _consumerConfigSubs) {
         sub.cancel();
       }
       _consumerConfigSubs.clear();
-      final db = FirebaseFirestore.instance;
-      _consumerConfigSubs.add(
-        db
-            .collection(FirestoreCollections.platformConfig)
-            .doc('global')
-            .snapshots()
-            .listen(
-          (doc) {
-            if (doc.exists && doc.data() != null) {
-              _applyPlatformConfigDoc(
-                _normalizeSnapshotDoc(doc.id, doc.data()!),
-              );
-              notifyListeners();
-            }
-          },
-          onError: (_) {},
-        ),
-      );
       _consumerConfigSubs.add(
         db.collection(FirestoreCollections.featureFlags).limit(100).snapshots().listen(
           (snap) {
@@ -4736,7 +5445,10 @@ class AdminProvider extends ChangeNotifier {
             );
             notifyListeners();
           },
-          onError: (_) {},
+          onError: (Object err) {
+            _lastStreamError = 'feature_flags: $err';
+            notifyListeners();
+          },
         ),
       );
       _consumerConfigSubs.add(
@@ -4747,7 +5459,10 @@ class AdminProvider extends ChangeNotifier {
             );
             notifyListeners();
           },
-          onError: (_) {},
+          onError: (Object err) {
+            _lastStreamError = 'service_catalog: $err';
+            notifyListeners();
+          },
         ),
       );
       _consumerConfigSubs.add(
@@ -4758,19 +5473,32 @@ class AdminProvider extends ChangeNotifier {
             );
             notifyListeners();
           },
-          onError: (_) {},
+          onError: (Object err) {
+            _lastStreamError = 'corridors: $err';
+            notifyListeners();
+          },
         ),
       );
     }
 
+    void detachAuthStreams() {
+      for (final sub in _consumerConfigSubs) {
+        sub.cancel();
+      }
+      _consumerConfigSubs.clear();
+    }
+
     if (fb_auth.FirebaseAuth.instance.currentUser != null) {
-      attach();
+      attachAuthStreams();
     }
     _consumerAuthSub?.cancel();
     _consumerAuthSub =
         fb_auth.FirebaseAuth.instance.authStateChanges().listen((user) {
-      if (user != null && _isConsumerConfigStreamActive) {
-        attach();
+      if (!_isConsumerConfigStreamActive) return;
+      if (user != null) {
+        attachAuthStreams();
+      } else {
+        detachAuthStreams();
       }
     });
   }
@@ -4780,6 +5508,8 @@ class AdminProvider extends ChangeNotifier {
     _isConsumerConfigStreamActive = false;
     _consumerAuthSub?.cancel();
     _consumerAuthSub = null;
+    _consumerGlobalConfigSub?.cancel();
+    _consumerGlobalConfigSub = null;
     for (final sub in _consumerConfigSubs) {
       sub.cancel();
     }
@@ -4797,18 +5527,26 @@ class AdminProvider extends ChangeNotifier {
     void listenCollection(
       Query<Map<String, dynamic>> query,
       void Function(QuerySnapshot<Map<String, dynamic>> snap) onData, {
+      String? label,
       Query<Map<String, dynamic>> Function()? fallbackQuery,
     }) {
       late StreamSubscription<QuerySnapshot<Map<String, dynamic>>> sub;
       sub = query.snapshots().listen(
         onData,
-        onError: (_) {
+        onError: (Object err) {
           if (fallbackQuery != null) {
             final fbSub = fallbackQuery().snapshots().listen(
               onData,
-              onError: (_) {},
+              onError: (Object fbErr) {
+                _lastStreamError =
+                    '${label ?? 'stream'}: $fbErr';
+                notifyListeners();
+              },
             );
             _adminStreamSubs.add(fbSub);
+          } else {
+            _lastStreamError = '${label ?? 'stream'}: $err';
+            notifyListeners();
           }
         },
       );
@@ -4816,107 +5554,85 @@ class AdminProvider extends ChangeNotifier {
     }
 
     // 1. users
-    listenCollection(db.collection(FirestoreCollections.users).limit(250), (snap) {
-      _userCreatedAtById.clear();
-      _userMetaById.clear();
-      _users
-        ..clear()
-        ..addAll(snap.docs.map((d) {
-          final data = _normalizeSnapshotDoc(d.id, d.data());
-          _userMetaById[d.id] = data;
-          final createdAt = _parseAnyDate(data['createdAt']);
-          if (createdAt != null) _userCreatedAtById[d.id] = createdAt;
-          final phone = (data['phone'] ?? '').toString();
-          final isVerified = data['isVerified'] == true;
-          final verStatus = (data['idVerificationStatus'] ?? 'unverified').toString();
-          final acctStatus = (data['accountStatus'] ?? '').toString().toLowerCase();
-          final String uiStatus;
-          if (acctStatus == 'banned') {
-            uiStatus = 'محظور';
-          } else if (acctStatus == 'suspended' || verStatus == 'rejected') {
-            uiStatus = 'موقوف';
-          } else {
-            uiStatus = 'نشط';
-          }
-          final String qidLabel;
-          if (isVerified || verStatus == 'verified') {
-            qidLabel = 'QID موثق';
-          } else if (verStatus == 'underReview') {
-            qidLabel = 'قيد المراجعة';
-          } else if (verStatus == 'rejected') {
-            qidLabel = 'مرفوض';
-          } else {
-            qidLabel = 'غير موثق';
-          }
-          final ridesCompleted = (data['completedRides'] as num?)?.toInt() ?? 0;
-          final roleText = isVerified ? 'راكب وسائق' : 'راكب';
-          return AdminUserItem(
-            id: d.id,
-            fullName: (data['fullName'] ?? data['email'] ?? d.id).toString(),
-            maskedPhone: _maskPhone(phone),
-            rawPhone: phone,
-            role: roleText,
-            status: uiStatus,
-            registeredDate: _formatShortDateTime(createdAt),
-            rideCount: ridesCompleted,
-            strikesCount: 0,
-            currentStrikeReason: data['suspensionReason']?.toString() ??
-                data['idRejectionReason']?.toString(),
-            walletBalanceQar:
-                (data['walletBalance'] as num?)?.toDouble() ?? 0.0,
-            qidStatus: qidLabel,
-          );
-        }));
-      _recomputeLiveDerivedMetrics();
-      notifyListeners();
-    });
+    listenCollection(
+      db.collection(FirestoreCollections.users).limit(250),
+      (snap) {
+        _userCreatedAtById.clear();
+        _userMetaById.clear();
+        _users
+          ..clear()
+          ..addAll(snap.docs.map((d) {
+            final data = _normalizeSnapshotDoc(d.id, d.data());
+            _userMetaById[d.id] = data;
+            final createdAt = _parseAnyDate(data['createdAt']);
+            if (createdAt != null) _userCreatedAtById[d.id] = createdAt;
+            final phone = (data['phone'] ?? '').toString();
+            final isVerified = data['isVerified'] == true;
+            final verStatus =
+                (data['idVerificationStatus'] ?? 'unverified').toString();
+            final acctStatus =
+                (data['accountStatus'] ?? '').toString().toLowerCase();
+            // Decouple KYC rejection from account suspension: only explicit
+            // accountStatus values mark a user as Banned or Suspended.
+            final String uiStatus;
+            if (acctStatus == 'banned') {
+              uiStatus = 'محظور';
+            } else if (acctStatus == 'suspended') {
+              uiStatus = 'موقوف';
+            } else {
+              uiStatus = 'نشط';
+            }
+            final String qidLabel;
+            if (isVerified || verStatus == 'verified') {
+              qidLabel = 'QID موثق';
+            } else if (verStatus == 'underReview') {
+              qidLabel = 'قيد المراجعة';
+            } else if (verStatus == 'rejected') {
+              qidLabel = 'مرفوض';
+            } else {
+              qidLabel = 'غير موثق';
+            }
+            final ridesCompleted =
+                (data['completedRides'] as num?)?.toInt() ?? 0;
+            final roleText = isVerified ? 'راكب وسائق' : 'راكب';
+            return AdminUserItem(
+              id: d.id,
+              fullName: (data['fullName'] ?? data['email'] ?? d.id).toString(),
+              maskedPhone: _maskPhone(phone),
+              rawPhone: phone,
+              role: roleText,
+              status: uiStatus,
+              registeredDate: _formatShortDateTime(createdAt),
+              rideCount: ridesCompleted,
+              strikesCount: 0,
+              currentStrikeReason: data['suspensionReason']?.toString() ??
+                  data['idRejectionReason']?.toString(),
+              walletBalanceQar:
+                  (data['walletBalance'] as num?)?.toDouble() ?? 0.0,
+              qidStatus: qidLabel,
+              idFrontImage: data['idFrontImage']?.toString(),
+              idBackImage: data['idBackImage']?.toString(),
+              selfieImage: data['selfieImage']?.toString(),
+            );
+          }));
+        _rebuildDriverRequestsFromCache();
+        _recomputeLiveDerivedMetrics();
+        notifyListeners();
+      },
+      label: FirestoreCollections.users,
+    );
 
     // 2. driver_verifications
     listenCollection(
       db.collection(FirestoreCollections.driverVerifications).limit(200),
       (snap) {
-        _driverRequests
-          ..clear()
-          ..addAll(snap.docs.map((d) {
-            final data = _normalizeSnapshotDoc(d.id, d.data());
-            final rawStatus = (data['status'] ?? 'pending').toString();
-            final String uiStatus;
-            if (rawStatus == 'accepted' ||
-                rawStatus == 'approved' ||
-                rawStatus == 'مقبولة') {
-              uiStatus = 'مقبولة';
-            } else if (rawStatus == 'rejected' || rawStatus == 'مرفوضة') {
-              uiStatus = 'مرفوضة';
-            } else {
-              uiStatus = 'قيد المراجعة';
-            }
-            final submittedDt =
-                _parseAnyDate(data['submittedAt'] ?? data['updatedAt']);
-            final nId = data['nationalId']?.toString();
-            return AdminDriverVerificationRequest(
-              id: d.id,
-              driverId: (data['driverId'] ?? d.id).toString(),
-              driverName: (data['driverName'] ?? 'Driver').toString(),
-              governorate: (data['governorate'] ?? 'الدوحة').toString(),
-              submittedAt: _formatShortDateTime(submittedDt),
-              durationText: uiStatus == 'مقبولة'
-                  ? 'معتمد'
-                  : (uiStatus == 'مرفوضة' ? 'مرفوض' : 'قيد المراجعة'),
-              carModel: (data['carModel'] ?? '—').toString(),
-              carPlate: (data['carPlate'] ?? '—').toString(),
-              licenseExpiryDate: (data['licenseExpiryDate'] ?? '—').toString(),
-              qidMasked: _maskQid(nId),
-              nationalId: nId,
-              licenseFrontImage: data['licenseFrontImage']?.toString(),
-              licenseBackImage: data['licenseBackImage']?.toString(),
-              carFrontImage: data['carFrontImage']?.toString(),
-              status: uiStatus,
-              rejectionReason: data['rejectionReason']?.toString(),
-              rejectionNote: data['rejectionNote']?.toString(),
-            );
-          }));
+        _rawDriverVerifications = snap.docs
+            .map((d) => _normalizeSnapshotDoc(d.id, d.data()))
+            .toList();
+        _rebuildDriverRequestsFromCache();
         notifyListeners();
       },
+      label: FirestoreCollections.driverVerifications,
     );
 
     // 3 & 4. provider_profiles & provider_verifications
@@ -4930,6 +5646,7 @@ class AdminProvider extends ChangeNotifier {
         _recomputeLiveDerivedMetrics();
         notifyListeners();
       },
+      label: FirestoreCollections.providerProfiles,
     );
     listenCollection(
       db.collection(FirestoreCollections.providerVerifications).limit(200),
@@ -4938,9 +5655,11 @@ class AdminProvider extends ChangeNotifier {
             .map((d) => _normalizeSnapshotDoc(d.id, d.data()))
             .toList();
         _rebuildWorksiteProvidersFromCache();
+        _rebuildDriverRequestsFromCache();
         _recomputeLiveDerivedMetrics();
         notifyListeners();
       },
+      label: FirestoreCollections.providerVerifications,
     );
 
     // 5. rides
@@ -5188,44 +5907,61 @@ class AdminProvider extends ChangeNotifier {
     listenCollection(
       db.collection(FirestoreCollections.escrowHolds).limit(200),
       (snap) {
-        if (snap.docs.isNotEmpty) {
-          _escrowItems
-            ..clear()
-            ..addAll(snap.docs.map((d) {
-              final data = _normalizeSnapshotDoc(d.id, d.data());
-              final fee = (data['serviceFee'] as num?)?.toDouble() ??
-                  (data['amount'] as num?)?.toDouble() ??
-                  0.0;
-              final budget = (data['itemBudget'] as num?)?.toDouble() ?? 0.0;
-              return AdminEscrowLedgerItem(
-                id: d.id,
-                serviceCode: (data['referenceType'] ?? 'service').toString(),
-                serviceTitleAr: (data['notes'] ?? d.id).toString(),
-                serviceTitleEn: (data['notes'] ?? d.id).toString(),
-                requesterName:
-                    (data['requesterId'] ?? data['payerId'] ?? '—').toString(),
-                providerName:
-                    (data['providerId'] ?? data['payeeId'] ?? '—').toString(),
-                corridorAr: 'قطر',
-                corridorEn: 'Qatar',
-                serviceFeeQar: fee,
-                receiptCapQar: budget,
-                actualReceiptQar: budget,
-                platformCommissionQar: fee * 0.18,
-                paymentRail: (data['fundingChannel'] ?? 'Fawran').toString(),
-                hasReceiptPhoto:
-                    (data['receiptImageUrl'] ?? '').toString().isNotEmpty,
-                receiptApproved: data['receiptApproved'] == true,
-                otpCode: (data['otpCode'] ?? '0000').toString(),
-                otpVerified: data['status'] == 'released',
-                status: (data['status'] ?? 'held').toString(),
-                createdAt:
-                    _formatShortDateTime(_parseAnyDate(data['createdAt'])),
-              );
-            }));
-          notifyListeners();
-        }
+        _escrowMetaById.clear();
+        _escrowItems
+          ..clear()
+          ..addAll(snap.docs.map((d) {
+            final data = _normalizeSnapshotDoc(d.id, d.data());
+            _escrowMetaById[d.id] = data;
+            final fee = (data['serviceFee'] as num?)?.toDouble() ??
+                (data['amount'] as num?)?.toDouble() ??
+                0.0;
+            final budget = (data['itemBudget'] as num?)?.toDouble() ?? 0.0;
+            final reqUid =
+                (data['requesterId'] ?? data['payerId'] ?? '').toString().trim();
+            final provUid =
+                (data['providerId'] ?? data['payeeId'] ?? '').toString().trim();
+            final reqName = (_userMetaById[reqUid]?['fullName'] ??
+                    (reqUid.isNotEmpty ? reqUid : '—'))
+                .toString();
+            final provName = (_userMetaById[provUid]?['fullName'] ??
+                    (provUid.isNotEmpty ? provUid : '—'))
+                .toString();
+            final receiptUrl = data['receiptImageUrl']?.toString();
+            return AdminEscrowLedgerItem(
+              id: d.id,
+              serviceCode: (data['referenceType'] ?? 'service').toString(),
+              serviceTitleAr: (data['notes'] ?? d.id).toString(),
+              serviceTitleEn: (data['notes'] ?? d.id).toString(),
+              requesterName: reqName,
+              providerName: provName,
+              requesterId: reqUid.isNotEmpty ? reqUid : null,
+              providerId: provUid.isNotEmpty ? provUid : null,
+              receiptImageUrl:
+                  (receiptUrl != null && receiptUrl.trim().isNotEmpty)
+                      ? receiptUrl.trim()
+                      : null,
+              notes: data['notes']?.toString(),
+              corridorAr: 'قطر',
+              corridorEn: 'Qatar',
+              serviceFeeQar: fee,
+              receiptCapQar: budget,
+              actualReceiptQar: budget,
+              platformCommissionQar: fee * 0.18,
+              paymentRail: (data['fundingChannel'] ?? 'Fawran').toString(),
+              hasReceiptPhoto:
+                  receiptUrl != null && receiptUrl.trim().isNotEmpty,
+              receiptApproved: data['receiptApproved'] == true,
+              otpCode: (data['otpCode'] ?? '0000').toString(),
+              otpVerified: data['status'] == 'released',
+              status: (data['status'] ?? 'held').toString(),
+              createdAt:
+                  _formatShortDateTime(_parseAnyDate(data['createdAt'])),
+            );
+          }));
+        notifyListeners();
       },
+      label: FirestoreCollections.escrowHolds,
     );
 
     // 12. investor_inquiries (ordered with unordered fallback)
@@ -5245,6 +5981,7 @@ class AdminProvider extends ChangeNotifier {
             'بث حي من ${FirebaseConfig.projectId}: ${cloudItems.length} طلب';
         notifyListeners();
       },
+      label: FirestoreCollections.investorInquiries,
       fallbackQuery: () =>
           db.collection(FirestoreCollections.investorInquiries).limit(100),
     );
@@ -5253,23 +5990,22 @@ class AdminProvider extends ChangeNotifier {
     listenCollection(
       db.collection(FirestoreCollections.adminStaff).limit(100),
       (snap) {
-        if (snap.docs.isNotEmpty) {
-          _staff
-            ..clear()
-            ..addAll(snap.docs.map((d) {
-              final data = _normalizeSnapshotDoc(d.id, d.data());
-              return AdminStaffMember(
-                id: d.id,
-                name: (data['name'] ?? data['email'] ?? d.id).toString(),
-                email: (data['email'] ?? '').toString(),
-                role: parseAdminRole(data['role']?.toString()) ??
-                    AdminRole.supportAdmin,
-                isActive: data['isActive'] == true,
-              );
-            }));
-          notifyListeners();
-        }
+        _staff
+          ..clear()
+          ..addAll(snap.docs.map((d) {
+            final data = _normalizeSnapshotDoc(d.id, d.data());
+            return AdminStaffMember(
+              id: d.id,
+              name: (data['name'] ?? data['email'] ?? d.id).toString(),
+              email: (data['email'] ?? '').toString(),
+              role: parseAdminRole(data['role']?.toString()) ??
+                  AdminRole.supportAdmin,
+              isActive: data['isActive'] == true,
+            );
+          }));
+        notifyListeners();
       },
+      label: FirestoreCollections.adminStaff,
     );
 
     // 14. admin_audit_logs (ordered with unordered fallback)
@@ -5300,13 +6036,12 @@ class AdminProvider extends ChangeNotifier {
           );
         }).toList()
           ..sort((a, b) => b.time.compareTo(a.time));
-        if (logs.isNotEmpty) {
-          _auditLogs
-            ..clear()
-            ..addAll(logs);
-          notifyListeners();
-        }
+        _auditLogs
+          ..clear()
+          ..addAll(logs);
+        notifyListeners();
       },
+      label: FirestoreCollections.adminAuditLogs,
       fallbackQuery: () =>
           db.collection(FirestoreCollections.adminAuditLogs).limit(120),
     );
@@ -5324,7 +6059,10 @@ class AdminProvider extends ChangeNotifier {
             notifyListeners();
           }
         },
-        onError: (_) {},
+        onError: (Object err) {
+          _lastStreamError = 'platform_config/global: $err';
+          notifyListeners();
+        },
       ),
     );
 
@@ -5372,6 +6110,102 @@ class AdminProvider extends ChangeNotifier {
       sub.cancel();
     }
     _adminStreamSubs.clear();
+  }
+
+  void _rebuildDriverRequestsFromCache() {
+    if (_rawDriverVerifications.isEmpty && !_isLiveProductionMetrics) return;
+    final provVerByUid = <String, Map<String, dynamic>>{};
+    for (final v in _rawProviderVerifications) {
+      final uid = (v['providerId'] ?? v['userId'] ?? v['id'] ?? '').toString();
+      if (uid.isNotEmpty) provVerByUid[uid] = v;
+    }
+
+    String? firstNonEmpty(List<dynamic> candidates) {
+      for (final raw in candidates) {
+        final s = raw?.toString().trim() ?? '';
+        if (s.isNotEmpty) return s;
+      }
+      return null;
+    }
+
+    _driverRequests
+      ..clear()
+      ..addAll(_rawDriverVerifications.map((data) {
+        final docId = (data['id'] ?? '').toString();
+        final driverUid = (data['driverId'] ?? docId).toString().trim();
+        final userDoc = _userMetaById[driverUid];
+        final provVer = provVerByUid[driverUid];
+        final rawStatus = (data['status'] ?? 'pending').toString();
+        final String uiStatus;
+        if (rawStatus == 'accepted' ||
+            rawStatus == 'approved' ||
+            rawStatus == 'مقبولة') {
+          uiStatus = 'مقبولة';
+        } else if (rawStatus == 'rejected' || rawStatus == 'مرفوضة') {
+          uiStatus = 'مرفوضة';
+        } else {
+          uiStatus = 'قيد المراجعة';
+        }
+        final submittedDt =
+            _parseAnyDate(data['submittedAt'] ?? data['updatedAt']);
+        final nId = firstNonEmpty([
+          data['nationalId'],
+          userDoc?['nationalId'],
+          provVer?['qidNumber'],
+        ]);
+        final idFront = firstNonEmpty([
+          data['idFrontImage'],
+          userDoc?['idFrontImage'],
+          provVer?['qidFrontUrl'],
+        ]);
+        final idBack = firstNonEmpty([
+          data['idBackImage'],
+          userDoc?['idBackImage'],
+          provVer?['qidBackUrl'],
+        ]);
+        final selfie = firstNonEmpty([
+          data['selfieImage'],
+          userDoc?['selfieImage'],
+          provVer?['selfieUrl'],
+        ]);
+        final licFront = firstNonEmpty([
+          data['licenseFrontImage'],
+          provVer?['vehicleLicenseUrl'],
+        ]);
+        final licBack = firstNonEmpty([data['licenseBackImage']]);
+        final carFront = firstNonEmpty([data['carFrontImage']]);
+        return AdminDriverVerificationRequest(
+          id: docId,
+          driverId: driverUid.isNotEmpty ? driverUid : docId,
+          driverName: firstNonEmpty([
+                data['driverName'],
+                userDoc?['fullName'],
+                provVer?['fullName'],
+              ]) ??
+              'Driver',
+          governorate:
+              (data['governorate'] ?? userDoc?['governorate'] ?? 'الدوحة')
+                  .toString(),
+          submittedAt: _formatShortDateTime(submittedDt),
+          durationText: uiStatus == 'مقبولة'
+              ? 'معتمد'
+              : (uiStatus == 'مرفوضة' ? 'مرفوض' : 'قيد المراجعة'),
+          carModel: (data['carModel'] ?? '—').toString(),
+          carPlate: (data['carPlate'] ?? '—').toString(),
+          licenseExpiryDate: (data['licenseExpiryDate'] ?? '—').toString(),
+          qidMasked: _maskQid(nId),
+          nationalId: nId,
+          idFrontImage: idFront,
+          idBackImage: idBack,
+          selfieImage: selfie,
+          licenseFrontImage: licFront,
+          licenseBackImage: licBack,
+          carFrontImage: carFront,
+          status: uiStatus,
+          rejectionReason: data['rejectionReason']?.toString(),
+          rejectionNote: data['rejectionNote']?.toString(),
+        );
+      }));
   }
 
   void _rebuildWorksiteProvidersFromCache() {
@@ -5442,6 +6276,13 @@ class AdminProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const Set<String> _publicPulseThresholdKeys = {
+    'liveRidesCount',
+    'liveWorkRequestsCount',
+    'verifiedProvidersCount',
+    'activeCorridorsCount',
+  };
+
   void _applyPlatformConfigDoc(Map<String, dynamic> data) {
     final bannerAr =
         (data['bannerAr'] ?? data['broadcastBannerAr'] ?? '').toString();
@@ -5453,7 +6294,9 @@ class AdminProvider extends ChangeNotifier {
     if (bannerActive != null || bannerAr.isNotEmpty || bannerEn.isNotEmpty) {
       _broadcastBanner = _broadcastBanner.copyWith(
         isEnabled: bannerActive ?? _broadcastBanner.isEnabled,
-        severity: bannerType.isNotEmpty ? bannerType : _broadcastBanner.severity,
+        severity: bannerType.isNotEmpty
+            ? AdminBroadcastBanner.normalizeSeverity(bannerType)
+            : _broadcastBanner.severity,
         messageAr: bannerAr.isNotEmpty ? bannerAr : _broadcastBanner.messageAr,
         messageEn: bannerEn.isNotEmpty ? bannerEn : _broadcastBanner.messageEn,
       );
@@ -5470,10 +6313,34 @@ class AdminProvider extends ChangeNotifier {
     }
     final thresholds = data['thresholds'];
     if (thresholds is Map) {
-      for (final setting in _settingsList) {
-        if (thresholds.containsKey(setting.key) &&
-            thresholds[setting.key] != null) {
-          setting.value = thresholds[setting.key].toString();
+      final existingByKey = <String, AdminSystemSetting>{
+        for (final s in _settingsList) s.key: s,
+      };
+      for (final entry in thresholds.entries) {
+        final key = entry.key.toString().trim();
+        if (key.isEmpty ||
+            entry.value == null ||
+            _publicPulseThresholdKeys.contains(key)) {
+          continue;
+        }
+        final existing = existingByKey[key];
+        if (existing != null) {
+          existing.value = entry.value.toString();
+        } else {
+          // Preserve custom system settings added by admins across reloads.
+          final custom = AdminSystemSetting(
+            key: key,
+            nameAr: key,
+            nameEn: key,
+            value: entry.value.toString(),
+            unitAr: '',
+            unitEn: '',
+            descriptionAr: 'إعداد مخصص من platform_config',
+            descriptionEn: 'Custom setting from platform_config',
+            category: 'operations',
+          );
+          _settingsList.add(custom);
+          existingByKey[key] = custom;
         }
       }
     }
@@ -5545,14 +6412,38 @@ class AdminProvider extends ChangeNotifier {
               (raw['descriptionAr'] ?? existing.descriptionAr).toString(),
           descriptionEn:
               (raw['descriptionEn'] ?? existing.descriptionEn).toString(),
+          iconName: (raw['iconName'] ?? existing.iconName).toString(),
+          accentHex:
+              (raw['accentHex'] as num?)?.toInt() ?? existing.accentHex,
           commissionPct: (raw['commissionPct'] as num?)?.toDouble() ??
               existing.commissionPct,
           minFeeQar:
-              (raw['minPrice'] as num?)?.toInt() ?? existing.minFeeQar,
+              (raw['minPrice'] as num?)?.toInt() ??
+                  (raw['minFeeQar'] as num?)?.toInt() ??
+                  existing.minFeeQar,
           maxFeeQar:
-              (raw['maxPrice'] as num?)?.toInt() ?? existing.maxFeeQar,
+              (raw['maxPrice'] as num?)?.toInt() ??
+                  (raw['maxFeeQar'] as num?)?.toInt() ??
+                  existing.maxFeeQar,
+          maxReceiptCapQar:
+              (raw['maxReceiptCapQar'] as num?)?.toInt() ??
+                  existing.maxReceiptCapQar,
           requiresEscrow:
-              raw['escrowRequired'] as bool? ?? existing.requiresEscrow,
+              raw['escrowRequired'] as bool? ??
+                  raw['requiresEscrow'] as bool? ??
+                  existing.requiresEscrow,
+          requiresReceiptPhoto:
+              raw['requiresReceiptPhoto'] as bool? ??
+                  existing.requiresReceiptPhoto,
+          requiresFourDigitOtp:
+              raw['requiresFourDigitOtp'] as bool? ??
+                  existing.requiresFourDigitOtp,
+          allowsLadiesOnly:
+              raw['allowsLadiesOnly'] as bool? ?? existing.allowsLadiesOnly,
+          slaMinutes:
+              (raw['slaMinutes'] as num?)?.toInt() ?? existing.slaMinutes,
+          isMaintenance:
+              raw['isMaintenance'] as bool? ?? existing.isMaintenance,
           isEnabled: isEnabled,
         );
       } else {
@@ -5566,11 +6457,26 @@ class AdminProvider extends ChangeNotifier {
           iconName: (raw['iconName'] ?? 'apps').toString(),
           accentHex: (raw['accentHex'] as num?)?.toInt() ?? 0xFF0F2A43,
           isEnabled: isEnabled,
+          isMaintenance: raw['isMaintenance'] as bool? ?? false,
           commissionPct:
               (raw['commissionPct'] as num?)?.toDouble() ?? 15.0,
-          minFeeQar: (raw['minPrice'] as num?)?.toInt() ?? 20,
-          maxFeeQar: (raw['maxPrice'] as num?)?.toInt() ?? 300,
-          requiresEscrow: raw['escrowRequired'] as bool? ?? true,
+          minFeeQar: (raw['minPrice'] as num?)?.toInt() ??
+              (raw['minFeeQar'] as num?)?.toInt() ??
+              20,
+          maxFeeQar: (raw['maxPrice'] as num?)?.toInt() ??
+              (raw['maxFeeQar'] as num?)?.toInt() ??
+              300,
+          maxReceiptCapQar:
+              (raw['maxReceiptCapQar'] as num?)?.toInt() ?? 1500,
+          requiresEscrow: raw['escrowRequired'] as bool? ??
+              raw['requiresEscrow'] as bool? ??
+              true,
+          requiresReceiptPhoto:
+              raw['requiresReceiptPhoto'] as bool? ?? false,
+          requiresFourDigitOtp:
+              raw['requiresFourDigitOtp'] as bool? ?? true,
+          allowsLadiesOnly: raw['allowsLadiesOnly'] as bool? ?? true,
+          slaMinutes: (raw['slaMinutes'] as num?)?.toInt() ?? 90,
         );
       }
     }
@@ -5595,27 +6501,42 @@ class AdminProvider extends ChangeNotifier {
       final toAr =
           (raw['toCity'] ?? raw['toCityAr'] ?? existing?.toCityAr ?? '')
               .toString();
+      final fromEn =
+          (raw['fromCityEn'] ?? existing?.fromCityEn ?? fromAr).toString();
+      final toEn =
+          (raw['toCityEn'] ?? existing?.toCityEn ?? toAr).toString();
+      final munAr =
+          (raw['governorate'] ?? raw['municipalityAr'] ?? existing?.municipalityAr ?? 'قطر')
+              .toString();
+      final munEn =
+          (raw['municipalityEn'] ?? existing?.municipalityEn ?? munAr)
+              .toString();
+      final boost = (raw['incentiveMultiplier'] as num?)?.toDouble();
       if (existing != null) {
         byId[id] = existing.copyWith(
           fromCityAr: fromAr.isNotEmpty ? fromAr : existing.fromCityAr,
+          fromCityEn: fromEn.isNotEmpty ? fromEn : existing.fromCityEn,
           toCityAr: toAr.isNotEmpty ? toAr : existing.toCityAr,
-          municipalityAr:
-              (raw['governorate'] ?? existing.municipalityAr).toString(),
+          toCityEn: toEn.isNotEmpty ? toEn : existing.toCityEn,
+          municipalityAr: munAr,
+          municipalityEn: munEn,
           avgEtaMin:
               (raw['estimatedMinutes'] as num?)?.toInt() ?? existing.avgEtaMin,
+          incentiveMultiplier: boost ?? existing.incentiveMultiplier,
           status: status,
         );
       } else {
         byId[id] = AdminCorridorNode(
           id: id,
           fromCityAr: fromAr,
-          fromCityEn: (raw['fromCityEn'] ?? fromAr).toString(),
+          fromCityEn: fromEn,
           toCityAr: toAr,
-          toCityEn: (raw['toCityEn'] ?? toAr).toString(),
-          municipalityAr: (raw['governorate'] ?? 'قطر').toString(),
-          municipalityEn: (raw['governorate'] ?? 'Qatar').toString(),
+          toCityEn: toEn,
+          municipalityAr: munAr,
+          municipalityEn: munEn,
           status: status,
           avgEtaMin: (raw['estimatedMinutes'] as num?)?.toInt() ?? 30,
+          incentiveMultiplier: boost ?? 1.0,
         );
       }
     }
@@ -5662,8 +6583,12 @@ class AdminProvider extends ChangeNotifier {
     final boardErrands = _boardAds
         .where((a) =>
             a.status == BoardAdStatus.active &&
-            (a.type == BoardAdType.errandService ||
-                a.type == BoardAdType.goodsDelivery))
+            a.type == BoardAdType.errandService)
+        .length;
+    final boardCargo = _boardAds
+        .where((a) =>
+            a.status == BoardAdStatus.active &&
+            a.type == BoardAdType.goodsDelivery)
         .length;
     final boardRides = _boardAds
         .where((a) =>
@@ -5677,8 +6602,10 @@ class AdminProvider extends ChangeNotifier {
       int count = svc.activeOrdersCount;
       switch (svc.code) {
         case 'site_supply':
-        case 'commercial_cargo':
           count = worksiteActiveCount;
+          break;
+        case 'commercial_cargo':
+          count = boardCargo;
           break;
         case 'store_errand':
           count = boardErrands;
@@ -5742,8 +6669,14 @@ class AdminProvider extends ChangeNotifier {
           corRequests.fold<double>(
               0.0, (s, r) => s + (r.effectiveTotalMinor.minorUnits / 100.0));
 
+      final distinctRideDrivers = corRides
+          .map((r) => (_rideMetaById[r.id]?['driverId'] ?? r.driver).toString())
+          .where((id) => id.trim().isNotEmpty)
+          .toSet()
+          .length;
+
       return cor.copyWith(
-        activeProviders: corProviders + corRides.length,
+        activeProviders: corProviders + distinctRideDrivers,
         openRequests: openCount,
         conversionPct: convPct,
         dailyGmvQar: gmv,
@@ -5845,7 +6778,7 @@ class AdminProvider extends ChangeNotifier {
         recipientId: targetUid,
         senderId: _resolveAuditUid(),
         senderName: _staffName ?? 'MASHWAR Ops',
-        type: 'admin_verification',
+        type: approved ? 'admin_driver_approved' : 'admin_driver_rejected',
         category: 'verification',
         title: approved
             ? 'تم توثيق حسابك ككابتن في مشوار!'
@@ -5873,8 +6806,9 @@ class AdminProvider extends ChangeNotifier {
                 : 'Please review your documents and resubmit.'),
         targetRoute: '/driver/verification',
       );
-    } catch (_) {
-      // Non-blocking UI feedback; audit log captures admin action.
+    } catch (e) {
+      _lastError = 'driverVerification(${req.id}): $e';
+      notifyListeners();
     }
   }
 
@@ -5914,62 +6848,84 @@ class AdminProvider extends ChangeNotifier {
 
   Future<void> _persistUserAccountStatus({
     required String userId,
-    required bool banned,
+    required String targetStatus, // 'active' | 'suspended' | 'banned'
     String? reason,
   }) async {
     try {
       final db = FirebaseFirestore.instance;
       final userRef = db.collection(FirestoreCollections.users).doc(userId);
       final cleanReason = _clampText(reason ?? '', 500);
-      try {
-        await userRef.update({
-          'accountStatus': banned ? 'suspended' : 'active',
-          if (banned && cleanReason.isNotEmpty)
-            'suspensionReason': cleanReason
-          else
-            'suspensionReason': FieldValue.delete(),
-          if (banned) 'isVerified': false,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      } catch (_) {
-        // Fallback when firestore.rules restricts unknown top-level keys on users/{uid}
-        await userRef.update({
-          if (banned) 'isVerified': false,
-          if (banned && cleanReason.isNotEmpty)
-            'idRejectionReason': cleanReason
-          else if (!banned)
-            'idRejectionReason': FieldValue.delete(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
+      final normalized = targetStatus.trim().toLowerCase();
+      final isBanned = normalized == 'banned';
+      final isSuspended = normalized == 'suspended';
+      final isRestricted = isBanned || isSuspended;
+
+      await userRef.update({
+        'accountStatus': isBanned
+            ? 'banned'
+            : (isSuspended ? 'suspended' : 'active'),
+        if (isRestricted && cleanReason.isNotEmpty)
+          'suspensionReason': cleanReason
+        else
+          'suspensionReason': FieldValue.delete(),
+        if (isBanned) ...{
+          'isVerified': false,
+          'idVerificationStatus': 'unverified',
+        },
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      final String notifType;
+      final String titleAr;
+      final String titleEn;
+      final String bodyAr;
+      final String bodyEn;
+      if (isBanned) {
+        notifType = 'account_banned';
+        titleAr = 'تنبيه إداري: تم حظر الحساب نهائياً';
+        titleEn = 'Account Permanently Banned';
+        bodyAr = cleanReason.isNotEmpty
+            ? 'تم حظر حسابك وإلغاء التوثيق. السبب: $cleanReason'
+            : 'تم حظر حسابك نهائياً من قِبل فريق الثقة والأمان.';
+        bodyEn = cleanReason.isNotEmpty
+            ? 'Your account has been permanently banned and verification revoked. Reason: $cleanReason'
+            : 'Your account has been permanently banned by Trust & Safety.';
+      } else if (isSuspended) {
+        notifType = 'account_suspended';
+        titleAr = 'تنبيه إداري: تم تعليق الحساب مؤقتاً';
+        titleEn = 'Account Suspended';
+        bodyAr = cleanReason.isNotEmpty
+            ? 'تم تعليق حسابك مؤقتاً. السبب: $cleanReason'
+            : 'تم تعليق حسابك من قِبل فريق الثقة والأمان.';
+        bodyEn = cleanReason.isNotEmpty
+            ? 'Your account has been suspended. Reason: $cleanReason'
+            : 'Your account has been suspended by Trust & Safety.';
+      } else {
+        notifType = 'account_reactivated';
+        titleAr = 'تم إعادة تفعيل حسابك';
+        titleEn = 'Account Reactivated';
+        bodyAr = 'تم رفع الإيقاف وإعادة تفعيل حسابك في مشوار بنجاح.';
+        bodyEn = 'Your MASHWAR account has been reactivated.';
       }
 
       await FirebaseNotificationWriter.send(
         recipientId: userId,
         senderId: _resolveAuditUid(),
         senderName: _staffName ?? 'MASHWAR Trust & Safety',
-        type: banned ? 'account_suspended' : 'account_reactivated',
+        type: notifType,
         category: 'account',
-        title: banned ? 'تنبيه إداري: تم تعليق الحساب' : 'تم إعادة تفعيل حسابك',
-        titleAr: banned ? 'تنبيه إداري: تم تعليق الحساب' : 'تم إعادة تفعيل حسابك',
-        titleEn: banned ? 'Account Suspended' : 'Account Reactivated',
-        body: banned
-            ? (cleanReason.isNotEmpty
-                ? 'تم تعليق حسابك مؤقتاً. السبب: $cleanReason'
-                : 'تم تعليق حسابك من قِبل فريق الثقة والأمان.')
-            : 'تم رفع الإيقاف وإعادة تفعيل حسابك في مشوار بنجاح.',
-        bodyAr: banned
-            ? (cleanReason.isNotEmpty
-                ? 'تم تعليق حسابك مؤقتاً. السبب: $cleanReason'
-                : 'تم تعليق حسابك من قِبل فريق الثقة والأمان.')
-            : 'تم رفع الإيقاف وإعادة تفعيل حسابك في مشوار بنجاح.',
-        bodyEn: banned
-            ? (cleanReason.isNotEmpty
-                ? 'Your account has been suspended. Reason: $cleanReason'
-                : 'Your account has been suspended by Trust & Safety.')
-            : 'Your MASHWAR account has been reactivated.',
+        title: titleAr,
+        titleAr: titleAr,
+        titleEn: titleEn,
+        body: bodyAr,
+        bodyAr: bodyAr,
+        bodyEn: bodyEn,
         targetRoute: '/account',
       );
-    } catch (_) {}
+    } catch (e) {
+      _lastError = 'userAccountStatus($userId, $targetStatus): $e';
+      notifyListeners();
+    }
   }
 
   Future<void> _persistWalletAdjustment({
@@ -5980,23 +6936,37 @@ class AdminProvider extends ChangeNotifier {
   }) async {
     try {
       final db = FirebaseFirestore.instance;
-      await db.collection(FirestoreCollections.users).doc(userId).update({
-        'walletBalance': nextBalance,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      final userRef = db.collection(FirestoreCollections.users).doc(userId);
       final txId = 'tx_adm_${DateTime.now().toUtc().microsecondsSinceEpoch}';
-      await db.collection(FirestoreCollections.walletTransactions).doc(txId).set({
-        'id': txId,
-        'userId': userId,
-        'amount': deltaQar,
-        'type': deltaQar >= 0 ? 'deposit' : 'withdraw',
-        'method': 'fawran',
-        'referenceNumber': 'ADM-$txId',
-        'status': 'success',
-        'titleAr': _clampText('تسوية محفظة إدارية: $reason', 200),
-        'titleEn': _clampText('Admin wallet adjustment: $reason', 200),
-        'timestamp': FieldValue.serverTimestamp(),
+      final txRef =
+          db.collection(FirestoreCollections.walletTransactions).doc(txId);
+
+      // Atomic Firestore transaction prevents lost updates and enforces >= 0 floor
+      // matching `isValidUser` (`walletBalance >= 0`).
+      await db.runTransaction((tx) async {
+        final snap = await tx.get(userRef);
+        final current =
+            (snap.data()?['walletBalance'] as num?)?.toDouble() ?? 0.0;
+        final computed = (current + deltaQar).clamp(0.0, 999999.0);
+        tx.update(userRef, {
+          'walletBalance': computed,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+        tx.set(txRef, {
+          'id': txId,
+          'userId': userId,
+          'amount': deltaQar.abs(),
+          'type': deltaQar >= 0 ? 'deposit' : 'withdraw',
+          'method': 'fawran',
+          'referenceNumber': 'ADM-$txId',
+          'status': 'success',
+          'titleAr': _clampText('تسوية محفظة إدارية: $reason', 200),
+          'titleEn': _clampText('Admin wallet adjustment: $reason', 200),
+          'timestamp': FieldValue.serverTimestamp(),
+          'createdAt': FieldValue.serverTimestamp(),
+        });
       });
+
       await FirebaseNotificationWriter.send(
         recipientId: userId,
         senderId: _resolveAuditUid(),
@@ -6014,7 +6984,83 @@ class AdminProvider extends ChangeNotifier {
             'Your wallet was adjusted by ${deltaQar >= 0 ? '+' : ''}${deltaQar.toStringAsFixed(0)} QAR ($reason).',
         targetRoute: '/wallet',
       );
-    } catch (_) {}
+    } catch (e) {
+      _lastError = 'walletAdjustment($userId): $e';
+      notifyListeners();
+    }
+  }
+
+  Future<void> _persistEscrowAction({
+    required AdminEscrowLedgerItem item,
+    required String firestoreStatus,
+    bool? receiptApproved,
+    bool markReleased = false,
+    String? note,
+    required String actionType,
+    required String titleAr,
+    required String titleEn,
+    required String bodyAr,
+    required String bodyEn,
+  }) async {
+    try {
+      final db = FirebaseFirestore.instance;
+      final adminUid = _resolveAuditUid();
+      final cleanNote = _clampText(note ?? '', 1000);
+      final patch = <String, dynamic>{
+        'status': firestoreStatus,
+        if (receiptApproved != null) 'receiptApproved': receiptApproved,
+        if (markReleased) ...{
+          'releasedBy': adminUid,
+          'releasedAt': FieldValue.serverTimestamp(),
+        },
+        if (cleanNote.isNotEmpty) 'notes': cleanNote,
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+      await db
+          .collection(FirestoreCollections.escrowHolds)
+          .doc(item.id)
+          .update(patch);
+
+      final meta = _escrowMetaById[item.id];
+      final recipients = <String>{
+        if (item.requesterId != null && item.requesterId!.trim().isNotEmpty)
+          item.requesterId!.trim(),
+        if (item.providerId != null && item.providerId!.trim().isNotEmpty)
+          item.providerId!.trim(),
+        if (meta?['requesterId'] != null &&
+            meta!['requesterId'].toString().trim().isNotEmpty)
+          meta['requesterId'].toString().trim(),
+        if (meta?['providerId'] != null &&
+            meta!['providerId'].toString().trim().isNotEmpty)
+          meta['providerId'].toString().trim(),
+        if (meta?['payerId'] != null &&
+            meta!['payerId'].toString().trim().isNotEmpty)
+          meta['payerId'].toString().trim(),
+        if (meta?['payeeId'] != null &&
+            meta!['payeeId'].toString().trim().isNotEmpty)
+          meta['payeeId'].toString().trim(),
+      };
+
+      for (final uid in recipients) {
+        await FirebaseNotificationWriter.send(
+          recipientId: uid,
+          senderId: adminUid,
+          senderName: _staffName ?? 'MASHWAR Finance',
+          type: actionType,
+          category: 'escrow',
+          title: titleAr,
+          titleAr: titleAr,
+          titleEn: titleEn,
+          body: bodyAr,
+          bodyAr: bodyAr,
+          bodyEn: bodyEn,
+          targetRoute: '/wallet',
+        );
+      }
+    } catch (e) {
+      _lastError = 'escrow(${item.id}, $firestoreStatus): $e';
+      notifyListeners();
+    }
   }
 
   Future<void> _persistDisputeUpdate({
@@ -6092,7 +7138,10 @@ class AdminProvider extends ChangeNotifier {
           targetRoute: '/disputes/${dispute.id}',
         );
       }
-    } catch (_) {}
+    } catch (e) {
+      _lastError = 'disputeUpdate(${dispute.id}): $e';
+      notifyListeners();
+    }
   }
 
   Future<void> _persistRideStatusOverride({
@@ -6103,6 +7152,9 @@ class AdminProvider extends ChangeNotifier {
     try {
       final String fsStatus;
       switch (uiStatus.trim()) {
+        case 'جارية':
+          fsStatus = 'in_transit';
+          break;
         case 'ملغاة':
           fsStatus = 'cancelled';
           break;
@@ -6137,13 +7189,17 @@ class AdminProvider extends ChangeNotifier {
           targetRoute: '/rides/$rideId',
         );
       }
-    } catch (_) {}
+    } catch (e) {
+      _lastError = 'rideStatusOverride($rideId): $e';
+      notifyListeners();
+    }
   }
 
   Future<void> _persistBoardAdModeration({
     required BoardAdModel ad,
     required BoardAdStatus newStatus,
     required String reason,
+    bool rethrowOnError = false,
   }) async {
     try {
       await FirebaseFirestore.instance
@@ -6174,7 +7230,11 @@ class AdminProvider extends ChangeNotifier {
           targetRoute: '/board/${ad.id}',
         );
       }
-    } catch (_) {}
+    } catch (e) {
+      _lastError = 'boardAdModeration(${ad.id}): $e';
+      notifyListeners();
+      if (rethrowOnError) rethrow;
+    }
   }
 
   Future<void> _persistParcelStatusModeration({
@@ -6195,6 +7255,7 @@ class AdminProvider extends ChangeNotifier {
           fsStatus = 'disputed';
           break;
         case 'ملغى':
+        case 'ملغاة':
           fsStatus = 'cancelled';
           break;
         default:
@@ -6233,7 +7294,10 @@ class AdminProvider extends ChangeNotifier {
           targetRoute: '/parcels/$parcelId',
         );
       }
-    } catch (_) {}
+    } catch (e) {
+      _lastError = 'parcelModeration($parcelId): $e';
+      notifyListeners();
+    }
   }
 
   Future<void> _persistStaffMember(
@@ -6263,6 +7327,9 @@ class AdminProvider extends ChangeNotifier {
           'updatedAt': FieldValue.serverTimestamp(),
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      _lastError = 'staffMember(${member.id}): $e';
+      notifyListeners();
+    }
   }
 }

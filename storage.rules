@@ -21,7 +21,14 @@ service firebase.storage {
     function isAdmin() {
       return isSignedIn() && (
         request.auth.token.get('admin', false) == true ||
-        request.auth.token.get('role', '') in ['admin', 'superAdmin'] ||
+        request.auth.token.get('role', '') in [
+          'admin',
+          'superAdmin',
+          'reviewAdmin',
+          'supportAdmin',
+          'financeAdmin',
+          'devopsAdmin'
+        ] ||
         (
           firestore.exists(/databases/(default)/documents/admin_staff/$(request.auth.uid)) &&
           firestore.get(/databases/(default)/documents/admin_staff/$(request.auth.uid)).data.isActive == true
@@ -156,6 +163,32 @@ service firebase.storage {
     match /conversations/{convId}/{file} {
       allow read: if isConversationParticipant(convId);
       allow create, update: if isConversationParticipant(convId) &&
+        isValidImageUpload();
+      allow delete: if isAdmin();
+    }
+
+    // Parcel / Ride / Worksite Dispute Evidence Photos
+    // Owner uploads raster image (<= 10 MB); owner, linked dispute/parcel participant, or admin may read.
+    match /disputes/{userId}/{disputeOrParcelId}/{fileName} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == userId ||
+        isAdmin() ||
+        (
+          firestore.exists(/databases/(default)/documents/disputes/$(disputeOrParcelId)) && (
+            firestore.get(/databases/(default)/documents/disputes/$(disputeOrParcelId)).data.complainantId == request.auth.uid ||
+            firestore.get(/databases/(default)/documents/disputes/$(disputeOrParcelId)).data.respondentId == request.auth.uid
+          )
+        ) ||
+        (
+          firestore.exists(/databases/(default)/documents/parcels/$(disputeOrParcelId)) && (
+            firestore.get(/databases/(default)/documents/parcels/$(disputeOrParcelId)).data.senderId == request.auth.uid ||
+            firestore.get(/databases/(default)/documents/parcels/$(disputeOrParcelId)).data.driverId == request.auth.uid ||
+            firestore.get(/databases/(default)/documents/parcels/$(disputeOrParcelId)).data.receiverId == request.auth.uid
+          )
+        )
+      );
+      allow create, update: if isSignedIn() &&
+        request.auth.uid == userId &&
         isValidImageUpload();
       allow delete: if isAdmin();
     }

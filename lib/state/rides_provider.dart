@@ -1867,7 +1867,7 @@ class RidesProvider extends ChangeNotifier {
     }
   }
 
-  RideModel publishRide({
+  RideModel _buildRideModel({
     String? driverId,
     required String driverName,
     required String driverCar,
@@ -1926,7 +1926,7 @@ class RidesProvider extends ChangeNotifier {
                     59,
                   )));
 
-    final newRide = RideModel(
+    return RideModel(
       id: 'ride_${DateTime.now().millisecondsSinceEpoch}',
       driverId: resolvedDriverId,
       driverName: driverName.trim().isNotEmpty
@@ -1958,19 +1958,146 @@ class RidesProvider extends ChangeNotifier {
       driverRating: driverRating.clamp(0.0, 5.0),
       status: 'active',
     );
+  }
+
+  void _rollbackOptimisticRide(String rideId, Object error) {
+    _pendingLocalPublishedRideIds.remove(rideId);
+    _allRides.removeWhere((r) => r.id == rideId);
+    _myPublishedRides.removeWhere((r) => r.id == rideId);
+    _lastError = error.toString();
+    if (kDebugMode) {
+      debugPrint('[RidesProvider] publishRide failed & rolled back ($rideId): $error');
+    }
+    notifyListeners();
+  }
+
+  RideModel publishRide({
+    String? driverId,
+    required String driverName,
+    required String driverCar,
+    required String driverPhone,
+    required String fromCity,
+    required String toCity,
+    String? stopover,
+    String? stopoverCity,
+    String pickupPoint = '',
+    String dropoffPoint = '',
+    required String departureTime,
+    required String departureDate,
+    DateTime? departureAt,
+    required int availableSeats,
+    required int pricePerSeat,
+    bool acceptsParcels = true,
+    int parcelPrice = 20,
+    String? maxParcelSize,
+    String? notes,
+    bool isLadiesOnly = false,
+    bool isInstantBooking = false,
+    bool isVerified = false,
+    double driverRating = 0.0,
+  }) {
+    final newRide = _buildRideModel(
+      driverId: driverId,
+      driverName: driverName,
+      driverCar: driverCar,
+      driverPhone: driverPhone,
+      fromCity: fromCity,
+      toCity: toCity,
+      stopover: stopover,
+      stopoverCity: stopoverCity,
+      pickupPoint: pickupPoint,
+      dropoffPoint: dropoffPoint,
+      departureTime: departureTime,
+      departureDate: departureDate,
+      departureAt: departureAt,
+      availableSeats: availableSeats,
+      pricePerSeat: pricePerSeat,
+      acceptsParcels: acceptsParcels,
+      parcelPrice: parcelPrice,
+      maxParcelSize: maxParcelSize,
+      notes: notes,
+      isLadiesOnly: isLadiesOnly,
+      isInstantBooking: isInstantBooking,
+      isVerified: isVerified,
+      driverRating: driverRating,
+    );
+    _lastError = null;
     _pendingLocalPublishedRideIds[newRide.id] = DateTime.now().toUtc();
     _allRides.insert(0, newRide);
     _myPublishedRides.insert(0, newRide);
     notifyListeners();
     AppRepositories.instance.rides.publishRide(newRide).catchError((Object e) {
-      _lastError = e.toString();
-      if (kDebugMode) {
-        debugPrint('[RidesProvider] publishRide failed: $e');
-      }
-      notifyListeners();
+      _rollbackOptimisticRide(newRide.id, e);
       return newRide;
     });
     return newRide;
+  }
+
+  /// Async variant of [publishRide] that awaits backend persistence, rolls back
+  /// the optimistic local ride if Firestore rejects (e.g. `permission-denied`
+  /// for unverified/suspended drivers), and rethrows the error to the UI.
+  Future<RideModel> publishRideAsync({
+    String? driverId,
+    required String driverName,
+    required String driverCar,
+    required String driverPhone,
+    required String fromCity,
+    required String toCity,
+    String? stopover,
+    String? stopoverCity,
+    String pickupPoint = '',
+    String dropoffPoint = '',
+    required String departureTime,
+    required String departureDate,
+    DateTime? departureAt,
+    required int availableSeats,
+    required int pricePerSeat,
+    bool acceptsParcels = true,
+    int parcelPrice = 20,
+    String? maxParcelSize,
+    String? notes,
+    bool isLadiesOnly = false,
+    bool isInstantBooking = false,
+    bool isVerified = false,
+    double driverRating = 0.0,
+  }) async {
+    final newRide = _buildRideModel(
+      driverId: driverId,
+      driverName: driverName,
+      driverCar: driverCar,
+      driverPhone: driverPhone,
+      fromCity: fromCity,
+      toCity: toCity,
+      stopover: stopover,
+      stopoverCity: stopoverCity,
+      pickupPoint: pickupPoint,
+      dropoffPoint: dropoffPoint,
+      departureTime: departureTime,
+      departureDate: departureDate,
+      departureAt: departureAt,
+      availableSeats: availableSeats,
+      pricePerSeat: pricePerSeat,
+      acceptsParcels: acceptsParcels,
+      parcelPrice: parcelPrice,
+      maxParcelSize: maxParcelSize,
+      notes: notes,
+      isLadiesOnly: isLadiesOnly,
+      isInstantBooking: isInstantBooking,
+      isVerified: isVerified,
+      driverRating: driverRating,
+    );
+    _lastError = null;
+    _pendingLocalPublishedRideIds[newRide.id] = DateTime.now().toUtc();
+    _allRides.insert(0, newRide);
+    _myPublishedRides.insert(0, newRide);
+    notifyListeners();
+    try {
+      final persisted = await AppRepositories.instance.rides.publishRide(newRide);
+      return persisted;
+    } catch (e) {
+      _rollbackOptimisticRide(newRide.id, e);
+      rethrow;
+    }
   }
 
   void rescheduleRide({
