@@ -44,6 +44,17 @@ Write-Host "[5/5] Copying Unified Landing Page -> build/web/landing ..." -Foregr
 if (Test-Path "build/web/landing") { Remove-Item -Path "build/web/landing" -Recurse -Force }
 Copy-Item -Path "landing_page" -Destination "build/web/landing" -Recurse -Force
 
+$landingIndexPath = Join-Path (Resolve-Path "build/web/landing").Path "index.html"
+$landingHtml = [System.IO.File]::ReadAllText($landingIndexPath, [System.Text.Encoding]::UTF8)
+if ($landingHtml -notmatch '<base\s+href=') {
+  if ($landingHtml -notmatch '<head>') {
+    throw "Could not find <head> in $landingIndexPath for <base href=`"/landing/`"> injection."
+  }
+  $landingHtml = $landingHtml -replace '<head>', "<head>`r`n  <base href=`"/landing/`" />"
+  [System.IO.File]::WriteAllText($landingIndexPath, $landingHtml, (New-Object System.Text.UTF8Encoding $false))
+  Write-Host "Injected <base href=`"/landing/`" /> into build/web/landing/index.html" -ForegroundColor DarkGray
+}
+
 Copy-Item -Path "web/health.json" -Destination "build/web/health.json" -Force
 Copy-Item -Path "vercel.json" -Destination "build/web/vercel.json" -Force
 

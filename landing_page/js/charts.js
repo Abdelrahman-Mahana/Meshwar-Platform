@@ -38,16 +38,30 @@
     return `${sign}${s}${Math.round(abs)}K`;
   }
 
-  function showTip(evt, html) {
+  function showTip(evt, html, targetEl) {
     const tip = tooltipEl();
     if (!tip) return;
     tip.innerHTML = html;
     tip.classList.add("is-visible");
     const pad = 14;
-    let left = evt.clientX + pad;
-    let top = evt.clientY - 12;
+    const touch = evt && evt.touches && evt.touches[0];
+    let clientX = touch ? touch.clientX : evt?.clientX;
+    let clientY = touch ? touch.clientY : evt?.clientY;
+    if (
+      (!Number.isFinite(clientX) ||
+        !Number.isFinite(clientY) ||
+        (clientX === 0 && clientY === 0)) &&
+      targetEl
+    ) {
+      const targetRect = targetEl.getBoundingClientRect();
+      clientX = targetRect.left + targetRect.width / 2;
+      clientY = targetRect.top + targetRect.height / 2;
+    }
+    let left = (clientX || 0) + pad;
+    let top = (clientY || 0) - 12;
     const rect = tip.getBoundingClientRect();
-    if (left + rect.width > window.innerWidth - 10) left = evt.clientX - rect.width - pad;
+    if (left + rect.width > window.innerWidth - 10) left = (clientX || 0) - rect.width - pad;
+    if (left < 10) left = 10;
     if (top + rect.height > window.innerHeight - 10) top = window.innerHeight - rect.height - 10;
     if (top < 10) top = 10;
     tip.style.left = `${left}px`;
@@ -57,6 +71,14 @@
   function hideTip() {
     const tip = tooltipEl();
     if (tip) tip.classList.remove("is-visible");
+  }
+
+  function bindTipEvents(el, getHtml) {
+    const handleShow = (evt) => showTip(evt, getHtml(), el);
+    el.addEventListener("mousemove", handleShow);
+    el.addEventListener("click", handleShow);
+    el.addEventListener("touchstart", handleShow, { passive: true });
+    el.addEventListener("mouseleave", hideTip);
   }
 
   function renderMacroAndTrancheCards() {
@@ -102,7 +124,7 @@
     const step = pw / quarters.length;
     const barW = step * 0.54;
 
-    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Quarterly GMV and Net Revenue Chart">`;
+    let svg = `<svg dir="ltr" viewBox="0 0 ${W} ${H}" role="img" aria-label="Quarterly GMV and Net Revenue Chart">`;
     svg += `<defs>
       <linearGradient id="gmvBarGrad" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#14B8A6"/>
@@ -158,17 +180,15 @@
     host.querySelectorAll(".c1-col").forEach((el) => {
       const idx = Number(el.getAttribute("data-idx"));
       const q = quarters[idx];
-      el.addEventListener("mousemove", (evt) => {
+      bindTipEvents(el, () => {
         const isAr = state.lang === "ar";
-        showTip(
-          evt,
+        return (
           `<div style="font-weight:800;color:#FBBF24;margin-bottom:4px">${q.label} · ${q.corridors} ${isAr ? "محاور" : "Corridors"}</div>` +
-            `<div>GMV: <strong>${fmtMoney(q.gmv)}</strong></div>` +
-            `<div>${isAr ? "صافي الإيراد:" : "Net Revenue:"} <strong>${fmtMoney(q.net_rev)}</strong></div>` +
-            `<div>${isAr ? "المعاملات:" : "Transactions:"} <strong>${q.tx.toLocaleString("en-US")}</strong></div>`
+          `<div>GMV: <strong>${fmtMoney(q.gmv)}</strong></div>` +
+          `<div>${isAr ? "صافي الإيراد:" : "Net Revenue:"} <strong>${fmtMoney(q.net_rev)}</strong></div>` +
+          `<div>${isAr ? "المعاملات:" : "Transactions:"} <strong>${q.tx.toLocaleString("en-US")}</strong></div>`
         );
       });
-      el.addEventListener("mouseleave", hideTip);
     });
   }
 
@@ -209,7 +229,7 @@
 
     const R = 74, C = 2 * Math.PI * R;
     let offset = 0;
-    let svg = `<svg viewBox="0 0 210 210" style="max-width:205px" role="img" aria-label="Year 3 Revenue Mix Donut">`;
+    let svg = `<svg dir="ltr" viewBox="0 0 210 210" style="max-width:205px" role="img" aria-label="Year 3 Revenue Mix Donut">`;
     svg += `<circle cx="105" cy="105" r="${R}" fill="none" stroke="#E2E8F0" stroke-width="26"/>`;
 
     items.forEach((item) => {
@@ -255,12 +275,21 @@
 
     svgHost.querySelectorAll(".donut-seg").forEach((seg) => {
       const k = seg.getAttribute("data-key");
-      seg.addEventListener("mouseenter", () => { seg.setAttribute("stroke-width", "31"); bindHover(k); });
+      const activate = () => {
+        svgHost.querySelectorAll(".donut-seg").forEach((s) => s.setAttribute("stroke-width", "26"));
+        seg.setAttribute("stroke-width", "31");
+        bindHover(k);
+      };
+      seg.addEventListener("mouseenter", activate);
+      seg.addEventListener("click", activate);
+      seg.addEventListener("touchstart", activate, { passive: true });
       seg.addEventListener("mouseleave", () => { seg.setAttribute("stroke-width", "26"); resetHover(); });
     });
     barsHost.querySelectorAll(".donut-bar-row").forEach((row) => {
       const k = row.getAttribute("data-key");
       row.addEventListener("mouseenter", () => bindHover(k));
+      row.addEventListener("click", () => bindHover(k));
+      row.addEventListener("touchstart", () => bindHover(k), { passive: true });
       row.addEventListener("mouseleave", resetHover);
     });
   }
@@ -286,7 +315,7 @@
     const toX = (month) => m.left + ((month - 1) / (months.length - 1)) * pw;
     const toY = (valK) => m.top + ((maxVal - valK) / range) * ph;
 
-    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="36-Month Cash Runway and Breakeven Chart">`;
+    let svg = `<svg dir="ltr" viewBox="0 0 ${W} ${H}" role="img" aria-label="36-Month Cash Runway and Breakeven Chart">`;
     svg += `<defs>
       <linearGradient id="cashAreaGrad" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#0F766E" stop-opacity="0.28"/>
@@ -343,16 +372,12 @@
     host.querySelectorAll(".c3-col").forEach((el) => {
       const idx = Number(el.getAttribute("data-idx"));
       const mo = months[idx];
-      el.addEventListener("mousemove", (evt) => {
-        showTip(
-          evt,
-          `<div style="font-weight:800;color:#2DD4BF;margin-bottom:4px">${isAr ? `الشهر ${mo.month}` : `Month ${mo.month}`} · ${mo.corridors} ${isAr ? "محاور" : "Corridors"}</div>` +
-            `<div>${isAr ? "الرصيد النقدي:" : "Ending Cash:"} <strong>${fmtMoney(mo.ending_cash)}</strong></div>` +
-            `<div>EBITDA: <strong>${fmtMoney(mo.ebitda)}</strong></div>` +
-            `<div>${isAr ? "الإيراد الشهري:" : "Monthly Rev:"} <strong>${fmtMoney(mo.net_rev)}</strong></div>`
-        );
-      });
-      el.addEventListener("mouseleave", hideTip);
+      bindTipEvents(el, () =>
+        `<div style="font-weight:800;color:#2DD4BF;margin-bottom:4px">${isAr ? `الشهر ${mo.month}` : `Month ${mo.month}`} · ${mo.corridors} ${isAr ? "محاور" : "Corridors"}</div>` +
+          `<div>${isAr ? "الرصيد النقدي:" : "Ending Cash:"} <strong>${fmtMoney(mo.ending_cash)}</strong></div>` +
+          `<div>EBITDA: <strong>${fmtMoney(mo.ebitda)}</strong></div>` +
+          `<div>${isAr ? "الإيراد الشهري:" : "Monthly Rev:"} <strong>${fmtMoney(mo.net_rev)}</strong></div>`
+      );
     });
   }
 
@@ -362,7 +387,7 @@
     const ys = DATA[state.scenario].years;
     const isAr = state.lang === "ar";
     const rows = [
-      { label: isAr ? "المحاور النشطة بنهاية العام" : "Active Corridors (Year End)", vals: [ys[0].end_corridors, ys[1].end_corridors, ys[2].end_corridors], cum: "14" },
+      { label: isAr ? "المحاور النشطة بنهاية العام" : "Active Corridors (Year End)", vals: [ys[0].end_corridors, ys[1].end_corridors, ys[2].end_corridors], cum: String(ys[2].end_corridors) },
       { label: isAr ? "إجمالي المعاملات السنوية" : "Completed Transactions", vals: ys.map((y) => y.tx.toLocaleString("en-US")), cum: (ys[0].tx + ys[1].tx + ys[2].tx).toLocaleString("en-US") },
       { label: isAr ? "إجمالي قيمة التعاملات (GMV)" : "Gross Merchandise Value (GMV)", vals: ys.map((y) => fmtMoney(y.gmv)), cum: fmtMoney(ys[0].gmv + ys[1].gmv + ys[2].gmv) },
       { label: isAr ? "صافي إيرادات المنصة" : "Net Platform Revenue", vals: ys.map((y) => fmtMoney(y.net_rev)), cum: fmtMoney(ys[0].net_rev + ys[1].net_rev + ys[2].net_rev), hi: true },
@@ -449,6 +474,14 @@
       const el = document.getElementById(id);
       if (el) el.addEventListener("input", updateSimulator);
     });
+
+    const dismissOutsideTip = (evt) => {
+      if (!evt.target.closest(".c1-col, .c3-col, #chart-tooltip")) {
+        hideTip();
+      }
+    };
+    document.addEventListener("touchstart", dismissOutsideTip, { passive: true });
+    document.addEventListener("click", dismissOutsideTip);
 
     renderAllCharts();
   }
