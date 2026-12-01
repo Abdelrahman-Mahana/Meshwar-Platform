@@ -91,147 +91,346 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
     }
   }
 
+  Future<void> _confirmDeleteInquiry(
+    BuildContext context,
+    AdminInvestorInquiry item,
+    bool isAr,
+  ) async {
+    final admin = context.read<AdminProvider>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        final t = AdminThemeTokens.of(ctx);
+        return AlertDialog(
+          backgroundColor: t.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          title: Text(
+            isAr
+                ? 'تأكيد حذف الرسالة #${item.shortRef}'
+                : 'Confirm Delete Inquiry #${item.shortRef}',
+            style: TextStyle(
+              color: t.textPrimary,
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+            ),
+          ),
+          content: Text(
+            isAr
+                ? 'سيتم حذف طلب "${item.fullName}" نهائياً من قاعدة البيانات وتسجيل العملية في سجل التدقيق.'
+                : 'Permanently deletes inquiry from "${item.fullName}" in Firestore and logs an audit entry.',
+            style: TextStyle(color: t.textSecondary, fontSize: 13),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(isAr ? 'إلغاء' : 'Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.coral,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(isAr ? 'حذف نهائي' : 'Delete Inquiry'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !context.mounted) return;
+    final ok = await admin.deleteInquiry(item.id);
+    if (!context.mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? (isAr
+                  ? 'تم حذف الرسالة نهائياً'
+                  : 'Inquiry permanently deleted')
+              : (admin.lastError ??
+                  (isAr
+                      ? 'تعذّر حذف الرسالة من قاعدة البيانات'
+                      : 'Failed to delete inquiry')),
+        ),
+        backgroundColor: ok ? AppColors.teal : AppColors.coral,
+      ),
+    );
+  }
+
+  Future<void> _saveInquiryUpdate({
+    required BuildContext dialogCtx,
+    required BuildContext parentCtx,
+    required AdminProvider admin,
+    required String inquiryId,
+    required String newStatus,
+    required String adminNotes,
+    required bool isAr,
+  }) async {
+    final prevErr = admin.lastError;
+    await admin.updateInquiryStatus(
+      inquiryId,
+      newStatus,
+      adminNotes: adminNotes,
+    );
+    if (!dialogCtx.mounted) return;
+    final err = admin.lastError;
+    if (err != null && err != prevErr) {
+      ScaffoldMessenger.maybeOf(parentCtx)?.showSnackBar(
+        SnackBar(
+          content: Text(err),
+          backgroundColor: AppColors.coral,
+        ),
+      );
+      return;
+    }
+    Navigator.of(dialogCtx).pop();
+    ScaffoldMessenger.maybeOf(parentCtx)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          isAr
+              ? 'تم حفظ حالة الطلب وملاحظات المتابعة الإدارية'
+              : 'Inquiry status & admin follow-up notes saved',
+        ),
+        backgroundColor: AppColors.teal,
+      ),
+    );
+  }
+
   void _openInquiryDialog(
     BuildContext context,
     AdminInvestorInquiry item,
     bool isAr,
   ) {
     final admin = context.read<AdminProvider>();
-    final noteCtrl = TextEditingController(text: item.notes);
+    // Bind ONLY to `item.adminNotes` so visitor's original `item.notes` stays 100% read-only!
+    final noteCtrl = TextEditingController(text: item.adminNotes);
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('#${item.shortRef} · ${item.fullName}'),
-        content: SizedBox(
-          width: 500,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _kv(isAr ? 'الجهة / الصندوق' : 'Organization', item.organization),
-                _kv(isAr ? 'البريد الإلكتروني' : 'Email', item.email),
-                _kv(
-                  isAr ? 'الهاتف / واتساب' : 'Phone',
-                  item.phone.isEmpty ? '—' : item.phone,
-                ),
-                _kv(isAr ? 'نوع الطلب' : 'Inquiry Type', item.inquiryType),
-                _kv(isAr ? 'المصدر / اللغة' : 'Source / Lang', '${item.source} (${item.lang.toUpperCase()})'),
-                _kv(isAr ? 'وقت الإرسال' : 'Submitted', item.createdAtIso),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    ElevatedButton.icon(
-                      key: const ValueKey('admin_inquiry_mailto_btn'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.navy,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () => _launchExternal(
-                        context,
-                        Uri.parse(
-                          'mailto:${item.email}?subject=${Uri.encodeComponent('MASHWAR Qatar — Follow-up (#${item.shortRef})')}',
-                        ),
-                        fallbackMessage: isAr
-                            ? 'لا يوجد تطبيق بريد افتراضي. راسل ${item.email} مباشرة.'
-                            : 'No mail client configured. Email ${item.email} directly.',
-                      ),
-                      icon: const Icon(Icons.send_rounded, size: 15),
-                      label: Text(isAr ? 'مراسلة بالبريد' : 'Send Email'),
-                    ),
-                    if (item.phone.trim().isNotEmpty)
-                      OutlinedButton.icon(
-                        key: const ValueKey('admin_inquiry_call_btn'),
-                        onPressed: () {
-                          final digits =
-                              item.phone.replaceAll(RegExp(r'[^0-9+]'), '');
-                          final dialTarget = digits.startsWith('+')
-                              ? digits
-                              : (digits.length == 8 ? '+974$digits' : digits);
-                          _launchExternal(
-                            context,
-                            Uri(scheme: 'tel', path: dialTarget),
-                            fallbackMessage: isAr
-                                ? 'لا يدعم هذا الجهاز الاتصال المباشر ($dialTarget).'
-                                : 'Phone dialer unavailable on this device ($dialTarget).',
-                          );
-                        },
-                        icon: const Icon(Icons.phone_in_talk_rounded, size: 15),
-                        label: Text(isAr ? 'اتصال هاتفي' : 'Call Phone'),
-                      ),
-                    OutlinedButton.icon(
-                      onPressed: () => _copyText(
-                        context,
-                        item.email,
-                        isAr
-                            ? 'تم نسخ البريد: ${item.email}'
-                            : 'Copied email: ${item.email}',
-                      ),
-                      icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: Text(isAr ? 'نسخ البريد' : 'Copy Email'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: noteCtrl,
-                  maxLines: 3,
-                  decoration: InputDecoration(
-                    labelText: isAr ? 'ملاحظات المتابعة' : 'Follow-up Notes',
-                    border: OutlineInputBorder(
+      builder: (ctx) {
+        final t = AdminThemeTokens.of(ctx);
+        return AlertDialog(
+          backgroundColor: t.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            '#${item.shortRef} · ${item.fullName}',
+            style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
+          ),
+          content: SizedBox(
+            width: 540,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _kv(
+                    isAr ? 'الجهة / الصندوق' : 'Organization',
+                    item.organization,
+                  ),
+                  _kv(isAr ? 'البريد الإلكتروني' : 'Email', item.email),
+                  _kv(
+                    isAr ? 'الهاتف / واتساب' : 'Phone',
+                    item.phone.isEmpty ? '—' : item.phone,
+                  ),
+                  _kv(isAr ? 'نوع الطلب' : 'Inquiry Type', item.inquiryType),
+                  _kv(
+                    isAr ? 'المصدر / اللغة' : 'Source / Lang',
+                    '${item.source} (${item.lang.toUpperCase()})',
+                  ),
+                  _kv(
+                    isAr ? 'رابط الصفحة' : 'Page URL',
+                    item.pageUrl.trim().isEmpty ? '—' : item.pageUrl,
+                  ),
+                  _kv(isAr ? 'وقت الإرسال' : 'Submitted', item.createdAtIso),
+                  const SizedBox(height: 8),
+                  // Read-Only Visitor Original Message Box
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: t.surfaceAlt,
                       borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: t.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.lock_outline_rounded,
+                              size: 14,
+                              color: t.textSecondary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              isAr
+                                  ? 'رسالة الزائر الأصلية (للقراءة فقط)'
+                                  : 'Visitor Original Message (Read-Only)',
+                              style: TextStyle(
+                                color: t.textSecondary,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        SelectableText(
+                          item.notes.trim().isEmpty
+                              ? (isAr
+                                  ? 'لم يرفق الزائر رسالة نصية إضافية.'
+                                  : 'No visitor message submitted.')
+                              : item.notes,
+                          style: TextStyle(
+                            color: t.textPrimary,
+                            fontSize: 12.5,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      ElevatedButton.icon(
+                        key: const ValueKey('admin_inquiry_mailto_btn'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.navy,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () => _launchExternal(
+                          context,
+                          Uri.parse(
+                            'mailto:${item.email}?subject=${Uri.encodeComponent('MASHWAR Qatar — Follow-up (#${item.shortRef})')}',
+                          ),
+                          fallbackMessage: isAr
+                              ? 'لا يوجد تطبيق بريد افتراضي. راسل ${item.email} مباشرة.'
+                              : 'No mail client configured. Email ${item.email} directly.',
+                        ),
+                        icon: const Icon(Icons.send_rounded, size: 15),
+                        label: Text(isAr ? 'مراسلة بالبريد' : 'Send Email'),
+                      ),
+                      if (item.phone.trim().isNotEmpty)
+                        OutlinedButton.icon(
+                          key: const ValueKey('admin_inquiry_call_btn'),
+                          onPressed: () {
+                            final digits = item.phone.replaceAll(
+                              RegExp(r'[^0-9+]'),
+                              '',
+                            );
+                            final dialTarget = digits.startsWith('+')
+                                ? digits
+                                : (digits.length == 8 ? '+974$digits' : digits);
+                            _launchExternal(
+                              context,
+                              Uri(scheme: 'tel', path: dialTarget),
+                              fallbackMessage: isAr
+                                  ? 'لا يدعم هذا الجهاز الاتصال المباشر ($dialTarget).'
+                                  : 'Phone dialer unavailable on this device ($dialTarget).',
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.phone_in_talk_rounded,
+                            size: 15,
+                          ),
+                          label: Text(isAr ? 'اتصال هاتفي' : 'Call Phone'),
+                        ),
+                      OutlinedButton.icon(
+                        onPressed: () => _copyText(
+                          context,
+                          item.email,
+                          isAr
+                              ? 'تم نسخ البريد: ${item.email}'
+                              : 'Copied email: ${item.email}',
+                        ),
+                        icon: const Icon(Icons.copy_rounded, size: 16),
+                        label: Text(isAr ? 'نسخ البريد' : 'Copy Email'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: noteCtrl,
+                    maxLines: 3,
+                    decoration: InputDecoration(
+                      labelText: isAr
+                          ? 'ملاحظات المتابعة الإدارية (adminNotes)'
+                          : 'Admin Follow-up Notes (adminNotes)',
+                      hintText: isAr
+                          ? 'تُحفظ بشكل مستقل دون المساس برسالة الزائر...'
+                          : 'Stored separately without modifying visitor message...',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              admin.updateInquiryStatus(
-                item.id,
-                'archived',
-                note: noteCtrl.text.trim(),
-              );
-              Navigator.of(ctx).pop();
-            },
-            child: Text(isAr ? 'أرشفة' : 'Archive'),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: AppColors.coral),
-            onPressed: () {
-              admin.updateInquiryStatus(
-                item.id,
-                'new',
-                note: noteCtrl.text.trim(),
-              );
-              Navigator.of(ctx).pop();
-            },
-            child: Text(isAr ? 'إبقاء كجديد' : 'Mark New'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.teal,
-              foregroundColor: Colors.white,
+          actions: [
+            TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: AppColors.coral),
+              icon: const Icon(Icons.delete_outline_rounded, size: 16),
+              label: Text(isAr ? 'حذف' : 'Delete'),
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                _confirmDeleteInquiry(context, item, isAr);
+              },
             ),
-            onPressed: () {
-              admin.updateInquiryStatus(
-                item.id,
-                'contacted',
-                note: noteCtrl.text.trim(),
-              );
-              Navigator.of(ctx).pop();
-            },
-            child: Text(isAr ? 'تم التواصل' : 'Mark Contacted'),
-          ),
-        ],
-      ),
+            TextButton(
+              onPressed: () => _saveInquiryUpdate(
+                dialogCtx: ctx,
+                parentCtx: context,
+                admin: admin,
+                inquiryId: item.id,
+                newStatus: 'archived',
+                adminNotes: noteCtrl.text.trim(),
+                isAr: isAr,
+              ),
+              child: Text(isAr ? 'أرشفة' : 'Archive'),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: AppColors.warning),
+              onPressed: () => _saveInquiryUpdate(
+                dialogCtx: ctx,
+                parentCtx: context,
+                admin: admin,
+                inquiryId: item.id,
+                newStatus: 'new',
+                adminNotes: noteCtrl.text.trim(),
+                isAr: isAr,
+              ),
+              child: Text(isAr ? 'إبقاء كجديد' : 'Mark New'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.teal,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => _saveInquiryUpdate(
+                dialogCtx: ctx,
+                parentCtx: context,
+                admin: admin,
+                inquiryId: item.id,
+                newStatus: 'contacted',
+                adminNotes: noteCtrl.text.trim(),
+                isAr: isAr,
+              ),
+              child: Text(isAr ? 'تم التواصل' : 'Mark Contacted'),
+            ),
+          ],
+        );
+      },
     ).whenComplete(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         noteCtrl.dispose();
@@ -249,7 +448,10 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
             width: 128,
             child: Text(
               label,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
             ),
           ),
           Expanded(
@@ -277,6 +479,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
           inq.organization.toLowerCase().contains(query) ||
           inq.email.toLowerCase().contains(query) ||
           inq.inquiryType.toLowerCase().contains(query) ||
+          inq.notes.toLowerCase().contains(query) ||
           inq.shortRef.toLowerCase().contains(query);
     }).toList();
 
@@ -370,7 +573,9 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                       ),
                       icon: const Icon(Icons.open_in_new_rounded, size: 16),
                       label: Text(
-                        isAr ? 'فتح لوحة السجلات السحابية' : 'Open Cloud Records Console',
+                        isAr
+                            ? 'فتح لوحة السجلات السحابية'
+                            : 'Open Cloud Records Console',
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),
@@ -410,7 +615,8 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                     child: AdminKpiCard(
                       title: isAr ? 'إجمالي الطلبات' : 'Total Inquiries',
                       value: '${admin.inquiries.length}',
-                      deltaText: isAr ? 'مزامنة سحابية مباشرة' : 'Live Cloud Sync',
+                      deltaText:
+                          isAr ? 'مزامنة سحابية مباشرة' : 'Live Cloud Sync',
                       accentColor: t.accentPrimary,
                       icon: Icons.inbox_rounded,
                     ),
@@ -420,7 +626,8 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                     child: AdminKpiCard(
                       title: isAr ? 'بانتظار المتابعة' : 'New / Unread',
                       value: '${admin.newInquiriesCount}',
-                      deltaText: isAr ? 'تتطلب رداً مباشراً' : 'Requires Ops Reply',
+                      deltaText:
+                          isAr ? 'تتطلب رداً مباشراً' : 'Requires Ops Reply',
                       accentColor: AppColors.coral,
                       icon: Icons.mark_email_unread_rounded,
                     ),
@@ -430,7 +637,8 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                     child: AdminKpiCard(
                       title: isAr ? 'تم التواصل معهم' : 'Contacted',
                       value: '$contactedCount',
-                      deltaText: isAr ? 'تم الرد بالبريد' : 'Replied via Email',
+                      deltaText:
+                          isAr ? 'تم الرد بالبريد' : 'Replied via Email',
                       accentColor: t.accentTeal,
                       icon: Icons.mark_email_read_rounded,
                     ),
@@ -469,7 +677,8 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                         onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(
                           isDense: true,
-                          prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                          prefixIcon:
+                              const Icon(Icons.search_rounded, size: 18),
                           hintText: isAr
                               ? 'ابحث بالاسم، البريد، الجهة أو #REF'
                               : 'Search name, email, org or #REF',
@@ -492,7 +701,8 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                           ChoiceChip(
                             label: Text(isAr ? st['ar']! : st['en']!),
                             selected: _statusFilter == st['k'],
-                            onSelected: (_) => setState(() => _statusFilter = st['k']!),
+                            onSelected: (_) =>
+                                setState(() => _statusFilter = st['k']!),
                           ),
                       ],
                     ),
@@ -501,12 +711,18 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                 const SizedBox(height: 12),
                 AdminAdaptiveDataView<AdminInvestorInquiry>(
                   items: filtered,
-                  minTableWidth: 940,
+                  minTableWidth: 1020,
                   columns: [
                     DataColumn(label: Text(isAr ? 'المرجع' : 'Ref')),
-                    DataColumn(label: Text(isAr ? 'المرسل والبريد' : 'Contact & Email')),
+                    DataColumn(
+                      label: Text(isAr ? 'المرسل والبريد' : 'Contact & Email'),
+                    ),
                     DataColumn(label: Text(isAr ? 'الجهة' : 'Organization')),
-                    DataColumn(label: Text(isAr ? 'نوع الطلب' : 'Inquiry Type')),
+                    DataColumn(
+                      label: Text(
+                        isAr ? 'نوع الطلب والرسالة' : 'Type & Visitor Message',
+                      ),
+                    ),
                     DataColumn(label: Text(isAr ? 'الحالة' : 'Status')),
                     DataColumn(label: Text(isAr ? 'إجراء' : 'Actions')),
                   ],
@@ -525,7 +741,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                         ),
                         DataCell(
                           ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 220),
+                            constraints: const BoxConstraints(maxWidth: 210),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -555,7 +771,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                         ),
                         DataCell(
                           ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 160),
+                            constraints: const BoxConstraints(maxWidth: 150),
                             child: Text(
                               item.organization,
                               maxLines: 1,
@@ -566,15 +782,42 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                         ),
                         DataCell(
                           ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 220),
-                            child: Text(
-                              item.inquiryType,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: t.textSecondary,
-                                fontSize: 12,
-                              ),
+                            constraints: const BoxConstraints(maxWidth: 260),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.inquiryType,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: t.textPrimary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                                if (item.notes.trim().isNotEmpty)
+                                  Text(
+                                    item.notes,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: t.textSecondary,
+                                      fontSize: 11,
+                                    ),
+                                  )
+                                else if (item.pageUrl.trim().isNotEmpty)
+                                  Text(
+                                    item.pageUrl,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: t.textSecondary,
+                                      fontSize: 10.5,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                         ),
@@ -620,6 +863,17 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                                   isAr ? 'تفاصيل / رد' : 'View / Reply',
                                   style: const TextStyle(fontSize: 12),
                                 ),
+                              ),
+                              IconButton(
+                                tooltip:
+                                    isAr ? 'حذف الرسالة' : 'Delete Inquiry',
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 18,
+                                  color: AppColors.coral,
+                                ),
+                                onPressed: () =>
+                                    _confirmDeleteInquiry(context, item, isAr),
                               ),
                             ],
                           ),
@@ -681,7 +935,8 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            item.email + (item.phone.isEmpty ? '' : ' · ${item.phone}'),
+                            item.email +
+                                (item.phone.isEmpty ? '' : ' · ${item.phone}'),
                             style: TextStyle(
                               color: t.accentTeal,
                               fontWeight: FontWeight.w600,
@@ -691,8 +946,37 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                           const SizedBox(height: 4),
                           Text(
                             item.inquiryType,
-                            style: TextStyle(color: t.textSecondary, fontSize: 11),
+                            style: TextStyle(
+                              color: t.textSecondary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
+                          if (item.notes.trim().isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              item.notes,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: t.textPrimary,
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ],
+                          if (item.pageUrl.trim().isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              item.pageUrl,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: t.textSecondary,
+                                fontSize: 10.5,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 8,
@@ -721,6 +1005,23 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                                     _openInquiryDialog(context, item, isAr),
                                 child: Text(
                                   isAr ? 'تفاصيل / حالة' : 'Manage',
+                                  style: const TextStyle(fontSize: 11),
+                                ),
+                              ),
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.coral,
+                                  side:
+                                      const BorderSide(color: AppColors.coral),
+                                ),
+                                onPressed: () =>
+                                    _confirmDeleteInquiry(context, item, isAr),
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 15,
+                                ),
+                                label: Text(
+                                  isAr ? 'حذف' : 'Delete',
                                   style: const TextStyle(fontSize: 11),
                                 ),
                               ),

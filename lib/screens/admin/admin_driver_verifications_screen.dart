@@ -21,7 +21,10 @@ class _AdminDriverVerificationsScreenState
     extends State<AdminDriverVerificationsScreen> {
   String _selectedTab = 'pending'; // 'pending', 'rejected', 'approved'
 
-  void _showReviewDialog(BuildContext context, AdminDriverVerificationRequest req) {
+  void _showReviewDialog(
+    BuildContext context,
+    AdminDriverVerificationRequest req,
+  ) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -49,9 +52,12 @@ class _AdminDriverVerificationsScreenState
     final admin = context.watch<AdminProvider>();
     final t = AdminThemeTokens.of(context);
 
-    final pendingCount = admin.driverRequests.where((r) => r.status == 'قيد المراجعة').length;
-    final rejectedCount = admin.driverRequests.where((r) => r.status == 'مرفوضة').length;
-    final approvedCount = admin.driverRequests.where((r) => r.status == 'مقبولة').length;
+    final pendingCount =
+        admin.driverRequests.where((r) => r.status == 'قيد المراجعة').length;
+    final rejectedCount =
+        admin.driverRequests.where((r) => r.status == 'مرفوضة').length;
+    final approvedCount =
+        admin.driverRequests.where((r) => r.status == 'مقبولة').length;
 
     final filteredList = admin.driverRequests.where((r) {
       if (_selectedTab == 'pending') {
@@ -72,19 +78,25 @@ class _AdminDriverVerificationsScreenState
             runSpacing: 8,
             children: [
               _buildFilterTab(
-                label: isAr ? 'قيد المراجعة ($pendingCount)' : 'Pending ($pendingCount)',
+                label: isAr
+                    ? 'قيد المراجعة ($pendingCount)'
+                    : 'Pending ($pendingCount)',
                 isSelected: _selectedTab == 'pending',
                 t: t,
                 onTap: () => setState(() => _selectedTab = 'pending'),
               ),
               _buildFilterTab(
-                label: isAr ? 'مرفوضة ($rejectedCount)' : 'Rejected ($rejectedCount)',
+                label: isAr
+                    ? 'مرفوضة ($rejectedCount)'
+                    : 'Rejected ($rejectedCount)',
                 isSelected: _selectedTab == 'rejected',
                 t: t,
                 onTap: () => setState(() => _selectedTab = 'rejected'),
               ),
               _buildFilterTab(
-                label: isAr ? 'مقبولة ($approvedCount)' : 'Approved ($approvedCount)',
+                label: isAr
+                    ? 'مقبولة ($approvedCount)'
+                    : 'Approved ($approvedCount)',
                 isSelected: _selectedTab == 'approved',
                 t: t,
                 onTap: () => setState(() => _selectedTab = 'approved'),
@@ -111,7 +123,9 @@ class _AdminDriverVerificationsScreenState
                     buildRow: (req) {
                       final bType = req.status == 'مقبولة'
                           ? BadgeType.verified
-                          : (req.status == 'مرفوضة' ? BadgeType.rejected : BadgeType.pending);
+                          : (req.status == 'مرفوضة'
+                              ? BadgeType.rejected
+                              : BadgeType.pending);
                       return DataRow(
                         cells: [
                           DataCell(
@@ -121,30 +135,73 @@ class _AdminDriverVerificationsScreenState
                                   radius: 15,
                                   backgroundColor: AppColors.gold,
                                   child: Text(
-                                    req.driverName.isNotEmpty ? req.driverName[0] : 'س',
-                                    style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.bold, fontSize: 12),
+                                    req.driverName.isNotEmpty
+                                        ? req.driverName[0]
+                                        : (isAr ? 'س' : 'D'),
+                                    style: const TextStyle(
+                                      color: AppColors.navy,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                Text(req.driverName, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                Text(
+                                  req.driverName,
+                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                ),
                               ],
                             ),
                           ),
-                          DataCell(Text(req.qidMasked, style: const TextStyle(fontFamily: 'monospace', fontSize: 12))),
+                          DataCell(
+                            Text(
+                              req.qidMasked,
+                              style: const TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
                           DataCell(Text(req.governorate)),
-                          DataCell(Text(req.carModel, style: const TextStyle(fontSize: 12))),
-                          DataCell(Text(req.durationText, style: const TextStyle(fontSize: 12))),
-                          DataCell(MashwarBadge(type: bType, customLabel: _localizeReqStatus(req.status, isAr))),
+                          DataCell(
+                            Text(
+                              req.carModel,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                          DataCell(
+                            Text(
+                              req.durationText,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                          DataCell(
+                            MashwarBadge(
+                              type: bType,
+                              customLabel: _localizeReqStatus(req.status, isAr),
+                            ),
+                          ),
                           DataCell(
                             ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.navy,
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
                               onPressed: () => _showReviewDialog(context, req),
-                              child: Text(isAr ? 'مراجعة' : 'Review', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                              child: Text(
+                                isAr ? 'مراجعة' : 'Review',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -153,7 +210,9 @@ class _AdminDriverVerificationsScreenState
                     buildMobileCard: (ctx, req) {
                       final bType = req.status == 'مقبولة'
                           ? BadgeType.verified
-                          : (req.status == 'مرفوضة' ? BadgeType.rejected : BadgeType.pending);
+                          : (req.status == 'مرفوضة'
+                              ? BadgeType.rejected
+                              : BadgeType.pending);
                       return Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
@@ -170,8 +229,13 @@ class _AdminDriverVerificationsScreenState
                                   radius: 16,
                                   backgroundColor: AppColors.gold,
                                   child: Text(
-                                    req.driverName.isNotEmpty ? req.driverName[0] : 'س',
-                                    style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.bold),
+                                    req.driverName.isNotEmpty
+                                        ? req.driverName[0]
+                                        : (isAr ? 'س' : 'D'),
+                                    style: const TextStyle(
+                                      color: AppColors.navy,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -179,23 +243,50 @@ class _AdminDriverVerificationsScreenState
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(req.driverName, style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800)),
-                                      Text('${req.governorate} · QID ${req.qidMasked}', style: TextStyle(color: t.textSecondary, fontSize: 11)),
+                                      Text(
+                                        req.driverName,
+                                        style: TextStyle(
+                                          color: t.textPrimary,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${req.governorate} · QID ${req.qidMasked}',
+                                        style: TextStyle(
+                                          color: t.textSecondary,
+                                          fontSize: 11,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
-                                MashwarBadge(type: bType, customLabel: req.status),
+                                MashwarBadge(
+                                  type: bType,
+                                  customLabel: _localizeReqStatus(req.status, isAr),
+                                ),
                               ],
                             ),
                             const SizedBox(height: 8),
-                            Text('${req.carModel} · ${req.carPlate}', style: TextStyle(color: t.textSecondary, fontSize: 12)),
+                            Text(
+                              '${req.carModel} · ${req.carPlate}',
+                              style: TextStyle(
+                                color: t.textSecondary,
+                                fontSize: 12,
+                              ),
+                            ),
                             const SizedBox(height: 8),
                             Align(
                               alignment: AlignmentDirectional.centerEnd,
                               child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.navy,
+                                  foregroundColor: Colors.white,
+                                ),
                                 onPressed: () => _showReviewDialog(context, req),
-                                child: Text(isAr ? 'فحص المستندات' : 'Inspect KYC', style: const TextStyle(fontSize: 12)),
+                                child: Text(
+                                  isAr ? 'فحص المستندات' : 'Inspect KYC',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
                               ),
                             ),
                           ],
@@ -246,17 +337,26 @@ class _AdminDriverVerificationsScreenState
           Container(
             width: 60,
             height: 60,
-            decoration: const BoxDecoration(color: AppColors.tealSurface, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+              color: AppColors.tealSurface,
+              shape: BoxShape.circle,
+            ),
             child: const Icon(Icons.check_rounded, color: AppColors.teal, size: 32),
           ),
           const SizedBox(height: 14),
           Text(
             isAr ? 'لا توجد طلبات بانتظار المراجعة' : 'No Pending Requests',
-            style: TextStyle(color: t.textPrimary, fontSize: 16, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              color: t.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
-            isAr ? 'تمت مراجعة جميع الطلبات وهي جاهزة.' : 'All driver requests have been processed.',
+            isAr
+                ? 'تمت مراجعة جميع الطلبات وهي جاهزة.'
+                : 'All driver requests have been processed.',
             style: TextStyle(color: t.textSecondary, fontSize: 12),
           ),
         ],
@@ -282,7 +382,9 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
   ];
 
   bool _isRejecting = false;
+  bool _submitting = false;
   String _rejectReason = 'صورة غير واضحة';
+  String? _submitError;
   final TextEditingController _rejectMsgController = TextEditingController();
 
   @override
@@ -291,22 +393,92 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
     super.dispose();
   }
 
+  Future<void> _handleDecision({
+    required AdminProvider admin,
+    required bool approve,
+    required bool isAr,
+  }) async {
+    setState(() {
+      _submitting = true;
+      _submitError = null;
+    });
+    final prevErr = admin.lastError;
+    if (approve) {
+      admin.acceptDriver(widget.req.id);
+    } else {
+      admin.rejectDriver(
+        widget.req.id,
+        _rejectReason,
+        _rejectMsgController.text.trim(),
+      );
+    }
+
+    if (!admin.canSwitchRoleLocally) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    if (!mounted) return;
+
+    final err = admin.lastError;
+    if (err != null && err != prevErr) {
+      setState(() {
+        _submitting = false;
+        _submitError = err;
+      });
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(err),
+          backgroundColor: AppColors.coral,
+        ),
+      );
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    Navigator.of(context).pop();
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          approve
+              ? (isAr
+                  ? 'تم قبول توثيق السائق وإرسال إشعار'
+                  : 'Driver verification approved & notified')
+              : (isAr
+                  ? 'تم رفض طلب التوثيق وإبلاغ السائق بالسبب'
+                  : 'Driver verification rejected & notified'),
+        ),
+        backgroundColor: approve ? AppColors.teal : AppColors.navy,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isAr = context.watch<SettingsProvider>().isArabic;
-    final admin = context.read<AdminProvider>();
+    final admin = context.watch<AdminProvider>();
     final t = AdminThemeTokens.of(context);
+    final r = widget.req;
+
+    final uploadedCount = [
+      r.idFrontImage,
+      r.idBackImage,
+      r.selfieImage,
+      r.licenseFrontImage,
+      r.licenseBackImage,
+      r.carFrontImage,
+    ].where((url) => url != null && url.trim().isNotEmpty).length;
 
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 740),
+        constraints: const BoxConstraints(maxWidth: 760),
         decoration: BoxDecoration(
           color: t.surface,
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
           border: Border.all(color: t.border),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 20)],
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 20),
+          ],
         ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppDimens.space20),
@@ -314,7 +486,7 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (widget.req.status == 'مقبولة')
+              if (r.status == 'مقبولة')
                 Container(
                   margin: const EdgeInsets.only(bottom: 14),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -325,12 +497,22 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: AppColors.teal, size: 18),
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.teal,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          isAr ? 'تم قبول السائق. وصله إشعار' : 'Driver approved. Notification sent.',
-                          style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.teal, fontSize: 13),
+                          isAr
+                              ? 'تم قبول السائق. وصله إشعار'
+                              : 'Driver approved. Notification sent.',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.teal,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
@@ -340,30 +522,106 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                 children: [
                   Expanded(
                     child: Text(
-                      isAr ? 'مراجعة: ${widget.req.driverName}' : 'Review: ${widget.req.driverName}',
-                      style: AppTypography.title(color: t.textPrimary).copyWith(fontSize: 18),
+                      isAr ? 'مراجعة: ${r.driverName}' : 'Review: ${r.driverName}',
+                      style: AppTypography.title(color: t.textPrimary)
+                          .copyWith(fontSize: 18),
                     ),
                   ),
                   IconButton(
                     tooltip: isAr ? 'إغلاق' : 'Close',
                     icon: Icon(Icons.close_rounded, color: t.textPrimary),
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: _submitting ? null : () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
               const Divider(height: 20),
-              Text(isAr ? 'المستندات المرفوعة' : 'Uploaded Documents', style: AppTypography.label(color: t.textPrimary).copyWith(fontWeight: FontWeight.w700)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      isAr
+                          ? 'المستندات المرفوعة (اضغط على الصورة للتكبير)'
+                          : 'Uploaded KYC Documents (Tap thumbnail to zoom)',
+                      style: AppTypography.label(color: t.textPrimary)
+                          .copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  Text(
+                    isAr ? '$uploadedCount / 6 مرفوعة' : '$uploadedCount / 6 uploaded',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: uploadedCount > 0 ? t.accentTeal : AppColors.coral,
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  _buildDocCard(t, isAr ? 'QID (وجه)' : 'QID (Front)', Icons.badge_outlined),
-                  _buildDocCard(t, isAr ? 'QID (ظهر)' : 'QID (Back)', Icons.qr_code_scanner_outlined),
-                  _buildDocCard(t, isAr ? 'رخصة قيادة' : 'Driving License', Icons.card_membership_outlined),
-                  _buildDocCard(t, isAr ? 'استمارة المركبة' : 'Istamara', Icons.directions_car_filled_outlined),
-                  _buildDocCard(t, isAr ? 'سيلفي التحقق' : 'Live Selfie', Icons.face_rounded),
-                  _buildDocCard(t, isAr ? 'صور السيارة' : 'Car Photos', Icons.camera_alt_outlined),
+                  AdminDocumentThumbnailCard(
+                    label: isAr ? 'الهوية - أمام' : 'QID Front',
+                    imageUrl: r.idFrontImage,
+                    fallbackIcon: Icons.badge_outlined,
+                    isAr: isAr,
+                    width: 158,
+                    height: 120,
+                    showCopyButton: true,
+                    subtitle: '${r.driverName} · QID ${r.qidMasked}',
+                  ),
+                  AdminDocumentThumbnailCard(
+                    label: isAr ? 'الهوية - خلف' : 'QID Back',
+                    imageUrl: r.idBackImage,
+                    fallbackIcon: Icons.qr_code_scanner_outlined,
+                    isAr: isAr,
+                    width: 158,
+                    height: 120,
+                    showCopyButton: true,
+                    subtitle: '${r.driverName} · QID ${r.qidMasked}',
+                  ),
+                  AdminDocumentThumbnailCard(
+                    label: isAr ? 'سيلفي التحقق' : 'Live Selfie',
+                    imageUrl: r.selfieImage,
+                    fallbackIcon: Icons.face_rounded,
+                    isAr: isAr,
+                    width: 158,
+                    height: 120,
+                    showCopyButton: true,
+                    subtitle: r.driverName,
+                  ),
+                  AdminDocumentThumbnailCard(
+                    label: isAr ? 'رخصة القيادة - أمام' : 'Driving License Front',
+                    imageUrl: r.licenseFrontImage,
+                    fallbackIcon: Icons.card_membership_outlined,
+                    isAr: isAr,
+                    width: 158,
+                    height: 120,
+                    showCopyButton: true,
+                    subtitle: '${r.driverName} · ${r.licenseExpiryDate}',
+                  ),
+                  AdminDocumentThumbnailCard(
+                    label: isAr ? 'رخصة القيادة - خلف' : 'Driving License Back',
+                    imageUrl: r.licenseBackImage,
+                    fallbackIcon: Icons.credit_card_rounded,
+                    isAr: isAr,
+                    width: 158,
+                    height: 120,
+                    showCopyButton: true,
+                    subtitle: '${r.driverName} · ${r.licenseExpiryDate}',
+                  ),
+                  AdminDocumentThumbnailCard(
+                    label: isAr ? 'صورة المركبة' : 'Vehicle Photo',
+                    imageUrl: r.carFrontImage,
+                    fallbackIcon: Icons.directions_car_filled_outlined,
+                    isAr: isAr,
+                    width: 158,
+                    height: 120,
+                    showCopyButton: true,
+                    subtitle: '${r.carModel} · ${r.carPlate}',
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -376,23 +634,50 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                 ),
                 child: Column(
                   children: [
-                    _detail(t, isAr ? 'الاسم' : 'Driver Name', widget.req.driverName),
+                    _detail(t, isAr ? 'الاسم' : 'Driver Name', r.driverName),
                     const Divider(height: 14),
-                    _detail(t, 'QID', widget.req.qidMasked),
+                    _detail(t, 'QID', r.qidMasked),
                     const Divider(height: 14),
-                    _detail(t, isAr ? 'البلدية' : 'Municipality', widget.req.governorate),
+                    _detail(t, isAr ? 'البلدية' : 'Municipality', r.governorate),
                     const Divider(height: 14),
-                    _detail(t, isAr ? 'السيارة' : 'Vehicle', widget.req.carModel),
+                    _detail(t, isAr ? 'السيارة' : 'Vehicle', r.carModel),
                     const Divider(height: 14),
-                    _detail(t, isAr ? 'اللوحة' : 'Plate', widget.req.carPlate),
+                    _detail(t, isAr ? 'اللوحة' : 'Plate', r.carPlate),
                     const Divider(height: 14),
-                    _detail(t, isAr ? 'انتهاء الرخصة' : 'Expiry', widget.req.licenseExpiryDate),
+                    _detail(
+                      t,
+                      isAr ? 'انتهاء الرخصة' : 'Expiry',
+                      r.licenseExpiryDate,
+                    ),
                   ],
                 ),
               ),
+              if (_submitError != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.coral.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.coral),
+                  ),
+                  child: Text(
+                    _submitError!,
+                    style: const TextStyle(
+                      color: AppColors.coral,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               if (_isRejecting) ...[
-                Text(isAr ? 'سبب الرفض' : 'Rejection Reason', style: AppTypography.label(color: t.textPrimary).copyWith(fontWeight: FontWeight.bold)),
+                Text(
+                  isAr ? 'سبب الرفض' : 'Rejection Reason',
+                  style: AppTypography.label(color: t.textPrimary)
+                      .copyWith(fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -404,7 +689,11 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                       selected: isSel,
                       selectedColor: AppColors.coral,
                       backgroundColor: t.surfaceAlt,
-                      labelStyle: TextStyle(color: isSel ? Colors.white : t.textPrimary, fontWeight: FontWeight.w700, fontSize: 11),
+                      labelStyle: TextStyle(
+                        color: isSel ? Colors.white : t.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                      ),
                       onSelected: (_) => setState(() => _rejectReason = reason.$1),
                     );
                   }).toList(),
@@ -420,21 +709,34 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                         : 'e.g. License photo is blurry, please re-upload',
                     filled: true,
                     fillColor: t.surfaceAlt,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton(onPressed: () => setState(() => _isRejecting = false), child: Text(isAr ? 'رجوع' : 'Back')),
+                    TextButton(
+                      onPressed: _submitting
+                          ? null
+                          : () => setState(() => _isRejecting = false),
+                      child: Text(isAr ? 'رجوع' : 'Back'),
+                    ),
                     const SizedBox(width: 8),
                     ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.coral, foregroundColor: Colors.white),
-                      onPressed: () {
-                        admin.rejectDriver(widget.req.id, _rejectReason, _rejectMsgController.text.trim());
-                        Navigator.of(context).pop();
-                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.coral,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: _submitting
+                          ? null
+                          : () => _handleDecision(
+                                admin: admin,
+                                approve: false,
+                                isAr: isAr,
+                              ),
                       child: Text(isAr ? 'تأكيد الرفض' : 'Confirm Rejection'),
                     ),
                   ],
@@ -445,10 +747,13 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                     Expanded(
                       child: MashwarButton(
                         text: isAr ? 'قبول' : 'Approve',
-                        onPressed: () {
-                          admin.acceptDriver(widget.req.id);
-                          Navigator.of(context).pop();
-                        },
+                        onPressed: _submitting
+                            ? null
+                            : () => _handleDecision(
+                                  admin: admin,
+                                  approve: true,
+                                  isAr: isAr,
+                                ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -456,7 +761,9 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                       child: MashwarButton(
                         text: isAr ? 'رفض' : 'Reject',
                         variant: MashwarButtonVariant.danger,
-                        onPressed: () => setState(() => _isRejecting = true),
+                        onPressed: _submitting
+                            ? null
+                            : () => setState(() => _isRejecting = true),
                       ),
                     ),
                   ],
@@ -469,32 +776,22 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
     );
   }
 
-  Widget _buildDocCard(AdminThemeTokens t, String label, IconData icon) {
-    return Container(
-      width: 100,
-      height: 82,
-      decoration: BoxDecoration(
-        color: t.surfaceAlt,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: t.border),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: t.accentPrimary, size: 24),
-          const SizedBox(height: 6),
-          Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: t.textPrimary)),
-        ],
-      ),
-    );
-  }
-
   Widget _detail(AdminThemeTokens t, String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label, style: TextStyle(color: t.textSecondary, fontSize: 13)),
-        Text(value, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: t.textPrimary)),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              color: t.textPrimary,
+            ),
+          ),
+        ),
       ],
     );
   }

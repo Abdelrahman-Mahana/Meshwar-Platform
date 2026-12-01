@@ -92,7 +92,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(isAr ? 'إلغاء' : 'Cancel')),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
-              onPressed: () {
+              onPressed: () async {
                 final key = keyCtrl.text.trim();
                 if (key.isEmpty) {
                   ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -105,6 +105,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                   );
                   return;
                 }
+                final prevErr = admin.lastError;
                 admin.addFeatureFlag(
                   AdminFeatureFlag(
                     key: key,
@@ -116,10 +117,35 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                     isEnabled: true,
                     rolloutPct: 100,
                     environment: admin.activeEnvironment,
-                    updatedAt: 'الآن',
+                    updatedAt: isAr ? 'الآن' : 'Just now',
                   ),
                 );
+                if (!admin.canSwitchRoleLocally) {
+                  await Future<void>.delayed(const Duration(milliseconds: 220));
+                }
+                if (!ctx.mounted) return;
+                final err = admin.lastError;
                 Navigator.of(ctx).pop();
+                if (!context.mounted) return;
+                if (err != null && err != prevErr) {
+                  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                    SnackBar(
+                      content: Text(err),
+                      backgroundColor: AppColors.coral,
+                    ),
+                  );
+                  return;
+                }
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      isAr
+                          ? 'تمت إضافة العلم البرمجي بنجاح'
+                          : 'Feature flag saved & synced',
+                    ),
+                    backgroundColor: AppColors.teal,
+                  ),
+                );
               },
               child: Text(isAr ? 'إضافة وتفعيل' : 'Create Flag'),
             ),
@@ -183,17 +209,27 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
           TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(isAr ? 'إلغاء' : 'Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
-            onPressed: () {
+            onPressed: () async {
+              final prevErr = admin.lastError;
               final ok = admin.importPlatformConfigJson(ctrl.text);
+              if (ok && !admin.canSwitchRoleLocally) {
+                await Future<void>.delayed(const Duration(milliseconds: 220));
+              }
+              if (!ctx.mounted) return;
+              final err = admin.lastError;
               Navigator.of(ctx).pop();
+              if (!context.mounted) return;
+              final hasWriteErr = ok && err != null && err != prevErr;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    ok
-                        ? (isAr ? 'تم استيراد التكوين وتطبيقه على المنصة بنجاح' : 'Configuration snapshot imported successfully')
-                        : (isAr ? 'صيغة JSON غير صالحة' : 'Invalid JSON payload'),
+                    hasWriteErr
+                        ? err
+                        : (ok
+                            ? (isAr ? 'تم استيراد التكوين وتطبيقه على المنصة بنجاح' : 'Configuration snapshot imported successfully')
+                            : (isAr ? 'صيغة JSON غير صالحة' : 'Invalid JSON payload')),
                   ),
-                  backgroundColor: ok ? AppColors.teal : AppColors.coral,
+                  backgroundColor: (ok && !hasWriteErr) ? AppColors.teal : AppColors.coral,
                 ),
               );
             },
@@ -638,7 +674,24 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                           ),
                         );
                         if (confirmed != true || !context.mounted) return;
+                        final prevErr = admin.lastError;
                         admin.resetPlatformToDefaults();
+                        if (!admin.canSwitchRoleLocally) {
+                          await Future<void>.delayed(
+                            const Duration(milliseconds: 250),
+                          );
+                        }
+                        if (!context.mounted) return;
+                        final err = admin.lastError;
+                        if (err != null && err != prevErr) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(err),
+                              backgroundColor: AppColors.coral,
+                            ),
+                          );
+                          return;
+                        }
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
@@ -646,6 +699,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                                   ? 'تمت استعادة الإعدادات القياسية بأمان'
                                   : 'Baseline defaults restored',
                             ),
+                            backgroundColor: AppColors.teal,
                           ),
                         );
                       },

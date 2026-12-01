@@ -1250,13 +1250,26 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
     final qidValid =
         AdminProvider.qatarQidRegex.hasMatch((p.qidNumber ?? '').trim());
 
-    final docs = <MapEntry<String, String?>>[
-      MapEntry(isAr ? 'QID الوجه الأمامي' : 'QID Front URL', p.qidFrontUrl),
-      MapEntry(isAr ? 'QID الوجه الخلفي' : 'QID Back URL', p.qidBackUrl),
-      MapEntry(isAr ? 'صورة السيلفي' : 'Live Selfie URL', p.selfieUrl),
-      MapEntry(
-        isAr ? 'رخصة المركبة / الاستمارة' : 'Vehicle License URL',
-        widget.record.vehicleLicenseUrl,
+    final docs = <({String label, String? url, IconData icon})>[
+      (
+        label: isAr ? 'QID الوجه الأمامي' : 'QID Front',
+        url: p.qidFrontUrl,
+        icon: Icons.badge_outlined,
+      ),
+      (
+        label: isAr ? 'QID الوجه الخلفي' : 'QID Back',
+        url: p.qidBackUrl,
+        icon: Icons.qr_code_scanner_outlined,
+      ),
+      (
+        label: isAr ? 'صورة السيلفي' : 'Live Selfie',
+        url: p.selfieUrl,
+        icon: Icons.face_rounded,
+      ),
+      (
+        label: isAr ? 'رخصة المركبة / الاستمارة' : 'Vehicle License',
+        url: widget.record.vehicleLicenseUrl,
+        icon: Icons.directions_car_filled_outlined,
       ),
     ];
 
@@ -1264,7 +1277,7 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text('${p.fullName} · ${p.approvalStatus.label(isArabic: isAr)}'),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
+        constraints: const BoxConstraints(maxWidth: 620),
         child: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
@@ -1290,70 +1303,83 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  isAr ? 'روابط مستندات التحقق (KYC):' : 'KYC Document URLs:',
+                  isAr
+                      ? 'مستندات التحقق المرفوعة (اضغط على الصورة للتكبير):'
+                      : 'KYC Documents (Tap thumbnail to zoom):',
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 12.5,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (final doc in docs)
+                      AdminDocumentThumbnailCard(
+                        label: doc.label,
+                        imageUrl: doc.url,
+                        fallbackIcon: doc.icon,
+                        isAr: isAr,
+                        width: 138,
+                        height: 114,
+                        showCopyButton: true,
+                        subtitle: '${p.fullName} · ${p.qidNumber ?? p.userId}',
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
                 for (final doc in docs)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 6),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AdminThemeTokens.of(context).surfaceAlt,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AdminThemeTokens.of(context).border),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                doc.key,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 11.5,
-                                ),
-                              ),
-                              Text(
-                                doc.value ?? (isAr ? 'غير مرفق' : 'Not provided'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 11,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
+                  if (doc.url != null && doc.url!.trim().isNotEmpty)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AdminThemeTokens.of(context).surfaceAlt,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AdminThemeTokens.of(context).border,
                         ),
-                        if (doc.value != null && doc.value!.isNotEmpty)
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${doc.label}: ${doc.url}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 10.5,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
                           IconButton(
+                            visualDensity: VisualDensity.compact,
                             tooltip: isAr ? 'نسخ الرابط' : 'Copy URL',
-                            icon: const Icon(Icons.copy_rounded, size: 16),
+                            icon: const Icon(Icons.copy_rounded, size: 15),
                             onPressed: () {
-                              Clipboard.setData(ClipboardData(text: doc.value!));
+                              Clipboard.setData(ClipboardData(text: doc.url!));
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    isAr ? 'تم نسخ رابط المستند' : 'Copied document URL',
+                                    isAr
+                                        ? 'تم نسخ رابط المستند'
+                                        : 'Copied document URL',
                                   ),
                                   duration: const Duration(seconds: 1),
                                 ),
                               );
                             },
                           ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: _reasonCtrl,
@@ -1468,7 +1494,7 @@ class _WorkRequestModerationDialogState
     extends State<_WorkRequestModerationDialog> {
   final TextEditingController _txRefCtrl = TextEditingController();
   final TextEditingController _reasonCtrl = TextEditingController();
-  WorkRequestStatus _disputeTarget = WorkRequestStatus.inTransit;
+  WorkRequestStatus _disputeTarget = WorkRequestStatus.inProgress;
   bool _submitting = false;
   String? _errorMsg;
 
@@ -1583,8 +1609,39 @@ class _WorkRequestModerationDialogState
                   req.paymentSettlementStatus.label(isArabic: isAr),
                 ),
                 if (req.paymentProofUrl != null &&
-                    req.paymentProofUrl!.isNotEmpty)
-                  _kv(isAr ? 'إيصال التحويل' : 'Transfer Proof', req.paymentProofUrl!),
+                    req.paymentProofUrl!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    isAr
+                        ? 'إيصال التحويل المرفق (اضغط للتكبير):'
+                        : 'Transfer Proof Image (Tap to zoom):',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  AdminDocumentThumbnailCard(
+                    label: isAr ? 'إيصال التحويل البنكي' : 'Payment Proof',
+                    imageUrl: req.paymentProofUrl,
+                    fallbackIcon: Icons.receipt_long_rounded,
+                    isAr: isAr,
+                    width: 220,
+                    height: 136,
+                    showCopyButton: true,
+                    subtitle: '${req.id} · ${req.requesterName}',
+                  ),
+                ] else if (canVerifyTransfer) ...[
+                  const SizedBox(height: 6),
+                  AdminDocumentThumbnailCard(
+                    label: isAr ? 'إيصال التحويل البنكي' : 'Payment Proof',
+                    imageUrl: null,
+                    fallbackIcon: Icons.receipt_long_rounded,
+                    isAr: isAr,
+                    width: 220,
+                    height: 112,
+                  ),
+                ],
                 if (req.disputeReason != null && req.disputeReason!.isNotEmpty)
                   _kv(isAr ? 'سبب النزاع' : 'Dispute Reason', req.disputeReason!),
                 const Divider(height: 20),
@@ -1684,9 +1741,10 @@ class _WorkRequestModerationDialogState
                       ),
                     ),
                     items: const [
-                      WorkRequestStatus.inTransit,
-                      WorkRequestStatus.completed,
                       WorkRequestStatus.cancelled,
+                      WorkRequestStatus.inProgress,
+                      WorkRequestStatus.deliveredPendingConfirmation,
+                      WorkRequestStatus.completed,
                     ]
                         .map(
                           (st) => DropdownMenuItem(

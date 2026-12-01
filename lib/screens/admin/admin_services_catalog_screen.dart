@@ -194,7 +194,7 @@ class _AdminServicesCatalogScreenState
                   backgroundColor: AppColors.navy,
                   foregroundColor: Colors.white,
                 ),
-                onPressed: () {
+                onPressed: () async {
                   final updated = svc.copyWith(
                     nameAr: nameArCtrl.text.trim(),
                     nameEn: nameEnCtrl.text.trim(),
@@ -209,8 +209,24 @@ class _AdminServicesCatalogScreenState
                     requiresFourDigitOtp: requiresOtp,
                     allowsLadiesOnly: allowsLadiesOnly,
                   );
+                  final prevErr = admin.lastError;
                   admin.updateServiceConfig(updated);
+                  if (!admin.canSwitchRoleLocally) {
+                    await Future<void>.delayed(const Duration(milliseconds: 220));
+                  }
+                  if (!ctx.mounted) return;
+                  final err = admin.lastError;
                   Navigator.of(ctx).pop();
+                  if (!context.mounted) return;
+                  if (err != null && err != prevErr) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(err),
+                        backgroundColor: AppColors.coral,
+                      ),
+                    );
+                    return;
+                  }
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(isAr ? 'تم حفظ قواعد الخدمة وتحديثها بالمنصة' : 'Service policy saved & synced'),
@@ -367,7 +383,7 @@ class _AdminServicesCatalogScreenState
                 backgroundColor: AppColors.qatarMaroon,
                 foregroundColor: Colors.white,
               ),
-              onPressed: () {
+              onPressed: () async {
                 final ar = nameArCtrl.text.trim();
                 final en = nameEnCtrl.text.trim();
                 if (ar.isEmpty || en.isEmpty) {
@@ -388,6 +404,7 @@ class _AdminServicesCatalogScreenState
                 final code = codeCtrl.text.trim().isEmpty
                     ? 'custom_${DateTime.now().millisecondsSinceEpoch}'
                     : codeCtrl.text.trim();
+                final prevErr = admin.lastError;
                 admin.addServiceDefinition(
                   AdminServiceDefinition(
                     id: 'svc_$code',
@@ -409,7 +426,22 @@ class _AdminServicesCatalogScreenState
                     requiresFourDigitOtp: otp,
                   ),
                 );
+                if (!admin.canSwitchRoleLocally) {
+                  await Future<void>.delayed(const Duration(milliseconds: 220));
+                }
+                if (!ctx.mounted) return;
+                final err = admin.lastError;
                 Navigator.of(ctx).pop();
+                if (!context.mounted) return;
+                if (err != null && err != prevErr) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(err),
+                      backgroundColor: AppColors.coral,
+                    ),
+                  );
+                  return;
+                }
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(isAr ? 'تمت إضافة الخدمة الجديدة وتفعيلها فوراً' : 'New service published live'),

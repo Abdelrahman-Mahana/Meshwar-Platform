@@ -15,17 +15,37 @@ class AdminStaffScreen extends StatefulWidget {
 }
 
 class _AdminStaffScreenState extends State<AdminStaffScreen> {
+  static final RegExp _staffEmailRegex = RegExp(
+    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+  );
+
+  static bool _isValidStaffName(String raw) {
+    final trimmed = raw.trim();
+    return trimmed.length >= 2 && trimmed.length <= 100;
+  }
+
+  static bool _isValidStaffEmail(String raw) {
+    final trimmed = raw.trim();
+    return trimmed.length >= 5 &&
+        trimmed.length <= 100 &&
+        _staffEmailRegex.hasMatch(trimmed);
+  }
+
   void _showAddStaffDialog(BuildContext context, bool isAr) {
     final nameCtrl = TextEditingController();
     final emailCtrl = TextEditingController();
     AdminRole selectedRole = AdminRole.reviewAdmin;
+    String? nameError;
+    String? emailError;
     final admin = context.read<AdminProvider>();
 
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.radiusCard)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+          ),
           title: Text(isAr ? 'إضافة موظف جديد' : 'Add New Staff Member'),
           content: SizedBox(
             width: 440,
@@ -35,17 +55,35 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
               children: [
                 TextField(
                   controller: nameCtrl,
+                  onChanged: (_) {
+                    if (nameError != null) {
+                      setDialogState(() => nameError = null);
+                    }
+                  },
                   decoration: InputDecoration(
                     labelText: isAr ? 'اسم الموظف' : 'Staff Name',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    errorText: nameError,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  onChanged: (_) {
+                    if (emailError != null) {
+                      setDialogState(() => emailError = null);
+                    }
+                  },
                   decoration: InputDecoration(
                     labelText: isAr ? 'البريد الإلكتروني' : 'Email Address',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    hintText: 'staff@mashwar.qa',
+                    errorText: emailError,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -53,10 +91,17 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                   initialValue: selectedRole,
                   decoration: InputDecoration(
                     labelText: isAr ? 'الدور والصلاحيات' : 'Role & Scope',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                   items: AdminRole.values.map((role) {
-                    final dummy = AdminStaffMember(id: '', name: '', email: '', role: role);
+                    final dummy = AdminStaffMember(
+                      id: '',
+                      name: '',
+                      email: '',
+                      role: role,
+                    );
                     return DropdownMenuItem(
                       value: role,
                       child: Text(isAr ? dummy.roleTitleAr : dummy.roleTitleEn),
@@ -70,27 +115,64 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(isAr ? 'إلغاء' : 'Cancel')),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(isAr ? 'إلغاء' : 'Cancel'),
+            ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
-              onPressed: () {
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.navy,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () async {
                 final name = nameCtrl.text.trim();
                 final email = emailCtrl.text.trim();
-                if (name.isEmpty || email.isEmpty) {
-                  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                final validName = _isValidStaffName(name);
+                final validEmail = _isValidStaffEmail(email);
+
+                if (!validName || !validEmail) {
+                  setDialogState(() {
+                    nameError = validName
+                        ? null
+                        : (isAr
+                            ? 'يجب أن يتكون الاسم من حرفين على الأقل (2-100 حرف)'
+                            : 'Name must be between 2 and 100 characters');
+                    emailError = validEmail
+                        ? null
+                        : (isAr
+                            ? 'يرجى إدخال بريد إلكتروني صحيح (مثال: name@mashwar.qa)'
+                            : 'Enter a valid email address (e.g. name@mashwar.qa)');
+                  });
+                  return;
+                }
+
+                final prevErr = admin.lastError;
+                admin.addStaff(name, email, selectedRole);
+                if (!admin.canSwitchRoleLocally) {
+                  await Future<void>.delayed(const Duration(milliseconds: 220));
+                }
+                if (!ctx.mounted) return;
+                final err = admin.lastError;
+                if (err != null && err != prevErr) {
+                  ScaffoldMessenger.maybeOf(this.context)?.showSnackBar(
                     SnackBar(
-                      content: Text(
-                        isAr
-                            ? 'يرجى إدخال اسم الموظف والبريد الإلكتروني'
-                            : 'Please enter staff name and email address',
-                      ),
+                      content: Text(err),
                       backgroundColor: AppColors.coral,
                     ),
                   );
                   return;
                 }
-                admin.addStaff(name, email, selectedRole);
                 Navigator.of(ctx).pop();
+                ScaffoldMessenger.maybeOf(this.context)?.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      isAr
+                          ? 'تمت إضافة الموظف بنجاح'
+                          : 'Staff member added successfully',
+                    ),
+                    backgroundColor: AppColors.teal,
+                  ),
+                );
               },
               child: Text(isAr ? 'حفظ الموظف' : 'Save Staff'),
             ),
@@ -105,7 +187,11 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
     });
   }
 
-  void _showEditStaffDialog(BuildContext context, AdminStaffMember staff, bool isAr) {
+  void _showEditStaffDialog(
+    BuildContext context,
+    AdminStaffMember staff,
+    bool isAr,
+  ) {
     AdminRole selectedRole = staff.role;
     bool isActive = staff.isActive;
     final admin = context.read<AdminProvider>();
@@ -114,24 +200,43 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.radiusCard)),
-          title: Text(isAr ? 'تعديل صلاحيات: ${staff.name}' : 'Edit Permissions: ${staff.name}'),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+          ),
+          title: Text(
+            isAr
+                ? 'تعديل صلاحيات: ${staff.name}'
+                : 'Edit Permissions: ${staff.name}',
+          ),
           content: SizedBox(
             width: 440,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${isAr ? "البريد:" : "Email:"} ${staff.email}', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                Text(
+                  '${isAr ? "البريد:" : "Email:"} ${staff.email}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<AdminRole>(
                   initialValue: selectedRole,
                   decoration: InputDecoration(
                     labelText: isAr ? 'الدور والصلاحيات' : 'Role',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                   items: AdminRole.values.map((role) {
-                    final dummy = AdminStaffMember(id: '', name: '', email: '', role: role);
+                    final dummy = AdminStaffMember(
+                      id: '',
+                      name: '',
+                      email: '',
+                      role: role,
+                    );
                     return DropdownMenuItem(
                       value: role,
                       child: Text(isAr ? dummy.roleTitleAr : dummy.roleTitleEn),
@@ -144,7 +249,13 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                 const SizedBox(height: 12),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(isAr ? 'الحساب نشط' : 'Active Account', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  title: Text(
+                    isAr ? 'الحساب نشط' : 'Active Account',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
                   value: isActive,
                   activeThumbColor: AppColors.teal,
                   onChanged: (v) => setDialogState(() => isActive = v),
@@ -153,12 +264,61 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(isAr ? 'إلغاء' : 'Cancel')),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(isAr ? 'إلغاء' : 'Cancel'),
+            ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
-              onPressed: () {
-                admin.editStaff(staff.id, newRole: selectedRole, isActive: isActive);
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.navy,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () async {
+                if (!_isValidStaffName(staff.name) ||
+                    !_isValidStaffEmail(staff.email)) {
+                  ScaffoldMessenger.maybeOf(this.context)?.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        isAr
+                            ? 'بيانات الموظف (الاسم أو البريد) لا تطابق قواعد التحقق.'
+                            : 'Staff record has an invalid name or email format.',
+                      ),
+                      backgroundColor: AppColors.coral,
+                    ),
+                  );
+                  return;
+                }
+                final prevErr = admin.lastError;
+                admin.editStaff(
+                  staff.id,
+                  newRole: selectedRole,
+                  isActive: isActive,
+                );
+                if (!admin.canSwitchRoleLocally) {
+                  await Future<void>.delayed(const Duration(milliseconds: 220));
+                }
+                if (!ctx.mounted) return;
+                final err = admin.lastError;
+                if (err != null && err != prevErr) {
+                  ScaffoldMessenger.maybeOf(this.context)?.showSnackBar(
+                    SnackBar(
+                      content: Text(err),
+                      backgroundColor: AppColors.coral,
+                    ),
+                  );
+                  return;
+                }
                 Navigator.of(ctx).pop();
+                ScaffoldMessenger.maybeOf(this.context)?.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      isAr
+                          ? 'تم حفظ تعديلات الصلاحية بنجاح'
+                          : 'Staff permissions updated',
+                    ),
+                    backgroundColor: AppColors.teal,
+                  ),
+                );
               },
               child: Text(isAr ? 'حفظ التعديلات' : 'Save Changes'),
             ),
@@ -186,11 +346,20 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  isAr ? 'إدارة فريق العمل (${admin.staff.length} موظفين) و 5 مستويات RBAC' : 'Staff Directory (${admin.staff.length}) & 5-Tier RBAC',
-                  style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
+                  isAr
+                      ? 'إدارة فريق العمل (${admin.staff.length} موظفين) و 5 مستويات RBAC'
+                      : 'Staff Directory (${admin.staff.length}) & 5-Tier RBAC',
+                  style: TextStyle(
+                    color: t.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
                 ),
                 ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.navy,
+                    foregroundColor: Colors.white,
+                  ),
                   icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
                   label: Text(isAr ? 'إضافة موظف' : 'Add Staff Member'),
                   onPressed: () => _showAddStaffDialog(context, isAr),
@@ -220,29 +389,58 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                           radius: 15,
                           backgroundColor: AppColors.gold,
                           child: Text(
-                            s.name.isNotEmpty ? s.name[0] : 'م',
-                            style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.bold, fontSize: 12),
+                            s.name.isNotEmpty ? s.name[0] : (isAr ? 'م' : 'S'),
+                            style: const TextStyle(
+                              color: AppColors.navy,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
-                        Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        Text(
+                          s.name,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
                       ],
                     ),
                   ),
-                  DataCell(Text(s.email, style: const TextStyle(fontFamily: 'monospace', fontSize: 12))),
-                  DataCell(Text(isAr ? s.roleTitleAr : s.roleTitleEn, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+                  DataCell(
+                    Text(
+                      s.email,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                  DataCell(
+                    Text(
+                      isAr ? s.roleTitleAr : s.roleTitleEn,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                   DataCell(
                     MashwarBadge(
                       type: s.isActive ? BadgeType.verified : BadgeType.rejected,
-                      customLabel: s.isActive ? (isAr ? 'نشط' : 'Active') : (isAr ? 'موقوف' : 'Inactive'),
+                      customLabel: s.isActive
+                          ? (isAr ? 'نشط' : 'Active')
+                          : (isAr ? 'موقوف' : 'Inactive'),
                     ),
                   ),
                   DataCell(
                     s.role == AdminRole.superAdmin
                         ? const Text('—')
                         : OutlinedButton(
-                            onPressed: () => _showEditStaffDialog(context, s, isAr),
-                            child: Text(isAr ? 'تعديل' : 'Edit', style: const TextStyle(fontSize: 12)),
+                            onPressed: () =>
+                                _showEditStaffDialog(context, s, isAr),
+                            child: Text(
+                              isAr ? 'تعديل' : 'Edit',
+                              style: const TextStyle(fontSize: 12),
+                            ),
                           ),
                   ),
                 ],
@@ -259,20 +457,36 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text(s.name, style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800))),
+                        Expanded(
+                          child: Text(
+                            s.name,
+                            style: TextStyle(
+                              color: t.textPrimary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
                         MashwarBadge(
-                          type: s.isActive ? BadgeType.verified : BadgeType.rejected,
-                          customLabel: s.isActive ? (isAr ? 'نشط' : 'Active') : (isAr ? 'موقوف' : 'Inactive'),
+                          type: s.isActive
+                              ? BadgeType.verified
+                              : BadgeType.rejected,
+                          customLabel: s.isActive
+                              ? (isAr ? 'نشط' : 'Active')
+                              : (isAr ? 'موقوف' : 'Inactive'),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text('${s.email} · ${isAr ? s.roleTitleAr : s.roleTitleEn}', style: TextStyle(color: t.textSecondary, fontSize: 11)),
+                    Text(
+                      '${s.email} · ${isAr ? s.roleTitleAr : s.roleTitleEn}',
+                      style: TextStyle(color: t.textSecondary, fontSize: 11),
+                    ),
                     if (s.role != AdminRole.superAdmin)
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: TextButton(
-                          onPressed: () => _showEditStaffDialog(context, s, isAr),
+                          onPressed: () =>
+                              _showEditStaffDialog(context, s, isAr),
                           child: Text(isAr ? 'تعديل الصلاحية' : 'Edit Role'),
                         ),
                       ),
@@ -289,8 +503,14 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isAr ? 'مصفوفة الصلاحيات التفصيلية (14 وحدة × 5 أدوار)' : 'Interactive RBAC Matrix (14 Modules × 5 Roles)',
-                  style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
+                  isAr
+                      ? 'مصفوفة الصلاحيات التفصيلية (14 وحدة × 5 أدوار)'
+                      : 'Interactive RBAC Matrix (14 Modules × 5 Roles)',
+                  style: TextStyle(
+                    color: t.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SingleChildScrollView(
@@ -298,17 +518,74 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                   child: DataTable(
                     headingRowColor: WidgetStateProperty.all(t.tableHeaderBg),
                     columns: [
-                      DataColumn(label: Text(isAr ? 'القسم' : 'Module', style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.bold))),
-                      DataColumn(label: Text(isAr ? 'مشرف أول' : 'Super', style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.bold))),
-                      DataColumn(label: Text(isAr ? 'مراجعة' : 'Review', style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.bold))),
-                      DataColumn(label: Text(isAr ? 'دعم' : 'Support', style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.bold))),
-                      DataColumn(label: Text(isAr ? 'مالية' : 'Finance', style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.bold))),
-                      DataColumn(label: Text('DevOps', style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.bold))),
+                      DataColumn(
+                        label: Text(
+                          isAr ? 'القسم' : 'Module',
+                          style: TextStyle(
+                            color: t.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      DataColumn(
+                        label: Text(
+                          isAr ? 'مشرف أول' : 'Super',
+                          style: TextStyle(
+                            color: t.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      DataColumn(
+                        label: Text(
+                          isAr ? 'مراجعة' : 'Review',
+                          style: TextStyle(
+                            color: t.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      DataColumn(
+                        label: Text(
+                          isAr ? 'دعم' : 'Support',
+                          style: TextStyle(
+                            color: t.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      DataColumn(
+                        label: Text(
+                          isAr ? 'مالية' : 'Finance',
+                          style: TextStyle(
+                            color: t.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      DataColumn(
+                        label: Text(
+                          'DevOps',
+                          style: TextStyle(
+                            color: t.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ],
                     rows: AdminProvider.modulesCatalog.map((m) {
                       return DataRow(
                         cells: [
-                          DataCell(Text(isAr ? m.titleAr : m.titleEn, style: TextStyle(color: t.textPrimary, fontSize: 12, fontWeight: FontWeight.w700))),
+                          DataCell(
+                            Text(
+                              isAr ? m.titleAr : m.titleEn,
+                              style: TextStyle(
+                                color: t.textPrimary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                           for (final role in AdminRole.values)
                             DataCell(
                               Icon(
@@ -316,7 +593,10 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                                     ? Icons.check_circle_rounded
                                     : Icons.remove_circle_outline_rounded,
                                 size: 18,
-                                color: AdminProvider.roleHasMenuAccess(role, m.index)
+                                color: AdminProvider.roleHasMenuAccess(
+                                  role,
+                                  m.index,
+                                )
                                     ? t.accentTeal
                                     : t.textSecondary.withValues(alpha: 0.4),
                               ),

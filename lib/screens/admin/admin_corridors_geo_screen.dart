@@ -96,7 +96,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
               backgroundColor: AppColors.navy,
               foregroundColor: Colors.white,
             ),
-            onPressed: () {
+            onPressed: () async {
               if (fromAr.text.trim().isEmpty || toAr.text.trim().isEmpty) {
                 ScaffoldMessenger.maybeOf(context)?.showSnackBar(
                   SnackBar(
@@ -110,6 +110,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                 );
                 return;
               }
+              final prevErr = admin.lastError;
               admin.addCorridor(
                 AdminCorridorNode(
                   id: 'cor_${DateTime.now().millisecondsSinceEpoch}',
@@ -118,7 +119,9 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                   toCityAr: toAr.text.trim(),
                   toCityEn: toEn.text.trim().isEmpty ? toAr.text.trim() : toEn.text.trim(),
                   municipalityAr: munAr.text.trim(),
-                  municipalityEn: 'Qatar Municipality',
+                  municipalityEn: munAr.text.trim() == 'بلدية الدوحة'
+                      ? 'Doha Municipality'
+                      : munAr.text.trim(),
                   status: 'active',
                   activeProviders: 0,
                   openRequests: 0,
@@ -128,7 +131,32 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                   dailyGmvQar: 0,
                 ),
               );
+              if (!admin.canSwitchRoleLocally) {
+                await Future<void>.delayed(const Duration(milliseconds: 220));
+              }
+              if (!ctx.mounted) return;
+              final err = admin.lastError;
               Navigator.of(ctx).pop();
+              if (!context.mounted) return;
+              if (err != null && err != prevErr) {
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                  SnackBar(
+                    content: Text(err),
+                    backgroundColor: AppColors.coral,
+                  ),
+                );
+                return;
+              }
+              ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                SnackBar(
+                  content: Text(
+                    isAr
+                        ? 'تم حفظ المحور الجديد بنجاح'
+                        : 'New corridor saved & synced',
+                  ),
+                  backgroundColor: AppColors.teal,
+                ),
+              );
             },
             child: Text(isAr ? 'حفظ المحور' : 'Save Corridor'),
           ),

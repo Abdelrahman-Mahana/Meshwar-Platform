@@ -40,6 +40,27 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
     }
   }
 
+  String _localizeDisputeType(String raw, bool isAr) {
+    if (isAr) {
+      if (raw.trim().toLowerCase() == 'worksite_supply') return 'توريد ميداني';
+      return raw;
+    }
+    switch (raw.trim()) {
+      case 'طرد':
+        return 'Parcel';
+      case 'رحلة':
+        return 'Ride';
+      case 'مستخدم':
+        return 'User';
+      case 'ضمان':
+        return 'Escrow';
+      case 'worksite_supply':
+        return 'Worksite Supply';
+      default:
+        return raw;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isAr = context.watch<SettingsProvider>().isArabic;
@@ -53,7 +74,9 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
         return d.status == 'مفتوح' || d.status.toLowerCase() == 'open';
       }
       if (_selectedStatus == 'under_review') {
-        return d.status == 'قيد المراجعة' || d.status.toLowerCase() == 'underreview';
+        return d.status == 'قيد المراجعة' ||
+            d.status.toLowerCase() == 'underreview' ||
+            d.status.toLowerCase() == 'under_review';
       }
       if (_selectedStatus == 'resolved') {
         return d.status == 'محلول' || d.status.toLowerCase() == 'resolved';
@@ -80,7 +103,11 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
             children: [
               Text(
                 isAr ? 'تصفية البلاغات والـ SOS:' : 'Filter Disputes & SOS:',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: t.textPrimary),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  color: t.textPrimary,
+                ),
               ),
               for (final s in statusFilters)
                 ChoiceChip(
@@ -98,7 +125,11 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
               minTableWidth: 880,
               columns: [
                 DataColumn(label: Text(isAr ? 'الرقم' : 'ID')),
-                DataColumn(label: Text(isAr ? 'الأولوية / التسوية' : 'Priority / Settlement')),
+                DataColumn(
+                  label: Text(
+                    isAr ? 'الأولوية / التسوية' : 'Priority / Settlement',
+                  ),
+                ),
                 DataColumn(label: Text(isAr ? 'الفئة' : 'Category')),
                 DataColumn(label: Text(isAr ? 'المُبلِّغ' : 'Complainant')),
                 DataColumn(label: Text(isAr ? 'الحالة' : 'Status')),
@@ -108,45 +139,100 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
               buildRow: (d) {
                 final bType = d.status == 'مفتوح'
                     ? BadgeType.rejected
-                    : (d.status == 'قيد المراجعة' ? BadgeType.pending : BadgeType.verified);
+                    : (d.status == 'قيد المراجعة'
+                        ? BadgeType.pending
+                        : BadgeType.verified);
                 return DataRow(
                   cells: [
-                    DataCell(Text(d.id, style: const TextStyle(fontWeight: FontWeight.bold))),
+                    DataCell(
+                      Text(
+                        d.id,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
                     DataCell(
                       Wrap(
                         spacing: 4,
                         children: [
                           if (d.isSosPriority)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(color: AppColors.coral, borderRadius: BorderRadius.circular(6)),
-                              child: const Text('SOS 999', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.coral,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Text(
+                                'SOS 999',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           if (d.linkedEscrowId != null)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(color: AppColors.teal.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(6)),
-                              child: Text(d.linkedEscrowId!, style: TextStyle(color: t.accentTeal, fontSize: 10, fontWeight: FontWeight.bold)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.teal.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                d.linkedEscrowId!,
+                                style: TextStyle(
+                                  color: t.accentTeal,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
-                          if (!d.isSosPriority && d.linkedEscrowId == null) Text(d.type),
+                          if (!d.isSosPriority && d.linkedEscrowId == null)
+                            Text(_localizeDisputeType(d.type, isAr)),
                         ],
                       ),
                     ),
-                    DataCell(Text(d.category, style: const TextStyle(fontWeight: FontWeight.w600))),
+                    DataCell(
+                      Text(
+                        d.category,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
                     DataCell(Text(d.complainantName)),
-                    DataCell(MashwarBadge(type: bType, customLabel: _localizeDisputeStatus(d.status, isAr))),
+                    DataCell(
+                      MashwarBadge(
+                        type: bType,
+                        customLabel: _localizeDisputeStatus(d.status, isAr),
+                      ),
+                    ),
                     DataCell(Text(d.assignedTo ?? '—')),
                     DataCell(
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: d.status == 'مفتوح' ? AppColors.navy : t.surfaceMuted,
-                          foregroundColor: d.status == 'مفتوح' ? Colors.white : t.textPrimary,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          backgroundColor: d.status == 'مفتوح'
+                              ? AppColors.navy
+                              : t.surfaceMuted,
+                          foregroundColor: d.status == 'مفتوح'
+                              ? Colors.white
+                              : t.textPrimary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                         onPressed: () => _openDisputeDetails(context, d),
                         child: Text(
-                          d.status == 'مفتوح' ? (isAr ? 'حسم' : 'Resolve') : (isAr ? 'عرض' : 'View'),
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          d.status == 'مفتوح'
+                              ? (isAr ? 'حسم' : 'Resolve')
+                              : (isAr ? 'عرض' : 'View'),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -156,38 +242,68 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
               buildMobileCard: (ctx, d) {
                 final bType = d.status == 'مفتوح'
                     ? BadgeType.rejected
-                    : (d.status == 'قيد المراجعة' ? BadgeType.pending : BadgeType.verified);
+                    : (d.status == 'قيد المراجعة'
+                        ? BadgeType.pending
+                        : BadgeType.verified);
                 return Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: t.surfaceAlt,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: d.isSosPriority ? AppColors.coral : t.border),
+                    border: Border.all(
+                      color: d.isSosPriority ? AppColors.coral : t.border,
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          Text('${d.id} · ${d.category}', style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800)),
-                          const Spacer(),
-                          MashwarBadge(type: bType, customLabel: d.status),
+                          Expanded(
+                            child: Text(
+                              '${d.id} · ${d.category}',
+                              style: TextStyle(
+                                color: t.textPrimary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          MashwarBadge(
+                            type: bType,
+                            customLabel: _localizeDisputeStatus(d.status, isAr),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text('${d.complainantName} -> ${d.againstName}', style: TextStyle(color: t.textSecondary, fontSize: 12)),
+                      Text(
+                        '${d.complainantName} -> ${d.againstName}',
+                        style: TextStyle(color: t.textSecondary, fontSize: 12),
+                      ),
                       if (d.linkedEscrowId != null)
                         Text(
-                          isAr ? 'مرجع التسوية: ${d.linkedEscrowId}' : 'Settlement Ref: ${d.linkedEscrowId}',
-                          style: TextStyle(color: t.accentTeal, fontSize: 11, fontWeight: FontWeight.bold),
+                          isAr
+                              ? 'مرجع التسوية: ${d.linkedEscrowId}'
+                              : 'Settlement Ref: ${d.linkedEscrowId}',
+                          style: TextStyle(
+                            color: t.accentTeal,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       const SizedBox(height: 8),
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.navy,
+                            foregroundColor: Colors.white,
+                          ),
                           onPressed: () => _openDisputeDetails(context, d),
-                          child: Text(isAr ? 'فتح التحكيم' : 'Open Arbitration', style: const TextStyle(fontSize: 12)),
+                          child: Text(
+                            isAr ? 'فتح التحكيم' : 'Open Arbitration',
+                            style: const TextStyle(fontSize: 12),
+                          ),
                         ),
                       ),
                     ],
@@ -227,10 +343,159 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
     super.dispose();
   }
 
+  Future<void> _showAssignStaffDialog(
+    BuildContext context,
+    AdminProvider admin,
+    bool isAr,
+  ) async {
+    final activeStaff = admin.staff.where((s) => s.isActive).toList();
+    final customCtrl = TextEditingController(
+      text: activeStaff.isEmpty ? (admin.staffName ?? '') : '',
+    );
+    String selectedStaff = activeStaff.isNotEmpty
+        ? (widget.dispute.assignedTo != null &&
+                activeStaff.any((s) => s.name == widget.dispute.assignedTo)
+            ? widget.dispute.assignedTo!
+            : activeStaff.first.name)
+        : '';
+
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final t = AdminThemeTokens.of(ctx);
+          return AlertDialog(
+            backgroundColor: t.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            title: Text(
+              isAr
+                  ? 'تعيين البلاغ لموظف مختص'
+                  : 'Assign Dispute to Staff Member',
+              style: TextStyle(
+                color: t.textPrimary,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+              ),
+            ),
+            content: SizedBox(
+              width: 420,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (activeStaff.isNotEmpty) ...[
+                      RadioGroup<String>(
+                        groupValue: selectedStaff,
+                        onChanged: (v) {
+                          if (v != null) {
+                            setDialogState(() => selectedStaff = v);
+                          }
+                        },
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final member in activeStaff)
+                              RadioListTile<String>(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                value: member.name,
+                                title: Text(
+                                  member.name,
+                                  style: TextStyle(
+                                    color: t.textPrimary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  '${isAr ? member.roleTitleAr : member.roleTitleEn} · ${member.email}',
+                                  style: TextStyle(
+                                    color: t.textSecondary,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ] else
+                      TextField(
+                        controller: customCtrl,
+                        decoration: InputDecoration(
+                          labelText: isAr ? 'اسم الموظف المسؤول' : 'Assignee Name',
+                          hintText: isAr ? 'مشرف الدعم والتحكيم' : 'Support Lead',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(isAr ? 'إلغاء' : 'Cancel'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.navy,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  final resolved = activeStaff.isNotEmpty
+                      ? selectedStaff.trim()
+                      : (customCtrl.text.trim().isNotEmpty
+                          ? customCtrl.text.trim()
+                          : (isAr ? 'مدير الدعم' : 'Support Lead'));
+                  Navigator.of(ctx).pop(resolved);
+                },
+                child: Text(isAr ? 'تأكيد التعيين' : 'Assign'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => customCtrl.dispose());
+
+    if (chosen == null || chosen.isEmpty || !context.mounted) return;
+    final prevErr = admin.lastError;
+    admin.assignDispute(widget.dispute.id, chosen);
+    if (!admin.canSwitchRoleLocally) {
+      await Future<void>.delayed(const Duration(milliseconds: 220));
+    }
+    if (!context.mounted) return;
+    final err = admin.lastError;
+    if (err != null && err != prevErr) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(err),
+          backgroundColor: AppColors.coral,
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).pop();
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          isAr ? 'تم تعيين البلاغ إلى: $chosen' : 'Dispute assigned to: $chosen',
+        ),
+        backgroundColor: AppColors.teal,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isAr = context.watch<SettingsProvider>().isArabic;
-    final admin = context.read<AdminProvider>();
+    final admin = context.watch<AdminProvider>();
     final t = AdminThemeTokens.of(context);
 
     return Dialog(
@@ -243,7 +508,9 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
           color: t.surface,
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
           border: Border.all(color: t.border),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 20)],
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 20),
+          ],
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -255,7 +522,8 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
                   Expanded(
                     child: Text(
                       '${widget.dispute.id}: ${widget.dispute.category}',
-                      style: AppTypography.title(color: t.textPrimary).copyWith(fontSize: 18),
+                      style: AppTypography.title(color: t.textPrimary)
+                          .copyWith(fontSize: 18),
                     ),
                   ),
                   IconButton(
@@ -266,11 +534,32 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
                 ],
               ),
               const Divider(height: 18),
-              _row(t, isAr ? 'المُبلِّغ' : 'Complainant', widget.dispute.complainantName),
-              _row(t, isAr ? 'الطرف المشكو' : 'Against', widget.dispute.againstName),
-              _row(t, isAr ? 'التفاصيل' : 'Details', widget.dispute.parcelOrRideDetails),
+              _row(
+                t,
+                isAr ? 'المُبلِّغ' : 'Complainant',
+                widget.dispute.complainantName,
+              ),
+              _row(
+                t,
+                isAr ? 'الطرف المشكو' : 'Against',
+                widget.dispute.againstName,
+              ),
+              _row(
+                t,
+                isAr ? 'الموظف المعيّن' : 'Assigned Staff',
+                widget.dispute.assignedTo ?? (isAr ? 'غير معيّن بعد' : 'Unassigned'),
+              ),
+              _row(
+                t,
+                isAr ? 'التفاصيل' : 'Details',
+                widget.dispute.parcelOrRideDetails,
+              ),
               if (widget.dispute.linkedEscrowId != null)
-                _row(t, isAr ? 'المرجع المرتبط' : 'Linked Reference', widget.dispute.linkedEscrowId!),
+                _row(
+                  t,
+                  isAr ? 'المرجع المرتبط' : 'Linked Reference',
+                  widget.dispute.linkedEscrowId!,
+                ),
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(12),
@@ -282,10 +571,15 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: widget.dispute.timeline
-                      .map((step) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 3),
-                            child: Text('• $step', style: TextStyle(fontSize: 12, color: t.textPrimary)),
-                          ))
+                      .map(
+                        (step) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 3),
+                          child: Text(
+                            '• $step',
+                            style: TextStyle(fontSize: 12, color: t.textPrimary),
+                          ),
+                        ),
+                      )
                       .toList(),
                 ),
               ),
@@ -298,7 +592,8 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
                   return ChoiceChip(
                     label: Text(isAr ? decision.$1 : decision.$2),
                     selected: isSel,
-                    onSelected: (_) => setState(() => _selectedDecision = decision.$1),
+                    onSelected: (_) =>
+                        setState(() => _selectedDecision = decision.$1),
                   );
                 }).toList(),
               ),
@@ -311,7 +606,9 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
                   hintText: isAr
                       ? 'اكتب تفاصيل القرار والمراجعة الموثّقة...'
                       : 'Enter documented arbitration notes...',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -320,20 +617,39 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
                   Expanded(
                     child: MashwarButton(
                       text: isAr ? 'حفظ القرار ونشره' : 'Save & Publish',
-                      onPressed: () {
-                        admin.resolveDispute(widget.dispute.id, _selectedDecision, _noteController.text.trim());
+                      onPressed: () async {
+                        final prevErr = admin.lastError;
+                        admin.resolveDispute(
+                          widget.dispute.id,
+                          _selectedDecision,
+                          _noteController.text.trim(),
+                        );
+                        if (!admin.canSwitchRoleLocally) {
+                          await Future<void>.delayed(
+                            const Duration(milliseconds: 220),
+                          );
+                        }
+                        if (!context.mounted) return;
+                        final err = admin.lastError;
+                        if (err != null && err != prevErr) {
+                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                            SnackBar(
+                              content: Text(err),
+                              backgroundColor: AppColors.coral,
+                            ),
+                          );
+                          return;
+                        }
                         Navigator.of(context).pop();
                       },
                     ),
                   ),
                   const SizedBox(width: 10),
-                  OutlinedButton(
-                    onPressed: () {
-                      final staffName = admin.staff.isNotEmpty ? admin.staff.first.name : (isAr ? 'مدير الدعم' : 'Support Lead');
-                      admin.assignDispute(widget.dispute.id, staffName);
-                      Navigator.of(context).pop();
-                    },
-                    child: Text(isAr ? 'تعيين لموظف' : 'Assign'),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.person_pin_rounded, size: 16),
+                    onPressed: () =>
+                        _showAssignStaffDialog(context, admin, isAr),
+                    label: Text(isAr ? 'تعيين لموظف' : 'Assign'),
                   ),
                 ],
               ),
@@ -355,7 +671,11 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: t.textPrimary),
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+                color: t.textPrimary,
+              ),
             ),
           ),
         ],
