@@ -260,15 +260,19 @@ rules_version = '2';
 //     Fields: id (required, immutable), nameAr (required), nameEn (required),
 //             isActive (required), code, descriptionAr, descriptionEn, category,
 //             iconName, iconUrl, baseFee, minPrice, maxPrice, commissionPct,
-//             escrowRequired, requiresDriverVerification, sortOrder, updatedBy,
+//             escrowRequired, requiresDriverVerification, isMaintenance,
+//             maxReceiptCapQar, requiresReceiptPhoto, requiresFourDigitOtp,
+//             allowsLadiesOnly, slaMinutes, accentHex, sortOrder, updatedBy,
 //             createdAt, updatedAt
 //
 // 14. corridors/{corridorId}
 //     Managed intercity & intra-city transport corridors with pricing guardrails.
 //     Fields: id (required, immutable), fromCity (required), toCity (required),
-//             isActive (required), nameAr, nameEn, governorate, distanceKm,
-//             estimatedMinutes, suggestedPrice, minPrice, maxPrice, parcelBaseFee,
-//             isPopular, sortOrder, updatedBy, createdAt, updatedAt
+//             isActive (required), nameAr, nameEn, fromCityEn, toCityEn,
+//             municipalityEn, governorate, distanceKm, estimatedMinutes,
+//             suggestedPrice, minPrice, maxPrice, parcelBaseFee,
+//             incentiveMultiplier, isPopular, sortOrder, updatedBy,
+//             createdAt, updatedAt
 //
 // 15. escrow_holds/{escrowId}
 //     Bilateral service & parcel escrow holds locked until OTP handover or arbitration.
@@ -304,7 +308,7 @@ rules_version = '2';
 //     Fields: id (required, immutable), fullName (required), organization (required),
 //             email (required, immutable), inquiryType (required), source (required),
 //             status (required), createdAtIso (required), createdAt (required, immutable),
-//             phone, notes, lang, pageUrl
+//             phone, notes, adminNotes, lang, pageUrl, updatedAt
 //
 // ==============================================================================
 // MASHWAR Worksite Supply MVP (Qatar Pilot Collections 20-29)
@@ -326,8 +330,9 @@ rules_version = '2';
 // 22. provider_verifications/{uid}
 //     Sensitive KYC documents (owner & admin read ONLY).
 //     Fields: id (immutable, == uid), providerId (immutable, == uid), fullName,
-//             qidNumber (11-digit QID ^[0-9]{11}$), qidFrontUrl, qidBackUrl, selfieUrl,
-//             vehicleLicenseUrl, status (enum: 'pending', 'underReview', 'approved', 'rejected'),
+//             qidNumber (11-digit QID ^[0-9]{11}$), qidFrontUrl, qidBackUrl,
+//             selfieUrl (optional), vehicleLicenseUrl (optional),
+//             status (enum: 'pending', 'underReview', 'approved', 'rejected'),
 //             rejectionReason, reviewedBy, reviewedAtUtc, createdAt (immutable), updatedAt
 //
 // 23. work_requests/{requestId}
@@ -397,14 +402,32 @@ service cloud.firestore {
       return isAuthenticated();
     }
 
-    // Role-Based Access Control: Trust ONLY server-minted Auth Token Custom Claims
+    // Role-Based Access Control: Accept server-minted Auth Token Custom Claims
+    // OR an active admin_staff/{uid} record with a recognized admin role
     function isAdmin() {
       return isAuthenticated() && (
         request.auth.token.get('admin', false) == true ||
         request.auth.token.get('role', '') in [
           'admin', 'superAdmin', 'reviewAdmin',
           'supportAdmin', 'financeAdmin', 'devopsAdmin'
-        ]
+        ] ||
+        (
+          exists(/databases/$(database)/documents/admin_staff/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admin_staff/$(request.auth.uid)).data.get('isActive', false) == true &&
+          get(/databases/$(database)/documents/admin_staff/$(request.auth.uid)).data.get('role', '') in [
+            'superAdmin', 'reviewAdmin', 'supportAdmin',
+            'financeAdmin', 'devopsAdmin', 'admin'
+          ]
+        )
+      );
+    }
+
+    // Check if the authenticated caller is an active (non-suspended, non-banned) user or an admin
+    function isActiveUser() {
+      return isAuthenticated() && (
+        !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+        !(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountStatus', 'active') in ['suspended', 'banned']) ||
+        isAdmin()
       );
     }
 
@@ -413,14 +436,15 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Check verified driver status via custom claim or verified user profile document
+    // Check verified driver status via custom claim or verified active user profile document
     function isVerifiedDriver() {
-      return isAuthenticated() && (
-        request.auth.token.get('driverVerified', false) == true ||
+      return isActiveUser() && (
         isAdmin() ||
+        request.auth.token.get('driverVerified', false) == true ||
         (
           exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.idVerificationStatus == 'verified'
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isVerified', false) == true &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('idVerificationStatus', 'unverified') == 'verified'
         )
       );
     }
@@ -1274,6 +1298,8 @@ service cloud.firestore {
         'id', 'code', 'nameAr', 'nameEn', 'descriptionAr', 'descriptionEn',
         'category', 'iconName', 'iconUrl', 'baseFee', 'minPrice', 'maxPrice',
         'commissionPct', 'escrowRequired', 'requiresDriverVerification',
+        'isMaintenance', 'maxReceiptCapQar', 'requiresReceiptPhoto',
+        'requiresFourDigitOtp', 'allowsLadiesOnly', 'slaMinutes', 'accentHex',
         'isActive', 'sortOrder', 'updatedBy', 'createdAt', 'updatedAt'
       ];
       let required = ['id', 'nameAr', 'nameEn', 'isActive'];
@@ -1295,6 +1321,13 @@ service cloud.firestore {
         (!('commissionPct' in data) || data.commissionPct == null || (data.commissionPct is number && data.commissionPct >= 0 && data.commissionPct <= 100)) &&
         (!('escrowRequired' in data) || data.escrowRequired == null || data.escrowRequired is bool) &&
         (!('requiresDriverVerification' in data) || data.requiresDriverVerification == null || data.requiresDriverVerification is bool) &&
+        (!('isMaintenance' in data) || data.isMaintenance == null || data.isMaintenance is bool) &&
+        (!('maxReceiptCapQar' in data) || data.maxReceiptCapQar == null || (data.maxReceiptCapQar is number && data.maxReceiptCapQar >= 0 && data.maxReceiptCapQar <= 1000000)) &&
+        (!('requiresReceiptPhoto' in data) || data.requiresReceiptPhoto == null || data.requiresReceiptPhoto is bool) &&
+        (!('requiresFourDigitOtp' in data) || data.requiresFourDigitOtp == null || data.requiresFourDigitOtp is bool) &&
+        (!('allowsLadiesOnly' in data) || data.allowsLadiesOnly == null || data.allowsLadiesOnly is bool) &&
+        (!('slaMinutes' in data) || data.slaMinutes == null || (data.slaMinutes is number && data.slaMinutes >= 0 && data.slaMinutes <= 10080)) &&
+        validOptionalString(data, 'accentHex', 0, 20) &&
         (!('sortOrder' in data) || data.sortOrder == null || (data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000)) &&
         validOptionalString(data, 'updatedBy', 1, 128) &&
         validOptionalTimestamp(data, 'createdAt') &&
@@ -1304,9 +1337,11 @@ service cloud.firestore {
     // Validator for corridors/{corridorId}
     function isValidCorridor(data) {
       let allowed = [
-        'id', 'nameAr', 'nameEn', 'fromCity', 'toCity', 'governorate',
+        'id', 'nameAr', 'nameEn', 'fromCity', 'toCity',
+        'fromCityEn', 'toCityEn', 'municipalityEn', 'governorate',
         'distanceKm', 'estimatedMinutes', 'suggestedPrice', 'minPrice',
-        'maxPrice', 'parcelBaseFee', 'isActive', 'isPopular', 'sortOrder',
+        'maxPrice', 'parcelBaseFee', 'incentiveMultiplier',
+        'isActive', 'isPopular', 'sortOrder',
         'updatedBy', 'createdAt', 'updatedAt'
       ];
       let required = ['id', 'fromCity', 'toCity', 'isActive'];
@@ -1318,6 +1353,9 @@ service cloud.firestore {
         data.isActive is bool &&
         validOptionalString(data, 'nameAr', 1, 120) &&
         validOptionalString(data, 'nameEn', 1, 120) &&
+        validOptionalString(data, 'fromCityEn', 0, 100) &&
+        validOptionalString(data, 'toCityEn', 0, 100) &&
+        validOptionalString(data, 'municipalityEn', 0, 100) &&
         validOptionalString(data, 'governorate', 1, 60) &&
         (!('distanceKm' in data) || data.distanceKm == null || (data.distanceKm is number && data.distanceKm >= 0 && data.distanceKm <= 5000)) &&
         (!('estimatedMinutes' in data) || data.estimatedMinutes == null || (data.estimatedMinutes is int && data.estimatedMinutes >= 0 && data.estimatedMinutes <= 2000)) &&
@@ -1325,6 +1363,7 @@ service cloud.firestore {
         (!('minPrice' in data) || data.minPrice == null || (data.minPrice is number && data.minPrice >= 0 && data.minPrice <= 50000)) &&
         (!('maxPrice' in data) || data.maxPrice == null || (data.maxPrice is number && data.maxPrice >= 0 && data.maxPrice <= 50000)) &&
         (!('parcelBaseFee' in data) || data.parcelBaseFee == null || (data.parcelBaseFee is number && data.parcelBaseFee >= 0 && data.parcelBaseFee <= 10000)) &&
+        (!('incentiveMultiplier' in data) || data.incentiveMultiplier == null || (data.incentiveMultiplier is number && data.incentiveMultiplier >= 0.5 && data.incentiveMultiplier <= 5.0)) &&
         (!('isPopular' in data) || data.isPopular == null || data.isPopular is bool) &&
         (!('sortOrder' in data) || data.sortOrder == null || (data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000)) &&
         validOptionalString(data, 'updatedBy', 1, 128) &&
@@ -1493,7 +1532,8 @@ service cloud.firestore {
     function isValidInvestorInquiry(data) {
       let allowed = [
         'id', 'fullName', 'organization', 'email', 'phone', 'inquiryType',
-        'notes', 'lang', 'source', 'pageUrl', 'status', 'createdAtIso', 'createdAt'
+        'notes', 'adminNotes', 'lang', 'source', 'pageUrl', 'status',
+        'createdAtIso', 'createdAt', 'updatedAt'
       ];
       let required = [
         'id', 'fullName', 'organization', 'email', 'inquiryType',
@@ -1515,8 +1555,10 @@ service cloud.firestore {
         data.createdAt is timestamp &&
         (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
         (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
+        validOptionalString(data, 'adminNotes', 0, 2000) &&
         (!('lang' in data) || data.lang in ['ar', 'en']) &&
-        (!('pageUrl' in data) || (data.pageUrl is string && data.pageUrl.size() <= 300));
+        (!('pageUrl' in data) || (data.pageUrl is string && data.pageUrl.size() <= 300)) &&
+        validOptionalTimestampOrIso(data, 'updatedAt');
     }
 
     // ==========================================================================
@@ -1591,7 +1633,7 @@ service cloud.firestore {
       ];
       let required = [
         'id', 'providerId', 'fullName', 'qidNumber',
-        'qidFrontUrl', 'qidBackUrl', 'selfieUrl', 'status'
+        'qidFrontUrl', 'qidBackUrl', 'status'
       ];
       return hasOnlyAllowedFields(data, allowed) &&
         hasRequiredFields(data, required) &&
@@ -1602,7 +1644,7 @@ service cloud.firestore {
         data.qidNumber.matches('^[0-9]{11}$') &&
         isValidMvpUrl(data.qidFrontUrl) &&
         isValidMvpUrl(data.qidBackUrl) &&
-        isValidMvpUrl(data.selfieUrl) &&
+        validOptionalMvpUrl(data, 'selfieUrl') &&
         validOptionalMvpUrl(data, 'vehicleLicenseUrl') &&
         data.status in ['pending', 'underReview', 'approved', 'rejected'] &&
         validOptionalString(data, 'rejectionReason', 0, 500) &&
@@ -2143,24 +2185,24 @@ service cloud.firestore {
       //   - Cannot set `idVerificationStatus` to 'verified' (requires admin review).
       //   - Cannot alter `isVerified`, `rating`, `completedRides`, `completedParcels`, `suspensionReason`, or unban themselves (`accountStatus`).
       //   - Cannot change their user document ID.
-      allow update: if (
-        isAdmin() && isValidUser(request.resource.data)
-      ) || (
-        isOwner(userId) &&
-        isValidUser(request.resource.data) &&
-        areImmutableFieldsUnchanged([
-          'id', 'walletBalance', 'rating', 'completedRides',
-          'completedParcels', 'isVerified', 'suspensionReason'
-        ]) &&
+      allow update: if isValidUser(request.resource.data) && (
         (
-          !('accountStatus' in request.resource.data.diff(resource.data).affectedKeys()) ||
-          (!('accountStatus' in resource.data) && request.resource.data.accountStatus in [null, 'active'])
-        ) &&
-        // Verification status escalation guard: user cannot transition to 'verified'
-        (
-          request.resource.data.idVerificationStatus == resource.data.idVerificationStatus ||
-          (resource.data.idVerificationStatus in ['unverified', 'rejected'] && request.resource.data.idVerificationStatus == 'underReview')
-        )
+          isOwner(userId) &&
+          areImmutableFieldsUnchanged([
+            'id', 'walletBalance', 'rating', 'completedRides',
+            'completedParcels', 'isVerified', 'suspensionReason'
+          ]) &&
+          (
+            !('accountStatus' in request.resource.data.diff(resource.data).affectedKeys()) ||
+            (!('accountStatus' in resource.data) && request.resource.data.accountStatus in [null, 'active'])
+          ) &&
+          // Verification status escalation guard: user cannot transition to 'verified'
+          (
+            request.resource.data.idVerificationStatus == resource.data.idVerificationStatus ||
+            (resource.data.idVerificationStatus in ['unverified', 'rejected'] && request.resource.data.idVerificationStatus == 'underReview')
+          )
+        ) ||
+        isAdmin()
       );
 
       // DELETE RULES: User account deletion (unless suspended/banned) or admin purge
@@ -2213,13 +2255,16 @@ service cloud.firestore {
       // Read: Any authenticated user can read board ads
       allow read: if isAuthenticated();
 
-      // Create: Any authenticated user can post an ad under their own authorId
-      allow create: if isAuthenticated() &&
+      // Create: Any active authenticated user can post an ad under their own authorId
+      // (unverified non-admin users cannot self-set isVerified == true)
+      allow create: if isActiveUser() &&
         request.resource.data.authorId == request.auth.uid &&
+        (isNullOrFalse(request.resource.data.get('isVerified', false)) || isVerifiedDriver()) &&
         isValidBoardAd(request.resource.data);
 
       // Update:
-      //   - Original author or administrator can edit, match, cancel, or close an ad.
+      //   - Original author or administrator can edit, match, cancel, or close an ad
+      //     (unverified non-admin authors cannot self-set isVerified == true).
       //   - Accepted offerer (`acceptedOffererId`) can symmetrically mark a `matched` deal as `completed`
       //     (strictly modifying only `status` and `updatedAt`).
       allow update: if isAuthenticated() &&
@@ -2227,7 +2272,10 @@ service cloud.firestore {
         areImmutableFieldsUnchanged(['id', 'authorId', 'createdAt']) &&
         (
           isAdmin() ||
-          request.auth.uid == resource.data.authorId ||
+          (
+            request.auth.uid == resource.data.authorId &&
+            (isNullOrFalse(request.resource.data.get('isVerified', false)) || isVerifiedDriver())
+          ) ||
           (
             resource.data.get('acceptedOffererId', '') == request.auth.uid &&
             resource.data.status == 'matched' &&
@@ -2253,8 +2301,8 @@ service cloud.firestore {
           isAdmin()
         );
 
-        // Create: Any authenticated non-author creating a pending offer for an active/offerSent ad
-        allow create: if isAuthenticated() &&
+        // Create: Any active authenticated non-author creating a pending offer for an active/offerSent ad
+        allow create: if isActiveUser() &&
           request.resource.data.id == offerId &&
           request.resource.data.driverId == request.auth.uid &&
           request.resource.data.adId == adId &&
@@ -2318,8 +2366,8 @@ service cloud.firestore {
         (!('driverId' in resource.data) || resource.data.driverId == null || resource.data.driverId == '')
       );
 
-      // Create: Authenticated sender creates a delivery request (carrier approval required unless admin)
-      allow create: if isAuthenticated() &&
+      // Create: Active authenticated sender creates a delivery request (carrier approval required unless admin)
+      allow create: if isActiveUser() &&
         request.resource.data.senderId == request.auth.uid &&
         (request.resource.data.status in ['requested', 'pending'] || isAdmin()) &&
         request.resource.data.get('submittedOtp', null) == null &&
@@ -2362,8 +2410,8 @@ service cloud.firestore {
         isAdmin()
       );
 
-      // Create: Authenticated passenger booking seats on an active ride with sufficient capacity (not their own ride)
-      allow create: if isAuthenticated() &&
+      // Create: Active authenticated passenger booking seats on an active ride with sufficient capacity (not their own ride)
+      allow create: if isActiveUser() &&
         request.resource.data.passengerId == request.auth.uid &&
         (request.resource.data.status == 'pending' || isAdmin()) &&
         isValidBooking(request.resource.data) &&
@@ -2429,8 +2477,8 @@ service cloud.firestore {
         isAdmin()
       );
 
-      // Create: Authenticated participant starting a real 2-party thread (no fake 'peer_' UIDs)
-      allow create: if isAuthenticated() &&
+      // Create: Active authenticated participant starting a real 2-party thread (no fake 'peer_' UIDs)
+      allow create: if isActiveUser() &&
         request.resource.data.id == conversationId &&
         isValidConversation(request.resource.data) &&
         request.auth.uid in request.resource.data.participantIds &&
@@ -2739,10 +2787,11 @@ service cloud.firestore {
       allow get, list: if isAdmin();
 
       // Create: Publicly creatable from the MASHWAR landing page without user auth,
-      // strictly schema-validated with status locked to 'new' and server timestamp
+      // strictly schema-validated with status locked to 'new', no client adminNotes, and server timestamp
       allow create: if request.resource.data.id == inquiryId &&
         isValidInvestorInquiry(request.resource.data) &&
         request.resource.data.status == 'new' &&
+        (!('adminNotes' in request.resource.data) || request.resource.data.adminNotes == null || isAdmin()) &&
         request.resource.data.createdAt == request.time;
 
       // Update: Administrators only, preserving immutable fields
@@ -2807,19 +2856,27 @@ service cloud.firestore {
         (!('reviewedAtUtc' in request.resource.data) || request.resource.data.reviewedAtUtc == null) &&
         (!('rejectionReason' in request.resource.data) || request.resource.data.rejectionReason == null);
 
-      // Update: Administrators may approve/reject/reconcile; owners MUST NEVER self-approve or alter stats
+      // Update: Administrators may approve/reject/reconcile; owners may only reset rejected -> pending on resubmission
+      // and MUST NEVER self-approve or alter stats/review metadata
       allow update: if isValidProviderProfile(request.resource.data) && (
-        (
-          isAdmin() &&
-          areImmutableFieldsUnchanged(['id', 'userId', 'createdAt'])
-        ) ||
         (
           isOwner(uid) &&
           areImmutableFieldsUnchanged([
-            'id', 'userId', 'approvalStatus', 'completedTasksCount',
+            'id', 'userId', 'completedTasksCount',
             'ratingAvg', 'ratingCount', 'reviewedBy', 'reviewedAtUtc',
             'rejectionReason', 'createdAt'
-          ])
+          ]) &&
+          (
+            request.resource.data.approvalStatus == resource.data.approvalStatus ||
+            (
+              resource.data.approvalStatus == 'rejected' &&
+              request.resource.data.approvalStatus == 'pending'
+            )
+          )
+        ) ||
+        (
+          isAdmin() &&
+          areImmutableFieldsUnchanged(['id', 'userId', 'createdAt'])
         )
       );
 
@@ -2844,19 +2901,22 @@ service cloud.firestore {
         (!('reviewedAtUtc' in request.resource.data) || request.resource.data.reviewedAtUtc == null) &&
         (!('rejectionReason' in request.resource.data) || request.resource.data.rejectionReason == null);
 
-      // Update: Administrators review; owner may only resubmit pending/underReview docs without touching review metadata
+      // Update: Administrators review; owner may only resubmit pending/underReview/rejected docs without touching review metadata
+      // (preserves existing createdAt when present on resource.data)
       allow update: if isValidProviderVerification(request.resource.data) && (
         (
           isAdmin() &&
-          areImmutableFieldsUnchanged(['id', 'providerId', 'createdAt'])
+          areImmutableFieldsUnchanged(['id', 'providerId']) &&
+          (!('createdAt' in resource.data) || resource.data.createdAt == null || request.resource.data.get('createdAt', null) == resource.data.createdAt)
         ) ||
         (
           isOwner(uid) &&
           resource.data.status in ['pending', 'underReview', 'rejected'] &&
           request.resource.data.status in ['pending', 'underReview'] &&
           areImmutableFieldsUnchanged([
-            'id', 'providerId', 'reviewedBy', 'reviewedAtUtc', 'rejectionReason', 'createdAt'
-          ])
+            'id', 'providerId', 'reviewedBy', 'reviewedAtUtc', 'rejectionReason'
+          ]) &&
+          (!('createdAt' in resource.data) || resource.data.createdAt == null || request.resource.data.get('createdAt', null) == resource.data.createdAt)
         )
       );
 
@@ -2871,8 +2931,8 @@ service cloud.firestore {
       // Read: Signed-in users (filtered by requesterId / status / area in client queries)
       allow read: if isSignedIn();
 
-      // Create: Signed-in requester posts an open worksite_supply order with clean initial state
-      allow create: if isSignedIn() &&
+      // Create: Active signed-in requester posts an open worksite_supply order with clean initial state
+      allow create: if isActiveUser() &&
         request.resource.data.id == requestId &&
         request.resource.data.requesterId == request.auth.uid &&
         isValidWorkRequest(request.resource.data);
@@ -2881,14 +2941,14 @@ service cloud.firestore {
       // Spark offerCount transitions (shared schema invariants evaluated once to keep AST < 850 nodes)
       allow update: if isSignedIn() &&
         isValidWorkRequestSharedUpdate(request.resource.data, resource.data) && (
+          isValidWorkRequestRequesterUpdate(resource.data, request.resource.data) ||
+          isValidWorkRequestProviderUpdate(resource.data, request.resource.data) ||
+          isValidWorkRequestOfferCountIncrement(resource.data, request.resource.data) ||
           (
             isAdmin() &&
             areImmutableFieldsUnchanged(['id', 'requesterId', 'createdAt']) &&
             isValidWorkRequestUpdate(request.resource.data, resource.data)
-          ) ||
-          isValidWorkRequestRequesterUpdate(resource.data, request.resource.data) ||
-          isValidWorkRequestProviderUpdate(resource.data, request.resource.data) ||
-          isValidWorkRequestOfferCountIncrement(resource.data, request.resource.data)
+          )
         );
 
       // Delete: Forbidden from client SDKs to preserve financial & operational audit trail
@@ -2909,8 +2969,8 @@ service cloud.firestore {
         )
       );
 
-      // Create: Approved provider (not the requester) submitting a pending offer on an open request
-      allow create: if isSignedIn() &&
+      // Create: Active approved provider (not the requester) submitting a pending offer on an open request
+      allow create: if isActiveUser() &&
         request.resource.data.id == offerId &&
         request.resource.data.providerId == request.auth.uid &&
         isApprovedProvider(request.auth.uid) &&
