@@ -91,8 +91,14 @@ rules_version = '2';
 //      - priceOrBudget: number (required, 0 - 50000 EGP)
 //      - notes: string (optional, <= 500 chars)
 //      - isLadiesOnly: bool (optional)
-//      - status: string (required, enum: 'active', 'offerSent', 'completed', 'expired', 'cancelled')
+//      - status: string (required, enum: 'active', 'offerSent', 'matched', 'completed', 'expired', 'cancelled')
 //      - myOfferPrice: number (optional)
+//      - expiresAt: timestamp | ISO string (optional)
+//      - linkedRideId: string (optional, <= 128 chars)
+//      - linkedParcelId: string (optional, <= 128 chars)
+//      - acceptedOfferId: string (optional, <= 128 chars)
+//      - acceptedOffererId: string (optional, <= 128 chars)
+//      - acceptedOffererName: string (optional, <= 100 chars)
 //      - createdAt: timestamp (optional, immutable)
 //      - updatedAt: timestamp (optional)
 //
@@ -121,6 +127,7 @@ rules_version = '2';
 //      - senderPhone: string (optional, 10-20 chars)
 //      - driverId: string (optional, carrier UID, <= 128 chars)
 //      - driverName: string (optional, <= 100 chars)
+//      - rideId: string (optional, linked ride ID, <= 128 chars)
 //      - receiverId: string (optional, recipient UID, <= 128 chars)
 //      - receiverName: string (required, 2-100 chars)
 //      - receiverPhone: string (required, 10-20 chars)
@@ -138,6 +145,7 @@ rules_version = '2';
 //      - submittedOtp: string (optional, 4-8 chars, pickup OTP verification payload)
 //      - submittedPickupOtp: string (optional, 4-8 chars, pickup OTP verification alias)
 //      - submittedDeliveryOtp: string (optional, 4-8 chars, delivery OTP verification payload)
+//      - expiresAt: timestamp | ISO string (optional)
 //      - createdAt: timestamp (optional, immutable)
 //      - updatedAt: timestamp (optional)
 //
@@ -195,6 +203,7 @@ rules_version = '2';
 //      - category: string (required, 1-50 chars)
 //      - isActive: bool (required)
 //      - isExpired: bool (required)
+//      - expiresAt: timestamp | ISO string (optional)
 //      - createdAt: timestamp (optional, immutable)
 //      - updatedAt: timestamp (optional)
 //
@@ -790,7 +799,9 @@ service cloud.firestore {
         'id', 'authorId', 'type', 'authorName', 'isVerified',
         'tripCount', 'postedAgo', 'fromCity', 'toCity', 'timeText',
         'description', 'priceOrBudget', 'notes', 'isLadiesOnly',
-        'status', 'myOfferPrice', 'createdAt', 'updatedAt'
+        'status', 'myOfferPrice', 'expiresAt', 'linkedRideId',
+        'linkedParcelId', 'acceptedOfferId', 'acceptedOffererId',
+        'acceptedOffererName', 'createdAt', 'updatedAt'
       ];
       let required = [
         'id', 'authorId', 'type', 'authorName', 'fromCity', 'toCity',
@@ -807,13 +818,21 @@ service cloud.firestore {
         validString(data.timeText, 1, 150) &&
         validString(data.description, 1, 1000) &&
         data.priceOrBudget is number && data.priceOrBudget >= 0 && data.priceOrBudget <= 50000 &&
-        data.status in ['active', 'offerSent', 'completed', 'expired', 'cancelled'] &&
+        data.status in ['active', 'offerSent', 'matched', 'completed', 'expired', 'cancelled'] &&
         (!('isVerified' in data) || data.isVerified == null || data.isVerified is bool) &&
         (!('tripCount' in data) || data.tripCount == null || (data.tripCount is int && data.tripCount >= 0)) &&
         validOptionalString(data, 'postedAgo', 1, 100) &&
         validOptionalString(data, 'notes', 1, 500) &&
         (!('isLadiesOnly' in data) || data.isLadiesOnly == null || data.isLadiesOnly is bool) &&
-        (!('myOfferPrice' in data) || data.myOfferPrice == null || (data.myOfferPrice is number && data.myOfferPrice >= 0));
+        (!('myOfferPrice' in data) || data.myOfferPrice == null || (data.myOfferPrice is number && data.myOfferPrice >= 0)) &&
+        isValidOptTimestampOrIsoString(data.get('expiresAt', null)) &&
+        validOptionalString(data, 'linkedRideId', 0, 128) &&
+        validOptionalString(data, 'linkedParcelId', 0, 128) &&
+        validOptionalString(data, 'acceptedOfferId', 0, 128) &&
+        validOptionalString(data, 'acceptedOffererId', 0, 128) &&
+        validOptionalString(data, 'acceptedOffererName', 0, 100) &&
+        isValidOptTimestampOrIsoString(data.get('createdAt', null)) &&
+        isValidOptTimestampOrIsoString(data.get('updatedAt', null));
     }
 
     // Validator for board_ads/{adId}/offers/{offerId}
@@ -846,12 +865,12 @@ service cloud.firestore {
     function hasValidParcelKeys(data) {
       let allowed = [
         'id', 'senderId', 'senderName', 'senderPhone', 'driverId',
-        'driverName', 'receiverId', 'receiverName', 'receiverPhone',
+        'driverName', 'rideId', 'receiverId', 'receiverName', 'receiverPhone',
         'route', 'fromCity', 'toCity', 'description', 'size',
         'weightKg', 'estimatedValue', 'fee', 'pickupOtp',
         'deliveryOtp', 'status', 'submittedOtp', 'submittedPickupOtp',
         'submittedDeliveryOtp', 'declinedByCarrier', 'declineReason',
-        'createdAt', 'updatedAt'
+        'expiresAt', 'createdAt', 'updatedAt'
       ];
       let required = [
         'id', 'senderId', 'receiverName', 'receiverPhone',
@@ -867,11 +886,13 @@ service cloud.firestore {
       return data.status in ['requested', 'pending', 'accepted', 'handedOver', 'inTransit', 'delivered', 'cancelled', 'disputed'] &&
         isValidOptStringVal(data.get('driverId', null), 1, 128) &&
         isValidOptStringVal(data.get('driverName', null), 2, 100) &&
+        validOptionalString(data, 'rideId', 0, 128) &&
         isValidOptStringVal(data.get('submittedOtp', null), 4, 8) &&
         isValidOptStringVal(data.get('submittedPickupOtp', null), 4, 8) &&
         isValidOptStringVal(data.get('submittedDeliveryOtp', null), 4, 8) &&
         isValidOptBoolVal(data.get('declinedByCarrier', null)) &&
         validOptionalString(data, 'declineReason', 0, 500) &&
+        isValidOptTimestampOrIsoString(data.get('expiresAt', null)) &&
         isValidOptTimestampOrIsoString(data.get('updatedAt', null));
     }
 
@@ -911,6 +932,15 @@ service cloud.firestore {
             next.status == 'cancelled' &&
             prev.status in ['requested', 'pending'] &&
             changed.hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Sender assigning a requested traveler to an open unassigned parcel
+          (
+            prev.senderId == request.auth.uid &&
+            prev.status == 'requested' &&
+            prev.get('driverId', '') in [null, ''] &&
+            next.status == 'requested' &&
+            next.get('driverId', '') != request.auth.uid &&
+            changed.hasOnly(['driverId', 'driverName', 'rideId', 'expiresAt', 'updatedAt'])
           ) ||
           // Authenticated non-sender carrier accepting an open/unassigned OR pre-selected parcel
           (
@@ -1010,6 +1040,20 @@ service cloud.firestore {
         isValidOptTimestampOrIsoString(data.get('updatedAt', null));
     }
 
+    // Verify target ride exists, is active, has sufficient remaining seats, matches driverId, and is not owned by the passenger
+    function isBookableRide(rideId, seats, driverId) {
+      return exists(/databases/$(database)/documents/rides/$(rideId)) &&
+        isBookableRideData(get(/databases/$(database)/documents/rides/$(rideId)).data, seats, driverId);
+    }
+
+    function isBookableRideData(ride, seats, driverId) {
+      return ride.get('status', 'active') == 'active' &&
+        ride.remainingSeats is int &&
+        ride.remainingSeats >= seats &&
+        ride.driverId == driverId &&
+        ride.driverId != request.auth.uid;
+    }
+
     // Validator for conversations/{conversationId}
     function isValidConversation(data) {
       let allowed = [
@@ -1064,7 +1108,7 @@ service cloud.firestore {
     function isValidRouteAlert(data) {
       let allowed = [
         'id', 'userId', 'fromCity', 'toCity', 'dateRange',
-        'category', 'isActive', 'isExpired', 'createdAt', 'updatedAt'
+        'category', 'isActive', 'isExpired', 'expiresAt', 'createdAt', 'updatedAt'
       ];
       let required = [
         'id', 'userId', 'fromCity', 'toCity', 'dateRange',
@@ -1079,7 +1123,10 @@ service cloud.firestore {
         validString(data.dateRange, 1, 100) &&
         validString(data.category, 1, 50) &&
         data.isActive is bool &&
-        data.isExpired is bool;
+        data.isExpired is bool &&
+        isValidOptTimestampOrIsoString(data.get('expiresAt', null)) &&
+        isValidOptTimestampOrIsoString(data.get('createdAt', null)) &&
+        isValidOptTimestampOrIsoString(data.get('updatedAt', null));
     }
 
     // Validator for wallet_transactions/{txId}
@@ -2171,10 +2218,23 @@ service cloud.firestore {
         request.resource.data.authorId == request.auth.uid &&
         isValidBoardAd(request.resource.data);
 
-      // Update: Only the original author or administrator can edit or close an ad
-      allow update: if (isAdmin() || (isAuthenticated() && request.auth.uid == resource.data.authorId)) &&
+      // Update:
+      //   - Original author or administrator can edit, match, cancel, or close an ad.
+      //   - Accepted offerer (`acceptedOffererId`) can symmetrically mark a `matched` deal as `completed`
+      //     (strictly modifying only `status` and `updatedAt`).
+      allow update: if isAuthenticated() &&
         isValidBoardAd(request.resource.data) &&
-        areImmutableFieldsUnchanged(['id', 'authorId', 'createdAt']);
+        areImmutableFieldsUnchanged(['id', 'authorId', 'createdAt']) &&
+        (
+          isAdmin() ||
+          request.auth.uid == resource.data.authorId ||
+          (
+            resource.data.get('acceptedOffererId', '') == request.auth.uid &&
+            resource.data.status == 'matched' &&
+            request.resource.data.status == 'completed' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
 
       // Delete: Author or administrator only
       allow delete: if isAuthenticated() && (request.auth.uid == resource.data.authorId || isAdmin());
@@ -2302,12 +2362,16 @@ service cloud.firestore {
         isAdmin()
       );
 
-      // Create: Authenticated passenger booking seats on a published ride (always pending driver approval unless admin)
+      // Create: Authenticated passenger booking seats on an active ride with sufficient capacity (not their own ride)
       allow create: if isAuthenticated() &&
         request.resource.data.passengerId == request.auth.uid &&
         (request.resource.data.status == 'pending' || isAdmin()) &&
         isValidBooking(request.resource.data) &&
-        exists(/databases/$(database)/documents/rides/$(request.resource.data.rideId));
+        isBookableRide(
+          request.resource.data.rideId,
+          request.resource.data.seats,
+          request.resource.data.driverId
+        );
 
       // Update:
       //   - Passenger can cancel their booking (`pending|confirmed -> cancelled`)
