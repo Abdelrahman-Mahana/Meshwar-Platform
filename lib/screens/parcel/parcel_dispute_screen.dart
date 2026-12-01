@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -15,7 +17,10 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_chip.dart';
 import '../../core/widgets/mashwar_text_field.dart';
+import '../../data/repositories/app_repositories.dart';
+import '../../data/repositories/implementations/firebase/firebase_parcels_repository.dart';
 import '../../data/services/media_upload_service.dart';
+import '../../state/auth_provider.dart';
 import '../../state/parcels_provider.dart';
 
 enum DisputePhase {
@@ -87,11 +92,48 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
     final service = MediaUploadService.instance;
 
     try {
-      final uploadFuture = service.pickAndUploadWorkRequestReference(
-        requestId: 'parcel_${widget.parcelId ?? widget.reportId}',
-        source: ImageSource.gallery,
-        allowDevMocks: !isLiveMode,
-      );
+      final fbUid = Firebase.apps.isNotEmpty
+          ? fb_auth.FirebaseAuth.instance.currentUser?.uid
+          : null;
+      final authUid =
+          Provider.of<AuthProvider?>(context, listen: false)?.user.id.trim() ??
+              '';
+      final cleanUid = (fbUid != null && fbUid.isNotEmpty)
+          ? fbUid
+          : (authUid.isNotEmpty ? authUid : 'anonymous');
+      final rawParcelSegment = (widget.parcelId ?? widget.reportId)
+          .replaceAll('#', '')
+          .replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_')
+          .trim();
+      final parcelSegment =
+          'parcel_${rawParcelSegment.isNotEmpty ? rawParcelSegment : 'dispute'}';
+
+      Future<MediaUploadResult?> runDisputeUpload() async {
+        final picked = await service.pickImage(source: ImageSource.gallery);
+        if (picked == null) return null;
+        final bytes = await picked.readAsBytes();
+        final ts = DateTime.now().toUtc().millisecondsSinceEpoch;
+        final rawFile = picked.name.trim().isNotEmpty
+            ? picked.name.trim().split(RegExp(r'[/\\]')).last
+            : 'evidence_$ts.jpg';
+        final safeFile = rawFile.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+        final fileName = '${ts}_$safeFile';
+        // Canonical path matching `storage.rules`:
+        // `/disputes/{userId}/{disputeOrParcelId}/{fileName}`
+        return service.uploadToPath(
+          storagePath: '/disputes/$cleanUid/$parcelSegment/$fileName',
+          bytes: bytes,
+          fileName: fileName,
+          mimeType: picked.mimeType,
+          allowDevMocks: !isLiveMode,
+          customMetadata: {
+            'category': 'parcel_dispute',
+            'parcelId': widget.parcelId ?? widget.reportId,
+          },
+        );
+      }
+
+      final uploadFuture = runDisputeUpload();
       final result = (isWidgetTestBinding && !isLiveMode)
           ? await uploadFuture.timeout(const Duration(milliseconds: 250))
           : await uploadFuture;
@@ -201,15 +243,45 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
       context,
       listen: false,
     );
-    await parcelsProvider?.submitParcelDispute(
-      parcelId: widget.parcelId ?? widget.reportId,
-      reason: _selectedReason,
-      customReason: _isOtherSelected ? customText : null,
-      details: _uploadedPhotoUrl != null
-          ? '$effectiveDetails\n[Evidence: $_uploadedPhotoUrl]'
-          : effectiveDetails,
-      hasPhotoEvidence: _hasAttachedPhoto,
-    );
+    final auth = Provider.of<AuthProvider?>(context, listen: false);
+    final repo = AppRepositories.instance.parcels;
+    final cleanParcelId = (widget.parcelId ?? widget.reportId).trim();
+    final effectiveReason =
+        _isOtherSelected && customText.isNotEmpty ? customText : _selectedReason;
+
+    if (repo is FirebaseParcelsRepository &&
+        _uploadedPhotoUrl != null &&
+        _uploadedPhotoUrl!.isNotEmpty) {
+      final matchedParcel = parcelsProvider?.parcels
+          .where((p) => p.id == cleanParcelId)
+          .firstOrNull;
+      final fbUser = Firebase.apps.isNotEmpty
+          ? fb_auth.FirebaseAuth.instance.currentUser
+          : null;
+      await repo.submitDispute(
+        disputeId: 'dsp_${DateTime.now().millisecondsSinceEpoch}',
+        parcelId: matchedParcel?.id ?? cleanParcelId,
+        category: effectiveReason,
+        description: effectiveDetails,
+        complainantId: fbUser?.uid ?? auth?.user.id,
+        complainantName:
+            matchedParcel?.senderName ?? auth?.user.fullName ?? fbUser?.displayName,
+        respondentId: matchedParcel?.driverId,
+        againstName: matchedParcel?.driverName,
+        parcelDetails: matchedParcel != null
+            ? '${matchedParcel.route} · ${matchedParcel.description}'
+            : null,
+        evidenceUrls: [_uploadedPhotoUrl!],
+      );
+    } else {
+      await parcelsProvider?.submitParcelDispute(
+        parcelId: cleanParcelId,
+        reason: _selectedReason,
+        customReason: _isOtherSelected ? customText : null,
+        details: effectiveDetails,
+        hasPhotoEvidence: _hasAttachedPhoto,
+      );
+    }
 
     if (!mounted) return;
     setState(() {

@@ -285,11 +285,56 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     }
 
     final uid = provider.currentUserId ?? auth?.user.id;
+    final cleanUid = uid?.trim() ?? '';
+    final resolvedName = _nameController.text.trim().length >= 2
+        ? _nameController.text.trim()
+        : ((auth?.user.fullName.trim().length ?? 0) >= 2
+            ? auth!.user.fullName.trim()
+            : '');
+    final resolvedPhone = _phoneController.text.trim().isNotEmpty
+        ? _phoneController.text.trim()
+        : (auth?.user.phone.trim() ?? '');
+
+    // Ensure provider_profiles/{uid} carries the user's real fullName & phone
+    // before submitting KYC so backend validation never rejects or uses placeholders.
+    if (cleanUid.isNotEmpty &&
+        resolvedName.length >= 2 &&
+        resolvedPhone.isNotEmpty) {
+      final existing = provider.providerProfile;
+      final needsProfileSeed = existing == null ||
+          existing.fullName.trim().length < 2 ||
+          existing.phone.trim().isEmpty;
+      if (needsProfileSeed) {
+        final now = DateTime.now().toUtc();
+        await provider.saveProviderProfile(
+          ProviderProfile(
+            id: cleanUid,
+            userId: cleanUid,
+            fullName: resolvedName,
+            phone: resolvedPhone,
+            vehicleType: _vehicleTypeController.text.trim(),
+            vehiclePlate: _vehiclePlateController.text.trim(),
+            serviceMunicipalities: _selectedMunicipalities.toList(),
+            supplySpecialties: _selectedSpecialties.toList(),
+            approvalStatus:
+                existing?.approvalStatus ?? ProviderApprovalStatus.pending,
+            rating: existing?.rating ?? 0.0,
+            completedJobsCount: existing?.completedJobsCount ?? 0,
+            isAvailable: _isAvailable,
+            createdAt: existing?.createdAt ?? now,
+            updatedAt: now,
+          ),
+        );
+      }
+    }
+
+    final cleanSelfie = _qidSelfieUrlController.text.trim();
     final res = await provider.submitVerification(
       userId: uid,
       qidNumber: qid,
       qidFrontUrl: frontUrl,
       qidBackUrl: backUrl,
+      selfieUrl: cleanSelfie.isNotEmpty ? cleanSelfie : null,
       vehicleType: _vehicleTypeController.text.trim(),
       vehiclePlate: _vehiclePlateController.text.trim(),
       serviceMunicipalities: _selectedMunicipalities.toList(),

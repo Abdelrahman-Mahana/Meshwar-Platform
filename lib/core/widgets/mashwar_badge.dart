@@ -7,7 +7,9 @@ import '../localization/app_strings.dart';
 import '../../state/settings_provider.dart';
 
 enum BadgeType {
-  verified,    // موثق
+  verified,    // موثق (KYC identity only)
+  success,     // نشط / مكتمل (non-KYC positive status)
+  active,      // نشط (non-KYC status)
   underReview, // قيد المراجعة
   pending,     // قيد الانتظار / المراجعة
   rejected,    // مرفوض
@@ -45,6 +47,14 @@ class MashwarBadge extends StatelessWidget {
         borderColor = AppColors.teal.withValues(alpha: 0.20);
         defaultLabelAr = 'موثق';
         defaultLabelEn = 'Verified';
+        break;
+      case BadgeType.success:
+      case BadgeType.active:
+        textColor = AppColors.teal;
+        bgColor = AppColors.badgeVerifiedBg;
+        borderColor = AppColors.teal.withValues(alpha: 0.20);
+        defaultLabelAr = type == BadgeType.active ? 'نشط' : 'مكتمل';
+        defaultLabelEn = type == BadgeType.active ? 'Active' : 'Completed';
         break;
       case BadgeType.underReview:
       case BadgeType.pending:

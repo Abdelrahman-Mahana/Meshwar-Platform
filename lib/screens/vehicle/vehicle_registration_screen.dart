@@ -12,8 +12,10 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_chip.dart';
+import '../../data/models/user_model.dart';
 import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
+import '../driver/driver_onboarding_screens.dart';
 
 class VehicleRegistrationScreen extends StatefulWidget {
   const VehicleRegistrationScreen({super.key});
@@ -64,8 +66,6 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
   int _seatsCount = 3;
   bool _hasAC = true;
   bool _largeTrunk = true;
-  bool _drivingLicenseUploaded = !_isLiveMode;
-  bool _carLicenseUploaded = !_isLiveMode;
   bool _isSaving = false;
   String? _validationError;
 
@@ -264,7 +264,14 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = Provider.of<SettingsProvider?>(context);
+    final auth = Provider.of<AuthProvider?>(context);
     final isAr = settings?.isArabic ?? context.isArabic;
+    final idStatus =
+        auth?.user.idVerificationStatus ?? IdVerificationStatus.unverified;
+    final bool isVehicleApproved = (auth?.user.isVerified ?? false) &&
+        idStatus == IdVerificationStatus.verified;
+    final bool isPendingReview = idStatus == IdVerificationStatus.underReview;
+    final bool isRejected = idStatus == IdVerificationStatus.rejected;
 
     return Scaffold(
       backgroundColor: AppColors.slateBg,
@@ -295,13 +302,19 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Vehicle Approval Card
+                    // Vehicle Approval Card (strictly gated on Admin KYC approval)
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                        border: Border.all(color: AppColors.slateBorder),
+                        border: Border.all(
+                          color: isVehicleApproved
+                              ? AppColors.teal.withValues(alpha: 0.35)
+                              : isRejected
+                                  ? AppColors.danger.withValues(alpha: 0.35)
+                                  : AppColors.slateBorder,
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -309,12 +322,24 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                             width: 44,
                             height: 44,
                             decoration: BoxDecoration(
-                              color: AppColors.tealSurface,
+                              color: isVehicleApproved
+                                  ? AppColors.tealSurface
+                                  : isRejected
+                                      ? AppColors.dangerBg
+                                      : AppColors.badgeReviewBg,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Icon(
-                              Icons.check_circle_rounded,
-                              color: AppColors.teal,
+                            child: Icon(
+                              isVehicleApproved
+                                  ? Icons.check_circle_rounded
+                                  : isRejected
+                                      ? Icons.error_outline_rounded
+                                      : Icons.hourglass_top_rounded,
+                              color: isVehicleApproved
+                                  ? AppColors.teal
+                                  : isRejected
+                                      ? AppColors.danger
+                                      : AppColors.warning,
                               size: 24,
                             ),
                           ),
@@ -327,9 +352,21 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        isAr
-                                            ? 'مركبة معتمدة للرحلات'
-                                            : 'Approved Vehicle',
+                                        isVehicleApproved
+                                            ? (isAr
+                                                ? 'مركبة معتمدة للرحلات'
+                                                : 'Approved Vehicle')
+                                            : isPendingReview
+                                                ? (isAr
+                                                    ? 'بانتظار مراجعة الإدارة'
+                                                    : 'Pending Review')
+                                                : isRejected
+                                                    ? (isAr
+                                                        ? 'تم رفض التوثيق'
+                                                        : 'Verification Rejected')
+                                                    : (isAr
+                                                        ? 'مركبة غير موثقة بعد'
+                                                        : 'Unverified Vehicle'),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.title()
@@ -338,16 +375,40 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                     ),
                                     const SizedBox(width: 8),
                                     MashwarBadge(
-                                      type: BadgeType.verified,
-                                      customLabel: isAr ? 'معتمدة' : 'Verified',
+                                      type: isVehicleApproved
+                                          ? BadgeType.verified
+                                          : isPendingReview
+                                              ? BadgeType.underReview
+                                              : isRejected
+                                                  ? BadgeType.rejected
+                                                  : BadgeType.pending,
+                                      customLabel: isVehicleApproved
+                                          ? (isAr ? 'معتمدة' : 'Approved')
+                                          : isPendingReview
+                                              ? (isAr
+                                                  ? 'بانتظار المراجعة'
+                                                  : 'Pending Review')
+                                              : isRejected
+                                                  ? (isAr ? 'مرفوض' : 'Rejected')
+                                                  : (isAr
+                                                      ? 'غير موثقة'
+                                                      : 'Unverified'),
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
-                                  isAr
-                                      ? 'سيارتك مفعّلة لعرض المقاعد الشاغرة وتوصيل الطرود.'
-                                      : 'Your vehicle is active for carpool & parcel delivery.',
+                                  isVehicleApproved
+                                      ? (isAr
+                                          ? 'سيارتك مفعّلة لعرض المقاعد الشاغرة وتوصيل الطرود.'
+                                          : 'Your vehicle is active for carpool & parcel delivery.')
+                                      : isPendingReview
+                                          ? (isAr
+                                              ? 'تم استلام مستنداتك وتجري مراجعتها حالياً من فريق مشوار.'
+                                              : 'Your documents are under review by Mashwar Ops.')
+                                          : (isAr
+                                              ? 'ارفع الهوية ورخصة القيادة والاستمارة عبر خطوات التوثيق لتفعيل مركبتك.'
+                                              : 'Submit your QID, driving license, and Istamara for Admin approval.'),
                                   style: AppTypography.label(
                                     color: AppColors.textSecondary,
                                   ),
@@ -742,11 +803,16 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                       title: isAr
                           ? 'رخصة القيادة سارية'
                           : 'Valid Driving License',
-                      isUploaded: _drivingLicenseUploaded,
-                      onTap: () => setState(
-                        () =>
-                            _drivingLicenseUploaded = !_drivingLicenseUploaded,
-                      ),
+                      isApproved: isVehicleApproved,
+                      isPendingReview: isPendingReview,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                const DriverVerificationStepsScreen(),
+                          ),
+                        );
+                      },
                       isAr: isAr,
                     ),
                     const SizedBox(height: AppDimens.space12),
@@ -754,10 +820,16 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                       title: isAr
                           ? 'رخصة تسيير المركبة (استمارة)'
                           : 'Vehicle Registration License',
-                      isUploaded: _carLicenseUploaded,
-                      onTap: () => setState(
-                        () => _carLicenseUploaded = !_carLicenseUploaded,
-                      ),
+                      isApproved: isVehicleApproved,
+                      isPendingReview: isPendingReview,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                const DriverVerificationStepsScreen(),
+                          ),
+                        );
+                      },
                       isAr: isAr,
                     ),
 
@@ -832,62 +904,80 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
 
   Widget _buildLicenseTile({
     required String title,
-    required bool isUploaded,
+    required bool isApproved,
+    required bool isPendingReview,
     required VoidCallback onTap,
     required bool isAr,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(AppDimens.space16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-        border: Border.all(
-          color: isUploaded
-              ? AppColors.teal.withValues(alpha: 0.35)
-              : AppColors.slateBorder,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+      child: Container(
+        padding: const EdgeInsets.all(AppDimens.space16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+          border: Border.all(
+            color: isApproved
+                ? AppColors.teal.withValues(alpha: 0.35)
+                : AppColors.slateBorder,
+          ),
         ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: isUploaded ? AppColors.tealSurface : AppColors.slateBg,
-              borderRadius: BorderRadius.circular(10),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: isApproved
+                    ? AppColors.tealSurface
+                    : isPendingReview
+                        ? AppColors.badgeReviewBg
+                        : AppColors.slateBg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                isApproved
+                    ? Icons.verified_rounded
+                    : isPendingReview
+                        ? Icons.hourglass_top_rounded
+                        : Icons.file_upload_outlined,
+                color: isApproved
+                    ? AppColors.teal
+                    : isPendingReview
+                        ? AppColors.warning
+                        : AppColors.navy,
+                size: 20,
+              ),
             ),
-            child: Icon(
-              isUploaded
-                  ? Icons.verified_rounded
-                  : Icons.file_upload_outlined,
-              color: isUploaded ? AppColors.teal : AppColors.navy,
-              size: 20,
+            const SizedBox(width: AppDimens.space12),
+            Expanded(
+              child: Text(
+                title,
+                style: AppTypography.body()
+                    .copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+              ),
             ),
-          ),
-          const SizedBox(width: AppDimens.space12),
-          Expanded(
-            child: Text(
-              title,
-              style: AppTypography.body()
-                  .copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+            MashwarBadge(
+              type: isApproved
+                  ? BadgeType.verified
+                  : isPendingReview
+                      ? BadgeType.underReview
+                      : BadgeType.pending,
+              customLabel: isApproved
+                  ? (isAr ? 'معتمدة' : 'Approved')
+                  : isPendingReview
+                      ? (isAr ? 'بانتظار المراجعة' : 'Pending Review')
+                      : (isAr ? 'مطلوب الرفع' : 'Required'),
             ),
-          ),
-          MashwarBadge(
-            type: isUploaded ? BadgeType.verified : BadgeType.pending,
-            customLabel: isUploaded
-                ? (isAr ? 'موثقة' : 'Verified')
-                : (isAr ? 'مطلوب الرفع' : 'Required'),
-          ),
-          const SizedBox(width: 6),
-          IconButton(
-            icon: const Icon(
-              Icons.refresh_rounded,
+            const SizedBox(width: 6),
+            const Icon(
+              Icons.chevron_right_rounded,
               color: AppColors.navy,
               size: 20,
             ),
-            onPressed: onTap,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

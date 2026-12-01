@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:firebase_core/firebase_core.dart';
@@ -1062,9 +1064,61 @@ class EmergencySosSheet extends StatefulWidget {
 
 class _EmergencySosSheetState extends State<EmergencySosSheet> {
   bool _sentToContacts = false;
+  bool _loggedSosDispute = false;
   String? _dialerFallbackNotice;
 
+  /// Best-effort live write to `disputes/{id}` (`category: 'sos_emergency'`)
+  /// matching `isValidDispute` in `firestore.rules` so AdminDisputesScreen's
+  /// `SOS 999` priority filter immediately receives live emergency alerts.
+  Future<void> _logSosDisputeToFirestore(
+    BuildContext context, {
+    required String triggerAction,
+  }) async {
+    if (_loggedSosDispute) return;
+    if (!AppEnvironment.isFirebaseRuntimeActive || Firebase.apps.isEmpty) {
+      return;
+    }
+    try {
+      final fbUser = fb_auth.FirebaseAuth.instance.currentUser;
+      final auth = Provider.of<AuthProvider?>(context, listen: false);
+      final uid = fbUser?.uid ?? auth?.user.id.trim() ?? '';
+      if (uid.isEmpty || uid == 'guest' || fbUser == null) return;
+
+      _loggedSosDispute = true;
+      final rawName =
+          auth?.user.fullName.trim() ?? fbUser.displayName?.trim() ?? '';
+      final complainantName = rawName.length >= 2
+          ? rawName.substring(0, rawName.length > 100 ? 100 : rawName.length)
+          : 'MASHWAR User';
+      final phone = auth?.user.phone.trim() ?? '';
+      final disputeId = 'sos_${DateTime.now().toUtc().millisecondsSinceEpoch}';
+      final detailsText =
+          'SOS 999 Emergency triggered ($triggerAction) by $complainantName'
+          '${phone.isNotEmpty ? ' · Phone: $phone' : ''}';
+
+      await FirebaseFirestore.instance.collection('disputes').doc(disputeId).set({
+        'id': disputeId,
+        'type': 'ride',
+        'category': 'sos_emergency',
+        'complainantId': uid,
+        'complainantName': complainantName,
+        'parcelOrRideDetails': 'SOS 999 Emergency Alert — Immediate Ops Response',
+        'description': detailsText.length > 2000
+            ? detailsText.substring(0, 2000)
+            : detailsText,
+        'status': 'open',
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {
+      // Best-effort: never block emergency dialing or contact alert UX.
+    }
+  }
+
   Future<void> _callQatarEmergency999(BuildContext context, bool isAr) async {
+    unawaited(
+      _logSosDisputeToFirestore(context, triggerAction: 'call_999'),
+    );
     final messenger = ScaffoldMessenger.maybeOf(context);
     final uri = Uri(scheme: 'tel', path: '999');
     final launched = await launchMashwarExternalUri(uri);
@@ -1277,7 +1331,15 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
                 borderRadius: BorderRadius.circular(AppDimens.radiusButton),
               ),
             ),
-            onPressed: () => setState(() => _sentToContacts = true),
+            onPressed: () {
+              unawaited(
+                _logSosDisputeToFirestore(
+                  context,
+                  triggerAction: 'share_location_contacts',
+                ),
+              );
+              setState(() => _sentToContacts = true);
+            },
             icon: const Icon(Icons.share_location_rounded, size: 18),
             label: Text(
               isAr

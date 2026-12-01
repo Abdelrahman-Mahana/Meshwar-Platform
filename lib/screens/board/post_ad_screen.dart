@@ -13,6 +13,7 @@ import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../data/models/board_ad_model.dart';
 import '../../data/repositories/app_repositories.dart';
 import '../../data/repositories/contracts/i_maps_repository.dart';
+import '../../state/auth_provider.dart';
 import '../../state/board_provider.dart';
 import '../driver/publish_ride_screen.dart';
 import '../home/city_search_modal.dart';
@@ -540,8 +541,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
       computedDesc = _notesController.text.trim().isNotEmpty
           ? _notesController.text.trim()
           : (isAr
-              ? 'طلب توصيل ومشوار محلي موثق · الأجرة المقترحة: $price ر.ق'
-              : 'Verified local/school commute · Proposed fare: $price QAR');
+              ? 'طلب توصيل ومشوار محلي · الأجرة المقترحة: $price ر.ق'
+              : 'Local/school commute · Proposed fare: $price QAR');
     } else if (type == BoardAdType.errandService) {
       final customSrv = _customServiceController.text.trim();
       computedTimeText = _isOtherCategory && customSrv.isNotEmpty
@@ -581,6 +582,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
     }
 
     final resolvedExpiresAt = PostAdScreen.resolveAdExpiresAt(timeText);
+    final auth = Provider.of<AuthProvider?>(context, listen: false);
 
     board.postAd(
       type: type,
@@ -597,6 +599,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
           ? _notesController.text.trim()
           : null,
       isLadiesOnly: _ladiesOnly,
+      isVerified: auth?.user.isVerified ?? false,
       serviceSubTagAr: _isOtherCategory &&
               _customServiceController.text.trim().isNotEmpty
           ? _customServiceController.text.trim()
@@ -1258,8 +1261,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
           'type': BoardAdType.localTrip,
           'title': isAr ? 'عرض مشاوير وحضانات' : 'Offer Daily Rides',
           'subtitle': isAr
-              ? 'مسافر موثق لتوصيل المدارس والمشاوير اليومية'
-              : 'Verified daily & school rides',
+              ? 'عرض توصيل للمدارس والمشاوير اليومية المنتظمة'
+              : 'Offer daily & school commute rides',
           'pillar': MashwarServicePillar.sharedTrips,
         },
         {

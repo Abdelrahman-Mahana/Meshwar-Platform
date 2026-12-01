@@ -473,6 +473,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           offsetY: 12,
                           child: _buildThreeServicesShowcase(
                             context: context,
+                            admin: admin,
                             activeSite: activeSite,
                             isAr: isAr,
                             isDesktopThreeCol: isDesktopThreeCol,
@@ -557,32 +558,48 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildBroadcastBanner(AdminProvider admin, bool isAr) {
-    final isWarning = admin.broadcastBanner.severity == 'warning';
+    final banner = admin.broadcastBanner;
+    final message = banner.localizedMessage(isAr);
+    if (message.isEmpty) return const SizedBox.shrink();
+
+    final isUrgent = banner.isUrgent;
+    final isWarning = !isUrgent && banner.isWarning;
+    final bgColor = isUrgent
+        ? AppColors.dangerBg
+        : (isWarning ? AppColors.goldSurface : Colors.white);
+    final borderColor = isUrgent
+        ? AppColors.danger.withValues(alpha: 0.45)
+        : (isWarning
+            ? AppColors.gold.withValues(alpha: 0.45)
+            : AppColors.slateBorder);
+    final accentColor = isUrgent
+        ? AppColors.danger
+        : (isWarning ? AppColors.goldDark : AppColors.navy);
+
     return Container(
+      key: const ValueKey('home_broadcast_banner'),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isWarning ? AppColors.goldSurface : Colors.white,
+        color: bgColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isWarning
-              ? AppColors.gold.withValues(alpha: 0.45)
-              : AppColors.slateBorder,
-        ),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         children: [
           Icon(
-            Icons.campaign_rounded,
+            isUrgent
+                ? Icons.warning_amber_rounded
+                : Icons.campaign_rounded,
             size: 18,
-            color: isWarning ? AppColors.goldDark : AppColors.navy,
+            color: accentColor,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              isAr
-                  ? admin.broadcastBanner.messageAr
-                  : admin.broadcastBanner.messageEn,
-              style: AppTypography.body(color: AppColors.navy).copyWith(
+              message,
+              style: AppTypography.body(
+                color: isUrgent ? AppColors.danger : AppColors.navy,
+              ).copyWith(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -2007,22 +2024,60 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Section 4 — 3 Core Services Showcase:
+  bool _isServicePillarEnabled(AdminProvider? admin, List<String> codes) {
+    if (admin == null) return true;
+    final matching = admin.servicesCatalog
+        .where((s) => codes.contains(s.code) || codes.contains(s.id))
+        .toList();
+    if (matching.isEmpty) return true;
+    return matching.any((s) => s.isEnabled && !s.isMaintenance);
+  }
+
+  void _showServicePausedNotice(BuildContext context, bool isAr) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            isAr
+                ? 'هذه الخدمة متوقفة مؤقتاً من إدارة مشوار.'
+                : 'This service is temporarily paused by Mashwar Operations.',
+          ),
+          backgroundColor: AppColors.warning,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   /// Each card uses a 100% unique `1376x768` (`16:9`) photograph rendered at
   /// its exact native aspect ratio (`1376 / 768`) with ZERO dark overlay.
   Widget _buildThreeServicesShowcase({
     required BuildContext context,
+    required AdminProvider? admin,
     required SavedWorksite? activeSite,
     required bool isAr,
     required bool isDesktopThreeCol,
   }) {
+    final sharedTripsEnabled =
+        _isServicePillarEnabled(admin, const ['shared_seats', 'svc_shared_seats']);
+    final parcelsEnabled =
+        _isServicePillarEnabled(admin, const ['doc_parcel', 'svc_doc_parcel']);
+    final supplyEnabled = _isServicePillarEnabled(
+      admin,
+      const ['site_supply', 'store_errand', 'svc_site_supply', 'svc_store_errand'],
+    );
+
     final cards = <Widget>[
       // Pillar 1: Shared Trips & Empty Seats (`pillar_shared_trips.jpg` — unique!)
       _buildServicePillarCard(
         pillar: MashwarServicePillar.sharedTrips,
         imageAsset: 'assets/images/pillar_shared_trips.jpg',
-        badgeLabel: isAr ? 'مقاعد تشاركية' : 'Shared Seats',
-        badgeBg: AppColors.slateBg,
-        badgeFg: AppColors.navy,
+        badgeLabel: sharedTripsEnabled
+            ? (isAr ? 'مقاعد تشاركية' : 'Shared Seats')
+            : (isAr ? 'متوقف مؤقتاً' : 'Temporarily Paused'),
+        badgeBg:
+            sharedTripsEnabled ? AppColors.slateBg : AppColors.badgeReviewBg,
+        badgeFg: sharedTripsEnabled ? AppColors.navy : AppColors.warning,
         title: isAr ? 'سفر ومقاعد تشاركية' : 'Shared Trips & Empty Seats',
         benefit: isAr
             ? 'شارك مقاعد سيارتك الشاغرة أو احجز مقعداً مريحاً مع مسافر موثّق.'
@@ -2032,32 +2087,40 @@ class _HomeScreenState extends State<HomeScreen> {
             ? 'انشر رحلتك (مقاعد شاغرة)'
             : 'Publish Trip (Empty Seats)',
         primaryIcon: Icons.add_road_rounded,
-        onPrimary: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const PublishRideScreen()),
-          );
-        },
+        isEnabled: sharedTripsEnabled,
+        onPrimary: sharedTripsEnabled
+            ? () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PublishRideScreen()),
+                );
+              }
+            : () => _showServicePausedNotice(context, isAr),
         secondaryKey: const ValueKey('home_find_trip_cta'),
         secondaryLabel:
             isAr ? 'اطلب أو ابحث عن مقعد' : 'Find or Request a Seat',
         secondaryIcon: Icons.airline_seat_recline_normal_rounded,
-        onSecondary: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) =>
-                  const TripsAndParcelsHubScreen(initialTabIndex: 0),
-            ),
-          );
-        },
+        onSecondary: sharedTripsEnabled
+            ? () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const TripsAndParcelsHubScreen(initialTabIndex: 0),
+                  ),
+                );
+              }
+            : () => _showServicePausedNotice(context, isAr),
       ),
 
       // Pillar 2: Parcels & Items on the Way (`pillar_route_parcels.jpg` — unique!)
       _buildServicePillarCard(
         pillar: MashwarServicePillar.routeParcels,
         imageAsset: 'assets/images/pillar_route_parcels.jpg',
-        badgeLabel: isAr ? 'تأكيد بكود OTP' : 'Dual OTP Safe',
-        badgeBg: AppColors.tealSurface,
-        badgeFg: AppColors.tealDark,
+        badgeLabel: parcelsEnabled
+            ? (isAr ? 'تأكيد بكود OTP' : 'Dual OTP Safe')
+            : (isAr ? 'متوقف مؤقتاً' : 'Temporarily Paused'),
+        badgeBg:
+            parcelsEnabled ? AppColors.tealSurface : AppColors.badgeReviewBg,
+        badgeFg: parcelsEnabled ? AppColors.tealDark : AppColors.warning,
         title: isAr ? 'طرود وأغراض مع مسافر' : 'Parcels & Items on the Way',
         benefit: isAr
             ? 'أرسل الطرود والمستندات بسرعة مع مسافر متجه لنفس الوجهة بتأكيد OTP.'
@@ -2066,34 +2129,42 @@ class _HomeScreenState extends State<HomeScreen> {
         primaryLabel:
             isAr ? 'أرسل طرداً مع مسافر' : 'Send Parcel with Traveler',
         primaryIcon: Icons.local_shipping_outlined,
-        onPrimary: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const SendParcelScreen()),
-          );
-        },
+        isEnabled: parcelsEnabled,
+        onPrimary: parcelsEnabled
+            ? () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SendParcelScreen()),
+                );
+              }
+            : () => _showServicePausedNotice(context, isAr),
         secondaryKey: const ValueKey('home_browse_parcels_cta'),
         secondaryLabel:
             isAr ? 'طلبات الطرود في طريقك' : 'Parcel Requests on Route',
         secondaryIcon: Icons.inventory_2_outlined,
-        onSecondary: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const TripsAndParcelsHubScreen(
-                initialTabIndex: 1,
-                initialRequestFilter: 2,
-              ),
-            ),
-          );
-        },
+        onSecondary: parcelsEnabled
+            ? () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const TripsAndParcelsHubScreen(
+                      initialTabIndex: 1,
+                      initialRequestFilter: 2,
+                    ),
+                  ),
+                );
+              }
+            : () => _showServicePausedNotice(context, isAr),
       ),
 
       // Pillar 3: Smart Shopping, Supply & Tasks (`pillar_smart_supply.jpg` — unique!)
       _buildServicePillarCard(
         pillar: MashwarServicePillar.smartSupply,
         imageAsset: 'assets/images/pillar_smart_supply.jpg',
-        badgeLabel: isAr ? 'فاتورة موثّقة' : 'Verified Receipt',
-        badgeBg: AppColors.tealSurface,
-        badgeFg: AppColors.tealDark,
+        badgeLabel: supplyEnabled
+            ? (isAr ? 'فاتورة موثّقة' : 'Verified Receipt')
+            : (isAr ? 'متوقف مؤقتاً' : 'Temporarily Paused'),
+        badgeBg:
+            supplyEnabled ? AppColors.tealSurface : AppColors.badgeReviewBg,
+        badgeFg: supplyEnabled ? AppColors.tealDark : AppColors.warning,
         title: isAr ? 'شراء وتوريد ومهام خاصة' : 'Smart Shopping & Supply',
         benefit: isAr
             ? 'اطلب شراء وتوريد المواد والطلبات الخاصة بفاتورة موثّقة ورمز تسليم.'
@@ -2101,26 +2172,31 @@ class _HomeScreenState extends State<HomeScreen> {
         primaryKey: const ValueKey('home_create_request_cta'),
         primaryLabel: isAr ? 'إنشاء طلب توريد' : 'Create a Request',
         primaryIcon: Icons.add_task_rounded,
-        onPrimary: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => CreateWorkRequestScreen(
-                initialSavedWorksite: activeSite,
-              ),
-            ),
-          );
-        },
+        isEnabled: supplyEnabled,
+        onPrimary: supplyEnabled
+            ? () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CreateWorkRequestScreen(
+                      initialSavedWorksite: activeSite,
+                    ),
+                  ),
+                );
+              }
+            : () => _showServicePausedNotice(context, isAr),
         secondaryKey: const ValueKey('home_browse_requests_cta'),
         secondaryLabel:
             isAr ? 'تصفح الطلبات المتاحة' : 'Browse Available Requests',
         secondaryIcon: Icons.fact_check_outlined,
-        onSecondary: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const WorkRequestsFeedScreen(),
-            ),
-          );
-        },
+        onSecondary: supplyEnabled
+            ? () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const WorkRequestsFeedScreen(),
+                  ),
+                );
+              }
+            : () => _showServicePausedNotice(context, isAr),
       ),
     ];
 
@@ -2222,13 +2298,18 @@ class _HomeScreenState extends State<HomeScreen> {
     required String secondaryLabel,
     required IconData secondaryIcon,
     required VoidCallback onSecondary,
+    bool isEnabled = true,
   }) {
-    return MashwarHoverCard(
-      borderRadius: BorderRadius.circular(20),
-      backgroundColor: Colors.white,
-      borderColor: AppColors.slateBorder,
-      hoverBorderColor: AppColors.navy,
-      child: Column(
+    return Opacity(
+      opacity: isEnabled ? 1.0 : 0.72,
+      child: MashwarHoverCard(
+        borderRadius: BorderRadius.circular(20),
+        backgroundColor: Colors.white,
+        borderColor: isEnabled
+            ? AppColors.slateBorder
+            : AppColors.warning.withValues(alpha: 0.45),
+        hoverBorderColor: isEnabled ? AppColors.navy : AppColors.warning,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Full-size 16:9 (`1376x768`) natural photograph — ZERO dark overlay, ZERO cropping!
@@ -2302,67 +2383,69 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                SizedBox(
-                  height: 44,
-                  child: ElevatedButton.icon(
-                    key: primaryKey,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.navy,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  SizedBox(
+                    height: 44,
+                    child: ElevatedButton.icon(
+                      key: primaryKey,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            isEnabled ? AppColors.navy : AppColors.textSecondary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                    ),
-                    onPressed: onPrimary,
-                    icon: Icon(primaryIcon, size: 17, color: Colors.white),
-                    label: Text(
-                      primaryLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        color: Colors.white,
-                        fontFamily: 'Cairo',
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 42,
-                  child: OutlinedButton.icon(
-                    key: secondaryKey,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.navy,
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: AppColors.slateBorder),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: onSecondary,
-                    icon: Icon(secondaryIcon, size: 16, color: AppColors.navy),
-                    label: Text(
-                      secondaryLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12.5,
-                        color: AppColors.navy,
-                        fontFamily: 'Cairo',
+                      onPressed: onPrimary,
+                      icon: Icon(primaryIcon, size: 17, color: Colors.white),
+                      label: Text(
+                        primaryLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                          color: Colors.white,
+                          fontFamily: 'Cairo',
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 42,
+                    child: OutlinedButton.icon(
+                      key: secondaryKey,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.navy,
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: AppColors.slateBorder),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: onSecondary,
+                      icon: Icon(secondaryIcon, size: 16, color: AppColors.navy),
+                      label: Text(
+                        secondaryLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12.5,
+                          color: AppColors.navy,
+                          fontFamily: 'Cairo',
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

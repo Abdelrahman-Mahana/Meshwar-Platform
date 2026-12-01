@@ -962,8 +962,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               scrollable: false,
               showcaseBadge: isAr ? 'ملفك الشخصي' : 'Your Profile',
               showcaseTitle: isAr
-                  ? 'هوية موثوقة ومصممة للرحلات والخدمات'
-                  : 'Verified profile tailored for seamless journeys',
+                  ? 'أكمل ملفك الشخصي لتجربة تنقل سلسة'
+                  : 'Complete your profile for seamless journeys',
               showcaseSubtitle: isAr
                   ? 'اختر بلديتك ورقم تواصلك ليظهر لك أقرب المسافرين والخدمات في الدوحة ولوسيل والخور والوكرة.'
                   : 'Complete your municipality and contact details so travelers & services match you faster.',

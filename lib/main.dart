@@ -178,7 +178,15 @@ class _MashwarAppState extends State<MashwarApp> {
     }
 
     _adminProvider = AdminProvider();
-    _startLiveConsumerConfigIfNeeded();
+    if (_shouldBootAdminPortal()) {
+      Future.microtask(() async {
+        if (mounted) {
+          await _adminProvider.restoreStaffSession();
+        }
+      });
+    } else {
+      _startLiveConsumerConfigIfNeeded();
+    }
 
     _syncSessionProviders(
       uid: initialUser.id,
@@ -240,6 +248,7 @@ class _MashwarAppState extends State<MashwarApp> {
       fullName: user.fullName,
     );
     _syncLinkedBoardCatalogs();
+    _startLiveConsumerConfigIfNeeded();
   }
 
   @override
@@ -319,8 +328,42 @@ class _MashwarAppState extends State<MashwarApp> {
         ChangeNotifierProvider<ChatProvider>.value(value: _effectiveChat),
         ChangeNotifierProvider<AdminProvider>.value(value: _adminProvider),
       ],
-      child: Consumer2<SettingsProvider, AdminProvider>(
-        builder: (context, settings, admin, child) {
+      child: Consumer3<SettingsProvider, AdminProvider, AuthProvider>(
+        builder: (context, settings, admin, auth, child) {
+          final isMaintenanceGate = !openAdminAtBoot &&
+              _startupError == null &&
+              admin.isMaintenanceMode;
+          final isLoggedIn = auth.isAuthenticated ||
+              auth.status == AuthStatus.profileCreated;
+          final isSuspendedGate = !openAdminAtBoot &&
+              _startupError == null &&
+              isLoggedIn &&
+              auth.isAccountSuspended;
+
+          final banner = admin.broadcastBanner;
+          final maintenanceMsgAr =
+              banner.isEnabled && banner.messageAr.trim().isNotEmpty
+                  ? banner.messageAr
+                  : null;
+          final maintenanceMsgEn =
+              banner.isEnabled && banner.messageEn.trim().isNotEmpty
+                  ? banner.messageEn
+                  : null;
+
+          Widget buildMaintenance() => MaintenanceScreen(
+                messageAr: maintenanceMsgAr,
+                messageEn: maintenanceMsgEn,
+                onRetry: () {
+                  admin.stopConsumerConfigStream();
+                  admin.startConsumerConfigStream();
+                },
+              );
+
+          Widget buildSuspended() => AccountSuspendedScreen(
+                reason: auth.suspensionReason,
+                onSignOut: () => auth.logout(),
+              );
+
           final Widget homeWidget;
           if (_startupError != null && !openAdminAtBoot) {
             homeWidget = ServiceUnavailableScreen(
@@ -330,13 +373,10 @@ class _MashwarAppState extends State<MashwarApp> {
             );
           } else if (openAdminAtBoot) {
             homeWidget = const AdminShell();
-          } else if (_isLiveFirebaseMode && admin.isMaintenanceMode) {
-            homeWidget = MaintenanceScreen(
-              onRetry: () {
-                admin.stopConsumerConfigStream();
-                admin.startConsumerConfigStream();
-              },
-            );
+          } else if (isMaintenanceGate) {
+            homeWidget = buildMaintenance();
+          } else if (isSuspendedGate) {
+            homeWidget = buildSuspended();
           } else {
             homeWidget = const SplashScreen();
           }
@@ -355,6 +395,15 @@ class _MashwarAppState extends State<MashwarApp> {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
+            builder: (ctx, navigatorChild) {
+              if (isMaintenanceGate) {
+                return buildMaintenance();
+              }
+              if (isSuspendedGate) {
+                return buildSuspended();
+              }
+              return navigatorChild ?? const SizedBox.shrink();
+            },
             routes: {
               '/admin': (_) => const AdminShell(),
               '/admin-login': (_) => const AdminLoginScreen(),

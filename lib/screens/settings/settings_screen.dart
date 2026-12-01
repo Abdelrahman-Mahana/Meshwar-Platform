@@ -327,25 +327,39 @@ class SettingsScreen extends StatelessWidget {
                     icon: Icons.badge_outlined,
                     iconColor: AppColors.teal,
                     title: isAr ? 'توثيق البطاقة الشخصية القطرية (QID)' : 'Qatar ID (QID) Verification',
-                    subtitle: user.nationalId != null
-                        ? (isAr ? 'البطاقة القطرية: ${user.nationalId}' : 'QID: ${user.nationalId}')
-                        : (isAr ? 'إلزامي للأمان ومطابقة بيانات الهوية' : 'Mandatory for safety compliance'),
+                    subtitle: user.idVerificationStatus == IdVerificationStatus.rejected
+                        ? ((user.idRejectionReason?.trim().isNotEmpty ?? false)
+                            ? (isAr
+                                ? 'مرفوض: ${user.idRejectionReason!.trim()} · اضغط لإعادة التقديم'
+                                : 'Rejected: ${user.idRejectionReason!.trim()} · Tap to resubmit')
+                            : (isAr
+                                ? 'تم رفض المستندات · اضغط لإعادة التقديم'
+                                : 'Documents rejected · Tap to resubmit'))
+                        : (user.nationalId != null
+                            ? (isAr ? 'البطاقة القطرية: ${user.nationalId}' : 'QID: ${user.nationalId}')
+                            : (isAr ? 'إلزامي للأمان ومطابقة بيانات الهوية' : 'Mandatory for safety compliance')),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (user.idVerificationStatus == IdVerificationStatus.verified)
+                        if (user.isVerified &&
+                            user.idVerificationStatus == IdVerificationStatus.verified)
                           MashwarBadge(
                             type: BadgeType.verified,
                             customLabel: isAr ? 'موثق' : 'Verified',
                           )
                         else if (user.idVerificationStatus == IdVerificationStatus.underReview)
                           MashwarBadge(
-                            type: BadgeType.pending,
+                            type: BadgeType.underReview,
                             customLabel: isAr ? 'قيد المراجعة' : 'Under Review',
+                          )
+                        else if (user.idVerificationStatus == IdVerificationStatus.rejected)
+                          MashwarBadge(
+                            type: BadgeType.rejected,
+                            customLabel: isAr ? 'مرفوض' : 'Rejected',
                           )
                         else
                           MashwarBadge(
-                            type: BadgeType.rejected,
+                            type: BadgeType.pending,
                             customLabel: isAr ? 'غير موثق' : 'Unverified',
                           ),
                         const SizedBox(width: 4),

@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,8 +15,11 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_chip.dart';
+import '../../data/models/user_model.dart';
+import '../../data/services/media_upload_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
+import '../auth/id_verification_screen.dart';
 import '../safety/safety_screens.dart';
 import 'publish_ride_screen.dart';
 
@@ -243,56 +247,209 @@ class DriverVerificationStepsScreen extends StatefulWidget {
 
 class _DriverVerificationStepsScreenState
     extends State<DriverVerificationStepsScreen> {
-  int _completedSteps = 2;
-  bool _isCameraMode = false;
-  bool _isReady = false;
+  String? _licenseFrontUrl;
+  String? _licenseBackUrl;
+  String? _carFrontUrl;
+  String _carModel = '';
+  String _carPlate = '';
+  bool _isUploadingDoc = false;
+  bool _isSubmitting = false;
 
-  void _triggerCapture() {
-    setState(() => _isCameraMode = true);
-  }
-
-  void _confirmCapture() {
-    setState(() {
-      _isCameraMode = false;
-      _completedSteps = 5;
-      _isReady = true;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _hydrateVehicleDetails();
     });
   }
 
-  Future<void> _submitDriverVerificationToFirestore(
-    AuthProvider? auth,
-    bool isAr,
-  ) async {
-    if (Firebase.apps.isEmpty) return;
-    try {
-      final fbUser = fb_auth.FirebaseAuth.instance.currentUser;
-      final uid = fbUser?.uid ?? auth?.user.id ?? '';
-      if (uid.isEmpty || uid == 'guest' || fbUser == null) return;
+  Future<void> _hydrateVehicleDetails() async {
+    if (!mounted) return;
+    final auth = Provider.of<AuthProvider?>(context, listen: false);
+    String model = '';
+    String plate = '';
 
-      final db = FirebaseFirestore.instance;
-      String carModel = 'تويوتا كامري 2024';
-      String carPlate = 'قطر 482910';
+    final tripVibe = auth?.user.tripVibe?.trim() ?? '';
+    if (tripVibe.isNotEmpty) {
+      final parts = tripVibe.split('·').map((e) => e.trim()).toList();
+      if (parts.isNotEmpty && parts[0].isNotEmpty) {
+        model = parts[0];
+      }
+      if (parts.length >= 3 && parts[2].isNotEmpty) {
+        plate = parts[2];
+      }
+    }
+
+    if (model.isEmpty || plate.isEmpty) {
       try {
         final prefs = await SharedPreferences.getInstance()
             .timeout(const Duration(milliseconds: 200));
-        final savedModel = prefs.getString('mashwar_vehicle_model')?.trim();
-        if (savedModel != null && savedModel.isNotEmpty) {
-          carModel = savedModel;
+        final savedModel = prefs.getString('mashwar_vehicle_model')?.trim() ?? '';
+        final savedLetters =
+            prefs.getString('mashwar_vehicle_plate_letters')?.trim() ?? '';
+        final savedNumbers =
+            prefs.getString('mashwar_vehicle_plate_numbers')?.trim() ?? '';
+        if (model.isEmpty && savedModel.isNotEmpty) {
+          model = savedModel;
+        }
+        if (plate.isEmpty && savedNumbers.isNotEmpty) {
+          plate = savedLetters.isNotEmpty
+              ? '$savedLetters $savedNumbers'
+              : savedNumbers;
         }
       } catch (_) {}
+    }
 
-      final tripVibe = auth?.user.tripVibe?.trim() ?? '';
-      if (tripVibe.isNotEmpty) {
-        final parts = tripVibe.split('·').map((e) => e.trim()).toList();
-        if (parts.isNotEmpty && parts[0].isNotEmpty) {
-          carModel = parts[0];
-        }
-        if (parts.length >= 3 && parts[2].isNotEmpty) {
-          carPlate = parts[2];
-        }
+    if (!mounted) return;
+    setState(() {
+      _carModel = model;
+      _carPlate = plate;
+    });
+  }
+
+  bool _isQidStepDone(AuthProvider? auth) {
+    final user = auth?.user;
+    if (user == null) return false;
+    final hasQidPhotos = (user.idFrontImage?.trim().isNotEmpty ?? false) &&
+        (user.idBackImage?.trim().isNotEmpty ?? false);
+    return hasQidPhotos ||
+        user.idVerificationStatus == IdVerificationStatus.underReview ||
+        user.idVerificationStatus == IdVerificationStatus.verified;
+  }
+
+  bool get _hasVehicleSpecs =>
+      _carModel.trim().length >= 2 && _carPlate.trim().length >= 3;
+
+  Future<void> _uploadDriverDoc({
+    required String docType,
+    required bool isAr,
+  }) async {
+    if (_isUploadingDoc) return;
+    final auth = Provider.of<AuthProvider?>(context, listen: false);
+    final fbUid = Firebase.apps.isNotEmpty
+        ? fb_auth.FirebaseAuth.instance.currentUser?.uid
+        : null;
+    final uid = (fbUid != null && fbUid.isNotEmpty)
+        ? fbUid
+        : (auth?.user.id.trim() ?? '');
+    if (uid.isEmpty || uid == 'guest') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isAr
+                ? 'يرجى تسجيل الدخول أولاً لرفع المستندات.'
+                : 'Please sign in first to upload documents.',
+          ),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isUploadingDoc = true);
+    try {
+      final picked = await MediaUploadService.instance.pickImage(
+        source: ImageSource.gallery,
+      );
+      if (picked == null) {
+        if (mounted) setState(() => _isUploadingDoc = false);
+        return;
       }
+      final bytes = await picked.readAsBytes();
+      final ts = DateTime.now().toUtc().millisecondsSinceEpoch;
+      final cleanName = picked.name.trim().isNotEmpty
+          ? picked.name.trim()
+          : '${docType}_$ts.jpg';
+      final ext = cleanName.contains('.')
+          ? cleanName.split('.').last.toLowerCase()
+          : 'jpg';
+      final safeExt = const {'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'}
+              .contains(ext)
+          ? (ext == 'jpeg' ? 'jpg' : ext)
+          : 'jpg';
+      final result = await MediaUploadService.instance.uploadToPath(
+        storagePath: '/driver_verifications/$uid/${docType}_$ts.$safeExt',
+        bytes: bytes,
+        fileName: '${docType}_$ts.$safeExt',
+        mimeType: picked.mimeType,
+        allowDevMocks: auth?.isDevMockAuthEnabled ?? false,
+        customMetadata: {'docType': docType, 'uid': uid},
+      );
+      if (!mounted) return;
+      setState(() {
+        if (docType == 'license_front') {
+          _licenseFrontUrl = result.downloadUrl;
+        } else if (docType == 'license_back') {
+          _licenseBackUrl = result.downloadUrl;
+        } else if (docType == 'car_front') {
+          _carFrontUrl = result.downloadUrl;
+        }
+        _isUploadingDoc = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isAr ? 'تم رفع المستند بنجاح.' : 'Document uploaded successfully.',
+          ),
+          backgroundColor: AppColors.teal,
+        ),
+      );
+    } on MediaUploadException catch (e) {
+      if (!mounted) return;
+      setState(() => _isUploadingDoc = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isAr ? e.messageAr : e.messageEn),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isUploadingDoc = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isAr
+                ? 'تعذر رفع المستند. يرجى المحاولة مرة أخرى.'
+                : 'Could not upload document. Please try again.',
+          ),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+    }
+  }
 
-      final rawName = auth?.user.fullName.trim() ?? fbUser.displayName?.trim() ?? '';
+  Future<bool> _submitDriverVerificationToFirestore(
+    AuthProvider? auth,
+    bool isAr,
+  ) async {
+    final model = _carModel.trim();
+    final plate = _carPlate.trim();
+    if (model.length < 2 || plate.length < 3) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isAr
+                  ? 'يرجى إدخال نوع المركبة ورقم اللوحة أولاً.'
+                  : 'Please enter your vehicle make/model and plate number first.',
+            ),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+      return false;
+    }
+
+    if (Firebase.apps.isEmpty) return true;
+    try {
+      final fbUser = fb_auth.FirebaseAuth.instance.currentUser;
+      final uid = fbUser?.uid ?? auth?.user.id ?? '';
+      if (uid.isEmpty || uid == 'guest' || fbUser == null) return false;
+
+      final db = FirebaseFirestore.instance;
+      final rawName =
+          auth?.user.fullName.trim() ?? fbUser.displayName?.trim() ?? '';
       final driverName = rawName.length >= 2
           ? rawName.substring(0, rawName.length > 100 ? 100 : rawName.length)
           : (isAr ? 'سائق مشوار' : 'Mashwar Driver');
@@ -300,132 +457,114 @@ class _DriverVerificationStepsScreenState
       final governorate = rawGov.isNotEmpty
           ? rawGov.substring(0, rawGov.length > 50 ? 50 : rawGov.length)
           : 'الدوحة';
+      final nationalId = auth?.user.nationalId?.trim() ?? '';
 
-      final primaryDocRef = db.collection('driver_verifications').doc(uid);
-      final existingPrimary = await primaryDocRef.get();
-      final targetDocRef = existingPrimary.exists
-          ? db
-              .collection('driver_verifications')
-              .doc('${uid}_${DateTime.now().millisecondsSinceEpoch}')
-          : primaryDocRef;
-
-      await targetDocRef.set({
-        'id': targetDocRef.id,
+      // Single canonical document driver_verifications/{uid} (no duplicate docs)
+      final canonicalDocRef = db.collection('driver_verifications').doc(uid);
+      final payload = <String, dynamic>{
+        'id': uid,
         'driverId': uid,
         'driverName': driverName,
         'governorate': governorate,
-        'carModel': carModel.substring(0, carModel.length > 100 ? 100 : carModel.length),
-        'carPlate': carPlate.substring(0, carPlate.length > 50 ? 50 : carPlate.length),
+        'carModel': model.substring(0, model.length > 100 ? 100 : model.length),
+        'carPlate': plate.substring(0, plate.length > 50 ? 50 : plate.length),
         'licenseExpiryDate': '2027-12-31',
+        if (nationalId.isNotEmpty) 'nationalId': nationalId,
+        if (_licenseFrontUrl != null && _licenseFrontUrl!.isNotEmpty)
+          'licenseFrontImage': _licenseFrontUrl,
+        if (_licenseBackUrl != null && _licenseBackUrl!.isNotEmpty)
+          'licenseBackImage': _licenseBackUrl,
+        if (_carFrontUrl != null && _carFrontUrl!.isNotEmpty)
+          'carFrontImage': _carFrontUrl,
         'status': 'underReview',
         'submittedAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
-      });
+      };
+      await canonicalDocRef.set(payload);
 
-      await db.collection('users').doc(uid).update({
-        'idVerificationStatus': 'underReview',
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    } catch (_) {
-      // Keep onboarding navigation resilient offline or in headless test environments.
+      await db.collection('users').doc(uid).set(
+        {
+          'idVerificationStatus': 'underReview',
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+      return true;
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isAr
+                  ? 'تعذر إرسال طلب التوثيق حالياً. حاول مرة أخرى.'
+                  : 'Could not submit verification right now. Please try again.',
+            ),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+      return false;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final settings = Provider.of<SettingsProvider?>(context);
+    final auth = Provider.of<AuthProvider?>(context);
     final isAr = settings?.isArabic ?? context.isArabic;
 
-    if (_isCameraMode) {
-      return Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(
-          child: Column(
-            children: [
-              AppBar(
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                leading: IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white),
-                  onPressed: () => setState(() => _isCameraMode = false),
-                ),
-                title: Text(
-                  isAr ? 'رخصة السيارة' : 'Vehicle License',
-                  style: AppTypography.title(color: Colors.white),
-                ),
-              ),
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimens.space24,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 320),
-                  child: Container(
-                    width: double.infinity,
-                    height: 200,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.gold, width: 2),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Center(
-                      child: Text(
-                        isAr
-                            ? 'صوّر وجه الرخصة داخل الإطار'
-                            : 'Fit document inside frame',
-                        style: AppTypography.bodySecondary(
-                          color: Colors.white70,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  isAr
-                      ? 'تأكد من وضوح الصورة وتجنب الانعكاسات'
-                      : 'Ensure clear lighting without glare',
-                  style: AppTypography.label(color: Colors.white70),
-                ),
-              ),
-              const Spacer(),
-              GestureDetector(
-                key: const ValueKey('driver_verif_shutter_btn'),
-                onTap: _confirmCapture,
-                child: Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 4),
-                  ),
-                  child: Center(
-                    child: Container(
-                      width: 54,
-                      height: 54,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 32),
-            ],
+    final bool qidDone = _isQidStepDone(auth);
+    final bool drivingLicenseDone = _licenseFrontUrl != null;
+    final bool istamaraDone = _licenseBackUrl != null;
+    final bool carSpecsDone = _hasVehicleSpecs;
+    final bool carPhotoDone = _carFrontUrl != null;
+
+    final int completedSteps = (qidDone ? 1 : 0) +
+        (drivingLicenseDone ? 1 : 0) +
+        (istamaraDone ? 1 : 0) +
+        (carSpecsDone ? 1 : 0) +
+        (carPhotoDone ? 1 : 0);
+
+    final bool isReady =
+        qidDone && drivingLicenseDone && istamaraDone && carSpecsDone;
+
+    VoidCallback? nextStepAction;
+    String nextStepLabel;
+    if (!qidDone) {
+      nextStepLabel =
+          isAr ? 'ابدأ: توثيق البطاقة القطرية (QID)' : 'Next: Verify Qatar ID (QID)';
+      nextStepAction = () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => const IdVerificationScreen(isOnboarding: false),
           ),
-        ),
-      );
+        );
+        if (mounted) setState(() {});
+      };
+    } else if (!drivingLicenseDone) {
+      nextStepLabel =
+          isAr ? 'التالي: رفع رخصة القيادة' : 'Next: Upload Driving License';
+      nextStepAction =
+          () => _uploadDriverDoc(docType: 'license_front', isAr: isAr);
+    } else if (!istamaraDone) {
+      nextStepLabel =
+          isAr ? 'التالي: رفع رخصة السيارة (الاستمارة)' : 'Next: Upload Vehicle Istamara';
+      nextStepAction =
+          () => _uploadDriverDoc(docType: 'license_back', isAr: isAr);
+    } else if (!carSpecsDone) {
+      nextStepLabel =
+          isAr ? 'التالي: إدخال بيانات السيارة' : 'Next: Enter Car Details';
+      nextStepAction = () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => const DriverCarDetailsScreen(),
+          ),
+        );
+        await _hydrateVehicleDetails();
+      };
+    } else {
+      nextStepLabel = isAr ? 'إرسال للمراجعة' : 'Submit for Review';
+      nextStepAction = null;
     }
 
     return Scaffold(
@@ -468,16 +607,16 @@ class _DriverVerificationStepsScreenState
                                 Expanded(
                                   child: Text(
                                     isAr
-                                        ? '$_completedSteps من 5 خطوات'
-                                        : '$_completedSteps of 5 steps completed',
+                                        ? '$completedSteps من 5 خطوات'
+                                        : '$completedSteps of 5 steps completed',
                                     style: AppTypography.title()
                                         .copyWith(fontSize: 16),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                if (_isReady)
+                                if (isReady)
                                   MashwarBadge(
-                                    type: BadgeType.verified,
+                                    type: BadgeType.active,
                                     customLabel: isAr ? 'جاهز للإرسال' : 'Ready',
                                   )
                                 else
@@ -491,12 +630,18 @@ class _DriverVerificationStepsScreenState
                             const SizedBox(height: 6),
                             Text(
                               isAr
-                                  ? 'سنراجع بياناتك خلال 24 ساعة بعد الإرسال'
-                                  : 'We review your documents within 24 hours',
+                                  ? 'ارفع مستنداتك الحقيقية ليراجعها فريق مشوار خلال 24 ساعة قبل منح شارة التوثيق.'
+                                  : 'Upload your real documents for Mashwar Ops review within 24 hours before verification is granted.',
                               style: AppTypography.label(
                                 color: AppColors.textSecondary,
                               ),
                             ),
+                            if (_isUploadingDoc) ...[
+                              const SizedBox(height: 12),
+                              const LinearProgressIndicator(
+                                color: AppColors.teal,
+                              ),
+                            ],
                             const SizedBox(height: AppDimens.space20),
 
                             Material(
@@ -516,8 +661,19 @@ class _DriverVerificationStepsScreenState
                                     isAr
                                         ? 'البطاقة الشخصية القطرية (QID)'
                                         : 'Qatar ID (QID)',
-                                    isDone: true,
+                                    isDone: qidDone,
                                     isAr: isAr,
+                                    onTap: () async {
+                                      await Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const IdVerificationScreen(
+                                            isOnboarding: false,
+                                          ),
+                                        ),
+                                      );
+                                      if (mounted) setState(() {});
+                                    },
                                   ),
                                   const Divider(
                                     height: 1,
@@ -525,18 +681,12 @@ class _DriverVerificationStepsScreenState
                                   ),
                                   _buildStepTile(
                                     isAr ? 'رخصة القيادة' : 'Driving License',
-                                    isDone: true,
+                                    isDone: drivingLicenseDone,
                                     isAr: isAr,
-                                  ),
-                                  const Divider(
-                                    height: 1,
-                                    color: AppColors.slateBorder,
-                                  ),
-                                  _buildStepTile(
-                                    isAr ? 'رخصة السيارة' : 'Car License',
-                                    isDone: _completedSteps >= 3,
-                                    isAr: isAr,
-                                    onTap: _triggerCapture,
+                                    onTap: () => _uploadDriverDoc(
+                                      docType: 'license_front',
+                                      isAr: isAr,
+                                    ),
                                   ),
                                   const Divider(
                                     height: 1,
@@ -544,9 +694,28 @@ class _DriverVerificationStepsScreenState
                                   ),
                                   _buildStepTile(
                                     isAr
-                                        ? 'صور ومواصفات السيارة'
-                                        : 'Car Photos & Specs',
-                                    isDone: _completedSteps >= 4,
+                                        ? 'رخصة السيارة (الاستمارة)'
+                                        : 'Vehicle License (Istamara)',
+                                    isDone: istamaraDone,
+                                    isAr: isAr,
+                                    onTap: () => _uploadDriverDoc(
+                                      docType: 'license_back',
+                                      isAr: isAr,
+                                    ),
+                                  ),
+                                  const Divider(
+                                    height: 1,
+                                    color: AppColors.slateBorder,
+                                  ),
+                                  _buildStepTile(
+                                    carSpecsDone
+                                        ? (isAr
+                                            ? 'بيانات السيارة ($_carModel · $_carPlate)'
+                                            : 'Car Specs ($_carModel · $_carPlate)')
+                                        : (isAr
+                                            ? 'مواصفات ورقم لوحة السيارة'
+                                            : 'Car Specs & Plate Number'),
+                                    isDone: carSpecsDone,
                                     isAr: isAr,
                                     onTap: () async {
                                       await Navigator.of(context).push(
@@ -555,9 +724,7 @@ class _DriverVerificationStepsScreenState
                                               const DriverCarDetailsScreen(),
                                         ),
                                       );
-                                      if (mounted && _completedSteps < 4) {
-                                        setState(() => _completedSteps = 4);
-                                      }
+                                      await _hydrateVehicleDetails();
                                     },
                                   ),
                                   const Divider(
@@ -566,11 +733,14 @@ class _DriverVerificationStepsScreenState
                                   ),
                                   _buildStepTile(
                                     isAr
-                                        ? 'سيلفي للتحقق'
-                                        : 'Verification Selfie',
-                                    isDone: _completedSteps >= 5,
+                                        ? 'صورة أمامية للمركبة (اختياري)'
+                                        : 'Vehicle Front Photo (Optional)',
+                                    isDone: carPhotoDone,
                                     isAr: isAr,
-                                    onTap: _triggerCapture,
+                                    onTap: () => _uploadDriverDoc(
+                                      docType: 'car_front',
+                                      isAr: isAr,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -581,48 +751,51 @@ class _DriverVerificationStepsScreenState
                     ),
                     const SizedBox(height: AppDimens.space16),
 
-                    if (_isReady) ...[
+                    if (isReady) ...[
                       MashwarButton(
                         key: const ValueKey('driver_verif_submit_btn'),
                         text: isAr ? 'إرسال للمراجعة' : 'Submit for Review',
-                        onPressed: () {
-                          final auth = Provider.of<AuthProvider?>(
-                            context,
-                            listen: false,
-                          );
-                          if (auth != null) {
-                            final currentOcc =
-                                auth.user.occupation?.trim() ?? '';
-                            if (!currentOcc.contains('كابتن') &&
-                                !currentOcc.contains('Driver')) {
-                              auth.updateProfile(
-                                occupation: currentOcc.isNotEmpty
-                                    ? '$currentOcc · سائق قيد المراجعة'
-                                    : (isAr
-                                        ? 'سائق قيد المراجعة'
-                                        : 'Driver Under Review'),
-                              );
-                            }
-                          }
-                          unawaited(
-                            _submitDriverVerificationToFirestore(auth, isAr),
-                          );
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (_) => const DriverStatusScreen(
-                                statusType: DriverStatusType.underReview,
-                              ),
-                            ),
-                          );
-                        },
+                        isLoading: _isSubmitting,
+                        onPressed: _isSubmitting
+                            ? null
+                            : () async {
+                                setState(() => _isSubmitting = true);
+                                final ok =
+                                    await _submitDriverVerificationToFirestore(
+                                  auth,
+                                  isAr,
+                                );
+                                if (!mounted) return;
+                                setState(() => _isSubmitting = false);
+                                if (!ok) return;
+                                if (auth != null) {
+                                  final currentOcc =
+                                      auth.user.occupation?.trim() ?? '';
+                                  if (!currentOcc.contains('كابتن') &&
+                                      !currentOcc.contains('Driver')) {
+                                    auth.updateProfile(
+                                      occupation: currentOcc.isNotEmpty
+                                          ? '$currentOcc · سائق قيد المراجعة'
+                                          : (isAr
+                                              ? 'سائق قيد المراجعة'
+                                              : 'Driver Under Review'),
+                                    );
+                                  }
+                                }
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (_) => const DriverStatusScreen(
+                                      statusType: DriverStatusType.underReview,
+                                    ),
+                                  ),
+                                );
+                              },
                       ),
                     ] else ...[
                       MashwarButton(
                         key: const ValueKey('driver_verif_continue_btn'),
-                        text: isAr
-                            ? 'كمّل: رخصة السيارة'
-                            : 'Continue: Car License',
-                        onPressed: _triggerCapture,
+                        text: nextStepLabel,
+                        onPressed: _isUploadingDoc ? null : nextStepAction,
                       ),
                     ],
                   ],

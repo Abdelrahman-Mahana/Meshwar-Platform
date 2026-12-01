@@ -15,6 +15,7 @@ import '../../core/widgets/mashwar_handover_qr_panel.dart';
 import '../../data/mock_data.dart';
 import '../../data/models/board_ad_model.dart';
 import '../../data/services/google_maps_service.dart';
+import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
 import '../chat/chat_screen.dart';
 import '../safety/safety_screens.dart';
@@ -1002,15 +1003,39 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
           const SizedBox(height: 14),
 
           // Step 1
-          _buildStageRow(
-            number: '1',
-            isDone: true,
-            title: isAr
-                ? 'توثيق الهوية بالبطاقة القطرية (QID) للطرفين'
-                : 'Mutual Qatar ID (QID) Verification',
-            subtitle: isAr
-                ? '${ad.authorName} & عبدالرحمن المهنا · كلاهما موثق برقم قطري'
-                : '${ad.authorName} & Abdelrahman · Both QID Verified',
+          Builder(
+            builder: (ctx) {
+              final auth = Provider.of<AuthProvider?>(ctx);
+              final userVerified = auth?.user.isVerified ?? false;
+              final authorVerified = ad.isVerified;
+              final bothVerified = userVerified && authorVerified;
+              final currentName = (auth?.user.fullName.trim().isNotEmpty ?? false)
+                  ? auth!.user.fullName.trim()
+                  : (isAr ? 'حسابك' : 'Your Account');
+              final verificationSubtitle = bothVerified
+                  ? (isAr
+                      ? '${ad.authorName} و $currentName · كلاهما موثق برقم قطري'
+                      : '${ad.authorName} & $currentName · Both QID Verified')
+                  : userVerified
+                      ? (isAr
+                          ? '$currentName موثق · الطرف الآخر بانتظار توثيق الهوية'
+                          : '$currentName verified · Counterparty pending QID verification')
+                      : authorVerified
+                          ? (isAr
+                              ? '${ad.authorName} موثق · يرجى إكمال توثيق هويتك بالبطاقة القطرية'
+                              : '${ad.authorName} verified · Complete your QID verification')
+                          : (isAr
+                              ? 'بانتظار توثيق الهوية بالبطاقة القطرية وموافقة الإدارة'
+                              : 'Pending QID submission & Mashwar Admin verification');
+              return _buildStageRow(
+                number: '1',
+                isDone: bothVerified,
+                title: isAr
+                    ? 'توثيق الهوية بالبطاقة القطرية (QID) للطرفين'
+                    : 'Mutual Qatar ID (QID) Verification',
+                subtitle: verificationSubtitle,
+              );
+            },
           ),
 
           // Step 2

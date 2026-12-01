@@ -184,7 +184,11 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                       _buildStatusBanners(liveRide, auth, isOwnRide, isAr),
                       _buildDriverHeaderCard(context, liveRide, isOwnRide, isAr),
                       const SizedBox(height: AppDimens.space16),
-                      _buildSafetyAndShareCard(context, isAr),
+                      _buildSafetyAndShareCard(
+                        context,
+                        isAr,
+                        isDriverVerified: liveRide.isVerified,
+                      ),
                       const SizedBox(height: AppDimens.space16),
                       Container(
                         padding: const EdgeInsets.all(AppDimens.space20),
@@ -296,7 +300,11 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                     const SizedBox(height: AppDimens.space16),
                     _buildCoPassengersCard(isAr),
                     const SizedBox(height: AppDimens.space16),
-                    _buildSafetyAndShareCard(context, isAr),
+                    _buildSafetyAndShareCard(
+                      context,
+                      isAr,
+                      isDriverVerified: liveRide.isVerified,
+                    ),
                     const SizedBox(height: AppDimens.space24),
                   ],
                 ),
@@ -503,10 +511,16 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                MashwarBadge(
-                  type: BadgeType.verified,
-                  customLabel: isAr ? 'مسافر موثق' : 'Verified',
-                ),
+                liveRide.isVerified
+                    ? MashwarBadge(
+                        type: BadgeType.verified,
+                        customLabel: isAr ? 'مسافر موثق' : 'Verified',
+                      )
+                    : MashwarBadge(
+                        type: BadgeType.pending,
+                        customLabel:
+                            isAr ? 'غير موثق بعد' : 'Not yet verified',
+                      ),
               ],
             ),
             if (!isOwnRide) ...[
@@ -527,6 +541,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                         recipientId: liveRide.driverId,
                         contextType: 'ride',
                         contextId: liveRide.id,
+                        isPeerVerified: liveRide.isVerified,
                       ),
                     ),
                   );
@@ -923,10 +938,10 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               Expanded(
                 child: _buildSeatPill(
                   title: bookedSeats >= 1
-                      ? (isAr ? 'نورة م.' : 'Noura M.')
+                      ? (isAr ? 'مقعد محجوز #1' : 'Reserved Seat #1')
                       : (isAr ? 'مقعد متاح' : 'Open Seat'),
                   subtitle: bookedSeats >= 1
-                      ? (isAr ? 'طالبة · موثقة' : 'Student · Verified')
+                      ? (isAr ? 'حجز مؤكد' : 'Booked passenger')
                       : (isAr ? 'متاح للحجز الآن' : 'Available now'),
                   isOccupied: bookedSeats >= 1,
                   icon: bookedSeats >= 1
@@ -938,14 +953,12 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               Expanded(
                 child: _buildSeatPill(
                   title: bookedSeats >= 2
-                      ? (isLadies
-                          ? (isAr ? 'آمنة ح.' : 'Amna H.')
-                          : (isAr ? 'حمد ك.' : 'Hamad K.'))
+                      ? (isAr ? 'مقعد محجوز #2' : 'Reserved Seat #2')
                       : (isAr ? 'مقعد متاح' : 'Open Seat'),
                   subtitle: bookedSeats >= 2
                       ? (isLadies
-                          ? (isAr ? 'طبيبة · موثقة' : 'Doctor · Verified')
-                          : (isAr ? 'مهندس · موثق' : 'Engineer · Verified'))
+                          ? (isAr ? 'حجز سيدات' : 'Ladies booking')
+                          : (isAr ? 'حجز مؤكد' : 'Booked passenger'))
                       : (isAr ? 'متاح للحجز' : 'Available'),
                   isOccupied: bookedSeats >= 2,
                   icon: bookedSeats >= 2
@@ -961,10 +974,10 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               Expanded(
                 child: _buildSeatPill(
                   title: bookedSeats >= 3
-                      ? (isAr ? 'راكب موثق' : 'Verified Rider')
+                      ? (isAr ? 'مقعد محجوز #3' : 'Reserved Seat #3')
                       : (isAr ? 'مقعد متاح لك' : 'Available Seat'),
                   subtitle: bookedSeats >= 3
-                      ? (isAr ? 'موثق بالهوية' : 'ID Verified')
+                      ? (isAr ? 'حجز مؤكد' : 'Booked passenger')
                       : (isAr ? 'متاح للحجز الآن' : 'Available now'),
                   isOccupied: bookedSeats >= 3,
                   icon: bookedSeats >= 3
@@ -976,10 +989,10 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               Expanded(
                 child: _buildSeatPill(
                   title: bookedSeats >= 4
-                      ? (isAr ? 'راكب موثق' : 'Verified Rider')
+                      ? (isAr ? 'مقعد محجوز #4' : 'Reserved Seat #4')
                       : (isAr ? 'مقعد إضافي' : 'Extra Seat'),
                   subtitle: bookedSeats >= 4
-                      ? (isAr ? 'موثق بالهوية' : 'ID Verified')
+                      ? (isAr ? 'حجز مؤكد' : 'Booked passenger')
                       : (isAr ? 'متاح للحجز' : 'Available'),
                   isOccupied: bookedSeats >= 4,
                   icon: bookedSeats >= 4
@@ -1056,7 +1069,11 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
     );
   }
 
-  Widget _buildSafetyAndShareCard(BuildContext context, bool isAr) {
+  Widget _buildSafetyAndShareCard(
+    BuildContext context,
+    bool isAr, {
+    required bool isDriverVerified,
+  }) {
     return MashwarSectionCard(
       borderRadius: 16,
       backgroundColor: Colors.white,
@@ -1067,10 +1084,12 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.shield_outlined,
+              Icon(
+                isDriverVerified
+                    ? Icons.shield_outlined
+                    : Icons.info_outline_rounded,
                 size: 18,
-                color: AppColors.teal,
+                color: isDriverVerified ? AppColors.teal : AppColors.warning,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -1086,9 +1105,13 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            isAr
-                ? 'هوية المسافر وبيانات المركبة موثقة، وجميع الطرود المرسلة على الطريق محمية بكود الاستلام والتسليم OTP.'
-                : 'Traveler identity and vehicle details are verified, and all route parcels use OTP handover codes.',
+            isDriverVerified
+                ? (isAr
+                    ? 'هوية المسافر وبيانات المركبة موثقة، وجميع الطرود المرسلة على الطريق محمية بكود الاستلام والتسليم OTP.'
+                    : 'Traveler identity and vehicle details are verified, and all route parcels use OTP handover codes.')
+                : (isAr
+                    ? 'هوية المسافر غير موثقة بعد من الإدارة. تحقق من تفاصيل الرحلة واستخدم كود الاستلام والتسليم OTP عند إرسال الطرود.'
+                    : 'Traveler identity is not yet verified by Mashwar Ops. Review trip details carefully and use OTP handover codes for route parcels.'),
             style: AppTypography.bodySmall(color: AppColors.textSecondary)
                 .copyWith(
               fontSize: 12,

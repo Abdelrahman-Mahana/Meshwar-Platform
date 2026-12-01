@@ -428,7 +428,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                               borderWidth: 1.5,
                               borderColor: AppColors.slateBorder,
                               autoCommunityPortrait: true,
-                              showVerifiedBadge: true,
+                              showVerifiedBadge: false,
                             )
                           else
                             const MashwarServicePillarIcon(
