@@ -11,7 +11,10 @@ import '../../contracts/i_board_repository.dart';
 import '../../firebase_notification_writer.dart';
 
 class FirebaseBoardRepository
-    implements IBoardRepository, IBoardLiveRepository {
+    implements
+        IBoardRepository,
+        IBoardLiveRepository,
+        IBoardLifecycleRepository {
   final FirebaseFirestore? _injectedFirestore;
   final fb_auth.FirebaseAuth? _injectedAuth;
 
@@ -83,6 +86,7 @@ class FirebaseBoardRepository
               normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
             ),
           )
+          .where((ad) => ad.isOpenForOffers && !ad.isExpiredAt())
           .toList();
     } catch (e) {
       _logError('getBoardAds', e);
@@ -436,6 +440,7 @@ class FirebaseBoardRepository
         .doc(cleanOfferId);
 
     String resolvedOffererId = offererId?.trim() ?? '';
+    String resolvedOffererName = '';
     int? offerPrice;
     try {
       final offerSnap = await offerRef.get();
@@ -445,6 +450,7 @@ class FirebaseBoardRepository
           resolvedOffererId = offerData['driverId']?.toString().trim() ?? '';
         }
         offerPrice = (offerData['offerPrice'] as num?)?.toInt();
+        resolvedOffererName = offerData['driverName']?.toString().trim() ?? '';
       }
     } catch (e) {
       if (kDebugMode) {
@@ -512,14 +518,33 @@ class FirebaseBoardRepository
           }
         }
 
-        await _firestore
+        // Transition to `matched` (NOT `completed`): both author and offerer
+        // keep the deal in Active until `completeMatchedAd`.
+        final adRef = _firestore
             .collection(FirestoreCollections.boardAds)
-            .doc(cleanAdId)
-            .update({
-          'status': BoardAdStatus.completed.name,
-          if (offerPrice != null && offerPrice >= 0) 'myOfferPrice': offerPrice,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
+            .doc(cleanAdId);
+        try {
+          await adRef.update({
+            'status': BoardAdStatus.matched.name,
+            if (offerPrice != null && offerPrice >= 0)
+              'myOfferPrice': offerPrice,
+            'acceptedOfferId': cleanOfferId,
+            if (resolvedOffererId.isNotEmpty)
+              'acceptedOffererId': resolvedOffererId,
+            if (resolvedOffererName.isNotEmpty)
+              'acceptedOffererName': resolvedOffererName,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        } on FirebaseException catch (e) {
+          if (e.code != 'permission-denied') rethrow;
+          // Fallback when deployed rules do not whitelist accepted* fields yet.
+          await adRef.update({
+            'status': BoardAdStatus.matched.name,
+            if (offerPrice != null && offerPrice >= 0)
+              'myOfferPrice': offerPrice,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        }
       }
     } catch (e) {
       _logError('respondToOffer($cleanAdId/$cleanOfferId -> $cleanStatus)', e);
@@ -622,6 +647,86 @@ class FirebaseBoardRepository
     return withdrewOwnOffer;
   }
 
+  @override
+  Future<bool> completeMatchedAd({
+    required String adId,
+    String? peerUserId,
+    String? adTitle,
+  }) async {
+    _lastError = null;
+    final cleanAdId = adId.trim();
+    if (cleanAdId.isEmpty) {
+      _lastError = 'Invalid adId';
+      return false;
+    }
+    final user = _currentUser;
+    final callerUid = user?.uid.trim() ?? '';
+    final adRef =
+        _firestore.collection(FirestoreCollections.boardAds).doc(cleanAdId);
+
+    String peerId = peerUserId?.trim() ?? '';
+    String routeLabel = (adTitle != null && adTitle.trim().isNotEmpty)
+        ? adTitle.trim()
+        : cleanAdId;
+    try {
+      final snap = await adRef.get();
+      final data = snap.data();
+      if (data == null) {
+        _lastError = 'Ad not found';
+        return false;
+      }
+      final status = data['status']?.toString() ?? '';
+      if (status == BoardAdStatus.completed.name) return true;
+      if (status != BoardAdStatus.matched.name) {
+        _lastError = 'Ad is not in matched state ($status)';
+        return false;
+      }
+      if (peerId.isEmpty) {
+        final authorId = data['authorId']?.toString().trim() ?? '';
+        final offererId = data['acceptedOffererId']?.toString().trim() ?? '';
+        peerId = (callerUid.isNotEmpty && callerUid == authorId)
+            ? offererId
+            : authorId;
+      }
+      if (adTitle == null || adTitle.trim().isEmpty) {
+        final from = data['fromCity']?.toString().trim() ?? '';
+        final to = data['toCity']?.toString().trim() ?? '';
+        if (from.isNotEmpty && to.isNotEmpty) routeLabel = '$from ← $to';
+      }
+      await adRef.update({
+        'status': BoardAdStatus.completed.name,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      _logError('completeMatchedAd($cleanAdId)', e);
+      return false;
+    }
+
+    if (peerId.isNotEmpty && peerId != callerUid) {
+      final actorName = (user?.displayName?.trim().isNotEmpty == true)
+          ? user!.displayName!.trim()
+          : 'عضو مشوار';
+      await FirebaseNotificationWriter.send(
+        firestore: _firestore,
+        auth: _injectedAuth,
+        recipientId: peerId,
+        senderId: callerUid.isNotEmpty ? callerUid : null,
+        senderName: actorName,
+        type: 'board_deal_completed',
+        category: 'board',
+        title: 'اكتملت الصفقة ($routeLabel)',
+        titleAr: 'اكتملت الصفقة ($routeLabel)',
+        titleEn: 'Deal completed ($routeLabel)',
+        body: 'أكّد $actorName اكتمال الصفقة. تم نقلها إلى السجل.',
+        bodyAr: 'أكّد $actorName اكتمال الصفقة. تم نقلها إلى السجل.',
+        bodyEn: '$actorName marked the deal as completed. It moved to history.',
+        adId: cleanAdId,
+        targetRoute: '/board/ads/$cleanAdId',
+      );
+    }
+    return true;
+  }
+
   Future<bool> updateMyAdStatus(
     String adId,
     BoardAdStatus status, {
@@ -662,7 +767,7 @@ class FirebaseBoardRepository
           .map(
             (doc) => BoardAdModel.fromJson(
               normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
-            ),
+            ).applyExpiry(),
           )
           .toList();
     } catch (e) {
@@ -745,17 +850,25 @@ class FirebaseBoardRepository
           final parsed = BoardAdModel.fromJson(
             normalizeFirestoreDocument(adSnap.data()!, fallbackId: adSnap.id),
           );
+          final parentClosed = parsed.status == BoardAdStatus.completed ||
+              parsed.status == BoardAdStatus.cancelled ||
+              parsed.status == BoardAdStatus.expired;
+          final resolvedStatus = offer.status == 'accepted'
+              // Accepted offers stay Active (matched) until the parent ad is
+              // completed/cancelled, so both parties move to History together.
+              ? (parentClosed ? parsed.status : BoardAdStatus.matched)
+              : (offer.status == 'rejected'
+                  ? parsed.status
+                  : (parentClosed ? parsed.status : BoardAdStatus.offerSent));
           results.add(
-            parsed.copyWith(
-              status: offer.status == 'accepted'
-                  ? BoardAdStatus.completed
-                  : (offer.status == 'rejected'
-                      ? parsed.status
-                      : BoardAdStatus.offerSent),
+            parsed
+                .copyWith(
+              status: resolvedStatus,
               myOfferPrice: offer.price > 0 ? offer.price : parsed.myOfferPrice,
               myOfferStatus: offer.status,
               myOfferId: offer.id,
-            ),
+            )
+                .applyExpiry(),
           );
         }
       } catch (_) {}
@@ -785,6 +898,7 @@ class FirebaseBoardRepository
               ),
             )
             .where((ad) {
+          if (!ad.isOpenForOffers || ad.isExpiredAt()) return false;
           if (type != null && type != BoardAdType.all && ad.type != type) {
             return false;
           }
@@ -872,7 +986,7 @@ class FirebaseBoardRepository
             .map(
               (doc) => BoardAdModel.fromJson(
                 normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
-              ),
+              ).applyExpiry(),
             )
             .toList();
         if (!subscriber.isClosed) {

@@ -106,7 +106,7 @@ class AlertsProvider extends ChangeNotifier {
   List<RouteAlertModel> get alerts => List<RouteAlertModel>.unmodifiable(_alerts);
 
   int get activeAlertsCount =>
-      _alerts.where((a) => a.isActive && !a.isExpired).length;
+      _alerts.where((a) => a.isActive && !a.isExpiredAt()).length;
 
   void _safeNotify() {
     if (!_disposed) {
@@ -142,10 +142,14 @@ class AlertsProvider extends ChangeNotifier {
         alert.category.toLowerCase().contains('parcel');
 
     return ridesProvider.allRides.where((ride) {
-      if (ride.status == 'cancelled' || ride.status == 'completed') {
+      // Active & non-expired; seat alerts need an open seat, parcel alerts
+      // need a carrier that accepts parcels (seats irrelevant).
+      if (ride.status != 'active' || ride.isExpiredAt()) {
         return false;
       }
-      if (wantsParcel && !ride.acceptsParcels) {
+      if (wantsParcel) {
+        if (!ride.acceptsParcels) return false;
+      } else if (!ride.isPubliclyBookableAt()) {
         return false;
       }
       final originOk = _matchesCityField(
@@ -298,22 +302,36 @@ class AlertsProvider extends ChangeNotifier {
       final docRef = FirebaseFirestore.instance
           .collection(FirestoreCollections.routeAlerts)
           .doc(alert.id);
+      final base = <String, dynamic>{
+        'id': alert.id,
+        'userId': uid,
+        'fromCity': alert.fromCity,
+        'toCity': alert.toCity,
+        'dateRange': alert.dateRange,
+        'category': alert.category,
+        'isActive': alert.isActive,
+        'isExpired': alert.isExpired,
+        if (isNew) 'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+      if (alert.expiresAt != null) {
+        try {
+          await docRef
+              .set(
+                {
+                  ...base,
+                  'expiresAt': alert.expiresAt!.toUtc().toIso8601String(),
+                },
+                SetOptions(merge: true),
+              )
+              .timeout(const Duration(seconds: 4));
+          return;
+        } catch (_) {
+          // Older deployed rules may not whitelist `expiresAt`; retry without.
+        }
+      }
       await docRef
-          .set(
-            {
-              'id': alert.id,
-              'userId': uid,
-              'fromCity': alert.fromCity,
-              'toCity': alert.toCity,
-              'dateRange': alert.dateRange,
-              'category': alert.category,
-              'isActive': alert.isActive,
-              'isExpired': alert.isExpired,
-              if (isNew) 'createdAt': FieldValue.serverTimestamp(),
-              'updatedAt': FieldValue.serverTimestamp(),
-            },
-            SetOptions(merge: true),
-          )
+          .set(base, SetOptions(merge: true))
           .timeout(const Duration(seconds: 4));
     } catch (_) {
       // Safe fallback if offline or rules/auth reject.
@@ -361,6 +379,7 @@ class AlertsProvider extends ChangeNotifier {
     required String toCity,
     required String dateRange,
     required String category,
+    DateTime? expiresAt,
   }) {
     final cleanFrom = fromCity.trim();
     final cleanTo = toCity.trim();
@@ -371,20 +390,42 @@ class AlertsProvider extends ChangeNotifier {
     }
 
     _hasLocalMutations = true;
+    final resolvedRange =
+        dateRange.trim().isEmpty ? 'طوال الأسبوع' : dateRange.trim();
     final newAlert = RouteAlertModel(
       id: 'alert_${DateTime.now().millisecondsSinceEpoch}_${++_seq}',
       fromCity: cleanFrom,
       toCity: cleanTo,
-      dateRange: dateRange.trim().isEmpty ? 'طوال الأسبوع' : dateRange.trim(),
+      dateRange: resolvedRange,
       category: category.trim().isEmpty ? 'ركاب' : category.trim(),
       isActive: true,
       isExpired: false,
+      expiresAt: expiresAt ?? _deriveExpiresAt(resolvedRange),
     );
     _alerts.insert(0, newAlert);
     _safeNotify();
     unawaited(_saveToPrefs());
     unawaited(_upsertFirestoreAlert(newAlert, isNew: true));
     return true;
+  }
+
+  /// Derives an explicit expiry (end of the last day) only when [dateRange]
+  /// contains explicit ISO dates (`yyyy-MM-dd`). Relative/free-text ranges
+  /// (e.g. "طوال الأسبوع", "اليوم") never expire automatically.
+  static DateTime? _deriveExpiresAt(String dateRange) {
+    final matches = RegExp(r'(\d{4})-(\d{2})-(\d{2})').allMatches(dateRange);
+    if (matches.isEmpty) return null;
+    DateTime? latest;
+    for (final m in matches) {
+      final y = int.tryParse(m.group(1)!);
+      final mo = int.tryParse(m.group(2)!);
+      final d = int.tryParse(m.group(3)!);
+      if (y == null || mo == null || d == null) continue;
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+      final candidate = DateTime(y, mo, d, 23, 59, 59);
+      if (latest == null || candidate.isAfter(latest)) latest = candidate;
+    }
+    return latest;
   }
 
   @override

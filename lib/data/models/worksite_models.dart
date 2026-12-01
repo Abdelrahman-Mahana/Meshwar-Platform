@@ -824,6 +824,14 @@ class WorkRequest {
             (agreedFeeMinor ?? deliveryFeeBudgetMinor).minorUnits,
       );
 
+  /// Open/offer-received requests whose explicit [scheduledBy] deadline is
+  /// strictly past. Requests with no `scheduledBy` never auto-expire.
+  bool isExpiredAt([DateTime? now]) =>
+      (status == WorkRequestStatus.open ||
+          status == WorkRequestStatus.offerReceived) &&
+      scheduledBy != null &&
+      scheduledBy!.isBefore(now ?? DateTime.now());
+
   WorkRequest copyWith({
     String? id,
     String? requesterId,

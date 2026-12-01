@@ -167,6 +167,7 @@ class ParcelsRepositoryImpl implements IParcelsRepository, IParcelsLiveRepositor
                 (p.status == ParcelStatusStep.requested &&
                     !p.isCancelled &&
                     !p.isDisputed &&
+                    !p.isExpiredAt() &&
                     (p.driverId == null || p.driverId!.trim().isEmpty)),
           ),
         );

@@ -41,9 +41,7 @@ class RidesRepositoryImpl implements IRidesRepository, IRidesLiveRepository {
   }) async {
     await Future.delayed(const Duration(milliseconds: 300));
     return _rides.where((r) {
-      if (r.status == 'cancelled' ||
-          r.status == 'completed' ||
-          r.status == 'in_transit') {
+      if (r.status != 'active' || r.remainingSeats <= 0 || r.isExpiredAt()) {
         return false;
       }
       final matchFrom = fromCity.isEmpty || r.fromCity.contains(fromCity);
@@ -170,8 +168,8 @@ class RidesRepositoryImpl implements IRidesRepository, IRidesLiveRepository {
       final rideIdx = _rides.indexWhere((r) => r.id == _bookings[idx].rideId);
       if (rideIdx != -1) {
         _rides[rideIdx] = _rides[rideIdx].copyWith(
-          remainingSeats:
-              (_rides[rideIdx].remainingSeats + _bookings[idx].seats).clamp(0, 10),
+          remainingSeats: (_rides[rideIdx].remainingSeats + _bookings[idx].seats)
+              .clamp(0, _rides[rideIdx].totalSeats),
         );
       }
     }
@@ -194,8 +192,8 @@ class RidesRepositoryImpl implements IRidesRepository, IRidesLiveRepository {
       final rideIdx = _rides.indexWhere((r) => r.id == booking.rideId);
       if (rideIdx != -1) {
         _rides[rideIdx] = _rides[rideIdx].copyWith(
-          remainingSeats:
-              (_rides[rideIdx].remainingSeats + booking.seats).clamp(0, 10),
+          remainingSeats: (_rides[rideIdx].remainingSeats + booking.seats)
+              .clamp(0, _rides[rideIdx].totalSeats),
         );
       }
       if (!_bookingsChangeController.isClosed) {
@@ -223,7 +221,8 @@ class RidesRepositoryImpl implements IRidesRepository, IRidesLiveRepository {
         );
         if (idx != -1) {
           _rides[idx] = _rides[idx].copyWith(
-            remainingSeats: (_rides[idx].remainingSeats + b.seats).clamp(0, 10),
+            remainingSeats: (_rides[idx].remainingSeats + b.seats)
+                .clamp(0, _rides[idx].totalSeats),
           );
         }
       }
@@ -245,6 +244,12 @@ class RidesRepositoryImpl implements IRidesRepository, IRidesLiveRepository {
       if (b.status == BookingStatus.confirmed ||
           b.status == BookingStatus.active) {
         _bookings[i] = b.copyWith(status: BookingStatus.completed);
+      } else if (b.status == BookingStatus.pending) {
+        // Lingering pending requests never confirmed -> auto-cancel.
+        _bookings[i] = b.copyWith(
+          status: BookingStatus.cancelled,
+          cancellationReason: 'ride_completed',
+        );
       }
     }
     _emitRidesChanged();

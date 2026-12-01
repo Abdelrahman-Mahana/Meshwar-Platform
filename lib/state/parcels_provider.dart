@@ -165,20 +165,47 @@ class ParcelsProvider extends ChangeNotifier {
   }
 
   List<ParcelModel> get parcels => List.unmodifiable(_parcels);
+  /// Open, unassigned (or assigned-to-me) route parcel requests that a carrier
+  /// can still accept: never cancelled / disputed / declined / expired, and
+  /// never the signed-in user's own request.
   List<ParcelModel> get openParcels {
     final byId = <String, ParcelModel>{};
+    final now = DateTime.now();
+    final uid = _boundUserId;
     for (final p in [..._openRouteParcels, ..._parcels]) {
       if (p.id.isNotEmpty &&
           p.status == ParcelStatusStep.requested &&
           !p.isCancelled &&
           !p.isDisputed &&
+          !p.declinedByCarrier &&
+          !p.isExpiredAt(now) &&
+          (uid == null || p.senderId != uid) &&
           (p.driverId == null ||
               p.driverId!.trim().isEmpty ||
-              p.driverId == _boundUserId)) {
+              p.driverId == uid)) {
         byId.putIfAbsent(p.id, () => p);
       }
     }
     return List.unmodifiable(byId.values);
+  }
+
+  /// IDs of known parcels that are NOT open (`requested`, un-cancelled,
+  /// non-expired, unassigned). Used to hide Board ads mirrored from parcels
+  /// (`linkedParcelId`) once matched / closed.
+  Set<String> get closedOrMatchedParcelIds {
+    final now = DateTime.now();
+    final closed = <String>{};
+    for (final p in [..._openRouteParcels, ..._parcels]) {
+      if (p.id.isEmpty) continue;
+      final isOpen = p.status == ParcelStatusStep.requested &&
+          !p.isCancelled &&
+          !p.isDisputed &&
+          !p.declinedByCarrier &&
+          !p.isExpiredAt(now) &&
+          (p.driverId == null || p.driverId!.trim().isEmpty);
+      if (!isOpen) closed.add(p.id);
+    }
+    return Set.unmodifiable(closed);
   }
   List<ParcelModel> get mySentParcels => List.unmodifiable(
         _parcels.where(
@@ -294,6 +321,8 @@ class ParcelsProvider extends ChangeNotifier {
     String? senderName,
     String? senderPhone,
     int? fee,
+    DateTime? expiresAt,
+    String? rideId,
   }) {
     final authUser = _resolveCurrentAuthUser();
     final resolvedSenderId = (senderId != null && senderId.trim().isNotEmpty)
@@ -370,6 +399,10 @@ class ParcelsProvider extends ChangeNotifier {
       deliveryOtp: deliveryOtp,
       status: initialStatus,
       rawStatus: initialStatus.name,
+      expiresAt: expiresAt,
+      rideId: (rideId != null && rideId.trim().isNotEmpty)
+          ? rideId.trim()
+          : ride?.id,
     );
     _lastError = null;
     final uidAtSend = _boundUserId;
@@ -424,6 +457,8 @@ class ParcelsProvider extends ChangeNotifier {
     String? senderName,
     String? senderPhone,
     int? fee,
+    DateTime? expiresAt,
+    String? rideId,
   }) async {
     _lastError = null;
     final authUser = _resolveCurrentAuthUser();
@@ -498,6 +533,10 @@ class ParcelsProvider extends ChangeNotifier {
       deliveryOtp: deliveryOtp,
       status: initialStatus,
       rawStatus: initialStatus.name,
+      expiresAt: expiresAt,
+      rideId: (rideId != null && rideId.trim().isNotEmpty)
+          ? rideId.trim()
+          : ride?.id,
     );
 
     _parcels.insert(0, newParcel);
@@ -900,18 +939,28 @@ class ParcelsProvider extends ChangeNotifier {
 
   Future<bool> cancelParcel(String id) async {
     _lastError = null;
+    // Keep the parcel (flagged cancelled) so it moves to Past/History for the
+    // sender instead of silently vanishing.
     final removedIndex = _parcels.indexWhere((p) => p.id == id);
-    final removed = removedIndex != -1 ? _parcels.removeAt(removedIndex) : null;
+    final removed = removedIndex != -1 ? _parcels[removedIndex] : null;
+    if (removed != null) {
+      _parcels[removedIndex] = removed.copyWith(isCancelled: true);
+    }
     notifyListeners();
     final repo = AppRepositories.instance.parcels;
     if (repo is FirebaseParcelsRepository) {
       final ok = await repo.cancelParcel(id);
       if (!ok) {
         if (removed != null) {
-          _parcels.insert(
-            removedIndex.clamp(0, _parcels.length),
-            removed,
-          );
+          final idx = _parcels.indexWhere((p) => p.id == id);
+          if (idx != -1) {
+            _parcels[idx] = removed;
+          } else {
+            _parcels.insert(
+              removedIndex.clamp(0, _parcels.length),
+              removed,
+            );
+          }
         }
         _lastError = repo.lastError ?? 'Failed to cancel parcel.';
         notifyListeners();

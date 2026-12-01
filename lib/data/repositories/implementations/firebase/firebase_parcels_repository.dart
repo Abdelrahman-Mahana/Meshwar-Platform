@@ -98,6 +98,7 @@ class FirebaseParcelsRepository
           if (model.id.isNotEmpty &&
               !model.isCancelled &&
               !model.isDisputed &&
+              (!model.isExpiredAt() || model.senderId == user.uid) &&
               (assignedDriver.isEmpty ||
                   assignedDriver == user.uid ||
                   model.senderId == user.uid)) {
@@ -163,6 +164,8 @@ class FirebaseParcelsRepository
           if (onlyUnassignedOrMine) {
             final assignedDriver = model.driverId?.trim() ?? '';
             if (model.isCancelled || model.isDisputed) continue;
+            // Expired open requests leave the public pool (sender keeps own).
+            if (model.isExpiredAt() && model.senderId != cleanUid) continue;
             if (assignedDriver.isNotEmpty &&
                 assignedDriver != cleanUid &&
                 model.senderId != cleanUid) {
@@ -785,10 +788,53 @@ class FirebaseParcelsRepository
           targetRoute: '/parcels/$parcelId',
         );
       }
+
+      await _closeLinkedBoardAds(parcelId);
       return true;
     } catch (e) {
       _logError('cancelParcel($parcelId)', e);
       return false;
+    }
+  }
+
+  /// Best-effort: closes the caller's own mirrored `board_ads`
+  /// (`linkedParcelId == parcelId`) so a cancelled parcel never lingers on the
+  /// public Board.
+  Future<void> _closeLinkedBoardAds(String parcelId) async {
+    final uid = _currentUser?.uid.trim() ?? '';
+    if (uid.isEmpty || parcelId.trim().isEmpty) return;
+    try {
+      final snap = await _firestore
+          .collection(FirestoreCollections.boardAds)
+          .where('authorId', isEqualTo: uid)
+          .where('linkedParcelId', isEqualTo: parcelId)
+          .get();
+      for (final doc in snap.docs) {
+        final status = doc.data()['status']?.toString() ?? '';
+        if (status != 'active' &&
+            status != 'offerSent' &&
+            status != 'matched') {
+          continue;
+        }
+        try {
+          await doc.reference.update({
+            'status': 'cancelled',
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint(
+              '[FirebaseParcelsRepository] close linked board ad (${doc.id}) skipped: $e',
+            );
+          }
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseParcelsRepository] _closeLinkedBoardAds($parcelId) skipped: $e',
+        );
+      }
     }
   }
 

@@ -50,6 +50,18 @@ abstract interface class IBoardLiveRepository {
   Stream<List<BoardAdModel>> streamMySentOffers(String driverId);
 }
 
+/// Optional lifecycle capability (kept separate from [IBoardLiveRepository] so
+/// existing implements IBoardLiveRepository fakes keep compiling).
+abstract interface class IBoardLifecycleRepository {
+  /// Marks a matched ad as completed and notifies the counterparty so
+  /// BOTH author and accepted offerer move to Past/History symmetrically.
+  Future<bool> completeMatchedAd({
+    required String adId,
+    String? peerUserId,
+    String? adTitle,
+  });
+}
+
 extension BoardRepositoryLiveExtension on IBoardRepository {
   Stream<List<BoardAdModel>> streamBoardAds({
     BoardAdType? type,
@@ -81,5 +93,23 @@ extension BoardRepositoryLiveExtension on IBoardRepository {
       return (self as IBoardLiveRepository).streamMySentOffers(driverId);
     }
     return const Stream<List<BoardAdModel>>.empty();
+  }
+
+  /// Completes a matched ad for both parties. Returns false when the
+  /// repository does not support lifecycle completion.
+  Future<bool> completeMatchedAd({
+    required String adId,
+    String? peerUserId,
+    String? adTitle,
+  }) {
+    final self = this;
+    if (self is IBoardLifecycleRepository) {
+      return (self as IBoardLifecycleRepository).completeMatchedAd(
+        adId: adId,
+        peerUserId: peerUserId,
+        adTitle: adTitle,
+      );
+    }
+    return Future<bool>.value(false);
   }
 }
