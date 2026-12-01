@@ -41,6 +41,7 @@ class ParcelsProvider extends ChangeNotifier {
   String? _boundUserId;
   final List<ParcelModel> _parcels = [];
   final List<ParcelModel> _openRouteParcels = [];
+  final Map<String, DateTime> _pendingLocalParcelIds = {};
   final Map<String, ParcelDisputeRecord> _disputes = {};
   bool _isLoading = false;
   String? _lastError;
@@ -134,6 +135,7 @@ class ParcelsProvider extends ChangeNotifier {
       _cancelLiveSubscription();
       _parcels.clear();
       _openRouteParcels.clear();
+      _pendingLocalParcelIds.clear();
       _disputes.clear();
       _lastError = null;
       notifyListeners();
@@ -265,14 +267,21 @@ class ParcelsProvider extends ChangeNotifier {
       if (_isDisposed || (_isLiveBackendMode && _boundUserId != uidAtStart)) {
         return;
       }
+      final nowUtc = DateTime.now().toUtc();
+      _pendingLocalParcelIds.removeWhere(
+        (_, ts) => nowUtc.difference(ts) > const Duration(seconds: 15),
+      );
       final mergedById = <String, ParcelModel>{};
       for (final p in remote) {
         if (p.id.isNotEmpty) {
+          _pendingLocalParcelIds.remove(p.id);
           mergedById[p.id] = p;
         }
       }
       for (final local in _parcels) {
-        if (local.id.isNotEmpty) {
+        if (local.id.isNotEmpty &&
+            (!_isLiveBackendMode ||
+                _pendingLocalParcelIds.containsKey(local.id))) {
           mergedById.putIfAbsent(local.id, () => local);
         }
       }
@@ -399,13 +408,14 @@ class ParcelsProvider extends ChangeNotifier {
       deliveryOtp: deliveryOtp,
       status: initialStatus,
       rawStatus: initialStatus.name,
-      expiresAt: expiresAt,
+      expiresAt: expiresAt ?? DateTime.now().toUtc().add(const Duration(hours: 72)),
       rideId: (rideId != null && rideId.trim().isNotEmpty)
           ? rideId.trim()
           : ride?.id,
     );
     _lastError = null;
     final uidAtSend = _boundUserId;
+    _pendingLocalParcelIds[newParcel.id] = DateTime.now().toUtc();
     _parcels.insert(0, newParcel);
     notifyListeners();
     unawaited(
@@ -533,12 +543,13 @@ class ParcelsProvider extends ChangeNotifier {
       deliveryOtp: deliveryOtp,
       status: initialStatus,
       rawStatus: initialStatus.name,
-      expiresAt: expiresAt,
+      expiresAt: expiresAt ?? DateTime.now().toUtc().add(const Duration(hours: 72)),
       rideId: (rideId != null && rideId.trim().isNotEmpty)
           ? rideId.trim()
           : ride?.id,
     );
 
+    _pendingLocalParcelIds[newParcel.id] = DateTime.now().toUtc();
     _parcels.insert(0, newParcel);
     notifyListeners();
     try {
@@ -726,6 +737,7 @@ class ParcelsProvider extends ChangeNotifier {
     final resolvedDriverId = (ride.driverId != null && ride.driverId!.trim().isNotEmpty)
         ? ride.driverId!.trim()
         : '';
+    final resolvedExpiresAt = ride.departureAt ?? current.expiresAt;
     _parcels[index] = current.copyWith(
       driverId: resolvedDriverId.isNotEmpty ? resolvedDriverId : ride.driverId,
       driverName: ride.driverName,
@@ -733,6 +745,8 @@ class ParcelsProvider extends ChangeNotifier {
       toCity: current.toCity ?? ride.toCity,
       route: resolvedRoute,
       fee: resolvedFee,
+      rideId: ride.id,
+      expiresAt: resolvedExpiresAt,
       status: ParcelStatusStep.requested,
       rawStatus: ParcelStatusStep.requested.name,
     );
@@ -747,6 +761,8 @@ class ParcelsProvider extends ChangeNotifier {
               driverName: ride.driverName,
               route: resolvedRoute,
               fee: resolvedFee,
+              rideId: ride.id,
+              expiresAt: ride.departureAt,
             )
             .then((ok) {
           if (!ok) {

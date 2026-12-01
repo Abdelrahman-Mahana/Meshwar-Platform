@@ -130,6 +130,10 @@ class WorksiteProvider extends ChangeNotifier {
 
   List<WorkRequest> _allLoadedRequests = const [];
   List<WorkRequest> _filteredRequests = const [];
+  List<WorkRequest> _globalFeedRequests = const [];
+  List<WorkRequest> _myRequestedWorkRequests = const [];
+  List<WorkRequest> _myAssignedWorkRequests = const [];
+  final Map<String, WorkRequest> _hydratedOfferRequestsById = {};
 
   String? _filterArea;
   int? _filterMaxBudgetMinor;
@@ -156,6 +160,8 @@ class WorksiteProvider extends ChangeNotifier {
   StreamSubscription<List<AppNotificationModel>>? _notificationsSub;
   String? _notificationsSubUserId;
   StreamSubscription<List<WorkRequest>>? _requestsFeedSub;
+  StreamSubscription<List<WorkRequest>>? _myRequestedSub;
+  StreamSubscription<List<WorkRequest>>? _myAssignedSub;
   String? _requestsFeedSubUserId;
   StreamSubscription<List<WorkOffer>>? _mySubmittedOffersSub;
   String? _mySubmittedOffersSubUserId;
@@ -212,10 +218,14 @@ class WorksiteProvider extends ChangeNotifier {
 
   void _cancelWorksiteDataStreams() {
     unawaited(_requestsFeedSub?.cancel());
+    unawaited(_myRequestedSub?.cancel());
+    unawaited(_myAssignedSub?.cancel());
     unawaited(_mySubmittedOffersSub?.cancel());
     unawaited(_selectedRequestSub?.cancel());
     unawaited(_selectedOffersSub?.cancel());
     _requestsFeedSub = null;
+    _myRequestedSub = null;
+    _myAssignedSub = null;
     _requestsFeedSubUserId = null;
     _mySubmittedOffersSub = null;
     _mySubmittedOffersSubUserId = null;
@@ -224,11 +234,55 @@ class WorksiteProvider extends ChangeNotifier {
     _selectedStreamRequestId = null;
   }
 
+  void _rebuildMergedStreamRequests(String cleanUid) {
+    final byId = <String, WorkRequest>{};
+    for (final req in _hydratedOfferRequestsById.values) {
+      byId[req.id] = req;
+    }
+    for (final req in _globalFeedRequests) {
+      byId[req.id] = req;
+      if (_hydratedOfferRequestsById.containsKey(req.id)) {
+        _hydratedOfferRequestsById[req.id] = req;
+      }
+    }
+    for (final req in _myAssignedWorkRequests) {
+      byId[req.id] = req;
+      if (_hydratedOfferRequestsById.containsKey(req.id)) {
+        _hydratedOfferRequestsById[req.id] = req;
+      }
+    }
+    for (final req in _myRequestedWorkRequests) {
+      byId[req.id] = req;
+      if (_hydratedOfferRequestsById.containsKey(req.id)) {
+        _hydratedOfferRequestsById[req.id] = req;
+      }
+    }
+    if (_mySubmittedOffers.isNotEmpty) {
+      final offeredIds = {
+        for (final o in _mySubmittedOffers)
+          if (o.requestId.trim().isNotEmpty) o.requestId.trim(),
+      };
+      for (final existing in _allLoadedRequests) {
+        if (offeredIds.contains(existing.id)) {
+          byId.putIfAbsent(existing.id, () => existing);
+        }
+      }
+    }
+    final merged = byId.values.toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    _allLoadedRequests = merged;
+    _recomputeFilteredRequests();
+    _mergeStreamedAndDerivedNotifications(cleanUid, notify: false);
+    notifyListeners();
+  }
+
   void _startRequestsFeedStream(String uid) {
     final cleanUid = uid.trim();
     if (cleanUid.isEmpty || !_canBindLiveWorksiteStreams) return;
     if (_requestsFeedSubUserId == cleanUid && _requestsFeedSub != null) return;
     unawaited(_requestsFeedSub?.cancel());
+    unawaited(_myRequestedSub?.cancel());
+    unawaited(_myAssignedSub?.cancel());
     _requestsFeedSubUserId = cleanUid;
 
     try {
@@ -237,26 +291,8 @@ class WorksiteProvider extends ChangeNotifier {
           if (_disposed || _boundUserId != cleanUid || _isDemoShowcaseMode) {
             return;
           }
-          final byId = <String, WorkRequest>{
-            for (final req in items) req.id: req,
-          };
-          if (_mySubmittedOffers.isNotEmpty) {
-            final offeredIds = {
-              for (final o in _mySubmittedOffers)
-                if (o.requestId.trim().isNotEmpty) o.requestId.trim(),
-            };
-            for (final existing in _allLoadedRequests) {
-              if (offeredIds.contains(existing.id)) {
-                byId.putIfAbsent(existing.id, () => existing);
-              }
-            }
-          }
-          final merged = byId.values.toList()
-            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-          _allLoadedRequests = merged;
-          _recomputeFilteredRequests();
-          _mergeStreamedAndDerivedNotifications(cleanUid, notify: false);
-          notifyListeners();
+          _globalFeedRequests = items;
+          _rebuildMergedStreamRequests(cleanUid);
           if (_mySubmittedOffers.isNotEmpty) {
             unawaited(_hydrateMissingRequestsForSubmittedOffers(cleanUid));
           }
@@ -269,6 +305,48 @@ class WorksiteProvider extends ChangeNotifier {
           }
         },
       );
+
+      _myRequestedSub = _worksiteRepo
+          .streamRequests(requesterId: cleanUid, limit: 80)
+          .listen(
+            (items) {
+              if (_disposed ||
+                  _boundUserId != cleanUid ||
+                  _isDemoShowcaseMode) {
+                return;
+              }
+              _myRequestedWorkRequests = items;
+              _rebuildMergedStreamRequests(cleanUid);
+            },
+            onError: (Object err) {
+              if (kDebugMode) {
+                debugPrint(
+                  '[WorksiteProvider] Live requester stream error for $cleanUid: $err',
+                );
+              }
+            },
+          );
+
+      _myAssignedSub = _worksiteRepo
+          .streamRequests(assignedProviderId: cleanUid, limit: 80)
+          .listen(
+            (items) {
+              if (_disposed ||
+                  _boundUserId != cleanUid ||
+                  _isDemoShowcaseMode) {
+                return;
+              }
+              _myAssignedWorkRequests = items;
+              _rebuildMergedStreamRequests(cleanUid);
+            },
+            onError: (Object err) {
+              if (kDebugMode) {
+                debugPrint(
+                  '[WorksiteProvider] Live assigned-provider stream error for $cleanUid: $err',
+                );
+              }
+            },
+          );
     } catch (e) {
       if (kDebugMode) {
         debugPrint('[WorksiteProvider] Failed to bind requests feed stream: $e');
@@ -324,15 +402,38 @@ class WorksiteProvider extends ChangeNotifier {
     if (cleanUid.isEmpty || _mySubmittedOffers.isEmpty || _isDemoShowcaseMode) {
       return;
     }
-    final knownIds = {for (final r in _allLoadedRequests) r.id};
-    final missingIds = _mySubmittedOffers
-        .map((o) => o.requestId.trim())
-        .where((id) => id.isNotEmpty && !knownIds.contains(id))
-        .toSet();
-    if (missingIds.isEmpty) return;
+    final liveStreamedIds = <String>{
+      for (final r in _globalFeedRequests) r.id,
+      for (final r in _myRequestedWorkRequests) r.id,
+      for (final r in _myAssignedWorkRequests) r.id,
+    };
+    final cachedById = <String, WorkRequest>{
+      for (final r in _allLoadedRequests) r.id: r,
+    };
+    final targetIds = <String>{};
+    for (final offer in _mySubmittedOffers) {
+      final reqId = offer.requestId.trim();
+      if (reqId.isEmpty) continue;
+      final cached = cachedById[reqId];
+      if (cached == null) {
+        targetIds.add(reqId);
+      } else if (!liveStreamedIds.contains(reqId)) {
+        // Request fell outside live streams: re-fetch so status updates
+        // (accepted/completed/cancelled) propagate to runner's `نشاطي`.
+        final isActiveOffer =
+            offer.status == 'pending' || offer.status == 'accepted';
+        final isCachedNonTerminal =
+            cached.status != WorkRequestStatus.completed &&
+                cached.status != WorkRequestStatus.cancelled;
+        if (isActiveOffer || isCachedNonTerminal) {
+          targetIds.add(reqId);
+        }
+      }
+    }
+    if (targetIds.isEmpty) return;
 
-    var addedAny = false;
-    for (final requestId in missingIds) {
+    var updatedAny = false;
+    for (final requestId in targetIds) {
       if (_disposed || currentUserId != cleanUid || _isDemoShowcaseMode) {
         return;
       }
@@ -342,8 +443,9 @@ class WorksiteProvider extends ChangeNotifier {
             !_disposed &&
             currentUserId == cleanUid &&
             !_isDemoShowcaseMode) {
+          _hydratedOfferRequestsById[fetched.id] = fetched;
           _upsertRequestInCache(fetched);
-          addedAny = true;
+          updatedAny = true;
         }
       } catch (e) {
         if (kDebugMode) {
@@ -353,7 +455,7 @@ class WorksiteProvider extends ChangeNotifier {
         }
       }
     }
-    if (addedAny && !_disposed && currentUserId == cleanUid) {
+    if (updatedAny && !_disposed && currentUserId == cleanUid) {
       _mergeStreamedAndDerivedNotifications(cleanUid, notify: false);
       notifyListeners();
     }
@@ -733,6 +835,10 @@ class WorksiteProvider extends ChangeNotifier {
       _cancelWorksiteDataStreams();
       _streamedNotifications = const [];
       _mySubmittedOffers = const [];
+      _globalFeedRequests = const [];
+      _myRequestedWorkRequests = const [];
+      _myAssignedWorkRequests = const [];
+      _hydratedOfferRequestsById.clear();
       _lastNotificationError = null;
       _activeHandoverCode = null;
       _isDemoShowcaseMode = false;
@@ -932,16 +1038,49 @@ class WorksiteProvider extends ChangeNotifier {
         return;
       }
       final uid = currentUserId;
+      final hasActiveRepoFilters = _filterStatus != null ||
+          (_filterArea != null && _filterArea!.trim().isNotEmpty) ||
+          _filterOnlyMine ||
+          _filterAssignedToMe;
       List<WorkRequest> fetched = const [];
+      List<WorkRequest> userScopedFetched = const [];
       Object? fetchError;
       try {
-        fetched = await _worksiteRepo.listRequests(
-          status: _filterStatus,
-          municipality: _filterArea,
-          requesterId: _filterOnlyMine ? uid : null,
-          assignedProviderId: _filterAssignedToMe ? uid : null,
-          limit: limit,
-        );
+        if (hasActiveRepoFilters) {
+          // Fetch filtered browse results AND unfiltered user-scoped requests
+          // so applying browse filters NEVER wipes `نشاطي` (`_allLoadedRequests`).
+          fetched = await _worksiteRepo.listRequests(
+            status: _filterStatus,
+            municipality: _filterArea,
+            requesterId: _filterOnlyMine ? uid : null,
+            assignedProviderId: _filterAssignedToMe ? uid : null,
+            limit: limit,
+          );
+        } else {
+          fetched = await _worksiteRepo.listRequests(limit: limit);
+        }
+        if (uid != null && uid.isNotEmpty) {
+          final scopedById = <String, WorkRequest>{};
+          try {
+            final mine = await _worksiteRepo.listRequests(
+              requesterId: uid,
+              limit: 80,
+            );
+            for (final r in mine) {
+              scopedById[r.id] = r;
+            }
+          } catch (_) {}
+          try {
+            final assigned = await _worksiteRepo.listRequests(
+              assignedProviderId: uid,
+              limit: 80,
+            );
+            for (final r in assigned) {
+              scopedById[r.id] = r;
+            }
+          } catch (_) {}
+          userScopedFetched = scopedById.values.toList();
+        }
       } catch (err) {
         fetchError = err;
         if (!_shouldHydrateRichDemoBaseline) {
@@ -955,7 +1094,12 @@ class WorksiteProvider extends ChangeNotifier {
           for (final d in demoBundle.requests) d.id: d,
         };
         final mergedById = <String, WorkRequest>{};
-        for (final remote in fetched) {
+        if (hasActiveRepoFilters) {
+          for (final existing in _allLoadedRequests) {
+            mergedById[existing.id] = existing;
+          }
+        }
+        for (final remote in [...userScopedFetched, ...fetched]) {
           if (remote.id.startsWith('demo_wr_') &&
               personalizedById.containsKey(remote.id) &&
               uid != null &&
@@ -986,7 +1130,23 @@ class WorksiteProvider extends ChangeNotifier {
         _allLoadedRequests = mergedList;
       } else {
         if (fetchError != null) throw fetchError;
-        _allLoadedRequests = fetched;
+        final mergedById = <String, WorkRequest>{};
+        if (hasActiveRepoFilters) {
+          for (final existing in _allLoadedRequests) {
+            mergedById[existing.id] = existing;
+          }
+        }
+        for (final req in _hydratedOfferRequestsById.values) {
+          mergedById[req.id] = req;
+        }
+        for (final req in fetched) {
+          mergedById[req.id] = req;
+        }
+        for (final req in userScopedFetched) {
+          mergedById[req.id] = req;
+        }
+        _allLoadedRequests = mergedById.values.toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       }
 
       if (uid != null && uid.isNotEmpty) {

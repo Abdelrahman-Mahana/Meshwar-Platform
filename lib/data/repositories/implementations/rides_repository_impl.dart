@@ -263,7 +263,22 @@ class RidesRepositoryImpl implements IRidesRepository, IRidesLiveRepository {
     if (idx != -1) {
       _rides[idx] = _rides[idx].copyWith(status: 'cancelled');
     }
+    final resolvedReason = (reason != null && reason.trim().isNotEmpty)
+        ? reason.trim()
+        : 'ride_cancelled';
+    for (var i = 0; i < _bookings.length; i++) {
+      final b = _bookings[i];
+      if (b.rideId != rideId) continue;
+      if (b.status != BookingStatus.cancelled &&
+          b.status != BookingStatus.completed) {
+        _bookings[i] = b.copyWith(
+          status: BookingStatus.cancelled,
+          cancellationReason: resolvedReason,
+        );
+      }
+    }
     _emitRidesChanged();
+    _emitBookingsChanged();
     return true;
   }
 

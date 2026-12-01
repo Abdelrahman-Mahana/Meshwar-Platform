@@ -83,14 +83,25 @@ class ParcelModel {
     this.rideId,
   });
 
-  /// Expired only while still an unassigned, un-cancelled `requested` parcel
-  /// with an explicit [expiresAt] strictly in the past.
-  bool isExpiredAt([DateTime? now]) =>
-      status == ParcelStatusStep.requested &&
-      !isCancelled &&
-      !declinedByCarrier &&
-      expiresAt != null &&
-      expiresAt!.isBefore(now ?? DateTime.now());
+  /// Expired only while still an unassigned, un-cancelled, non-disputed
+  /// `requested` parcel whose [expiresAt] (or `createdAt + 72h` fallback on
+  /// persisted docs) is strictly in the past.
+  bool isExpiredAt([DateTime? now]) {
+    if (status != ParcelStatusStep.requested ||
+        isCancelled ||
+        isDisputed ||
+        declinedByCarrier) {
+      return false;
+    }
+    final ref = now ?? DateTime.now();
+    if (expiresAt != null) {
+      return expiresAt!.isBefore(ref);
+    }
+    if (createdAt != null && createdAt!.millisecondsSinceEpoch > 0) {
+      return createdAt!.add(const Duration(hours: 72)).isBefore(ref);
+    }
+    return false;
+  }
 
   bool get hasAssignedTraveler =>
       driverName.trim().isNotEmpty &&
@@ -206,6 +217,10 @@ class ParcelModel {
     if (raw is int) {
       return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
     }
+    try {
+      final dynamic converted = (raw as dynamic).toDate();
+      if (converted is DateTime) return converted.toUtc();
+    } catch (_) {}
     return null;
   }
 

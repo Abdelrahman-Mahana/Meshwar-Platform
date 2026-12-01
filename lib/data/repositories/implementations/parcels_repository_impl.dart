@@ -4,7 +4,11 @@ import '../../models/parcel_model.dart';
 import '../../mock_data.dart';
 import '../contracts/i_parcels_repository.dart';
 
-class ParcelsRepositoryImpl implements IParcelsRepository, IParcelsLiveRepository {
+class ParcelsRepositoryImpl
+    implements
+        IParcelsRepository,
+        IParcelsLiveRepository,
+        IParcelsRideLinkRepository {
   final List<ParcelModel> _parcels;
   final StreamController<void> _changeController =
       StreamController<void>.broadcast();
@@ -109,9 +113,12 @@ class ParcelsRepositoryImpl implements IParcelsRepository, IParcelsLiveRepositor
     String? driverName,
     String? route,
     int? fee,
+    String? rideId,
+    DateTime? expiresAt,
   }) async {
     final index = _parcels.indexWhere((p) => p.id == parcelId);
     if (index == -1) return false;
+    final cleanRideId = rideId?.trim();
     _parcels[index] = _parcels[index].copyWith(
       driverId: driverId.trim().isNotEmpty ? driverId.trim() : null,
       driverName: (driverName != null && driverName.trim().isNotEmpty)
@@ -121,6 +128,10 @@ class ParcelsRepositoryImpl implements IParcelsRepository, IParcelsLiveRepositor
           ? route.trim()
           : _parcels[index].route,
       fee: fee ?? _parcels[index].fee,
+      rideId: (cleanRideId != null && cleanRideId.isNotEmpty)
+          ? cleanRideId
+          : _parcels[index].rideId,
+      expiresAt: expiresAt ?? _parcels[index].expiresAt,
       status: ParcelStatusStep.requested,
       rawStatus: ParcelStatusStep.requested.name,
     );

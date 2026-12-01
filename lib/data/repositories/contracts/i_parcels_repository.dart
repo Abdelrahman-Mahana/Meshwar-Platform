@@ -34,6 +34,20 @@ abstract interface class IParcelsLiveRepository {
   });
 }
 
+/// Optional extension interface for repositories that persist `rideId` and
+/// `expiresAt` when attaching a traveler ride to an open parcel.
+abstract interface class IParcelsRideLinkRepository {
+  Future<bool> requestTravelerForParcel({
+    required String parcelId,
+    required String driverId,
+    String? driverName,
+    String? route,
+    int? fee,
+    String? rideId,
+    DateTime? expiresAt,
+  });
+}
+
 extension ParcelsRepositoryLiveExtension on IParcelsRepository {
   Stream<List<ParcelModel>> streamParcelsForUser(String uid) {
     final self = this;
@@ -69,8 +83,21 @@ extension ParcelsRepositoryLiveExtension on IParcelsRepository {
     String? driverName,
     String? route,
     int? fee,
+    String? rideId,
+    DateTime? expiresAt,
   }) {
     final self = this;
+    if (self is IParcelsRideLinkRepository) {
+      return (self as IParcelsRideLinkRepository).requestTravelerForParcel(
+        parcelId: parcelId,
+        driverId: driverId,
+        driverName: driverName,
+        route: route,
+        fee: fee,
+        rideId: rideId,
+        expiresAt: expiresAt,
+      );
+    }
     if (self is IParcelsLiveRepository) {
       return (self as IParcelsLiveRepository).requestTravelerForParcel(
         parcelId: parcelId,

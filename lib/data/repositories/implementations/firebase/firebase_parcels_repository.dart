@@ -11,7 +11,10 @@ import '../../contracts/i_parcels_repository.dart';
 import '../../firebase_notification_writer.dart';
 
 class FirebaseParcelsRepository
-    implements IParcelsRepository, IParcelsLiveRepository {
+    implements
+        IParcelsRepository,
+        IParcelsLiveRepository,
+        IParcelsRideLinkRepository {
   final FirebaseFirestore? _injectedFirestore;
   final fb_auth.FirebaseAuth? _injectedAuth;
 
@@ -62,16 +65,26 @@ class FirebaseParcelsRepository
       if (user == null || user.uid.isEmpty) {
         return const [];
       }
-      final senderSnap = await _firestore
-          .collection(FirestoreCollections.parcels)
-          .where('senderId', isEqualTo: user.uid)
-          .limit(30)
-          .get();
-      final driverSnap = await _firestore
-          .collection(FirestoreCollections.parcels)
-          .where('driverId', isEqualTo: user.uid)
-          .limit(30)
-          .get();
+      Future<QuerySnapshot<Map<String, dynamic>>> fetchUserQuery(
+        String field,
+      ) async {
+        try {
+          return await _firestore
+              .collection(FirestoreCollections.parcels)
+              .where(field, isEqualTo: user.uid)
+              .orderBy('createdAt', descending: true)
+              .limit(80)
+              .get();
+        } catch (_) {
+          return _firestore
+              .collection(FirestoreCollections.parcels)
+              .where(field, isEqualTo: user.uid)
+              .get();
+        }
+      }
+
+      final senderSnap = await fetchUserQuery('senderId');
+      final driverSnap = await fetchUserQuery('driverId');
 
       final byId = <String, ParcelModel>{};
       for (final doc in [...senderSnap.docs, ...driverSnap.docs]) {
@@ -85,11 +98,21 @@ class FirebaseParcelsRepository
 
       // Also merge open unassigned route parcel requests so carriers can accept them.
       try {
-        final openSnap = await _firestore
-            .collection(FirestoreCollections.parcels)
-            .where('status', isEqualTo: ParcelStatusStep.requested.name)
-            .limit(30)
-            .get();
+        QuerySnapshot<Map<String, dynamic>> openSnap;
+        try {
+          openSnap = await _firestore
+              .collection(FirestoreCollections.parcels)
+              .where('status', isEqualTo: ParcelStatusStep.requested.name)
+              .orderBy('createdAt', descending: true)
+              .limit(40)
+              .get();
+        } catch (_) {
+          openSnap = await _firestore
+              .collection(FirestoreCollections.parcels)
+              .where('status', isEqualTo: ParcelStatusStep.requested.name)
+              .limit(40)
+              .get();
+        }
         for (final doc in openSnap.docs) {
           final model = ParcelModel.fromJson(
             normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
@@ -111,7 +134,13 @@ class FirebaseParcelsRepository
         }
       }
 
-      return byId.values.toList();
+      final sorted = byId.values.toList()
+        ..sort((a, b) {
+          final aMs = a.createdAt?.millisecondsSinceEpoch ?? 0;
+          final bMs = b.createdAt?.millisecondsSinceEpoch ?? 0;
+          return bMs.compareTo(aMs);
+        });
+      return sorted;
     } catch (e) {
       _logError('getParcels', e);
       return const [];
@@ -579,6 +608,8 @@ class FirebaseParcelsRepository
     String? driverName,
     String? route,
     int? fee,
+    String? rideId,
+    DateTime? expiresAt,
   }) async {
     _lastError = null;
     final cleanId = parcelId.trim();
@@ -598,10 +629,14 @@ class FirebaseParcelsRepository
           (driverName != null && driverName.trim().length >= 2)
               ? driverName.trim()
               : null;
+      final cleanRideId = rideId?.trim();
       final patch = <String, dynamic>{
         'driverId': targetDriverId,
         if (resolvedDriverName != null) 'driverName': resolvedDriverName,
-        'status': ParcelStatusStep.requested.name,
+        if (cleanRideId != null && cleanRideId.isNotEmpty)
+          'rideId': cleanRideId,
+        if (expiresAt != null)
+          'expiresAt': expiresAt.toUtc().toIso8601String(),
         'updatedAt': FieldValue.serverTimestamp(),
       };
       try {

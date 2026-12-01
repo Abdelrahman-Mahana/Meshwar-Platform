@@ -1017,6 +1017,10 @@ class FirebaseRidesRepository
       newStatus: 'completed',
       closeMatched: true,
     );
+    await _declineLinkedRequestedParcels(
+      cleanRideId,
+      reason: 'ride_completed',
+    );
     return true;
   }
 
@@ -1045,7 +1049,100 @@ class FirebaseRidesRepository
       newStatus: 'cancelled',
       closeMatched: true,
     );
+    await _declineLinkedRequestedParcels(
+      cleanRideId,
+      reason: (reason != null && reason.trim().isNotEmpty)
+          ? reason.trim()
+          : 'ride_cancelled',
+    );
     return true;
+  }
+
+  /// Best-effort: declines any still-pending `requested` parcels attached to
+  /// this ride (`rideId == rideId && driverId == uid`) so they never remain
+  /// stuck in `نشاطي -> نشط` after the ride is cancelled or completed.
+  Future<void> _declineLinkedRequestedParcels(
+    String rideId, {
+    required String reason,
+  }) async {
+    final uid = _currentUser?.uid.trim() ?? '';
+    if (uid.isEmpty || rideId.isEmpty) return;
+    final boundedReason =
+        reason.length > 500 ? reason.substring(0, 500) : reason;
+    try {
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> docs;
+      try {
+        final snap = await _firestore
+            .collection(FirestoreCollections.parcels)
+            .where('rideId', isEqualTo: rideId)
+            .where('driverId', isEqualTo: uid)
+            .where('status', isEqualTo: 'requested')
+            .get();
+        docs = snap.docs;
+      } catch (_) {
+        final fallback = await _firestore
+            .collection(FirestoreCollections.parcels)
+            .where('driverId', isEqualTo: uid)
+            .get();
+        docs = fallback.docs.where((d) {
+          final data = d.data();
+          final st = data['status']?.toString().trim() ?? '';
+          return data['rideId']?.toString().trim() == rideId &&
+              (st == 'requested' || st == 'pending');
+        }).toList();
+      }
+      for (final doc in docs) {
+        final data = doc.data();
+        final senderId = data['senderId']?.toString().trim() ?? '';
+        if (senderId == uid) continue;
+        try {
+          await doc.reference.update({
+            'status': 'cancelled',
+            'declinedByCarrier': true,
+            'declineReason': boundedReason,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+          if (senderId.isNotEmpty) {
+            final route = data['route']?.toString().trim() ?? doc.id;
+            await FirebaseNotificationWriter.send(
+              firestore: _firestore,
+              auth: _injectedAuth,
+              recipientId: senderId,
+              senderId: uid,
+              senderName: _currentUser?.displayName,
+              type: 'parcel_declined',
+              category: 'parcels',
+              title: 'تم إغلاق طلب الطرد المرتبط بالرحلة ($route)',
+              titleAr: 'تم إغلاق طلب الطرد المرتبط بالرحلة ($route)',
+              titleEn: 'Ride-linked parcel request closed ($route)',
+              body: reason == 'ride_completed'
+                  ? 'انتهت الرحلة المرتبطة قبل قبول الطرد؛ يمكنك اختيار مسافر آخر.'
+                  : 'تم إلغاء الرحلة المرتبطة بطلب الطرد؛ يمكنك اختيار مسافر آخر.',
+              bodyAr: reason == 'ride_completed'
+                  ? 'انتهت الرحلة المرتبطة قبل قبول الطرد؛ يمكنك اختيار مسافر آخر.'
+                  : 'تم إلغاء الرحلة المرتبطة بطلب الطرد؛ يمكنك اختيار مسافر آخر.',
+              bodyEn: reason == 'ride_completed'
+                  ? 'The linked ride ended before your parcel was accepted. You may pick another traveler.'
+                  : 'The linked ride was cancelled. You may pick another traveler.',
+              parcelId: doc.id,
+              targetRoute: '/parcels/${doc.id}',
+            );
+          }
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint(
+              '[FirebaseRidesRepository] decline linked parcel (${doc.id}) skipped: $e',
+            );
+          }
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseRidesRepository] _declineLinkedRequestedParcels($rideId) skipped: $e',
+        );
+      }
+    }
   }
 
   /// Best-effort: closes the current driver's mirrored `board_ads` documents
@@ -1282,7 +1379,6 @@ class FirebaseRidesRepository
           .limit(30)
           .get();
       final rideIds = bookingsSnap.docs
-          .where((d) => d.data()['status']?.toString() != 'cancelled')
           .map((d) => d.data()['rideId']?.toString() ?? '')
           .where((id) => id.isNotEmpty)
           .toSet();
