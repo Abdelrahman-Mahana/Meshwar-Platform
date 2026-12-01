@@ -761,6 +761,120 @@ class _FirestoreWorksiteStore
       };
     });
   }
+
+  Future<List<Map<String, dynamic>>> queryMySubmittedOffers(
+    String providerId, {
+    int limit = 100,
+  }) async {
+    final cleanProv = providerId.trim();
+    if (cleanProv.isEmpty || !_hasFirestoreRuntime) return const [];
+    try {
+      final snap = await _firestore
+          .collection(FirestoreCollections.workOffers)
+          .where('providerId', isEqualTo: cleanProv)
+          .orderBy('createdAt', descending: true)
+          .limit(limit)
+          .get();
+      return snap.docs
+          .map(
+            (doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+          )
+          .toList();
+    } on FirebaseException catch (e) {
+      if (e.code != 'failed-precondition') rethrow;
+      // Graceful fallback while composite index (providerId ASC, createdAt DESC) builds.
+      final snap = await _firestore
+          .collection(FirestoreCollections.workOffers)
+          .where('providerId', isEqualTo: cleanProv)
+          .limit(limit)
+          .get();
+      final docs = snap.docs
+          .map(
+            (doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+          )
+          .toList();
+      docs.sort(
+        (a, b) => (b['createdAt']?.toString() ?? '')
+            .compareTo(a['createdAt']?.toString() ?? ''),
+      );
+      return docs;
+    }
+  }
+
+  Stream<List<WorkOffer>> streamMySubmittedOffers(
+    String providerId, {
+    int limit = 100,
+  }) {
+    final cleanProv = providerId.trim();
+    if (cleanProv.isEmpty || !_hasFirestoreRuntime) {
+      return Stream<List<WorkOffer>>.value(const []);
+    }
+
+    Query<Map<String, dynamic>> buildBaseQuery() {
+      return _firestore
+          .collection(FirestoreCollections.workOffers)
+          .where('providerId', isEqualTo: cleanProv);
+    }
+
+    return Stream<List<WorkOffer>>.multi((subscriber) {
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? primarySub;
+      StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? fallbackSub;
+
+      void emit(QuerySnapshot<Map<String, dynamic>> snap) {
+        final offers = snap.docs
+            .map(
+              (doc) => WorkOffer.fromJson(
+                normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
+              ),
+            )
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        if (!subscriber.isClosed) {
+          subscriber.add(List<WorkOffer>.unmodifiable(offers));
+        }
+      }
+
+      void startUnorderedFallback() {
+        if (fallbackSub != null) return;
+        fallbackSub = buildBaseQuery().limit(limit).snapshots().listen(
+          emit,
+          onError: (Object err, StackTrace st) {
+            if (!subscriber.isClosed) subscriber.addError(err, st);
+          },
+        );
+      }
+
+      try {
+        primarySub = buildBaseQuery()
+            .orderBy('createdAt', descending: true)
+            .limit(limit)
+            .snapshots()
+            .listen(
+              emit,
+              onError: (Object err, StackTrace st) {
+                if (err is FirebaseException &&
+                    err.code == 'failed-precondition') {
+                  unawaited(primarySub?.cancel());
+                  startUnorderedFallback();
+                  return;
+                }
+                if (!subscriber.isClosed) subscriber.addError(err, st);
+              },
+            );
+      } catch (err, st) {
+        if (err is FirebaseException && err.code == 'failed-precondition') {
+          startUnorderedFallback();
+        } else if (!subscriber.isClosed) {
+          subscriber.addError(err, st);
+        }
+      }
+
+      subscriber.onCancel = () async {
+        await primarySub?.cancel();
+        await fallbackSub?.cancel();
+      };
+    });
+  }
 }
 
 /// Production Cloud Firestore + Cloud Functions v2 implementation of [IWorksiteRepository].
@@ -2805,6 +2919,40 @@ class FirebaseWorksiteRepository
         await innerSub?.cancel();
       };
     });
+  }
+
+  @override
+  Stream<List<WorkOffer>> streamMySubmittedOffers({
+    required String providerId,
+  }) {
+    final cleanProv = providerId.trim();
+    if (cleanProv.isEmpty) {
+      return Stream<List<WorkOffer>>.value(const []);
+    }
+    final store = _store;
+    if (store is _FirestoreWorksiteStore) {
+      return store.streamMySubmittedOffers(cleanProv);
+    }
+    return const Stream<List<WorkOffer>>.empty();
+  }
+
+  @override
+  Future<List<WorkOffer>> listMySubmittedOffers({
+    required String providerId,
+  }) async {
+    final uid = await _requireSignedInUid(expectedUid: providerId);
+    final store = _store;
+    if (store is _FirestoreWorksiteStore) {
+      try {
+        final docs = await store.queryMySubmittedOffers(uid);
+        final offers = docs.map(WorkOffer.fromJson).toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        return List<WorkOffer>.unmodifiable(offers);
+      } catch (e) {
+        throw WorksiteRepositoryException.fromFirebase(e);
+      }
+    }
+    return const [];
   }
 
   @override

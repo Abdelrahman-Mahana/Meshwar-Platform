@@ -644,6 +644,7 @@ class WorksiteRepositoryImpl
       note: 'Worksite supply request created.',
       createdAt: now,
     );
+    _emitWorksiteChanged();
     return created;
   }
 
@@ -802,6 +803,7 @@ class WorksiteRepositoryImpl
       createdAt: now,
     );
 
+    _emitWorksiteChanged();
     return savedOffer;
   }
 
@@ -1104,6 +1106,58 @@ class WorksiteRepositoryImpl
   }
 
   @override
+  Future<List<WorkOffer>> listMySubmittedOffers({
+    required String providerId,
+  }) async {
+    _requireDevMockMode();
+    final cleanProv = providerId.trim();
+    if (cleanProv.isEmpty) return const [];
+    final list = <WorkOffer>[];
+    for (final offers in _offersByRequest.values) {
+      for (final offer in offers) {
+        if (offer.providerId == cleanProv) {
+          list.add(offer);
+        }
+      }
+    }
+    list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List<WorkOffer>.unmodifiable(list);
+  }
+
+  @override
+  Stream<List<WorkOffer>> streamMySubmittedOffers({
+    required String providerId,
+  }) {
+    if (!isDevMockActive) {
+      return const Stream<List<WorkOffer>>.empty();
+    }
+    final cleanProv = providerId.trim();
+    if (cleanProv.isEmpty) {
+      return Stream<List<WorkOffer>>.value(const []);
+    }
+    List<WorkOffer> snapshot() {
+      final list = <WorkOffer>[];
+      for (final offers in _offersByRequest.values) {
+        for (final offer in offers) {
+          if (offer.providerId == cleanProv) {
+            list.add(offer);
+          }
+        }
+      }
+      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return List<WorkOffer>.unmodifiable(list);
+    }
+
+    return Stream<List<WorkOffer>>.multi((subscriber) {
+      subscriber.add(snapshot());
+      final sub = _worksiteChangeController.stream.listen((_) {
+        if (!subscriber.isClosed) subscriber.add(snapshot());
+      });
+      subscriber.onCancel = sub.cancel;
+    });
+  }
+
+  @override
   Future<WorkRequest> acceptOffer({
     required String requestId,
     required String offerId,
@@ -1240,6 +1294,7 @@ class WorksiteRepositoryImpl
       createdAt: now,
     );
 
+    _emitWorksiteChanged();
     return updated;
   }
 
