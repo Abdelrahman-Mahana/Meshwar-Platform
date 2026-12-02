@@ -176,6 +176,8 @@ rules_version = '2';
 //      - participantIds: list of strings (required, exactly 2 distinct UIDs, immutable; no 'peer_' prefix on create)
 //      - participantNames: map (optional, <= 4 entries)
 //      - unreadCounts: map (optional, <= 4 entries)
+//      - unreadCount: int (optional, 0-100000)
+//      - lastReadAt: map (optional, <= 4 entries, participant UID -> timestamp | ISO string)
 //      - contextType: string (optional, <= 60 chars, immutable)
 //      - contextId: string (optional, <= 128 chars, immutable)
 //      - tripRoute: string (optional, <= 200 chars)
@@ -189,10 +191,14 @@ rules_version = '2';
 //      - conversationId: string (required, immutable)
 //      - senderId: string (required, immutable) - Must match request.auth.uid
 //      - senderName: string (required, 2-100 chars)
-//      - text: string (required, 1-2000 chars)
+//      - text: string (required, 0-2000 chars when attachmentUrl is non-empty; 1-2000 chars otherwise)
 //      - timestamp: timestamp (optional)
-//      - isRead: bool (required)
-//      - attachmentUrl: string (optional, <= 500 chars)
+//      - isRead: bool (required; starts false on create; recipient-only transition to true)
+//      - readAt: timestamp | ISO string (optional; set by non-sender recipient on read)
+//      - attachmentUrl: string (optional, <= 600000 chars; https://, http://, gs://, or data: URI)
+//      - attachmentName: string (optional, 0-200 chars)
+//      - attachmentType: string (optional, enum: 'image', 'file', '')
+//      - attachmentSizeBytes: int (optional, 0-20971520)
 //
 // 8. route_alerts/{alertId}
 //    Fields:
@@ -1143,10 +1149,51 @@ service cloud.firestore {
         ride.driverId != request.auth.uid;
     }
 
+    // Validate optional per-participant lastReadAt map (uid -> timestamp | ISO string)
+    function isValidLastReadAtMap(data) {
+      let m = data.get('lastReadAt', null);
+      return m == null || (
+        m is map &&
+        m.keys().size() <= 4 &&
+        m.keys().hasOnly(data.participantIds) &&
+        isValidOptTimestampOrIsoString(m.get(data.participantIds[0], null)) &&
+        isValidOptTimestampOrIsoString(m.get(data.participantIds[1], null))
+      );
+    }
+
+    // Ensure a participant updating conversations.lastReadAt can only modify their own UID key
+    function isValidLastReadAtUpdate() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['lastReadAt']) || (
+        request.resource.data.lastReadAt is map && (
+          (!('lastReadAt' in resource.data) || !(resource.data.lastReadAt is map))
+            ? request.resource.data.lastReadAt.keys().hasOnly([request.auth.uid])
+            : request.resource.data.lastReadAt.diff(resource.data.lastReadAt).affectedKeys().hasOnly([request.auth.uid])
+        )
+      );
+    }
+
+    // Validate optional chat attachment URL (https://, http://, gs://, or compact base64 data: URI)
+    function isValidChatAttachmentUrl(val) {
+      return val == null || val == '' || (
+        val is string &&
+        val.size() <= 600000 && (
+          (val.size() > 8 && val[0:8] == 'https://') ||
+          (val.size() > 7 && val[0:7] == 'http://') ||
+          (val.size() > 5 && val[0:5] == 'gs://') ||
+          (
+            val.size() >= 6 &&
+            val[0:5] == 'data:' &&
+            !(val.size() >= 14 && val[0:14].lower() == 'data:text/html')
+          )
+        )
+      );
+    }
+
     // Validator for conversations/{conversationId}
     function isValidConversation(data) {
       let allowed = [
         'id', 'participantIds', 'participantNames', 'unreadCounts',
+        'unreadCount', 'lastReadAt',
         'contextType', 'contextId', 'tripRoute',
         'lastMessage', 'lastMessageTimestamp', 'lastSenderId',
         'createdAt', 'updatedAt'
@@ -1162,6 +1209,8 @@ service cloud.firestore {
         data.participantIds[0] != data.participantIds[1] &&
         (!('participantNames' in data) || data.participantNames == null || (data.participantNames is map && data.participantNames.keys().size() <= 4)) &&
         (!('unreadCounts' in data) || data.unreadCounts == null || (data.unreadCounts is map && data.unreadCounts.keys().size() <= 4)) &&
+        isValidOptIntRange(data.get('unreadCount', null), 0, 100000) &&
+        isValidLastReadAtMap(data) &&
         validOptionalString(data, 'contextType', 1, 60) &&
         validOptionalString(data, 'contextId', 1, 128) &&
         validOptionalString(data, 'tripRoute', 0, 200) &&
@@ -1176,21 +1225,29 @@ service cloud.firestore {
     function isValidChatMessage(data) {
       let allowed = [
         'id', 'conversationId', 'senderId', 'senderName',
-        'text', 'timestamp', 'isRead', 'attachmentUrl'
+        'text', 'timestamp', 'isRead', 'readAt',
+        'attachmentUrl', 'attachmentName', 'attachmentType', 'attachmentSizeBytes'
       ];
       let required = [
         'id', 'conversationId', 'senderId', 'senderName', 'text', 'isRead'
       ];
+      let attachmentUrl = data.get('attachmentUrl', null);
+      let hasAttachment = attachmentUrl is string && attachmentUrl.size() > 0;
+      let attachmentType = data.get('attachmentType', null);
       return hasOnlyAllowedFields(data, allowed) &&
         hasRequiredFields(data, required) &&
         validString(data.id, 1, 128) &&
         validString(data.conversationId, 1, 128) &&
         validString(data.senderId, 1, 128) &&
         validString(data.senderName, 2, 100) &&
-        validString(data.text, 1, 2000) &&
+        (hasAttachment ? validString(data.text, 0, 2000) : validString(data.text, 1, 2000)) &&
         data.isRead is bool &&
-        validOptionalUrl(data, 'attachmentUrl') &&
-        isValidOptTimestampOrIsoString(data.get('timestamp', null));
+        isValidOptTimestampOrIsoString(data.get('timestamp', null)) &&
+        isValidOptTimestampOrIsoString(data.get('readAt', null)) &&
+        isValidChatAttachmentUrl(attachmentUrl) &&
+        isValidOptStringVal(data.get('attachmentName', null), 0, 200) &&
+        (attachmentType == null || attachmentType in ['image', 'file', '']) &&
+        isValidOptIntRange(data.get('attachmentSizeBytes', null), 0, 20971520);
     }
 
     // Validator for route_alerts/{alertId}
@@ -2552,7 +2609,15 @@ service cloud.firestore {
         isValidConversation(request.resource.data) &&
         request.auth.uid in request.resource.data.participantIds &&
         !request.resource.data.participantIds[0].matches('^peer_.*') &&
-        !request.resource.data.participantIds[1].matches('^peer_.*');
+        !request.resource.data.participantIds[1].matches('^peer_.*') &&
+        (
+          !('lastReadAt' in request.resource.data) ||
+          request.resource.data.lastReadAt == null ||
+          (
+            (request.resource.data.participantIds[0] == request.auth.uid || request.resource.data.lastReadAt.get(request.resource.data.participantIds[0], null) == null) &&
+            (request.resource.data.participantIds[1] == request.auth.uid || request.resource.data.lastReadAt.get(request.resource.data.participantIds[1], null) == null)
+          )
+        );
 
       // Update: Participants updating thread metadata while preserving immutable participantIds/context
       allow update: if isAuthenticated() &&
@@ -2564,8 +2629,10 @@ service cloud.firestore {
             request.auth.uid in resource.data.participantIds &&
             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
               'lastMessage', 'lastMessageTimestamp', 'lastSenderId',
-              'unreadCounts', 'participantNames', 'tripRoute', 'updatedAt'
-            ])
+              'unreadCounts', 'unreadCount', 'lastReadAt',
+              'participantNames', 'tripRoute', 'updatedAt'
+            ]) &&
+            isValidLastReadAtUpdate()
           )
         );
 
@@ -2577,26 +2644,30 @@ service cloud.firestore {
         // Read: Verified participant of parent conversation
         allow read: if isConversationParticipant(conversationId);
 
-        // Create: Verified participant sending a message under their own senderId
-        allow create: if isConversationParticipant(conversationId) &&
+        // Create: Active verified participant sending a message under their own senderId
+        allow create: if isActiveUser() &&
+          isConversationParticipant(conversationId) &&
           request.resource.data.senderId == request.auth.uid &&
           request.resource.data.conversationId == conversationId &&
+          request.resource.data.isRead == false &&
+          request.resource.data.get('readAt', null) == null &&
           isValidChatMessage(request.resource.data);
 
         // Update:
-        //   - Recipient marking message as read (`isRead == true`)
-        //   - Sender editing text content (immutable metadata preserved)
+        //   - Non-sender participant marking message as read (`isRead == true`, optional `readAt`)
+        //   - Sender editing text content only (metadata, attachments, and read receipts stay immutable)
         allow update: if isConversationParticipant(conversationId) &&
           isValidChatMessage(request.resource.data) && (
-          // Mark read
+          // Mark read by recipient (non-sender participant)
           (
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']) &&
-            request.resource.data.isRead is bool
+            resource.data.senderId != request.auth.uid &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt']) &&
+            request.resource.data.isRead == true
           ) ||
-          // Text edit by author
+          // Text edit by author (all non-text fields preserved immutable)
           (
             resource.data.senderId == request.auth.uid &&
-            areImmutableFieldsUnchanged(['id', 'conversationId', 'senderId', 'timestamp'])
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
           )
         );
 
