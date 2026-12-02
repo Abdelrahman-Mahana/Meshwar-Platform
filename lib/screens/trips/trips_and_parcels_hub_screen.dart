@@ -282,111 +282,80 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        automaticallyImplyLeading: !widget.embeddedInTab,
-        leading: widget.embeddedInTab
-            ? null
-            : IconButton(
+      appBar: widget.embeddedInTab
+          ? null
+          : AppBar(
+              backgroundColor: Colors.white,
+              elevation: 0,
+              surfaceTintColor: Colors.transparent,
+              leading: IconButton(
                 icon: const Icon(
                   Icons.arrow_back_ios_new_rounded,
                   color: AppColors.navy,
                 ),
                 onPressed: () => Navigator.of(context).pop(),
               ),
-        titleSpacing: widget.embeddedInTab ? 16 : 0,
-        title: LayoutBuilder(
-          builder: (context, titleConstraints) {
-            final showPillarIcon = titleConstraints.maxWidth >= 110;
-            final showSubtitle = titleConstraints.maxWidth >= 160;
-            return Row(
-              children: [
-                if (showPillarIcon) ...[
-                  const MashwarServicePillarIcon(
-                    pillar: MashwarServicePillar.sharedTrips,
-                    size: 32,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              titleSpacing: 0,
+              title: LayoutBuilder(
+                builder: (context, titleConstraints) {
+                  final showPillarIcon = titleConstraints.maxWidth >= 110;
+                  final showSubtitle = titleConstraints.maxWidth >= 160;
+                  return Row(
                     children: [
-                      Text(
-                        isAr ? 'الرحلات والطرود' : 'Trips & Parcels',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(
-                          fontSize: 17.5,
-                          fontWeight: FontWeight.w700,
+                      if (showPillarIcon) ...[
+                        const MashwarServicePillarIcon(
+                          pillar: MashwarServicePillar.sharedTrips,
+                          size: 32,
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isAr ? 'الرحلات والطرود' : 'Trips & Parcels',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.title(color: AppColors.navy)
+                                  .copyWith(
+                                fontSize: 17.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (showSubtitle)
+                              Text(
+                                isAr
+                                    ? 'مقاعد شاغرة وطلبات طريق مباشرة'
+                                    : 'Shared seats & parcels on active routes',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.bodySecondary(
+                                  color: AppColors.textSecondary,
+                                ).copyWith(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                      if (showSubtitle)
-                        Text(
-                          isAr
-                              ? 'مقاعد شاغرة وطلبات طريق مباشرة'
-                              : 'Shared seats & parcels on active routes',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodySecondary(
-                            color: AppColors.textSecondary,
-                          ).copyWith(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
                     ],
+                  );
+                },
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 12),
+                  child: Center(
+                    child: _buildComposerActionBtn(context, isAr),
                   ),
                 ),
               ],
-            );
-          },
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 12),
-            child: Center(
-              child: FilledButton.icon(
-                key: const ValueKey('hub_open_composer_btn'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.navy,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: MediaQuery.sizeOf(context).width < 430 ? 10 : 12,
-                    vertical: 8,
-                  ),
-                  minimumSize: const Size(0, 38),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: () => _openComposerSheet(context, isAr),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(
-                  MediaQuery.sizeOf(context).width < 430
-                      ? (isAr ? 'انشر' : 'Post')
-                      : (isAr
-                          ? '+ انشر رحلتك أو طلبك'
-                          : '+ Post Trip or Request'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    fontFamily: 'Cairo',
-                  ),
-                ),
-              ),
             ),
-          ),
-        ],
-      ),
       body: SafeArea(
+        top: !widget.embeddedInTab,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isWide = constraints.maxWidth >= 860;
@@ -397,26 +366,70 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                 constraints: BoxConstraints(maxWidth: isWide ? 1180 : 740),
                 child: Column(
                   children: [
-                    // Top Route Filter & Segment Control Header
+                    // Top Route Filter, Popular Corridors & Segment Control Header
                     Container(
                       decoration: const BoxDecoration(
                         color: Colors.white,
                         border: Border(
-                          bottom: BorderSide(color: AppColors.slateBorder),
+                          bottom: BorderSide(color: Color(0xFFE6EDF2)),
                         ),
                       ),
-                      padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 12),
+                      padding: EdgeInsets.fromLTRB(
+                        hPad,
+                        widget.embeddedInTab ? 10 : 8,
+                        hPad,
+                        12,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Interactive Route Filter Bar
-                          _buildRouteFilterBar(
+                          if (widget.embeddedInTab)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildRouteFilterBar(
+                                    rides: rides,
+                                    board: board,
+                                    activeFrom: activeFrom,
+                                    activeTo: activeTo,
+                                    hasRoute: hasRoute,
+                                    isAr: isAr,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                _buildComposerActionBtn(
+                                  context,
+                                  isAr,
+                                  compact: true,
+                                ),
+                              ],
+                            )
+                          else
+                            _buildRouteFilterBar(
+                              rides: rides,
+                              board: board,
+                              activeFrom: activeFrom,
+                              activeTo: activeTo,
+                              hasRoute: hasRoute,
+                              isAr: isAr,
+                            ),
+                          const SizedBox(height: 10),
+
+                          // 1-Tap Popular Qatar Corridor Chips
+                          _buildPopularCorridorChips(
                             rides: rides,
                             board: board,
                             activeFrom: activeFrom,
                             activeTo: activeTo,
-                            hasRoute: hasRoute,
                             isAr: isAr,
+                          ),
+                          const SizedBox(height: 10),
+
+                          // Crisp Inner Switch (Available Trips | Requests & Routes)
+                          _buildSegmentedSwitcher(
+                            isAr: isAr,
+                            tripsCount: availableTrips.length,
+                            requestsCount: routeRequests.length,
                           ),
                           const SizedBox(height: 10),
 
@@ -478,14 +491,6 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 12),
-
-                          // Smooth 2-Segment Switcher
-                          _buildSegmentedSwitcher(
-                            isAr: isAr,
-                            tripsCount: availableTrips.length,
-                            requestsCount: routeRequests.length,
-                          ),
                         ],
                       ),
                     ),
@@ -534,6 +539,132 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildComposerActionBtn(
+    BuildContext context,
+    bool isAr, {
+    bool compact = false,
+  }) {
+    final isNarrow = compact || MediaQuery.sizeOf(context).width < 430;
+    return FilledButton.icon(
+      key: const ValueKey('hub_open_composer_btn'),
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.navy,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        padding: EdgeInsets.symmetric(
+          horizontal: isNarrow ? 11 : 13,
+          vertical: compact ? 10 : 8,
+        ),
+        minimumSize: Size(0, compact ? 44 : 38),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+      onPressed: () => _openComposerSheet(context, isAr),
+      icon: const Icon(Icons.add_rounded, size: 17),
+      label: Text(
+        isNarrow
+            ? (isAr ? 'انشر' : 'Post')
+            : (isAr ? 'انشر رحلة أو طلب' : 'Post Trip or Request'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'Cairo',
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPopularCorridorChips({
+    required RidesProvider rides,
+    required BoardProvider board,
+    required String activeFrom,
+    required String activeTo,
+    required bool isAr,
+  }) {
+    const corridors = <({String from, String to, String ar, String en})>[
+      (from: '', to: '', ar: 'الكل', en: 'All'),
+      (from: 'الدوحة', to: 'لوسيل', ar: 'الدوحة ← لوسيل', en: 'Doha → Lusail'),
+      (from: 'الدوحة', to: 'الخور', ar: 'الدوحة ← الخور', en: 'Doha → Al Khor'),
+      (
+        from: 'الدوحة',
+        to: 'الوكرة',
+        ar: 'الدوحة ← الوكرة',
+        en: 'Doha → Al Wakrah'
+      ),
+    ];
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: corridors.map((corridor) {
+          final isAll = corridor.from.isEmpty && corridor.to.isEmpty;
+          final isSelected = isAll
+              ? (activeFrom.isEmpty && activeTo.isEmpty)
+              : (activeFrom == corridor.from && activeTo == corridor.to);
+          return Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () {
+                if (isAll) {
+                  _clearRoute(rides, board);
+                } else {
+                  rides.searchCorridor(from: corridor.from, to: corridor.to);
+                  board.setRouteFilter(from: corridor.from, to: corridor.to);
+                }
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color:
+                      isSelected ? const Color(0xFFEBF7F5) : Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: isSelected
+                        ? const Color(0xFF0D9488)
+                        : const Color(0xFFE6EDF2),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!isAll) ...[
+                      Icon(
+                        Icons.near_me_outlined,
+                        size: 13,
+                        color: isSelected
+                            ? const Color(0xFF0D9488)
+                            : AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 5),
+                    ],
+                    Text(
+                      isAr ? corridor.ar : corridor.en,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w600,
+                        color: isSelected
+                            ? const Color(0xFF0D9488)
+                            : AppColors.navy,
+                        fontFamily: 'Cairo',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }
@@ -778,9 +909,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.slateBorder),
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(13),
       ),
       child: Row(
         children: [
@@ -788,11 +918,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
             child: _SegmentTabButton(
               key: const ValueKey('hub_tab_trips'),
               isSelected: _tabIndex == 0,
-              accentColor: AppColors.navy,
+              accentColor: const Color(0xFF0D9488),
               icon: Icons.directions_car_outlined,
-              label: isAr
-                  ? 'مسافرون بمقاعد شاغرة'
-                  : 'Available Traveler Trips',
+              label: isAr ? 'رحلات متاحة' : 'Available Trips',
               count: tripsCount,
               onTap: () => setState(() => _tabIndex = 0),
             ),
@@ -802,149 +930,13 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
             child: _SegmentTabButton(
               key: const ValueKey('hub_tab_requests'),
               isSelected: _tabIndex == 1,
-              accentColor: AppColors.navy,
+              accentColor: const Color(0xFF0D9488),
               icon: Icons.alt_route_rounded,
-              label: isAr
-                  ? 'طلبات مسافرين وطرود'
-                  : 'Route & Parcel Requests',
+              label: isAr ? 'طلبات وطرق' : 'Requests & Routes',
               count: requestsCount,
               onTap: () => setState(() => _tabIndex = 1),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHubVisualBanner({
-    required BuildContext context,
-    required bool isTripsTab,
-    required int count,
-    required bool isAr,
-    required bool isWide,
-  }) {
-    final imageAsset = isTripsTab
-        ? 'assets/images/pillar_shared_trips.jpg'
-        : 'assets/images/pillar_route_parcels.jpg';
-    final badgeText = isTripsTab
-        ? (isAr ? '$count رحلات نشطة الآن' : '$count Active Trips')
-        : (isAr ? '$count طلبات مسار وطرود' : '$count Open Route Requests');
-    final headline = isTripsTab
-        ? (isAr
-            ? 'سافر بمقاعد تشاركية موثّقة أو شارك مقاعد سيارتك الشاغرة'
-            : 'Book Verified Shared Seats or Share Your Empty Car Seats')
-        : (isAr
-            ? 'أرسل طردك مع مسافر على نفس الخط بتأكيد مزدوج OTP'
-            : 'Send Parcels Faster Along Active Routes with Dual OTP');
-    final ctaLabel = isTripsTab
-        ? (isAr ? 'انشر رحلتك' : 'Publish Trip')
-        : (isAr ? 'أرسل طرداً' : 'Send Parcel');
-
-    final uncroppedBannerImage = SizedBox(
-      width: isWide ? 148 : 108,
-      child: AspectRatio(
-        aspectRatio: 1376 / 768,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.asset(
-            imageAsset,
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            errorBuilder: (_, __, ___) => Container(
-              color: AppColors.slateBg,
-              child: const Center(
-                child:
-                    Icon(Icons.route_rounded, color: AppColors.navy, size: 24),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.slateBorder),
-      ),
-      child: Row(
-        children: [
-          uncroppedBannerImage,
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  badgeText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label(color: AppColors.tealDark)
-                      .copyWith(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  headline,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    height: 1.3,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (isWide) ...[
-            const SizedBox(width: 10),
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.navy,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => isTripsTab
-                        ? const PublishRideScreen()
-                        : const SendParcelScreen(),
-                  ),
-                );
-              },
-              icon: Icon(
-                isTripsTab
-                    ? Icons.add_road_rounded
-                    : Icons.local_shipping_outlined,
-                size: 15,
-                color: Colors.white,
-              ),
-              label: Text(
-                ctaLabel,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12.5,
-                  color: Colors.white,
-                  fontFamily: 'Cairo',
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -1000,21 +992,11 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
       return ListView.builder(
         key: key,
         padding: EdgeInsets.fromLTRB(hPad, 14, hPad, 88),
-        itemCount: trips.length + 1,
+        itemCount: trips.length,
         itemBuilder: (context, index) {
-          if (index == 0) {
-            return _buildHubVisualBanner(
-              context: context,
-              isTripsTab: true,
-              count: trips.length,
-              isAr: isAr,
-              isWide: false,
-            );
-          }
-          final tripIdx = index - 1;
           return Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: _buildTripCard(context, trips[tripIdx], isAr, tripIdx),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _buildTripCard(context, trips[index], isAr, index),
           );
         },
       );
@@ -1024,18 +1006,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     return ListView.builder(
       key: key,
       padding: EdgeInsets.fromLTRB(hPad, 14, hPad, 88),
-      itemCount: rowCount + 1,
-      itemBuilder: (context, itemIdx) {
-        if (itemIdx == 0) {
-          return _buildHubVisualBanner(
-            context: context,
-            isTripsTab: true,
-            count: trips.length,
-            isAr: isAr,
-            isWide: true,
-          );
-        }
-        final rowIdx = itemIdx - 1;
+      itemCount: rowCount,
+      itemBuilder: (context, rowIdx) {
         final first = rowIdx * 2;
         final second = first + 1;
         return Padding(
@@ -1069,13 +1041,17 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     final isOwnRide = currentUid != null &&
         currentUid.isNotEmpty &&
         ride.driverId?.trim() == currentUid;
+    final fromCity = context.trCity(ride.fromCity);
+    final toCity = context.trCity(ride.toCity);
+
     return MashwarFadeSlideIn(
-      duration: Duration(milliseconds: 220 + (index.clamp(0, 4) * 25)),
-      offsetY: 10,
+      duration: Duration(milliseconds: 200 + (index.clamp(0, 4) * 20)),
+      offsetY: 8,
       child: MashwarHoverCard(
         backgroundColor: Colors.white,
-        borderColor: AppColors.slateBorder,
-        hoverBorderColor: AppColors.navy,
+        borderColor: const Color(0xFFE6EDF2),
+        hoverBorderColor: const Color(0xFF0D9488).withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(16),
         padding: const EdgeInsets.all(16),
         onTap: () {
           Navigator.of(context).push(
@@ -1085,28 +1061,118 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top Row: Departure time, Date, and Seat Price
+            // Row 1: Route (من ← إلى) + Bold QAR Price
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
+                      Text(
+                        isAr ? '$fromCity ← $toCity' : '$fromCity → $toCity',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.title(color: AppColors.navy)
+                            .copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          height: 1.25,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColors.slateBg,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.slateBorder),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${ride.pickupPoint} · ${ride.dropoffPoint}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodySecondary(
+                          color: AppColors.textSecondary,
+                        ).copyWith(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
                         ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${ride.pricePerSeat} ${isAr ? 'ر.ق' : 'QAR'}',
+                      style: AppTypography.title(color: AppColors.navy)
+                          .copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      isAr ? 'للمقعد' : 'per seat',
+                      style: AppTypography.label(
+                        color: AppColors.textSecondary,
+                      ).copyWith(fontSize: 11, fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            if (ride.stopoverCity != null &&
+                ride.stopoverCity!.trim().isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.linear_scale_rounded,
+                    size: 14,
+                    color: Color(0xFF0D9488),
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      isAr
+                          ? 'يمر عبر ${context.trCity(ride.stopoverCity!)}'
+                          : 'Via ${context.trCity(ride.stopoverCity!)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.label(
+                        color: AppColors.textSecondary,
+                      ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 12),
+
+            // Row 2: Departure time + Seats/Capacity + Parcel capability
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFE6EDF2)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.schedule_rounded,
+                        size: 13.5,
+                        color: AppColors.navy,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
                         child: Text(
-                          ride.departureTime,
+                          '${ride.departureTime} · ${context.trDate(ride.departureDate)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -1115,32 +1181,44 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           ),
                         ),
                       ),
-                      Text(
-                        context.trDate(ride.departureDate),
-                        style: AppTypography.label(
-                          color: AppColors.textSecondary,
-                        ).copyWith(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: ride.remainingSeats > 0
+                        ? const Color(0xFFEBF7F5)
+                        : AppColors.dangerBg,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.event_seat_outlined,
+                        size: 13,
+                        color: ride.remainingSeats > 0
+                            ? const Color(0xFF0D9488)
+                            : AppColors.danger,
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.goldSurface,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
+                      const SizedBox(width: 4),
+                      Flexible(
                         child: Text(
-                          isAr
-                              ? 'يتطلب موافقة الكابتن'
-                              : 'Approval Required',
-                          style: const TextStyle(
+                          ride.remainingSeats > 0
+                              ? (isAr
+                                  ? '${ride.remainingSeats} مقاعد'
+                                  : '${ride.remainingSeats} seats')
+                              : (isAr ? 'مكتمل' : 'Full'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
                             fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.goldDark,
+                            fontWeight: FontWeight.w700,
+                            color: ride.remainingSeats > 0
+                                ? const Color(0xFF0D9488)
+                                : AppColors.danger,
                             fontFamily: 'Cairo',
                           ),
                         ),
@@ -1148,104 +1226,59 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.slateBg,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.slateBorder),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        '${ride.pricePerSeat}',
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(fontSize: 16, fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        isAr ? 'ر.ق / مقعد' : 'QAR / seat',
-                        style:
-                            AppTypography.label(color: AppColors.textSecondary)
-                                .copyWith(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // Route Timeline Box
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.slateBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.slateBorder),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  MashwarRouteTimeline(
-                    from:
-                        '${context.trCity(ride.fromCity)} · ${ride.pickupPoint}',
-                    to: '${context.trCity(ride.toCity)} · ${ride.dropoffPoint}',
-                    compact: true,
-                  ),
-                  if (ride.stopoverCity != null &&
-                      ride.stopoverCity!.trim().isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Row(
+                if (ride.acceptsParcels)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFE6EDF2)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          Icons.linear_scale_rounded,
-                          size: 14,
-                          color: AppColors.textSecondary,
+                          Icons.inventory_2_outlined,
+                          size: 13,
+                          color: Color(0xFF0D9488),
                         ),
-                        const SizedBox(width: 5),
-                        Expanded(
+                        const SizedBox(width: 4),
+                        Flexible(
                           child: Text(
                             isAr
-                                ? 'يمر عبر: ${context.trCity(ride.stopoverCity!)}'
-                                : 'Via: ${context.trCity(ride.stopoverCity!)}',
+                                ? 'طرود · ${ride.parcelPrice} ر.ق'
+                                : 'Parcels · ${ride.parcelPrice} QAR',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.label(
-                              color: AppColors.textSecondary,
-                            ).copyWith(
-                              fontSize: 12,
+                            style: const TextStyle(
+                              fontSize: 11.5,
                               fontWeight: FontWeight.w600,
+                              color: AppColors.navy,
+                              fontFamily: 'Cairo',
                             ),
                           ),
                         ),
                       ],
                     ),
-                  ],
-                ],
-              ),
+                  ),
+                if (ride.isLadiesOnly)
+                  const MashwarBadge(type: BadgeType.ladiesOnly),
+              ],
             ),
             const SizedBox(height: 12),
+            const Divider(height: 1, color: Color(0xFFE6EDF2)),
+            const SizedBox(height: 12),
 
-            // Traveler Info + Remaining Seats + Parcel Capability Badges
+            // Row 3: Traveler Identity + Action CTA
             Row(
               children: [
                 MashwarUserAvatar(
                   avatarUrl: null,
                   fullName: ride.driverName,
-                  size: 40,
-                  borderWidth: 1.2,
-                  borderColor: AppColors.slateBorder,
+                  size: 36,
+                  borderWidth: 1,
+                  borderColor: const Color(0xFFE6EDF2),
                   autoCommunityPortrait: true,
                 ),
                 const SizedBox(width: 10),
@@ -1262,7 +1295,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.body(color: AppColors.navy)
                                   .copyWith(
-                                fontSize: 15,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -1271,8 +1304,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             const SizedBox(width: 4),
                             const Icon(
                               Icons.verified_rounded,
-                              size: 15,
-                              color: AppColors.teal,
+                              size: 14.5,
+                              color: Color(0xFF0D9488),
                             ),
                           ],
                         ],
@@ -1281,7 +1314,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         children: [
                           const Icon(
                             Icons.star_rounded,
-                            size: 14,
+                            size: 13.5,
                             color: AppColors.gold,
                           ),
                           const SizedBox(width: 2),
@@ -1290,7 +1323,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             style: AppTypography.label(color: AppColors.navy)
                                 .copyWith(
                               fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(width: 5),
@@ -1302,7 +1335,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               style: AppTypography.bodySecondary(
                                 color: AppColors.textSecondary,
                               ).copyWith(
-                                fontSize: 13,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -1312,7 +1345,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     ],
                   ),
                 ),
-                if (!isOwnRide)
+                if (!isOwnRide) ...[
+                  const SizedBox(width: 6),
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: isAr ? 'محادثة المسافر' : 'Chat Traveler',
@@ -1336,8 +1370,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: AppColors.slateBorder),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFE6EDF2)),
                       ),
                       child: const Icon(
                         Icons.chat_bubble_outline_rounded,
@@ -1346,118 +1380,26 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       ),
                     ),
                   ),
+                ],
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
 
-            // Status & Parcel Badges Row
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: ride.remainingSeats > 0
-                        ? AppColors.tealSurface
-                        : AppColors.dangerBg,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.event_seat_outlined,
-                        size: 13,
-                        color: ride.remainingSeats > 0
-                            ? AppColors.tealDark
-                            : AppColors.danger,
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          ride.remainingSeats > 0
-                              ? (isAr
-                                  ? '${ride.remainingSeats} مقاعد شاغرة'
-                                  : '${ride.remainingSeats} empty seats')
-                              : (isAr ? 'مكتمل المقاعد' : 'Seats Full'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: ride.remainingSeats > 0
-                                ? AppColors.tealDark
-                                : AppColors.danger,
-                            fontFamily: 'Cairo',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (ride.acceptsParcels)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.slateBg,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.slateBorder),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.inventory_2_outlined,
-                          size: 13,
-                          color: AppColors.teal,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            isAr
-                                ? 'يقبل توصيل طرود (${ride.parcelPrice} ر.ق)'
-                                : 'Accepts Parcels (${ride.parcelPrice} QAR)',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.navy,
-                              fontFamily: 'Cairo',
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                if (ride.isLadiesOnly)
-                  const MashwarBadge(type: BadgeType.ladiesOnly),
-              ],
-            ),
-            const SizedBox(height: 14),
-
-            // Dual Action Row: Book Seat + Send Parcel With Traveler
+            // Focused Action Bar
             LayoutBuilder(
               builder: (context, actionConstraints) {
                 final stackButtons =
                     actionConstraints.maxWidth < 290 && ride.acceptsParcels;
 
-                final bookBtn = FilledButton.icon(
+                final bookBtn = FilledButton(
                   key: ValueKey('hub_book_seat_${ride.id}'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.navy,
+                    backgroundColor: const Color(0xFF0D9488),
                     foregroundColor: Colors.white,
                     elevation: 0,
                     minimumSize: const Size(0, 42),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
+                      horizontal: 14,
                       vertical: 10,
                     ),
                     shape: RoundedRectangleBorder(
@@ -1471,14 +1413,12 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.airline_seat_recline_normal_rounded,
-                      size: 16),
-                  label: Text(
-                    isAr ? 'حجز مقعد' : 'Book Seat',
+                  child: Text(
+                    isAr ? 'احجز' : 'Book',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       fontFamily: 'Cairo',
                     ),
@@ -1494,7 +1434,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.navy,
                     backgroundColor: Colors.white,
-                    side: const BorderSide(color: AppColors.slateBorder),
+                    side: const BorderSide(color: Color(0xFFE6EDF2)),
                     minimumSize: const Size(0, 42),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -1517,7 +1457,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     color: AppColors.navy,
                   ),
                   label: Text(
-                    isAr ? 'أرسل طرداً معه' : 'Send Parcel',
+                    isAr ? 'أرسل طرد' : 'Send Parcel',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -1603,21 +1543,11 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
       return ListView.builder(
         key: key,
         padding: EdgeInsets.fromLTRB(hPad, 14, hPad, 88),
-        itemCount: requests.length + 1,
+        itemCount: requests.length,
         itemBuilder: (context, index) {
-          if (index == 0) {
-            return _buildHubVisualBanner(
-              context: context,
-              isTripsTab: false,
-              count: requests.length,
-              isAr: isAr,
-              isWide: false,
-            );
-          }
-          final reqIdx = index - 1;
           return Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: _buildRequestCard(context, requests[reqIdx], isAr, reqIdx),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _buildRequestCard(context, requests[index], isAr, index),
           );
         },
       );
@@ -1627,18 +1557,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     return ListView.builder(
       key: key,
       padding: EdgeInsets.fromLTRB(hPad, 14, hPad, 88),
-      itemCount: rowCount + 1,
-      itemBuilder: (context, itemIdx) {
-        if (itemIdx == 0) {
-          return _buildHubVisualBanner(
-            context: context,
-            isTripsTab: false,
-            count: requests.length,
-            isAr: isAr,
-            isWide: true,
-          );
-        }
-        final rowIdx = itemIdx - 1;
+      itemCount: rowCount,
+      itemBuilder: (context, rowIdx) {
         final first = rowIdx * 2;
         final second = first + 1;
         return Padding(
@@ -1675,6 +1595,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
         Provider.of<AuthProvider?>(context, listen: false)?.user.id;
     final isOwnAd = ad.isOwnedBy(currentUid);
     final isOfferSent = ad.status == BoardAdStatus.offerSent;
+    final fromCity = context.trCity(ad.fromCity);
+    final toCity = context.trCity(ad.toCity);
 
     void openOfferFlow() {
       if (isOwnAd) {
@@ -1692,29 +1614,158 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     }
 
     return MashwarFadeSlideIn(
-      duration: Duration(milliseconds: 220 + (index.clamp(0, 4) * 25)),
-      offsetY: 10,
+      duration: Duration(milliseconds: 200 + (index.clamp(0, 4) * 20)),
+      offsetY: 8,
       child: MashwarHoverCard(
         backgroundColor: Colors.white,
-        borderColor: isOfferSent ? AppColors.teal : AppColors.slateBorder,
-        hoverBorderColor: AppColors.navy,
+        borderColor: isOfferSent
+            ? const Color(0xFF0D9488)
+            : const Color(0xFFE6EDF2),
+        hoverBorderColor: const Color(0xFF0D9488).withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(16),
         padding: const EdgeInsets.all(16),
         onTap: openOfferFlow,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header: Requester Info + Service Type Tag
+            // Row 1: Route (من ← إلى) + Bold QAR Price
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isAr ? '$fromCity ← $toCity' : '$fromCity → $toCity',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.title(color: AppColors.navy)
+                            .copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          height: 1.25,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isParcelOrErrand
+                                  ? const Color(0xFFEBF7F5)
+                                  : const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: isParcelOrErrand
+                                    ? const Color(0xFF0D9488)
+                                        .withValues(alpha: 0.25)
+                                    : const Color(0xFFE6EDF2),
+                              ),
+                            ),
+                            child: Text(
+                              ad.displaySubTag(isAr),
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: isParcelOrErrand
+                                    ? const Color(0xFF0D9488)
+                                    : AppColors.navy,
+                                fontFamily: 'Cairo',
+                              ),
+                            ),
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.schedule_rounded,
+                                size: 13.5,
+                                color: AppColors.textSecondary,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  ad.timeText,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.label(
+                                    color: AppColors.textSecondary,
+                                  ).copyWith(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (ad.isLadiesOnly)
+                            const MashwarBadge(type: BadgeType.ladiesOnly),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${ad.priceOrBudget} ${isAr ? 'ر.ق' : 'QAR'}',
+                      style: AppTypography.title(color: AppColors.navy)
+                          .copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      ad.priceTagLabel(isAr),
+                      style: AppTypography.label(
+                        color: AppColors.textSecondary,
+                      ).copyWith(fontSize: 11, fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            if (ad.description.trim().isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(
+                ad.description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodySecondary(
+                  color: AppColors.textSecondary,
+                ).copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  height: 1.4,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: Color(0xFFE6EDF2)),
+            const SizedBox(height: 12),
+
+            // Row 2 & 3: Requester + Focused Primary CTA
             Row(
               children: [
                 MashwarUserAvatar(
                   avatarUrl: null,
                   fullName: ad.authorName,
-                  size: 40,
-                  borderWidth: 1.2,
-                  borderColor: AppColors.slateBorder,
+                  size: 34,
+                  borderWidth: 1,
+                  borderColor: const Color(0xFFE6EDF2),
                   autoCommunityPortrait: true,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1728,7 +1779,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.body(color: AppColors.navy)
                                   .copyWith(
-                                fontSize: 15,
+                                fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -1738,7 +1789,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             const Icon(
                               Icons.verified_rounded,
                               size: 14,
-                              color: AppColors.teal,
+                              color: Color(0xFF0D9488),
                             ),
                           ],
                         ],
@@ -1750,131 +1801,15 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         style: AppTypography.label(
                           color: AppColors.textSecondary,
                         ).copyWith(
-                          fontSize: 12,
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isParcelOrErrand
-                        ? AppColors.tealSurface
-                        : AppColors.slateBg,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isParcelOrErrand
-                          ? AppColors.teal.withValues(alpha: 0.22)
-                          : AppColors.slateBorder,
-                    ),
-                  ),
-                  child: Text(
-                    ad.displaySubTag(isAr),
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: isParcelOrErrand
-                          ? AppColors.tealDark
-                          : AppColors.navy,
-                      fontFamily: 'Cairo',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // Route & Preferred Time
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.slateBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.slateBorder),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  MashwarRouteTimeline(
-                    from: context.trCity(ad.fromCity),
-                    to: context.trCity(ad.toCity),
-                    trailingBottom: ad.isLadiesOnly
-                        ? const MashwarBadge(type: BadgeType.ladiesOnly)
-                        : null,
-                    compact: true,
-                  ),
-                  const SizedBox(height: 8),
-                  const Divider(height: 1, color: AppColors.slateBorder),
-                  const SizedBox(height: 7),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.schedule_rounded,
-                        size: 14,
-                        color: AppColors.textSecondary,
-                      ),
-                      const SizedBox(width: 5),
-                      Expanded(
-                        child: Text(
-                          ad.timeText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.label(color: AppColors.navy)
-                              .copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            Text(
-              ad.description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.bodySecondary(
-                color: AppColors.textSecondary,
-              ).copyWith(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Footer: Offered Reward + Traveler Offer Button & Chat
-            Row(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      ad.priceTagLabel(isAr),
-                      style: AppTypography.label(color: AppColors.textSecondary)
-                          .copyWith(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      '${ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(fontSize: 16, fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 10),
-                if (!isOwnAd)
+                if (!isOwnAd) ...[
+                  const SizedBox(width: 6),
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: isAr ? 'محادثة مباشرة' : 'Direct Chat',
@@ -1893,32 +1828,34 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       );
                     },
                     icon: Container(
-                      padding: const EdgeInsets.all(7),
+                      padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.slateBorder),
+                        border: Border.all(color: const Color(0xFFE6EDF2)),
                       ),
                       child: const Icon(
                         Icons.chat_bubble_outline_rounded,
-                        size: 17,
+                        size: 16,
                         color: AppColors.navy,
                       ),
                     ),
                   ),
-                const SizedBox(width: 6),
-                Expanded(
+                ],
+                const SizedBox(width: 8),
+                Flexible(
                   child: FilledButton(
                     key: ValueKey('hub_make_offer_${ad.id}'),
                     style: FilledButton.styleFrom(
-                      backgroundColor:
-                          isOfferSent ? AppColors.teal : AppColors.navy,
+                      backgroundColor: isOfferSent
+                          ? const Color(0xFF0D9488)
+                          : AppColors.navy,
                       foregroundColor: Colors.white,
                       elevation: 0,
-                      minimumSize: const Size(0, 42),
+                      minimumSize: const Size(0, 40),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 10,
+                        horizontal: 14,
+                        vertical: 9,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(11),
@@ -1930,11 +1867,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           ? (isAr ? 'مراجعة العروض' : 'View Offers')
                           : isOfferSent
                               ? (isAr
-                                  ? 'تم إرسال عرضك (${ad.myOfferPrice ?? ad.priceOrBudget} ر.ق)'
-                                  : 'Offer Sent (${ad.myOfferPrice ?? ad.priceOrBudget} QAR)')
-                              : (isAr
-                                  ? 'أنا في هذا الطريق · أرسل عرضاً'
-                                  : 'On My Route · Send Offer'),
+                                  ? 'تم العرض (${ad.myOfferPrice ?? ad.priceOrBudget} ر.ق)'
+                                  : 'Sent (${ad.myOfferPrice ?? ad.priceOrBudget} QAR)')
+                              : (isAr ? 'قدّم عرضك' : 'Make Offer'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
