@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
+import '../../core/utils/trip_stop_planner.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_chip.dart';
@@ -65,6 +66,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
 
   bool _acceptParcels = true;
   String _maxParcelSize = 'small'; // 'envelope', 'small', 'medium', 'other'
+  int _cargoWeightKg = 30; // 15, 30, 40 kg
   final TextEditingController _customParcelSizeController =
       TextEditingController();
   final TextEditingController _parcelFeeController =
@@ -72,12 +74,28 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
   String? _parcelFeeError;
 
   // Step 3: Preferences & Notes
+  int _maxDetourMinutes = 15; // +5, +10, +15, +20 min
   bool _instantBooking = false;
   bool _ladiesOnly = false;
   final TextEditingController _notesController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    _priceController.addListener(_handleLivePricingChange);
+    _parcelFeeController.addListener(_handleLivePricingChange);
+  }
+
+  void _handleLivePricingChange() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
   void dispose() {
+    _priceController.removeListener(_handleLivePricingChange);
+    _parcelFeeController.removeListener(_handleLivePricingChange);
     _customFlexController.dispose();
     _customParcelSizeController.dispose();
     _priceController.dispose();
@@ -473,6 +491,13 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
     final timePart = parts.length > 1 ? parts.last.trim() : '7:30 ص';
     final DateTime? departureAt = resolveDepartureAt(datePart, timePart);
     final extraNoteParts = <String>[
+      isAr
+          ? 'أقصى انحراف مقبول: +$_maxDetourMinutes د'
+          : 'Max Detour: +$_maxDetourMinutes min',
+      if (_acceptParcels)
+        isAr
+            ? 'سعة الأمتعة والطرود: $_cargoWeightKg كجم'
+            : 'Cargo Capacity: $_cargoWeightKg kg',
       if (_isCustomFlex && _customFlexController.text.trim().isNotEmpty)
         isAr
             ? 'مرونة الانطلاق: ${_customFlexController.text.trim()}'
@@ -1380,6 +1405,28 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                     );
                   }).toList(),
                 ),
+                const SizedBox(height: 14),
+                Text(
+                  isAr ? 'سعة الأمتعة والطرود' : 'Cargo Weight Capacity',
+                  style: AppTypography.label(color: AppColors.navy).copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [15, 30, 40].map((kg) {
+                    final sel = _cargoWeightKg == kg;
+                    return MashwarChip(
+                      key: ValueKey('publish_cargo_weight_$kg'),
+                      label: isAr ? '$kg كجم' : '$kg kg',
+                      isSelected: sel,
+                      onTap: () => setState(() => _cargoWeightKg = kg),
+                    );
+                  }).toList(),
+                ),
               ],
             ],
           ),
@@ -1388,9 +1435,27 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
     );
   }
 
+  String _formatQarValue(double amount) {
+    final rounded = (amount * 100).round();
+    if (rounded % 100 == 0) {
+      return (rounded ~/ 100).toString();
+    }
+    return amount.toStringAsFixed(1);
+  }
+
   Widget _buildStep3PreferencesAndSummary(bool isAr) {
     final seatPrice = _priceController.text.trim();
     final parcelFee = _parcelFeeController.text.trim();
+    final parsedSeatPrice = (double.tryParse(seatPrice) ?? 35.0).clamp(0.0, 10000.0);
+    final parsedParcelFee = _acceptParcels
+        ? (double.tryParse(parcelFee) ?? 25.0).clamp(0.0, 10000.0)
+        : 0.0;
+    final earningsPreview = TripStopPlanner.estimatePotentialEarnings(
+      seatsCount: _seatsCount,
+      pricePerSeatQar: parsedSeatPrice,
+      acceptsParcels: _acceptParcels,
+      parcelFeeQar: parsedParcelFee,
+    );
 
     return Column(
       key: const ValueKey('publish_step_3'),
@@ -1460,12 +1525,34 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 14),
+              Text(
+                isAr ? 'أقصى انحراف مقبول' : 'Maximum Detour Tolerance',
+                style: AppTypography.label(color: AppColors.navy).copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [5, 10, 15, 20].map((mins) {
+                  final sel = _maxDetourMinutes == mins;
+                  return MashwarChip(
+                    key: ValueKey('publish_detour_tolerance_$mins'),
+                    label: isAr ? '+$mins د' : '+$mins min',
+                    isSelected: sel,
+                    onTap: () => setState(() => _maxDetourMinutes = mins),
+                  );
+                }).toList(),
+              ),
               if (_findService(
                     _tryReadAdmin(context, listen: true),
                     'shared_seats',
                   )?.allowsLadiesOnly ??
                   true) ...[
-                const Divider(height: 12, color: AppColors.slateBorder),
+                const Divider(height: 16, color: AppColors.slateBorder),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   activeTrackColor: AppColors.ladiesPink,
@@ -1541,7 +1628,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
               const Divider(height: 16, color: AppColors.slateBorder),
               _buildSummaryRow(
                 isAr ? 'الموعد' : 'Schedule',
-                '$_date ($_flexibility)',
+                '$_date ($_flexibility · ${isAr ? "انحراف +$_maxDetourMinutes د" : "+$_maxDetourMinutes min detour"})',
               ),
               const Divider(height: 16, color: AppColors.slateBorder),
               _buildSummaryRow(
@@ -1555,9 +1642,163 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 isAr ? 'الطرود على الطريق' : 'Route Parcels',
                 _acceptParcels
                     ? (isAr
-                        ? 'متاح (${_parcelSizeLabel(_maxParcelSize, isAr)} · $parcelFee ر.ق)'
-                        : 'Accepted (${_parcelSizeLabel(_maxParcelSize, isAr)} · $parcelFee QAR)')
+                        ? 'متاح (${_parcelSizeLabel(_maxParcelSize, isAr)} · $_cargoWeightKg كجم · $parcelFee ر.ق)'
+                        : 'Accepted (${_parcelSizeLabel(_maxParcelSize, isAr)} · $_cargoWeightKg kg · $parcelFee QAR)')
                     : (isAr ? 'مقاعد فقط' : 'Seats only'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // Combined Trip Earnings Preview Card right above the Publish CTA
+        Container(
+          key: const ValueKey('publish_combined_earnings_preview'),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.teal.withValues(alpha: 0.32),
+              width: 1.2,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: AppColors.tealSurface,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.account_balance_wallet_outlined,
+                      color: AppColors.teal,
+                      size: 19,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isAr
+                              ? 'تقدير الأرباح المجمّعة للرحلة'
+                              : 'Combined Trip Earnings Preview',
+                          style: AppTypography.title().copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          _acceptParcels
+                              ? (isAr
+                                  ? '$_seatsCount مقاعد × ${_formatQarValue(parsedSeatPrice)} ر.ق + طرد مسار (${_formatQarValue(parsedParcelFee)} ر.ق)'
+                                  : '$_seatsCount seats × ${_formatQarValue(parsedSeatPrice)} QAR + 1 route parcel (${_formatQarValue(parsedParcelFee)} QAR)')
+                              : (isAr
+                                  ? '$_seatsCount مقاعد × ${_formatQarValue(parsedSeatPrice)} ر.ق (بدون طرود)'
+                                  : '$_seatsCount seats × ${_formatQarValue(parsedSeatPrice)} QAR (seats only)'),
+                          style: AppTypography.bodySecondary().copyWith(
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.slateBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.slateBorder),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isAr ? 'إجمالي العائد' : 'Gross Earnings',
+                            style: AppTypography.label(
+                              color: AppColors.textSecondary,
+                            ).copyWith(fontSize: 11.5),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            isAr
+                                ? '${_formatQarValue(earningsPreview.grossEarningsQar)} ر.ق'
+                                : '${_formatQarValue(earningsPreview.grossEarningsQar)} QAR',
+                            style: AppTypography.title(color: AppColors.navy)
+                                .copyWith(
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.tealSurface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.teal.withValues(alpha: 0.28),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isAr ? 'صافي ربحك المتوقع' : 'Net After Fees',
+                            style: AppTypography.label(color: AppColors.teal)
+                                .copyWith(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            isAr
+                                ? '${_formatQarValue(earningsPreview.netEarningsQar)} ر.ق'
+                                : '${_formatQarValue(earningsPreview.netEarningsQar)} QAR',
+                            style: AppTypography.title(color: AppColors.teal)
+                                .copyWith(
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                isAr
+                    ? 'بعد رسوم المنصة (${_acceptParcels ? "11% مقاعد · 18% طرود" : "11% مقاعد"} = ${_formatQarValue(earningsPreview.platformFeeQar)} ر.ق)'
+                    : 'After platform fees (${_acceptParcels ? "11% seats · 18% parcels" : "11% seats"} = ${_formatQarValue(earningsPreview.platformFeeQar)} QAR)',
+                style: AppTypography.label(color: AppColors.textSecondary)
+                    .copyWith(fontSize: 11),
               ),
             ],
           ),
