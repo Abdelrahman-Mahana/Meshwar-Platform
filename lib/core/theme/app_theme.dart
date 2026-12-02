@@ -5,35 +5,79 @@ import '../constants/app_colors.dart';
 import '../constants/app_dimens.dart';
 import '../constants/app_typography.dart';
 
+/// Executive Gulf-style semantic palette tokens for MASHWAR (Qatar).
+class GulfPalette {
+  GulfPalette._();
+
+  static const Color navy = Color(0xFF092B43);
+  static const Color teal = Color(0xFF0F766E);
+  static const Color amber = Color(0xFFF5A524);
+  static const Color pearl = Color(0xFFF5F8F8);
+  static const Color slate = Color(0xFF64748B);
+  static const Color success = Color(0xFF15803D);
+  static const Color safetyRed = Color(0xFFDC2626);
+
+  // Subtle tinted Gulf surfaces and borders
+  static const Color navySurface = Color(0xFFE8EFF5);
+  static const Color tealSurface = Color(0xFFE6F4F1);
+  static const Color amberSurface = Color(0xFFFEF6E7);
+  static const Color successSurface = Color(0xFFECFDF3);
+  static const Color safetyRedSurface = Color(0xFFFEF2F2);
+  static const Color border = Color(0xFFDCE5EA);
+
+  // Clean Gulf card & surface radii (14–16px)
+  static const double cardRadius = 16.0;
+  static const double surfaceRadius = 14.0;
+}
+
 class AppTheme {
   AppTheme._();
 
+  // Official Gulf-Style Palette Tokens exposed on AppTheme
+  static const Color gulfNavy = GulfPalette.navy;
+  static const Color gulfTeal = GulfPalette.teal;
+  static const Color gulfAmber = GulfPalette.amber;
+  static const Color gulfPearl = GulfPalette.pearl;
+  static const Color gulfSlate = GulfPalette.slate;
+  static const Color gulfSuccess = GulfPalette.success;
+  static const Color gulfSafetyRed = GulfPalette.safetyRed;
+
+  // Companion Gulf Surface & Geometry Tokens
+  static const Color gulfNavySurface = GulfPalette.navySurface;
+  static const Color gulfTealSurface = GulfPalette.tealSurface;
+  static const Color gulfAmberSurface = GulfPalette.amberSurface;
+  static const Color gulfSuccessSurface = GulfPalette.successSurface;
+  static const Color gulfSafetyRedSurface = GulfPalette.safetyRedSurface;
+  static const Color gulfBorder = GulfPalette.border;
+  static const double gulfCardRadius = GulfPalette.cardRadius;
+  static const double gulfSurfaceRadius = GulfPalette.surfaceRadius;
+
   static ThemeData get lightTheme {
     final baseTextTheme = GoogleFonts.cairoTextTheme().copyWith(
-      headlineLarge: AppTypography.largeTitle(),
-      headlineMedium: AppTypography.largeTitle(),
-      titleLarge: AppTypography.title(),
-      titleMedium: AppTypography.body(color: AppColors.navy)
-          .copyWith(fontWeight: FontWeight.w700),
-      titleSmall: AppTypography.bodySecondary(color: AppColors.navy)
+      headlineLarge: AppTypography.largeTitle(color: gulfNavy),
+      headlineMedium: AppTypography.largeTitle(color: gulfNavy),
+      titleLarge: AppTypography.title(color: gulfNavy),
+      titleMedium:
+          AppTypography.body(color: gulfNavy).copyWith(fontWeight: FontWeight.w700),
+      titleSmall: AppTypography.bodySecondary(color: gulfNavy)
           .copyWith(fontWeight: FontWeight.w600),
-      bodyLarge: AppTypography.body(),
-      bodyMedium: AppTypography.bodySecondary(color: AppColors.textPrimary),
-      bodySmall: AppTypography.bodySmall(),
-      labelLarge: AppTypography.button(color: AppColors.navy),
-      labelMedium: AppTypography.label(),
-      labelSmall: AppTypography.bodySmall(),
+      bodyLarge: AppTypography.body(color: gulfNavy),
+      bodyMedium: AppTypography.bodySecondary(color: gulfNavy),
+      bodySmall: AppTypography.bodySmall(color: gulfSlate),
+      labelLarge: AppTypography.button(color: gulfNavy),
+      labelMedium: AppTypography.label(color: gulfSlate),
+      labelSmall: AppTypography.bodySmall(color: gulfSlate),
     );
 
     return ThemeData(
       useMaterial3: true,
-      scaffoldBackgroundColor: AppColors.slateBg,
-      primaryColor: AppColors.navy,
+      scaffoldBackgroundColor: gulfPearl,
+      primaryColor: gulfNavy,
       canvasColor: Colors.white,
-      dividerColor: AppColors.slateBorder,
-      splashColor: AppColors.navy.withValues(alpha: 0.05),
-      highlightColor: AppColors.navy.withValues(alpha: 0.03),
-      hoverColor: AppColors.navy.withValues(alpha: 0.03),
+      dividerColor: gulfBorder,
+      splashColor: gulfNavy.withValues(alpha: 0.05),
+      highlightColor: gulfNavy.withValues(alpha: 0.03),
+      hoverColor: gulfNavy.withValues(alpha: 0.03),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
@@ -44,38 +88,42 @@ class AppTheme {
         },
       ),
       colorScheme: const ColorScheme.light(
-        primary: AppColors.navy,
+        primary: gulfNavy,
         onPrimary: Colors.white,
-        secondary: AppColors.gold,
-        onSecondary: AppColors.navy,
+        secondary: gulfAmber,
+        onSecondary: gulfNavy,
+        tertiary: gulfTeal,
+        onTertiary: Colors.white,
         surface: AppColors.cardBg,
-        onSurface: AppColors.textPrimary,
+        onSurface: gulfNavy,
+        surfaceContainerLowest: Colors.white,
+        surfaceContainerLow: gulfPearl,
         surfaceTint: Colors.transparent,
-        outline: AppColors.slateBorder,
-        outlineVariant: AppColors.slateBorder,
-        error: AppColors.danger,
+        outline: gulfBorder,
+        outlineVariant: gulfBorder,
+        error: gulfSafetyRed,
         onError: Colors.white,
       ),
       textTheme: baseTextTheme,
       primaryTextTheme: baseTextTheme,
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.white,
-        foregroundColor: AppColors.navy,
+        foregroundColor: gulfNavy,
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.navy, size: 22),
-        actionsIconTheme: const IconThemeData(color: AppColors.navy, size: 22),
+        iconTheme: const IconThemeData(color: gulfNavy, size: 22),
+        actionsIconTheme: const IconThemeData(color: gulfNavy, size: 22),
         titleTextStyle: GoogleFonts.cairo(
           fontSize: 17.5,
           fontWeight: FontWeight.w700,
-          color: AppColors.navy,
+          color: gulfNavy,
           height: 1.28,
         ),
       ),
       dividerTheme: const DividerThemeData(
-        color: AppColors.slateBorder,
+        color: gulfBorder,
         thickness: 1,
         space: 1,
       ),
@@ -84,9 +132,9 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+          borderRadius: BorderRadius.circular(gulfCardRadius),
           side: const BorderSide(
-            color: AppColors.slateBorder,
+            color: gulfBorder,
             width: AppDimens.borderWidth,
           ),
         ),
@@ -97,29 +145,28 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+          borderRadius: BorderRadius.circular(gulfCardRadius),
           side: const BorderSide(
-            color: AppColors.slateBorder,
+            color: gulfBorder,
             width: AppDimens.borderWidth,
           ),
         ),
-        titleTextStyle: AppTypography.title(),
-        contentTextStyle:
-            AppTypography.bodySecondary(color: AppColors.textPrimary),
+        titleTextStyle: AppTypography.title(color: gulfNavy),
+        contentTextStyle: AppTypography.bodySecondary(color: gulfNavy),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: Colors.white,
         surfaceTintColor: Colors.transparent,
         elevation: 4,
-        shadowColor: AppColors.navy.withValues(alpha: 0.08),
+        shadowColor: gulfNavy.withValues(alpha: 0.08),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+          borderRadius: BorderRadius.circular(gulfSurfaceRadius),
           side: const BorderSide(
-            color: AppColors.slateBorder,
+            color: gulfBorder,
             width: AppDimens.borderWidth,
           ),
         ),
-        textStyle: AppTypography.bodySecondary(color: AppColors.textPrimary),
+        textStyle: AppTypography.bodySecondary(color: gulfNavy),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Colors.white,
@@ -135,25 +182,52 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         elevation: 2,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusAlert),
+          borderRadius: BorderRadius.circular(gulfSurfaceRadius),
         ),
-        backgroundColor: AppColors.navy,
+        backgroundColor: gulfNavy,
         contentTextStyle: AppTypography.bodySecondary(color: Colors.white),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.white,
-        selectedColor: AppColors.navy,
-        disabledColor: AppColors.slateBg,
+        selectedColor: gulfNavy,
+        disabledColor: gulfPearl,
         surfaceTintColor: Colors.transparent,
         side: const BorderSide(
-          color: AppColors.slateBorder,
+          color: gulfBorder,
           width: AppDimens.borderWidth,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusChip),
         ),
-        labelStyle: AppTypography.label(color: AppColors.textPrimary),
+        labelStyle: AppTypography.label(color: gulfNavy),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+            if (states.contains(WidgetState.selected)) return gulfNavy;
+            return Colors.white;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+            if (states.contains(WidgetState.selected)) return Colors.white;
+            return gulfNavy;
+          }),
+          side: const WidgetStatePropertyAll<BorderSide>(
+            BorderSide(color: gulfBorder, width: AppDimens.borderWidth),
+          ),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(gulfSurfaceRadius),
+            ),
+          ),
+          textStyle: WidgetStatePropertyAll<TextStyle>(
+            GoogleFonts.cairo(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+            ),
+          ),
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -161,67 +235,67 @@ class AppTheme {
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         hintStyle: AppTypography.bodySecondary(
-          color: AppColors.textSecondary.withValues(alpha: 0.72),
+          color: gulfSlate.withValues(alpha: 0.78),
         ),
-        labelStyle: AppTypography.bodySecondary(color: AppColors.textSecondary),
-        floatingLabelStyle: AppTypography.label(color: AppColors.navy),
+        labelStyle: AppTypography.bodySecondary(color: gulfSlate),
+        floatingLabelStyle: AppTypography.label(color: gulfNavy),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusField),
+          borderRadius: BorderRadius.circular(gulfSurfaceRadius),
           borderSide: const BorderSide(
-            color: AppColors.slateBorder,
+            color: gulfBorder,
             width: AppDimens.borderWidth,
           ),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusField),
+          borderRadius: BorderRadius.circular(gulfSurfaceRadius),
           borderSide: const BorderSide(
-            color: AppColors.slateBorder,
+            color: gulfBorder,
             width: AppDimens.borderWidth,
           ),
         ),
         disabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusField),
+          borderRadius: BorderRadius.circular(gulfSurfaceRadius),
           borderSide: BorderSide(
-            color: AppColors.slateBorder.withValues(alpha: 0.7),
+            color: gulfBorder.withValues(alpha: 0.7),
             width: AppDimens.borderWidth,
           ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusField),
+          borderRadius: BorderRadius.circular(gulfSurfaceRadius),
           borderSide: const BorderSide(
-            color: AppColors.navy,
+            color: gulfTeal,
             width: AppDimens.borderWidthFocused,
           ),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusField),
+          borderRadius: BorderRadius.circular(gulfSurfaceRadius),
           borderSide: const BorderSide(
-            color: AppColors.danger,
+            color: gulfSafetyRed,
             width: AppDimens.borderWidthError,
           ),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusField),
+          borderRadius: BorderRadius.circular(gulfSurfaceRadius),
           borderSide: const BorderSide(
-            color: AppColors.danger,
+            color: gulfSafetyRed,
             width: AppDimens.borderWidthFocused,
           ),
         ),
-        errorStyle: AppTypography.label(color: AppColors.danger),
+        errorStyle: AppTypography.label(color: gulfSafetyRed),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.navy,
+          backgroundColor: gulfNavy,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.slateBorder,
-          disabledForegroundColor: AppColors.textSecondary,
+          disabledBackgroundColor: gulfBorder,
+          disabledForegroundColor: gulfSlate,
           surfaceTintColor: Colors.transparent,
           shadowColor: Colors.transparent,
           elevation: 0,
           minimumSize: const Size(0, AppDimens.minTouchTarget),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+            borderRadius: BorderRadius.circular(gulfSurfaceRadius),
           ),
           textStyle: GoogleFonts.cairo(
             fontSize: 15,
@@ -232,16 +306,16 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.navy,
+          backgroundColor: gulfNavy,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.slateBorder,
-          disabledForegroundColor: AppColors.textSecondary,
+          disabledBackgroundColor: gulfBorder,
+          disabledForegroundColor: gulfSlate,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           minimumSize: const Size(0, AppDimens.minTouchTarget),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+            borderRadius: BorderRadius.circular(gulfSurfaceRadius),
           ),
           textStyle: GoogleFonts.cairo(
             fontSize: 15,
@@ -253,21 +327,20 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           backgroundColor: Colors.white,
-          foregroundColor: AppColors.navy,
-          disabledBackgroundColor: AppColors.slateBg,
-          disabledForegroundColor:
-              AppColors.textSecondary.withValues(alpha: 0.65),
+          foregroundColor: gulfNavy,
+          disabledBackgroundColor: gulfPearl,
+          disabledForegroundColor: gulfSlate.withValues(alpha: 0.65),
           surfaceTintColor: Colors.transparent,
           shadowColor: Colors.transparent,
           elevation: 0,
           minimumSize: const Size(0, AppDimens.secondaryButtonHeight),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
           side: const BorderSide(
-            color: AppColors.slateBorder,
+            color: gulfBorder,
             width: AppDimens.borderWidth,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+            borderRadius: BorderRadius.circular(gulfSurfaceRadius),
           ),
           textStyle: GoogleFonts.cairo(
             fontSize: 14,
@@ -278,7 +351,7 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.navy,
+          foregroundColor: gulfNavy,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDimens.radiusSmall),
@@ -292,8 +365,8 @@ class AppTheme {
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: Colors.white,
-        selectedItemColor: AppColors.navy,
-        unselectedItemColor: AppColors.textSecondary,
+        selectedItemColor: gulfNavy,
+        unselectedItemColor: gulfSlate,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
         selectedLabelStyle: GoogleFonts.cairo(
@@ -310,19 +383,18 @@ class AppTheme {
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: Colors.white,
         elevation: 0,
-        indicatorColor: AppColors.cobaltSurface,
-        selectedIconTheme: const IconThemeData(color: AppColors.navy, size: 22),
-        unselectedIconTheme:
-            const IconThemeData(color: AppColors.textSecondary, size: 22),
+        indicatorColor: gulfTealSurface,
+        selectedIconTheme: const IconThemeData(color: gulfNavy, size: 22),
+        unselectedIconTheme: const IconThemeData(color: gulfSlate, size: 22),
         selectedLabelTextStyle: GoogleFonts.cairo(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: AppColors.navy,
+          color: gulfNavy,
         ),
         unselectedLabelTextStyle: GoogleFonts.cairo(
           fontSize: 12,
           fontWeight: FontWeight.w500,
-          color: AppColors.textSecondary,
+          color: gulfSlate,
         ),
       ),
     );
