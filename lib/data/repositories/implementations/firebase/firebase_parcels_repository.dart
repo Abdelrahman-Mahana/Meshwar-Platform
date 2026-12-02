@@ -15,6 +15,8 @@ class FirebaseParcelsRepository
         IParcelsRepository,
         IParcelsLiveRepository,
         IParcelsRideLinkRepository {
+  static const String publicTrackingCollection = 'parcel_tracking_public';
+
   final FirebaseFirestore? _injectedFirestore;
   final fb_auth.FirebaseAuth? _injectedAuth;
 
@@ -54,6 +56,343 @@ class FirebaseParcelsRepository
     _lastError = err.toString();
     if (kDebugMode) {
       debugPrint('[FirebaseParcelsRepository] $op failed: $err');
+    }
+  }
+
+  /// Extracts ONLY the first whitespace-delimited token of a carrier's name
+  /// so full names are never exposed on public guest tracking pages.
+  static String? extractDriverFirstName(String? rawName) {
+    final clean = rawName?.trim() ?? '';
+    if (clean.isEmpty) return null;
+    final first = clean.split(RegExp(r'\s+')).first.trim();
+    return first.isEmpty ? null : first;
+  }
+
+  static String normalizePublicStatus(
+    String rawStatus, {
+    bool isCancelled = false,
+    bool isDisputed = false,
+  }) {
+    final clean = rawStatus.trim();
+    if (isCancelled || clean == 'cancelled') return 'cancelled';
+    if (isDisputed || clean == 'disputed') return 'disputed';
+    if (clean == 'pending' || clean == 'requested') return 'requested';
+    if (const {'accepted', 'handedOver', 'inTransit', 'delivered'}
+        .contains(clean)) {
+      return clean;
+    }
+    return 'requested';
+  }
+
+  static ({String fromCity, String toCity}) resolvePublicCities({
+    String? fromCity,
+    String? toCity,
+    String? route,
+  }) {
+    final cleanFrom = fromCity?.trim() ?? '';
+    final cleanTo = toCity?.trim() ?? '';
+    if (cleanFrom.isNotEmpty && cleanTo.isNotEmpty) {
+      return (fromCity: cleanFrom, toCity: cleanTo);
+    }
+    final rawRoute = route?.trim() ?? '';
+    if (rawRoute.isNotEmpty) {
+      final parts = rawRoute
+          .split(RegExp(r'←|→|↔|-'))
+          .map((s) => s.split('·').first.trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
+      if (parts.length >= 2) {
+        return (
+          fromCity: cleanFrom.isNotEmpty ? cleanFrom : parts.first,
+          toCity: cleanTo.isNotEmpty ? cleanTo : parts.last,
+        );
+      }
+    }
+    return (fromCity: cleanFrom, toCity: cleanTo);
+  }
+
+  static int estimatePublicEtaMinutes(
+    String status,
+    String fromCity,
+    String toCity,
+  ) {
+    switch (status) {
+      case 'delivered':
+      case 'cancelled':
+      case 'disputed':
+        return 0;
+      case 'inTransit':
+        final routeText = '$fromCity $toCity';
+        if (routeText.contains('الخور') ||
+            routeText.contains('Al Khor') ||
+            routeText.contains('دخان') ||
+            routeText.contains('Dukhan') ||
+            routeText.contains('الشمال') ||
+            routeText.contains('Al Shamal') ||
+            routeText.contains('مسيعيد') ||
+            routeText.contains('Mesaieed')) {
+          return 35;
+        }
+        return 20;
+      case 'handedOver':
+        return 35;
+      case 'accepted':
+        return 45;
+      case 'requested':
+      default:
+        return 60;
+    }
+  }
+
+  /// Strictly builds the privacy-sanitized `parcel_tracking_public/{token}`
+  /// payload using ONLY the 16 allowlisted keys. Never emits OTPs, phone
+  /// numbers, receiver PII, or pricing.
+  static Map<String, dynamic> buildSanitizedPublicTrackingPayload({
+    required String trackingToken,
+    required String parcelId,
+    required String senderId,
+    String? driverId,
+    String? fromCity,
+    String? toCity,
+    String? route,
+    required String status,
+    required String sizeLabel,
+    required String description,
+    String? driverName,
+    required bool driverVerified,
+    bool isCancelled = false,
+    bool isDisputed = false,
+    Object? createdAtValue,
+    Object? updatedAtValue,
+  }) {
+    final normalizedStatus = normalizePublicStatus(
+      status,
+      isCancelled: isCancelled,
+      isDisputed: isDisputed,
+    );
+    final cities = resolvePublicCities(
+      fromCity: fromCity,
+      toCity: toCity,
+      route: route,
+    );
+    final cleanDriverId = driverId?.trim();
+    final cleanDesc = description.trim();
+    final boundedDesc =
+        cleanDesc.length > 500 ? cleanDesc.substring(0, 500) : cleanDesc;
+    final cleanSize = sizeLabel.trim().isNotEmpty ? sizeLabel.trim() : 'medium';
+
+    return <String, dynamic>{
+      'trackingToken': trackingToken.trim(),
+      'parcelId': parcelId.trim(),
+      'senderId': senderId.trim().isNotEmpty ? senderId.trim() : 'usr_sender_01',
+      'driverId':
+          (cleanDriverId != null && cleanDriverId.isNotEmpty) ? cleanDriverId : null,
+      'fromCity': cities.fromCity,
+      'toCity': cities.toCity,
+      'status': normalizedStatus,
+      'sizeLabel': cleanSize,
+      'description': boundedDesc.isNotEmpty ? boundedDesc : 'Sealed parcel',
+      'driverFirstName': extractDriverFirstName(driverName),
+      'driverVerified': driverVerified,
+      'etaMinutes': estimatePublicEtaMinutes(
+        normalizedStatus,
+        cities.fromCity,
+        cities.toCity,
+      ),
+      'isCancelled': normalizedStatus == 'cancelled',
+      'isDisputed': normalizedStatus == 'disputed',
+      if (createdAtValue != null) 'createdAt': createdAtValue,
+      if (updatedAtValue != null) 'updatedAt': updatedAtValue,
+    };
+  }
+
+  Future<bool> _resolveDriverVerified(String? driverId) async {
+    final cleanId = driverId?.trim() ?? '';
+    if (cleanId.isEmpty || !_hasFirestoreRuntime) return false;
+    try {
+      final userSnap = await _firestore
+          .collection(FirestoreCollections.users)
+          .doc(cleanId)
+          .get();
+      final data = userSnap.data();
+      if (data == null) return false;
+      return data['isVerified'] == true &&
+          data['idVerificationStatus']?.toString() == 'verified';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _upsertPublicTrackingDoc({
+    required String trackingToken,
+    required String parcelId,
+    required String senderId,
+    String? driverId,
+    String? fromCity,
+    String? toCity,
+    String? route,
+    required String status,
+    required String sizeLabel,
+    required String description,
+    String? driverName,
+    bool isCancelled = false,
+    bool isDisputed = false,
+    DateTime? parcelCreatedAt,
+  }) async {
+    final cleanToken = trackingToken.trim();
+    if (cleanToken.length < 16 || cleanToken.length > 64) return;
+    if (!_hasFirestoreRuntime) return;
+    try {
+      final publicRef =
+          _firestore.collection(publicTrackingCollection).doc(cleanToken);
+      final existingSnap = await publicRef.get();
+      final driverVerified = await _resolveDriverVerified(driverId);
+
+      Object? createdAtValue;
+      if (!existingSnap.exists) {
+        createdAtValue = parcelCreatedAt != null
+            ? Timestamp.fromDate(parcelCreatedAt.toUtc())
+            : FieldValue.serverTimestamp();
+      }
+
+      final payload = buildSanitizedPublicTrackingPayload(
+        trackingToken: cleanToken,
+        parcelId: parcelId,
+        senderId: senderId,
+        driverId: driverId,
+        fromCity: fromCity,
+        toCity: toCity,
+        route: route,
+        status: status,
+        sizeLabel: sizeLabel,
+        description: description,
+        driverName: driverName,
+        driverVerified: driverVerified,
+        isCancelled: isCancelled,
+        isDisputed: isDisputed,
+        createdAtValue: createdAtValue,
+        updatedAtValue: FieldValue.serverTimestamp(),
+      );
+
+      await publicRef.set(payload, SetOptions(merge: true));
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseParcelsRepository] _upsertPublicTrackingDoc($cleanToken) skipped: $e',
+        );
+      }
+    }
+  }
+
+  Future<void> _syncPublicTrackingFromData(
+    String parcelId,
+    Map<String, dynamic>? rawData, {
+    String? statusOverride,
+    String? driverIdOverride,
+    String? driverNameOverride,
+    bool? isCancelledOverride,
+    bool? isDisputedOverride,
+  }) async {
+    try {
+      Map<String, dynamic>? data = rawData;
+      if (data == null ||
+          (data['trackingToken']?.toString().trim().isEmpty ?? true)) {
+        final snap = await _firestore
+            .collection(FirestoreCollections.parcels)
+            .doc(parcelId)
+            .get();
+        if (snap.exists && snap.data() != null) {
+          data = snap.data();
+        }
+      }
+      if (data == null) return;
+      final token = data['trackingToken']?.toString().trim() ?? '';
+      if (token.length < 16 || token.length > 64) return;
+
+      final rawStatus =
+          statusOverride ?? data['status']?.toString().trim() ?? 'requested';
+      final isCancelled = isCancelledOverride ?? (rawStatus == 'cancelled');
+      final isDisputed = isDisputedOverride ?? (rawStatus == 'disputed');
+
+      await _upsertPublicTrackingDoc(
+        trackingToken: token,
+        parcelId: parcelId,
+        senderId: data['senderId']?.toString() ?? '',
+        driverId: driverIdOverride ?? data['driverId']?.toString(),
+        fromCity: data['fromCity']?.toString(),
+        toCity: data['toCity']?.toString(),
+        route: data['route']?.toString(),
+        status: rawStatus,
+        sizeLabel: data['size']?.toString() ?? 'medium',
+        description: data['description']?.toString() ?? '',
+        driverName: driverNameOverride ?? data['driverName']?.toString(),
+        isCancelled: isCancelled,
+        isDisputed: isDisputed,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseParcelsRepository] _syncPublicTrackingFromData($parcelId) skipped: $e',
+        );
+      }
+    }
+  }
+
+  /// Ensures `parcels/{parcelId}` has a valid 24-char `trackingToken` and
+  /// upserts the sanitized `parcel_tracking_public/{trackingToken}` document
+  /// (including backfilling legacy parcels that predate guest tracking).
+  Future<String> ensureParcelTrackingToken(String parcelId) async {
+    final cleanId = parcelId.trim();
+    if (cleanId.isEmpty) return '';
+    try {
+      final parcelRef =
+          _firestore.collection(FirestoreCollections.parcels).doc(cleanId);
+      final snap = await parcelRef.get();
+      if (!snap.exists || snap.data() == null) {
+        return ParcelModel.generateTrackingToken();
+      }
+      final data = snap.data()!;
+      final existing = data['trackingToken']?.toString().trim() ?? '';
+      final token = (existing.length >= 16 && existing.length <= 64)
+          ? existing
+          : ParcelModel.generateTrackingToken();
+
+      if (token != existing) {
+        try {
+          await parcelRef.update({
+            'trackingToken': token,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint(
+              '[FirebaseParcelsRepository] ensureParcelTrackingToken($cleanId) parcel update skipped: $e',
+            );
+          }
+        }
+      }
+
+      await _upsertPublicTrackingDoc(
+        trackingToken: token,
+        parcelId: cleanId,
+        senderId: data['senderId']?.toString() ?? '',
+        driverId: data['driverId']?.toString(),
+        fromCity: data['fromCity']?.toString(),
+        toCity: data['toCity']?.toString(),
+        route: data['route']?.toString(),
+        status: data['status']?.toString() ?? 'requested',
+        sizeLabel: data['size']?.toString() ?? 'medium',
+        description: data['description']?.toString() ?? '',
+        driverName: data['driverName']?.toString(),
+      );
+      return token;
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseParcelsRepository] ensureParcelTrackingToken($cleanId) fallback: $e',
+        );
+      }
+      return ParcelModel.generateTrackingToken();
     }
   }
 
@@ -363,9 +702,16 @@ class FirebaseParcelsRepository
             ? user.displayName!.trim()
             : null);
 
+    final existingToken = parcel.trackingToken?.trim() ?? '';
+    final resolvedToken =
+        (existingToken.length >= 16 && existingToken.length <= 64)
+            ? existingToken
+            : ParcelModel.generateTrackingToken();
+
     final resolvedParcel = parcel.copyWith(
       senderId: resolvedSenderId,
       senderName: resolvedSenderName,
+      trackingToken: resolvedToken,
     );
 
     final payload = <String, dynamic>{
@@ -379,6 +725,23 @@ class FirebaseParcelsRepository
           .collection(FirestoreCollections.parcels)
           .doc(resolvedParcel.id)
           .set(payload);
+
+      await _upsertPublicTrackingDoc(
+        trackingToken: resolvedToken,
+        parcelId: resolvedParcel.id,
+        senderId: resolvedSenderId,
+        driverId: resolvedParcel.driverId,
+        fromCity: resolvedParcel.fromCity,
+        toCity: resolvedParcel.toCity,
+        route: resolvedParcel.route,
+        status: resolvedParcel.effectiveStatus,
+        sizeLabel: resolvedParcel.size.name,
+        description: resolvedParcel.description,
+        driverName: resolvedParcel.driverName,
+        isCancelled: resolvedParcel.isCancelled,
+        isDisputed: resolvedParcel.isDisputed,
+        parcelCreatedAt: resolvedParcel.createdAt,
+      );
 
       final targetDriverId = resolvedParcel.driverId?.trim() ?? '';
       if (targetDriverId.isNotEmpty && targetDriverId != resolvedSenderId) {
@@ -434,6 +797,12 @@ class FirebaseParcelsRepository
           'submittedOtp': rawStored,
           'updatedAt': FieldValue.serverTimestamp(),
         });
+
+        await _syncPublicTrackingFromData(
+          parcelId,
+          data,
+          statusOverride: ParcelStatusStep.handedOver.name,
+        );
 
         final senderId = data['senderId']?.toString().trim() ?? '';
         final driverId = data['driverId']?.toString().trim() ?? '';
@@ -497,6 +866,12 @@ class FirebaseParcelsRepository
         'submittedDeliveryOtp': rawDeliveryOtp,
         'updatedAt': FieldValue.serverTimestamp(),
       });
+
+      await _syncPublicTrackingFromData(
+        parcelId,
+        data,
+        statusOverride: ParcelStatusStep.delivered.name,
+      );
 
       final senderId = data['senderId']?.toString().trim() ?? '';
       final driverId = data['driverId']?.toString().trim() ?? '';
@@ -568,6 +943,14 @@ class FirebaseParcelsRepository
         'updatedAt': FieldValue.serverTimestamp(),
       };
       await parcelRef.update(patch);
+
+      await _syncPublicTrackingFromData(
+        parcelId,
+        prevData,
+        statusOverride: ParcelStatusStep.accepted.name,
+        driverIdOverride: effectiveDriverId,
+        driverNameOverride: resolvedDriverName,
+      );
 
       final senderId = prevData?['senderId']?.toString().trim() ?? '';
       final parcelRoute = prevData?['route']?.toString().trim() ?? route ?? parcelId;
@@ -641,6 +1024,14 @@ class FirebaseParcelsRepository
       };
       try {
         await parcelRef.update(patch);
+
+        await _syncPublicTrackingFromData(
+          cleanId,
+          data,
+          statusOverride: ParcelStatusStep.requested.name,
+          driverIdOverride: targetDriverId,
+          driverNameOverride: resolvedDriverName,
+        );
       } catch (e) {
         if (kDebugMode) {
           debugPrint(
@@ -749,6 +1140,13 @@ class FirebaseParcelsRepository
       };
       await parcelRef.update(patch);
 
+      await _syncPublicTrackingFromData(
+        cleanId,
+        data,
+        statusOverride: 'cancelled',
+        isCancelledOverride: true,
+      );
+
       if (senderId.isNotEmpty && senderId != uid) {
         final carrierName = _currentUser?.displayName?.trim().isNotEmpty == true
             ? _currentUser!.displayName!.trim()
@@ -797,6 +1195,13 @@ class FirebaseParcelsRepository
         'status': 'cancelled',
         'updatedAt': FieldValue.serverTimestamp(),
       });
+
+      await _syncPublicTrackingFromData(
+        parcelId,
+        data,
+        statusOverride: 'cancelled',
+        isCancelledOverride: true,
+      );
 
       final senderId = data?['senderId']?.toString().trim() ?? '';
       final driverId = data?['driverId']?.toString().trim() ?? '';
@@ -955,6 +1360,12 @@ class FirebaseParcelsRepository
             'status': 'disputed',
             'updatedAt': FieldValue.serverTimestamp(),
           });
+          await _syncPublicTrackingFromData(
+            cleanParcelId,
+            null,
+            statusOverride: 'disputed',
+            isDisputedOverride: true,
+          );
         } catch (e) {
           if (kDebugMode) {
             debugPrint(
@@ -1029,6 +1440,12 @@ class FirebaseParcelsRepository
         'status': status.name,
         'updatedAt': FieldValue.serverTimestamp(),
       });
+
+      await _syncPublicTrackingFromData(
+        parcelId,
+        data,
+        statusOverride: status.name,
+      );
 
       final senderId = data?['senderId']?.toString().trim() ?? '';
       final driverId = data?['driverId']?.toString().trim() ?? '';

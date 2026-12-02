@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#092B43" />
+  <meta
+    name="description"
+    content="متابعة طرد مشوار مباشر بدون تحميل التطبيق | MASHWAR Live Guest Parcel Tracking"
+  />
+  <title>مشوار — متابعة الطرد المباشرة | MASHWAR Parcel Tracking</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --navy: #092B43;
+      --navy-soft: #103A58;
+      --teal: #0F766E;
+      --teal-soft: #E6F4F1;
+      --gold: #F5A524;
+      --gold-soft: #FEF5E6;
+      --pearl: #F5F8F8;
+      --white: #FFFFFF;
+      --slate: #64748B;
+      --border: #E2E8F0;
+      --success: #15803D;
+      --success-soft: #ECFDF3;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --shadow-card: 0 8px 28px rgba(9, 43, 67, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #092B43 0, #092B43 210px, var(--pearl) 210px, var(--pearl) 100%);
+      color: var(--navy);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[lang="en"] body {
+      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+
+    .page-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      color: var(--white);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--teal), #14B8A6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.25);
+      border: 1px solid rgba(20, 184, 166, 0.45);
+      color: #D1FAE5;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34D399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .hero-card {
+      padding: 20px 18px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .status-badge.is-amber {
+      background: var(--gold-soft);
+      color: #9A6106;
+    }
+
+    .status-badge.is-success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-badge.is-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .ref-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate);
+      background: var(--pearl);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      direction: ltr;
+    }
+
+    .route-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #F8FAFC, #EFF6F6);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .city-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .city-col.is-end {
+      text-align: end;
+    }
+
+    .city-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .city-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      word-break: break-word;
+    }
+
+    .route-arrow {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    html[dir="ltr"] .route-arrow-rtl {
+      display: none;
+    }
+
+    html[dir="rtl"] .route-arrow-ltr {
+      display: none;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta-item {
+      background: var(--pearl);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .meta-item.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .meta-k {
+      font-size: 11.5px;
+      color: var(--slate);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .meta-v {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      word-break: break-word;
+    }
+
+    .alert-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .alert-banner.is-danger {
+      background: var(--danger-soft);
+      border: 1px solid #FECACA;
+      color: #991B1B;
+    }
+
+    .alert-banner.is-amber {
+      background: var(--gold-soft);
+      border: 1px solid #FDE68A;
+      color: #92400E;
+    }
+
+    .section-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timeline {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      position: relative;
+      padding-bottom: 18px;
+    }
+
+    .step:last-child {
+      padding-bottom: 0;
+    }
+
+    .step::before {
+      content: "";
+      position: absolute;
+      top: 28px;
+      bottom: 0;
+      inset-inline-start: 13px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .step:last-child::before {
+      display: none;
+    }
+
+    .step.is-done::before {
+      background: var(--teal);
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--slate);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step.is-done .step-dot {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--white);
+    }
+
+    .step.is-current .step-dot {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--navy);
+      box-shadow: 0 0 0 4px rgba(245, 165, 36, 0.22);
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--slate);
+      padding-top: 2px;
+    }
+
+    .step.is-done .step-title,
+    .step.is-current .step-title {
+      color: var(--navy);
+    }
+
+    .step-sub {
+      font-size: 12px;
+      color: var(--slate);
+      margin-top: 2px;
+    }
+
+    .carrier-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .carrier-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .carrier-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--navy);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      border: 1px solid rgba(15, 118, 110, 0.28);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .handover-box {
+      background: linear-gradient(135deg, #FEF9EE, #FFFBEB);
+      border: 1px solid #FDE68A;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .handover-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #92400E;
+      margin-bottom: 4px;
+    }
+
+    .handover-copy {
+      font-size: 13px;
+      color: #78350F;
+    }
+
+    .state-card {
+      text-align: center;
+      padding: 36px 20px;
+    }
+
+    .state-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--pearl);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      font-size: 24px;
+    }
+
+    .state-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .state-copy {
+      font-size: 13.5px;
+      color: var(--slate);
+      max-width: 440px;
+      margin: 0 auto 18px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-soft);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--navy);
+      border-color: var(--border);
+    }
+
+    .footer {
+      text-align: center;
+      padding-top: 8px;
+      color: var(--slate);
+      font-size: 12.5px;
+    }
+
+    .footer a {
+      color: var(--teal);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .privacy-note {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--slate);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .city-name {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">م</div>
+        <div>
+          <div class="brand-title" data-i18n="brandTitle">مشوار · تتبع الطرد</div>
+          <div class="brand-sub" data-i18n="brandSub">متابعة فورية للمستلم بدون تثبيت تطبيق</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="live-indicator" class="live-pill" hidden>
+          <span class="live-dot" aria-hidden="true"></span>
+          <span data-i18n="liveLabel">تحديث مباشر</span>
+        </span>
+        <button id="lang-toggle" type="button" class="lang-btn" aria-label="Switch Language">
+          EN
+        </button>
+      </div>
+    </header>
+
+    <!-- Loading State -->
+    <section id="view-loading" class="card state-card">
+      <div class="state-icon" aria-hidden="true">⏳</div>
+      <h1 class="state-title" data-i18n="loadingTitle">جاري تحميل بيانات الشحنة...</h1>
+      <p class="state-copy" data-i18n="loadingCopy">
+        نتصل الآن بنظام مشوار لعرض حالة الطرد ومراحل التسليم مباشرة.
+      </p>
+    </section>
+
+    <!-- Error / Missing / Not Found State -->
+    <section id="view-error" class="card state-card" hidden>
+      <div id="error-icon" class="state-icon" aria-hidden="true">📦</div>
+      <h1 id="error-title" class="state-title"></h1>
+      <p id="error-copy" class="state-copy"></p>
+      <div class="cta-row">
+        <button id="retry-btn" type="button" class="btn btn-secondary" hidden data-i18n="retryBtn">
+          إعادة المحاولة
+        </button>
+        <a href="/" class="btn btn-primary" data-i18n="openAppCta">افتح تطبيق مشوار</a>
+        <a href="mailto:ops@mashwar.qa" class="btn btn-secondary" data-i18n="contactSupport">
+          تواصل مع الدعم
+        </a>
+      </div>
+    </section>
+
+    <!-- Active Live Tracking View -->
+    <section id="view-tracking" hidden>
+      <div id="banner-cancelled" class="alert-banner is-danger" hidden>
+        <span aria-hidden="true">✕</span>
+        <span data-i18n="cancelledBanner">
+          تم إلغاء طلب شحن هذا الطرد. يرجى التواصل مع المرسل أو دعم مشوار لأي استفسار.
+        </span>
+      </div>
+
+      <div id="banner-disputed" class="alert-banner is-amber" hidden>
+        <span aria-hidden="true">⚠</span>
+        <span data-i18n="disputedBanner">
+          تم تسجيل بلاغ مراجعة على هذه الشحنة ويتابعه فريق مشوار للدعم والأمان.
+        </span>
+      </div>
+
+      <article class="card hero-card">
+        <div class="hero-top">
+          <span id="status-badge" class="status-badge"></span>
+          <span id="parcel-ref" class="ref-chip"></span>
+        </div>
+
+        <div class="route-box">
+          <div class="city-col">
+            <div class="city-label" data-i18n="fromLabel">من</div>
+            <div id="from-city" class="city-name">—</div>
+          </div>
+          <div class="route-arrow" aria-hidden="true">
+            <span class="route-arrow-rtl">←</span>
+            <span class="route-arrow-ltr">→</span>
+          </div>
+          <div class="city-col is-end">
+            <div class="city-label" data-i18n="toLabel">إلى</div>
+            <div id="to-city" class="city-name">—</div>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-k" data-i18n="sizeLabel">حجم الطرد</div>
+            <div id="parcel-size" class="meta-v">—</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-k" data-i18n="etaLabel">الوقت المتوقع</div>
+            <div id="eta-value" class="meta-v">—</div>
+          </div>
+          <div class="meta-item is-full">
+            <div class="meta-k" data-i18n="descLabel">وصف المحتوى</div>
+            <div id="parcel-desc" class="meta-v">—</div>
+          </div>
+          <div class="meta-item is-full">
+            <div class="meta-k" data-i18n="updatedLabel">آخر تحديث</div>
+            <div id="updated-at" class="meta-v">—</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="section-title">
+          <span data-i18n="timelineTitle">مراحل توصيل الطرد</span>
+        </div>
+        <ol id="timeline-list" class="timeline"></ol>
+      </article>
+
+      <article class="card">
+        <div class="section-title">
+          <span data-i18n="carrierTitle">بيانات المسافر الناقل</span>
+        </div>
+        <div class="carrier-row">
+          <div class="carrier-identity">
+            <div id="carrier-avatar" class="carrier-avatar" aria-hidden="true">م</div>
+            <div>
+              <div id="carrier-name" class="meta-v">—</div>
+              <div id="carrier-role" class="step-sub" data-i18n="carrierRole">
+                ناقل مسار مشوار
+              </div>
+            </div>
+          </div>
+          <span id="carrier-verified-pill" class="verified-pill" hidden>
+            <span aria-hidden="true">✓</span>
+            <span data-i18n="verifiedCarrier">ناقل موثق</span>
+          </span>
+        </div>
+      </article>
+
+      <aside class="handover-box">
+        <div class="handover-title" data-i18n="handoverTitle">
+          تذكير هام عند استلام الطرد
+        </div>
+        <p class="handover-copy" data-i18n="handoverCopy">
+          يرجى فحص الطرد جيداً عند الاستلام، ثم تزويد المسافر برمز التسليم المكون من 4 أرقام الذي أرسله لك المرسل لإتمام التسليم بأمان.
+        </p>
+      </aside>
+
+      <div class="card">
+        <div class="cta-row">
+          <a href="/" class="btn btn-primary" data-i18n="openAppCta">افتح تطبيق مشوار</a>
+          <a href="mailto:ops@mashwar.qa" class="btn btn-secondary" data-i18n="contactSupport">
+            دعم مشوار: ops@mashwar.qa
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        <span data-i18n="supportPrefix">للمساعدة العاجلة:</span>
+        <a href="mailto:ops@mashwar.qa">ops@mashwar.qa</a>
+      </div>
+      <p class="privacy-note" data-i18n="privacyFooter">
+        صفحة تتبع محمية بالخصوصية — لا تعرض أرقام الهواتف أو رموز الأمان السرية.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const FIREBASE_CONFIG = {
+        projectId: "mashwar-qatar-2026-ec99d",
+        appId: "1:820084343406:web:ad6ce9779a06584bd35c7f",
+        storageBucket: "mashwar-qatar-2026-ec99d.firebasestorage.app",
+        apiKey: "AIzaSyB-wPAJ3Dy4cMkuyaRcnYCh6kn6kk5vzTc",
+        authDomain: "mashwar-qatar-2026-ec99d.firebaseapp.com",
+        messagingSenderId: "820084343406",
+        measurementId: "G-S2DSLPL6RB",
+      };
+
+      const I18N = {
+        ar: {
+          pageTitle: "مشوار — متابعة الطرد المباشرة",
+          brandTitle: "مشوار · تتبع الطرد",
+          brandSub: "متابعة فورية للمستلم بدون تثبيت تطبيق",
+          liveLabel: "تحديث مباشر",
+          toggleBtn: "EN",
+          loadingTitle: "جاري تحميل بيانات الشحنة...",
+          loadingCopy: "نتصل الآن بنظام مشوار لعرض حالة الطرد ومراحل التسليم مباشرة.",
+          missingTitle: "رابط التتبع غير مكتمل",
+          missingCopy: "يرجى التأكد من فتح الرابط الكامل المرسل إليك عبر مشوار أو طلب رابط جديد من المرسل.",
+          notFoundTitle: "لم يتم العثور على الشحنة",
+          notFoundCopy: "رابط التتبع غير موجود أو انتهت صلاحيته. اطلب من المرسل مشاركة الرابط مرة أخرى.",
+          errorTitle: "تعذّر الاتصال بخدمة التتبع",
+          errorCopy: "تحقق من اتصال الإنترنت ثم أعد المحاولة، أو تواصل مع فريق الدعم على ops@mashwar.qa.",
+          retryBtn: "إعادة المحاولة",
+          openAppCta: "افتح تطبيق مشوار",
+          contactSupport: "تواصل مع الدعم: ops@mashwar.qa",
+          cancelledBanner: "تم إلغاء طلب شحن هذا الطرد. يرجى التواصل مع المرسل أو دعم مشوار لأي استفسار.",
+          disputedBanner: "تم تسجيل بلاغ مراجعة على هذه الشحنة ويتابعه فريق مشوار للدعم والأمان.",
+          fromLabel: "من",
+          toLabel: "إلى",
+          sizeLabel: "حجم الطرد",
+          etaLabel: "الوقت المتوقع",
+          descLabel: "وصف المحتوى",
+          updatedLabel: "آخر تحديث",
+          timelineTitle: "مراحل توصيل الطرد",
+          carrierTitle: "بيانات المسافر الناقل",
+          carrierRole: "ناقل مسار مشوار",
+          awaitingCarrier: "بانتظار تعيين مسافر على المسار",
+          verifiedCarrier: "ناقل موثق",
+          handoverTitle: "تذكير هام عند استلام الطرد",
+          handoverCopy: "يرجى فحص الطرد جيداً عند الاستلام، ثم تزويد المسافر برمز التسليم المكون من 4 أرقام الذي أرسله لك المرسل لإتمام التسليم بأمان.",
+          supportPrefix: "للمساعدة العاجلة:",
+          privacyFooter: "صفحة تتبع محمية بالخصوصية — لا تعرض أرقام الهواتف أو رموز الأمان السرية.",
+          etaMinutesSuffix: "دقيقة تقريباً",
+          etaDelivered: "تم الوصول والتسليم",
+          etaUnavailable: "قيد التنسيق",
+          statusLabels: {
+            requested: "تم إنشاء الطلب",
+            accepted: "تم قبول الطلب",
+            handedOver: "تم استلام الطرد",
+            inTransit: "الطرد في الطريق",
+            delivered: "تم التسليم",
+            cancelled: "تم الإلغاء",
+            disputed: "قيد المراجعة",
+          },
+          steps: [
+            { key: "requested", title: "تم إنشاء الطلب", sub: "تم تسجيل طلب التوصيل على المسار" },
+            { key: "accepted", title: "تم قبول الطلب", sub: "وافق المسافر على نقل الطرد" },
+            { key: "handedOver", title: "تم استلام الطرد", sub: "سلّم المرسل الطرد للمسافر بكود الاستلام" },
+            { key: "inTransit", title: "الطرد في الطريق", sub: "الشحنة متجهة نحو مدينة الوصول" },
+            { key: "delivered", title: "تم التسليم", sub: "تم التحقق من كود التسليم وإغلاق الشحنة" },
+          ],
+          sizes: {
+            envelope: "ظرف / مستندات",
+            small: "طرد صغير",
+            medium: "طرد متوسط",
+            large: "طرد كبير",
+          },
+        },
+        en: {
+          pageTitle: "MASHWAR — Live Parcel Tracking",
+          brandTitle: "MASHWAR · Parcel Tracking",
+          brandSub: "Live browser tracking — zero app install required",
+          liveLabel: "Live",
+          toggleBtn: "عربي",
+          loadingTitle: "Loading live shipment status...",
+          loadingCopy: "Connecting to MASHWAR to display real-time delivery milestones.",
+          missingTitle: "Incomplete Tracking Link",
+          missingCopy: "Please open the full tracking link shared by the sender or request a fresh link.",
+          notFoundTitle: "Shipment Not Found",
+          notFoundCopy: "This tracking token could not be found or is no longer active. Ask the sender for an updated link.",
+          errorTitle: "Unable to Reach Tracking Service",
+          errorCopy: "Check your internet connection and retry, or reach MASHWAR Support at ops@mashwar.qa.",
+          retryBtn: "Retry",
+          openAppCta: "Open MASHWAR App",
+          contactSupport: "Contact Support: ops@mashwar.qa",
+          cancelledBanner: "This parcel shipment has been cancelled. Contact the sender or MASHWAR support for details.",
+          disputedBanner: "A review/dispute ticket has been opened on this shipment and is monitored by MASHWAR Trust & Safety.",
+          fromLabel: "From",
+          toLabel: "To",
+          sizeLabel: "Parcel Size",
+          etaLabel: "Estimated ETA",
+          descLabel: "Package Description",
+          updatedLabel: "Last Updated",
+          timelineTitle: "Delivery Progress",
+          carrierTitle: "Carrier Details",
+          carrierRole: "MASHWAR Route Carrier",
+          awaitingCarrier: "Awaiting carrier assignment",
+          verifiedCarrier: "Verified Carrier",
+          handoverTitle: "Important Handover Reminder",
+          handoverCopy: "Please inspect the parcel upon arrival and provide the 4-digit delivery OTP received from the sender to complete handover safely.",
+          supportPrefix: "Urgent support:",
+          privacyFooter: "Privacy-protected guest tracking — phone numbers and OTP secrets are never exposed.",
+          etaMinutesSuffix: "min approx.",
+          etaDelivered: "Arrived & Delivered",
+          etaUnavailable: "Coordinating",
+          statusLabels: {
+            requested: "Order Created",
+            accepted: "Carrier Accepted",
+            handedOver: "Picked Up",
+            inTransit: "In Transit",
+            delivered: "Delivered",
+            cancelled: "Cancelled",
+            disputed: "Under Review",
+          },
+          steps: [
+            { key: "requested", title: "Order Created", sub: "Delivery request registered along route" },
+            { key: "accepted", title: "Carrier Accepted", sub: "Traveler confirmed parcel carriage" },
+            { key: "handedOver", title: "Picked Up", sub: "Carrier collected parcel via Pickup OTP" },
+            { key: "inTransit", title: "In Transit", sub: "Parcel is on the way to destination" },
+            { key: "delivered", title: "Delivered", sub: "Delivery OTP verified and completed" },
+          ],
+          sizes: {
+            envelope: "Envelope / Documents",
+            small: "Small Parcel",
+            medium: "Medium Parcel",
+            large: "Large Parcel",
+          },
+        },
+      };
+
+      const STEP_ORDER = ["requested", "accepted", "handedOver", "inTransit", "delivered"];
+      const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+
+      let currentLang = "ar";
+      let latestSnapshotData = null;
+      let latestErrorMode = null;
+      let unsubscribeSnapshot = null;
+
+      const elLoading = document.getElementById("view-loading");
+      const elError = document.getElementById("view-error");
+      const elTracking = document.getElementById("view-tracking");
+      const elLiveIndicator = document.getElementById("live-indicator");
+      const elLangToggle = document.getElementById("lang-toggle");
+      const elRetryBtn = document.getElementById("retry-btn");
+
+      function dict() {
+        return I18N[currentLang] || I18N.ar;
+      }
+
+      function applyStaticTranslations() {
+        const d = dict();
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+        document.title = d.pageTitle;
+        elLangToggle.textContent = d.toggleBtn;
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const key = node.getAttribute("data-i18n");
+          if (key && typeof d[key] === "string") {
+            node.textContent = d[key];
+          }
+        });
+      }
+
+      function showView(mode) {
+        elLoading.hidden = mode !== "loading";
+        elError.hidden = mode !== "error";
+        elTracking.hidden = mode !== "tracking";
+        elLiveIndicator.hidden = mode !== "tracking";
+      }
+
+      function renderErrorState(mode) {
+        latestErrorMode = mode;
+        const d = dict();
+        const iconEl = document.getElementById("error-icon");
+        const titleEl = document.getElementById("error-title");
+        const copyEl = document.getElementById("error-copy");
+
+        if (mode === "missing") {
+          iconEl.textContent = "🔗";
+          titleEl.textContent = d.missingTitle;
+          copyEl.textContent = d.missingCopy;
+          elRetryBtn.hidden = true;
+        } else if (mode === "notFound") {
+          iconEl.textContent = "📦";
+          titleEl.textContent = d.notFoundTitle;
+          copyEl.textContent = d.notFoundCopy;
+          elRetryBtn.hidden = true;
+        } else {
+          iconEl.textContent = "⚠️";
+          titleEl.textContent = d.errorTitle;
+          copyEl.textContent = d.errorCopy;
+          elRetryBtn.hidden = false;
+        }
+        showView("error");
+      }
+
+      function parseTimestamp(raw) {
+        if (!raw) return null;
+        if (typeof raw.toDate === "function") {
+          try {
+            return raw.toDate();
+          } catch (_) {
+            return null;
+          }
+        }
+        if (typeof raw === "object" && typeof raw.seconds === "number") {
+          return new Date(raw.seconds * 1000);
+        }
+        if (typeof raw === "number") {
+          return new Date(raw);
+        }
+        if (typeof raw === "string") {
+          const parsed = new Date(raw);
+          return Number.isNaN(parsed.getTime()) ? null : parsed;
+        }
+        return null;
+      }
+
+      function formatUpdatedAt(raw) {
+        const dt = parseTimestamp(raw);
+        if (!dt) return "—";
+        try {
+          return dt.toLocaleString(currentLang === "ar" ? "ar-QA" : "en-US", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          });
+        } catch (_) {
+          return dt.toISOString();
+        }
+      }
+
+      function localizeSize(rawSize) {
+        const d = dict();
+        const clean = String(rawSize || "").trim();
+        const lower = clean.toLowerCase();
+        if (d.sizes[lower]) return d.sizes[lower];
+        return clean || d.sizes.medium;
+      }
+
+      function renderTrackingData(data) {
+        latestSnapshotData = data;
+        latestErrorMode = null;
+        const d = dict();
+
+        const rawStatus = String(data.status || "requested").trim();
+        const isCancelled = data.isCancelled === true || rawStatus === "cancelled";
+        const isDisputed = data.isDisputed === true || rawStatus === "disputed";
+        const effectiveStatus = isCancelled
+          ? "cancelled"
+          : (isDisputed ? "disputed" : rawStatus);
+
+        document.getElementById("banner-cancelled").hidden = !isCancelled;
+        document.getElementById("banner-disputed").hidden = !isDisputed;
+
+        const statusBadge = document.getElementById("status-badge");
+        statusBadge.textContent = d.statusLabels[effectiveStatus] || effectiveStatus;
+        statusBadge.className = "status-badge";
+        if (isCancelled) {
+          statusBadge.classList.add("is-danger");
+        } else if (isDisputed || effectiveStatus === "requested") {
+          statusBadge.classList.add("is-amber");
+        } else if (effectiveStatus === "delivered") {
+          statusBadge.classList.add("is-success");
+        }
+
+        const parcelId = String(data.parcelId || "").trim();
+        const refChip = document.getElementById("parcel-ref");
+        refChip.textContent = parcelId ? `#${parcelId.slice(-8)}` : "";
+        refChip.hidden = !parcelId;
+
+        document.getElementById("from-city").textContent =
+          String(data.fromCity || "").trim() || "—";
+        document.getElementById("to-city").textContent =
+          String(data.toCity || "").trim() || "—";
+        document.getElementById("parcel-size").textContent = localizeSize(data.sizeLabel);
+        document.getElementById("parcel-desc").textContent =
+          String(data.description || "").trim() || "—";
+        document.getElementById("updated-at").textContent =
+          formatUpdatedAt(data.updatedAt || data.createdAt);
+
+        const etaEl = document.getElementById("eta-value");
+        const etaMinutes = Number(data.etaMinutes || 0);
+        if (effectiveStatus === "delivered") {
+          etaEl.textContent = d.etaDelivered;
+        } else if (isCancelled || isDisputed || etaMinutes <= 0) {
+          etaEl.textContent = d.etaUnavailable;
+        } else {
+          etaEl.textContent = `~${etaMinutes} ${d.etaMinutesSuffix}`;
+        }
+
+        // Timeline
+        const activeIdx = STEP_ORDER.indexOf(rawStatus);
+        const timelineList = document.getElementById("timeline-list");
+        timelineList.textContent = "";
+        d.steps.forEach((stepDef, idx) => {
+          const li = document.createElement("li");
+          li.className = "step";
+          const isDone = !isCancelled && activeIdx >= idx;
+          const isCurrent = !isCancelled && !isDisputed && activeIdx === idx;
+          if (isDone) li.classList.add("is-done");
+          if (isCurrent) li.classList.add("is-current");
+
+          const dot = document.createElement("div");
+          dot.className = "step-dot";
+          dot.textContent = isDone ? "✓" : String(idx + 1);
+
+          const body = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "step-title";
+          title.textContent = stepDef.title;
+
+          const sub = document.createElement("div");
+          sub.className = "step-sub";
+          sub.textContent = stepDef.sub;
+
+          body.appendChild(title);
+          body.appendChild(sub);
+          li.appendChild(dot);
+          li.appendChild(body);
+          timelineList.appendChild(li);
+        });
+
+        // Carrier info (strictly first name ONLY + verified pill ONLY if driverVerified === true)
+        const firstName = String(data.driverFirstName || "").trim();
+        const carrierNameEl = document.getElementById("carrier-name");
+        const carrierAvatarEl = document.getElementById("carrier-avatar");
+        const verifiedPillEl = document.getElementById("carrier-verified-pill");
+
+        if (firstName) {
+          carrierNameEl.textContent = firstName;
+          carrierAvatarEl.textContent = firstName.charAt(0).toUpperCase();
+        } else {
+          carrierNameEl.textContent = d.awaitingCarrier;
+          carrierAvatarEl.textContent = "م";
+        }
+        verifiedPillEl.hidden = data.driverVerified !== true;
+
+        showView("tracking");
+      }
+
+      async function startTracking() {
+        applyStaticTranslations();
+        const params = new URLSearchParams(window.location.search);
+        const token = (params.get("t") || "").trim();
+
+        if (!token || !TOKEN_RE.test(token)) {
+          renderErrorState("missing");
+          return;
+        }
+
+        showView("loading");
+
+        try {
+          if (typeof unsubscribeSnapshot === "function") {
+            unsubscribeSnapshot();
+            unsubscribeSnapshot = null;
+          }
+
+          const appMod = await import(
+            "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js"
+          );
+          const fsMod = await import(
+            "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js"
+          );
+
+          const app = appMod.getApps().length
+            ? appMod.getApp()
+            : appMod.initializeApp(FIREBASE_CONFIG);
+          const db = fsMod.getFirestore(app);
+          const ref = fsMod.doc(db, "parcel_tracking_public", token);
+
+          unsubscribeSnapshot = fsMod.onSnapshot(
+            ref,
+            (snap) => {
+              if (!snap.exists()) {
+                latestSnapshotData = null;
+                renderErrorState("notFound");
+                return;
+              }
+              renderTrackingData(snap.data() || {});
+            },
+            () => {
+              renderErrorState("error");
+            }
+          );
+        } catch (_) {
+          renderErrorState("error");
+        }
+      }
+
+      elLangToggle.addEventListener("click", () => {
+        currentLang = currentLang === "ar" ? "en" : "ar";
+        applyStaticTranslations();
+        if (latestSnapshotData) {
+          renderTrackingData(latestSnapshotData);
+        } else if (latestErrorMode) {
+          renderErrorState(latestErrorMode);
+        }
+      });
+
+      elRetryBtn.addEventListener("click", () => {
+        startTracking();
+      });
+
+      startTracking();
+    })();
+  </script>
+</body>
+</html>

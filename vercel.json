@@ -57,6 +57,8 @@
   "rewrites": [
     { "source": "/landing", "destination": "/landing/index.html" },
     { "source": "/landing/", "destination": "/landing/index.html" },
+    { "source": "/track", "destination": "/track/index.html" },
+    { "source": "/track/", "destination": "/track/index.html" },
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/admin/", "destination": "/admin/index.html" },
     { "source": "/admin/(.*)", "destination": "/admin/index.html" },
