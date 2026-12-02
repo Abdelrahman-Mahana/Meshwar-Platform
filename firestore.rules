@@ -145,6 +145,7 @@ rules_version = '2';
 //      - submittedOtp: string (optional, 4-8 chars, pickup OTP verification payload)
 //      - submittedPickupOtp: string (optional, 4-8 chars, pickup OTP verification alias)
 //      - submittedDeliveryOtp: string (optional, 4-8 chars, delivery OTP verification payload)
+//      - trackingToken: string (optional, 0-64 chars, shareable token for parcel_tracking_public, set-once by sender)
 //      - expiresAt: timestamp | ISO string (optional)
 //      - createdAt: timestamp (optional, immutable)
 //      - updatedAt: timestamp (optional)
@@ -382,6 +383,21 @@ rules_version = '2';
 //     Fields: id, userId, senderId, senderName, title, titleAr, titleEn, body, bodyAr, bodyEn,
 //             type, category, requestId, adId, offerId, conversationId, rideId, bookingId,
 //             parcelId, targetRoute, actionUrl, data, isRead, readAt, createdAt, updatedAt
+//
+// 30. parcel_tracking_public/{trackingToken}
+//     Sanitized, zero-PII public guest tracking view for parcel recipients (get-only with 16-64 char
+//     unguessable token; list strictly denied). Physically forbids OTPs, phone numbers, and full names.
+//     Fields: trackingToken (required, immutable, == docId, 16-64 chars),
+//             parcelId (required, immutable, 1-128 chars),
+//             senderId (required, immutable, 1-128 chars),
+//             driverId (optional, 0-128 chars),
+//             fromCity (required, 0-120 chars), toCity (required, 0-120 chars),
+//             status (required, enum: 'requested', 'accepted', 'handedOver', 'inTransit', 'delivered', 'cancelled', 'disputed'),
+//             sizeLabel (optional, 0-60 chars), description (optional, 0-300 chars),
+//             driverFirstName (optional, 0-60 chars), driverVerified (optional, bool),
+//             etaMinutes (optional, number 0-1440), isCancelled (optional, bool),
+//             isDisputed (optional, bool), createdAt (optional, timestamp/ISO, immutable when set),
+//             updatedAt (optional, timestamp/ISO)
 //
 // ==============================================================================
 
@@ -894,7 +910,7 @@ service cloud.firestore {
         'weightKg', 'estimatedValue', 'fee', 'pickupOtp',
         'deliveryOtp', 'status', 'submittedOtp', 'submittedPickupOtp',
         'submittedDeliveryOtp', 'declinedByCarrier', 'declineReason',
-        'expiresAt', 'createdAt', 'updatedAt'
+        'trackingToken', 'expiresAt', 'createdAt', 'updatedAt'
       ];
       let required = [
         'id', 'senderId', 'receiverName', 'receiverPhone',
@@ -910,20 +926,20 @@ service cloud.firestore {
       return data.status in ['requested', 'pending', 'accepted', 'handedOver', 'inTransit', 'delivered', 'cancelled', 'disputed'] &&
         isValidOptStringVal(data.get('driverId', null), 1, 128) &&
         isValidOptStringVal(data.get('driverName', null), 2, 100) &&
-        validOptionalString(data, 'rideId', 0, 128) &&
+        isValidOptStringVal(data.get('rideId', null), 0, 128) &&
         isValidOptStringVal(data.get('submittedOtp', null), 4, 8) &&
         isValidOptStringVal(data.get('submittedPickupOtp', null), 4, 8) &&
         isValidOptStringVal(data.get('submittedDeliveryOtp', null), 4, 8) &&
         isValidOptBoolVal(data.get('declinedByCarrier', null)) &&
-        validOptionalString(data, 'declineReason', 0, 500) &&
+        isValidOptStringVal(data.get('declineReason', null), 0, 500) &&
+        isValidOptStringVal(data.get('trackingToken', null), 0, 64) &&
         isValidOptTimestampOrIsoString(data.get('expiresAt', null)) &&
         isValidOptTimestampOrIsoString(data.get('updatedAt', null));
     }
 
-    // Full validator for parcels/{parcelId} (create & admin update)
-    function isValidParcel(data) {
-      return hasValidParcelKeys(data) &&
-        validString(data.id, 1, 128) &&
+    // Validator for base/immutable parcel fields (create & admin update)
+    function isValidParcelBaseFields(data) {
+      return validString(data.id, 1, 128) &&
         validString(data.senderId, 1, 128) &&
         validString(data.receiverName, 2, 100) &&
         isValidPhone(data.receiverPhone) &&
@@ -934,7 +950,6 @@ service cloud.firestore {
         data.estimatedValue is number && data.estimatedValue >= 0 && data.estimatedValue <= 100000 &&
         data.fee is number && data.fee >= 0 && data.fee <= 10000 &&
         validString(data.pickupOtp, 4, 8) &&
-        isValidParcelClientFields(data) &&
         isValidOptStringVal(data.get('senderName', null), 2, 100) &&
         isValidOptionalPhone(data, 'senderPhone') &&
         isValidOptStringVal(data.get('receiverId', null), 1, 128) &&
@@ -944,91 +959,141 @@ service cloud.firestore {
         isValidOptTimestampOrIsoString(data.get('createdAt', null));
     }
 
+    // Full validator for parcels/{parcelId} (create & admin update)
+    function isValidParcel(data) {
+      return hasValidParcelKeys(data) &&
+        isValidParcelClientFields(data) &&
+        isValidParcelBaseFields(data);
+    }
+
     // Lean state-transition and OTP verification guard for client parcels/{parcelId} updates
+    // (shared key whitelist & client-field validation are evaluated once in match /parcels/{parcelId})
     function isValidParcelClientUpdate(prev, next) {
+      let uid = request.auth.uid;
+      let isSender = prev.get('senderId', '') == uid;
+      let prevDriver = prev.get('driverId', '');
       let changed = next.diff(prev).affectedKeys();
-      return (next.keys() == prev.keys() || hasValidParcelKeys(next)) &&
-        isValidParcelClientFields(next) &&
+      return (
+        // Sender-only transitions
         (
-          // Sender cancellation
+          isSender &&
           (
-            prev.senderId == request.auth.uid &&
-            next.status == 'cancelled' &&
-            prev.status in ['requested', 'pending'] &&
-            changed.hasOnly(['status', 'updatedAt'])
-          ) ||
-          // Sender assigning a requested traveler to an open unassigned parcel
-          (
-            prev.senderId == request.auth.uid &&
-            prev.status == 'requested' &&
-            prev.get('driverId', '') in [null, ''] &&
-            next.status == 'requested' &&
-            next.get('driverId', '') != request.auth.uid &&
-            changed.hasOnly(['driverId', 'driverName', 'rideId', 'expiresAt', 'updatedAt'])
-          ) ||
-          // Authenticated non-sender carrier accepting an open/unassigned OR pre-selected parcel
-          (
-            prev.status in ['requested', 'pending'] &&
-            next.status == 'accepted' &&
-            request.auth.uid != prev.get('senderId', '') &&
-            prev.get('driverId', '') in [null, '', request.auth.uid] &&
-            next.driverId == request.auth.uid &&
-            changed.hasOnly(['driverId', 'driverName', 'status', 'updatedAt'])
-          ) ||
-          // Pre-selected carrier declining an assigned parcel request
-          (
-            prev.status in ['requested', 'pending'] &&
-            prev.get('driverId', '') == request.auth.uid &&
-            request.auth.uid != prev.get('senderId', '') &&
-            next.status == 'cancelled' &&
-            next.get('declinedByCarrier', false) == true &&
-            changed.hasOnly(['status', 'declinedByCarrier', 'declineReason', 'updatedAt'])
-          ) ||
-          // Sender or assigned carrier opening a dispute on an active parcel
-          (
-            (prev.senderId == request.auth.uid || prev.get('driverId', '') == request.auth.uid) &&
-            prev.status in ['accepted', 'handedOver', 'inTransit'] &&
-            next.status == 'disputed' &&
-            changed.hasOnly(['status', 'updatedAt'])
-          ) ||
-          // Assigned driver status transitions with strict Dual-OTP verification
-          (
-            prev.get('driverId', null) == request.auth.uid &&
+            // Sender cancellation
             (
-              // Handover: Carrier MUST supply matching pickup OTP (submittedOtp or submittedPickupOtp)
-              (
-                prev.status == 'accepted' &&
-                next.status == 'handedOver' &&
-                (
-                  (
-                    changed.hasOnly(['status', 'submittedOtp', 'updatedAt']) &&
-                    'submittedOtp' in next &&
-                    next.submittedOtp == prev.pickupOtp
-                  ) || (
-                    changed.hasOnly(['status', 'submittedPickupOtp', 'updatedAt']) &&
-                    'submittedPickupOtp' in next &&
-                    next.submittedPickupOtp == prev.pickupOtp
-                  )
-                )
-              ) ||
-              // In Transit: Carrier is en route
-              (
-                prev.status == 'handedOver' &&
-                next.status == 'inTransit' &&
-                changed.hasOnly(['status', 'updatedAt'])
-              ) ||
-              // Delivered: Carrier MUST supply matching delivery OTP from handedOver or inTransit
-              (
-                prev.status in ['handedOver', 'inTransit'] &&
-                next.status == 'delivered' &&
-                changed.hasOnly(['status', 'submittedDeliveryOtp', 'updatedAt']) &&
-                prev.get('deliveryOtp', null) is string &&
-                prev.deliveryOtp.size() >= 4 &&
-                next.get('submittedDeliveryOtp', '') == prev.deliveryOtp
-              )
+              next.status == 'cancelled' &&
+              prev.status in ['requested', 'pending'] &&
+              changed.hasOnly(['status', 'updatedAt'])
+            ) ||
+            // Sender setting an immutable shareable trackingToken once on a legacy parcel
+            (
+              prev.get('trackingToken', '') in [null, ''] &&
+              validString(next.get('trackingToken', ''), 16, 64) &&
+              changed.hasOnly(['trackingToken', 'updatedAt'])
+            ) ||
+            // Sender assigning a requested traveler to an open unassigned parcel
+            (
+              prev.status == 'requested' &&
+              prevDriver in [null, ''] &&
+              next.status == 'requested' &&
+              next.get('driverId', '') != uid &&
+              changed.hasOnly(['driverId', 'driverName', 'rideId', 'expiresAt', 'updatedAt'])
             )
           )
-        );
+        ) ||
+        // Authenticated non-sender carrier accepting an open/unassigned OR pre-selected parcel
+        (
+          !isSender &&
+          prev.status in ['requested', 'pending'] &&
+          next.status == 'accepted' &&
+          prevDriver in [null, '', uid] &&
+          next.get('driverId', '') == uid &&
+          changed.hasOnly(['driverId', 'driverName', 'status', 'updatedAt'])
+        ) ||
+        // Pre-selected carrier declining an assigned parcel request
+        (
+          !isSender &&
+          prevDriver == uid &&
+          prev.status in ['requested', 'pending'] &&
+          next.status == 'cancelled' &&
+          next.get('declinedByCarrier', false) == true &&
+          changed.hasOnly(['status', 'declinedByCarrier', 'declineReason', 'updatedAt'])
+        ) ||
+        // Sender or assigned carrier opening a dispute on an active parcel
+        (
+          (isSender || prevDriver == uid) &&
+          prev.status in ['accepted', 'handedOver', 'inTransit'] &&
+          next.status == 'disputed' &&
+          changed.hasOnly(['status', 'updatedAt'])
+        ) ||
+        // Assigned driver status transitions with strict Dual-OTP verification
+        (
+          prevDriver == uid &&
+          (
+            // Handover: Carrier MUST supply matching pickup OTP (submittedOtp or submittedPickupOtp)
+            (
+              prev.status == 'accepted' &&
+              next.status == 'handedOver' &&
+              (
+                (
+                  changed.hasOnly(['status', 'submittedOtp', 'updatedAt']) &&
+                  next.get('submittedOtp', '') == prev.pickupOtp
+                ) || (
+                  changed.hasOnly(['status', 'submittedPickupOtp', 'updatedAt']) &&
+                  next.get('submittedPickupOtp', '') == prev.pickupOtp
+                )
+              )
+            ) ||
+            // In Transit: Carrier is en route
+            (
+              prev.status == 'handedOver' &&
+              next.status == 'inTransit' &&
+              changed.hasOnly(['status', 'updatedAt'])
+            ) ||
+            // Delivered: Carrier MUST supply matching delivery OTP from handedOver or inTransit
+            (
+              prev.status in ['handedOver', 'inTransit'] &&
+              next.status == 'delivered' &&
+              changed.hasOnly(['status', 'submittedDeliveryOtp', 'updatedAt']) &&
+              prev.get('deliveryOtp', null) is string &&
+              prev.deliveryOtp.size() >= 4 &&
+              next.get('submittedDeliveryOtp', '') == prev.deliveryOtp
+            )
+          )
+        )
+      );
+    }
+
+    // Validator for sanitized public parcel tracking: parcel_tracking_public/{trackingToken}
+    // Strictly whitelists non-PII status fields; physically impossible to store OTPs or phone numbers.
+    function isValidPublicParcelTracking(data, trackingToken) {
+      let allowed = [
+        'trackingToken', 'parcelId', 'senderId', 'driverId',
+        'fromCity', 'toCity', 'status', 'sizeLabel', 'description',
+        'driverFirstName', 'driverVerified', 'etaMinutes',
+        'isCancelled', 'isDisputed', 'createdAt', 'updatedAt'
+      ];
+      let required = [
+        'trackingToken', 'parcelId', 'senderId', 'fromCity', 'toCity', 'status'
+      ];
+      return hasOnlyAllowedFields(data, allowed) &&
+        hasRequiredFields(data, required) &&
+        validString(data.trackingToken, 16, 64) &&
+        data.trackingToken == trackingToken &&
+        validString(data.parcelId, 1, 128) &&
+        validString(data.senderId, 1, 128) &&
+        validString(data.fromCity, 0, 120) &&
+        validString(data.toCity, 0, 120) &&
+        data.status in ['requested', 'accepted', 'handedOver', 'inTransit', 'delivered', 'cancelled', 'disputed'] &&
+        validOptionalString(data, 'driverId', 0, 128) &&
+        validOptionalString(data, 'sizeLabel', 0, 60) &&
+        validOptionalString(data, 'description', 0, 300) &&
+        validOptionalString(data, 'driverFirstName', 0, 60) &&
+        isValidOptBoolVal(data.get('driverVerified', null)) &&
+        isValidOptNumberRange(data.get('etaMinutes', null), 0, 1440) &&
+        isValidOptBoolVal(data.get('isCancelled', null)) &&
+        isValidOptBoolVal(data.get('isDisputed', null)) &&
+        isValidOptTimestampOrIsoVal(data.get('createdAt', null)) &&
+        isValidOptTimestampOrIsoVal(data.get('updatedAt', null));
     }
 
     // Validator for bookings/{bookingId}
@@ -2378,6 +2443,7 @@ service cloud.firestore {
 
       // Update:
       //   - Sender can cancel while status is still 'requested' or 'pending'
+      //   - Sender can set an immutable shareable trackingToken once on a legacy parcel if unset
       //   - Authenticated non-sender carrier can accept an unassigned OR pre-selected parcel (`requested|pending -> accepted`)
       //   - Pre-selected carrier can decline an assigned parcel (`requested|pending -> cancelled`, `declinedByCarrier: true`)
       //   - Sender or assigned carrier can flag an active parcel (`accepted|handedOver|inTransit -> disputed`)
@@ -2386,14 +2452,17 @@ service cloud.firestore {
       //       * handedOver -> inTransit
       //       * handedOver|inTransit -> delivered: REQUIRES matching `submittedDeliveryOtp == resource.data.deliveryOtp`
       //   - Immutable fields protected: parcel ID, senderId, createdAt, pickupOtp, deliveryOtp.
-      allow update: if (
-        isAdmin() &&
-        areImmutableFieldsUnchanged(['id', 'senderId', 'createdAt', 'pickupOtp', 'deliveryOtp']) &&
-        isValidParcel(request.resource.data)
-      ) || (
-        isAuthenticated() &&
-        isValidParcelClientUpdate(resource.data, request.resource.data)
-      );
+      allow update: if isAuthenticated() &&
+        (request.resource.data.keys() == resource.data.keys() || hasValidParcelKeys(request.resource.data)) &&
+        isValidParcelClientFields(request.resource.data) &&
+        (
+          isValidParcelClientUpdate(resource.data, request.resource.data) ||
+          (
+            isAdmin() &&
+            areImmutableFieldsUnchanged(['id', 'senderId', 'createdAt', 'pickupOtp', 'deliveryOtp']) &&
+            isValidParcelBaseFields(request.resource.data)
+          )
+        );
 
       // Delete: Administrator only (parcels maintain full audit history)
       allow delete: if isAdmin();
@@ -3126,6 +3195,44 @@ service cloud.firestore {
 
       // Delete: Notification owner or administrator
       allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    // ==========================================================================
+    // 30. Public Sanitized Parcel Tracking: parcel_tracking_public/{trackingToken}
+    // ==========================================================================
+    match /parcel_tracking_public/{trackingToken} {
+      // Public single-document read ONLY with an unguessable 16-64 char token.
+      // Contains ZERO PII, ZERO phone numbers, and ZERO OTPs.
+      allow get: if trackingToken.size() >= 16 && trackingToken.size() <= 64;
+
+      // Strictly forbid collection queries / enumeration to prevent token scraping
+      allow list: if false;
+
+      // Create: Active authenticated parcel sender (or admin) with strict zero-PII schema
+      allow create: if isActiveUser() &&
+        isValidPublicParcelTracking(request.resource.data, trackingToken) &&
+        (request.resource.data.senderId == request.auth.uid || isAdmin());
+
+      // Update: Active sender, assigned carrier (on tracking doc or backing parcel), or admin;
+      // strictly preserves parcelId, senderId, trackingToken, and existing createdAt
+      allow update: if isActiveUser() &&
+        isValidPublicParcelTracking(request.resource.data, trackingToken) &&
+        (
+          resource.data.senderId == request.auth.uid ||
+          resource.data.get('driverId', '') == request.auth.uid ||
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/parcels/$(resource.data.parcelId)) &&
+            get(/databases/$(database)/documents/parcels/$(resource.data.parcelId)).data.get('driverId', '') == request.auth.uid
+          )
+        ) &&
+        request.resource.data.parcelId == resource.data.parcelId &&
+        request.resource.data.senderId == resource.data.senderId &&
+        request.resource.data.trackingToken == resource.data.trackingToken &&
+        (!('createdAt' in resource.data) || resource.data.createdAt == null || request.resource.data.get('createdAt', null) == resource.data.createdAt);
+
+      // Delete: Administrators only
+      allow delete: if isAdmin();
     }
 
   }
