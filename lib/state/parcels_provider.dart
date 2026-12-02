@@ -10,6 +10,7 @@ import '../data/models/ride_model.dart';
 import '../data/repositories/app_repositories.dart';
 import '../data/repositories/contracts/i_parcels_repository.dart';
 import '../data/repositories/implementations/firebase/firebase_parcels_repository.dart';
+import '../data/repositories/implementations/parcels_repository_impl.dart';
 
 class ParcelDisputeRecord {
   final String id;
@@ -412,6 +413,7 @@ class ParcelsProvider extends ChangeNotifier {
       rideId: (rideId != null && rideId.trim().isNotEmpty)
           ? rideId.trim()
           : ride?.id,
+      trackingToken: ParcelModel.generateTrackingToken(),
     );
     _lastError = null;
     final uidAtSend = _boundUserId;
@@ -547,6 +549,7 @@ class ParcelsProvider extends ChangeNotifier {
       rideId: (rideId != null && rideId.trim().isNotEmpty)
           ? rideId.trim()
           : ride?.id,
+      trackingToken: ParcelModel.generateTrackingToken(),
     );
 
     _pendingLocalParcelIds[newParcel.id] = DateTime.now().toUtc();
@@ -944,13 +947,50 @@ class ParcelsProvider extends ChangeNotifier {
       }
     } else if (updatedParcel != null) {
       try {
-        await repo.updateParcelStatus(updatedParcel.id, updatedParcel.status);
+        if (repo is ParcelsRepositoryImpl) {
+          await repo.markParcelDisputed(updatedParcel.id);
+        } else {
+          await repo.updateParcelStatus(updatedParcel.id, updatedParcel.status);
+        }
       } catch (_) {
         // Keep optimistic local dispute record when offline or unauthenticated.
       }
     }
 
     return updatedParcel;
+  }
+
+  /// Ensures the given [parcelId] has a privacy-safe public `trackingToken`,
+  /// backfilling legacy parcels on `parcels/{parcelId}` and upserting
+  /// `parcel_tracking_public/{trackingToken}` when needed.
+  Future<String> ensureParcelTrackingToken(String parcelId) async {
+    final cleanId = parcelId.trim();
+    if (cleanId.isEmpty) return '';
+
+    final repo = AppRepositories.instance.parcels;
+    String token = '';
+    if (repo is FirebaseParcelsRepository) {
+      token = await repo.ensureParcelTrackingToken(cleanId);
+    } else if (repo is ParcelsRepositoryImpl) {
+      token = await repo.ensureParcelTrackingToken(cleanId);
+    }
+
+    if (token.trim().isEmpty) {
+      final localIdx = _parcels.indexWhere((p) => p.id == cleanId);
+      final existing = localIdx != -1
+          ? (_parcels[localIdx].trackingToken?.trim() ?? '')
+          : '';
+      token = (existing.length >= 16 && existing.length <= 64)
+          ? existing
+          : ParcelModel.generateTrackingToken();
+    }
+
+    final idx = _parcels.indexWhere((p) => p.id == cleanId);
+    if (idx != -1 && _parcels[idx].trackingToken != token) {
+      _parcels[idx] = _parcels[idx].copyWith(trackingToken: token);
+      notifyListeners();
+    }
+    return token;
   }
 
   Future<bool> cancelParcel(String id) async {
@@ -982,6 +1022,9 @@ class ParcelsProvider extends ChangeNotifier {
         notifyListeners();
       }
       return ok;
+    }
+    if (repo is ParcelsRepositoryImpl) {
+      await repo.cancelParcel(id);
     }
     return true;
   }

@@ -58,4 +58,15 @@ if ($landingHtml -notmatch '<base\s+href=') {
 Copy-Item -Path "web/health.json" -Destination "build/web/health.json" -Force
 Copy-Item -Path "vercel.json" -Destination "build/web/vercel.json" -Force
 
-Write-Host "=== Build Complete: Consumer (/) + Admin (/admin/) + Landing (/landing/) + Health (/health.json) ===" -ForegroundColor Green
+if (-not (Test-Path "web/track/index.html")) {
+  throw "Missing source guest tracking page: web/track/index.html"
+}
+if (-not (Test-Path "build/web/track")) {
+  New-Item -ItemType Directory -Path "build/web/track" -Force | Out-Null
+}
+Copy-Item -Path "web/track/index.html" -Destination "build/web/track/index.html" -Force
+if (-not (Test-Path "build/web/track/index.html")) {
+  throw "Failed to stage guest tracking page at build/web/track/index.html"
+}
+
+Write-Host "=== Build Complete: Consumer (/) + Admin (/admin/) + Landing (/landing/) + Track (/track/) + Health (/health.json) ===" -ForegroundColor Green

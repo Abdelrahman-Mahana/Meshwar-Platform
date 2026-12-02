@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -35,6 +36,226 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
   final bool _isRejected = false;
   bool _isCancelledLocally = false;
   bool _isCarrierActionSubmitting = false;
+  bool _isSharingTrackingLink = false;
+
+  String _buildGuestTrackingUrl(String token) {
+    final cleanToken = token.trim();
+    return kIsWeb
+        ? '${Uri.base.origin}/track/?t=$cleanToken'
+        : 'https://mashwar-qatar.vercel.app/track/?t=$cleanToken';
+  }
+
+  Future<void> _shareRecipientTrackingLink(
+    BuildContext context,
+    ParcelModel liveParcel,
+    bool isAr,
+  ) async {
+    if (_isSharingTrackingLink) return;
+    setState(() => _isSharingTrackingLink = true);
+    try {
+      ParcelsProvider? parcelsProvider;
+      try {
+        parcelsProvider = Provider.of<ParcelsProvider?>(
+          context,
+          listen: false,
+        );
+      } catch (_) {
+        parcelsProvider = null;
+      }
+
+      String token = '';
+      if (parcelsProvider != null) {
+        token = await parcelsProvider.ensureParcelTrackingToken(liveParcel.id);
+      }
+      if (token.trim().isEmpty) {
+        final existing = liveParcel.trackingToken?.trim() ?? '';
+        token = (existing.length >= 16 && existing.length <= 64)
+            ? existing
+            : ParcelModel.generateTrackingToken();
+      }
+
+      final shareUrl = _buildGuestTrackingUrl(token);
+      await Clipboard.setData(ClipboardData(text: shareUrl));
+      if (!context.mounted) return;
+
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppDimens.radiusBottomSheet),
+          ),
+        ),
+        builder: (sheetCtx) {
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.slateBorder,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.teal.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.link_rounded,
+                          color: AppColors.teal,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isAr
+                                  ? 'تم نسخ رابط التتبع للمستلم'
+                                  : 'Recipient Tracking Link Copied',
+                              style: AppTypography.title().copyWith(
+                                fontSize: 16.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              isAr
+                                  ? 'المستلم: ${liveParcel.receiverName}'
+                                  : 'Recipient: ${liveParcel.receiverName}',
+                              style: AppTypography.bodySmall(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.slateBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.slateBorder),
+                    ),
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: SelectableText(
+                        shareUrl,
+                        style: AppTypography.label(color: AppColors.navy)
+                            .copyWith(
+                          fontFamily: 'monospace',
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.teal.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.teal.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.verified_user_outlined,
+                          color: AppColors.teal,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            isAr
+                                ? 'المستلم يتابع حالة الطرد مباشرة من المتصفح بدون تحميل التطبيق، وبدون كشف رقمك أو رمز التسليم'
+                                : 'The recipient follows live parcel progress in any browser without installing the app, and without exposing your phone number or delivery OTP.',
+                            style: AppTypography.bodySmall(
+                              color: AppColors.navy,
+                            ).copyWith(height: 1.45),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: MashwarButton(
+                          key: const ValueKey(
+                            'copy_recipient_tracking_link_btn',
+                          ),
+                          text: isAr ? 'نسخ الرابط' : 'Copy Link',
+                          icon: const Icon(
+                            Icons.copy_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: shareUrl),
+                            );
+                            if (!sheetCtx.mounted) return;
+                            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  isAr
+                                      ? 'تم نسخ رابط التتبع إلى الحافظة'
+                                      : 'Tracking link copied to clipboard',
+                                ),
+                                backgroundColor: AppColors.teal,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: MashwarButton(
+                          text: isAr ? 'تم' : 'Done',
+                          variant: MashwarButtonVariant.secondary,
+                          onPressed: () => Navigator.of(sheetCtx).pop(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSharingTrackingLink = false);
+      }
+    }
+  }
 
   ({String origin, String destination}) _resolveParcelEndpoints(
     ParcelModel parcel,
@@ -362,24 +583,18 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.share_outlined, color: AppColors.navy),
-            tooltip: isAr
-                ? 'مشاركة رابط التتبع مع المستلم'
-                : 'Share Tracking Link',
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    isAr
-                        ? 'تم نسخ رابط التتبع مع المستلم: ${liveParcel.receiverName}'
-                        : 'Tracking link copied for ${liveParcel.receiverName}',
-                  ),
-                  backgroundColor: AppColors.emerald,
-                ),
-              );
-            },
-          ),
+          if (!isCarrier && !isCancelled && !isExpired && !isRejected)
+            IconButton(
+              icon: const Icon(Icons.share_outlined, color: AppColors.navy),
+              tooltip: isAr
+                  ? 'مشاركة رابط التتبع مع المستلم'
+                  : 'Share Tracking Link',
+              onPressed: () => _shareRecipientTrackingLink(
+                context,
+                liveParcel,
+                isAr,
+              ),
+            ),
           IconButton(
             icon: const Icon(Icons.help_outline_rounded, color: AppColors.navy),
             tooltip: isAr ? 'المساعدة والنزاعات' : 'Help & Disputes',
@@ -903,7 +1118,13 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     const SizedBox(height: 14),
 
                     // Live Recipient Share Card (Preserved for tests)
-                    _buildRecipientLiveShareCard(context, liveParcel, isAr),
+                    _buildRecipientLiveShareCard(
+                      context,
+                      liveParcel,
+                      isAr,
+                      showSenderShareLinkButton:
+                          !isCarrier && !isCancelled && !isExpired && !isRejected,
+                    ),
                     const SizedBox(height: 20),
 
                     _buildActionButton(
@@ -1428,28 +1649,23 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     if (status == ParcelStatusStep.inTransit) {
       return Column(
         children: [
-          MashwarButton(
-            text: isAr ? 'مشاركة رابط التتبع' : 'Share Tracking Link',
-            variant: MashwarButtonVariant.secondary,
-            icon: const Icon(
-              Icons.share_outlined,
-              color: AppColors.navy,
-              size: 19,
+          if (!isCarrier) ...[
+            MashwarButton(
+              text: isAr ? 'مشاركة رابط التتبع' : 'Share Tracking Link',
+              variant: MashwarButtonVariant.secondary,
+              icon: const Icon(
+                Icons.share_outlined,
+                color: AppColors.navy,
+                size: 19,
+              ),
+              onPressed: () => _shareRecipientTrackingLink(
+                context,
+                liveParcel,
+                isAr,
+              ),
             ),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    isAr
-                        ? 'تم نسخ رابط تتبع الطرد المباشر: https://mashwar.app/track/p_${liveParcel.id}'
-                        : 'Tracking link copied: https://mashwar.app/track/p_${liveParcel.id}',
-                  ),
-                  backgroundColor: AppColors.emerald,
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 10),
+            const SizedBox(height: 10),
+          ],
           TextButton(
             onPressed: () {
               Navigator.of(context).push(
@@ -1725,8 +1941,9 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
   Widget _buildRecipientLiveShareCard(
     BuildContext context,
     ParcelModel liveParcel,
-    bool isAr,
-  ) {
+    bool isAr, {
+    bool showSenderShareLinkButton = true,
+  }) {
     return Container(
       padding: const EdgeInsets.all(AppDimens.space16),
       decoration: BoxDecoration(
@@ -1735,7 +1952,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
         border: Border.all(color: AppColors.slateBorder),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
@@ -1786,45 +2003,86 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.navy,
-              backgroundColor: Colors.white,
-              side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            icon: const Icon(
-              Icons.share_outlined,
-              size: 16,
-              color: AppColors.navy,
-            ),
-            label: Text(
-              isAr
-                  ? 'إرسال رابط التتبع عبر واتساب'
-                  : 'Send Tracking Link via WhatsApp',
-              style: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: AppColors.navy,
-                fontFamily: 'Cairo',
-              ),
-            ),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    isAr
-                        ? 'تم نسخ رسالة ورابط تتبع الطرد المباشر للمستلم: https://mashwar.app/track/p_${liveParcel.id}'
-                        : 'Tracking link copied: https://mashwar.app/track/p_${liveParcel.id}',
-                  ),
-                  backgroundColor: AppColors.navy,
+          if (showSenderShareLinkButton) ...[
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              key: const ValueKey('share_recipient_tracking_link'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.teal,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 11,
                 ),
-              );
-            },
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: _isSharingTrackingLink
+                  ? null
+                  : () => _shareRecipientTrackingLink(
+                        context,
+                        liveParcel,
+                        isAr,
+                      ),
+              icon: _isSharingTrackingLink
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.public_rounded, size: 18),
+              label: Text(
+                isAr
+                    ? 'مشاركة رابط التتبع للمستلم'
+                    : 'Share Recipient Tracking Link',
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Cairo',
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.navy,
+                backgroundColor: Colors.white,
+                side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              icon: const Icon(
+                Icons.share_outlined,
+                size: 16,
+                color: AppColors.navy,
+              ),
+              label: Text(
+                isAr
+                    ? 'إرسال رابط التتبع عبر واتساب'
+                    : 'Send Tracking Link via WhatsApp',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.navy,
+                  fontFamily: 'Cairo',
+                ),
+              ),
+              onPressed: () => _shareRecipientTrackingLink(
+                context,
+                liveParcel,
+                isAr,
+              ),
+            ),
           ),
         ],
       ),

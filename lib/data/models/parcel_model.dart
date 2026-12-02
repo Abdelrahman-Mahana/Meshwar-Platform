@@ -1,3 +1,5 @@
+import 'dart:math';
+
 enum ParcelSize {
   envelope, // ظرف
   small,    // صغير
@@ -51,6 +53,23 @@ class ParcelModel {
   /// Optional ride this parcel was requested against.
   final String? rideId;
 
+  /// Privacy-safe public tracking token used for guest web tracking (`/track/?t=...`).
+  final String? trackingToken;
+
+  static const String _tokenAlphabet =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+  /// Generates a cryptographically random URL-safe alphanumeric tracking token
+  /// (24 chars by default, matching `trackingToken.size() >= 16 && <= 64`).
+  static String generateTrackingToken({int length = 24}) {
+    final rng = Random.secure();
+    final buffer = StringBuffer();
+    for (var i = 0; i < length; i++) {
+      buffer.write(_tokenAlphabet[rng.nextInt(_tokenAlphabet.length)]);
+    }
+    return buffer.toString();
+  }
+
   const ParcelModel({
     required this.id,
     this.senderId,
@@ -81,6 +100,7 @@ class ParcelModel {
     this.createdAt,
     this.expiresAt,
     this.rideId,
+    this.trackingToken,
   });
 
   /// Expired only while still an unassigned, un-cancelled, non-disputed
@@ -165,6 +185,7 @@ class ParcelModel {
     DateTime? createdAt,
     DateTime? expiresAt,
     String? rideId,
+    String? trackingToken,
   }) {
     final resolvedCancelled = isCancelled ?? this.isCancelled;
     final resolvedDisputed = isDisputed ?? this.isDisputed;
@@ -205,6 +226,7 @@ class ParcelModel {
       createdAt: createdAt ?? this.createdAt,
       expiresAt: expiresAt ?? this.expiresAt,
       rideId: rideId ?? this.rideId,
+      trackingToken: trackingToken ?? this.trackingToken,
     );
   }
 
@@ -262,6 +284,7 @@ class ParcelModel {
     final cleanDeliveryOtp = deliveryOtp?.trim();
     final cleanDeclineReason = declineReason?.trim();
     final cleanRideId = rideId?.trim();
+    final cleanTrackingToken = trackingToken?.trim();
 
     return {
       'id': id,
@@ -296,6 +319,8 @@ class ParcelModel {
         'deliveryOtp': cleanDeliveryOtp,
       if (expiresAt != null) 'expiresAt': expiresAt!.toUtc().toIso8601String(),
       if (cleanRideId != null && cleanRideId.isNotEmpty) 'rideId': cleanRideId,
+      if (cleanTrackingToken != null && cleanTrackingToken.isNotEmpty)
+        'trackingToken': cleanTrackingToken,
       if (declinedByCarrier) 'declinedByCarrier': true,
       if (cleanDeclineReason != null && cleanDeclineReason.isNotEmpty)
         'declineReason': cleanDeclineReason.length > 500
@@ -362,6 +387,10 @@ class ParcelModel {
       rideId: (json['rideId']?.toString().trim().isNotEmpty ?? false)
           ? json['rideId'].toString().trim()
           : null,
+      trackingToken:
+          (json['trackingToken']?.toString().trim().isNotEmpty ?? false)
+              ? json['trackingToken'].toString().trim()
+              : null,
     );
   }
 }
