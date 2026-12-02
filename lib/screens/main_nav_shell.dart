@@ -872,7 +872,7 @@ class _MainNavShellState extends State<MainNavShell> {
           child: SafeArea(
             bottom: false,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 border: Border(
@@ -881,41 +881,67 @@ class _MainNavShellState extends State<MainNavShell> {
               ),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _buildExploreSegmentButton(
-                            key: const ValueKey('explore_tab_trips_parcels'),
-                            label: isAr
-                                ? 'الرحلات والطرود'
-                                : 'Trips & Parcels',
-                            icon: Icons.route_rounded,
-                            selected: _exploreSectionIndex == 0,
-                            onTap: () =>
-                                setState(() => _exploreSectionIndex = 0),
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const MashwarPinIcon(size: 18),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              isAr ? 'استكشف' : 'Explore',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.title(color: AppColors.navy)
+                                  .copyWith(
+                                fontSize: 19.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(14),
                         ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: _buildExploreSegmentButton(
-                            key: const ValueKey('explore_tab_supply_tasks'),
-                            label:
-                                isAr ? 'التوريد والمهام' : 'Supply & Tasks',
-                            icon: Icons.shopping_bag_outlined,
-                            selected: _exploreSectionIndex == 1,
-                            onTap: () =>
-                                setState(() => _exploreSectionIndex = 1),
-                          ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _buildExploreSegmentButton(
+                                key: const ValueKey(
+                                    'explore_tab_trips_parcels'),
+                                label: isAr
+                                    ? 'الرحلات والطرود'
+                                    : 'Trips & Parcels',
+                                icon: Icons.route_rounded,
+                                selected: _exploreSectionIndex == 0,
+                                onTap: () =>
+                                    setState(() => _exploreSectionIndex = 0),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: _buildExploreSegmentButton(
+                                key:
+                                    const ValueKey('explore_tab_supply_tasks'),
+                                label:
+                                    isAr ? 'التوريد والمهام' : 'Supply & Tasks',
+                                icon: Icons.shopping_bag_outlined,
+                                selected: _exploreSectionIndex == 1,
+                                onTap: () =>
+                                    setState(() => _exploreSectionIndex = 1),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -1604,7 +1630,6 @@ class _MainNavShellState extends State<MainNavShell> {
             ...activeCards,
           ]
         : completedCards;
-    final unreadCount = worksite.unreadNotificationsCount;
 
     return Scaffold(
       backgroundColor: AppColors.slateBg,
@@ -1616,65 +1641,59 @@ class _MainNavShellState extends State<MainNavShell> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const MashwarPinIcon(size: 18),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Flexible(
               child: Text(
                 isAr ? 'نشاطي' : 'My Activity',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title(),
+                style: AppTypography.title(color: AppColors.navy).copyWith(
+                  fontSize: 19.5,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],
         ),
         actions: [
-          IconButton(
-            key: const ValueKey('activity_messages_inbox_btn'),
-            tooltip: isAr ? 'المحادثات' : 'Messages',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const MessagesInboxScreen(),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: IconButton(
+              tooltip: isAr ? 'تحديث' : 'Refresh',
+              icon: Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: _navTopBorder),
                 ),
-              );
-            },
-            icon: _buildIconWithBadge(
-              Icons.chat_bubble_outline_rounded,
-              color: AppColors.navy,
-              badgeCount: context.watch<ChatProvider?>()?.totalUnreadCount ?? 0,
+                child: worksite.isLoading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: _navActiveTeal,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.refresh_rounded,
+                        size: 18,
+                        color: AppColors.navy,
+                      ),
+              ),
+              onPressed: worksite.isLoading
+                  ? null
+                  : () async {
+                      await _refreshMyActivityData(
+                        worksite: worksite,
+                        rides: rides,
+                        parcels: parcels,
+                        board: board,
+                        uid: uid,
+                      );
+                    },
             ),
-          ),
-          IconButton(
-            tooltip: isAr ? 'الإشعارات' : 'Notifications',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const NotificationsCenterScreen(),
-                ),
-              );
-            },
-            icon: _buildIconWithBadge(
-              unreadCount > 0
-                  ? Icons.notifications_active_rounded
-                  : Icons.notifications_none_rounded,
-              color: AppColors.navy,
-              badgeCount: unreadCount,
-            ),
-          ),
-          IconButton(
-            tooltip: isAr ? 'تحديث' : 'Refresh',
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.navy),
-            onPressed: worksite.isLoading
-                ? null
-                : () async {
-                    await _refreshMyActivityData(
-                      worksite: worksite,
-                      rides: rides,
-                      parcels: parcels,
-                      board: board,
-                      uid: uid,
-                    );
-                  },
           ),
         ],
       ),
@@ -1689,16 +1708,15 @@ class _MainNavShellState extends State<MainNavShell> {
                 Container(
                   color: Colors.white,
                   padding: const EdgeInsets.fromLTRB(
-                      AppDimens.space16, 10, AppDimens.space16, 10),
+                      AppDimens.space16, 8, AppDimens.space16, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: AppColors.slateBg,
+                          color: const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.slateBorder),
                         ),
                         child: Row(
                           children: [
@@ -1715,14 +1733,14 @@ class _MainNavShellState extends State<MainNavShell> {
                                     color: _isActiveOrders
                                         ? Colors.white
                                         : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(11),
                                     boxShadow: _isActiveOrders
                                         ? [
                                             BoxShadow(
-                                              color: AppColors.navy
+                                              color: const Color(0xFF071A26)
                                                   .withValues(alpha: 0.06),
-                                              blurRadius: 6,
-                                              offset: const Offset(0, 1),
+                                              blurRadius: 8,
+                                              offset: const Offset(0, 2),
                                             ),
                                           ]
                                         : null,
@@ -1736,8 +1754,8 @@ class _MainNavShellState extends State<MainNavShell> {
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.bodySecondary(
                                         color: _isActiveOrders
-                                            ? AppColors.navy
-                                            : AppColors.textSecondary,
+                                            ? _navActiveTeal
+                                            : _navInactiveSlate,
                                       ).copyWith(
                                         fontWeight: _isActiveOrders
                                             ? FontWeight.w800
@@ -1749,6 +1767,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 ),
                               ),
                             ),
+                            const SizedBox(width: 4),
                             Expanded(
                               child: GestureDetector(
                                 key: const ValueKey(
@@ -1763,14 +1782,14 @@ class _MainNavShellState extends State<MainNavShell> {
                                     color: !_isActiveOrders
                                         ? Colors.white
                                         : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(11),
                                     boxShadow: !_isActiveOrders
                                         ? [
                                             BoxShadow(
-                                              color: AppColors.navy
+                                              color: const Color(0xFF071A26)
                                                   .withValues(alpha: 0.06),
-                                              blurRadius: 6,
-                                              offset: const Offset(0, 1),
+                                              blurRadius: 8,
+                                              offset: const Offset(0, 2),
                                             ),
                                           ]
                                         : null,
@@ -1784,8 +1803,8 @@ class _MainNavShellState extends State<MainNavShell> {
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.bodySecondary(
                                         color: !_isActiveOrders
-                                            ? AppColors.navy
-                                            : AppColors.textSecondary,
+                                            ? _navActiveTeal
+                                            : _navInactiveSlate,
                                       ).copyWith(
                                         fontWeight: !_isActiveOrders
                                             ? FontWeight.w800
@@ -1838,7 +1857,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: AppColors.slateBorder),
+                const Divider(height: 1, color: _navTopBorder),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 220),
@@ -1848,7 +1867,7 @@ class _MainNavShellState extends State<MainNavShell> {
                         '${_isActiveOrders}_$_activityServiceFilter',
                       ),
                       child: RefreshIndicator(
-                        color: AppColors.navy,
+                        color: _navActiveTeal,
                         onRefresh: () async {
                           await _refreshMyActivityData(
                             worksite: worksite,
@@ -1890,16 +1909,16 @@ class _MainNavShellState extends State<MainNavShell> {
     final selected = _activityServiceFilter == index;
     return MashwarPressable(
       key: key,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(20),
       onTap: () => setState(() => _activityServiceFilter = index),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? AppColors.navy : Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          color: selected ? _navActiveTeal : Colors.white,
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? AppColors.navy : AppColors.slateBorder,
+            color: selected ? _navActiveTeal : _navTopBorder,
           ),
         ),
         child: Row(
@@ -1908,7 +1927,7 @@ class _MainNavShellState extends State<MainNavShell> {
             Icon(
               icon,
               size: 15,
-              color: selected ? Colors.white : const Color(0xFF64748B),
+              color: selected ? Colors.white : _navInactiveSlate,
             ),
             const SizedBox(width: 6),
             Text(
@@ -2091,11 +2110,11 @@ class _MainNavShellState extends State<MainNavShell> {
   }
 
   ButtonStyle get _activityPrimaryBtnStyle => ElevatedButton.styleFrom(
-        backgroundColor: AppColors.navy,
+        backgroundColor: _navActiveTeal,
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
         textStyle: AppTypography.label(color: Colors.white).copyWith(
           fontWeight: FontWeight.w700,
           fontSize: 12.5,
@@ -2105,9 +2124,9 @@ class _MainNavShellState extends State<MainNavShell> {
   ButtonStyle get _activitySecondaryBtnStyle => OutlinedButton.styleFrom(
         backgroundColor: Colors.white,
         foregroundColor: AppColors.navy,
-        side: const BorderSide(color: AppColors.slateBorder),
+        side: const BorderSide(color: _navTopBorder),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
         textStyle: AppTypography.label(color: AppColors.navy).copyWith(
           fontWeight: FontWeight.w700,
           fontSize: 12.5,
@@ -2118,13 +2137,13 @@ class _MainNavShellState extends State<MainNavShell> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
+        color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.slateBorder),
+        border: Border.all(color: _navTopBorder),
       ),
       child: Text(
         label,
-        style: AppTypography.label(color: AppColors.navy).copyWith(
+        style: AppTypography.label(color: AppColors.textSecondary).copyWith(
           fontWeight: FontWeight.w700,
           fontSize: 11.5,
         ),
@@ -2311,8 +2330,8 @@ class _MainNavShellState extends State<MainNavShell> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.slateBorder),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _navTopBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2787,9 +2806,9 @@ class _MainNavShellState extends State<MainNavShell> {
 
     return MashwarHoverCard(
       key: ValueKey('activity_trip_${ride.id}'),
-      borderRadius: BorderRadius.circular(14),
-      borderColor: AppColors.slateBorder,
-      hoverBorderColor: AppColors.navy.withValues(alpha: 0.35),
+      borderRadius: BorderRadius.circular(16),
+      borderColor: _navTopBorder,
+      hoverBorderColor: _navActiveTeal.withValues(alpha: 0.45),
       padding: const EdgeInsets.all(16),
       onTap: openCardTarget,
       child: Column(
@@ -2822,7 +2841,7 @@ class _MainNavShellState extends State<MainNavShell> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           MashwarRouteTimeline(
             from: context.trCity(ride.fromCity),
             to: context.trCity(ride.toCity),
@@ -2830,18 +2849,18 @@ class _MainNavShellState extends State<MainNavShell> {
             compact: true,
           ),
           if (isPublished && (pendingCount > 0 || confirmedCount > 0)) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: pendingCount > 0
                     ? const Color(0xFFFFFBEB)
-                    : AppColors.slateBg,
-                borderRadius: BorderRadius.circular(8),
+                    : const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(9),
                 border: Border.all(
                   color: pendingCount > 0
                       ? AppColors.gold.withValues(alpha: 0.45)
-                      : AppColors.slateBorder,
+                      : _navTopBorder,
                 ),
               ),
               child: Text(
@@ -2856,8 +2875,8 @@ class _MainNavShellState extends State<MainNavShell> {
             ),
           ],
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.slateBorder),
-          const SizedBox(height: 10),
+          const Divider(height: 1, color: _navTopBorder),
+          const SizedBox(height: 12),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -3162,9 +3181,9 @@ class _MainNavShellState extends State<MainNavShell> {
 
     return MashwarHoverCard(
       key: ValueKey('activity_parcel_${parcel.id}'),
-      borderRadius: BorderRadius.circular(14),
-      borderColor: AppColors.slateBorder,
-      hoverBorderColor: AppColors.navy.withValues(alpha: 0.35),
+      borderRadius: BorderRadius.circular(16),
+      borderColor: _navTopBorder,
+      hoverBorderColor: _navActiveTeal.withValues(alpha: 0.45),
       padding: const EdgeInsets.all(16),
       onTap: openParcelDetails,
       child: Column(
@@ -3200,14 +3219,14 @@ class _MainNavShellState extends State<MainNavShell> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             parcel.description,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.title().copyWith(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
+            style: AppTypography.title(color: AppColors.navy).copyWith(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 4),
@@ -3655,41 +3674,55 @@ class _MainNavShellState extends State<MainNavShell> {
 
     return MashwarHoverCard(
       key: ValueKey('activity_ad_${ad.id}'),
-      borderRadius: BorderRadius.circular(14),
-      borderColor: AppColors.slateBorder,
-      hoverBorderColor: AppColors.navy.withValues(alpha: 0.35),
+      borderRadius: BorderRadius.circular(16),
+      borderColor: _navTopBorder,
+      hoverBorderColor: _navActiveTeal.withValues(alpha: 0.45),
       padding: const EdgeInsets.all(16),
       onTap: cardTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 6,
+          Row(
             children: [
-              _buildActivityCategoryTag(
-                isAuthor
-                    ? (isAr ? 'إعلاني المنشور' : 'My Posted Ad')
-                    : (isAr ? 'عرض مرسل مني' : 'My Sent Offer'),
+              const MashwarServicePillarIcon(
+                pillar: MashwarServicePillar.sharedTrips,
+                size: 34,
               ),
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  statusBadge,
-                  Text(
-                    '${(!isAuthor ? ad.myOfferPrice : null) ?? ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
-                    style: AppTypography.body(color: AppColors.navy)
-                        .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
-                  ),
-                ],
+              const SizedBox(width: 10),
+              Expanded(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _buildActivityCategoryTag(
+                      isAuthor
+                          ? (isAr ? 'إعلاني المنشور' : 'My Posted Ad')
+                          : (isAr ? 'عرض مرسل مني' : 'My Sent Offer'),
+                    ),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        statusBadge,
+                        Text(
+                          '${(!isAuthor ? ad.myOfferPrice : null) ?? ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
+                          style: AppTypography.body(color: AppColors.navy)
+                              .copyWith(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           MashwarRouteTimeline(
             from: context.trCity(ad.fromCity),
             to: context.trCity(ad.toCity),
@@ -3705,8 +3738,8 @@ class _MainNavShellState extends State<MainNavShell> {
           ),
           if (isMatchedDeal) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: AppColors.slateBorder),
-            const SizedBox(height: 10),
+            const Divider(height: 1, color: _navTopBorder),
+            const SizedBox(height: 12),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: Wrap(
@@ -4018,9 +4051,9 @@ class _MainNavShellState extends State<MainNavShell> {
 
     return MashwarHoverCard(
       key: ValueKey('activity_card_${req.id}'),
-      borderRadius: BorderRadius.circular(14),
-      borderColor: AppColors.slateBorder,
-      hoverBorderColor: AppColors.navy.withValues(alpha: 0.35),
+      borderRadius: BorderRadius.circular(16),
+      borderColor: _navTopBorder,
+      hoverBorderColor: _navActiveTeal.withValues(alpha: 0.45),
       padding: const EdgeInsets.all(16),
       onTap: isClosedRunnerOffer ? null : openRequestDetails,
       child: Column(
@@ -4047,12 +4080,12 @@ class _MainNavShellState extends State<MainNavShell> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             req.title,
-            style: AppTypography.title().copyWith(
+            style: AppTypography.title(color: AppColors.navy).copyWith(
               fontSize: 15.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 8),
@@ -4077,10 +4110,10 @@ class _MainNavShellState extends State<MainNavShell> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.tealSurface,
+                color: _navActivePillBg,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: AppColors.teal.withValues(alpha: 0.28),
+                  color: _navActiveTeal.withValues(alpha: 0.28),
                 ),
               ),
               child: Row(
@@ -4088,7 +4121,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   const Icon(
                     Icons.verified_user_outlined,
                     size: 16,
-                    color: AppColors.teal,
+                    color: _navActiveTeal,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -4097,11 +4130,11 @@ class _MainNavShellState extends State<MainNavShell> {
                               WorkRequestStatus.deliveredPendingConfirmation
                           ? (isAr
                               ? (isMyReq
-                                    ? 'وصل المزود — افتح التفاصيل لمشاركة رمز التسليم (6 خانات)'
-                                    : 'جاهز للإغلاق — أدخل رمز التسليم المكون من 6 خانات')
+                                  ? 'وصل المزود — افتح التفاصيل لمشاركة رمز التسليم (6 خانات)'
+                                  : 'جاهز للإغلاق — أدخل رمز التسليم المكون من 6 خانات')
                               : (isMyReq
-                                    ? 'Handover ready — open details to share 6-char code'
-                                    : 'Handover ready — enter 6-char code to complete'))
+                                  ? 'Handover ready — open details to share 6-char code'
+                                  : 'Handover ready — enter 6-char code to complete'))
                           : (isAr
                               ? 'رمز التسليم السري نشط في تفاصيل الطلب'
                               : '6-char handover code active in request details'),
@@ -4116,8 +4149,8 @@ class _MainNavShellState extends State<MainNavShell> {
             ),
           ],
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.slateBorder),
-          const SizedBox(height: 10),
+          const Divider(height: 1, color: _navTopBorder),
+          const SizedBox(height: 12),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
