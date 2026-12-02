@@ -37,6 +37,15 @@ class ChatProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get lastError => _lastError;
 
+  ConversationSummary? conversationById(String conversationId) {
+    final cleanId = conversationId.trim();
+    if (cleanId.isEmpty) return null;
+    for (final c in _conversations) {
+      if (c.id == cleanId) return c;
+    }
+    return null;
+  }
+
   int get totalUnreadCount {
     final uid = _boundUserId;
     var sum = 0;
@@ -109,7 +118,41 @@ class ChatProvider extends ChangeNotifier {
     }
   }
 
-  /// Marks a conversation as read locally and in Firestore.
+  /// Sends a text and/or attachment message via the configured repository.
+  Future<ChatMessageModel> sendMessage({
+    required String conversationId,
+    required String senderId,
+    required String senderName,
+    required String text,
+    String? attachmentUrl,
+    String? attachmentName,
+    String? attachmentType,
+    int? attachmentSizeBytes,
+    String? recipientId,
+    String? recipientName,
+    String? tripRoute,
+    String? contextType,
+    String? contextId,
+  }) async {
+    return _repo.sendMessage(
+      conversationId: conversationId,
+      senderId: senderId,
+      senderName: senderName,
+      text: text,
+      attachmentUrl: attachmentUrl,
+      attachmentName: attachmentName,
+      attachmentType: attachmentType,
+      attachmentSizeBytes: attachmentSizeBytes,
+      recipientId: recipientId,
+      recipientName: recipientName,
+      tripRoute: tripRoute,
+      contextType: contextType,
+      contextId: contextId,
+    );
+  }
+
+  /// Marks a conversation as read locally and in Firestore (updating incoming
+  /// messages from the other user and recording `lastReadAt.{uid}`).
   Future<void> markConversationRead({
     required String conversationId,
     String? userId,
@@ -120,11 +163,18 @@ class ChatProvider extends ChangeNotifier {
         : (_boundUserId ?? '');
     if (cleanId.isEmpty || effectiveUid.isEmpty) return;
 
+    final now = DateTime.now().toUtc();
     _conversations = _conversations.map((c) {
       if (c.id != cleanId) return c;
       final nextCounts = Map<String, int>.from(c.unreadCounts)
         ..[effectiveUid] = 0;
-      return c.copyWith(unreadCount: 0, unreadCounts: nextCounts);
+      final nextLastReadAt = Map<String, DateTime>.from(c.lastReadAt)
+        ..[effectiveUid] = now;
+      return c.copyWith(
+        unreadCount: 0,
+        unreadCounts: nextCounts,
+        lastReadAt: nextLastReadAt,
+      );
     }).toList();
     _safeNotify();
 

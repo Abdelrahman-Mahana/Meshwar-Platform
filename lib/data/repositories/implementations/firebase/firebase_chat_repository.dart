@@ -21,6 +21,7 @@ class FirebaseChatRepository implements IChatRepository {
       _liveStreamControllers = {};
   final Set<String> _existingConversationIds = {};
   final Map<String, List<String>> _cachedParticipantsByConversation = {};
+  final Map<String, Map<String, DateTime>> _cachedLastReadAtByConversation = {};
   int _liveMsgSeq = 0;
 
   FirebaseChatRepository({
@@ -36,6 +37,7 @@ class FirebaseChatRepository implements IChatRepository {
     _sessionSentByConversation.clear();
     _existingConversationIds.clear();
     _cachedParticipantsByConversation.clear();
+    _cachedLastReadAtByConversation.clear();
     _liveMsgSeq = 0;
     _localFallback.clearSessionCache();
   }
@@ -89,10 +91,68 @@ class FirebaseChatRepository implements IChatRepository {
   FirebaseFirestore get _firestore =>
       _injectedFirestore ?? FirebaseFirestore.instance;
 
+  Map<String, DateTime> _extractLastReadAtMap(Map<String, dynamic>? rawDoc) {
+    final result = <String, DateTime>{};
+    if (rawDoc == null) return result;
+    final raw = rawDoc['lastReadAt'];
+    if (raw is Map) {
+      raw.forEach((key, value) {
+        final k = key.toString().trim();
+        if (k.isEmpty) return;
+        DateTime? parsed;
+        if (value is Timestamp) {
+          parsed = value.toDate().toUtc();
+        } else if (value is DateTime) {
+          parsed = value.toUtc();
+        } else if (value is String && value.trim().isNotEmpty) {
+          parsed = DateTime.tryParse(value.trim())?.toUtc();
+        } else if (value is int) {
+          parsed = DateTime.fromMillisecondsSinceEpoch(value, isUtc: true);
+        }
+        if (parsed != null) {
+          result[k] = parsed;
+        }
+      });
+    }
+    return result;
+  }
+
+  List<ChatMessageModel> _applyReadReceipts(
+    String conversationId,
+    List<ChatMessageModel> messages, {
+    Map<String, DateTime>? overrideLastReadAt,
+  }) {
+    final lastReadMap =
+        overrideLastReadAt ?? _cachedLastReadAtByConversation[conversationId];
+    if (lastReadMap == null || lastReadMap.isEmpty) {
+      return List<ChatMessageModel>.unmodifiable(messages);
+    }
+
+    final resolved = messages.map((msg) {
+      if (msg.isRead) return msg;
+      DateTime? otherReadAt;
+      for (final entry in lastReadMap.entries) {
+        // Strictly check OTHER participants only — NEVER the message's own sender!
+        if (entry.key.isNotEmpty && entry.key != msg.senderId) {
+          if (otherReadAt == null || entry.value.isAfter(otherReadAt)) {
+            otherReadAt = entry.value;
+          }
+        }
+      }
+      if (otherReadAt != null && !otherReadAt.isBefore(msg.timestamp.toUtc())) {
+        return msg.copyWith(isRead: true, readAt: msg.readAt ?? otherReadAt);
+      }
+      return msg;
+    }).toList(growable: false);
+
+    return List<ChatMessageModel>.unmodifiable(resolved);
+  }
+
   List<ChatMessageModel> _mergeSessionMessages(
     String conversationId,
-    List<ChatMessageModel> remoteMessages,
-  ) {
+    List<ChatMessageModel> remoteMessages, {
+    Map<String, DateTime>? overrideLastReadAt,
+  }) {
     final sessionSent =
         _sessionSentByConversation[conversationId] ?? const <ChatMessageModel>[];
     if (remoteMessages.isEmpty && sessionSent.isEmpty) {
@@ -111,7 +171,11 @@ class FirebaseChatRepository implements IChatRepository {
     }
     final merged = byId.values.toList()
       ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
-    return List<ChatMessageModel>.unmodifiable(merged);
+    return _applyReadReceipts(
+      conversationId,
+      merged,
+      overrideLastReadAt: overrideLastReadAt,
+    );
   }
 
   StreamController<List<ChatMessageModel>> _ensureLiveController(
@@ -137,7 +201,8 @@ class FirebaseChatRepository implements IChatRepository {
   Stream<List<ChatMessageModel>> _streamSessionMessages(String cleanId) {
     final controller = _ensureLiveController(cleanId);
     return Stream<List<ChatMessageModel>>.multi((subscriber) {
-      final initial = List<ChatMessageModel>.unmodifiable(
+      final initial = _applyReadReceipts(
+        cleanId,
         _sessionSentByConversation[cleanId] ?? const <ChatMessageModel>[],
       );
       subscriber.add(initial);
@@ -161,7 +226,8 @@ class FirebaseChatRepository implements IChatRepository {
 
     if (!_isFirestoreSessionActive) {
       if (_isLiveBackendMode) {
-        return List<ChatMessageModel>.unmodifiable(
+        return _applyReadReceipts(
+          cleanId,
           _sessionSentByConversation[cleanId] ?? const <ChatMessageModel>[],
         );
       }
@@ -173,13 +239,25 @@ class FirebaseChatRepository implements IChatRepository {
     }
 
     try {
-      final snapshot = await _firestore
-          .collection(FirestoreCollections.conversations)
-          .doc(cleanId)
+      final convRef =
+          _firestore.collection(FirestoreCollections.conversations).doc(cleanId);
+      final snapshot = await convRef
           .collection(FirestoreCollections.messages)
           .orderBy('timestamp', descending: false)
           .get()
           .timeout(const Duration(seconds: 6));
+
+      try {
+        final convSnap = await convRef.get().timeout(const Duration(seconds: 4));
+        if (convSnap.exists) {
+          final parsedReadAt = _extractLastReadAtMap(convSnap.data());
+          if (parsedReadAt.isNotEmpty) {
+            _cachedLastReadAtByConversation[cleanId] = parsedReadAt;
+          }
+        }
+      } catch (_) {
+        // Best-effort read receipt enrichment.
+      }
 
       final remoteMessages = snapshot.docs
           .map(
@@ -194,7 +272,8 @@ class FirebaseChatRepository implements IChatRepository {
       if (kDebugMode) {
         debugPrint('[FirebaseChatRepository] getMessages($cleanId) failed: $e');
       }
-      return List<ChatMessageModel>.unmodifiable(
+      return _applyReadReceipts(
+        cleanId,
         _sessionSentByConversation[cleanId] ?? const <ChatMessageModel>[],
       );
     }
@@ -207,6 +286,9 @@ class FirebaseChatRepository implements IChatRepository {
     required String senderName,
     required String text,
     String? attachmentUrl,
+    String? attachmentName,
+    String? attachmentType,
+    int? attachmentSizeBytes,
     String? recipientId,
     String? recipientName,
     String? tripRoute,
@@ -242,6 +324,9 @@ class FirebaseChatRepository implements IChatRepository {
         senderName: effectiveSenderName,
         text: text,
         attachmentUrl: attachmentUrl,
+        attachmentName: attachmentName,
+        attachmentType: attachmentType,
+        attachmentSizeBytes: attachmentSizeBytes,
         recipientId: hasValidRecipientArg ? cleanRecipientArg : null,
         recipientName: recipientName,
         tripRoute: tripRoute,
@@ -251,10 +336,24 @@ class FirebaseChatRepository implements IChatRepository {
     }
 
     final cleanText = text.trim();
-    if (cleanText.isEmpty) {
-      throw ArgumentError('Message text cannot be empty');
+    final cleanAttachmentUrl =
+        (attachmentUrl != null && attachmentUrl.trim().isNotEmpty)
+            ? attachmentUrl.trim()
+            : null;
+    if (cleanText.isEmpty && cleanAttachmentUrl == null) {
+      throw ArgumentError('Message text or attachment cannot both be empty');
     }
 
+    final cleanAttachmentName =
+        (attachmentName != null && attachmentName.trim().isNotEmpty)
+            ? attachmentName.trim()
+            : null;
+    final cleanAttachmentType =
+        (attachmentType != null && attachmentType.trim().isNotEmpty)
+            ? attachmentType.trim().toLowerCase()
+            : null;
+
+    // New outgoing messages ALWAYS start unread (`isRead: false`).
     final localMessage = ChatMessageModel(
       id: 'msg_${DateTime.now().millisecondsSinceEpoch}_${++_liveMsgSeq}',
       conversationId: cleanId,
@@ -262,11 +361,11 @@ class FirebaseChatRepository implements IChatRepository {
       senderName: effectiveSenderName,
       text: cleanText,
       timestamp: DateTime.now(),
-      isRead: true,
-      attachmentUrl:
-          (attachmentUrl != null && attachmentUrl.trim().isNotEmpty)
-              ? attachmentUrl.trim()
-              : null,
+      isRead: false,
+      attachmentUrl: cleanAttachmentUrl,
+      attachmentName: cleanAttachmentName,
+      attachmentType: cleanAttachmentType,
+      attachmentSizeBytes: attachmentSizeBytes,
     );
 
     if (!_isFirestoreSessionActive) {
@@ -277,7 +376,7 @@ class FirebaseChatRepository implements IChatRepository {
       sessionList.add(localMessage);
       final controller = _liveStreamControllers[cleanId];
       if (controller != null && !controller.isClosed) {
-        controller.add(List<ChatMessageModel>.unmodifiable(sessionList));
+        controller.add(_applyReadReceipts(cleanId, sessionList));
       }
       return localMessage;
     }
@@ -287,8 +386,13 @@ class FirebaseChatRepository implements IChatRepository {
     final msgRef =
         convRef.collection(FirestoreCollections.messages).doc(localMessage.id);
 
-    final truncatedPreview =
-        cleanText.length > 500 ? cleanText.substring(0, 500) : cleanText;
+    final truncatedPreview = IChatRepository.buildLastMessagePreview(
+      text: cleanText,
+      attachmentUrl: cleanAttachmentUrl,
+      attachmentName: cleanAttachmentName,
+      attachmentType: cleanAttachmentType,
+      maxLength: 500,
+    );
     final cleanRecipientName =
         (recipientName != null && recipientName.trim().length >= 2)
             ? recipientName.trim()
@@ -330,6 +434,10 @@ class FirebaseChatRepository implements IChatRepository {
                 }
               }
             }
+          }
+          final parsedReadAt = _extractLastReadAtMap(snap.data());
+          if (parsedReadAt.isNotEmpty) {
+            _cachedLastReadAtByConversation[cleanId] = parsedReadAt;
           }
         }
       } catch (e) {
@@ -378,7 +486,6 @@ class FirebaseChatRepository implements IChatRepository {
           await convRef.update(updatePatch).timeout(const Duration(seconds: 6));
         } on FirebaseException catch (e) {
           if (e.code != 'permission-denied') rethrow;
-          // Fallback to core fields while preserving unreadCounts if optional metadata was rejected.
           try {
             await convRef
                 .update({
@@ -445,9 +552,15 @@ class FirebaseChatRepository implements IChatRepository {
         'isRead': false,
         if (localMessage.attachmentUrl != null)
           'attachmentUrl': localMessage.attachmentUrl,
+        if (localMessage.attachmentName != null)
+          'attachmentName': localMessage.attachmentName,
+        if (localMessage.attachmentType != null)
+          'attachmentType': localMessage.attachmentType,
+        if (localMessage.attachmentSizeBytes != null)
+          'attachmentSizeBytes': localMessage.attachmentSizeBytes,
       };
 
-      await msgRef.set(payload).timeout(const Duration(seconds: 6));
+      await msgRef.set(payload).timeout(const Duration(seconds: 8));
     } catch (e, st) {
       if (kDebugMode) {
         debugPrint(
@@ -464,14 +577,14 @@ class FirebaseChatRepository implements IChatRepository {
     sessionList.add(localMessage);
     final controller = _liveStreamControllers[cleanId];
     if (controller != null && !controller.isClosed) {
-      controller.add(List<ChatMessageModel>.unmodifiable(sessionList));
+      controller.add(_applyReadReceipts(cleanId, sessionList));
     }
 
     if (resolvedRecipientId.isNotEmpty &&
         resolvedRecipientId != effectiveSenderId) {
-      final preview = cleanText.length > 180
-          ? '${cleanText.substring(0, 180)}...'
-          : cleanText;
+      final preview = truncatedPreview.length > 180
+          ? '${truncatedPreview.substring(0, 180)}...'
+          : truncatedPreview;
       unawaited(
         FirebaseNotificationWriter.send(
           firestore: _firestore,
@@ -511,6 +624,16 @@ class FirebaseChatRepository implements IChatRepository {
     return Stream<List<ChatMessageModel>>.multi((subscriber) {
       StreamSubscription<List<ChatMessageModel>>? sessionSub;
       StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? firestoreSub;
+      StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? convDocSub;
+
+      List<ChatMessageModel> latestRemote = const <ChatMessageModel>[];
+      bool hasReceivedRemote = false;
+
+      void emitLatest() {
+        if (subscriber.isClosed || !hasReceivedRemote) return;
+        final merged = _mergeSessionMessages(cleanId, latestRemote);
+        subscriber.add(merged);
+      }
 
       void switchToSessionFallback() {
         if (sessionSub != null) return;
@@ -521,25 +644,42 @@ class FirebaseChatRepository implements IChatRepository {
       }
 
       try {
-        firestoreSub = _firestore
+        final convRef = _firestore
             .collection(FirestoreCollections.conversations)
-            .doc(cleanId)
+            .doc(cleanId);
+
+        // Listen to parent conversation doc so `lastReadAt.{otherUid}` updates
+        // flip older messages cleanly to `✓✓` in real time.
+        convDocSub = convRef.snapshots().listen(
+          (docSnap) {
+            if (!docSnap.exists) return;
+            _existingConversationIds.add(cleanId);
+            final parsedReadAt = _extractLastReadAtMap(docSnap.data());
+            if (parsedReadAt.isNotEmpty) {
+              _cachedLastReadAtByConversation[cleanId] = parsedReadAt;
+              emitLatest();
+            }
+          },
+          onError: (_) {
+            // Non-fatal: individual message `isRead` updates still flow below.
+          },
+        );
+
+        firestoreSub = convRef
             .collection(FirestoreCollections.messages)
             .orderBy('timestamp', descending: false)
             .snapshots()
             .listen(
           (snapshot) {
-            final remote = snapshot.docs
+            latestRemote = snapshot.docs
                 .map(
                   (doc) => ChatMessageModel.fromJson(
                     normalizeFirestoreDocument(doc.data(), fallbackId: doc.id),
                   ),
                 )
                 .toList();
-            final merged = _mergeSessionMessages(cleanId, remote);
-            if (!subscriber.isClosed) {
-              subscriber.add(merged);
-            }
+            hasReceivedRemote = true;
+            emitLatest();
           },
           onError: (Object err) {
             if (kDebugMode) {
@@ -561,6 +701,7 @@ class FirebaseChatRepository implements IChatRepository {
 
       subscriber.onCancel = () async {
         await firestoreSub?.cancel();
+        await convDocSub?.cancel();
         await sessionSub?.cancel();
       };
     });
@@ -598,6 +739,10 @@ class FirebaseChatRepository implements IChatRepository {
                 if (summary.participantIds.isNotEmpty) {
                   _cachedParticipantsByConversation[summary.id] =
                       summary.participantIds;
+                }
+                if (summary.lastReadAt.isNotEmpty) {
+                  _cachedLastReadAtByConversation[summary.id] =
+                      summary.lastReadAt;
                 }
               }
               return summary;
@@ -685,6 +830,21 @@ class FirebaseChatRepository implements IChatRepository {
     final cleanUid = userId.trim();
     if (cleanId.isEmpty || cleanUid.isEmpty) return;
 
+    final now = DateTime.now().toUtc();
+    _cachedLastReadAtByConversation
+        .putIfAbsent(cleanId, () => <String, DateTime>{})[cleanUid] = now;
+
+    // Update any cached incoming messages locally (NEVER own outgoing messages).
+    final cachedSession = _sessionSentByConversation[cleanId];
+    if (cachedSession != null && cachedSession.isNotEmpty) {
+      for (var i = 0; i < cachedSession.length; i++) {
+        final msg = cachedSession[i];
+        if (msg.senderId != cleanUid && !msg.isRead) {
+          cachedSession[i] = msg.copyWith(isRead: true, readAt: now);
+        }
+      }
+    }
+
     if (!_isFirestoreSessionActive) {
       if (!_isLiveBackendMode) {
         await _localFallback.markConversationRead(
@@ -695,18 +855,93 @@ class FirebaseChatRepository implements IChatRepository {
       return;
     }
 
+    final convRef =
+        _firestore.collection(FirestoreCollections.conversations).doc(cleanId);
+
+    // 1) Update conversation unread count + `lastReadAt.{uid}`
     try {
-      await _firestore
-          .collection(FirestoreCollections.conversations)
-          .doc(cleanId)
-          .update({
+      await convRef.update({
         'unreadCounts.$cleanUid': 0,
+        'lastReadAt.$cleanUid': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
-      });
+      }).timeout(const Duration(seconds: 6));
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') {
+        // Fallback when deployed rules do not yet whitelist `lastReadAt`.
+        try {
+          await convRef.update({
+            'unreadCounts.$cleanUid': 0,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }).timeout(const Duration(seconds: 6));
+        } catch (fallbackErr) {
+          if (kDebugMode) {
+            debugPrint(
+              '[FirebaseChatRepository] markConversationRead fallback($cleanId) failed: $fallbackErr',
+            );
+          }
+        }
+      } else if (kDebugMode) {
+        debugPrint(
+          '[FirebaseChatRepository] markConversationRead($cleanId, $cleanUid) conv update failed: $e',
+        );
+      }
     } catch (e) {
       if (kDebugMode) {
         debugPrint(
           '[FirebaseChatRepository] markConversationRead($cleanId, $cleanUid) failed: $e',
+        );
+      }
+    }
+
+    // 2) Mark incoming messages (`senderId != cleanUid && isRead != true`) as read in Firestore.
+    // Querying `isRead == false` avoids needing a composite index; filtering
+    // `senderId != cleanUid` client-side guarantees we NEVER mark our own outgoing
+    // messages as read when WE open the chat.
+    try {
+      final unreadSnapshot = await convRef
+          .collection(FirestoreCollections.messages)
+          .where('isRead', isEqualTo: false)
+          .get()
+          .timeout(const Duration(seconds: 6));
+
+      final incomingUnreadDocs = unreadSnapshot.docs.where((doc) {
+        final data = doc.data();
+        final sender = (data['senderId'] ?? '').toString().trim();
+        return sender.isNotEmpty && sender != cleanUid;
+      }).toList();
+
+      if (incomingUnreadDocs.isEmpty) return;
+
+      const chunkSize = 400;
+      for (var start = 0; start < incomingUnreadDocs.length; start += chunkSize) {
+        final end = (start + chunkSize < incomingUnreadDocs.length)
+            ? start + chunkSize
+            : incomingUnreadDocs.length;
+        final chunk = incomingUnreadDocs.sublist(start, end);
+
+        try {
+          final batch = _firestore.batch();
+          for (final doc in chunk) {
+            batch.update(doc.reference, {
+              'isRead': true,
+              'readAt': FieldValue.serverTimestamp(),
+            });
+          }
+          await batch.commit().timeout(const Duration(seconds: 6));
+        } on FirebaseException catch (e) {
+          if (e.code != 'permission-denied') rethrow;
+          // Fallback for rules that strictly allow only `['isRead']` on mark-read updates.
+          final fallbackBatch = _firestore.batch();
+          for (final doc in chunk) {
+            fallbackBatch.update(doc.reference, {'isRead': true});
+          }
+          await fallbackBatch.commit().timeout(const Duration(seconds: 6));
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FirebaseChatRepository] markConversationRead($cleanId, $cleanUid) message batch failed: $e',
         );
       }
     }
