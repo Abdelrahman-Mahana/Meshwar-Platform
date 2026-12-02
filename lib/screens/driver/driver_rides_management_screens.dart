@@ -2836,11 +2836,15 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                     color: AppColors.teal,
                                                   ).copyWith(fontSize: 17),
                                                 ),
-                                                Wrap(
-                                                  spacing: 6,
-                                                  crossAxisAlignment:
-                                                      WrapCrossAlignment.center,
-                                                  children: [
+                                                const SizedBox(width: 8),
+                                                Flexible(
+                                                  child: Wrap(
+                                                    spacing: 6,
+                                                    runSpacing: 6,
+                                                    alignment: WrapAlignment.end,
+                                                    crossAxisAlignment:
+                                                        WrapCrossAlignment.center,
+                                                    children: [
                                                     IconButton(
                                                       visualDensity:
                                                           VisualDensity.compact,
@@ -2985,6 +2989,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                       ),
                                                     ],
                                                   ],
+                                                  ),
                                                 ),
                                               ],
                                             ),

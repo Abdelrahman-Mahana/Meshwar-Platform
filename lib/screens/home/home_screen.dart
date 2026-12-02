@@ -4352,8 +4352,11 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Container(
                 padding:
@@ -4691,12 +4694,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: AppTheme.gulfTeal,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    isAr
-                        ? 'فرص متوافقة على طريقك'
-                        : 'Matching Opportunities on Your Route',
-                    style: AppTypography.title(color: AppTheme.gulfNavy)
-                        .copyWith(fontSize: 15.5, fontWeight: FontWeight.w700),
+                  Flexible(
+                    child: Text(
+                      isAr
+                          ? 'فرص متوافقة على طريقك'
+                          : 'Matching Opportunities on Your Route',
+                      style: AppTypography.title(color: AppTheme.gulfNavy)
+                          .copyWith(fontSize: 15.5, fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ],
               ),

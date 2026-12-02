@@ -411,6 +411,7 @@ void main() {
     test(
         'WorksiteProvider.activateDemoShowcase and exitDemoShowcase toggle cleanly even with mocked Firebase-style repository',
         () async {
+      final recentIso = DateTime.now().toUtc().toIso8601String();
       final store = _InMemorySparkGatewayAndStore();
       store.requests['live_req_1'] = {
         'id': 'live_req_1',
@@ -427,8 +428,8 @@ void main() {
         'paymentStatus': 'unpaid',
         'status': 'open',
         'offerCount': 0,
-        'createdAt': '2026-11-25T09:00:00.000Z',
-        'updatedAt': '2026-11-25T09:00:00.000Z',
+        'createdAt': recentIso,
+        'updatedAt': recentIso,
       };
 
       final functionsClient = FirebaseFunctionsCallableClient(

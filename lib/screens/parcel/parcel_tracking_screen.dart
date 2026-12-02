@@ -75,8 +75,16 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
       }
 
       final shareUrl = _buildGuestTrackingUrl(token);
-      await Clipboard.setData(ClipboardData(text: shareUrl));
+      try {
+        await Clipboard.setData(ClipboardData(text: shareUrl))
+            .timeout(const Duration(milliseconds: 500));
+      } catch (_) {
+        // Proceed to display the share sheet even if clipboard access is blocked.
+      }
       if (!context.mounted) return;
+      if (mounted) {
+        setState(() => _isSharingTrackingLink = false);
+      }
 
       await showModalBottomSheet<void>(
         context: context,
