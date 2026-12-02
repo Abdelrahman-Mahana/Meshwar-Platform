@@ -57,6 +57,16 @@ service firebase.storage {
         ];
     }
 
+    function isValidChatAttachmentUpload() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 15 * 1024 * 1024 &&
+        request.resource.contentType is string &&
+        request.resource.contentType != 'image/svg+xml' &&
+        request.resource.contentType != 'text/html' &&
+        request.resource.contentType != 'application/javascript';
+    }
+
     function isConversationParticipant(convId) {
       return isSignedIn() && (
         isAdmin() ||
@@ -165,6 +175,15 @@ service firebase.storage {
       allow create, update: if isConversationParticipant(convId) &&
         isValidImageUpload();
       allow delete: if isAdmin();
+    }
+
+    // In-App Chat File & Image Attachments (authenticated owner upload <= 15 MB, authenticated read)
+    match /chat_attachments/{conversationId}/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() &&
+        request.auth.uid == userId &&
+        isValidChatAttachmentUpload();
+      allow delete: if isSignedIn() && (request.auth.uid == userId || isAdmin());
     }
 
     // Parcel / Ride / Worksite Dispute Evidence Photos

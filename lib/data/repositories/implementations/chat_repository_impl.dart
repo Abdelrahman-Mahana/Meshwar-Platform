@@ -59,18 +59,46 @@ class ChatRepositoryImpl implements IChatRepository {
     return seeded;
   }
 
+  List<ChatMessageModel> _applyLastReadReceipts(
+    String cleanId,
+    List<ChatMessageModel> messages,
+  ) {
+    final lastReadMap = _summaries[cleanId]?.lastReadAt;
+    if (lastReadMap == null || lastReadMap.isEmpty) {
+      return List<ChatMessageModel>.unmodifiable(messages);
+    }
+    final resolved = messages.map((msg) {
+      if (msg.isRead) return msg;
+      DateTime? otherReadAt;
+      for (final entry in lastReadMap.entries) {
+        if (entry.key != msg.senderId) {
+          if (otherReadAt == null || entry.value.isAfter(otherReadAt)) {
+            otherReadAt = entry.value;
+          }
+        }
+      }
+      if (otherReadAt != null && !otherReadAt.isBefore(msg.timestamp.toUtc())) {
+        return msg.copyWith(isRead: true, readAt: msg.readAt ?? otherReadAt);
+      }
+      return msg;
+    }).toList(growable: false);
+    return List<ChatMessageModel>.unmodifiable(resolved);
+  }
+
   @override
   Future<List<ChatMessageModel>> getMessages(
     String conversationId, {
     String? peerName,
     String? routeContext,
   }) async {
+    final cleanId =
+        conversationId.trim().isEmpty ? 'chat_default' : conversationId.trim();
     final list = _ensureConversationSeeded(
-      conversationId,
+      cleanId,
       peerName: peerName,
       routeContext: routeContext,
     );
-    return List<ChatMessageModel>.unmodifiable(list);
+    return _applyLastReadReceipts(cleanId, list);
   }
 
   @override
@@ -80,6 +108,9 @@ class ChatRepositoryImpl implements IChatRepository {
     required String senderName,
     required String text,
     String? attachmentUrl,
+    String? attachmentName,
+    String? attachmentType,
+    int? attachmentSizeBytes,
     String? recipientId,
     String? recipientName,
     String? tripRoute,
@@ -90,24 +121,43 @@ class ChatRepositoryImpl implements IChatRepository {
         conversationId.trim().isEmpty ? 'chat_default' : conversationId.trim();
     _ensureConversationSeeded(cleanId);
 
+    final cleanText = text.trim();
+    final cleanAttachmentUrl =
+        (attachmentUrl != null && attachmentUrl.trim().isNotEmpty)
+            ? attachmentUrl.trim()
+            : null;
+    if (cleanText.isEmpty && cleanAttachmentUrl == null) {
+      throw ArgumentError('Message text or attachment cannot both be empty');
+    }
+
+    final cleanAttachmentName =
+        (attachmentName != null && attachmentName.trim().isNotEmpty)
+            ? attachmentName.trim()
+            : null;
+    final cleanAttachmentType =
+        (attachmentType != null && attachmentType.trim().isNotEmpty)
+            ? attachmentType.trim().toLowerCase()
+            : null;
+
     final effectiveSenderId =
         senderId.trim().isEmpty ? 'usr_me_local' : senderId.trim();
     final effectiveSenderName =
         senderName.trim().length >= 2 ? senderName.trim() : 'مستخدم مشوار';
     final now = DateTime.now().toUtc();
 
+    // New outgoing messages ALWAYS start unread until the OTHER participant reads them.
     final message = ChatMessageModel(
       id: 'msg_${now.millisecondsSinceEpoch}_${++_messageSeq}',
       conversationId: cleanId,
       senderId: effectiveSenderId,
       senderName: effectiveSenderName,
-      text: text.trim(),
+      text: cleanText,
       timestamp: now,
-      isRead: true,
-      attachmentUrl:
-          (attachmentUrl != null && attachmentUrl.trim().isNotEmpty)
-              ? attachmentUrl.trim()
-              : null,
+      isRead: false,
+      attachmentUrl: cleanAttachmentUrl,
+      attachmentName: cleanAttachmentName,
+      attachmentType: cleanAttachmentType,
+      attachmentSizeBytes: attachmentSizeBytes,
     );
 
     _conversations
@@ -137,15 +187,23 @@ class ChatRepositoryImpl implements IChatRepository {
         cleanRecipient: (existing?.unreadCounts[cleanRecipient] ?? 0) + 1,
     };
 
+    final lastPreview = IChatRepository.buildLastMessagePreview(
+      text: cleanText,
+      attachmentUrl: cleanAttachmentUrl,
+      attachmentName: cleanAttachmentName,
+      attachmentType: cleanAttachmentType,
+    );
+
     _summaries[cleanId] = ConversationSummary(
       id: cleanId,
       participantIds: participants,
       participantNames: names,
-      lastMessage: message.text,
+      lastMessage: lastPreview,
       lastSenderId: effectiveSenderId,
       lastMessageTimestamp: now,
       unreadCount: 0,
       unreadCounts: counts,
+      lastReadAt: existing?.lastReadAt ?? const {},
       contextType: (contextType != null && contextType.trim().isNotEmpty)
           ? contextType.trim()
           : (existing?.contextType ?? 'direct'),
@@ -159,8 +217,7 @@ class ChatRepositoryImpl implements IChatRepository {
 
     final controller = _streamControllers[cleanId];
     if (controller != null && !controller.isClosed) {
-      controller
-          .add(List<ChatMessageModel>.unmodifiable(_conversations[cleanId]!));
+      controller.add(_applyLastReadReceipts(cleanId, _conversations[cleanId]!));
     }
     if (!_inboxChangeController.isClosed) {
       _inboxChangeController.add(null);
@@ -194,7 +251,7 @@ class ChatRepositoryImpl implements IChatRepository {
 
     final controller = _streamControllers[cleanId];
     if (controller != null && !controller.isClosed) {
-      controller.add(List<ChatMessageModel>.unmodifiable(merged));
+      controller.add(_applyLastReadReceipts(cleanId, merged));
     }
   }
 
@@ -208,7 +265,8 @@ class ChatRepositoryImpl implements IChatRepository {
     );
 
     return Stream<List<ChatMessageModel>>.multi((subscriber) {
-      final initial = List<ChatMessageModel>.unmodifiable(
+      final initial = _applyLastReadReceipts(
+        cleanId,
         _ensureConversationSeeded(cleanId),
       );
       subscriber.add(initial);
@@ -256,16 +314,45 @@ class ChatRepositoryImpl implements IChatRepository {
   }) async {
     final cleanId = conversationId.trim();
     final cleanUid = userId.trim();
+    if (cleanId.isEmpty || cleanUid.isEmpty) return;
+
+    final now = DateTime.now().toUtc();
+
+    // Mark ONLY incoming messages from the OTHER user as read.
+    // NEVER mark `userId`'s own outgoing messages as read.
+    final list = _conversations[cleanId];
+    bool messagesUpdated = false;
+    if (list != null && list.isNotEmpty) {
+      for (var i = 0; i < list.length; i++) {
+        final msg = list[i];
+        if (msg.senderId != cleanUid && !msg.isRead) {
+          list[i] = msg.copyWith(isRead: true, readAt: now);
+          messagesUpdated = true;
+        }
+      }
+    }
+
     final existing = _summaries[cleanId];
-    if (existing == null || cleanUid.isEmpty) return;
-    final nextCounts = Map<String, int>.from(existing.unreadCounts)
-      ..[cleanUid] = 0;
-    _summaries[cleanId] = existing.copyWith(
-      unreadCount: 0,
-      unreadCounts: nextCounts,
-    );
-    if (!_inboxChangeController.isClosed) {
-      _inboxChangeController.add(null);
+    if (existing != null) {
+      final nextCounts = Map<String, int>.from(existing.unreadCounts)
+        ..[cleanUid] = 0;
+      final nextLastReadAt = Map<String, DateTime>.from(existing.lastReadAt)
+        ..[cleanUid] = now;
+      _summaries[cleanId] = existing.copyWith(
+        unreadCount: 0,
+        unreadCounts: nextCounts,
+        lastReadAt: nextLastReadAt,
+      );
+      if (!_inboxChangeController.isClosed) {
+        _inboxChangeController.add(null);
+      }
+    }
+
+    if (messagesUpdated || existing != null) {
+      final controller = _streamControllers[cleanId];
+      if (controller != null && !controller.isClosed && list != null) {
+        controller.add(_applyLastReadReceipts(cleanId, list));
+      }
     }
   }
 

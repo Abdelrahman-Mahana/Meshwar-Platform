@@ -6,7 +6,11 @@ class ChatMessageModel {
   final String text;
   final DateTime timestamp;
   final bool isRead;
+  final DateTime? readAt;
   final String? attachmentUrl;
+  final String? attachmentName;
+  final String? attachmentType; // 'image' or 'file'
+  final int? attachmentSizeBytes;
 
   const ChatMessageModel({
     required this.id,
@@ -16,8 +20,42 @@ class ChatMessageModel {
     required this.text,
     required this.timestamp,
     this.isRead = false,
+    this.readAt,
     this.attachmentUrl,
+    this.attachmentName,
+    this.attachmentType,
+    this.attachmentSizeBytes,
   });
+
+  bool get hasAttachment =>
+      attachmentUrl != null && attachmentUrl!.trim().isNotEmpty;
+
+  bool get isImageAttachment {
+    if (!hasAttachment) return false;
+    final cleanType = attachmentType?.trim().toLowerCase();
+    if (cleanType == 'image') return true;
+    if (cleanType == 'file') return false;
+    final url = attachmentUrl!.trim().toLowerCase();
+    if (url.startsWith('data:image/')) return true;
+    final target = (attachmentName ?? url).toLowerCase();
+    return target.endsWith('.jpg') ||
+        target.endsWith('.jpeg') ||
+        target.endsWith('.png') ||
+        target.endsWith('.webp') ||
+        target.endsWith('.gif') ||
+        target.endsWith('.heic') ||
+        target.endsWith('.heif');
+  }
+
+  String get formattedAttachmentSize {
+    final size = attachmentSizeBytes;
+    if (size == null || size <= 0) return '';
+    if (size < 1024) return '$size B';
+    final kb = size / 1024;
+    if (kb < 1024) return '${kb.toStringAsFixed(1)} KB';
+    final mb = kb / 1024;
+    return '${mb.toStringAsFixed(2)} MB';
+  }
 
   ChatMessageModel copyWith({
     String? id,
@@ -27,7 +65,11 @@ class ChatMessageModel {
     String? text,
     DateTime? timestamp,
     bool? isRead,
+    DateTime? readAt,
     String? attachmentUrl,
+    String? attachmentName,
+    String? attachmentType,
+    int? attachmentSizeBytes,
   }) {
     return ChatMessageModel(
       id: id ?? this.id,
@@ -37,7 +79,11 @@ class ChatMessageModel {
       text: text ?? this.text,
       timestamp: timestamp ?? this.timestamp,
       isRead: isRead ?? this.isRead,
+      readAt: readAt ?? this.readAt,
       attachmentUrl: attachmentUrl ?? this.attachmentUrl,
+      attachmentName: attachmentName ?? this.attachmentName,
+      attachmentType: attachmentType ?? this.attachmentType,
+      attachmentSizeBytes: attachmentSizeBytes ?? this.attachmentSizeBytes,
     );
   }
 
@@ -50,22 +96,53 @@ class ChatMessageModel {
       'text': text,
       'timestamp': timestamp.toIso8601String(),
       'isRead': isRead,
+      if (readAt != null) 'readAt': readAt!.toUtc().toIso8601String(),
       'attachmentUrl': attachmentUrl,
+      if (attachmentName != null) 'attachmentName': attachmentName,
+      if (attachmentType != null) 'attachmentType': attachmentType,
+      if (attachmentSizeBytes != null)
+        'attachmentSizeBytes': attachmentSizeBytes,
     };
   }
 
+  static DateTime? _parseOptionalTimestamp(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is DateTime) return raw;
+    if (raw is String && raw.trim().isNotEmpty) {
+      return DateTime.tryParse(raw.trim());
+    }
+    if (raw is int) {
+      return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
+    }
+    return null;
+  }
+
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
+    final rawAttachmentUrl = json['attachmentUrl']?.toString().trim();
+    final rawAttachmentName = json['attachmentName']?.toString().trim();
+    final rawAttachmentType = json['attachmentType']?.toString().trim();
     return ChatMessageModel(
       id: (json['id'] ?? '').toString(),
       conversationId: (json['conversationId'] ?? '').toString(),
       senderId: (json['senderId'] ?? '').toString(),
       senderName: (json['senderName'] ?? '').toString(),
       text: (json['text'] ?? '').toString(),
-      timestamp: json['timestamp'] != null
-          ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now()
-          : DateTime.now(),
+      timestamp: _parseOptionalTimestamp(json['timestamp']) ?? DateTime.now(),
       isRead: json['isRead'] as bool? ?? false,
-      attachmentUrl: json['attachmentUrl'] as String?,
+      readAt: _parseOptionalTimestamp(json['readAt']),
+      attachmentUrl:
+          (rawAttachmentUrl != null && rawAttachmentUrl.isNotEmpty)
+              ? rawAttachmentUrl
+              : null,
+      attachmentName:
+          (rawAttachmentName != null && rawAttachmentName.isNotEmpty)
+              ? rawAttachmentName
+              : null,
+      attachmentType:
+          (rawAttachmentType != null && rawAttachmentType.isNotEmpty)
+              ? rawAttachmentType
+              : null,
+      attachmentSizeBytes: (json['attachmentSizeBytes'] as num?)?.toInt(),
     );
   }
 }
@@ -80,6 +157,7 @@ class ConversationSummary {
   final DateTime lastMessageTimestamp;
   final int unreadCount;
   final Map<String, int> unreadCounts;
+  final Map<String, DateTime> lastReadAt;
   final String contextType;
   final String contextId;
   final String tripRoute;
@@ -93,6 +171,7 @@ class ConversationSummary {
     required this.lastMessageTimestamp,
     this.unreadCount = 0,
     this.unreadCounts = const {},
+    this.lastReadAt = const {},
     this.contextType = 'direct',
     this.contextId = '',
     this.tripRoute = '',
@@ -133,6 +212,22 @@ class ConversationSummary {
     return unreadCount;
   }
 
+  /// Returns the UTC timestamp when the OTHER participant last read this thread,
+  /// or `null` if unknown. Never returns [currentUid]'s own read timestamp.
+  DateTime? otherParticipantLastReadAt(String currentUid) {
+    final cleanMe = currentUid.trim();
+    final otherId = otherParticipantId(cleanMe);
+    if (otherId.isNotEmpty && lastReadAt.containsKey(otherId)) {
+      return lastReadAt[otherId];
+    }
+    for (final entry in lastReadAt.entries) {
+      if (entry.key.trim().isNotEmpty && entry.key.trim() != cleanMe) {
+        return entry.value;
+      }
+    }
+    return null;
+  }
+
   ConversationSummary copyWith({
     String? id,
     List<String>? participantIds,
@@ -142,6 +237,7 @@ class ConversationSummary {
     DateTime? lastMessageTimestamp,
     int? unreadCount,
     Map<String, int>? unreadCounts,
+    Map<String, DateTime>? lastReadAt,
     String? contextType,
     String? contextId,
     String? tripRoute,
@@ -155,6 +251,7 @@ class ConversationSummary {
       lastMessageTimestamp: lastMessageTimestamp ?? this.lastMessageTimestamp,
       unreadCount: unreadCount ?? this.unreadCount,
       unreadCounts: unreadCounts ?? this.unreadCounts,
+      lastReadAt: lastReadAt ?? this.lastReadAt,
       contextType: contextType ?? this.contextType,
       contextId: contextId ?? this.contextId,
       tripRoute: tripRoute ?? this.tripRoute,
@@ -170,6 +267,10 @@ class ConversationSummary {
       'lastSenderId': lastSenderId,
       'lastMessageTimestamp': lastMessageTimestamp.toUtc().toIso8601String(),
       if (unreadCounts.isNotEmpty) 'unreadCounts': unreadCounts,
+      if (lastReadAt.isNotEmpty)
+        'lastReadAt': lastReadAt.map(
+          (k, v) => MapEntry(k, v.toUtc().toIso8601String()),
+        ),
       'contextType': contextType,
       if (contextId.isNotEmpty) 'contextId': contextId,
       if (tripRoute.isNotEmpty) 'tripRoute': tripRoute,
@@ -186,6 +287,18 @@ class ConversationSummary {
       return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
     }
     return DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+  }
+
+  static DateTime? _parseNullableTimestamp(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is DateTime) return raw.toUtc();
+    if (raw is String && raw.trim().isNotEmpty) {
+      return DateTime.tryParse(raw.trim())?.toUtc();
+    }
+    if (raw is int) {
+      return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
+    }
+    return null;
   }
 
   factory ConversationSummary.fromJson(
@@ -224,6 +337,18 @@ class ConversationSummary {
       });
     }
 
+    final readAtMap = <String, DateTime>{};
+    final rawLastReadAt = json['lastReadAt'];
+    if (rawLastReadAt is Map) {
+      rawLastReadAt.forEach((key, value) {
+        final k = key.toString().trim();
+        final parsed = _parseNullableTimestamp(value);
+        if (k.isNotEmpty && parsed != null) {
+          readAtMap[k] = parsed;
+        }
+      });
+    }
+
     final cleanCurrentUid = currentUserId?.trim() ?? '';
     final resolvedUnread = cleanCurrentUid.isNotEmpty &&
             counts.containsKey(cleanCurrentUid)
@@ -241,6 +366,7 @@ class ConversationSummary {
       ),
       unreadCount: resolvedUnread,
       unreadCounts: Map<String, int>.unmodifiable(counts),
+      lastReadAt: Map<String, DateTime>.unmodifiable(readAtMap),
       contextType: (json['contextType'] ?? 'direct').toString().trim().isEmpty
           ? 'direct'
           : json['contextType'].toString().trim(),

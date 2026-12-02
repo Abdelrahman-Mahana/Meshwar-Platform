@@ -27,6 +27,36 @@ abstract class IChatRepository {
     return raw.length > 128 ? raw.substring(0, 128) : raw;
   }
 
+  /// Builds a concise, human-readable preview string for `conversations/{cid}.lastMessage`.
+  static String buildLastMessagePreview({
+    required String text,
+    String? attachmentUrl,
+    String? attachmentName,
+    String? attachmentType,
+    int maxLength = 500,
+  }) {
+    final cleanText = text.trim();
+    if (cleanText.isNotEmpty) {
+      return cleanText.length > maxLength
+          ? cleanText.substring(0, maxLength)
+          : cleanText;
+    }
+    final hasAttachment =
+        attachmentUrl != null && attachmentUrl.trim().isNotEmpty;
+    if (!hasAttachment) return '';
+
+    final normalizedType = attachmentType?.trim().toLowerCase() ?? '';
+    final cleanUrl = attachmentUrl.trim().toLowerCase();
+    final isImage = normalizedType == 'image' ||
+        (normalizedType.isEmpty && cleanUrl.startsWith('data:image/'));
+    if (isImage) {
+      return '📷 صورة';
+    }
+    final cleanName = attachmentName?.trim() ?? '';
+    final raw = cleanName.isNotEmpty ? '📎 $cleanName' : '📎 ملف مرفق';
+    return raw.length > maxLength ? raw.substring(0, maxLength) : raw;
+  }
+
   static String _sanitizeToken(String raw) {
     return raw
         .trim()
@@ -47,6 +77,9 @@ abstract class IChatRepository {
     required String senderName,
     required String text,
     String? attachmentUrl,
+    String? attachmentName,
+    String? attachmentType,
+    int? attachmentSizeBytes,
     String? recipientId,
     String? recipientName,
     String? tripRoute,
