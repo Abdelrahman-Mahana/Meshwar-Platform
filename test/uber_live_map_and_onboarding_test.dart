@@ -152,8 +152,11 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
-      expect(find.text('إنشاء طلب توريد'), findsOneWidget);
-      expect(find.text('تصفح الطلبات المتاحة'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home_hero_mode_trips')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home_hero_mode_parcels')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home_hero_mode_supply')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home_hero_action_btn')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home_next_trip_card')), findsOneWidget);
     }
   });
 }

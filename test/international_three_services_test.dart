@@ -7,7 +7,6 @@ import 'package:mashwar/core/constants/app_colors.dart';
 import 'package:mashwar/core/localization/app_strings.dart';
 import 'package:mashwar/core/theme/app_theme.dart';
 import 'package:mashwar/core/widgets/mashwar_animations.dart';
-import 'package:mashwar/core/widgets/mashwar_worksite_icons.dart';
 import 'package:mashwar/data/models/board_ad_model.dart';
 import 'package:mashwar/data/models/parcel_model.dart';
 import 'package:mashwar/data/models/user_model.dart';
@@ -151,15 +150,6 @@ void main() {
         );
         await worksite.loadRequests();
 
-        const dualCtaKeys = [
-          ValueKey('home_publish_trip_cta'),
-          ValueKey('home_find_trip_cta'),
-          ValueKey('home_send_parcel_cta'),
-          ValueKey('home_browse_parcels_cta'),
-          ValueKey('home_create_request_cta'),
-          ValueKey('home_browse_requests_cta'),
-        ];
-
         for (final size in const [Size(375, 812), Size(1280, 900)]) {
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1.0;
@@ -181,14 +171,15 @@ void main() {
           );
           expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
           expect(
-            find.byKey(const ValueKey('home_three_services_section')),
+            find.byKey(const ValueKey('home_hero_three_icons_row')),
             findsOneWidget,
           );
-          expect(find.byType(MashwarServicePillarIcon), findsNWidgets(3));
-          for (final key in dualCtaKeys) {
-            expect(find.byKey(key), findsOneWidget);
-          }
-          expect(find.byType(MashwarThreeStepsBanner), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_hero_mode_trips')), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_hero_mode_parcels')), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_hero_mode_supply')), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_hero_action_btn')), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_next_trip_card')), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_opportunity_banner')), findsOneWidget);
 
           // English LTR
           settings.setLocale(const Locale('en', 'US'));
@@ -203,13 +194,12 @@ void main() {
             findsOneWidget,
           );
           expect(
-            find.byKey(const ValueKey('home_three_services_section')),
+            find.byKey(const ValueKey('home_hero_three_icons_row')),
             findsOneWidget,
           );
-          for (final key in dualCtaKeys) {
-            expect(find.byKey(key), findsOneWidget);
-          }
-          expect(find.byType(MashwarThreeStepsBanner), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_hero_action_btn')), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_next_trip_card')), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_opportunity_banner')), findsOneWidget);
         }
 
         worksite.dispose();
@@ -617,17 +607,16 @@ void main() {
             expect(bar.items.length, 5);
           }
 
-          // Tab 2: الرحلات والطرود
-          await tester.tap(find.text('الرحلات والطرود').first);
+          // Tab 2: استكشف (Trips & Parcels + Supply & Tasks)
+          await tester.tap(find.text('استكشف').first);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
-          // Tab 3: التوريد والمهام
-          await tester.tap(find.text('التوريد والمهام').first);
+          await tester.tap(find.byKey(const ValueKey('explore_tab_supply_tasks')));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
-          // Tab 4: نشاطي + filter pills
+          // Tab 3: نشاطي + filter pills
           await tester.tap(find.text('نشاطي').first);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
@@ -650,6 +639,11 @@ void main() {
           expect(tester.takeException(), isNull);
 
           await tester.tap(find.byKey(const ValueKey('activity_segment_active')));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          // Tab 4: الرسائل
+          await tester.tap(find.text('الرسائل').first);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
@@ -748,14 +742,6 @@ void main() {
             assetPaths,
             containsAll(<String>[
               'assets/images/doha_skyline_hero.jpg',
-              'assets/images/service_ride.jpg',
-              'assets/images/service_parcel.jpg',
-              'assets/images/service_errand.jpg',
-              'assets/images/home_hero_mobility.jpg',
-              'assets/images/pillar_shared_trips.jpg',
-              'assets/images/pillar_route_parcels.jpg',
-              'assets/images/pillar_smart_supply.jpg',
-              'assets/images/escrow_trust_shield.jpg',
               'assets/images/cat_tools_ppe.jpg',
             ]),
           );

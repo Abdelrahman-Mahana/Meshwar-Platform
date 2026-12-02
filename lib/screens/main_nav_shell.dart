@@ -55,9 +55,9 @@ import 'worksite/work_requests_feed_screen.dart';
 
 /// Clean 5-Tab International Navigation Shell for MASHWAR:
 /// 1. `الرئيسية` / `Home` (`HomeScreen`)
-/// 2. `الرحلات والطرود` / `Trips & Parcels` (`TripsAndParcelsHubScreen`)
-/// 3. `التوريد والمهام` / `Supply & Tasks` (`WorkRequestsFeedScreen`)
-/// 4. `نشاطي` / `My Activity` (Unified multi-service activity hub)
+/// 2. `استكشف` / `Explore` (Unified Trips & Parcels + Supply & Tasks hub)
+/// 3. `نشاطي` / `My Activity` (Unified multi-service activity hub)
+/// 4. `الرسائل` / `Messages` (`MessagesInboxScreen`)
 /// 5. `حسابي` / `Account` (Clean international account hub)
 class MainNavShell extends StatefulWidget {
   const MainNavShell({
@@ -87,6 +87,9 @@ class MainNavShell extends StatefulWidget {
 
 class _MainNavShellState extends State<MainNavShell> {
   int _currentIndex = 0;
+
+  // Unified Explore Tab state (0 = Trips & Parcels, 1 = Supply & Tasks)
+  int _exploreSectionIndex = 0;
 
   // Unified Activity Tab state
   bool _isActiveOrders = true;
@@ -150,9 +153,9 @@ class _MainNavShellState extends State<MainNavShell> {
   void setTab(int index) {
     if (!mounted) return;
     final nextIndex = index.clamp(0, 4);
-    final wasOnActivity = _currentIndex == 3;
+    final wasOnActivity = _currentIndex == 2;
     setState(() => _currentIndex = nextIndex);
-    if (nextIndex == 3 && !wasOnActivity) {
+    if (nextIndex == 2 && !wasOnActivity) {
       final auth = context.read<AuthProvider?>();
       final ws = context.read<WorksiteProvider?>() ?? _fallbackWorksiteProvider;
       final rides = context.read<RidesProvider?>() ?? _fallbackRidesProvider;
@@ -170,6 +173,8 @@ class _MainNavShellState extends State<MainNavShell> {
           uid: uid,
         ),
       );
+    } else if (nextIndex == 3) {
+      context.read<ChatProvider?>()?.refresh();
     }
   }
 
@@ -509,8 +514,7 @@ class _MainNavShellState extends State<MainNavShell> {
         currentUid == null ? 0 : worksite.unreadNotificationsCount;
     final unreadMessagesCount =
         currentUid == null ? 0 : (chat?.totalUnreadCount ?? 0);
-    final accountTotalBadgeCount =
-        unreadNotificationsCount + unreadMessagesCount;
+    final accountTotalBadgeCount = unreadNotificationsCount;
     final supplyAttentionCount = currentUid == null
         ? 0
         : worksite.allLoadedRequests.where((r) {
@@ -589,8 +593,7 @@ class _MainNavShellState extends State<MainNavShell> {
 
     final pages = <Widget>[
       const HomeScreen(),
-      const TripsAndParcelsHubScreen(embeddedInTab: true),
-      const WorkRequestsFeedScreen(embeddedInTab: true),
+      _buildUnifiedExploreTab(isAr: isAr),
       _buildUnifiedActivityTab(
         context: context,
         worksite: worksite,
@@ -601,6 +604,9 @@ class _MainNavShellState extends State<MainNavShell> {
         isAr: isAr,
         now: now,
       ),
+      _currentIndex == 3
+          ? const MessagesInboxScreen(embeddedInTab: true)
+          : const SizedBox.shrink(),
       _buildInternationalAccountTab(
         context: context,
         worksite: worksite,
@@ -621,14 +627,9 @@ class _MainNavShellState extends State<MainNavShell> {
         label: Text(isAr ? 'الرئيسية' : 'Home'),
       ),
       NavigationRailDestination(
-        icon: const Icon(Icons.route_outlined),
-        selectedIcon: const Icon(Icons.route_rounded),
-        label: Text(isAr ? 'الرحلات والطرود' : 'Trips & Parcels'),
-      ),
-      NavigationRailDestination(
-        icon: const Icon(Icons.fact_check_outlined),
-        selectedIcon: const Icon(Icons.fact_check_rounded),
-        label: Text(isAr ? 'التوريد والمهام' : 'Supply & Tasks'),
+        icon: const Icon(Icons.explore_outlined),
+        selectedIcon: const Icon(Icons.explore_rounded),
+        label: Text(isAr ? 'استكشف' : 'Explore'),
       ),
       NavigationRailDestination(
         icon: _buildIconWithBadge(
@@ -642,6 +643,19 @@ class _MainNavShellState extends State<MainNavShell> {
           badgeCount: activityBadgeCount,
         ),
         label: Text(isAr ? 'نشاطي' : 'My Activity'),
+      ),
+      NavigationRailDestination(
+        icon: _buildIconWithBadge(
+          Icons.chat_bubble_outline_rounded,
+          color: _navInactiveSlate,
+          badgeCount: unreadMessagesCount,
+        ),
+        selectedIcon: _buildIconWithBadge(
+          Icons.chat_bubble_rounded,
+          color: _navActiveTeal,
+          badgeCount: unreadMessagesCount,
+        ),
+        label: Text(isAr ? 'الرسائل' : 'Messages'),
       ),
       NavigationRailDestination(
         icon: _buildAccountNavIcon(
@@ -665,14 +679,9 @@ class _MainNavShellState extends State<MainNavShell> {
         label: isAr ? 'الرئيسية' : 'Home',
       ),
       BottomNavigationBarItem(
-        icon: _buildNavIconPill(Icons.route_outlined),
-        activeIcon: _buildNavIconPill(Icons.route_rounded, active: true),
-        label: isAr ? 'الرحلات والطرود' : 'Trips & Parcels',
-      ),
-      BottomNavigationBarItem(
-        icon: _buildNavIconPill(Icons.fact_check_outlined),
-        activeIcon: _buildNavIconPill(Icons.fact_check_rounded, active: true),
-        label: isAr ? 'التوريد والمهام' : 'Supply & Tasks',
+        icon: _buildNavIconPill(Icons.explore_outlined),
+        activeIcon: _buildNavIconPill(Icons.explore_rounded, active: true),
+        label: isAr ? 'استكشف' : 'Explore',
       ),
       BottomNavigationBarItem(
         icon: _buildNavIconPill(
@@ -685,6 +694,18 @@ class _MainNavShellState extends State<MainNavShell> {
           badgeCount: activityBadgeCount,
         ),
         label: isAr ? 'نشاطي' : 'My Activity',
+      ),
+      BottomNavigationBarItem(
+        icon: _buildNavIconPill(
+          Icons.chat_bubble_outline_rounded,
+          badgeCount: unreadMessagesCount,
+        ),
+        activeIcon: _buildNavIconPill(
+          Icons.chat_bubble_rounded,
+          active: true,
+          badgeCount: unreadMessagesCount,
+        ),
+        label: isAr ? 'الرسائل' : 'Messages',
       ),
       BottomNavigationBarItem(
         icon: _buildAccountNavIcon(
@@ -841,7 +862,139 @@ class _MainNavShellState extends State<MainNavShell> {
   }
 
   // ===========================================================================
-  // TAB 4: نشاطي / My Activity (Unified Multi-Service Hub)
+  // TAB 2: استكشف / Explore (Unified Trips & Parcels + Supply & Tasks Hub)
+  // ===========================================================================
+  Widget _buildUnifiedExploreTab({required bool isAr}) {
+    return Column(
+      children: [
+        Container(
+          color: Colors.white,
+          child: SafeArea(
+            bottom: false,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  bottom: BorderSide(color: _navTopBorder, width: 1),
+                ),
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _buildExploreSegmentButton(
+                            key: const ValueKey('explore_tab_trips_parcels'),
+                            label: isAr
+                                ? 'الرحلات والطرود'
+                                : 'Trips & Parcels',
+                            icon: Icons.route_rounded,
+                            selected: _exploreSectionIndex == 0,
+                            onTap: () =>
+                                setState(() => _exploreSectionIndex = 0),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: _buildExploreSegmentButton(
+                            key: const ValueKey('explore_tab_supply_tasks'),
+                            label:
+                                isAr ? 'التوريد والمهام' : 'Supply & Tasks',
+                            icon: Icons.shopping_bag_outlined,
+                            selected: _exploreSectionIndex == 1,
+                            onTap: () =>
+                                setState(() => _exploreSectionIndex = 1),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: IndexedStack(
+            index: _exploreSectionIndex,
+            children: const [
+              TripsAndParcelsHubScreen(embeddedInTab: true),
+              WorkRequestsFeedScreen(embeddedInTab: true),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildExploreSegmentButton({
+    required Key key,
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: key,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(11),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          decoration: BoxDecoration(
+            color: selected ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(11),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF071A26).withValues(alpha: 0.06),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: selected ? _navActiveTeal : _navInactiveSlate,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.label(
+                    color: selected ? AppColors.navy : _navInactiveSlate,
+                  ).copyWith(
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // TAB 3: نشاطي / My Activity (Unified Multi-Service Hub)
   // ===========================================================================
   Widget _buildUnifiedActivityTab({
     required BuildContext context,

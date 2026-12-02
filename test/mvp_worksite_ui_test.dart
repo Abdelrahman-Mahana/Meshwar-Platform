@@ -337,9 +337,9 @@ void main() {
 
           // Navigate across all 5 tabs cleanly in Arabic
           for (final label in [
-            'الرحلات والطرود',
-            'التوريد والمهام',
+            'استكشف',
             'نشاطي',
+            'الرسائل',
             'حسابي',
             'الرئيسية',
           ]) {
@@ -362,9 +362,9 @@ void main() {
           );
 
           for (final label in [
-            'Trips & Parcels',
-            'Supply & Tasks',
+            'Explore',
             'My Activity',
+            'Messages',
             'Account',
             'Home',
           ]) {

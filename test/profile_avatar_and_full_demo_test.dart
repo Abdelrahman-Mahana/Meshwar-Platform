@@ -13,8 +13,6 @@ import 'package:mashwar/core/theme/app_theme.dart';
 import 'package:mashwar/data/models/parcel_model.dart';
 import 'package:mashwar/data/models/user_model.dart';
 import 'package:mashwar/data/services/media_upload_service.dart';
-import 'package:mashwar/screens/account/account_extra_screens.dart';
-import 'package:mashwar/screens/home/home_screen.dart';
 import 'package:mashwar/screens/main_nav_shell.dart';
 import 'package:mashwar/state/admin_provider.dart';
 import 'package:mashwar/state/auth_provider.dart';
@@ -126,34 +124,30 @@ void main() {
             rides: rides,
             parcels: parcels,
             board: board,
-            home: const HomeScreen(),
+            home: const MainNavShell(),
           ),
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        // Initially no uploaded photo -> initial letter fallback inside home_profile_avatar_btn
-        final homeAvatarBtn =
-            find.byKey(const ValueKey('home_profile_avatar_btn'));
-        expect(homeAvatarBtn, findsOneWidget);
+        // Top Home header no longer renders a duplicate profile avatar; avatar lives cleanly on Account tab
+        expect(find.byKey(const ValueKey('home_profile_avatar_btn')), findsNothing);
+        await tester.tap(find.text('حسابي').first);
+        await tester.pumpAndSettle();
+
+        final accountAvatarBtn =
+            find.byKey(const ValueKey('account_tab_avatar_btn'));
+        expect(accountAvatarBtn, findsOneWidget);
         expect(
           find.descendant(
-            of: homeAvatarBtn,
+            of: accountAvatarBtn,
             matching: find.byKey(const ValueKey('mashwar_avatar_memory_image')),
           ),
           findsNothing,
         );
 
-        // Tap Home profile avatar -> opens UserProfileScreen
-        await tester.tap(homeAvatarBtn);
-        await tester.pumpAndSettle();
-        expect(find.byType(UserProfileScreen), findsOneWidget);
-
-        // Tap "إضافة صورة شخصية" button -> opens picker sheet -> tap upload from device
-        final changePhotoBtn =
-            find.byKey(const ValueKey('user_profile_change_photo_btn'));
-        expect(changePhotoBtn, findsOneWidget);
-        await tester.tap(changePhotoBtn);
+        // Tap Account avatar -> opens picker sheet directly -> tap upload from device
+        await tester.tap(accountAvatarBtn);
         await tester.pumpAndSettle();
 
         final uploadGalleryBtn =
@@ -171,14 +165,11 @@ void main() {
           equals(auth.user.avatarUrl),
         );
 
-        // Pop back to HomeScreen -> verify real uploaded MemoryImage is displayed outside instead of initial!
-        await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
-        await tester.pumpAndSettle();
+        // Verify real uploaded MemoryImage is displayed live on Account tab!
         expect(tester.takeException(), isNull);
-
         expect(
           find.descendant(
-            of: homeAvatarBtn,
+            of: accountAvatarBtn,
             matching: find.byKey(const ValueKey('mashwar_avatar_memory_image')),
           ),
           findsOneWidget,
@@ -256,18 +247,17 @@ void main() {
           findsNothing,
         );
 
-        // Switch to Tab 2: الرحلات والطرود
-        await tester.tap(find.text('الرحلات والطرود'));
+        // Switch to Tab 2: استكشف (Trips & Parcels + Supply & Tasks)
+        await tester.tap(find.text('استكشف'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        // Switch to Tab 3: التوريد والمهام (personalized 14 supply cases)
-        await tester.tap(find.text('التوريد والمهام'));
+        await tester.tap(find.byKey(const ValueKey('explore_tab_supply_tasks')));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(worksite.allLoadedRequests.length, greaterThanOrEqualTo(14));
 
-        // Switch to Tab 4: نشاطي -> check Active AND Completed segments
+        // Switch to Tab 3: نشاطي -> check Active AND Completed segments
         await tester.tap(find.text('نشاطي'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -276,6 +266,11 @@ void main() {
             find.byKey(const ValueKey('activity_segment_completed'));
         expect(completedSegment, findsOneWidget);
         await tester.tap(completedSegment);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        // Switch to Tab 4: الرسائل
+        await tester.tap(find.text('الرسائل'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 

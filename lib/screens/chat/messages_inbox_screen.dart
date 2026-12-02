@@ -14,7 +14,12 @@ import 'chat_screen.dart';
 
 /// Real-time cross-account Messages / Conversations Inbox backed by [ChatProvider].
 class MessagesInboxScreen extends StatelessWidget {
-  const MessagesInboxScreen({super.key});
+  const MessagesInboxScreen({
+    super.key,
+    this.embeddedInTab = false,
+  });
+
+  final bool embeddedInTab;
 
   String _formatTimestamp(DateTime ts, bool isAr) {
     final diff = DateTime.now().toUtc().difference(ts.toUtc());
@@ -66,14 +71,17 @@ class MessagesInboxScreen extends StatelessWidget {
           preferredSize: Size.fromHeight(1),
           child: Divider(height: 1, color: AppColors.slateBorder),
         ),
-        leading: IconButton(
-          tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        automaticallyImplyLeading: !embeddedInTab,
+        leading: embeddedInTab
+            ? null
+            : IconButton(
+                tooltip: isAr ? 'رجوع' : 'Back',
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: AppColors.navy,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

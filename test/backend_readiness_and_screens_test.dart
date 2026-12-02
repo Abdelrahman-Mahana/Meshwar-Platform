@@ -291,31 +291,33 @@ void main() {
       expect(find.text('انشر إعلان'), findsOneWidget);
       expect(find.text('+ انشر إعلان'), findsNothing);
 
-      // 3. HomeScreen has no + انشر رحلة button, and tapping ع opens UserProfileScreen
+      // 3. HomeScreen has no + انشر رحلة button, top header keeps ONLY notifications bell (no messages/avatar)
       await tester.pumpWidget(wrapWithProviders(const HomeScreen()));
       await tester.pumpAndSettle();
       expect(find.text('+ انشر رحلة'), findsNothing);
       expect(find.text('انشر رحلة'), findsNothing);
-
-      await tester.tap(find.text('ع'));
-      await tester.pumpAndSettle();
-      expect(find.text('الملف الشخصي'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home_notifications_bell_btn')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home_messages_inbox_btn')), findsNothing);
+      expect(find.byKey(const ValueKey('home_profile_avatar_btn')), findsNothing);
     });
 
     testWidgets('Regression: BoardScreen, WalletScreen (AR & EN), AccountTab, DriverOnboarding, ProhibitedItemsSheet, and ShareTripBottomSheet render with zero layout or type errors', (tester) async {
       final settings = SettingsProvider();
 
-      // 1. BoardScreen & MainNavShell 4-tab MVP render with zero layout exceptions
+      // 1. BoardScreen & MainNavShell 5-tab render with zero layout exceptions
       await tester.pumpWidget(wrapWithProviders(const BoardScreen(), settings: settings));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(wrapWithProviders(const MainNavShell(), settings: settings));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('الرحلات والطرود').first);
+      await tester.tap(find.text('استكشف').first);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('التوريد والمهام').first);
+      await tester.tap(find.byKey(const ValueKey('explore_tab_supply_tasks')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('الرسائل').first);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
@@ -444,9 +446,9 @@ void main() {
         }
 
         for (final tabLabel in [
-          'الرحلات والطرود',
-          'التوريد والمهام',
+          'استكشف',
           'نشاطي',
+          'الرسائل',
           'حسابي',
           'الرئيسية',
         ]) {

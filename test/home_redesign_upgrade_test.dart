@@ -277,12 +277,28 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('home_notifications_bell_btn')),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(const ValueKey('home_messages_inbox_btn')),
+            findsNothing,
+          );
+          expect(
+            find.byKey(const ValueKey('home_profile_avatar_btn')),
+            findsNothing,
+          );
 
           if (size.width < 840) {
             final bar = tester
                 .widget<BottomNavigationBar>(find.byType(BottomNavigationBar));
             expect(bar.selectedItemColor, const Color(0xFF0D9488));
             expect(bar.items.length, 5);
+            expect(
+              bar.items.map((i) => i.label).toList(),
+              ['الرئيسية', 'استكشف', 'نشاطي', 'الرسائل', 'حسابي'],
+            );
           } else {
             final rail =
                 tester.widget<NavigationRail>(find.byType(NavigationRail));

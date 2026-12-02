@@ -57,11 +57,15 @@ void main() {
       expect(tester.takeException(), isNull);
 
       expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home_hero_mode_supply')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('home_hero_mode_supply')));
+      await tester.pumpAndSettle();
       expect(find.text('إنشاء طلب توريد'), findsOneWidget);
-      expect(find.text('تصفح الطلبات المتاحة'), findsOneWidget);
-      expect(find.text('شراء وتوريد ومهام خاصة'), findsOneWidget);
 
-      final browseBtn = find.text('تصفح الطلبات المتاحة');
+      // Switch to Provide mode -> supply action opens WorkRequestsFeedScreen
+      await tester.tap(find.byKey(const ValueKey('home_mode_provide')));
+      await tester.pumpAndSettle();
+      final browseBtn = find.text('تصفح طلبات التوريد');
       await tester.ensureVisible(browseBtn);
       await tester.pumpAndSettle();
       await tester.tap(browseBtn);
