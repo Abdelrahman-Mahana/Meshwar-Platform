@@ -740,10 +740,11 @@ void main() {
           );
           expect(
             assetPaths,
-            containsAll(<String>[
-              'assets/images/doha_skyline_hero.jpg',
-              'assets/images/cat_tools_ppe.jpg',
-            ]),
+            contains('assets/images/doha_skyline_hero.jpg'),
+          );
+          expect(
+            assetPaths,
+            isNot(contains('assets/images/cat_tools_ppe.jpg')),
           );
         }
 

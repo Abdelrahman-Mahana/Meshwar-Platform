@@ -46,31 +46,35 @@ Future<({Uint8List bytes, String fileName, String mimeType})?> pickPlatformFile(
     ((web.Event _) => finish(null)).toJS,
   );
 
+  Future<void> handleChange() async {
+    focusCancelTimer?.cancel();
+    try {
+      final files = input.files;
+      if (files == null || files.length == 0) {
+        finish(null);
+        return;
+      }
+      final file = files.item(0);
+      if (file == null) {
+        finish(null);
+        return;
+      }
+      final jsBuffer = await file.arrayBuffer().toDart;
+      final bytes = jsBuffer.toDart.asUint8List();
+      finish((
+        bytes: bytes,
+        fileName: file.name,
+        mimeType: file.type,
+      ));
+    } catch (_) {
+      finish(null);
+    }
+  }
+
   input.addEventListener(
     'change',
-    ((web.Event _) async {
-      focusCancelTimer?.cancel();
-      try {
-        final files = input.files;
-        if (files == null || files.length == 0) {
-          finish(null);
-          return;
-        }
-        final file = files.item(0);
-        if (file == null) {
-          finish(null);
-          return;
-        }
-        final jsBuffer = await file.arrayBuffer().toDart;
-        final bytes = jsBuffer.toDart.asUint8List();
-        finish((
-          bytes: bytes,
-          fileName: file.name,
-          mimeType: file.type,
-        ));
-      } catch (_) {
-        finish(null);
-      }
+    ((web.Event _) {
+      unawaited(handleChange());
     }).toJS,
   );
 

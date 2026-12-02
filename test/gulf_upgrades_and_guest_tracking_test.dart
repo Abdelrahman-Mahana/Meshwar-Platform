@@ -393,50 +393,8 @@ void main() {
           findsOneWidget,
         );
 
-        // Interactive DriverEarningsCalculatorCard updates gross & net QAR live
-        final calcFinder = find.byType(DriverEarningsCalculatorCard);
-        expect(calcFinder, findsOneWidget);
-        await tester.ensureVisible(calcFinder);
-        await tester.pumpAndSettle();
-
-        // Initial defaults: 2 passengers (27), 1 parcel (35), 1 supply (51), 10 expenses => gross 140, net 108.58
-        expect(find.text('140 QAR'), findsOneWidget);
-        expect(
-          tester
-              .widget<Text>(find.byKey(const ValueKey('calc_net_earnings_value')))
-              .data,
-          '108.58 QAR',
-        );
-
-        // Increment passengers -> 3 passengers => gross 167, net 132.61
-        final paxPlus = find.byKey(const ValueKey('calc_passengers_plus'));
-        await tester.ensureVisible(paxPlus);
-        await tester.pumpAndSettle();
-        await tester.tap(paxPlus);
-        await tester.pumpAndSettle();
-
-        expect(find.text('167 QAR'), findsOneWidget);
-        expect(
-          tester
-              .widget<Text>(find.byKey(const ValueKey('calc_net_earnings_value')))
-              .data,
-          '132.61 QAR',
-        );
-
-        // Increment parcels -> 2 parcels => gross 202, net 161.31
-        final parcelPlus = find.byKey(const ValueKey('calc_parcels_plus'));
-        await tester.ensureVisible(parcelPlus);
-        await tester.pumpAndSettle();
-        await tester.tap(parcelPlus);
-        await tester.pumpAndSettle();
-
-        expect(find.text('202 QAR'), findsOneWidget);
-        expect(
-          tester
-              .widget<Text>(find.byKey(const ValueKey('calc_net_earnings_value')))
-              .data,
-          '161.31 QAR',
-        );
+        // Provide Mode cleanly omits the DriverEarningsCalculatorCard bloat
+        expect(find.byType(DriverEarningsCalculatorCard), findsNothing);
 
         // Verified user hides KYC gate banner inside Provide Mode
         await tester.pumpWidget(const SizedBox.shrink());

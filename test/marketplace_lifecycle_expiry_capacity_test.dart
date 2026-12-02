@@ -126,6 +126,9 @@ class _NoopChatRepo implements IChatRepository {
     required String senderName,
     required String text,
     String? attachmentUrl,
+    String? attachmentName,
+    String? attachmentType,
+    int? attachmentSizeBytes,
     String? recipientId,
     String? recipientName,
     String? tripRoute,
@@ -139,6 +142,10 @@ class _NoopChatRepo implements IChatRepository {
         senderName: senderName,
         text: text,
         timestamp: DateTime.now().toUtc(),
+        attachmentUrl: attachmentUrl,
+        attachmentName: attachmentName,
+        attachmentType: attachmentType,
+        attachmentSizeBytes: attachmentSizeBytes,
       );
 
   @override

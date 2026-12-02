@@ -130,6 +130,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
+      final supplyModeBtn = find.byKey(const ValueKey('home_hero_mode_supply'));
+      await tester.ensureVisible(supplyModeBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(supplyModeBtn);
+      await tester.pumpAndSettle();
+
       final electricalBtn = find.text('كهرباء وكابلات');
       await tester.ensureVisible(electricalBtn);
       await tester.pumpAndSettle();
