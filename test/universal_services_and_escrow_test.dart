@@ -56,7 +56,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      expect(find.text('إلى أين مشوارك أو طلبك اليوم؟'), findsOneWidget);
+      expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
       expect(find.text('إنشاء طلب توريد'), findsOneWidget);
       expect(find.text('تصفح الطلبات المتاحة'), findsOneWidget);
       expect(find.text('شراء وتوريد ومهام خاصة'), findsOneWidget);

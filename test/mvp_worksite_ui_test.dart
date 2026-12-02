@@ -330,7 +330,7 @@ void main() {
             expect(bar.items.length, 5);
           }
 
-          expect(find.text('إلى أين مشوارك أو طلبك اليوم؟'), findsOneWidget);
+          expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
           expect(find.text('450 ر.ق'), findsNothing);
           expect(find.text('450 QAR'), findsNothing);
           expect(find.textContaining('18 منفّذ'), findsNothing);
@@ -357,7 +357,7 @@ void main() {
             TextDirection.ltr,
           );
           expect(
-            find.text('Where does your journey take you today?'),
+            find.text('Where is your trip today?'),
             findsOneWidget,
           );
 

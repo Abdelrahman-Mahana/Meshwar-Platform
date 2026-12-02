@@ -179,7 +179,7 @@ void main() {
             Directionality.of(tester.element(find.byType(HomeScreen))),
             TextDirection.rtl,
           );
-          expect(find.text('إلى أين مشوارك أو طلبك اليوم؟'), findsOneWidget);
+          expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
           expect(
             find.byKey(const ValueKey('home_three_services_section')),
             findsOneWidget,
@@ -199,7 +199,7 @@ void main() {
             TextDirection.ltr,
           );
           expect(
-            find.text('Where does your journey take you today?'),
+            find.text('Where is your trip today?'),
             findsOneWidget,
           );
           expect(
@@ -747,6 +747,7 @@ void main() {
           expect(
             assetPaths,
             containsAll(<String>[
+              'assets/images/doha_skyline_hero.jpg',
               'assets/images/service_ride.jpg',
               'assets/images/service_parcel.jpg',
               'assets/images/service_errand.jpg',

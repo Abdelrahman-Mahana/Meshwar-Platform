@@ -293,6 +293,11 @@ class _MainNavShellState extends State<MainNavShell> {
     super.dispose();
   }
 
+  static const Color _navActiveTeal = Color(0xFF0D9488);
+  static const Color _navActivePillBg = Color(0xFFEBF7F5);
+  static const Color _navInactiveSlate = Color(0xFF64748B);
+  static const Color _navTopBorder = Color(0xFFE6EDF2);
+
   Widget _buildIconWithBadge(
     IconData icon, {
     required Color color,
@@ -310,7 +315,7 @@ class _MainNavShellState extends State<MainNavShell> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
             decoration: BoxDecoration(
-              color: AppColors.navy,
+              color: _navActiveTeal,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: Colors.white, width: 1.2),
             ),
@@ -345,14 +350,12 @@ class _MainNavShellState extends State<MainNavShell> {
         vertical: 4,
       ),
       decoration: BoxDecoration(
-        color: active
-            ? AppColors.navy.withValues(alpha: 0.09)
-            : Colors.transparent,
+        color: active ? _navActivePillBg : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
       child: _buildIconWithBadge(
         icon,
-        color: active ? AppColors.navy : const Color(0xFF64748B),
+        color: active ? _navActiveTeal : _navInactiveSlate,
         badgeCount: badgeCount,
       ),
     );
@@ -373,7 +376,7 @@ class _MainNavShellState extends State<MainNavShell> {
         fullName: user.fullName.isNotEmpty ? user.fullName : 'م',
         size: 24,
         borderWidth: active ? 1.8 : 1.2,
-        borderColor: active ? AppColors.navy : AppColors.slateBorder,
+        borderColor: active ? _navActiveTeal : AppColors.slateBorder,
       );
       if (badgeCount > 0) {
         coreIcon = Stack(
@@ -386,7 +389,7 @@ class _MainNavShellState extends State<MainNavShell> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                 decoration: BoxDecoration(
-                  color: AppColors.navy,
+                  color: _navActiveTeal,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: Colors.white, width: 1.2),
                 ),
@@ -409,7 +412,7 @@ class _MainNavShellState extends State<MainNavShell> {
     } else {
       coreIcon = _buildIconWithBadge(
         active ? Icons.person_rounded : Icons.person_outline_rounded,
-        color: active ? AppColors.navy : const Color(0xFF64748B),
+        color: active ? _navActiveTeal : _navInactiveSlate,
         badgeCount: badgeCount,
       );
     }
@@ -424,9 +427,7 @@ class _MainNavShellState extends State<MainNavShell> {
         vertical: 4,
       ),
       decoration: BoxDecoration(
-        color: active
-            ? AppColors.navy.withValues(alpha: 0.09)
-            : Colors.transparent,
+        color: active ? _navActivePillBg : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
       child: coreIcon,
@@ -632,12 +633,12 @@ class _MainNavShellState extends State<MainNavShell> {
       NavigationRailDestination(
         icon: _buildIconWithBadge(
           Icons.assignment_outlined,
-          color: const Color(0xFF64748B),
+          color: _navInactiveSlate,
           badgeCount: activityBadgeCount,
         ),
         selectedIcon: _buildIconWithBadge(
           Icons.assignment_rounded,
-          color: AppColors.navy,
+          color: _navActiveTeal,
           badgeCount: activityBadgeCount,
         ),
         label: Text(isAr ? 'نشاطي' : 'My Activity'),
@@ -719,21 +720,21 @@ class _MainNavShellState extends State<MainNavShell> {
                   minWidth: 84,
                   minExtendedWidth: 236,
                   backgroundColor: Colors.white,
-                  indicatorColor: AppColors.navy.withValues(alpha: 0.09),
+                  indicatorColor: _navActivePillBg,
                   indicatorShape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                   selectedIconTheme:
-                      const IconThemeData(color: AppColors.navy, size: 22),
+                      const IconThemeData(color: _navActiveTeal, size: 22),
                   unselectedIconTheme: const IconThemeData(
-                      color: Color(0xFF64748B), size: 21),
+                      color: _navInactiveSlate, size: 21),
                   selectedLabelTextStyle: AppTypography.body().copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.navy,
+                    color: _navActiveTeal,
                     fontSize: 12.5,
                   ),
                   unselectedLabelTextStyle: AppTypography.bodySecondary(
-                    color: const Color(0xFF64748B),
+                    color: _navInactiveSlate,
                   ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
                   leading: Padding(
                     padding: EdgeInsets.symmetric(
@@ -809,26 +810,25 @@ class _MainNavShellState extends State<MainNavShell> {
             decoration: BoxDecoration(
               color: Colors.white,
               border: const Border(
-                top: BorderSide(color: AppColors.slateBorder, width: 1.0),
+                top: BorderSide(color: _navTopBorder, width: 1.0),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.navy.withValues(alpha: 0.04),
-                  blurRadius: 12,
-                  offset: const Offset(0, -2),
+                  color: const Color(0xFF071A26).withValues(alpha: 0.05),
+                  blurRadius: 16,
+                  offset: const Offset(0, -3),
                 ),
               ],
             ),
             child: BottomNavigationBar(
               currentIndex: safeIndex,
               onTap: setTab,
-              selectedLabelStyle: AppTypography.label(color: AppColors.navy)
+              selectedLabelStyle: AppTypography.label(color: _navActiveTeal)
                   .copyWith(fontWeight: FontWeight.w700, fontSize: 11),
-              unselectedLabelStyle:
-                  AppTypography.label(color: const Color(0xFF64748B))
-                      .copyWith(fontWeight: FontWeight.w500, fontSize: 11),
-              selectedItemColor: AppColors.navy,
-              unselectedItemColor: const Color(0xFF64748B),
+              unselectedLabelStyle: AppTypography.label(color: _navInactiveSlate)
+                  .copyWith(fontWeight: FontWeight.w500, fontSize: 11),
+              selectedItemColor: _navActiveTeal,
+              unselectedItemColor: _navInactiveSlate,
               backgroundColor: Colors.white,
               elevation: 0,
               type: BottomNavigationBarType.fixed,
