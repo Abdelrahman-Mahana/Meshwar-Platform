@@ -579,7 +579,7 @@
   <main class="page-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">م</div>
+        <div class="brand-mark" aria-hidden="true" data-i18n="brandMark">م</div>
         <div>
           <div class="brand-title" data-i18n="brandTitle">مشوار · تتبع الطرد</div>
           <div class="brand-sub" data-i18n="brandSub">متابعة فورية للمستلم بدون تثبيت تطبيق</div>
@@ -751,6 +751,7 @@
       const I18N = {
         ar: {
           pageTitle: "مشوار — متابعة الطرد المباشرة",
+          brandMark: "م",
           brandTitle: "مشوار · تتبع الطرد",
           brandSub: "متابعة فورية للمستلم بدون تثبيت تطبيق",
           liveLabel: "تحديث مباشر",
@@ -811,6 +812,7 @@
         },
         en: {
           pageTitle: "MASHWAR — Live Parcel Tracking",
+          brandMark: "M",
           brandTitle: "MASHWAR · Parcel Tracking",
           brandSub: "Live browser tracking — zero app install required",
           liveLabel: "Live",
@@ -1074,7 +1076,7 @@
           carrierAvatarEl.textContent = firstName.charAt(0).toUpperCase();
         } else {
           carrierNameEl.textContent = d.awaitingCarrier;
-          carrierAvatarEl.textContent = "م";
+          carrierAvatarEl.textContent = currentLang === "ar" ? "م" : "M";
         }
         verifiedPillEl.hidden = data.driverVerified !== true;
 

@@ -13,6 +13,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
+  <style>
+    /* QA-UX-07: Prevent top hero floating callout card from overlapping phone mockup brand header in RTL */
+    html[dir="rtl"] .hero__visual .float-chip--top {
+      top: 108px;
+      inset-inline-start: -56px;
+      max-width: 224px;
+    }
+    @media (max-width: 1180px) {
+      html[dir="rtl"] .hero__visual .float-chip--top {
+        top: 120px;
+        inset-inline-start: -28px;
+      }
+    }
+    @media (max-width: 1080px) {
+      html[dir="rtl"] .hero__visual .float-chip--top {
+        top: 128px;
+        inset-inline-start: -8px;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true">
@@ -183,7 +203,7 @@
             <div class="phone-frame">
               <div class="phone-frame__island" aria-hidden="true"></div>
               <div class="phone-frame__screen">
-                <img src="./assets/mobile/app_home_hero.png" alt="MASHWAR Qatar App Home Screen" />
+                <img id="hero-phone-img" src="./assets/mobile/app_home_hero.png" alt="الشاشة الرئيسية لتطبيق مشوار قطر" data-i18n-alt="hero_phone_alt" />
               </div>
             </div>
 

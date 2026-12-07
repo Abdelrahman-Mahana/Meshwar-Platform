@@ -1,7 +1,7 @@
 name: mashwar
 description: "مشوار - رحلتك وطردك في نفس الطريق | Qatar Inter-City Carpooling & Same-Day Crowd-Shipping Platform"
 publish_to: "none"
-version: 1.0.0+1
+version: 2.5.0+1
 
 environment:
   sdk: ">=3.0.0 <4.0.0"

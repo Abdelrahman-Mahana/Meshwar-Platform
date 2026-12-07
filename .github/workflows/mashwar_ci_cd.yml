@@ -73,22 +73,60 @@ jobs:
         run: flutter pub get
 
       - name: Build Consumer Web App
-        run: flutter build web --release --base-href / --dart-define=APP_ENV=production --dart-define=USE_FIREBASE=true
+        env:
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        run: |
+          DART_DEFINES="--dart-define=APP_ENV=production --dart-define=USE_FIREBASE=true"
+          if [ -n "$GOOGLE_MAPS_API_KEY" ]; then
+            DART_DEFINES="$DART_DEFINES --dart-define=GOOGLE_MAPS_API_KEY=$GOOGLE_MAPS_API_KEY"
+          fi
+          flutter build web --release --base-href / $DART_DEFINES
 
       - name: Build Standalone Admin & DevOps Portal
-        run: flutter build web --release -t lib/admin_main.dart --base-href /admin/ -o build/web/admin --dart-define=APP_ENV=production --dart-define=USE_FIREBASE=true
+        env:
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        run: |
+          DART_DEFINES="--dart-define=APP_ENV=production --dart-define=USE_FIREBASE=true"
+          if [ -n "$GOOGLE_MAPS_API_KEY" ]; then
+            DART_DEFINES="$DART_DEFINES --dart-define=GOOGLE_MAPS_API_KEY=$GOOGLE_MAPS_API_KEY"
+          fi
+          flutter build web --release -t lib/admin_main.dart --base-href /admin/ -o build/web/admin $DART_DEFINES
 
-      - name: Bundle Unified Landing Page into /landing
+      - name: Bundle Unified Landing Page, Guest Tracking, Config & Strip Symbols
         run: |
           rm -rf build/web/landing
           cp -r landing_page build/web/landing
+          if ! grep -q '<base href=' build/web/landing/index.html; then
+            sed -i 's|<head>|<head>\n  <base href="/landing/" />|' build/web/landing/index.html
+          fi
+          cp web/health.json build/web/health.json
+          cp vercel.json build/web/vercel.json
+          mkdir -p build/web/track
+          cp web/track/index.html build/web/track/index.html
+          find build/web -type f -name '*.symbols' -delete
 
-      - name: Verify build manifest & health endpoint
+      - name: Verify build manifest, tracking, voice bridge & health endpoint
         run: |
           test -f build/web/index.html
           test -f build/web/admin/index.html
           test -f build/web/landing/index.html
+          grep -q '<base href="/landing/" />' build/web/landing/index.html
           test -f build/web/health.json
+          test -f build/web/vercel.json
+          test -f build/web/track/index.html
+          test -f build/web/js/mashwar_voice_bridge.js
+
+      - name: Validate Firestore rules (dry-run when credentials configured)
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          test -f firestore.rules
+          test -f storage.rules
+          if [ -n "$FIREBASE_TOKEN" ]; then
+            npx --yes firebase-tools deploy --only firestore:rules --dry-run --token "$FIREBASE_TOKEN"
+          else
+            echo "FIREBASE_TOKEN not set; verified firestore.rules and storage.rules presence."
+          fi
 
       - name: Upload production web artifact
         uses: actions/upload-artifact@v4

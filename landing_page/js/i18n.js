@@ -27,6 +27,7 @@ window.MASHWAR_I18N = {
     hero_chip_top_sub: "مراجعة الهوية والمركبة قبل التفعيل",
     hero_chip_bot_title: "تسليم مؤمّن بكود سري",
     hero_chip_bot_sub: "مع صورة الفاتورة الفعلية عند التوريد",
+    hero_phone_alt: "الشاشة الرئيسية لتطبيق مشوار قطر",
 
     proof_1_num: "3 خدمات يومية متكاملة",
     proof_1_lbl: "الرحلات التشاركية، طرود المسار، وتوريد مواقع العمل والمشتريات",
@@ -393,6 +394,7 @@ window.MASHWAR_I18N = {
     hero_chip_top_sub: "Identity & vehicle review before activation",
     hero_chip_bot_title: "Secret Handover Protection",
     hero_chip_bot_sub: "Dual-OTP codes + live store receipt photos",
+    hero_phone_alt: "MASHWAR Qatar App Home Screen",
 
     proof_1_num: "3 Daily Services",
     proof_1_lbl: "Intercity shared rides, same-hour route parcels, and worksite supply",
@@ -732,3 +734,45 @@ window.MASHWAR_I18N = {
     footer_rights: "© 2026 MASHWAR Qatar · All Rights Reserved"
   }
 };
+
+/* Keep hero phone mockup alt & floating badge copy synchronized on AR/EN toggle */
+(function () {
+  function syncHeroI18nAttributes() {
+    var lang = document.documentElement.lang === "en" ? "en" : "ar";
+    var dict = window.MASHWAR_I18N && window.MASHWAR_I18N[lang];
+    if (!dict) return;
+
+    document.querySelectorAll("[data-i18n-alt]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-alt");
+      if (key && typeof dict[key] === "string") {
+        el.setAttribute("alt", dict[key]);
+      }
+    });
+
+    ["hero_chip_top_title", "hero_chip_top_sub", "hero_chip_bot_title", "hero_chip_bot_sub"].forEach(function (key) {
+      if (typeof dict[key] !== "string") return;
+      document.querySelectorAll('[data-i18n="' + key + '"]').forEach(function (el) {
+        if (el.textContent !== dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncHeroI18nAttributes);
+  } else {
+    syncHeroI18nAttributes();
+  }
+
+  if (typeof MutationObserver === "function") {
+    new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        if (mutations[i].attributeName === "lang" || mutations[i].attributeName === "dir") {
+          syncHeroI18nAttributes();
+          break;
+        }
+      }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
+  }
+})();

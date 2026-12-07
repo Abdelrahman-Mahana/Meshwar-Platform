@@ -69,4 +69,11 @@ if (-not (Test-Path "build/web/track/index.html")) {
   throw "Failed to stage guest tracking page at build/web/track/index.html"
 }
 
+Write-Host "Stripping *.symbols debug files from build/web..." -ForegroundColor DarkGray
+$symbolFiles = Get-ChildItem -Path "build/web" -Filter "*.symbols" -Recurse -File -ErrorAction SilentlyContinue
+if ($symbolFiles) {
+  $symbolFiles | Remove-Item -Force
+  Write-Host "Removed $($symbolFiles.Count) *.symbols file(s) from build/web." -ForegroundColor DarkGray
+}
+
 Write-Host "=== Build Complete: Consumer (/) + Admin (/admin/) + Landing (/landing/) + Track (/track/) + Health (/health.json) ===" -ForegroundColor Green
