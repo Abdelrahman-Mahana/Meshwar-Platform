@@ -24,8 +24,12 @@ import 'package:mashwar/state/settings_provider.dart';
 import 'package:mashwar/state/worksite_provider.dart';
 
 class _InMemorySparkGatewayAndStore
-    implements FirebaseWorksiteStore, SparkWorksiteWriteGateway {
+    implements
+        FirebaseWorksiteStore,
+        SparkWorksiteWriteGateway,
+        FirebaseWorkRequestSecretStore {
   final Map<String, Map<String, dynamic>> requests = {};
+  final Map<String, Map<String, dynamic>> secrets = {};
   final Map<String, Map<String, dynamic>> offers = {};
   final Map<String, Map<String, dynamic>> providerProfiles = {};
   final Map<String, Map<String, dynamic>> handoverViews = {};
@@ -144,6 +148,20 @@ class _InMemorySparkGatewayAndStore
   @override
   Future<List<Map<String, dynamic>>> queryWorkOffers(String requestId) async =>
       offers.values.where((o) => o['requestId'] == requestId).toList();
+
+  @override
+  Future<Map<String, dynamic>?> getWorkRequestSecretDoc(
+    String requestId,
+  ) async =>
+      secrets[requestId];
+
+  @override
+  Future<void> setWorkRequestSecretDoc(
+    String requestId,
+    Map<String, dynamic> secretDoc,
+  ) async {
+    secrets[requestId] = Map<String, dynamic>.from(secretDoc);
+  }
 
   @override
   Future<List<Map<String, dynamic>>> queryWorkRequests({
@@ -854,6 +872,10 @@ void main() {
         ...store.requests['req_active_1']!,
         'id': 'req_handover_ok',
         'status': 'delivered_pending_confirmation',
+      };
+      store.secrets['req_handover_ok'] = {
+        'requestId': 'req_handover_ok',
+        'requesterId': store.requests['req_active_1']!['requesterId'],
         'handoverCode': 'T5K9B3',
       };
       await expectLater(
