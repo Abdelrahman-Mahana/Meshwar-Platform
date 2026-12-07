@@ -18,7 +18,8 @@ import 'firebase_options.dart';
 import 'providers/call_provider.dart';
 import 'screens/admin/admin_login_screen.dart';
 import 'screens/admin/admin_shell.dart';
-import 'screens/splash_screen.dart';
+import 'screens/auth/welcome_screen.dart';
+import 'screens/main_nav_shell.dart';
 import 'screens/system/system_screens.dart';
 import 'state/admin_provider.dart';
 import 'state/alerts_provider.dart';
@@ -429,8 +430,10 @@ class _MashwarAppState extends State<MashwarApp> {
             homeWidget = buildMaintenance();
           } else if (isSuspendedGate) {
             homeWidget = buildSuspended();
+          } else if (isLoggedIn) {
+            homeWidget = const MainNavShell();
           } else {
-            homeWidget = const SplashScreen();
+            homeWidget = const WelcomeScreen();
           }
 
           return MaterialApp(
@@ -721,9 +724,14 @@ class MashwarNotFoundScreen extends StatelessWidget {
                           if (nav.canPop()) {
                             nav.popUntil((route) => route.isFirst);
                           } else {
+                            final auth = context.read<AuthProvider>();
+                            final isLoggedIn = auth.isAuthenticated ||
+                                auth.status == AuthStatus.profileCreated;
                             nav.pushAndRemoveUntil(
                               MaterialPageRoute(
-                                builder: (_) => const SplashScreen(),
+                                builder: (_) => isLoggedIn
+                                    ? const MainNavShell()
+                                    : const WelcomeScreen(),
                               ),
                               (_) => false,
                             );
