@@ -21,6 +21,7 @@ service firebase.storage {
     function isAdmin() {
       return isSignedIn() && (
         request.auth.token.get('admin', false) == true ||
+        request.auth.token.get('superAdmin', false) == true ||
         request.auth.token.get('role', '') in [
           'admin',
           'superAdmin',
@@ -31,8 +32,24 @@ service firebase.storage {
         ] ||
         (
           firestore.exists(/databases/(default)/documents/admin_staff/$(request.auth.uid)) &&
-          firestore.get(/databases/(default)/documents/admin_staff/$(request.auth.uid)).data.isActive == true
+          firestore.get(/databases/(default)/documents/admin_staff/$(request.auth.uid)).data.get('isActive', false) == true &&
+          firestore.get(/databases/(default)/documents/admin_staff/$(request.auth.uid)).data.get('role', '') in [
+            'superAdmin',
+            'admin',
+            'reviewAdmin',
+            'supportAdmin',
+            'financeAdmin',
+            'devopsAdmin'
+          ]
         )
+      );
+    }
+
+    function isActiveUser() {
+      return isSignedIn() && (
+        isAdmin() ||
+        !firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) ||
+        !(firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get('accountStatus', 'active') in ['suspended', 'banned'])
       );
     }
 
@@ -62,9 +79,21 @@ service firebase.storage {
         request.resource.size > 0 &&
         request.resource.size <= 15 * 1024 * 1024 &&
         request.resource.contentType is string &&
-        request.resource.contentType != 'image/svg+xml' &&
-        request.resource.contentType != 'text/html' &&
-        request.resource.contentType != 'application/javascript';
+        (
+          request.resource.contentType in [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/gif',
+            'image/heic',
+            'image/heif',
+            'application/pdf',
+            'text/plain',
+            'application/msword',
+            'text/csv'
+          ] ||
+          request.resource.contentType.matches('^application/vnd\\.openxmlformats-officedocument\\.[a-zA-Z0-9._-]+$')
+        );
     }
 
     function isConversationParticipant(convId) {
@@ -104,7 +133,7 @@ service firebase.storage {
     // only the owning user may upload valid images (<= 10 MB).
     match /provider_verifications/{uid}/{file} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
-      allow create, update: if isSignedIn() &&
+      allow create, update: if isActiveUser() &&
         request.auth.uid == uid &&
         isValidImageUpload();
       allow delete: if isAdmin();
@@ -121,7 +150,7 @@ service firebase.storage {
             workRequestData(requestId).status in ['open', 'offer_received']
           )
         );
-      allow create, update: if isSignedIn() &&
+      allow create, update: if isActiveUser() &&
         workRequestExists(requestId) &&
         workRequestData(requestId).requesterId == request.auth.uid &&
         isValidImageUpload();
@@ -132,7 +161,7 @@ service firebase.storage {
     // Readable strictly by the requester, assigned provider, or admin.
     match /work_requests/{requestId}/invoices/{file} {
       allow read: if isWorkRequestParticipant(requestId);
-      allow create, update: if isSignedIn() &&
+      allow create, update: if isActiveUser() &&
         workRequestExists(requestId) &&
         workRequestData(requestId).assignedProviderId == request.auth.uid &&
         isApprovedProvider() &&
@@ -144,7 +173,7 @@ service firebase.storage {
     // Readable strictly by the requester, assigned provider, or admin.
     match /work_requests/{requestId}/payment_proofs/{file} {
       allow read: if isWorkRequestParticipant(requestId);
-      allow create, update: if isSignedIn() &&
+      allow create, update: if isActiveUser() &&
         workRequestExists(requestId) &&
         workRequestData(requestId).requesterId == request.auth.uid &&
         isValidImageUpload();
@@ -154,16 +183,16 @@ service firebase.storage {
     // User Profile Avatars (owner write/delete, authenticated read, <= 10 MB raster image)
     match /users/{uid}/avatar/{file} {
       allow read: if isSignedIn();
-      allow create, update: if isSignedIn() &&
+      allow create, update: if isActiveUser() &&
         request.auth.uid == uid &&
         isValidImageUpload();
-      allow delete: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow delete: if (isActiveUser() && request.auth.uid == uid) || isAdmin();
     }
 
     // Private Driver KYC / License Verification Media (owner upload, owner/admin read, <= 10 MB)
     match /driver_verifications/{uid}/{file} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
-      allow create, update: if isSignedIn() &&
+      allow create, update: if isActiveUser() &&
         request.auth.uid == uid &&
         isValidImageUpload();
       allow delete: if isAdmin();
@@ -172,18 +201,20 @@ service firebase.storage {
     // In-App Conversation Image Attachments (participants or active admin only, <= 10 MB)
     match /conversations/{convId}/{file} {
       allow read: if isConversationParticipant(convId);
-      allow create, update: if isConversationParticipant(convId) &&
+      allow create, update: if isActiveUser() &&
+        isConversationParticipant(convId) &&
         isValidImageUpload();
       allow delete: if isAdmin();
     }
 
-    // In-App Chat File & Image Attachments (authenticated owner upload <= 15 MB, authenticated read)
+    // In-App Chat File & Image Attachments (conversation participants only, owner upload <= 15 MB)
     match /chat_attachments/{conversationId}/{userId}/{fileName} {
-      allow read: if isSignedIn();
-      allow create, update: if isSignedIn() &&
+      allow read: if isConversationParticipant(conversationId);
+      allow create, update: if isActiveUser() &&
         request.auth.uid == userId &&
+        isConversationParticipant(conversationId) &&
         isValidChatAttachmentUpload();
-      allow delete: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow delete: if (isActiveUser() && request.auth.uid == userId && isConversationParticipant(conversationId)) || isAdmin();
     }
 
     // Parcel / Ride / Worksite Dispute Evidence Photos
@@ -206,7 +237,7 @@ service firebase.storage {
           )
         )
       );
-      allow create, update: if isSignedIn() &&
+      allow create, update: if isActiveUser() &&
         request.auth.uid == userId &&
         isValidImageUpload();
       allow delete: if isAdmin();
