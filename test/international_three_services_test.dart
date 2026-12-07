@@ -449,6 +449,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byKey(const ValueKey('parcel_step_3')), findsOneWidget);
+        await tester.ensureVisible(
+            find.byKey(const ValueKey('send_parcel_prohibited_checkbox')));
+        await tester.tap(
+            find.byKey(const ValueKey('send_parcel_prohibited_checkbox')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('send_parcel_submit_btn')));
         await tester.pumpAndSettle();
 
@@ -550,6 +555,11 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('send_parcel_next_2')));
         await tester.pumpAndSettle();
 
+        await tester.ensureVisible(
+            find.byKey(const ValueKey('send_parcel_prohibited_checkbox')));
+        await tester.tap(
+            find.byKey(const ValueKey('send_parcel_prohibited_checkbox')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('send_parcel_submit_btn')));
         await tester.pumpAndSettle();
 
