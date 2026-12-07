@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
@@ -77,7 +78,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
   final TextEditingController _receiverPhoneController = TextEditingController(
     text: _isLiveMode ? '' : '+974 66123456',
   );
-  bool _agreedProhibited = true;
+  bool _agreedProhibited = false;
   bool _isSubmitting = false;
   String? _receiverNameError;
   String? _receiverPhoneError;
@@ -806,6 +807,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       : 'Proposed Delivery Fee for Traveler (QAR)',
                   hint: '25',
                   keyboardType: TextInputType.number,
+                  inputFormatters: [LengthLimitingTextInputFormatter(6)],
                 ),
               ],
             ),
@@ -1199,6 +1201,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 MashwarTextField(
                   key: const ValueKey('parcel_custom_size_input'),
                   controller: _customSizeController,
+                  inputFormatters: [LengthLimitingTextInputFormatter(100)],
                   label: isAr
                       ? 'حدد الأبعاد أو طبيعة التغليف *'
                       : 'Specify Custom Dimensions / Type *',
@@ -1276,6 +1279,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
               const SizedBox(height: 12),
               MashwarTextField(
                 controller: _descController,
+                inputFormatters: [LengthLimitingTextInputFormatter(300)],
                 label: isAr ? 'وصف الطرد أو الغرض' : 'Parcel Description',
                 hint: isAr
                     ? 'مثال: ظرف مستندات، حقيبة شخصية...'
@@ -1293,6 +1297,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       hint: '2.0',
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [LengthLimitingTextInputFormatter(6)],
                       errorText: _weightError,
                     ),
                   ),
@@ -1304,6 +1309,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           isAr ? 'القيمة المصرّح بها (ر.ق)' : 'Declared Value (QAR)',
                       hint: '250',
                       keyboardType: TextInputType.number,
+                      inputFormatters: [LengthLimitingTextInputFormatter(7)],
                       errorText: _valueError,
                     ),
                   ),
@@ -1343,6 +1349,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
               const SizedBox(height: 12),
               MashwarTextField(
                 controller: _receiverNameController,
+                inputFormatters: [LengthLimitingTextInputFormatter(120)],
                 label: isAr ? 'اسم المستلم بالكامل' : 'Recipient Full Name',
                 hint: isAr ? 'الاسم الثنائي أو الثلاثي' : 'Full Name',
                 errorText: _receiverNameError,
@@ -1350,6 +1357,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
               const SizedBox(height: 12),
               MashwarTextField(
                 controller: _receiverPhoneController,
+                inputFormatters: [LengthLimitingTextInputFormatter(20)],
                 label: isAr
                     ? 'رقم جوال المستلم (يقبل الأرقام الدولية +)'
                     : 'Recipient Phone (International + supported)',
@@ -1478,6 +1486,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
               Row(
                 children: [
                   Checkbox(
+                    key: const ValueKey('send_parcel_prohibited_checkbox'),
                     value: _agreedProhibited,
                     activeColor: AppColors.teal,
                     onChanged: (val) =>

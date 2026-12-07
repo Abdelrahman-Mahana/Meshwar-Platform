@@ -49,6 +49,39 @@ class _DateTimePickerSheetState extends State<DateTimePickerSheet> {
   final List<String> _timesAr = ['أي وقت', 'صباحاً 5-12', 'ظهراً 12-4', 'مساءً 4-9'];
   final List<String> _timesEn = ['Any time', 'Morning 5-12', 'Afternoon 12-4', 'Evening 4-9'];
 
+  bool get _isTodaySelected => _day == _daysAr[0] || _day == _daysEn[0];
+
+  /// Returns `true` when [slotIndex] has already ended for Today.
+  /// - 0: Any time (always available)
+  /// - 1: Morning 5-12 (past once hour >= 12)
+  /// - 2: Afternoon 12-4 (past once hour >= 16)
+  /// - 3: Evening 4-9 (past once hour >= 21)
+  bool _isPastTimeSlotForToday(int slotIndex, DateTime now) {
+    if (!_isTodaySelected || slotIndex == 0) return false;
+    switch (slotIndex) {
+      case 1:
+        return now.hour >= 12;
+      case 2:
+        return now.hour >= 16;
+      case 3:
+        return now.hour >= 21;
+      default:
+        return false;
+    }
+  }
+
+  void _resetTimeIfPastForToday() {
+    if (!_isTodaySelected) return;
+    final now = DateTime.now();
+    for (var i = 1; i < _timesAr.length; i++) {
+      if ((_time == _timesAr[i] || _time == _timesEn[i]) &&
+          _isPastTimeSlotForToday(i, now)) {
+        _time = _timesAr[0];
+        break;
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -71,6 +104,7 @@ class _DateTimePickerSheetState extends State<DateTimePickerSheet> {
     ];
     _day = widget.selectedDay;
     _time = widget.selectedTime;
+    _resetTimeIfPastForToday();
   }
 
   Future<void> _pickCustomDate(bool isAr) async {
@@ -141,7 +175,10 @@ class _DateTimePickerSheetState extends State<DateTimePickerSheet> {
                               if (isOther) {
                                 _pickCustomDate(isAr);
                               } else {
-                                setState(() => _day = dayVal);
+                                setState(() {
+                                  _day = dayVal;
+                                  _resetTimeIfPastForToday();
+                                });
                               }
                             },
                           ),
@@ -159,12 +196,18 @@ class _DateTimePickerSheetState extends State<DateTimePickerSheet> {
                     runSpacing: 8,
                     children: List.generate(times.length, (index) {
                       final timeVal = _timesAr[index];
-                      final isSelected = _time == timeVal || _time == _timesEn[index];
-                      return MashwarChip(
+                      final isPast = _isPastTimeSlotForToday(index, DateTime.now());
+                      final isSelected =
+                          !isPast && (_time == timeVal || _time == _timesEn[index]);
+                      final chip = MashwarChip(
+                        key: ValueKey('date_time_slot_$index'),
                         label: times[index],
                         isSelected: isSelected,
-                        onTap: () => setState(() => _time = timeVal),
+                        onTap: isPast ? null : () => setState(() => _time = timeVal),
                       );
+                      return isPast
+                          ? Opacity(opacity: 0.42, child: chip)
+                          : chip;
                     }),
                   ),
                   const SizedBox(height: AppDimens.space32),

@@ -1330,20 +1330,40 @@ class MashwarServicePillarIcon extends StatelessWidget {
   final double size;
   final bool showSurface;
 
-  (Color accent, Color surface, String labelEn) _tokens() {
+  (Color accent, Color surface, String labelEn, String labelAr) _tokens() {
     switch (pillar) {
       case MashwarServicePillar.sharedTrips:
-        return (AppColors.navy, AppColors.sand, 'Shared Trips');
+        return (
+          AppColors.navy,
+          AppColors.sand,
+          'Shared Trips',
+          'الرحلات التشاركية',
+        );
       case MashwarServicePillar.routeParcels:
-        return (AppColors.goldDark, AppColors.goldSurface, 'Parcels on Route');
+        return (
+          AppColors.goldDark,
+          AppColors.goldSurface,
+          'Parcels on Route',
+          'الطرود على الطريق',
+        );
       case MashwarServicePillar.smartSupply:
-        return (AppColors.teal, AppColors.tealSurface, 'Smart Supply');
+        return (
+          AppColors.teal,
+          AppColors.tealSurface,
+          'Smart Supply',
+          'التوريد الذكي',
+        );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final (accent, surface, labelEn) = _tokens();
+    final (accent, surface, labelEn, labelAr) = _tokens();
+    final locale = Localizations.maybeLocaleOf(context);
+    final isAr = locale != null
+        ? locale.languageCode == 'ar'
+        : Directionality.maybeOf(context) == TextDirection.rtl;
+    final label = isAr ? labelAr : labelEn;
     final innerSize = showSurface ? size * 0.64 : size;
     final vector = SizedBox.square(
       dimension: innerSize,
@@ -1353,11 +1373,11 @@ class MashwarServicePillarIcon extends StatelessWidget {
     );
 
     if (!showSurface) {
-      return Semantics(label: labelEn, child: vector);
+      return Semantics(label: label, child: vector);
     }
 
     return Semantics(
-      label: labelEn,
+      label: label,
       child: Container(
         width: size,
         height: size,

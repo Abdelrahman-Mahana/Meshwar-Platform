@@ -24,7 +24,9 @@ class AdminLoginScreen extends StatefulWidget {
 class _AdminLoginScreenState extends State<AdminLoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final FocusNode _passwordFocusNode = FocusNode();
   bool _hasError = false;
+  String? _validationError;
   int _remainingAttempts = 5;
   DateTime? _lockoutUntil;
   bool _isLoading = false;
@@ -37,13 +39,18 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
   Future<void> _handleLogin() async {
     if (_isLoading) return;
+    final isAr = context.read<SettingsProvider>().isArabic;
     if (_isLockedOut) {
-      setState(() => _hasError = true);
+      setState(() {
+        _validationError = null;
+        _hasError = true;
+      });
       return;
     }
     if (_lockoutUntil != null && !DateTime.now().isBefore(_lockoutUntil!)) {
@@ -55,8 +62,20 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
+      final msg = email.isEmpty && password.isEmpty
+          ? (isAr
+              ? 'يرجى إدخال البريد الإلكتروني وكلمة المرور.'
+              : 'Please enter your admin email and password.')
+          : (email.isEmpty
+              ? (isAr
+                  ? 'يرجى إدخال البريد الإلكتروني الإداري.'
+                  : 'Please enter your admin email address.')
+              : (isAr
+                  ? 'يرجى إدخال كلمة المرور.'
+                  : 'Please enter your password.'));
       setState(() {
         _isLoading = false;
+        _validationError = msg;
         _hasError = true;
       });
       return;
@@ -64,6 +83,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
     setState(() {
       _isLoading = true;
+      _validationError = null;
       _hasError = false;
     });
 
@@ -111,6 +131,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     setState(() {
       _emailController.text = 'dev-staff@mashwar.qa';
       _passwordController.text = 'dev-mock-only';
+      _validationError = null;
       _hasError = false;
     });
     context.read<AdminProvider>().setActiveRole(role);
@@ -410,14 +431,15 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            _isLockedOut
-                                ? (isAr
-                                    ? 'تم تجاوز الحد المسموح من المحاولات. يرجى الانتظار 30 ثانية ثم إعادة المحاولة.'
-                                    : 'Too many failed attempts. Please wait 30 seconds before trying again.')
-                                : (context.watch<AdminProvider>().authError ??
-                                    (isAr
-                                        ? 'بيانات الدخول غير صحيحة أو الحساب غير مخوّل. باقي $_remainingAttempts محاولات'
-                                        : 'Invalid credentials or inactive staff access. $_remainingAttempts attempts remaining')),
+                            _validationError ??
+                                (_isLockedOut
+                                    ? (isAr
+                                        ? 'تم تجاوز الحد المسموح من المحاولات. يرجى الانتظار 30 ثانية ثم إعادة المحاولة.'
+                                        : 'Too many failed attempts. Please wait 30 seconds before trying again.')
+                                    : (context.watch<AdminProvider>().authError ??
+                                        (isAr
+                                            ? 'بيانات الدخول غير صحيحة أو الحساب غير مخوّل. باقي $_remainingAttempts محاولات'
+                                            : 'Invalid credentials or inactive staff access. $_remainingAttempts attempts remaining'))),
                             style: AppTypography.label(color: AppColors.danger).copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -429,11 +451,20 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 Text(isAr ? 'البريد الإلكتروني الإداري' : 'Admin Email', style: AppTypography.label(color: t.textPrimary).copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 TextField(
+                  key: const ValueKey('admin_login_email_input'),
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   textDirection: TextDirection.ltr,
-                  onSubmitted: (_) => _handleLogin(),
+                  onChanged: (_) {
+                    if (_validationError != null) {
+                      setState(() {
+                        _validationError = null;
+                        _hasError = false;
+                      });
+                    }
+                  },
+                  onSubmitted: (_) => _passwordFocusNode.requestFocus(),
                   style: AppTypography.body(color: t.textPrimary),
                   decoration: InputDecoration(
                     hintText: 'staff@mashwar.qa',
@@ -450,10 +481,20 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 Text(isAr ? 'كلمة المرور' : 'Password', style: AppTypography.label(color: t.textPrimary).copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 TextField(
+                  key: const ValueKey('admin_login_password_input'),
                   controller: _passwordController,
+                  focusNode: _passwordFocusNode,
                   obscureText: _obscurePassword,
                   textInputAction: TextInputAction.done,
                   textDirection: TextDirection.ltr,
+                  onChanged: (_) {
+                    if (_validationError != null) {
+                      setState(() {
+                        _validationError = null;
+                        _hasError = false;
+                      });
+                    }
+                  },
                   onSubmitted: (_) => _handleLogin(),
                   style: AppTypography.body(color: t.textPrimary),
                   decoration: InputDecoration(

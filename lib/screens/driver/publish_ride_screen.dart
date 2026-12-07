@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
@@ -298,6 +299,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
           if (mounted) {
             setState(() {
               _date = '$day · $time';
+              _step1Error = null;
             });
           }
         },
@@ -313,6 +315,20 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
         _step1Error = isAr
             ? 'يرجى تحديد نقطة انطلاق ووجهة مختلفتين للمسار'
             : 'Origin and destination must be different';
+      });
+      return false;
+    }
+    final parts = _date.split('·');
+    final datePart = parts.isNotEmpty ? parts.first.trim() : _date;
+    final timePart = parts.length > 1 ? parts.last.trim() : '7:30 ص';
+    final departureAt = resolveDepartureAt(datePart, timePart);
+    if (departureAt != null &&
+        departureAt
+            .isBefore(DateTime.now().subtract(const Duration(minutes: 2)))) {
+      setState(() {
+        _step1Error = isAr
+            ? 'لا يمكن اختيار وقت انطلاق في الماضي. يرجى اختيار موعد قادم.'
+            : 'Departure time cannot be in the past. Please choose an upcoming time.';
       });
       return false;
     }
@@ -778,6 +794,11 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
   }
 
   Widget _buildStep1RouteAndTime(bool isAr) {
+    final auth = context.watch<AuthProvider?>();
+    final isVerifiedDriver = auth != null &&
+        auth.user.isVerified &&
+        auth.user.idVerificationStatus == IdVerificationStatus.verified;
+    final showKycBanner = auth != null && !isVerifiedDriver;
     final quickTimes = isAr
         ? [
             'اليوم · مساءً 6:00 م',
@@ -796,6 +817,94 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
       key: const ValueKey('publish_step_1'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (showKycBanner) ...[
+          Container(
+            key: const ValueKey('publish_ride_kyc_banner'),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.goldSurface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AppColors.goldDark.withValues(alpha: 0.45),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.verified_user_outlined,
+                      color: AppColors.navy,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isAr
+                                ? 'مطلوب توثيق الهوية (QID) قبل نشر الرحلة'
+                                : 'Driver KYC Verification Required',
+                            style: AppTypography.label(color: AppColors.navy)
+                                .copyWith(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            isAr
+                                ? 'أكمل توثيق البطاقة القطرية (QID) الآن حتى تتمكن من نشر رحلتك فوراً بعد إكمال الخطوات.'
+                                : 'Verify your Qatar ID (QID) first so your trip can be published without interruption.',
+                            style: AppTypography.bodySmall(
+                              color: AppColors.textSecondary,
+                            ).copyWith(fontSize: 12, height: 1.4),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: ElevatedButton.icon(
+                    key: const ValueKey('publish_ride_kyc_verify_btn'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.navy,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const IdVerificationScreen(isOnboarding: false),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.badge_outlined, size: 16),
+                    label: Text(
+                      isAr ? 'توثيق الهوية الآن' : 'Verify QID Now',
+                      style: AppTypography.label(color: Colors.white)
+                          .copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
         if (_step1Error != null) ...[
           Container(
             padding: const EdgeInsets.all(12),
@@ -1082,6 +1191,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 MashwarTextField(
                   key: const ValueKey('publish_custom_flex_input'),
                   controller: _customFlexController,
+                  inputFormatters: [LengthLimitingTextInputFormatter(80)],
                   label: isAr
                       ? 'حدد مرونة وقت الانطلاق'
                       : 'Specify Departure Flexibility',
@@ -1205,6 +1315,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                     : 'Seat Contribution (5 - 2000 QAR)',
                 hint: '35',
                 keyboardType: TextInputType.number,
+                inputFormatters: [LengthLimitingTextInputFormatter(6)],
                 errorText: _priceError,
               ),
               const SizedBox(height: 8),
@@ -1362,6 +1473,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   MashwarTextField(
                     key: const ValueKey('publish_custom_parcel_size_input'),
                     controller: _customParcelSizeController,
+                    inputFormatters: [LengthLimitingTextInputFormatter(100)],
                     label: isAr
                         ? 'حدد نوع أو حجم الطرود المسموحة في سيارتك'
                         : 'Specify Custom Package Size Accepted',
@@ -1378,6 +1490,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                       : 'Parcel Delivery Fee Along Route (QAR)',
                   hint: '25',
                   keyboardType: TextInputType.number,
+                  inputFormatters: [LengthLimitingTextInputFormatter(6)],
                   errorText: _parcelFeeError,
                 ),
                 const SizedBox(height: 8),
@@ -1579,6 +1692,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
               const SizedBox(height: 10),
               MashwarTextField(
                 controller: _notesController,
+                inputFormatters: [LengthLimitingTextInputFormatter(500)],
                 label: isAr
                     ? 'ملاحظات إضافية للركاب أو مرسلي الطرود (اختياري)'
                     : 'Trip & Parcel Notes (Optional)',

@@ -1,4 +1,7 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
@@ -75,8 +78,38 @@ Future<String?> initializeMashwarStartup({
   return 'Configuration error: USE_FIREBASE=false requires USE_DEV_MOCKS=true in development mode, or omit USE_FIREBASE to connect to Firebase.';
 }
 
+/// Configures structured global error capture for Flutter framework and
+/// uncaught platform/async errors across consumer and admin entrypoints.
+void configureMashwarErrorHandlers({required String entrypoint}) {
+  final previousFlutterHandler = FlutterError.onError;
+  FlutterError.onError = (FlutterErrorDetails details) {
+    debugPrint(
+      '[MASHWAR][$entrypoint][FlutterError] '
+      'library=${details.library ?? "unknown"} '
+      'context=${details.context?.toDescription() ?? "none"} '
+      'exception=${details.exceptionAsString()}',
+    );
+    if (!kReleaseMode) {
+      if (previousFlutterHandler != null) {
+        previousFlutterHandler(details);
+      } else {
+        FlutterError.presentError(details);
+      }
+    }
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    debugPrint(
+      '[MASHWAR][$entrypoint][PlatformError] '
+      'error=$error\n$stack',
+    );
+    return true;
+  };
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureMashwarErrorHandlers(entrypoint: 'consumer');
 
   final startupError = await initializeMashwarStartup();
   final authProvider = AuthProvider();
@@ -384,7 +417,7 @@ class _MashwarAppState extends State<MashwarApp> {
               );
 
           final Widget homeWidget;
-          if (_startupError != null && !openAdminAtBoot) {
+          if (_startupError != null) {
             homeWidget = ServiceUnavailableScreen(
               errorDetails: _startupError!,
               isRetrying: _isRetrying,
@@ -429,6 +462,12 @@ class _MashwarAppState extends State<MashwarApp> {
               '/admin': (_) => const AdminShell(),
               '/admin-login': (_) => const AdminLoginScreen(),
             },
+            onUnknownRoute: (settings) => MaterialPageRoute(
+              settings: settings,
+              builder: (_) => MashwarNotFoundScreen(
+                routeName: settings.name,
+              ),
+            ),
             home: homeWidget,
           );
         },
@@ -558,6 +597,141 @@ class ServiceUnavailableScreen extends StatelessWidget {
                             : const Icon(Icons.refresh_rounded, size: 20),
                         label: Text(
                           isAr ? 'إعادة المحاولة' : 'Retry',
+                          style: AppTypography.button(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Clean localized 404 screen rendered by [MashwarApp]'s `onUnknownRoute`
+/// when a user navigates to an unrecognized deep link or route path.
+class MashwarNotFoundScreen extends StatelessWidget {
+  final String? routeName;
+
+  const MashwarNotFoundScreen({
+    super.key,
+    this.routeName,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isAr = context.isArabic;
+
+    return Scaffold(
+      key: const ValueKey('mashwar_not_found_screen'),
+      backgroundColor: AppColors.sand,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Padding(
+              padding: const EdgeInsets.all(AppDimens.space24),
+              child: Container(
+                padding: const EdgeInsets.all(AppDimens.space24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.slateBorder),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.navy.withValues(alpha: 0.08),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const BrandLogo(fontSize: 30),
+                    const SizedBox(height: AppDimens.space20),
+                    Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: AppColors.slateBg,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.slateBorder),
+                      ),
+                      child: const Icon(
+                        Icons.explore_off_rounded,
+                        color: AppColors.navy,
+                        size: 30,
+                      ),
+                    ),
+                    const SizedBox(height: AppDimens.space16),
+                    Text(
+                      isAr ? 'الصفحة غير موجودة (404)' : 'Page Not Found (404)',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.title(color: AppColors.navy),
+                    ),
+                    const SizedBox(height: AppDimens.space8),
+                    Text(
+                      isAr
+                          ? 'الرابط الذي حاولت الوصول إليه غير متوفر أو تم نقله.'
+                          : 'The route you requested does not exist or has been moved.',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodySecondary(),
+                    ),
+                    if (routeName != null && routeName!.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppDimens.space10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.slateBg,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.slateBorder),
+                        ),
+                        child: Text(
+                          routeName!,
+                          textDirection: TextDirection.ltr,
+                          style: AppTypography.label(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppDimens.space20),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton.icon(
+                        key: const ValueKey('not_found_home_cta'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.navy,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () {
+                          final nav = Navigator.of(context);
+                          if (nav.canPop()) {
+                            nav.popUntil((route) => route.isFirst);
+                          } else {
+                            nav.pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (_) => const SplashScreen(),
+                              ),
+                              (_) => false,
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.home_rounded, size: 20),
+                        label: Text(
+                          isAr ? 'العودة إلى الرئيسية' : 'Back to Home',
                           style: AppTypography.button(color: Colors.white),
                         ),
                       ),

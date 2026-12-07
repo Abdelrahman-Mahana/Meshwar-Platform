@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
@@ -110,6 +111,18 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
+    if (_isRegister) {
+      final fullName = _fullNameController.text.trim();
+      if (fullName.length < 2) {
+        setState(() {
+          _validationError = isAr
+              ? 'يرجى إدخال الاسم الكامل (حرفان على الأقل).'
+              : 'Please enter your full name (at least 2 characters).';
+        });
+        return;
+      }
+    }
+
     final emailErr = AuthProvider.validateEmail(email);
     if (emailErr != null) {
       setState(() {
@@ -145,15 +158,6 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
     final normalizedPhone =
         rawPhone.isNotEmpty ? _normalizeDigits(rawPhone) : '';
     final confirmPassword = _confirmPasswordController.text;
-
-    if (fullName.length < 2) {
-      setState(() {
-        _validationError = isAr
-            ? 'يرجى إدخال الاسم الكامل (حرفان على الأقل).'
-            : 'Please enter your full name (at least 2 characters).';
-      });
-      return;
-    }
 
     if (rawPhone.isNotEmpty) {
       final phoneErr = AuthProvider.validateQatarPhone(normalizedPhone);
@@ -514,6 +518,9 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         key: const ValueKey('auth_fullname_input'),
                         controller: _fullNameController,
                         textInputAction: TextInputAction.next,
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(120),
+                        ],
                         style: AppTypography.body(),
                         decoration: _buildFieldDecoration(
                           hintText: isAr ? 'م. فهد المري' : 'Alex Morgan',
@@ -540,6 +547,9 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           controller: _phoneController,
                           keyboardType: TextInputType.phone,
                           textInputAction: TextInputAction.next,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(20),
+                          ],
                           style: AppTypography.body(),
                           decoration: _buildFieldDecoration(
                             hintText: '55123456',
@@ -566,9 +576,12 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(100),
+                        ],
                         style: AppTypography.body(),
                         decoration: _buildFieldDecoration(
-                          hintText: 'name@mashwar.app',
+                          hintText: 'name@mashwar.qa',
                           prefixIcon: Icons.mail_outline_rounded,
                         ),
                         onChanged: (_) {
@@ -590,6 +603,9 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         key: const ValueKey('auth_password_input'),
                         controller: _passwordController,
                         obscureText: _obscurePassword,
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(128),
+                        ],
                         textInputAction: _isRegister
                             ? TextInputAction.next
                             : TextInputAction.done,
@@ -633,6 +649,9 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           key: const ValueKey('auth_confirm_password_input'),
                           controller: _confirmPasswordController,
                           obscureText: _obscurePassword,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(128),
+                          ],
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) => _handleSubmit(context, isAr),
                           style: AppTypography.body(),

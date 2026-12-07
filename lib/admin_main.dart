@@ -8,7 +8,11 @@ import 'core/config/app_environment.dart';
 import 'core/constants/app_colors.dart';
 import 'core/localization/app_strings.dart';
 import 'core/theme/app_theme.dart';
-import 'main.dart' show ServiceUnavailableScreen, initializeMashwarStartup;
+import 'main.dart'
+    show
+        ServiceUnavailableScreen,
+        configureMashwarErrorHandlers,
+        initializeMashwarStartup;
 import 'screens/admin/admin_login_screen.dart';
 import 'screens/admin/admin_shell.dart';
 import 'state/admin_provider.dart';
@@ -16,6 +20,7 @@ import 'state/settings_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureMashwarErrorHandlers(entrypoint: 'admin');
 
   final startupError = await initializeMashwarStartup();
   final adminProvider = AdminProvider();

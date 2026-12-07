@@ -170,6 +170,7 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
         ..display = 'block'
         ..backgroundColor = 'transparent'
         ..pointerEvents = widget.interactive ? 'auto' : 'none';
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
       iframe.setAttribute('allowfullscreen', 'true');
       iframe.setAttribute('loading', 'eager');
       iframe.setAttribute('title', 'MASHWAR Interactive Live Map');
@@ -196,8 +197,10 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
     if (!mounted) return;
     final event = rawEvent as web.MessageEvent;
     final expectedOrigin = web.window.location.origin;
-    if (expectedOrigin.isNotEmpty &&
-        expectedOrigin != 'null' &&
+    if (event.origin.isEmpty ||
+        event.origin == 'null' ||
+        expectedOrigin.isEmpty ||
+        expectedOrigin == 'null' ||
         event.origin != expectedOrigin) {
       return;
     }
@@ -231,8 +234,8 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
     final contentWin = _iframe?.contentWindow;
     if (contentWin == null) return;
     final origin = web.window.location.origin;
-    final targetOrigin =
-        (origin.isNotEmpty && origin != 'null') ? origin : '*';
+    if (origin.isEmpty || origin == 'null') return;
+    final targetOrigin = origin;
     final envelope = <String, Object?>{
       'type': 'mw_command',
       'ch': _channelId,

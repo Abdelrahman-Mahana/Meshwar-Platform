@@ -1141,6 +1141,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 TextField(
                   key: const ValueKey('create_custom_category_input'),
                   controller: _customCategoryController,
+                  inputFormatters: [LengthLimitingTextInputFormatter(80)],
                   decoration: _cleanInputDecoration(
                     hintText: isAr
                         ? 'مثال: صيانة تكييف، مستلزمات زراعية، قطع غيار مولدات...'
@@ -1165,6 +1166,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
               TextField(
                 key: const ValueKey('create_step1_title'),
                 controller: _titleController,
+                inputFormatters: [LengthLimitingTextInputFormatter(160)],
                 decoration: _cleanInputDecoration(
                   hintText: isAr
                       ? 'مثال: قواطع كهربائية 32A ووصلات نحاسية'
@@ -1186,6 +1188,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 key: const ValueKey('create_step1_desc'),
                 controller: _descriptionController,
                 maxLines: 3,
+                inputFormatters: [LengthLimitingTextInputFormatter(2000)],
                 decoration: _cleanInputDecoration(
                   hintText: isAr
                       ? 'اذكر الماركة أو المقاس أو رقم القطعة المطلوب بدقة...'
@@ -1215,6 +1218,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                           keyboardType: TextInputType.number,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(6),
                           ],
                           decoration: _cleanInputDecoration(hintText: '1'),
                           onChanged: (_) {
@@ -1261,6 +1265,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 TextField(
                   key: const ValueKey('create_custom_unit_input'),
                   controller: _customUnitController,
+                  inputFormatters: [LengthLimitingTextInputFormatter(40)],
                   decoration: _cleanInputDecoration(
                     labelText:
                         isAr ? 'اكتب الوحدة المخصصة *' : 'Custom Unit *',
@@ -1436,6 +1441,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 key: const ValueKey('create_step1_photo'),
                 controller: _referencePhotoController,
                 keyboardType: TextInputType.url,
+                inputFormatters: [LengthLimitingTextInputFormatter(500)],
                 decoration: _cleanInputDecoration(
                   hintText: isAr
                       ? 'أو الصق رابط الصورة المرجعية (https://...)'
@@ -1625,6 +1631,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
               TextField(
                 key: const ValueKey('create_step2_pickup'),
                 controller: _pickupController,
+                inputFormatters: [LengthLimitingTextInputFormatter(300)],
                 decoration: _cleanInputDecoration(
                   hintText: isAr
                       ? 'مثال: المنطقة الصناعية - شارع 10، مستودع الكهرباء'
@@ -1704,6 +1711,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 TextField(
                   key: const ValueKey('create_custom_area_input'),
                   controller: _customAreaController,
+                  inputFormatters: [LengthLimitingTextInputFormatter(100)],
                   decoration: _cleanInputDecoration(
                     labelText: isAr
                         ? 'اكتب اسم المنطقة أو المشروع *'
@@ -1732,6 +1740,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
               TextField(
                 key: const ValueKey('create_step2_dropoff'),
                 controller: _dropoffController,
+                inputFormatters: [LengthLimitingTextInputFormatter(300)],
                 decoration: _cleanInputDecoration(
                   hintText: isAr
                       ? 'مثال: مشروع مارينا لوسيل - بوابة المقاولين رقم 3'
@@ -1756,6 +1765,9 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                         TextField(
                           key: const ValueKey('create_step2_contact_name'),
                           controller: _siteContactNameController,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(120),
+                          ],
                           decoration: _cleanInputDecoration(
                             hintText: isAr ? 'م. فهد' : 'Eng. Fahad',
                           ),
@@ -1776,6 +1788,9 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                           key: const ValueKey('create_step2_contact_phone'),
                           controller: _siteContactPhoneController,
                           keyboardType: TextInputType.phone,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(20),
+                          ],
                           decoration: _cleanInputDecoration(
                             hintText: '55112233',
                           ),
@@ -1886,6 +1901,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 controller: _estimatedItemsQarController,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [LengthLimitingTextInputFormatter(10)],
                 decoration: _cleanInputDecoration(
                   hintText: '180',
                   suffixText: isAr ? 'ر.ق' : 'QAR',
@@ -1910,6 +1926,9 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                           controller: _maxCapQarController,
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(10),
+                          ],
                           decoration: _cleanInputDecoration(
                             hintText: '220',
                             suffixText: isAr ? 'ر.ق' : 'QAR',
@@ -1933,6 +1952,9 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                           controller: _deliveryFeeQarController,
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(10),
+                          ],
                           decoration: _cleanInputDecoration(
                             hintText: '45',
                             suffixText: isAr ? 'ر.ق' : 'QAR',
@@ -2096,6 +2118,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 key: const ValueKey('create_step3_notes'),
                 controller: _instructionsController,
                 maxLines: 2,
+                inputFormatters: [LengthLimitingTextInputFormatter(2000)],
                 decoration: _cleanInputDecoration(
                   hintText: isAr
                       ? 'مثال: الاتصال قبل الوصول بـ 10 دقائق لتجهيز تصريح الدخول...'

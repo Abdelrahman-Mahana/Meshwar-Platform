@@ -11,6 +11,7 @@ import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
+import '../account/legal_and_backend_screens.dart';
 import '../main_nav_shell.dart';
 import 'email_input_screen.dart';
 import 'phone_input_screen.dart';
@@ -620,13 +621,117 @@ class WelcomeScreen extends StatelessWidget {
           ],
 
           const SizedBox(height: 16),
-          Text(
-            isAr
-                ? 'بالمتابعة أنت توافق على شروط الاستخدام وسياسة الخصوصية'
-                : 'By continuing, you agree to Terms of Service & Privacy Policy',
+          Text.rich(
+            TextSpan(
+              style: AppTypography.bodySmall(color: AppColors.textSecondary)
+                  .copyWith(fontSize: 11.5),
+              children: isAr
+                  ? [
+                      const TextSpan(text: 'بالمتابعة أنت توافق على '),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: GestureDetector(
+                          key: const ValueKey('welcome_terms_link'),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const LegalComplianceScreen(
+                                initialTabIndex: 0,
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            'شروط الاستخدام',
+                            style: AppTypography.bodySmall(
+                              color: AppColors.navy,
+                            ).copyWith(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const TextSpan(text: ' و '),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: GestureDetector(
+                          key: const ValueKey('welcome_privacy_link'),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const LegalComplianceScreen(
+                                initialTabIndex: 1,
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            'سياسة الخصوصية',
+                            style: AppTypography.bodySmall(
+                              color: AppColors.navy,
+                            ).copyWith(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ]
+                  : [
+                      const TextSpan(text: 'By continuing, you agree to '),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: GestureDetector(
+                          key: const ValueKey('welcome_terms_link'),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const LegalComplianceScreen(
+                                initialTabIndex: 0,
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            'Terms of Service',
+                            style: AppTypography.bodySmall(
+                              color: AppColors.navy,
+                            ).copyWith(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const TextSpan(text: ' & '),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: GestureDetector(
+                          key: const ValueKey('welcome_privacy_link'),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const LegalComplianceScreen(
+                                initialTabIndex: 1,
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            'Privacy Policy',
+                            style: AppTypography.bodySmall(
+                              color: AppColors.navy,
+                            ).copyWith(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+            ),
             textAlign: TextAlign.center,
-            style: AppTypography.bodySmall(color: AppColors.textSecondary)
-                .copyWith(fontSize: 11.5),
           ),
         ],
       ),

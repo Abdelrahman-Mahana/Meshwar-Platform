@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -1813,6 +1814,9 @@ class _ChatScreenState extends State<ChatScreen> {
                                   controller: _msgController,
                                   minLines: 1,
                                   maxLines: 4,
+                                  inputFormatters: [
+                                    LengthLimitingTextInputFormatter(2000),
+                                  ],
                                   textInputAction: TextInputAction.send,
                                   style: AppTypography.body().copyWith(
                                     fontSize: 14,
