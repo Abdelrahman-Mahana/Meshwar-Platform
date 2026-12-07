@@ -27,8 +27,12 @@ import {
   BusinessProfileDoc,
   CreateWorkRequestInput,
   DomainError,
+  PARCEL_OTP_TYPES,
   PAYMENT_METHODS,
   PROVIDER_APPROVAL_STATUSES,
+  ParcelDoc,
+  ParcelOtpType,
+  ParcelSecretDoc,
   PaymentMethod,
   ProviderApprovalStatus,
   ProviderProfileDoc,
@@ -36,10 +40,14 @@ import {
   RatingDoc,
   RecordPaymentStatusInput,
   RequestEventDoc,
+  SetUserAccountStatusInput,
   SubmitRequestRatingInput,
   SubmitWorkOfferInput,
   TransitionWorkRequestStatusInput,
+  USER_ACCOUNT_STATUSES,
+  UserAccountStatus,
   VerifyHandoverAndCompleteInput,
+  VerifyParcelOtpInput,
   WithdrawWorkOfferInput,
   WorkOfferDoc,
   WorkRequestDoc,
@@ -54,6 +62,8 @@ export interface HandlerDeps {
   randomBytes?: (size: number) => Buffer;
   deleteDoc?: (collection: string, id: string) => Promise<void>;
   deleteAuthUser?: (uid: string) => Promise<void>;
+  updateAuthUser?: (uid: string, props: { disabled: boolean }) => Promise<void>;
+  revokeAuthRefreshTokens?: (uid: string) => Promise<void>;
 }
 
 export interface DeleteUserAccountInput {
@@ -88,6 +98,12 @@ const PROVIDER_REVIEW_ADMIN_ROLES: ReadonlySet<AdminRole> = new Set<AdminRole>([
   'reviewAdmin',
   'compliance',
   'operations',
+]);
+
+const ACCOUNT_STATUS_ADMIN_ROLES: ReadonlySet<AdminRole> = new Set<AdminRole>([
+  'superAdmin',
+  'admin',
+  'supportAdmin',
 ]);
 
 function requireAuthUid(context: AuthContext): string {
@@ -2007,5 +2023,369 @@ export async function deleteUserAccount(
     auditLogId,
     authUserDeleted,
     deletedAtUtc: nowIso,
+  };
+}
+
+function timingSafeEqualNormalized(a: string, b: string): boolean {
+  const left = Buffer.from(a.trim().toUpperCase(), 'utf8');
+  const right = Buffer.from(b.trim().toUpperCase(), 'utf8');
+  if (left.length === 0 || left.length !== right.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(left, right);
+}
+
+/**
+ * QA-SEC-08: Admin-only user account status management (`active` | `suspended` | `banned`).
+ * - Verifies caller has an active `admin_staff` record with role in
+ *   `superAdmin`, `admin`, or `supportAdmin`.
+ * - Atomically updates `users/{targetUid}.accountStatus` + `suspensionReason`
+ *   and records an immutable `admin_audit_logs` entry.
+ * - Calls Firebase Auth Admin SDK `updateUser(uid, { disabled: status !== 'active' })`
+ *   and `revokeRefreshTokens(uid)` when suspending or banning.
+ */
+export async function setUserAccountStatus(
+  store: DataStore,
+  context: AuthContext,
+  input: SetUserAccountStatusInput,
+  deps?: HandlerDeps,
+): Promise<{
+  targetUid: string;
+  previousStatus: string;
+  accountStatus: UserAccountStatus;
+  authDisabled: boolean;
+  refreshTokensRevoked: boolean;
+  auditLogId: string;
+  updatedAtUtc: string;
+}> {
+  const adminUid = requireAuthUid(context);
+  const rawTargetUid = input.targetUid ?? input.uid ?? input.userId;
+  const targetUid = requireNonEmptyString(rawTargetUid, 'targetUid', 1, 128);
+
+  const rawStatus = input.status ?? input.accountStatus;
+  if (
+    typeof rawStatus !== 'string' ||
+    !(USER_ACCOUNT_STATUSES as readonly string[]).includes(rawStatus)
+  ) {
+    throw new DomainError(
+      'invalid-argument',
+      "Invalid 'status'. Allowed: 'active', 'suspended', 'banned'.",
+    );
+  }
+  const status = rawStatus as UserAccountStatus;
+  const reason = optionalString(input.reason, 'reason', 500);
+
+  if (targetUid === adminUid && status !== 'active') {
+    throw new DomainError(
+      'failed-precondition',
+      'Administrators cannot suspend or ban their own account.',
+    );
+  }
+
+  const nowIso = nowDate(deps).toISOString();
+  const auditLogId = nextId('aud', deps);
+
+  const txOutcome = await store.runTransaction(async (tx) => {
+    const admin = await resolveActiveAdmin(tx, adminUid, ACCOUNT_STATUS_ADMIN_ROLES);
+    if (!admin) {
+      throw new DomainError(
+        'permission-denied',
+        "Active admin staff with role 'superAdmin', 'admin', or 'supportAdmin' is required.",
+      );
+    }
+
+    const userDoc = await tx.get<Record<string, unknown>>('users', targetUid);
+    if (!userDoc) {
+      throw new DomainError('not-found', `User '${targetUid}' not found.`);
+    }
+
+    const previousStatus =
+      typeof userDoc.accountStatus === 'string' && userDoc.accountStatus.trim().length > 0
+        ? userDoc.accountStatus.trim()
+        : 'active';
+
+    const patch: Record<string, unknown> = {
+      accountStatus: status,
+      suspensionReason: status === 'active' ? null : reason,
+      updatedAt: nowIso,
+    };
+
+    const auditDoc: AdminAuditLogDoc = {
+      id: auditLogId,
+      adminUid,
+      adminRole: admin.role,
+      action: 'set_user_account_status',
+      targetCollection: 'users',
+      targetEntityId: targetUid,
+      previousState: {
+        accountStatus: previousStatus,
+        suspensionReason: userDoc.suspensionReason ?? null,
+      },
+      newState: {
+        accountStatus: status,
+        suspensionReason: status === 'active' ? null : reason,
+        authDisabled: status !== 'active',
+        refreshTokensRevoked: status !== 'active',
+      },
+      reason,
+      createdAt: nowIso,
+    };
+
+    await tx.update('users', targetUid, patch);
+    await tx.set('admin_audit_logs', auditLogId, auditDoc);
+
+    return { previousStatus };
+  });
+
+  const shouldDisable = status !== 'active';
+  if (deps?.updateAuthUser) {
+    await deps.updateAuthUser(targetUid, { disabled: shouldDisable });
+  }
+
+  let refreshTokensRevoked = false;
+  if (shouldDisable && deps?.revokeAuthRefreshTokens) {
+    await deps.revokeAuthRefreshTokens(targetUid);
+    refreshTokensRevoked = true;
+  }
+
+  return {
+    targetUid,
+    previousStatus: txOutcome.previousStatus,
+    accountStatus: status,
+    authDisabled: shouldDisable,
+    refreshTokensRevoked,
+    auditLogId,
+    updatedAtUtc: nowIso,
+  };
+}
+
+/**
+ * QA-SEC-01: Server-side parcel OTP verification and atomic status transition.
+ * - Verifies `pickupOtp` (`accepted` -> `handedOver`) or `deliveryOtp`
+ *   (`handedOver` | `inTransit` -> `delivered`) against `parcel_secrets/{parcelId}`,
+ *   falling back to `parcels/{parcelId}` for legacy documents.
+ * - Supports both salted SHA-256 hashes (`pickupOtpHash`/`pickupOtpSalt`,
+ *   `deliveryOtpHash`/`deliveryOtpSalt`) and constant-time plaintext comparison.
+ * - Tracks failed verification attempts in `parcel_secrets/{parcelId}` to prevent brute force
+ *   and syncs `parcel_tracking_public/{trackingToken}` when present.
+ */
+export async function verifyParcelOtp(
+  store: DataStore,
+  context: AuthContext,
+  input: VerifyParcelOtpInput,
+  deps?: HandlerDeps,
+): Promise<{
+  parcelId: string;
+  otpType: ParcelOtpType;
+  previousStatus: string;
+  status: 'handedOver' | 'delivered';
+  secretSource: 'parcel_secrets' | 'parcels_legacy';
+  verifiedAtUtc: string;
+}> {
+  const uid = requireAuthUid(context);
+  const parcelId = requireNonEmptyString(input.parcelId, 'parcelId', 1, 128);
+  const otp = requireNonEmptyString(input.otp ?? input.code, 'otp', 4, 8);
+
+  const rawOtpType = input.otpType ?? input.stage ?? input.type;
+  if (
+    typeof rawOtpType !== 'string' ||
+    !(PARCEL_OTP_TYPES as readonly string[]).includes(rawOtpType)
+  ) {
+    throw new DomainError(
+      'invalid-argument',
+      "Invalid 'otpType'. Allowed: 'pickup', 'delivery'.",
+    );
+  }
+  const otpType = rawOtpType as ParcelOtpType;
+
+  const now = nowDate(deps);
+  const nowIso = now.toISOString();
+
+  const txResult = await store.runTransaction(async (tx) => {
+    await assertUserNotSuspendedOrBanned(tx, uid);
+
+    const parcel = await tx.get<ParcelDoc>('parcels', parcelId);
+    if (!parcel) {
+      throw new DomainError('not-found', `Parcel '${parcelId}' not found.`);
+    }
+
+    if (parcel.driverId !== uid) {
+      throw new DomainError(
+        'permission-denied',
+        'Only the assigned carrier may verify parcel OTP.',
+      );
+    }
+
+    const expectedTargetStatus: 'handedOver' | 'delivered' =
+      otpType === 'pickup' ? 'handedOver' : 'delivered';
+
+    if (otpType === 'pickup' && parcel.status !== 'accepted') {
+      throw new DomainError(
+        'failed-precondition',
+        `Pickup OTP can only be verified when parcel status is 'accepted' (current: '${parcel.status}').`,
+      );
+    }
+    if (
+      otpType === 'delivery' &&
+      parcel.status !== 'handedOver' &&
+      parcel.status !== 'inTransit'
+    ) {
+      throw new DomainError(
+        'failed-precondition',
+        `Delivery OTP can only be verified when parcel status is 'handedOver' or 'inTransit' (current: '${parcel.status}').`,
+      );
+    }
+
+    const secret = await tx.get<ParcelSecretDoc>('parcel_secrets', parcelId);
+    const trackingToken =
+      typeof parcel.trackingToken === 'string' && parcel.trackingToken.trim().length > 0
+        ? parcel.trackingToken.trim()
+        : null;
+    const publicTracking = trackingToken
+      ? await tx.get<Record<string, unknown>>('parcel_tracking_public', trackingToken)
+      : null;
+
+    const attemptsField =
+      otpType === 'pickup' ? 'pickupAttemptsRemaining' : 'deliveryAttemptsRemaining';
+    const usedAtField = otpType === 'pickup' ? 'pickupUsedAtUtc' : 'deliveryUsedAtUtc';
+
+    if (secret) {
+      if (secret[usedAtField]) {
+        throw new DomainError(
+          'failed-precondition',
+          `Parcel ${otpType} OTP has already been verified.`,
+        );
+      }
+      if (typeof secret.expiresAtUtc === 'string' && secret.expiresAtUtc.length > 0) {
+        const expiresMs = Date.parse(secret.expiresAtUtc);
+        if (!Number.isNaN(expiresMs) && now.getTime() > expiresMs) {
+          throw new DomainError('failed-precondition', 'Parcel OTP has expired.');
+        }
+      }
+    }
+
+    const rawRemaining = secret?.[attemptsField] ?? secret?.attemptsRemaining;
+    const attemptsRemaining =
+      typeof rawRemaining === 'number' && Number.isFinite(rawRemaining)
+        ? rawRemaining
+        : HANDOVER_MAX_ATTEMPTS;
+
+    if (attemptsRemaining <= 0) {
+      throw new DomainError(
+        'failed-precondition',
+        `Parcel ${otpType} OTP verification attempts exhausted.`,
+      );
+    }
+
+    let isMatch = false;
+    let secretSource: 'parcel_secrets' | 'parcels_legacy' | null = null;
+
+    if (otpType === 'pickup') {
+      if (
+        typeof secret?.pickupOtpHash === 'string' &&
+        secret.pickupOtpHash.length > 0 &&
+        typeof secret?.pickupOtpSalt === 'string' &&
+        secret.pickupOtpSalt.length > 0
+      ) {
+        secretSource = 'parcel_secrets';
+        isMatch = verifyHandoverCodeHash(otp, secret.pickupOtpSalt, secret.pickupOtpHash);
+      } else if (typeof secret?.pickupOtp === 'string' && secret.pickupOtp.trim().length >= 4) {
+        secretSource = 'parcel_secrets';
+        isMatch = timingSafeEqualNormalized(otp, secret.pickupOtp);
+      } else if (typeof parcel.pickupOtp === 'string' && parcel.pickupOtp.trim().length >= 4) {
+        secretSource = 'parcels_legacy';
+        isMatch = timingSafeEqualNormalized(otp, parcel.pickupOtp);
+      }
+    } else {
+      if (
+        typeof secret?.deliveryOtpHash === 'string' &&
+        secret.deliveryOtpHash.length > 0 &&
+        typeof secret?.deliveryOtpSalt === 'string' &&
+        secret.deliveryOtpSalt.length > 0
+      ) {
+        secretSource = 'parcel_secrets';
+        isMatch = verifyHandoverCodeHash(otp, secret.deliveryOtpSalt, secret.deliveryOtpHash);
+      } else if (
+        typeof secret?.deliveryOtp === 'string' &&
+        secret.deliveryOtp.trim().length >= 4
+      ) {
+        secretSource = 'parcel_secrets';
+        isMatch = timingSafeEqualNormalized(otp, secret.deliveryOtp);
+      } else if (
+        typeof parcel.deliveryOtp === 'string' &&
+        parcel.deliveryOtp.trim().length >= 4
+      ) {
+        secretSource = 'parcels_legacy';
+        isMatch = timingSafeEqualNormalized(otp, parcel.deliveryOtp);
+      }
+    }
+
+    if (!secretSource) {
+      throw new DomainError(
+        'failed-precondition',
+        `Parcel ${otpType} OTP is not configured for parcel '${parcelId}'.`,
+      );
+    }
+
+    if (!isMatch) {
+      const nextAttempts = Math.max(0, attemptsRemaining - 1);
+      if (secret) {
+        await tx.update('parcel_secrets', parcelId, {
+          [attemptsField]: nextAttempts,
+          updatedAt: nowIso,
+        });
+      } else {
+        await tx.set('parcel_secrets', parcelId, {
+          parcelId,
+          [attemptsField]: nextAttempts,
+          maxAttempts: HANDOVER_MAX_ATTEMPTS,
+          updatedAt: nowIso,
+        });
+      }
+      return { matched: false as const, attemptsRemaining: nextAttempts };
+    }
+
+    await tx.update('parcels', parcelId, {
+      status: expectedTargetStatus,
+      updatedAt: nowIso,
+    });
+
+    if (secret) {
+      await tx.update('parcel_secrets', parcelId, {
+        [usedAtField]: nowIso,
+        updatedAt: nowIso,
+      });
+    }
+
+    if (trackingToken && publicTracking) {
+      await tx.update('parcel_tracking_public', trackingToken, {
+        status: expectedTargetStatus,
+        updatedAt: nowIso,
+      });
+    }
+
+    return {
+      matched: true as const,
+      previousStatus: parcel.status,
+      status: expectedTargetStatus,
+      secretSource,
+    };
+  });
+
+  if (!txResult.matched) {
+    throw new DomainError(
+      'failed-precondition',
+      `Invalid parcel ${otpType} OTP. Attempts remaining: ${txResult.attemptsRemaining}.`,
+      { attemptsRemaining: txResult.attemptsRemaining },
+    );
+  }
+
+  return {
+    parcelId,
+    otpType,
+    previousStatus: txResult.previousStatus,
+    status: txResult.status,
+    secretSource: txResult.secretSource,
+    verifiedAtUtc: nowIso,
   };
 }

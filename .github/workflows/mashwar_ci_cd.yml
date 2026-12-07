@@ -55,6 +55,15 @@ jobs:
       - name: Run Cloud Functions security test suite
         run: npm test
 
+      - name: Set up Java 21 for Firebase Emulators
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Run Firestore & Storage Rules emulator test suite
+        run: npx --yes firebase-tools emulators:exec --only firestore,storage --project demo-mashwar-qatar "npm run test:rules"
+
   build-production-bundles:
     name: Build Consumer App & Admin Command Center
     needs: [analyze-and-test, test-functions]

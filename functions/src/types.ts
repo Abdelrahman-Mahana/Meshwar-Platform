@@ -74,6 +74,7 @@ export type PaymentSettlementStatus = (typeof PAYMENT_SETTLEMENT_STATUSES)[numbe
 
 export const ALLOWED_ADMIN_ROLES = [
   'superAdmin',
+  'admin',
   'reviewAdmin',
   'supportAdmin',
   'compliance',
@@ -83,6 +84,14 @@ export const ALLOWED_ADMIN_ROLES = [
 ] as const;
 
 export type AdminRole = (typeof ALLOWED_ADMIN_ROLES)[number];
+
+export const USER_ACCOUNT_STATUSES = ['active', 'suspended', 'banned'] as const;
+
+export type UserAccountStatus = (typeof USER_ACCOUNT_STATUSES)[number];
+
+export const PARCEL_OTP_TYPES = ['pickup', 'delivery'] as const;
+
+export type ParcelOtpType = (typeof PARCEL_OTP_TYPES)[number];
 
 export type ActorRole = 'requester' | 'provider' | 'admin' | 'system';
 
@@ -348,4 +357,52 @@ export interface AdminModerateWorkRequestInput {
   action?: unknown;
   targetStatus?: unknown;
   reason?: unknown;
+}
+
+export interface SetUserAccountStatusInput {
+  targetUid?: unknown;
+  uid?: unknown;
+  userId?: unknown;
+  status?: unknown;
+  accountStatus?: unknown;
+  reason?: unknown;
+}
+
+export interface VerifyParcelOtpInput {
+  parcelId?: unknown;
+  otp?: unknown;
+  code?: unknown;
+  otpType?: unknown;
+  stage?: unknown;
+  type?: unknown;
+}
+
+export interface ParcelDoc extends Record<string, unknown> {
+  id?: string;
+  senderId: string;
+  driverId?: string | null;
+  receiverId?: string | null;
+  status: string;
+  pickupOtp?: string | null;
+  deliveryOtp?: string | null;
+  trackingToken?: string | null;
+  updatedAt?: string;
+}
+
+export interface ParcelSecretDoc extends Record<string, unknown> {
+  parcelId?: string;
+  pickupOtp?: string | null;
+  deliveryOtp?: string | null;
+  pickupOtpHash?: string | null;
+  pickupOtpSalt?: string | null;
+  deliveryOtpHash?: string | null;
+  deliveryOtpSalt?: string | null;
+  attemptsRemaining?: number;
+  pickupAttemptsRemaining?: number;
+  deliveryAttemptsRemaining?: number;
+  maxAttempts?: number;
+  expiresAtUtc?: string | null;
+  pickupUsedAtUtc?: string | null;
+  deliveryUsedAtUtc?: string | null;
+  updatedAt?: string;
 }

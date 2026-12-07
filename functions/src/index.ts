@@ -10,10 +10,12 @@ import {
   createWorkRequest as createWorkRequestHandler,
   deleteUserAccount as deleteUserAccountHandler,
   recordPaymentStatus as recordPaymentStatusHandler,
+  setUserAccountStatus as setUserAccountStatusHandler,
   submitRequestRating as submitRequestRatingHandler,
   submitWorkOffer as submitWorkOfferHandler,
   transitionWorkRequestStatus as transitionWorkRequestStatusHandler,
   verifyHandoverAndComplete as verifyHandoverAndCompleteHandler,
+  verifyParcelOtp as verifyParcelOtpHandler,
   withdrawWorkOffer as withdrawWorkOfferHandler,
 } from './handlers';
 import { FirestoreStore } from './store';
@@ -25,10 +27,12 @@ import {
   CreateWorkRequestInput,
   DomainError,
   RecordPaymentStatusInput,
+  SetUserAccountStatusInput,
   SubmitRequestRatingInput,
   SubmitWorkOfferInput,
   TransitionWorkRequestStatusInput,
   VerifyHandoverAndCompleteInput,
+  VerifyParcelOtpInput,
   WithdrawWorkOfferInput,
 } from './types';
 
@@ -148,3 +152,40 @@ export const deleteUserAccount = wrapCallable<
     },
   }),
 );
+
+export const setUserAccountStatus = wrapCallable<
+  SetUserAccountStatusInput,
+  Awaited<ReturnType<typeof setUserAccountStatusHandler>>
+>((store, context, input) =>
+  setUserAccountStatusHandler(store, context, input, {
+    updateAuthUser: async (uid: string, props: { disabled: boolean }) => {
+      ensureAdminApp();
+      try {
+        await getAuth().updateUser(uid, props);
+      } catch (err) {
+        const code = (err as { code?: string } | null)?.code;
+        if (code === 'auth/user-not-found') {
+          return;
+        }
+        throw err;
+      }
+    },
+    revokeAuthRefreshTokens: async (uid: string) => {
+      ensureAdminApp();
+      try {
+        await getAuth().revokeRefreshTokens(uid);
+      } catch (err) {
+        const code = (err as { code?: string } | null)?.code;
+        if (code === 'auth/user-not-found') {
+          return;
+        }
+        throw err;
+      }
+    },
+  }),
+);
+
+export const verifyParcelOtp = wrapCallable<
+  VerifyParcelOtpInput,
+  Awaited<ReturnType<typeof verifyParcelOtpHandler>>
+>(verifyParcelOtpHandler);

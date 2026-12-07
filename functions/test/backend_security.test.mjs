@@ -15,10 +15,12 @@ import {
   createWorkRequest,
   deleteUserAccount,
   recordPaymentStatus,
+  setUserAccountStatus,
   submitRequestRating,
   submitWorkOffer,
   transitionWorkRequestStatus,
   verifyHandoverAndComplete,
+  verifyParcelOtp,
   withdrawWorkOffer,
 } from '../lib/handlers.js';
 
@@ -1385,4 +1387,306 @@ test('withdrawWorkOffer atomically marks offer withdrawn, decrements offerCount,
   assert.equal(store.getDoc('work_offers', off2.offerId).status, 'withdrawn');
   assert.equal(store.getDoc('work_requests', requestId).status, 'open');
   assert.equal(store.getDoc('work_requests', requestId).offerCount, 0);
+});
+
+test('QA-SEC-08: setUserAccountStatus enforces admin RBAC, updates users/{uid}, logs audit, and disables/revokes Firebase Auth on suspend/ban', async () => {
+  const store = createSeededStore();
+  const clock = makeDeps('2026-12-07T10:00:00.000Z');
+
+  store.seed('admin_staff', 'super_admin_1', {
+    id: 'super_admin_1',
+    uid: 'super_admin_1',
+    name: 'Super Admin',
+    email: 'super@mashwar.qa',
+    role: 'superAdmin',
+    isActive: true,
+  });
+  store.seed('admin_staff', 'admin_role_1', {
+    id: 'admin_role_1',
+    uid: 'admin_role_1',
+    name: 'Platform Admin',
+    email: 'admin@mashwar.qa',
+    role: 'admin',
+    isActive: true,
+  });
+  store.seed('admin_staff', 'support_admin_1', {
+    id: 'support_admin_1',
+    uid: 'support_admin_1',
+    name: 'Support Admin',
+    email: 'support@mashwar.qa',
+    role: 'supportAdmin',
+    isActive: true,
+  });
+  store.seed('users', 'target_user_1', {
+    id: 'target_user_1',
+    fullName: 'Omar Hassan',
+    accountStatus: 'active',
+  });
+  store.seed('users', 'super_admin_1', {
+    id: 'super_admin_1',
+    fullName: 'Super Admin',
+    accountStatus: 'active',
+  });
+
+  const authUpdates = [];
+  const revokedUids = [];
+  const authDeps = {
+    ...clock.deps,
+    updateAuthUser: async (uid, props) => {
+      authUpdates.push({ uid, ...props });
+    },
+    revokeAuthRefreshTokens: async (uid) => {
+      revokedUids.push(uid);
+    },
+  };
+
+  // Unauthenticated caller rejected
+  await assert.rejects(
+    setUserAccountStatus(store, { uid: null }, { targetUid: 'target_user_1', status: 'suspended' }, authDeps),
+    { code: 'unauthenticated' },
+  );
+
+  // Regular user, inactive admin, and non-permitted admin role ('operations') rejected
+  await assert.rejects(
+    setUserAccountStatus(store, { uid: 'req_1' }, { targetUid: 'target_user_1', status: 'suspended' }, authDeps),
+    { code: 'permission-denied' },
+  );
+  await assert.rejects(
+    setUserAccountStatus(store, { uid: 'admin_inactive' }, { targetUid: 'target_user_1', status: 'suspended' }, authDeps),
+    { code: 'permission-denied' },
+  );
+  await assert.rejects(
+    setUserAccountStatus(store, { uid: 'admin_1' }, { targetUid: 'target_user_1', status: 'suspended' }, authDeps),
+    { code: 'permission-denied' },
+  );
+
+  // Self-suspension rejected
+  await assert.rejects(
+    setUserAccountStatus(store, { uid: 'super_admin_1' }, { targetUid: 'super_admin_1', status: 'banned' }, authDeps),
+    { code: 'failed-precondition' },
+  );
+
+  // Invalid status and missing user rejected
+  await assert.rejects(
+    setUserAccountStatus(store, { uid: 'super_admin_1' }, { targetUid: 'target_user_1', status: 'deleted' }, authDeps),
+    { code: 'invalid-argument' },
+  );
+  await assert.rejects(
+    setUserAccountStatus(store, { uid: 'super_admin_1' }, { targetUid: 'nonexistent_uid', status: 'suspended' }, authDeps),
+    { code: 'not-found' },
+  );
+
+  assert.equal(authUpdates.length, 0);
+  assert.equal(revokedUids.length, 0);
+
+  // supportAdmin suspends target user -> disables Auth user & revokes refresh tokens
+  const suspendRes = await setUserAccountStatus(
+    store,
+    { uid: 'support_admin_1' },
+    { targetUid: 'target_user_1', status: 'suspended', reason: 'Repeated policy violations' },
+    authDeps,
+  );
+  assert.equal(suspendRes.targetUid, 'target_user_1');
+  assert.equal(suspendRes.previousStatus, 'active');
+  assert.equal(suspendRes.accountStatus, 'suspended');
+  assert.equal(suspendRes.authDisabled, true);
+  assert.equal(suspendRes.refreshTokensRevoked, true);
+  assert.equal(store.getDoc('users', 'target_user_1').accountStatus, 'suspended');
+  assert.equal(store.getDoc('users', 'target_user_1').suspensionReason, 'Repeated policy violations');
+  assert.deepEqual(authUpdates[0], { uid: 'target_user_1', disabled: true });
+  assert.deepEqual(revokedUids, ['target_user_1']);
+  assert.ok(store.getDoc('admin_audit_logs', suspendRes.auditLogId));
+
+  // admin bans target user -> keeps Auth disabled & revokes refresh tokens
+  const banRes = await setUserAccountStatus(
+    store,
+    { uid: 'admin_role_1' },
+    { uid: 'target_user_1', accountStatus: 'banned', reason: 'Confirmed fraud' },
+    authDeps,
+  );
+  assert.equal(banRes.previousStatus, 'suspended');
+  assert.equal(banRes.accountStatus, 'banned');
+  assert.equal(banRes.authDisabled, true);
+  assert.equal(banRes.refreshTokensRevoked, true);
+  assert.equal(store.getDoc('users', 'target_user_1').accountStatus, 'banned');
+  assert.deepEqual(authUpdates[1], { uid: 'target_user_1', disabled: true });
+  assert.deepEqual(revokedUids, ['target_user_1', 'target_user_1']);
+
+  // superAdmin reactivates target user -> re-enables Auth user without revoking tokens
+  const reactivateRes = await setUserAccountStatus(
+    store,
+    { uid: 'super_admin_1' },
+    { targetUid: 'target_user_1', status: 'active', reason: 'Appeal approved' },
+    authDeps,
+  );
+  assert.equal(reactivateRes.previousStatus, 'banned');
+  assert.equal(reactivateRes.accountStatus, 'active');
+  assert.equal(reactivateRes.authDisabled, false);
+  assert.equal(reactivateRes.refreshTokensRevoked, false);
+  assert.equal(store.getDoc('users', 'target_user_1').accountStatus, 'active');
+  assert.equal(store.getDoc('users', 'target_user_1').suspensionReason, null);
+  assert.deepEqual(authUpdates[2], { uid: 'target_user_1', disabled: false });
+  assert.equal(revokedUids.length, 2);
+});
+
+test('QA-SEC-01: verifyParcelOtp verifies pickup/delivery OTP against parcel_secrets (hashed & plaintext) and legacy parcels fallback with brute-force lockout', async () => {
+  const store = createSeededStore();
+  const clock = makeDeps('2026-12-07T11:00:00.000Z');
+
+  const pickupSalt = generateHandoverSalt();
+  const pickupHash = hashHandoverCode('482910', pickupSalt);
+  const deliverySalt = generateHandoverSalt();
+  const deliveryHash = hashHandoverCode('739104', deliverySalt);
+
+  // Parcel 1: Uses parcel_secrets with salted SHA-256 hashes + public tracking sync
+  store.seed('parcels', 'parcel_sec_1', {
+    id: 'parcel_sec_1',
+    senderId: 'sender_1',
+    driverId: 'driver_1',
+    status: 'accepted',
+    trackingToken: 'tok_public_parcel_sec_1_abcdef',
+  });
+  store.seed('parcel_secrets', 'parcel_sec_1', {
+    parcelId: 'parcel_sec_1',
+    pickupOtpHash: pickupHash,
+    pickupOtpSalt: pickupSalt,
+    deliveryOtpHash: deliveryHash,
+    deliveryOtpSalt: deliverySalt,
+    pickupAttemptsRemaining: 2,
+    deliveryAttemptsRemaining: 3,
+    expiresAtUtc: '2026-12-08T11:00:00.000Z',
+  });
+  store.seed('parcel_tracking_public', 'tok_public_parcel_sec_1_abcdef', {
+    trackingToken: 'tok_public_parcel_sec_1_abcdef',
+    parcelId: 'parcel_sec_1',
+    status: 'accepted',
+  });
+
+  // Unauthenticated and non-carrier callers rejected
+  await assert.rejects(
+    verifyParcelOtp(store, { uid: null }, { parcelId: 'parcel_sec_1', otpType: 'pickup', otp: '482910' }, clock.deps),
+    { code: 'unauthenticated' },
+  );
+  await assert.rejects(
+    verifyParcelOtp(store, { uid: 'sender_1' }, { parcelId: 'parcel_sec_1', otpType: 'pickup', otp: '482910' }, clock.deps),
+    { code: 'permission-denied' },
+  );
+
+  // Delivery OTP cannot be verified while parcel is still 'accepted'
+  await assert.rejects(
+    verifyParcelOtp(store, { uid: 'driver_1' }, { parcelId: 'parcel_sec_1', otpType: 'delivery', otp: '739104' }, clock.deps),
+    { code: 'failed-precondition' },
+  );
+
+  // Wrong pickup OTP decrements attemptsRemaining atomically
+  await assert.rejects(
+    verifyParcelOtp(store, { uid: 'driver_1' }, { parcelId: 'parcel_sec_1', otpType: 'pickup', otp: '000000' }, clock.deps),
+    { code: 'failed-precondition' },
+  );
+  assert.equal(store.getDoc('parcel_secrets', 'parcel_sec_1').pickupAttemptsRemaining, 1);
+  assert.equal(store.getDoc('parcels', 'parcel_sec_1').status, 'accepted');
+
+  // Correct pickup OTP transitions accepted -> handedOver and updates public tracking
+  const pickupRes = await verifyParcelOtp(
+    store,
+    { uid: 'driver_1' },
+    { parcelId: 'parcel_sec_1', otpType: 'pickup', otp: '482910' },
+    clock.deps,
+  );
+  assert.equal(pickupRes.previousStatus, 'accepted');
+  assert.equal(pickupRes.status, 'handedOver');
+  assert.equal(pickupRes.secretSource, 'parcel_secrets');
+  assert.equal(store.getDoc('parcels', 'parcel_sec_1').status, 'handedOver');
+  assert.equal(store.getDoc('parcel_tracking_public', 'tok_public_parcel_sec_1_abcdef').status, 'handedOver');
+  assert.ok(store.getDoc('parcel_secrets', 'parcel_sec_1').pickupUsedAtUtc);
+
+  // Replaying pickup OTP is rejected
+  await assert.rejects(
+    verifyParcelOtp(store, { uid: 'driver_1' }, { parcelId: 'parcel_sec_1', otpType: 'pickup', otp: '482910' }, clock.deps),
+    { code: 'failed-precondition' },
+  );
+
+  // Correct delivery OTP transitions handedOver -> delivered
+  const deliveryRes = await verifyParcelOtp(
+    store,
+    { uid: 'driver_1' },
+    { parcelId: 'parcel_sec_1', stage: 'delivery', code: '739104' },
+    clock.deps,
+  );
+  assert.equal(deliveryRes.previousStatus, 'handedOver');
+  assert.equal(deliveryRes.status, 'delivered');
+  assert.equal(deliveryRes.secretSource, 'parcel_secrets');
+  assert.equal(store.getDoc('parcels', 'parcel_sec_1').status, 'delivered');
+  assert.equal(store.getDoc('parcel_tracking_public', 'tok_public_parcel_sec_1_abcdef').status, 'delivered');
+
+  // Parcel 2: Legacy fallback when parcel_secrets/{parcelId} does not exist
+  store.seed('parcels', 'parcel_legacy_1', {
+    id: 'parcel_legacy_1',
+    senderId: 'sender_2',
+    driverId: 'driver_2',
+    status: 'accepted',
+    pickupOtp: '5512',
+    deliveryOtp: '9981',
+  });
+
+  const legacyPickup = await verifyParcelOtp(
+    store,
+    { uid: 'driver_2' },
+    { parcelId: 'parcel_legacy_1', otpType: 'pickup', otp: '5512' },
+    clock.deps,
+  );
+  assert.equal(legacyPickup.status, 'handedOver');
+  assert.equal(legacyPickup.secretSource, 'parcels_legacy');
+
+  const legacyDelivery = await verifyParcelOtp(
+    store,
+    { uid: 'driver_2' },
+    { parcelId: 'parcel_legacy_1', otpType: 'delivery', otp: '9981' },
+    clock.deps,
+  );
+  assert.equal(legacyDelivery.status, 'delivered');
+  assert.equal(legacyDelivery.secretSource, 'parcels_legacy');
+
+  // Parcel 3: Brute-force lockout after exhausting attempts + suspended carrier check
+  store.seed('parcels', 'parcel_lockout_1', {
+    id: 'parcel_lockout_1',
+    senderId: 'sender_3',
+    driverId: 'driver_3',
+    status: 'accepted',
+  });
+  store.seed('parcel_secrets', 'parcel_lockout_1', {
+    parcelId: 'parcel_lockout_1',
+    pickupOtp: '6161',
+    pickupAttemptsRemaining: 1,
+  });
+
+  // Final wrong attempt exhausts remaining attempts to 0
+  await assert.rejects(
+    verifyParcelOtp(store, { uid: 'driver_3' }, { parcelId: 'parcel_lockout_1', otpType: 'pickup', otp: '1111' }, clock.deps),
+    { code: 'failed-precondition' },
+  );
+  assert.equal(store.getDoc('parcel_secrets', 'parcel_lockout_1').pickupAttemptsRemaining, 0);
+
+  // Even the valid OTP is now rejected once attempts are exhausted
+  await assert.rejects(
+    verifyParcelOtp(store, { uid: 'driver_3' }, { parcelId: 'parcel_lockout_1', otpType: 'pickup', otp: '6161' }, clock.deps),
+    { code: 'failed-precondition' },
+  );
+
+  // Suspended carrier cannot verify OTP
+  store.seed('users', 'driver_suspended', {
+    id: 'driver_suspended',
+    accountStatus: 'suspended',
+  });
+  store.seed('parcels', 'parcel_susp_1', {
+    id: 'parcel_susp_1',
+    senderId: 'sender_4',
+    driverId: 'driver_suspended',
+    status: 'accepted',
+    pickupOtp: '4321',
+  });
+  await assert.rejects(
+    verifyParcelOtp(store, { uid: 'driver_suspended' }, { parcelId: 'parcel_susp_1', otpType: 'pickup', otp: '4321' }, clock.deps),
+    { code: 'permission-denied' },
+  );
 });
