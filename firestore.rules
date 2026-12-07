@@ -195,7 +195,7 @@ rules_version = '2';
 //      - timestamp: timestamp (optional)
 //      - isRead: bool (required; starts false on create; recipient-only transition to true)
 //      - readAt: timestamp | ISO string (optional; set by non-sender recipient on read)
-//      - attachmentUrl: string (optional, <= 600000 chars; https://, http://, gs://, or data: URI)
+//      - attachmentUrl: string (optional, <= 600000 chars; project Firebase Storage https://, gs://, or safe raster image / PDF base64 data: URI)
 //      - attachmentName: string (optional, 0-200 chars)
 //      - attachmentType: string (optional, enum: 'image', 'file', '')
 //      - attachmentSizeBytes: int (optional, 0-20971520)
@@ -430,6 +430,20 @@ rules_version = '2';
 //       - sdpMLineIndex: int (optional, 0-1000 or null)
 //       - createdAt: timestamp | ISO string (optional)
 //
+// 32. parcel_secrets/{parcelId}
+//     Dedicated sensitive parcel secrets & PII collection (pickupOtp, deliveryOtp, senderPhone, receiverPhone).
+//     Accessible ONLY to the parcel's senderId, receiverId, or administrators (carriers/drivers excluded).
+//     Fields:
+//       - parcelId: string (optional, immutable, == docId, 1-128 chars)
+//       - senderId: string (required, immutable, 1-128 chars)
+//       - receiverId: string (optional, 0-128 chars)
+//       - pickupOtp: string (required, 4-8 chars)
+//       - deliveryOtp: string (optional, 4-8 chars)
+//       - senderPhone: string (optional, valid phone)
+//       - receiverPhone: string (required, valid phone)
+//       - createdAt: timestamp | ISO string (optional, immutable)
+//       - updatedAt: timestamp | ISO string (optional)
+//
 // ==============================================================================
 
 service cloud.firestore {
@@ -453,6 +467,8 @@ service cloud.firestore {
     // via server-minted Auth Token Custom Claims OR an active admin_staff/{uid} record
     function hasAdminRole(roles) {
       return isAuthenticated() && (
+        ('superAdmin' in roles && request.auth.token.get('superAdmin', false) == true) ||
+        ('admin' in roles && request.auth.token.get('admin', false) == true) ||
         request.auth.token.get('role', '') in roles ||
         (
           exists(/databases/$(database)/documents/admin_staff/$(request.auth.uid)) &&
@@ -1168,6 +1184,27 @@ service cloud.firestore {
         isValidOptTimestampOrIsoVal(data.get('updatedAt', null));
     }
 
+    // Validator for isolated parcel secrets: parcel_secrets/{parcelId}
+    function isValidParcelSecrets(data, parcelId) {
+      let allowed = [
+        'parcelId', 'senderId', 'receiverId',
+        'pickupOtp', 'deliveryOtp', 'senderPhone', 'receiverPhone',
+        'createdAt', 'updatedAt'
+      ];
+      let required = ['senderId', 'pickupOtp', 'receiverPhone'];
+      return hasOnlyAllowedFields(data, allowed) &&
+        hasRequiredFields(data, required) &&
+        (!('parcelId' in data) || data.parcelId == null || (validString(data.parcelId, 1, 128) && data.parcelId == parcelId)) &&
+        validString(data.senderId, 1, 128) &&
+        validOptionalString(data, 'receiverId', 0, 128) &&
+        validString(data.pickupOtp, 4, 8) &&
+        (!('deliveryOtp' in data) || data.deliveryOtp == null || data.deliveryOtp == '' || validString(data.deliveryOtp, 4, 8)) &&
+        isValidOptionalPhone(data, 'senderPhone') &&
+        isValidPhone(data.receiverPhone) &&
+        isValidOptTimestampOrIsoString(data.get('createdAt', null)) &&
+        isValidOptTimestampOrIsoString(data.get('updatedAt', null));
+    }
+
     // Validator for bookings/{bookingId}
     function isValidBooking(data) {
       let allowed = [
@@ -1215,6 +1252,17 @@ service cloud.firestore {
         ride.driverId != request.auth.uid;
     }
 
+    // Verify initial booking status: 'pending', or 'confirmed' ONLY when the target ride enables instant booking (or admin)
+    function isValidInitialBookingStatus(rideId, status) {
+      return status == 'pending' ||
+        isAdmin() ||
+        (
+          status == 'confirmed' &&
+          exists(/databases/$(database)/documents/rides/$(rideId)) &&
+          get(/databases/$(database)/documents/rides/$(rideId)).data.get('isInstantBooking', false) == true
+        );
+    }
+
     // Validate optional per-participant lastReadAt map (uid -> timestamp | ISO string)
     function isValidLastReadAtMap(data) {
       let m = data.get('lastReadAt', null);
@@ -1238,13 +1286,17 @@ service cloud.firestore {
       );
     }
 
-    // Validate optional chat attachment URL (https://, http://, gs://, or safe raster image / PDF base64 data: URI)
+    // Validate optional chat attachment URL (project Firebase Storage https://, gs://, or safe raster image / PDF base64 data: URI)
     function isValidChatAttachmentUrl(val) {
       return val == null || val == '' || (
         val is string &&
         val.size() <= 600000 && (
-          (val.size() > 8 && val[0:8] == 'https://') ||
-          (val.size() > 7 && val[0:7] == 'http://') ||
+          (
+            val.size() <= 2048 && (
+              val.matches('^https://firebasestorage\\.googleapis\\.com/v0/b/mashwar-qatar-2026-ec99d.*') ||
+              val.matches('^https://storage\\.googleapis\\.com/mashwar-qatar-2026-ec99d.*')
+            )
+          ) ||
           (val.size() > 5 && val[0:5] == 'gs://') ||
           (val.size() > 23 && val[0:23].lower() == 'data:image/jpeg;base64,') ||
           (val.size() > 22 && val[0:22].lower() == 'data:image/png;base64,') ||
@@ -2156,7 +2208,7 @@ service cloud.firestore {
     function isValidRequestEventCreate(eventId) {
       let data = request.resource.data;
       let reqId = data.requestId;
-      return isSignedIn() &&
+      return isActiveUser() &&
         data.id == eventId &&
         isValidRequestEvent(data) &&
         (
@@ -2225,7 +2277,7 @@ service cloud.firestore {
     function isValidRatingCreate(ratingId) {
       let data = request.resource.data;
       let reqId = data.requestId;
-      return isSignedIn() &&
+      return isActiveUser() &&
         isValidRating(data, ratingId) &&
         data.fromUserId == request.auth.uid &&
         ratingId == reqId + '_' + request.auth.uid &&
@@ -2438,6 +2490,7 @@ service cloud.firestore {
       //   - Cannot change their user document ID.
       allow update: if isValidUser(request.resource.data) && (
         (
+          isActiveUser() &&
           isOwner(userId) &&
           areImmutableFieldsUnchanged([
             'id', 'walletBalance', 'rating', 'completedRides',
@@ -2464,7 +2517,8 @@ service cloud.firestore {
 
       // Subcollection for isolated sensitive/private data (if client splits collections)
       match /private/{docId} {
-        allow read, write: if isOwner(userId) || isAdmin();
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if isAdmin() || (isActiveUser() && isOwner(userId));
       }
     }
 
@@ -2518,7 +2572,7 @@ service cloud.firestore {
       //     (unverified non-admin authors cannot self-set isVerified == true).
       //   - Accepted offerer (`acceptedOffererId`) can symmetrically mark a `matched` deal as `completed`
       //     (strictly modifying only `status` and `updatedAt`).
-      allow update: if isAuthenticated() &&
+      allow update: if isActiveUser() &&
         isValidBoardAd(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'authorId', 'createdAt']) &&
         (
@@ -2535,8 +2589,8 @@ service cloud.firestore {
           )
         );
 
-      // Delete: Author or administrator only
-      allow delete: if isAuthenticated() && (request.auth.uid == resource.data.authorId || isAdmin());
+      // Delete: Active author or administrator only
+      allow delete: if isActiveUser() && (request.auth.uid == resource.data.authorId || isAdmin());
 
       // ========================================================================
       // 4. Board Ad Offers: board_ads/{adId}/offers/{offerId}
@@ -2568,7 +2622,7 @@ service cloud.firestore {
         //   - Ad author can transition pending -> accepted|rejected (`status`, `updatedAt`, `respondedAt`)
         //   - Offer maker can transition pending -> withdrawn (`status`, `updatedAt`)
         //   - Administrator can update for dispute resolution
-        allow update: if isAuthenticated() &&
+        allow update: if isActiveUser() &&
           isValidBoardOffer(request.resource.data) &&
           areImmutableFieldsUnchanged(['id', 'adId', 'driverId', 'offerPrice', 'timeText', 'createdAt']) &&
           (
@@ -2588,8 +2642,8 @@ service cloud.firestore {
             )
           );
 
-        // Delete: Offer maker before acceptance or administrator
-        allow delete: if isAuthenticated() && (
+        // Delete: Active offer maker before acceptance or administrator
+        allow delete: if isActiveUser() && (
           (resource.data.driverId == request.auth.uid && resource.data.status in ['pending', 'withdrawn']) ||
           isAdmin()
         );
@@ -2666,9 +2720,10 @@ service cloud.firestore {
       );
 
       // Create: Active authenticated passenger booking seats on an active ride with sufficient capacity (not their own ride)
+      // Permits status == 'confirmed' when the target ride enables isInstantBooking == true; otherwise requires 'pending'.
       allow create: if isActiveUser() &&
         request.resource.data.passengerId == request.auth.uid &&
-        (request.resource.data.status == 'pending' || isAdmin()) &&
+        isValidInitialBookingStatus(request.resource.data.rideId, request.resource.data.status) &&
         isValidBooking(request.resource.data) &&
         isBookableRide(
           request.resource.data.rideId,
@@ -2829,20 +2884,20 @@ service cloud.firestore {
         isAdmin()
       );
 
-      // Create: Authenticated user creating an alert under their own userId
-      allow create: if isAuthenticated() &&
+      // Create: Active authenticated user creating an alert under their own userId
+      allow create: if isActiveUser() &&
         request.resource.data.userId == request.auth.uid &&
         isValidRouteAlert(request.resource.data);
 
-      // Update: Owner can toggle active state, update cities, or edit route range
-      allow update: if isAuthenticated() &&
+      // Update: Active owner can toggle active state, update cities, or edit route range
+      allow update: if isActiveUser() &&
         resource.data.userId == request.auth.uid &&
         request.resource.data.userId == request.auth.uid &&
         isValidRouteAlert(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'userId', 'createdAt']);
 
-      // Delete: Owner or administrator
-      allow delete: if isAuthenticated() && (
+      // Delete: Active owner or administrator
+      allow delete: if isActiveUser() && (
         resource.data.userId == request.auth.uid ||
         isAdmin()
       );
@@ -2860,8 +2915,8 @@ service cloud.firestore {
 
       // Write (Create / Update / Delete):
       // Disallowed for untrusted client SDK calls.
-      // Must be written strictly by backend Cloud Functions or administrative service accounts.
-      allow create, update, delete: if isAdmin();
+      // Must be written strictly by finance/super administrators or backend Cloud Functions.
+      allow create, update, delete: if hasAdminRole(['superAdmin', 'admin', 'financeAdmin']);
     }
 
     // ==========================================================================
@@ -2874,17 +2929,17 @@ service cloud.firestore {
         isAdmin()
       );
 
-      // Create: Driver submitting their onboarding and verification application
-      allow create: if isAuthenticated() &&
+      // Create: Active driver submitting their onboarding and verification application
+      allow create: if isActiveUser() &&
         request.resource.data.driverId == request.auth.uid &&
         request.resource.data.status in ['pending', 'underReview', 'قيد المراجعة'] &&
         isValidDriverVerification(request.resource.data);
 
-      // Update: Administrator only (reviewing, accepting, or rejecting verification)
-      allow update: if isAdmin() && isValidDriverVerification(request.resource.data);
+      // Update: Review/super administrators only (reviewing, accepting, or rejecting verification)
+      allow update: if hasAdminRole(['superAdmin', 'admin', 'reviewAdmin']) && isValidDriverVerification(request.resource.data);
 
-      // Delete: Administrator only
-      allow delete: if isAdmin();
+      // Delete: Review/super administrators only
+      allow delete: if hasAdminRole(['superAdmin', 'admin', 'reviewAdmin']);
     }
 
     // ==========================================================================
@@ -2912,12 +2967,12 @@ service cloud.firestore {
       allow get: if docId in ['global', 'public_pulse'] || isAuthenticated();
       allow list: if isAuthenticated();
 
-      // Write (Create / Update / Delete): Administrators only with schema validation
-      allow create: if isAdmin() && isValidPlatformConfig(request.resource.data);
-      allow update: if isAdmin() &&
+      // Write (Create / Update / Delete): DevOps/super administrators only with schema validation
+      allow create: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']) && isValidPlatformConfig(request.resource.data);
+      allow update: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']) &&
         isValidPlatformConfig(request.resource.data) &&
         areImmutableFieldsUnchanged(['createdAt']);
-      allow delete: if isAdmin();
+      allow delete: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']);
     }
 
     // ==========================================================================
@@ -2927,14 +2982,14 @@ service cloud.firestore {
       // Read: Any authenticated user can browse active platform services
       allow read: if isAuthenticated();
 
-      // Write: Administrators only
-      allow create: if isAdmin() &&
+      // Write: DevOps/super administrators only
+      allow create: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']) &&
         request.resource.data.id == serviceId &&
         isValidServiceCatalogItem(request.resource.data);
-      allow update: if isAdmin() &&
+      allow update: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']) &&
         isValidServiceCatalogItem(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'createdAt']);
-      allow delete: if isAdmin();
+      allow delete: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']);
     }
 
     // ==========================================================================
@@ -2944,14 +2999,14 @@ service cloud.firestore {
       // Read: Any authenticated user can view active corridors & pricing bounds
       allow read: if isAuthenticated();
 
-      // Write: Administrators only
-      allow create: if isAdmin() &&
+      // Write: DevOps/super administrators only
+      allow create: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']) &&
         request.resource.data.id == corridorId &&
         isValidCorridor(request.resource.data);
-      allow update: if isAdmin() &&
+      allow update: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']) &&
         isValidCorridor(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'createdAt']);
-      allow delete: if isAdmin();
+      allow delete: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']);
     }
 
     // ==========================================================================
@@ -2969,7 +3024,7 @@ service cloud.firestore {
         request.resource.data.id == escrowId &&
         isValidEscrowHold(request.resource.data) &&
         (
-          isAdmin() ||
+          hasAdminRole(['superAdmin', 'admin', 'financeAdmin']) ||
           (
             isEscrowParticipant(request.resource.data) &&
             request.resource.data.status == 'pending' &&
@@ -2979,11 +3034,11 @@ service cloud.firestore {
           )
         );
 
-      // Update / Delete: Administrators (or backend Admin SDK) only
-      allow update: if isAdmin() &&
+      // Update / Delete: Finance/super administrators (or backend Admin SDK) only
+      allow update: if hasAdminRole(['superAdmin', 'admin', 'financeAdmin']) &&
         isValidEscrowHold(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'createdAt']);
-      allow delete: if isAdmin();
+      allow delete: if hasAdminRole(['superAdmin', 'admin', 'financeAdmin']);
     }
 
     // ==========================================================================
@@ -3001,7 +3056,7 @@ service cloud.firestore {
         request.resource.data.id == disputeId &&
         isValidDispute(request.resource.data) &&
         (
-          isAdmin() ||
+          hasAdminRole(['superAdmin', 'admin', 'supportAdmin']) ||
           (
             request.resource.data.complainantId == request.auth.uid &&
             request.resource.data.status in ['open', 'مفتوح'] &&
@@ -3013,11 +3068,11 @@ service cloud.firestore {
           )
         );
 
-      // Update / Delete: Administrators only
-      allow update: if isAdmin() &&
+      // Update / Delete: Support/super administrators only
+      allow update: if hasAdminRole(['superAdmin', 'admin', 'supportAdmin']) &&
         isValidDispute(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'complainantId', 'createdAt']);
-      allow delete: if isAdmin();
+      allow delete: if hasAdminRole(['superAdmin', 'admin', 'supportAdmin']);
     }
 
     // ==========================================================================
@@ -3027,14 +3082,14 @@ service cloud.firestore {
       // Read: Authenticated clients evaluate enabled flags & rollouts
       allow read: if isAuthenticated();
 
-      // Write: Administrators only
-      allow create: if isAdmin() &&
+      // Write: DevOps/super administrators only
+      allow create: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']) &&
         request.resource.data.id == flagId &&
         isValidFeatureFlag(request.resource.data);
-      allow update: if isAdmin() &&
+      allow update: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']) &&
         isValidFeatureFlag(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'key', 'createdAt']);
-      allow delete: if isAdmin();
+      allow delete: if hasAdminRole(['superAdmin', 'admin', 'devopsAdmin']);
     }
 
     // ==========================================================================
@@ -3065,16 +3120,16 @@ service cloud.firestore {
       allow create: if request.resource.data.id == inquiryId &&
         isValidInvestorInquiry(request.resource.data) &&
         request.resource.data.status == 'new' &&
-        (!('adminNotes' in request.resource.data) || request.resource.data.adminNotes == null || isAdmin()) &&
+        (!('adminNotes' in request.resource.data) || request.resource.data.adminNotes == null || hasAdminRole(['superAdmin', 'admin', 'supportAdmin'])) &&
         request.resource.data.createdAt == request.time;
 
-      // Update: Administrators only, preserving immutable fields
-      allow update: if isAdmin() &&
+      // Update: Support/super administrators only, preserving immutable fields
+      allow update: if hasAdminRole(['superAdmin', 'admin', 'supportAdmin']) &&
         isValidInvestorInquiry(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'email', 'createdAt']);
 
-      // Delete: Administrators only
-      allow delete: if isAdmin();
+      // Delete: Support/super administrators only
+      allow delete: if hasAdminRole(['superAdmin', 'admin', 'supportAdmin']);
     }
 
     // ==========================================================================
@@ -3086,21 +3141,23 @@ service cloud.firestore {
       allow get: if isOwner(uid) || isAdmin() || (isSignedIn() && isApprovedProvider(request.auth.uid));
       allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
 
-      // Create: Owner initializes their business profile with zeroed server-managed ratings
-      allow create: if isOwner(uid) &&
+      // Create: Active owner initializes their business profile with zeroed server-managed ratings
+      allow create: if isActiveUser() &&
+        isOwner(uid) &&
         request.resource.data.id == uid &&
         request.resource.data.userId == uid &&
         isValidBusinessProfile(request.resource.data) &&
         (request.resource.data.ratingAvg == 0 || request.resource.data.ratingAvg == 0.0) &&
         request.resource.data.ratingCount == 0;
 
-      // Update: Owner can edit business info without modifying ratingAvg/ratingCount/id/userId/createdAt
+      // Update: Active owner can edit business info without modifying ratingAvg/ratingCount/id/userId/createdAt
       allow update: if isValidBusinessProfile(request.resource.data) && (
         (
           isAdmin() &&
           areImmutableFieldsUnchanged(['id', 'userId', 'createdAt'])
         ) ||
         (
+          isActiveUser() &&
           isOwner(uid) &&
           areImmutableFieldsUnchanged(['id', 'userId', 'ratingAvg', 'ratingCount', 'createdAt'])
         )
@@ -3117,8 +3174,9 @@ service cloud.firestore {
       // Read: Any signed-in user (no QID or KYC image PII is stored in this collection)
       allow read: if isSignedIn();
 
-      // Create: Owner registers with pending approval status and zeroed stats
-      allow create: if isOwner(uid) &&
+      // Create: Active owner registers with pending approval status and zeroed stats
+      allow create: if isActiveUser() &&
+        isOwner(uid) &&
         request.resource.data.id == uid &&
         request.resource.data.userId == uid &&
         isValidProviderProfile(request.resource.data) &&
@@ -3130,10 +3188,11 @@ service cloud.firestore {
         (!('reviewedAtUtc' in request.resource.data) || request.resource.data.reviewedAtUtc == null) &&
         (!('rejectionReason' in request.resource.data) || request.resource.data.rejectionReason == null);
 
-      // Update: Administrators may approve/reject/reconcile; owners may only reset rejected -> pending on resubmission
+      // Update: Review/super administrators may approve/reject/reconcile; active owners may only reset rejected -> pending on resubmission
       // and MUST NEVER self-approve or alter stats/review metadata
       allow update: if isValidProviderProfile(request.resource.data) && (
         (
+          isActiveUser() &&
           isOwner(uid) &&
           areImmutableFieldsUnchanged([
             'id', 'userId', 'completedTasksCount',
@@ -3149,13 +3208,13 @@ service cloud.firestore {
           )
         ) ||
         (
-          isAdmin() &&
+          hasAdminRole(['superAdmin', 'admin', 'reviewAdmin']) &&
           areImmutableFieldsUnchanged(['id', 'userId', 'createdAt'])
         )
       );
 
-      // Delete: Administrators only
-      allow delete: if isAdmin();
+      // Delete: Review/super administrators only
+      allow delete: if hasAdminRole(['superAdmin', 'admin', 'reviewAdmin']);
     }
 
     // ==========================================================================
@@ -3165,8 +3224,9 @@ service cloud.firestore {
       // Read: Restricted strictly to document owner or administrator (protects QID & ID images)
       allow read: if isOwner(uid) || isAdmin();
 
-      // Create: Owner submits 11-digit QID verification with pending/underReview status
-      allow create: if isOwner(uid) &&
+      // Create: Active owner submits 11-digit QID verification with pending/underReview status
+      allow create: if isActiveUser() &&
+        isOwner(uid) &&
         request.resource.data.id == uid &&
         request.resource.data.providerId == uid &&
         isValidProviderVerification(request.resource.data) &&
@@ -3175,15 +3235,16 @@ service cloud.firestore {
         (!('reviewedAtUtc' in request.resource.data) || request.resource.data.reviewedAtUtc == null) &&
         (!('rejectionReason' in request.resource.data) || request.resource.data.rejectionReason == null);
 
-      // Update: Administrators review; owner may only resubmit pending/underReview/rejected docs without touching review metadata
+      // Update: Review/super administrators review; active owner may only resubmit pending/underReview/rejected docs without touching review metadata
       // (preserves existing createdAt when present on resource.data)
       allow update: if isValidProviderVerification(request.resource.data) && (
         (
-          isAdmin() &&
+          hasAdminRole(['superAdmin', 'admin', 'reviewAdmin']) &&
           areImmutableFieldsUnchanged(['id', 'providerId']) &&
           (!('createdAt' in resource.data) || resource.data.createdAt == null || request.resource.data.get('createdAt', null) == resource.data.createdAt)
         ) ||
         (
+          isActiveUser() &&
           isOwner(uid) &&
           resource.data.status in ['pending', 'underReview', 'rejected'] &&
           request.resource.data.status in ['pending', 'underReview'] &&
@@ -3194,8 +3255,8 @@ service cloud.firestore {
         )
       );
 
-      // Delete: Administrators only
-      allow delete: if isAdmin();
+      // Delete: Review/super administrators only
+      allow delete: if hasAdminRole(['superAdmin', 'admin', 'reviewAdmin']);
     }
 
     // ==========================================================================
@@ -3532,6 +3593,73 @@ service cloud.firestore {
         allow update: if isAdmin() && isValidVoiceCallCandidate(request.resource.data);
         allow delete: if isAdmin();
       }
+    }
+
+    // ==========================================================================
+    // 32. Isolated Parcel Secrets & PII: parcel_secrets/{parcelId}
+    // ==========================================================================
+    match /parcel_secrets/{parcelId} {
+      // Read: ONLY the parcel's senderId, receiverId, or administrators (carriers/drivers strictly excluded)
+      allow get: if isAdmin() || (
+        isAuthenticated() && (
+          (
+            resource != null && (
+              resource.data.senderId == request.auth.uid ||
+              resource.data.get('receiverId', '') == request.auth.uid
+            )
+          ) ||
+          (
+            resource == null &&
+            exists(/databases/$(database)/documents/parcels/$(parcelId)) && (
+              get(/databases/$(database)/documents/parcels/$(parcelId)).data.senderId == request.auth.uid ||
+              get(/databases/$(database)/documents/parcels/$(parcelId)).data.get('receiverId', '') == request.auth.uid
+            )
+          )
+        )
+      );
+
+      allow list: if isAdmin() || (
+        isAuthenticated() && (
+          resource.data.senderId == request.auth.uid ||
+          resource.data.get('receiverId', '') == request.auth.uid
+        )
+      );
+
+      // Create: Active parcel sender (or receiver when backing parcel exists) or administrator
+      allow create: if isActiveUser() &&
+        isValidParcelSecrets(request.resource.data, parcelId) && (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/parcels/$(parcelId)) &&
+            get(/databases/$(database)/documents/parcels/$(parcelId)).data.senderId == request.resource.data.senderId && (
+              get(/databases/$(database)/documents/parcels/$(parcelId)).data.senderId == request.auth.uid ||
+              get(/databases/$(database)/documents/parcels/$(parcelId)).data.get('receiverId', '') == request.auth.uid
+            )
+          ) ||
+          (
+            !exists(/databases/$(database)/documents/parcels/$(parcelId)) &&
+            request.resource.data.senderId == request.auth.uid
+          )
+        );
+
+      // Update: Active sender, receiver (cannot reassign receiverId), or administrator; preserves immutable fields
+      allow update: if isActiveUser() &&
+        isValidParcelSecrets(request.resource.data, parcelId) &&
+        areImmutableFieldsUnchanged(['parcelId', 'senderId', 'createdAt']) && (
+          isAdmin() ||
+          (
+            (
+              resource.data.senderId == request.auth.uid ||
+              resource.data.get('receiverId', '') == request.auth.uid
+            ) && (
+              !('receiverId' in request.resource.data.diff(resource.data).affectedKeys()) ||
+              resource.data.senderId == request.auth.uid
+            )
+          )
+        );
+
+      // Delete: Administrators only (preserves OTP & handover audit trail)
+      allow delete: if isAdmin();
     }
 
   }
