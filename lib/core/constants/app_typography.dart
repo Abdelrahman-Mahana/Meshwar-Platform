@@ -7,6 +7,15 @@ import 'app_colors.dart';
 class AppTypography {
   AppTypography._();
 
+  static const List<String> arabicFontFallback = <String>[
+    'Cairo',
+    'Noto Sans Arabic',
+    'Segoe UI',
+    'Tahoma',
+    'Arial',
+    'sans-serif',
+  ];
+
   static TextStyle _cairo({
     required double fontSize,
     required FontWeight fontWeight,
@@ -18,6 +27,8 @@ class AppTypography {
       fontWeight: fontWeight,
       color: color,
       height: height,
+    ).copyWith(
+      fontFamilyFallback: arabicFontFallback,
     );
   }
 

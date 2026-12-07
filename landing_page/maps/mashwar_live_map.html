@@ -905,6 +905,67 @@
       var lang = (params.get('lang') || 'ar').toLowerCase() === 'en' ? 'en' : 'ar';
       var isAr = lang === 'ar';
 
+      // Runtime Map Provider Configuration (QA-INT-07):
+      // Precedence: URL query params > window.MASHWAR_MAP_CONFIG > same-origin parent.MASHWAR_MAP_CONFIG > defaults
+      var runtimeMapCfg = (window.MASHWAR_MAP_CONFIG && typeof window.MASHWAR_MAP_CONFIG === 'object')
+        ? window.MASHWAR_MAP_CONFIG
+        : {};
+      var parentMapCfg = {};
+      try {
+        if (
+          window.parent &&
+          window.parent !== window &&
+          window.parent.MASHWAR_MAP_CONFIG &&
+          typeof window.parent.MASHWAR_MAP_CONFIG === 'object'
+        ) {
+          parentMapCfg = window.parent.MASHWAR_MAP_CONFIG;
+        }
+      } catch (_) {}
+
+      function sanitizeConfigUrl(raw) {
+        if (typeof raw !== 'string') return '';
+        var trimmed = raw.trim();
+        if (!trimmed) return '';
+        if (/^(https?:\/\/|\/)/i.test(trimmed)) return trimmed;
+        return '';
+      }
+
+      function readMapConfigStr(key) {
+        var fromParam = params.get(key);
+        if (typeof fromParam === 'string' && fromParam.trim()) return fromParam.trim();
+        if (typeof runtimeMapCfg[key] === 'string' && runtimeMapCfg[key].trim()) {
+          return runtimeMapCfg[key].trim();
+        }
+        if (typeof parentMapCfg[key] === 'string' && parentMapCfg[key].trim()) {
+          return parentMapCfg[key].trim();
+        }
+        return '';
+      }
+
+      var mapConfig = {
+        tileUrl: sanitizeConfigUrl(readMapConfigStr('tileUrl')),
+        satelliteTileUrl: sanitizeConfigUrl(readMapConfigStr('satelliteTileUrl')),
+        osrmUrl: sanitizeConfigUrl(readMapConfigStr('osrmUrl')),
+        geocodeUrl: sanitizeConfigUrl(readMapConfigStr('geocodeUrl')),
+        apiKey: readMapConfigStr('apiKey'),
+        tileAttribution: readMapConfigStr('tileAttribution'),
+        tileSubdomains: Array.isArray(runtimeMapCfg.tileSubdomains)
+          ? runtimeMapCfg.tileSubdomains
+          : (Array.isArray(parentMapCfg.tileSubdomains) ? parentMapCfg.tileSubdomains : null)
+      };
+
+      function appendApiKeyIfNeeded(url, apiKey) {
+        if (!apiKey) return url;
+        var encoded = encodeURIComponent(apiKey);
+        if (/\{apiKey\}|\{key\}/i.test(url)) {
+          return url.replace(/\{apiKey\}/gi, encoded).replace(/\{key\}/gi, encoded);
+        }
+        if (/[?&](key|apiKey|api_key|access_token)=/i.test(url)) {
+          return url;
+        }
+        return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'key=' + encoded;
+      }
+
       document.documentElement.lang = lang;
       document.documentElement.dir = isAr ? 'rtl' : 'ltr';
 
@@ -1193,11 +1254,11 @@
         }
       });
 
-      // Tile Layers Factory (Google tiles + CSS filters — ZERO CartoDB watermarks)
+      // Tile Layers Factory (Runtime MASHWAR_MAP_CONFIG / query tileUrl with Google fallback)
       var activeTileLayer = null;
       var fallbackUsed = false;
 
-      function createTileLayer(styleKey, trafficEnabled) {
+      function createDefaultTileLayer(styleKey, trafficEnabled) {
         var hl = isAr ? 'ar' : 'en';
         if (styleKey === 'satellite') {
           return L.tileLayer(
@@ -1220,6 +1281,29 @@
         );
       }
 
+      function createTileLayer(styleKey, trafficEnabled) {
+        var hl = isAr ? 'ar' : 'en';
+        var customTemplate = styleKey === 'satellite'
+          ? (mapConfig.satelliteTileUrl || mapConfig.tileUrl)
+          : mapConfig.tileUrl;
+        if (customTemplate) {
+          var resolvedTileUrl = customTemplate
+            .replace(/\{hl\}/gi, encodeURIComponent(hl))
+            .replace(/\{lang\}/gi, encodeURIComponent(hl))
+            .replace(/\{style\}/gi, encodeURIComponent(styleKey));
+          resolvedTileUrl = appendApiKeyIfNeeded(resolvedTileUrl, mapConfig.apiKey);
+          var opts = {
+            maxZoom: 20,
+            attribution: mapConfig.tileAttribution || (styleKey === 'satellite' ? 'MASHWAR Satellite' : 'MASHWAR Map Data')
+          };
+          if (/\{s\}/.test(resolvedTileUrl)) {
+            opts.subdomains = mapConfig.tileSubdomains || ['a', 'b', 'c'];
+          }
+          return L.tileLayer(resolvedTileUrl, opts);
+        }
+        return createDefaultTileLayer(styleKey, trafficEnabled);
+      }
+
       function applyMapStyle() {
         document.body.classList.toggle('theme-night', currentStyle === 'night');
         document.body.classList.toggle('theme-light', currentStyle === 'light');
@@ -1231,11 +1315,18 @@
         var tileErrors = 0;
         activeTileLayer.on('tileerror', function () {
           tileErrors++;
-          if (tileErrors >= 6 && !fallbackUsed && currentStyle === 'satellite') {
-            fallbackUsed = true;
-            if (activeTileLayer) map.removeLayer(activeTileLayer);
-            activeTileLayer = createTileLayer('standard', showTraffic);
-            activeTileLayer.addTo(map);
+          if (tileErrors >= 6 && !fallbackUsed) {
+            if (mapConfig.tileUrl || mapConfig.satelliteTileUrl) {
+              fallbackUsed = true;
+              if (activeTileLayer) map.removeLayer(activeTileLayer);
+              activeTileLayer = createDefaultTileLayer(currentStyle, showTraffic);
+              activeTileLayer.addTo(map);
+            } else if (currentStyle === 'satellite') {
+              fallbackUsed = true;
+              if (activeTileLayer) map.removeLayer(activeTileLayer);
+              activeTileLayer = createDefaultTileLayer('standard', showTraffic);
+              activeTileLayer.addTo(map);
+            }
           }
         });
         activeTileLayer.addTo(map);
@@ -1902,13 +1993,29 @@
         updateHudUI();
         emitPickedLocation(target, lat, lng, labelAr, labelEn, municipality);
 
-        // Optional lightweight Nominatim reverse geocode enrichment (2.2s timeout, graceful offline fallback)
+        // Optional lightweight reverse geocode enrichment (configured geocodeUrl or Nominatim fallback, 2.2s timeout)
         var seq = ++reverseGeocodeSeq;
         if (typeof fetch === 'function' && nearest.distKm > 0.65) {
           var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
           var timer = controller ? setTimeout(function () { controller.abort(); }, 2200) : null;
-          var revUrl = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' +
-            lat.toFixed(5) + '&lon=' + lng.toFixed(5) + '&accept-language=' + (isAr ? 'ar' : 'en');
+          var revUrl;
+          if (mapConfig.geocodeUrl) {
+            if (/\{lat\}|\{lng\}|\{lon\}/i.test(mapConfig.geocodeUrl)) {
+              revUrl = mapConfig.geocodeUrl
+                .replace(/\{lat\}/gi, lat.toFixed(5))
+                .replace(/\{lng\}|\{lon\}/gi, lng.toFixed(5))
+                .replace(/\{lang\}/gi, isAr ? 'ar' : 'en');
+            } else {
+              revUrl = mapConfig.geocodeUrl +
+                (mapConfig.geocodeUrl.indexOf('?') >= 0 ? '&' : '?') +
+                'format=jsonv2&lat=' + lat.toFixed(5) + '&lon=' + lng.toFixed(5) +
+                '&accept-language=' + (isAr ? 'ar' : 'en');
+            }
+            revUrl = appendApiKeyIfNeeded(revUrl, mapConfig.apiKey);
+          } else {
+            revUrl = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' +
+              lat.toFixed(5) + '&lon=' + lng.toFixed(5) + '&accept-language=' + (isAr ? 'ar' : 'en');
+          }
           fetch(revUrl, controller ? { signal: controller.signal } : undefined)
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (geo) {
@@ -2261,9 +2368,25 @@
         }
         waypoints.push(dlng.toFixed(5) + ',' + dlat.toFixed(5));
 
-        var url = 'https://router.project-osrm.org/route/v1/driving/' +
-          waypoints.join(';') +
-          '?overview=full&geometries=geojson&steps=true&annotations=duration,distance';
+        var waypointsStr = waypoints.join(';');
+        var url;
+        if (mapConfig.osrmUrl) {
+          if (/\{waypoints\}/i.test(mapConfig.osrmUrl)) {
+            url = mapConfig.osrmUrl.replace(/\{waypoints\}/gi, waypointsStr);
+          } else {
+            var baseOsrm = mapConfig.osrmUrl.replace(/\/+$/, '');
+            if (baseOsrm.indexOf('/route/') < 0) {
+              baseOsrm += '/route/v1/driving';
+            }
+            url = baseOsrm + '/' + waypointsStr +
+              '?overview=full&geometries=geojson&steps=true&annotations=duration,distance';
+          }
+          url = appendApiKeyIfNeeded(url, mapConfig.apiKey);
+        } else {
+          url = 'https://router.project-osrm.org/route/v1/driving/' +
+            waypointsStr +
+            '?overview=full&geometries=geojson&steps=true&annotations=duration,distance';
+        }
 
         var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var timerId = controller ? setTimeout(function () { controller.abort(); }, 3500) : null;

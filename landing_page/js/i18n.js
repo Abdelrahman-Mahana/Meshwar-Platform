@@ -28,6 +28,9 @@ window.MASHWAR_I18N = {
     hero_chip_bot_title: "تسليم مؤمّن بكود سري",
     hero_chip_bot_sub: "مع صورة الفاتورة الفعلية عند التوريد",
     hero_phone_alt: "الشاشة الرئيسية لتطبيق مشوار قطر",
+    hero_phone_badge: "تطبيق مشوار قطر · عربي و EN",
+    hero_phone_caption: "رحلات تشاركية · طرود المسار · توريد المواقع",
+    showcase_phone_alt: "استعراض شاشات تطبيق مشوار قطر",
 
     proof_1_num: "3 خدمات يومية متكاملة",
     proof_1_lbl: "الرحلات التشاركية، طرود المسار، وتوريد مواقع العمل والمشتريات",
@@ -395,6 +398,9 @@ window.MASHWAR_I18N = {
     hero_chip_bot_title: "Secret Handover Protection",
     hero_chip_bot_sub: "Dual-OTP codes + live store receipt photos",
     hero_phone_alt: "MASHWAR Qatar App Home Screen",
+    hero_phone_badge: "MASHWAR Qatar App · EN & AR",
+    hero_phone_caption: "Shared Rides · Same-Hour Parcels · Worksite Supply",
+    showcase_phone_alt: "MASHWAR Consumer App Walkthrough Screen",
 
     proof_1_num: "3 Daily Services",
     proof_1_lbl: "Intercity shared rides, same-hour route parcels, and worksite supply",
@@ -749,7 +755,14 @@ window.MASHWAR_I18N = {
       }
     });
 
-    ["hero_chip_top_title", "hero_chip_top_sub", "hero_chip_bot_title", "hero_chip_bot_sub"].forEach(function (key) {
+    [
+      "hero_chip_top_title",
+      "hero_chip_top_sub",
+      "hero_chip_bot_title",
+      "hero_chip_bot_sub",
+      "hero_phone_badge",
+      "hero_phone_caption"
+    ].forEach(function (key) {
       if (typeof dict[key] !== "string") return;
       document.querySelectorAll('[data-i18n="' + key + '"]').forEach(function (el) {
         if (el.textContent !== dict[key]) {

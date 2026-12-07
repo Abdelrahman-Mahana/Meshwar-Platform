@@ -5,13 +5,85 @@
 (function () {
   'use strict';
 
-  const ICE_SERVERS = [
+  const DEFAULT_ICE_SERVERS = [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
     { urls: 'stun:stun2.l.google.com:19302' },
     { urls: 'stun:stun3.l.google.com:19302' },
     { urls: 'stun:stun4.l.google.com:19302' },
   ];
+
+  let customIceServers = [];
+
+  function sanitizeIceServerList(servers) {
+    if (!Array.isArray(servers)) return [];
+    const result = [];
+    for (let i = 0; i < servers.length; i++) {
+      const entry = servers[i];
+      if (!entry || typeof entry !== 'object') continue;
+      let urls = null;
+      if (typeof entry.urls === 'string' && entry.urls.trim()) {
+        urls = entry.urls.trim();
+      } else if (Array.isArray(entry.urls)) {
+        const cleaned = entry.urls
+          .filter(function (u) {
+            return typeof u === 'string' && u.trim().length > 0;
+          })
+          .map(function (u) {
+            return u.trim();
+          });
+        if (cleaned.length > 0) urls = cleaned;
+      }
+      if (!urls) continue;
+      const sanitized = { urls: urls };
+      if (typeof entry.username === 'string' && entry.username.length > 0) {
+        sanitized.username = entry.username;
+      }
+      if (typeof entry.credential === 'string' && entry.credential.length > 0) {
+        sanitized.credential = entry.credential;
+      }
+      if (
+        typeof entry.credentialType === 'string' &&
+        entry.credentialType.trim().length > 0
+      ) {
+        sanitized.credentialType = entry.credentialType.trim();
+      }
+      result.push(sanitized);
+    }
+    return result;
+  }
+
+  function getActiveIceServers() {
+    const runtimeTurnServers = sanitizeIceServerList(window.MASHWAR_TURN_CONFIG);
+    const merged = [];
+    const seen = new Set();
+
+    function appendUnique(list) {
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        const key = JSON.stringify({
+          urls: item.urls,
+          username: item.username || '',
+          credential: item.credential || '',
+        });
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push(
+            Object.assign(
+              {},
+              item,
+              Array.isArray(item.urls) ? { urls: item.urls.slice() } : null
+            )
+          );
+        }
+      }
+    }
+
+    appendUnique(runtimeTurnServers);
+    appendUnique(customIceServers);
+    appendUnique(DEFAULT_ICE_SERVERS);
+    return merged;
+  }
 
   let pc = null;
   let localStream = null;
@@ -229,7 +301,7 @@
 
   function createPeerConnection(onIceCandidate, onConnectionState) {
     cleanupPeer();
-    pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    pc = new RTCPeerConnection({ iceServers: getActiveIceServers() });
 
     pc.onicecandidate = function (event) {
       if (event.candidate && typeof onIceCandidate === 'function') {
@@ -275,6 +347,15 @@
   window.MashwarVoice = {
     isSupported: function () {
       return typeof window.RTCPeerConnection !== 'undefined';
+    },
+
+    configureIceServers: function (servers) {
+      customIceServers = sanitizeIceServerList(servers);
+      return getActiveIceServers();
+    },
+
+    getIceServers: function () {
+      return getActiveIceServers();
     },
 
     createOffer: async function (onIceCandidate, onConnectionState, onAudioLevel) {
