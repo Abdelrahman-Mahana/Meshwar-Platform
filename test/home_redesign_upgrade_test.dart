@@ -147,7 +147,25 @@ void main() {
         expect(find.text('إرسال طرد'), findsOneWidget);
         expect(find.text('طلبات وتوريد'), findsOneWidget);
 
-        // 4. Route card, swap button & default Request + Trips amber CTA
+        // 4. Default state: NO service auto-selected -> shows overview (Next Trip, Promo Posters, Platform Overview, Opportunity Banner)
+        expect(find.text('اختر خدمتك'), findsOneWidget);
+        expect(find.byKey(const ValueKey('home_hero_from_field')), findsNothing);
+        expect(find.byKey(const ValueKey('home_hero_action_btn')), findsNothing);
+        expect(find.text('رحلتي القادمة'), findsOneWidget);
+        expect(
+            find.byKey(const ValueKey('home_next_trip_card')), findsOneWidget);
+        expect(find.byKey(const ValueKey('home_promo_posters_carousel')),
+            findsOneWidget);
+        expect(find.byKey(const ValueKey('home_platform_overview_card')),
+            findsOneWidget);
+        expect(find.text('مشوارك فرصة'), findsOneWidget);
+        expect(find.text('استفد من المساحة الفارغة في سيارتك'), findsOneWidget);
+        expect(find.byKey(const ValueKey('home_opportunity_banner')),
+            findsOneWidget);
+
+        // 5. Selecting Trips service reveals Route card, swap button & Request + Trips amber CTA
+        await tester.tap(find.byKey(const ValueKey('home_hero_mode_trips')));
+        await tester.pumpAndSettle();
         expect(
             find.byKey(const ValueKey('home_hero_from_field')), findsOneWidget);
         expect(
@@ -156,7 +174,6 @@ void main() {
             find.byKey(const ValueKey('home_route_swap_btn')), findsOneWidget);
         expect(
             find.byKey(const ValueKey('home_hero_action_btn')), findsOneWidget);
-        expect(find.text('اختر خدمتك'), findsOneWidget);
         expect(find.text('ابحث عن رحلة'), findsOneWidget);
 
         // Swap reverses origin & destination
@@ -164,15 +181,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(rides.fromCity, 'لوسيل');
         expect(rides.toCity, 'الدوحة');
-
-        // 5. My Next Trip card & Your Trip Is an Opportunity banner
-        expect(find.text('رحلتي القادمة'), findsOneWidget);
-        expect(
-            find.byKey(const ValueKey('home_next_trip_card')), findsOneWidget);
-        expect(find.text('مشوارك فرصة'), findsOneWidget);
-        expect(find.text('استفد من المساحة الفارغة في سيارتك'), findsOneWidget);
-        expect(find.byKey(const ValueKey('home_opportunity_banner')),
-            findsOneWidget);
 
         // Forbidden strings absent
         expect(find.text('انشر رحلة'), findsNothing);
@@ -195,8 +203,12 @@ void main() {
         await tester.pumpWidget(buildTestHarness(child: const HomeScreen()));
         await tester.pumpAndSettle();
 
-        // Request mode + Trips -> Parcels -> Supply
+        // Request mode: tap Trips -> Parcels -> Supply
         expect(find.text('اختر خدمتك'), findsOneWidget);
+        expect(find.byKey(const ValueKey('home_hero_action_btn')), findsNothing);
+
+        await tester.tap(find.byKey(const ValueKey('home_hero_mode_trips')));
+        await tester.pumpAndSettle();
         expect(find.text('ابحث عن رحلة'), findsOneWidget);
 
         await tester.tap(find.byKey(const ValueKey('home_hero_mode_parcels')));

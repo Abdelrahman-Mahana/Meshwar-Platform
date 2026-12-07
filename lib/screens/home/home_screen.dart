@@ -584,6 +584,13 @@ class _HomeScreenState extends State<HomeScreen> {
                               const SizedBox(height: 14),
                             ],
 
+                            // 2. DUAL MODE SWITCHER BELOW THE HERO PHOTO (أحتاج خدمة | أقدم خدمة)
+                            _buildBelowHeroModeSwitcher(
+                              isAr: isAr,
+                              isUltraCompact: isUltraCompact,
+                            ),
+                            const SizedBox(height: 18),
+
                             // 2A. Section Title + User Location Selector Chip
                             _buildLightBodyServiceHeader(
                               context: context,
@@ -593,7 +600,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             const SizedBox(height: 10),
 
-                            // 2B. 3 Crisp Equal-Width Service Selector Cards
+                            // 2B. 3 Crisp Equal-Width Service Selector Cards (NO default auto-select!)
                             _buildThreeServiceSelectorRow(
                               context: context,
                               admin: admin,
@@ -601,115 +608,150 @@ class _HomeScreenState extends State<HomeScreen> {
                               isWide: isWide,
                               isUltraCompact: isUltraCompact,
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 16),
 
-                            // 2C. Unified Route Card + Quick Corridors + Warm-Amber Primary CTA
-                            _buildUnifiedRouteCtaCard(
-                              context: context,
-                              rides: rides,
-                              board: board,
-                              admin: admin,
-                              activeSite: activeSite,
-                              isAr: isAr,
-                              isWide: isWide,
-                              isUltraCompact: isUltraCompact,
+                            // 3. PROGRESSIVE DISCLOSURE WORKSPACE:
+                            //    - When user selects one of the 3 services -> show tailored Route/CTA + Service Details
+                            //    - When none selected yet -> show Overview, My Orders/Trips, Animated Posters & Platform Trust
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 260),
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              child: _selectedHeroMode != null
+                                  ? Column(
+                                      key: ValueKey(
+                                        'home_selected_${_isProvideMode ? "p" : "r"}_$_selectedHeroMode',
+                                      ),
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        _buildUnifiedRouteCtaCard(
+                                          context: context,
+                                          rides: rides,
+                                          board: board,
+                                          admin: admin,
+                                          activeSite: activeSite,
+                                          isAr: isAr,
+                                          isWide: isWide,
+                                          isUltraCompact: isUltraCompact,
+                                        ),
+                                        const SizedBox(height: 20),
+                                        if (_isProvideMode)
+                                          _buildProviderHub(
+                                            context: context,
+                                            auth: auth,
+                                            rides: rides,
+                                            parcels: parcels,
+                                            worksite: worksite,
+                                            board: board,
+                                            admin: admin,
+                                            uid: uid,
+                                            corridorFrom: corridorFrom,
+                                            corridorTo: previewHub,
+                                            isAr: isAr,
+                                            isWide: isWide,
+                                            isUltraCompact: isUltraCompact,
+                                          )
+                                        else ...[
+                                          _buildContextualDiscoverySection(
+                                            context: context,
+                                            rides: rides,
+                                            activeSite: activeSite,
+                                            isAr: isAr,
+                                            isWide: isWide,
+                                            isUltraCompact: isUltraCompact,
+                                          ),
+                                          const SizedBox(height: 16),
+                                          _buildCompactRoutePreviewCard(
+                                            context: context,
+                                            corridorFrom: corridorFrom,
+                                            previewHub: previewHub,
+                                            isAr: isAr,
+                                            isUltraCompact: isUltraCompact,
+                                          ),
+                                        ],
+                                      ],
+                                    )
+                                  : Column(
+                                      key: ValueKey(
+                                        'home_overview_${_isProvideMode ? "p" : "r"}',
+                                      ),
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        if (_isProvideMode)
+                                          _buildProviderHub(
+                                            context: context,
+                                            auth: auth,
+                                            rides: rides,
+                                            parcels: parcels,
+                                            worksite: worksite,
+                                            board: board,
+                                            admin: admin,
+                                            uid: uid,
+                                            corridorFrom: corridorFrom,
+                                            corridorTo: previewHub,
+                                            isAr: isAr,
+                                            isWide: isWide,
+                                            isUltraCompact: isUltraCompact,
+                                          )
+                                        else ...[
+                                          // 3A. My Next Trip / Orders ("رحلتي القادمة")
+                                          _buildMyNextTripSection(
+                                            context: context,
+                                            rides: rides,
+                                            parcels: parcels,
+                                            myRecentSupply: myRecentSupply,
+                                            uid: uid,
+                                            isAr: isAr,
+                                            isUltraCompact: isUltraCompact,
+                                          ),
+                                          const SizedBox(height: 20),
+
+                                          // 3B. Animated Editorial Promo Posters Carousel
+                                          _buildAnimatedPromoPostersCarousel(
+                                            context: context,
+                                            activeSite: activeSite,
+                                            isAr: isAr,
+                                            isWide: isWide,
+                                            isUltraCompact: isUltraCompact,
+                                          ),
+                                          const SizedBox(height: 18),
+
+                                          // 3C. Platform Trust & How MASHWAR Works Overview
+                                          _buildPlatformOverviewCard(
+                                            isAr: isAr,
+                                            isWide: isWide,
+                                            isUltraCompact: isUltraCompact,
+                                          ),
+                                          const SizedBox(height: 14),
+
+                                          // 3D. Subtle "مشوارك فرصة" Mint-Teal Card
+                                          _buildOpportunityBanner(
+                                            isAr: isAr,
+                                            isUltraCompact: isUltraCompact,
+                                          ),
+
+                                          // 3E. Compact Dismissible Onboarding Strip (only if signed in & incomplete)
+                                          if (showOnboardingChecklist) ...[
+                                            const SizedBox(height: 14),
+                                            _buildCompactOnboardingStrip(
+                                              context: context,
+                                              hasPhone: hasPhone,
+                                              hasGovernorate: hasGovernorate,
+                                              hasEmergencyContact:
+                                                  hasEmergencyContact,
+                                              hasIdSubmitted: hasIdSubmitted,
+                                              completedSteps:
+                                                  completedSetupSteps,
+                                              isAr: isAr,
+                                              isUltraCompact: isUltraCompact,
+                                            ),
+                                          ],
+                                        ],
+                                      ],
+                                    ),
                             ),
-                            const SizedBox(height: 20),
-
-                            // 3. CONTEXT-AWARE DYNAMIC WORKSPACE
-                            if (_isProvideMode)
-                              MashwarFadeSlideIn(
-                                duration: const Duration(milliseconds: 220),
-                                offsetY: 6,
-                                child: _buildProviderHub(
-                                  context: context,
-                                  auth: auth,
-                                  rides: rides,
-                                  parcels: parcels,
-                                  worksite: worksite,
-                                  board: board,
-                                  admin: admin,
-                                  uid: uid,
-                                  corridorFrom: corridorFrom,
-                                  corridorTo: previewHub,
-                                  isAr: isAr,
-                                  isWide: isWide,
-                                  isUltraCompact: isUltraCompact,
-                                ),
-                              )
-                            else ...[
-                              // 3A. My Next Trip ("رحلتي القادمة") — real user activity only
-                              _buildMyNextTripSection(
-                                context: context,
-                                rides: rides,
-                                parcels: parcels,
-                                myRecentSupply: myRecentSupply,
-                                uid: uid,
-                                isAr: isAr,
-                                isUltraCompact: isUltraCompact,
-                              ),
-                              const SizedBox(height: 20),
-
-                              // 3B. Smart Contextual Instant Discovery matching _selectedHeroMode
-                              AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 240),
-                                switchInCurve: Curves.easeOutCubic,
-                                switchOutCurve: Curves.easeInCubic,
-                                child: KeyedSubtree(
-                                  key: ValueKey('home_disc_${_selectedHeroMode ?? 0}'),
-                                  child: _buildContextualDiscoverySection(
-                                    context: context,
-                                    rides: rides,
-                                    activeSite: activeSite,
-                                    isAr: isAr,
-                                    isWide: isWide,
-                                    isUltraCompact: isUltraCompact,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 18),
-
-                              // 3C. Animated In-App Editorial Promo Posters Carousel
-                              _buildAnimatedPromoPostersCarousel(
-                                context: context,
-                                activeSite: activeSite,
-                                isAr: isAr,
-                                isWide: isWide,
-                                isUltraCompact: isUltraCompact,
-                              ),
-                              const SizedBox(height: 16),
-
-                              // 3D. Compact Live Route Preview Card
-                              _buildCompactRoutePreviewCard(
-                                context: context,
-                                corridorFrom: corridorFrom,
-                                previewHub: previewHub,
-                                isAr: isAr,
-                                isUltraCompact: isUltraCompact,
-                              ),
-                              const SizedBox(height: 14),
-
-                              // 3E. Subtle "مشوارك فرصة" Mint-Teal Card (1 tap -> أقدم خدمة)
-                              _buildOpportunityBanner(
-                                isAr: isAr,
-                                isUltraCompact: isUltraCompact,
-                              ),
-
-                              // 3E. Compact Dismissible Onboarding Strip (only if signed in & incomplete)
-                              if (showOnboardingChecklist) ...[
-                                const SizedBox(height: 14),
-                                _buildCompactOnboardingStrip(
-                                  context: context,
-                                  hasPhone: hasPhone,
-                                  hasGovernorate: hasGovernorate,
-                                  hasEmergencyContact: hasEmergencyContact,
-                                  hasIdSubmitted: hasIdSubmitted,
-                                  completedSteps: completedSetupSteps,
-                                  isAr: isAr,
-                                  isUltraCompact: isUltraCompact,
-                                ),
-                              ],
-                            ],
                           ],
                         ),
                       ),
@@ -739,7 +781,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required double maxContentWidth,
   }) {
     final btnSize = isUltraCompact ? 36.0 : 40.0;
-    final heroHeight = isWide ? 360.0 : (isUltraCompact ? 276.0 : 308.0);
+    final heroHeight = isWide ? 400.0 : (isUltraCompact ? 296.0 : 340.0);
 
     return SizedBox(
       width: double.infinity,
@@ -881,7 +923,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
 
-                      // Lower Editorial Overlay: Headline + Subtitle + Icon Mode Switcher
+                      // Lower Editorial Overlay: Headline + Subtitle ONLY (Mode buttons sit cleanly below photo)
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
@@ -893,7 +935,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             style: AppTypography.largeTitle(color: Colors.white)
                                 .copyWith(
                               fontSize:
-                                  isUltraCompact ? 22 : (isWide ? 30 : 26),
+                                  isUltraCompact ? 23 : (isWide ? 34 : 28),
                               fontWeight: FontWeight.w900,
                               height: 1.18,
                               shadows: const [
@@ -905,7 +947,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 6),
                           Text(
                             isAr
                                 ? 'اطلب خدمة أو استفد من طريقك'
@@ -913,9 +955,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodySecondary(
-                              color: Colors.white.withValues(alpha: 0.90),
+                              color: Colors.white.withValues(alpha: 0.92),
                             ).copyWith(
-                              fontSize: isUltraCompact ? 13 : 14.5,
+                              fontSize: isUltraCompact ? 13 : 15,
                               fontWeight: FontWeight.w500,
                               shadows: const [
                                 Shadow(
@@ -925,45 +967,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ],
                             ),
-                          ),
-                          SizedBox(height: isUltraCompact ? 12 : 16),
-
-                          // Upgraded Dual Mode Switcher WITH Expressive Icons
-                          Row(
-                            key: const ValueKey('home_marketplace_mode_switch'),
-                            children: [
-                              Expanded(
-                                child: _buildHeroModePill(
-                                  key: const ValueKey('home_mode_request'),
-                                  label:
-                                      isAr ? 'أحتاج خدمة' : 'Need a Service',
-                                  icon: Icons.explore_rounded,
-                                  selected: !_isProvideMode,
-                                  isUltraCompact: isUltraCompact,
-                                  onTap: () {
-                                    if (_isProvideMode) {
-                                      setState(() => _isProvideMode = false);
-                                    }
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _buildHeroModePill(
-                                  key: const ValueKey('home_mode_provide'),
-                                  label:
-                                      isAr ? 'أقدم خدمة' : 'Offer a Service',
-                                  icon: Icons.directions_car_filled_rounded,
-                                  selected: _isProvideMode,
-                                  isUltraCompact: isUltraCompact,
-                                  onTap: () {
-                                    if (!_isProvideMode) {
-                                      setState(() => _isProvideMode = true);
-                                    }
-                                  },
-                                ),
-                              ),
-                            ],
                           ),
                         ],
                       ),
@@ -1044,6 +1047,61 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildBelowHeroModeSwitcher({
+    required bool isAr,
+    required bool isUltraCompact,
+  }) {
+    return Container(
+      key: const ValueKey('home_marketplace_mode_switch'),
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _cardBorder),
+        boxShadow: [
+          BoxShadow(
+            color: _inkDark.withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _buildHeroModePill(
+              key: const ValueKey('home_mode_request'),
+              label: isAr ? 'أحتاج خدمة' : 'Need a Service',
+              icon: Icons.explore_rounded,
+              selected: !_isProvideMode,
+              isUltraCompact: isUltraCompact,
+              onTap: () {
+                if (_isProvideMode) {
+                  setState(() => _isProvideMode = false);
+                }
+              },
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: _buildHeroModePill(
+              key: const ValueKey('home_mode_provide'),
+              label: isAr ? 'أقدم خدمة' : 'Offer a Service',
+              icon: Icons.directions_car_filled_rounded,
+              selected: _isProvideMode,
+              isUltraCompact: isUltraCompact,
+              onTap: () {
+                if (!_isProvideMode) {
+                  setState(() => _isProvideMode = true);
+                }
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildHeroModePill({
     required Key key,
     required String label,
@@ -1054,10 +1112,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }) {
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(13),
       child: InkWell(
         key: key,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(13),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
@@ -1072,20 +1130,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     colors: [Color(0xFF0F8E82), Color(0xFF0B6D65)],
                   )
                 : null,
-            color: selected ? null : _heroTopBg.withValues(alpha: 0.58),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: selected
-                  ? Colors.white.withValues(alpha: 0.35)
-                  : Colors.white.withValues(alpha: 0.22),
-              width: selected ? 1.4 : 1.0,
-            ),
+            color: selected ? null : Colors.transparent,
+            borderRadius: BorderRadius.circular(13),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: _tealAccent.withValues(alpha: 0.36),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+                      color: _tealAccent.withValues(alpha: 0.28),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
                     ),
                   ]
                 : null,
@@ -1096,9 +1148,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Icon(
                 icon,
                 size: isUltraCompact ? 16 : 18,
-                color: selected
-                    ? Colors.white
-                    : Colors.white.withValues(alpha: 0.80),
+                color: selected ? Colors.white : _mutedSlate,
               ),
               const SizedBox(width: 7),
               Flexible(
@@ -1107,9 +1157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.body(
-                    color: selected
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.88),
+                    color: selected ? Colors.white : _inkDark,
                   ).copyWith(
                     fontSize: isUltraCompact ? 12.5 : 14,
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
@@ -1362,7 +1410,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     _showServicePausedNotice(context, isAr);
                     return;
                   }
-                  setState(() => _selectedHeroMode = modes[i].index);
+                  setState(() {
+                    _selectedHeroMode =
+                        _selectedHeroMode == modes[i].index ? null : modes[i].index;
+                  });
                 },
               ),
             ),
@@ -3174,6 +3225,159 @@ class _HomeScreenState extends State<HomeScreen> {
           }),
         ),
       ],
+    );
+  }
+
+  Widget _buildPlatformOverviewCard({
+    required bool isAr,
+    required bool isWide,
+    required bool isUltraCompact,
+  }) {
+    final highlights = <({
+      IconData icon,
+      Color color,
+      Color bg,
+      String title,
+      String subtitle,
+    })>[
+      (
+        icon: Icons.verified_user_outlined,
+        color: _tealAccent,
+        bg: _tealSoftBg,
+        title: isAr ? 'توثيق يدوي حقيقي' : 'Manual ID Verification',
+        subtitle: isAr
+            ? 'مراجعة فعلية لمستندات السائقين والمنفذين قبل تفعيل التوثيق'
+            : 'Every verified badge is manually reviewed by MASHWAR Ops',
+      ),
+      (
+        icon: Icons.qr_code_2_rounded,
+        color: _amberIcon,
+        bg: AppTheme.gulfAmberSurface,
+        title: isAr ? 'تسليم آمن برمز OTP' : 'OTP Handover Security',
+        subtitle: isAr
+            ? 'أكواد تحقق لحظية وتتبع مباشر للرحلات والطرود حتى التسليم'
+            : 'Live tracking and handover codes from pickup to delivery',
+      ),
+      (
+        icon: Icons.chat_bubble_outline_rounded,
+        color: const Color(0xFF0284C7),
+        bg: const Color(0xFFE0F2FE),
+        title: isAr ? 'تواصل مباشر وشفافية' : 'Direct Chat & Fair Pricing',
+        subtitle: isAr
+            ? 'تواصل فوري داخل التطبيق واتفاق واضح بدون عمولات خفية'
+            : 'In-app messaging with clear terms and zero hidden fees',
+      ),
+    ];
+
+    Widget buildItem(
+      ({
+        IconData icon,
+        Color color,
+        Color bg,
+        String title,
+        String subtitle,
+      }) item,
+    ) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: item.bg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(item.icon, size: 19, color: item.color),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.body(color: _inkDark).copyWith(
+                    fontSize: isUltraCompact ? 13 : 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  item.subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodySecondary(color: _mutedSlate)
+                      .copyWith(fontSize: 12, height: 1.35),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Container(
+      key: const ValueKey('home_platform_overview_card'),
+      padding: EdgeInsets.all(isUltraCompact ? 14 : 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _cardBorder),
+        boxShadow: _softCardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.auto_awesome_rounded,
+                size: 18,
+                color: _tealAccent,
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  isAr ? 'لماذا مشوار؟' : 'Why MASHWAR?',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.title(color: _inkDark).copyWith(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (isWide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < highlights.length; i++) ...[
+                  Expanded(child: buildItem(highlights[i])),
+                  if (i < highlights.length - 1) const SizedBox(width: 16),
+                ],
+              ],
+            )
+          else
+            Column(
+              children: [
+                for (var i = 0; i < highlights.length; i++) ...[
+                  buildItem(highlights[i]),
+                  if (i < highlights.length - 1) ...[
+                    const SizedBox(height: 12),
+                    const Divider(height: 1, color: Color(0xFFEEF2F6)),
+                    const SizedBox(height: 12),
+                  ],
+                ],
+              ],
+            ),
+        ],
+      ),
     );
   }
 

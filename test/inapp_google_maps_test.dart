@@ -464,6 +464,10 @@ void main() {
       await tester.pumpWidget(_buildTestApp(const HomeScreen()));
       await tester.pumpAndSettle();
 
+      // Select Trips service to reveal inline route card & corridor map preview
+      await tester.tap(find.byKey(const ValueKey('home_hero_mode_trips')));
+      await tester.pumpAndSettle();
+
       // Inline From & To pin-picker buttons inside Home hero
       final fromMapBtn = find.byKey(const ValueKey('home_hero_from_map_btn'));
       final toMapBtn = find.byKey(const ValueKey('home_hero_to_map_btn'));
@@ -525,6 +529,10 @@ void main() {
       _configureViewport(tester, size: const Size(1280, 1000));
       final rides = RidesProvider()..setRoute(from: 'لوسيل', to: 'لوسيل');
       await tester.pumpWidget(_buildTestApp(const HomeScreen(), rides: rides));
+      await tester.pumpAndSettle();
+
+      // Select Trips service first (progressive disclosure) to reveal corridor map card
+      await tester.tap(find.byKey(const ValueKey('home_hero_mode_trips')));
       await tester.pumpAndSettle();
 
       Future<MashwarEmbeddedGoogleMap> openHomeLiveMapAndInspect() async {

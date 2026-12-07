@@ -155,8 +155,14 @@ void main() {
       expect(find.byKey(const ValueKey('home_hero_mode_trips')), findsOneWidget);
       expect(find.byKey(const ValueKey('home_hero_mode_parcels')), findsOneWidget);
       expect(find.byKey(const ValueKey('home_hero_mode_supply')), findsOneWidget);
-      expect(find.byKey(const ValueKey('home_hero_action_btn')), findsOneWidget);
       expect(find.byKey(const ValueKey('home_next_trip_card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home_platform_overview_card')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('home_hero_mode_trips')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('home_hero_action_btn')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('home_hero_mode_trips')));
+      await tester.pumpAndSettle();
     }
   });
 }

@@ -661,7 +661,17 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        // Request Mode default = Trips ("رحلات متاحة الآن"), Supply grid absent
+        // Default Overview (no service auto-selected): Platform overview + Promo posters shown, service discovery hidden
+        expect(find.byKey(const ValueKey('home_platform_overview_card')),
+            findsOneWidget);
+        expect(find.byKey(const ValueKey('home_promo_posters_carousel')),
+            findsOneWidget);
+        expect(find.byKey(const ValueKey('home_contextual_discovery_section')),
+            findsNothing);
+
+        // Tap Trips pillar -> reveals "رحلات متاحة الآن", Supply grid absent
+        await tester.tap(find.byKey(const ValueKey('home_hero_mode_trips')));
+        await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('home_contextual_discovery_section')),
             findsOneWidget);
         expect(find.text('رحلات متاحة الآن'), findsOneWidget);

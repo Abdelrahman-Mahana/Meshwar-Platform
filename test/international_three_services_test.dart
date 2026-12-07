@@ -177,7 +177,8 @@ void main() {
           expect(find.byKey(const ValueKey('home_hero_mode_trips')), findsOneWidget);
           expect(find.byKey(const ValueKey('home_hero_mode_parcels')), findsOneWidget);
           expect(find.byKey(const ValueKey('home_hero_mode_supply')), findsOneWidget);
-          expect(find.byKey(const ValueKey('home_hero_action_btn')), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_platform_overview_card')), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_promo_posters_carousel')), findsOneWidget);
           expect(find.byKey(const ValueKey('home_next_trip_card')), findsOneWidget);
           expect(find.byKey(const ValueKey('home_opportunity_banner')), findsOneWidget);
 
@@ -197,9 +198,17 @@ void main() {
             find.byKey(const ValueKey('home_hero_three_icons_row')),
             findsOneWidget,
           );
-          expect(find.byKey(const ValueKey('home_hero_action_btn')), findsOneWidget);
+          expect(find.byKey(const ValueKey('home_platform_overview_card')), findsOneWidget);
           expect(find.byKey(const ValueKey('home_next_trip_card')), findsOneWidget);
           expect(find.byKey(const ValueKey('home_opportunity_banner')), findsOneWidget);
+
+          // Tapping a service card reveals the primary action CTA, and tapping again returns to overview
+          await tester.tap(find.byKey(const ValueKey('home_hero_mode_trips')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey('home_hero_action_btn')), findsOneWidget);
+          await tester.tap(find.byKey(const ValueKey('home_hero_mode_trips')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey('home_hero_action_btn')), findsNothing);
         }
 
         worksite.dispose();
