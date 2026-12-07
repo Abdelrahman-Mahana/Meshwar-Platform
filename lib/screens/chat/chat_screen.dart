@@ -17,6 +17,7 @@ import '../../data/repositories/app_repositories.dart';
 import '../../data/repositories/contracts/i_chat_repository.dart';
 import '../../data/services/chat_attachment_picker.dart';
 import '../../data/services/google_maps_service.dart';
+import '../../services/mashwar_call_launcher.dart';
 import '../../state/auth_provider.dart';
 import '../../state/chat_provider.dart';
 import '../../state/rides_provider.dart';
@@ -687,38 +688,40 @@ class _ChatScreenState extends State<ChatScreen> {
     return '+97455234567';
   }
 
-  String _normalizeDialablePhone(String raw) {
-    final digitsAndPlus = raw.replaceAll(RegExp(r'[^0-9+]'), '');
-    if (digitsAndPlus.isEmpty) return '+97455234567';
-    if (digitsAndPlus.startsWith('+')) return digitsAndPlus;
-    if (digitsAndPlus.length == 8) return '+974$digitsAndPlus';
-    return '+$digitsAndPlus';
+  String _resolvePeerId() {
+    final explicit = widget.recipientId?.trim() ?? '';
+    if (explicit.isNotEmpty) return explicit;
+    try {
+      final auth = context.read<AuthProvider>();
+      final chat = context.read<ChatProvider>();
+      final myUid = auth.user.id.trim();
+      final chatId = _effectiveChatId;
+      for (final conv in chat.conversations) {
+        if (conv.id == chatId) {
+          for (final pid in conv.participantIds) {
+            if (pid.trim().isNotEmpty && pid.trim() != myUid) {
+              return pid.trim();
+            }
+          }
+        }
+      }
+    } catch (_) {}
+    return '';
   }
 
   Future<void> _callDriver(bool isAr) async {
     final rawPhone = _resolveDriverPhone();
-    final dialable = _normalizeDialablePhone(rawPhone);
-    final telUri = Uri(scheme: 'tel', path: dialable);
-
-    bool launched = false;
-    try {
-      launched = await launchUrl(telUri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      launched = false;
-    }
-
-    if (!launched && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isAr
-                ? 'الاتصال المباشر بـ ${widget.driverName} على $dialable'
-                : 'Dialing ${widget.driverName} at $dialable',
-          ),
-          backgroundColor: AppColors.navy,
-        ),
-      );
-    }
+    final peerId = _resolvePeerId();
+    await MashwarCallLauncher.callPeer(
+      context,
+      peerId: peerId,
+      peerName: widget.driverName,
+      peerPhone: rawPhone,
+      contextType: widget.contextType ?? 'chat',
+      contextId: widget.contextId ?? _effectiveChatId,
+      tripRoute: widget.tripRoute,
+      isAr: isAr,
+    );
   }
 
   bool _isGoogleMapsUri(Uri uri) {

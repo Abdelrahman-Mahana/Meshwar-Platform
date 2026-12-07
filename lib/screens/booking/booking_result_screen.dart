@@ -14,6 +14,7 @@ import '../../core/widgets/mashwar_handover_qr_panel.dart';
 import '../../data/models/booking_model.dart';
 import '../../data/models/ride_model.dart';
 import '../../state/rides_provider.dart';
+import '../../services/mashwar_call_launcher.dart';
 import '../chat/chat_screen.dart';
 import '../ride_details/ride_details_screen.dart';
 import '../trip/active_trip_screen.dart';
@@ -291,16 +292,17 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                         );
                       },
                       onCall: () {
-                        final dial = BookingConfirmationScreen.normalizeDialPhone(
-                          ride.driverPhone,
-                        );
-                        _launchWithFallback(
+                        MashwarCallLauncher.callPeer(
                           context,
-                          uri: Uri(scheme: 'tel', path: dial),
-                          clipboardText: dial,
-                          fallbackMessage: isAr
-                              ? 'رقم المسافر: $dial — تم نسخه للاتصال'
-                              : 'Driver phone: $dial — copied to clipboard',
+                          peerId: ride.driverId ?? '',
+                          peerName: ride.driverName,
+                          peerPhone: ride.driverPhone,
+                          contextType: 'booking',
+                          contextId: ride.id,
+                          tripRoute: context.trRoute(
+                            '${ride.fromCity} ← ${ride.toCity}',
+                          ),
+                          isAr: isAr,
                         );
                       },
                     ),

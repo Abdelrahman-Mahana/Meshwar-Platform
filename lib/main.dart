@@ -12,6 +12,7 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/brand_logo.dart';
 import 'data/repositories/app_repositories.dart';
 import 'firebase_options.dart';
+import 'providers/call_provider.dart';
 import 'screens/admin/admin_login_screen.dart';
 import 'screens/admin/admin_shell.dart';
 import 'screens/splash_screen.dart';
@@ -25,6 +26,7 @@ import 'state/parcels_provider.dart';
 import 'state/rides_provider.dart';
 import 'state/settings_provider.dart';
 import 'state/worksite_provider.dart';
+import 'widgets/mashwar_call_overlay_host.dart';
 
 /// Initializes backend wiring for MASHWAR according to [AppEnvironment].
 ///
@@ -101,6 +103,7 @@ class MashwarApp extends StatefulWidget {
   final BoardProvider? boardProvider;
   final AlertsProvider? alertsProvider;
   final ChatProvider? chatProvider;
+  final CallProvider? callProvider;
 
   const MashwarApp({
     super.key,
@@ -113,6 +116,7 @@ class MashwarApp extends StatefulWidget {
     this.boardProvider,
     this.alertsProvider,
     this.chatProvider,
+    this.callProvider,
   });
 
   @override
@@ -127,6 +131,7 @@ class _MashwarAppState extends State<MashwarApp> {
   BoardProvider? _ownedBoardProvider;
   AlertsProvider? _ownedAlertsProvider;
   ChatProvider? _ownedChatProvider;
+  CallProvider? _ownedCallProvider;
   late final AdminProvider _adminProvider;
   String? _startupError;
   bool _isRetrying = false;
@@ -143,6 +148,7 @@ class _MashwarAppState extends State<MashwarApp> {
   AlertsProvider get _effectiveAlerts =>
       widget.alertsProvider ?? _ownedAlertsProvider!;
   ChatProvider get _effectiveChat => widget.chatProvider ?? _ownedChatProvider!;
+  CallProvider get _effectiveCall => widget.callProvider ?? _ownedCallProvider!;
 
   @override
   void initState() {
@@ -176,6 +182,9 @@ class _MashwarAppState extends State<MashwarApp> {
     if (widget.chatProvider == null) {
       _ownedChatProvider = ChatProvider(initialUserId: initialUid);
     }
+    if (widget.callProvider == null) {
+      _ownedCallProvider = CallProvider();
+    }
 
     _adminProvider = AdminProvider();
     if (_shouldBootAdminPortal()) {
@@ -191,6 +200,7 @@ class _MashwarAppState extends State<MashwarApp> {
     _syncSessionProviders(
       uid: initialUser.id,
       fullName: initialUser.fullName,
+      phone: initialUser.phone,
     );
     _syncLinkedBoardCatalogs();
 
@@ -221,6 +231,7 @@ class _MashwarAppState extends State<MashwarApp> {
   void _syncSessionProviders({
     required String uid,
     required String fullName,
+    String phone = '',
   }) {
     _effectiveWorksite.syncAuthSession(
       uid: uid,
@@ -231,6 +242,11 @@ class _MashwarAppState extends State<MashwarApp> {
     _effectiveBoard.syncAuthSession(uid: uid);
     _effectiveAlerts.syncAuthSession(uid: uid);
     _effectiveChat.syncAuthSession(uid: uid);
+    _effectiveCall.syncAuthSession(
+      uid: uid,
+      fullName: fullName,
+      phone: phone,
+    );
   }
 
   void _syncLinkedBoardCatalogs() {
@@ -246,6 +262,7 @@ class _MashwarAppState extends State<MashwarApp> {
     _syncSessionProviders(
       uid: user.id,
       fullName: user.fullName,
+      phone: user.phone,
     );
     _syncLinkedBoardCatalogs();
     _startLiveConsumerConfigIfNeeded();
@@ -263,6 +280,7 @@ class _MashwarAppState extends State<MashwarApp> {
     _ownedBoardProvider?.dispose();
     _ownedAlertsProvider?.dispose();
     _ownedChatProvider?.dispose();
+    _ownedCallProvider?.dispose();
     _adminProvider.stopConsumerConfigStream();
     _adminProvider.dispose();
     super.dispose();
@@ -326,6 +344,7 @@ class _MashwarAppState extends State<MashwarApp> {
         ChangeNotifierProvider<BoardProvider>.value(value: _effectiveBoard),
         ChangeNotifierProvider<AlertsProvider>.value(value: _effectiveAlerts),
         ChangeNotifierProvider<ChatProvider>.value(value: _effectiveChat),
+        ChangeNotifierProvider<CallProvider>.value(value: _effectiveCall),
         ChangeNotifierProvider<AdminProvider>.value(value: _adminProvider),
       ],
       child: Consumer3<SettingsProvider, AdminProvider, AuthProvider>(
@@ -402,7 +421,9 @@ class _MashwarAppState extends State<MashwarApp> {
               if (isSuspendedGate) {
                 return buildSuspended();
               }
-              return navigatorChild ?? const SizedBox.shrink();
+              return MashwarCallOverlayHost(
+                child: navigatorChild ?? const SizedBox.shrink(),
+              );
             },
             routes: {
               '/admin': (_) => const AdminShell(),

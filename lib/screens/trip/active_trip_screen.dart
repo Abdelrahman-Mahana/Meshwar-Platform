@@ -20,6 +20,7 @@ import '../../state/auth_provider.dart';
 import '../../state/rides_provider.dart';
 import '../booking/booking_waiting_screen.dart';
 import '../booking/cancellation_sheet.dart';
+import '../../services/mashwar_call_launcher.dart';
 import '../chat/chat_screen.dart';
 import '../ride_details/widgets/ride_route_map_view.dart';
 import '../safety/safety_screens.dart';
@@ -112,31 +113,42 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
     RideModel ride,
     bool isAr,
   ) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final dialPath = _normalizeDialPhone(ride.driverPhone);
-    final uri = Uri(scheme: 'tel', path: dialPath);
-    bool launched = false;
-    try {
-      final override = ActiveTripScreen.debugUrlLauncher;
-      launched = override != null
-          ? await override(uri)
-          : await launchMashwarExternalUri(uri);
-    } catch (_) {
-      launched = false;
+    final override = ActiveTripScreen.debugUrlLauncher;
+    if (override != null) {
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      final dialPath = _normalizeDialPhone(ride.driverPhone);
+      final uri = Uri(scheme: 'tel', path: dialPath);
+      bool launched = false;
+      try {
+        launched = await override(uri);
+      } catch (_) {
+        launched = false;
+      }
+      if (!launched) {
+        messenger?.showSnackBar(
+          SnackBar(
+            content: Text(
+              isAr
+                  ? 'تعذّر فتح تطبيق الهاتف تلقائياً. اتصل بالسائق على $dialPath'
+                  : 'Dialer unavailable on this device. Call driver at $dialPath',
+            ),
+            backgroundColor: AppColors.navy,
+          ),
+        );
+      }
+      return;
     }
 
-    if (!launched) {
-      messenger?.showSnackBar(
-        SnackBar(
-          content: Text(
-            isAr
-                ? 'تعذّر فتح تطبيق الهاتف تلقائياً. اتصل بالسائق على $dialPath'
-                : 'Dialer unavailable on this device. Call driver at $dialPath',
-          ),
-          backgroundColor: AppColors.navy,
-        ),
-      );
-    }
+    await MashwarCallLauncher.callPeer(
+      context,
+      peerId: ride.driverId ?? '',
+      peerName: ride.driverName,
+      peerPhone: ride.driverPhone,
+      contextType: 'trip',
+      contextId: ride.id,
+      tripRoute: '${ride.fromCity} ← ${ride.toCity}',
+      isAr: isAr,
+    );
   }
 
   Future<void> _openGoogleMapsNavigation(

@@ -20,6 +20,7 @@ import '../../data/models/booking_model.dart';
 import '../../state/auth_provider.dart';
 import '../../state/rides_provider.dart';
 import '../../state/settings_provider.dart';
+import '../../services/mashwar_call_launcher.dart';
 import '../chat/chat_screen.dart';
 import '../escrow/service_escrow_screen.dart';
 import '../trip/active_trip_screen.dart';
@@ -90,25 +91,38 @@ class BookingConfirmationScreen extends StatelessWidget {
   }
 
   Future<void> _callDriver(BuildContext context, bool isAr) async {
-    final dialNumber = normalizeDialPhone(ride.driverPhone);
-    final telUri = Uri(scheme: 'tel', path: dialNumber);
-    final launched = await _launchExternalUri(telUri);
-    if (!context.mounted) return;
-    if (!launched) {
-      try {
-        await Clipboard.setData(ClipboardData(text: dialNumber));
-      } catch (_) {}
+    if (debugUrlLauncher != null) {
+      final dialNumber = normalizeDialPhone(ride.driverPhone);
+      final telUri = Uri(scheme: 'tel', path: dialNumber);
+      final launched = await _launchExternalUri(telUri);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isAr
-                ? 'رقم المسافر: $dialNumber (${ride.driverName}) — تم نسخه للاتصال المباشر'
-                : 'Driver number: $dialNumber (${ride.driverName}) — copied to clipboard',
+      if (!launched) {
+        try {
+          await Clipboard.setData(ClipboardData(text: dialNumber));
+        } catch (_) {}
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isAr
+                  ? 'رقم المسافر: $dialNumber (${ride.driverName}) — تم نسخه للاتصال المباشر'
+                  : 'Driver number: $dialNumber (${ride.driverName}) — copied to clipboard',
+            ),
           ),
-        ),
-      );
+        );
+      }
+      return;
     }
+    await MashwarCallLauncher.callPeer(
+      context,
+      peerId: ride.driverId ?? '',
+      peerName: ride.driverName,
+      peerPhone: ride.driverPhone,
+      contextType: 'booking',
+      contextId: ride.id,
+      tripRoute: '${ride.fromCity} ← ${ride.toCity}',
+      isAr: isAr,
+    );
   }
 
   Future<void> _openGoogleMapsPickup(BuildContext context, bool isAr) async {

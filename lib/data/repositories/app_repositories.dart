@@ -8,6 +8,7 @@ import 'contracts/i_wallet_repository.dart';
 import 'contracts/i_admin_repository.dart';
 import 'contracts/i_worksite_repository.dart';
 import 'contracts/i_provider_repository.dart';
+import 'contracts/i_call_repository.dart';
 import 'implementations/auth_repository_impl.dart';
 import 'implementations/rides_repository_impl.dart';
 import 'implementations/board_repository_impl.dart';
@@ -18,6 +19,7 @@ import 'implementations/wallet_repository_impl.dart';
 import 'implementations/admin_repository_impl.dart';
 import 'implementations/worksite_repository_impl.dart';
 import 'implementations/provider_repository_impl.dart';
+import 'implementations/call_repository_impl.dart';
 import 'implementations/firebase/firebase_auth_repository.dart';
 import 'implementations/firebase/firebase_rides_repository.dart';
 import 'implementations/firebase/firebase_board_repository.dart';
@@ -27,6 +29,7 @@ import 'implementations/firebase/firebase_wallet_repository.dart';
 import 'implementations/firebase/firebase_admin_repository.dart';
 import 'implementations/firebase/firebase_worksite_repository.dart';
 import 'implementations/firebase/firebase_provider_repository.dart';
+import 'implementations/firebase/firebase_call_repository.dart';
 
 /// Central Dependency Injection & Repository Hub for MASHWAR Backend.
 /// Allows zero-friction switching between Firebase, REST API, and Local/Mock implementations.
@@ -44,6 +47,7 @@ class AppRepositories {
   late IWalletRepository wallet = WalletRepositoryImpl();
   late IAdminRepository admin = AdminRepositoryImpl();
   late IProviderRepository providers = ProviderRepositoryImpl();
+  late ICallRepository call = CallRepositoryImpl();
   late IWorksiteRepository worksite = WorksiteRepositoryImpl(
     providerRepository: providers,
   );
@@ -59,6 +63,7 @@ class AppRepositories {
     maps = MapsRepositoryImpl();
     admin = FirebaseAdminRepository();
     providers = FirebaseProviderRepository();
+    call = FirebaseCallRepository();
     worksite = FirebaseWorksiteRepository();
   }
 
@@ -84,6 +89,7 @@ class AppRepositories {
       seedSampleData: seedSampleData,
     );
     providers = devProviders;
+    call = CallRepositoryImpl();
     worksite = WorksiteRepositoryImpl(
       providerRepository: devProviders,
       allowDevMocks: allowDevMocks,
@@ -102,6 +108,7 @@ class AppRepositories {
     IWalletRepository? walletRepo,
     IAdminRepository? adminRepo,
     IProviderRepository? providerRepo,
+    ICallRepository? callRepo,
     IWorksiteRepository? worksiteRepo,
   }) {
     if (authRepo != null) auth = authRepo;
@@ -113,6 +120,7 @@ class AppRepositories {
     if (walletRepo != null) wallet = walletRepo;
     if (adminRepo != null) admin = adminRepo;
     if (providerRepo != null) providers = providerRepo;
+    if (callRepo != null) call = callRepo;
     if (worksiteRepo != null) worksite = worksiteRepo;
   }
 }

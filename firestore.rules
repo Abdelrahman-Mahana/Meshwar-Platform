@@ -405,6 +405,31 @@ rules_version = '2';
 //             isDisputed (optional, bool), createdAt (optional, timestamp/ISO, immutable when set),
 //             updatedAt (optional, timestamp/ISO)
 //
+// 31. voice_calls/{callId} & subcollections callerCandidates/{candidateId}, calleeCandidates/{candidateId}
+//     Participant-scoped real-time WebRTC voice call signaling sessions.
+//     Fields (voice_calls):
+//       - id: string (required, immutable, == callId, 1-128 chars)
+//       - callerId: string (required, immutable, == request.auth.uid on create, 1-128 chars)
+//       - callerName: string (required, 1-100 chars)
+//       - callerPhone: string (optional, 0-30 chars)
+//       - calleeId: string (required, immutable, != callerId, 1-128 chars)
+//       - calleeName: string (required, 1-100 chars)
+//       - calleePhone: string (optional, 0-30 chars)
+//       - contextType: string (optional, 0-60 chars)
+//       - contextId: string (optional, 0-128 chars)
+//       - tripRoute: string (optional, 0-200 chars)
+//       - status: string (required, enum: 'ringing', 'connecting', 'connected', 'declined', 'ended', 'missed', 'busy'; starts 'ringing')
+//       - offer: map (optional, keys subset of ['sdp', 'type'], sdp <= 30000 chars, type <= 30 chars)
+//       - answer: map (optional, keys subset of ['sdp', 'type'], sdp <= 30000 chars, type <= 30 chars)
+//       - startedAt, answeredAt, endedAt, createdAt, updatedAt: timestamp | ISO string (optional)
+//       - endedBy: string (optional, 0-128 chars)
+//       - durationSeconds: int (optional, 0-86400)
+//     Fields (callerCandidates & calleeCandidates):
+//       - candidate: string (required, 0-2000 chars)
+//       - sdpMid: string (optional, 0-100 chars or null)
+//       - sdpMLineIndex: int (optional, 0-1000 or null)
+//       - createdAt: timestamp | ISO string (optional)
+//
 // ==============================================================================
 
 service cloud.firestore {
@@ -2258,6 +2283,87 @@ service cloud.firestore {
         'body' in data && validString(data.body, 1, 1000);
     }
 
+    // Check whether a voice_calls/{callId} document exists
+    function voiceCallExists(callId) {
+      return exists(/databases/$(database)/documents/voice_calls/$(callId));
+    }
+
+    // Fetch a voice_calls/{callId} document snapshot
+    function voiceCallDoc(callId) {
+      return get(/databases/$(database)/documents/voice_calls/$(callId));
+    }
+
+    // Check if the signed-in user is a participant (caller or callee) of voice_calls/{callId}
+    function isVoiceCallParticipant(callId) {
+      return isSignedIn() &&
+        voiceCallExists(callId) &&
+        (
+          voiceCallDoc(callId).data.callerId == request.auth.uid ||
+          voiceCallDoc(callId).data.calleeId == request.auth.uid
+        );
+    }
+
+    // Validate optional WebRTC SDP map ({ sdp: string <= 30000, type: string <= 30 })
+    function isValidSdpMap(val) {
+      return val == null || (
+        val is map &&
+        val.keys().hasOnly(['sdp', 'type']) &&
+        isValidOptStringVal(val.get('sdp', null), 0, 30000) &&
+        isValidOptStringVal(val.get('type', null), 0, 30)
+      );
+    }
+
+    // Validator for voice_calls/{callId}
+    function isValidVoiceCall(data, callId) {
+      let allowed = [
+        'id', 'callerId', 'callerName', 'callerPhone',
+        'calleeId', 'calleeName', 'calleePhone',
+        'contextType', 'contextId', 'tripRoute',
+        'status', 'offer', 'answer',
+        'startedAt', 'answeredAt', 'endedAt', 'endedBy',
+        'durationSeconds', 'createdAt', 'updatedAt'
+      ];
+      let required = [
+        'id', 'callerId', 'callerName',
+        'calleeId', 'calleeName', 'status'
+      ];
+      return hasOnlyAllowedFields(data, allowed) &&
+        hasRequiredFields(data, required) &&
+        validString(data.id, 1, 128) &&
+        data.id == callId &&
+        validString(data.callerId, 1, 128) &&
+        validString(data.callerName, 1, 100) &&
+        validOptionalString(data, 'callerPhone', 0, 30) &&
+        validString(data.calleeId, 1, 128) &&
+        data.calleeId != data.callerId &&
+        validString(data.calleeName, 1, 100) &&
+        validOptionalString(data, 'calleePhone', 0, 30) &&
+        validOptionalString(data, 'contextType', 0, 60) &&
+        validOptionalString(data, 'contextId', 0, 128) &&
+        validOptionalString(data, 'tripRoute', 0, 200) &&
+        data.status in ['ringing', 'connecting', 'connected', 'declined', 'ended', 'missed', 'busy'] &&
+        isValidSdpMap(data.get('offer', null)) &&
+        isValidSdpMap(data.get('answer', null)) &&
+        isValidOptTimestampOrIsoString(data.get('startedAt', null)) &&
+        isValidOptTimestampOrIsoString(data.get('answeredAt', null)) &&
+        isValidOptTimestampOrIsoString(data.get('endedAt', null)) &&
+        validOptionalString(data, 'endedBy', 0, 128) &&
+        isValidOptIntRange(data.get('durationSeconds', null), 0, 86400) &&
+        isValidOptTimestampOrIsoString(data.get('createdAt', null)) &&
+        isValidOptTimestampOrIsoString(data.get('updatedAt', null));
+    }
+
+    // Validator for voice_calls/{callId}/callerCandidates/{candidateId} & calleeCandidates/{candidateId}
+    function isValidVoiceCallCandidate(data) {
+      let allowed = ['candidate', 'sdpMid', 'sdpMLineIndex', 'createdAt'];
+      return hasOnlyAllowedFields(data, allowed) &&
+        'candidate' in data &&
+        validString(data.candidate, 0, 2000) &&
+        validOptionalString(data, 'sdpMid', 0, 100) &&
+        isValidOptIntRange(data.get('sdpMLineIndex', null), 0, 1000) &&
+        isValidOptTimestampOrIsoString(data.get('createdAt', null));
+    }
+
     // ==========================================================================
     // Default Deny Root Matcher
     // ==========================================================================
@@ -3304,6 +3410,94 @@ service cloud.firestore {
 
       // Delete: Administrators only
       allow delete: if isAdmin();
+    }
+
+    // ==========================================================================
+    // 31. In-App WebRTC Voice Calls: voice_calls/{callId}
+    // ==========================================================================
+    match /voice_calls/{callId} {
+      // Read: Call participants (caller or callee) or administrators
+      allow read: if isSignedIn() && (
+        resource.data.callerId == request.auth.uid ||
+        resource.data.calleeId == request.auth.uid ||
+        isAdmin()
+      );
+
+      // Create: Signed-in caller initiating a ringing call to a distinct callee
+      allow create: if isSignedIn() &&
+        isValidVoiceCall(request.resource.data, callId) &&
+        request.resource.data.callerId == request.auth.uid &&
+        request.resource.data.calleeId != request.auth.uid &&
+        request.resource.data.status == 'ringing' &&
+        request.resource.data.get('answer', null) == null;
+
+      // Update: Signed-in participant with role-scoped signaling/state transitions, or admin
+      allow update: if isSignedIn() &&
+        isValidVoiceCall(request.resource.data, callId) &&
+        areImmutableFieldsUnchanged(['id', 'callerId', 'calleeId']) &&
+        (!('createdAt' in resource.data) || resource.data.createdAt == null || request.resource.data.get('createdAt', null) == resource.data.createdAt) &&
+        (
+          isAdmin() ||
+          (
+            // Caller: may update offer, set ended/missed (or connecting/connected), and call timing fields
+            resource.data.callerId == request.auth.uid &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'offer', 'status', 'startedAt', 'answeredAt',
+              'endedAt', 'endedBy', 'durationSeconds', 'updatedAt'
+            ]) &&
+            (
+              request.resource.data.status == resource.data.status ||
+              request.resource.data.status in ['connecting', 'connected', 'ended', 'missed']
+            ) &&
+            (
+              !('endedBy' in request.resource.data.diff(resource.data).affectedKeys()) ||
+              request.resource.data.get('endedBy', '') == '' ||
+              request.resource.data.endedBy == request.auth.uid
+            )
+          ) ||
+          (
+            // Callee: may set answer, set connecting/connected/declined/busy/ended, and call timing fields
+            resource.data.calleeId == request.auth.uid &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'answer', 'status', 'startedAt', 'answeredAt',
+              'endedAt', 'endedBy', 'durationSeconds', 'updatedAt'
+            ]) &&
+            (
+              request.resource.data.status == resource.data.status ||
+              request.resource.data.status in ['connecting', 'connected', 'declined', 'busy', 'ended']
+            ) &&
+            (
+              !('endedBy' in request.resource.data.diff(resource.data).affectedKeys()) ||
+              request.resource.data.get('endedBy', '') == '' ||
+              request.resource.data.endedBy == request.auth.uid
+            )
+          )
+        );
+
+      // Delete: Administrators only
+      allow delete: if isAdmin();
+
+      // Caller ICE Candidates: voice_calls/{callId}/callerCandidates/{candidateId}
+      match /callerCandidates/{candidateId} {
+        allow read: if isAdmin() || isVoiceCallParticipant(callId);
+        allow create: if isSignedIn() &&
+          voiceCallExists(callId) &&
+          voiceCallDoc(callId).data.callerId == request.auth.uid &&
+          isValidVoiceCallCandidate(request.resource.data);
+        allow update: if isAdmin() && isValidVoiceCallCandidate(request.resource.data);
+        allow delete: if isAdmin();
+      }
+
+      // Callee ICE Candidates: voice_calls/{callId}/calleeCandidates/{candidateId}
+      match /calleeCandidates/{candidateId} {
+        allow read: if isAdmin() || isVoiceCallParticipant(callId);
+        allow create: if isSignedIn() &&
+          voiceCallExists(callId) &&
+          voiceCallDoc(callId).data.calleeId == request.auth.uid &&
+          isValidVoiceCallCandidate(request.resource.data);
+        allow update: if isAdmin() && isValidVoiceCallCandidate(request.resource.data);
+        allow delete: if isAdmin();
+      }
     }
 
   }

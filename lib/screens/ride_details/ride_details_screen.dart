@@ -13,6 +13,7 @@ import '../../core/widgets/mashwar_user_avatar.dart';
 import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../data/models/ride_model.dart';
 import '../../data/models/user_model.dart';
+import '../../services/mashwar_call_launcher.dart';
 import '../../state/auth_provider.dart';
 import '../../state/rides_provider.dart';
 import '../booking/booking_review_screen.dart';
@@ -547,15 +548,17 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   );
                 },
                 onCall: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        isAr
-                            ? 'جاري الاتصال بـ ${liveRide.driverName}...'
-                            : 'Calling ${liveRide.driverName}...',
-                      ),
-                      backgroundColor: AppColors.teal,
+                  MashwarCallLauncher.callPeer(
+                    context,
+                    peerId: liveRide.driverId ?? '',
+                    peerName: liveRide.driverName,
+                    peerPhone: liveRide.driverPhone,
+                    contextType: 'ride',
+                    contextId: liveRide.id,
+                    tripRoute: context.trRoute(
+                      '${liveRide.fromCity} ← ${liveRide.toCity}',
                     ),
+                    isAr: isAr,
                   );
                 },
               ),
