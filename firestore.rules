@@ -449,23 +449,38 @@ service cloud.firestore {
       return isAuthenticated();
     }
 
+    // Check if the authenticated caller holds one of the specified admin roles
+    // via server-minted Auth Token Custom Claims OR an active admin_staff/{uid} record
+    function hasAdminRole(roles) {
+      return isAuthenticated() && (
+        request.auth.token.get('role', '') in roles ||
+        (
+          exists(/databases/$(database)/documents/admin_staff/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admin_staff/$(request.auth.uid)).data.get('isActive', false) == true &&
+          get(/databases/$(database)/documents/admin_staff/$(request.auth.uid)).data.get('role', '') in roles
+        )
+      );
+    }
+
+    // Super Administrator check (required for RBAC / admin_staff mutations)
+    function isSuperAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.get('superAdmin', false) == true ||
+        request.auth.token.get('admin', false) == true ||
+        hasAdminRole(['superAdmin'])
+      );
+    }
+
     // Role-Based Access Control: Accept server-minted Auth Token Custom Claims
     // OR an active admin_staff/{uid} record with a recognized admin role
     function isAdmin() {
       return isAuthenticated() && (
         request.auth.token.get('admin', false) == true ||
-        request.auth.token.get('role', '') in [
+        request.auth.token.get('superAdmin', false) == true ||
+        hasAdminRole([
           'admin', 'superAdmin', 'reviewAdmin',
           'supportAdmin', 'financeAdmin', 'devopsAdmin'
-        ] ||
-        (
-          exists(/databases/$(database)/documents/admin_staff/$(request.auth.uid)) &&
-          get(/databases/$(database)/documents/admin_staff/$(request.auth.uid)).data.get('isActive', false) == true &&
-          get(/databases/$(database)/documents/admin_staff/$(request.auth.uid)).data.get('role', '') in [
-            'superAdmin', 'reviewAdmin', 'supportAdmin',
-            'financeAdmin', 'devopsAdmin', 'admin'
-          ]
-        )
+        ])
       );
     }
 
@@ -574,6 +589,23 @@ service cloud.firestore {
         data[field] is string &&
         data[field].size() <= 500 &&
         (data[field].matches('^https://.*') || data[field].matches('^http://.*') || data[field].matches('^gs://.*') || data[field].matches('^assets/.*'))
+      );
+    }
+
+    // Validate optional avatar URL: standard URL/asset OR curated preset avatar URI (`preset:<slug>`)
+    function validOptionalAvatarUrl(data, field) {
+      return validOptionalUrl(data, field) || (
+        field in data &&
+        data[field] is string &&
+        data[field].matches('^preset:[a-z0-9_]{1,40}$')
+      );
+    }
+
+    // Validate optional internal-only app route (blocks external http/https URLs and javascript: URIs)
+    function isSafeInternalRoute(val) {
+      return val == null || val == '' || (
+        val is string &&
+        !val.trim().lower().matches('^(https?:|javascript:).*')
       );
     }
 
@@ -762,7 +794,7 @@ service cloud.firestore {
         data.rating is number && data.rating >= 0 && data.rating <= 5 &&
         data.completedRides is int && data.completedRides >= 0 &&
         data.completedParcels is int && data.completedParcels >= 0 &&
-        validOptionalUrl(data, 'avatarUrl') &&
+        validOptionalAvatarUrl(data, 'avatarUrl') &&
         validOptionalString(data, 'governorate', 1, 50) &&
         validOptionalString(data, 'city', 1, 50) &&
         validOptionalString(data, 'birthDate', 1, 20) &&
@@ -835,7 +867,8 @@ service cloud.firestore {
       let changed = next.diff(prev).affectedKeys();
       let maxSeats = prev.get('totalSeats', null) is int ? prev.totalSeats : 10;
       let delta = prev.remainingSeats - next.remainingSeats;
-      return changed.hasOnly(['remainingSeats', 'updatedAt']) &&
+      return isActiveUser() &&
+        changed.hasOnly(['remainingSeats', 'updatedAt']) &&
         'remainingSeats' in changed &&
         next.remainingSeats is int &&
         next.remainingSeats >= 0 &&
@@ -848,19 +881,25 @@ service cloud.firestore {
     // Passenger-scoped rating update guard on rides/{rideId}
     function isValidRidePassengerRatingUpdate(prev, next) {
       let changed = next.diff(prev).affectedKeys();
-      return (
-        changed.hasOnly(['rating', 'ratingsCount', 'updatedAt']) &&
-        'rating' in next &&
-        next.rating is number &&
-        next.rating >= 1 &&
-        next.rating <= 5 &&
-        (!('ratingsCount' in changed) || (next.ratingsCount is int && next.ratingsCount >= 1 && next.ratingsCount <= 100000))
-      ) || (
-        changed.hasOnly(['driverRating', 'updatedAt']) &&
-        'driverRating' in next &&
-        next.driverRating is number &&
-        next.driverRating >= 1 &&
-        next.driverRating <= 5
+      let prevCount = prev.get('ratingsCount', 0) is int ? prev.get('ratingsCount', 0) : 0;
+      return isActiveUser() && (
+        (
+          changed.hasOnly(['rating', 'ratingsCount', 'updatedAt']) &&
+          'rating' in next &&
+          next.rating is number &&
+          next.rating >= 1 &&
+          next.rating <= 5 &&
+          'ratingsCount' in next &&
+          next.ratingsCount is int &&
+          next.ratingsCount == prevCount + 1 &&
+          next.ratingsCount <= 100000
+        ) || (
+          changed.hasOnly(['driverRating', 'updatedAt']) &&
+          'driverRating' in next &&
+          next.driverRating is number &&
+          next.driverRating >= 1 &&
+          next.driverRating <= 5
+        )
       );
     }
 
@@ -1031,9 +1070,11 @@ service cloud.firestore {
             )
           )
         ) ||
-        // Authenticated non-sender carrier accepting an open/unassigned OR pre-selected parcel
+        // Verified active non-sender carrier accepting an open/unassigned OR pre-selected parcel
         (
           !isSender &&
+          isActiveUser() &&
+          isVerifiedDriver() &&
           prev.status in ['requested', 'pending'] &&
           next.status == 'accepted' &&
           prevDriver in [null, '', uid] &&
@@ -1197,7 +1238,7 @@ service cloud.firestore {
       );
     }
 
-    // Validate optional chat attachment URL (https://, http://, gs://, or compact base64 data: URI)
+    // Validate optional chat attachment URL (https://, http://, gs://, or safe raster image / PDF base64 data: URI)
     function isValidChatAttachmentUrl(val) {
       return val == null || val == '' || (
         val is string &&
@@ -1205,11 +1246,11 @@ service cloud.firestore {
           (val.size() > 8 && val[0:8] == 'https://') ||
           (val.size() > 7 && val[0:7] == 'http://') ||
           (val.size() > 5 && val[0:5] == 'gs://') ||
-          (
-            val.size() >= 6 &&
-            val[0:5] == 'data:' &&
-            !(val.size() >= 14 && val[0:14].lower() == 'data:text/html')
-          )
+          (val.size() > 23 && val[0:23].lower() == 'data:image/jpeg;base64,') ||
+          (val.size() > 22 && val[0:22].lower() == 'data:image/png;base64,') ||
+          (val.size() > 23 && val[0:23].lower() == 'data:image/webp;base64,') ||
+          (val.size() > 22 && val[0:22].lower() == 'data:image/gif;base64,') ||
+          (val.size() > 28 && val[0:28].lower() == 'data:application/pdf;base64,')
         )
       );
     }
@@ -1298,29 +1339,6 @@ service cloud.firestore {
         isValidOptTimestampOrIsoString(data.get('expiresAt', null)) &&
         isValidOptTimestampOrIsoString(data.get('createdAt', null)) &&
         isValidOptTimestampOrIsoString(data.get('updatedAt', null));
-    }
-
-    // Validator for wallet_transactions/{txId}
-    function isValidWalletTransaction(data) {
-      let allowed = [
-        'id', 'userId', 'amount', 'type', 'method',
-        'referenceNumber', 'status', 'titleAr', 'titleEn', 'timestamp', 'createdAt'
-      ];
-      let required = [
-        'id', 'userId', 'amount', 'type', 'method',
-        'referenceNumber', 'status', 'titleAr', 'titleEn'
-      ];
-      return hasOnlyAllowedFields(data, allowed) &&
-        hasRequiredFields(data, required) &&
-        validString(data.id, 1, 128) &&
-        validString(data.userId, 1, 128) &&
-        data.amount is number &&
-        data.type in ['deposit', 'withdraw', 'ridePayment', 'rideEarning', 'errandPayment', 'errandEarning', 'parcelPayment', 'parcelEarning'] &&
-        data.method in ['vodafoneCash', 'instapay', 'fawry', 'creditCard', 'cash', 'fawran', 'qpay', 'skipCash', 'applePay', 'bank_transfer_manual', 'cash_on_delivery'] &&
-        validString(data.referenceNumber, 1, 100) &&
-        data.status in ['pending', 'success', 'failed', 'cancelled'] &&
-        validString(data.titleAr, 1, 200) &&
-        validString(data.titleEn, 1, 200);
     }
 
     // Validator for driver_verifications/{verificationId}
@@ -1474,7 +1492,7 @@ service cloud.firestore {
         (!('requiresFourDigitOtp' in data) || data.requiresFourDigitOtp == null || data.requiresFourDigitOtp is bool) &&
         (!('allowsLadiesOnly' in data) || data.allowsLadiesOnly == null || data.allowsLadiesOnly is bool) &&
         (!('slaMinutes' in data) || data.slaMinutes == null || (data.slaMinutes is number && data.slaMinutes >= 0 && data.slaMinutes <= 10080)) &&
-        validOptionalString(data, 'accentHex', 0, 20) &&
+        (!('accentHex' in data) || data.accentHex == null || (data.accentHex is string && data.accentHex.size() <= 20) || data.accentHex is int) &&
         (!('sortOrder' in data) || data.sortOrder == null || (data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000)) &&
         validOptionalString(data, 'updatedBy', 1, 128) &&
         validOptionalTimestamp(data, 'createdAt') &&
@@ -1922,9 +1940,11 @@ service cloud.firestore {
       ];
     }
 
-    // Spark-mode non-requester offerCount +1 increment & open -> offer_received transition
+    // Spark-mode approved provider offerCount +1 increment & open -> offer_received transition
     function isValidWorkRequestOfferCountIncrement(prev, next) {
-      return prev.requesterId != request.auth.uid &&
+      return isActiveUser() &&
+        isApprovedProvider(request.auth.uid) &&
+        prev.requesterId != request.auth.uid &&
         prev.status in ['open', 'offer_received'] &&
         next.status == 'offer_received' &&
         next.offerCount is int &&
@@ -2279,6 +2299,8 @@ service cloud.firestore {
         ) &&
         data.isRead == false &&
         data.get('readAt', null) == null &&
+        isSafeInternalRoute(data.get('actionUrl', null)) &&
+        isSafeInternalRoute(data.get('targetRoute', null)) &&
         'title' in data && validString(data.title, 1, 200) &&
         'body' in data && validString(data.body, 1, 1000);
     }
@@ -2403,6 +2425,7 @@ service cloud.firestore {
         (!('accountStatus' in request.resource.data) || request.resource.data.accountStatus in [null, 'active']) &&
         (!('suspensionReason' in request.resource.data) || request.resource.data.suspensionReason in [null, '']) &&
         (request.resource.data.walletBalance == 0 || request.resource.data.walletBalance == 0.0) &&
+        (!('rating' in request.resource.data) || request.resource.data.rating == 0 || request.resource.data.rating == 0.0) &&
         request.resource.data.completedRides == 0 &&
         request.resource.data.completedParcels == 0;
 
@@ -2462,7 +2485,7 @@ service cloud.firestore {
       //   - Authenticated passenger can atomically reserve/release seats (`remainingSeats`, `updatedAt`)
       //     OR submit post-trip rating updates (`rating`/`ratingsCount` or `driverRating`, `updatedAt`).
       //   - Immutable fields protected: ride ID, driverId, createdAt.
-      allow update: if isAuthenticated() &&
+      allow update: if isActiveUser() &&
         isValidRide(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'driverId', 'createdAt']) &&
         (
@@ -2472,8 +2495,8 @@ service cloud.firestore {
           isValidRidePassengerRatingUpdate(resource.data, request.resource.data)
         );
 
-      // Delete: Driver or administrator only
-      allow delete: if isAuthenticated() && (request.auth.uid == resource.data.driverId || isAdmin());
+      // Delete: Active driver or administrator only
+      allow delete: if isActiveUser() && (request.auth.uid == resource.data.driverId || isAdmin());
     }
 
     // ==========================================================================
@@ -2587,9 +2610,9 @@ service cloud.firestore {
     match /parcels/{parcelId} {
       // Read:
       //   - Sender (senderId), Carrier/Driver (driverId), Receiver (by UID or verified phone), or Admin
-      //   - Any authenticated traveler browsing open, unassigned route parcel requests (`status == 'requested'` & no `driverId`)
+      //   - Verified active drivers browsing open, unassigned route parcel requests (`status == 'requested'` & no `driverId`)
       allow read: if isParcelParty() || (
-        isAuthenticated() &&
+        isVerifiedDriver() &&
         resource.data.status == 'requested' &&
         (!('driverId' in resource.data) || resource.data.driverId == null || resource.data.driverId == '')
       );
@@ -2615,7 +2638,7 @@ service cloud.firestore {
       //       * handedOver -> inTransit
       //       * handedOver|inTransit -> delivered: REQUIRES matching `submittedDeliveryOtp == resource.data.deliveryOtp`
       //   - Immutable fields protected: parcel ID, senderId, createdAt, pickupOtp, deliveryOtp.
-      allow update: if isAuthenticated() &&
+      allow update: if isActiveUser() &&
         (request.resource.data.keys() == resource.data.keys() || hasValidParcelKeys(request.resource.data)) &&
         isValidParcelClientFields(request.resource.data) &&
         (
@@ -2659,7 +2682,7 @@ service cloud.firestore {
       //     AND activate/complete confirmed trips (`confirmed|active -> active|completed`)
       //   - Administrator can resolve disputes
       //   - Immutable fields protected: booking ID, rideId, passengerId, driverId, seats, totalPrice, otpCode, createdAt.
-      allow update: if isAuthenticated() &&
+      allow update: if isActiveUser() &&
         isValidBooking(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'rideId', 'passengerId', 'driverId', 'seats', 'totalPrice', 'otpCode', 'createdAt']) &&
         (
@@ -2725,8 +2748,8 @@ service cloud.firestore {
           )
         );
 
-      // Update: Participants updating thread metadata while preserving immutable participantIds/context
-      allow update: if isAuthenticated() &&
+      // Update: Active participants updating thread metadata while preserving immutable participantIds/context
+      allow update: if isActiveUser() &&
         isValidConversation(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'participantIds', 'contextType', 'contextId', 'createdAt']) &&
         (
@@ -2762,7 +2785,8 @@ service cloud.firestore {
         // Update:
         //   - Non-sender participant marking message as read (`isRead == true`, optional `readAt`)
         //   - Sender editing text content only (metadata, attachments, and read receipts stay immutable)
-        allow update: if isConversationParticipant(conversationId) &&
+        allow update: if isActiveUser() &&
+          isConversationParticipant(conversationId) &&
           isValidChatMessage(request.resource.data) && (
           // Mark read by recipient (non-sender participant)
           (
@@ -2777,8 +2801,8 @@ service cloud.firestore {
           )
         );
 
-        // Delete: Message author or administrator
-        allow delete: if isAuthenticated() && (resource.data.senderId == request.auth.uid || isAdmin());
+        // Delete: Active message author or administrator
+        allow delete: if isActiveUser() && (resource.data.senderId == request.auth.uid || isAdmin());
       }
     }
 
@@ -2869,8 +2893,11 @@ service cloud.firestore {
     match /admin_audit_logs/{logId} {
       // Read restricted strictly to administrator custom claims
       allow read: if isAdmin();
-      // Create restricted to administrators with strict bounded schema validation
-      allow create: if isAdmin() && isValidAdminAuditLog(request.resource.data);
+      // Create restricted to administrators with strict bounded schema validation and actor attribution
+      allow create: if isAdmin() &&
+        isValidAdminAuditLog(request.resource.data) &&
+        request.resource.data.get('actorId', request.auth.uid) == request.auth.uid &&
+        request.resource.data.get('adminUid', request.auth.uid) == request.auth.uid;
       // Immutable audit log: updates and deletes are forbidden
       allow update, delete: if false;
     }
@@ -2937,15 +2964,16 @@ service cloud.firestore {
       // List: Administrators only (prevents scraping financial holds)
       allow list: if isAdmin();
 
-      // Create: Authenticated user participating in the escrow hold (cannot pre-release)
-      allow create: if isAuthenticated() &&
+      // Create: Active authenticated participant initializing a pending escrow hold (cannot pre-lock, pre-approve receipt, or pre-release)
+      allow create: if isActiveUser() &&
         request.resource.data.id == escrowId &&
         isValidEscrowHold(request.resource.data) &&
         (
           isAdmin() ||
           (
             isEscrowParticipant(request.resource.data) &&
-            request.resource.data.status in ['pending', 'held', 'locked'] &&
+            request.resource.data.status == 'pending' &&
+            isNullOrFalse(request.resource.data.get('receiptApproved', false)) &&
             (!('releasedBy' in request.resource.data) || request.resource.data.releasedBy == null) &&
             (!('releasedAt' in request.resource.data) || request.resource.data.releasedAt == null)
           )
@@ -2968,8 +2996,8 @@ service cloud.firestore {
       // List: Administrators only (prevents enumerating user disputes)
       allow list: if isAdmin();
 
-      // Create: Authenticated complainant filing an open dispute under their own UID
-      allow create: if isAuthenticated() &&
+      // Create: Active authenticated complainant filing an open dispute under their own UID
+      allow create: if isActiveUser() &&
         request.resource.data.id == disputeId &&
         isValidDispute(request.resource.data) &&
         (
@@ -3015,14 +3043,14 @@ service cloud.firestore {
     match /admin_staff/{staffId} {
       // Read: Staff member reading their own RBAC record (session restoration before custom claims refresh) OR administrators
       allow read: if isOwner(staffId) || isAdmin();
-      // Write: Restricted strictly to administrators
-      allow create: if isAdmin() &&
+      // Write: Restricted strictly to super administrators (prevents reviewAdmin/supportAdmin self-escalation)
+      allow create: if isSuperAdmin() &&
         request.resource.data.id == staffId &&
         isValidAdminStaff(request.resource.data);
-      allow update: if isAdmin() &&
+      allow update: if isSuperAdmin() &&
         isValidAdminStaff(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'createdAt']);
-      allow delete: if isAdmin();
+      allow delete: if isSuperAdmin();
     }
 
     // ==========================================================================
@@ -3174,8 +3202,14 @@ service cloud.firestore {
     // 23. Worksite Supply Requests: work_requests/{requestId}
     // ==========================================================================
     match /work_requests/{requestId} {
-      // Read: Signed-in users (filtered by requesterId / status / area in client queries)
-      allow read: if isSignedIn();
+      // Read: Admin, requester, assigned provider, or approved providers browsing open/offer_received requests
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.requesterId == request.auth.uid ||
+          resource.data.assignedProviderId == request.auth.uid ||
+          (isApprovedProvider(request.auth.uid) && resource.data.status in ['open', 'offer_received'])
+        )
+      );
 
       // Create: Active signed-in requester posts an open worksite_supply order with clean initial state
       allow create: if isActiveUser() &&
@@ -3183,9 +3217,9 @@ service cloud.firestore {
         request.resource.data.requesterId == request.auth.uid &&
         isValidWorkRequest(request.resource.data);
 
-      // Update: Administrator OR strict role-based requester / approved assigned provider /
+      // Update: Administrator OR active user with strict role-based requester / approved assigned provider /
       // Spark offerCount transitions (shared schema invariants evaluated once to keep AST < 850 nodes)
-      allow update: if isSignedIn() &&
+      allow update: if isActiveUser() &&
         isValidWorkRequestSharedUpdate(request.resource.data, resource.data) && (
           isValidWorkRequestRequesterUpdate(resource.data, request.resource.data) ||
           isValidWorkRequestProviderUpdate(resource.data, request.resource.data) ||
@@ -3241,7 +3275,7 @@ service cloud.firestore {
           areImmutableFieldsUnchanged(['id', 'requestId', 'providerId', 'createdAt'])
         ) ||
         (
-          isSignedIn() &&
+          isActiveUser() &&
           resource.data.providerId == request.auth.uid &&
           resource.data.status == 'pending' &&
           request.resource.data.status == 'withdrawn' &&
@@ -3254,7 +3288,7 @@ service cloud.firestore {
           ])
         ) ||
         (
-          isSignedIn() &&
+          isActiveUser() &&
           resource.data.status == 'pending' &&
           request.resource.data.status in ['accepted', 'rejected'] &&
           requestExists(resource.data.requestId) &&
@@ -3352,26 +3386,26 @@ service cloud.firestore {
         (!('id' in request.resource.data) || request.resource.data.id == notificationId) &&
         isValidNotification(request.resource.data)
       ) || (
-        isAuthenticated() &&
+        isActiveUser() &&
         isValidClientNotificationCreate(request.resource.data, notificationId)
       );
 
-      // Update: Administrator OR owner updating read state (`isRead`, `readAt`, `updatedAt`) ONLY
+      // Update: Administrator OR active owner updating read state (`isRead`, `readAt`, `updatedAt`) ONLY
       allow update: if isValidNotification(request.resource.data) && (
         (
           isAdmin() &&
           areImmutableFieldsUnchanged(['id', 'userId', 'senderId', 'createdAt'])
         ) ||
         (
-          isSignedIn() &&
+          isActiveUser() &&
           resource.data.userId == request.auth.uid &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt', 'updatedAt']) &&
           request.resource.data.isRead is bool
         )
       );
 
-      // Delete: Notification owner or administrator
-      allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      // Delete: Active notification owner or administrator
+      allow delete: if isAdmin() || (isActiveUser() && resource.data.userId == request.auth.uid);
     }
 
     // ==========================================================================
@@ -3423,16 +3457,16 @@ service cloud.firestore {
         isAdmin()
       );
 
-      // Create: Signed-in caller initiating a ringing call to a distinct callee
-      allow create: if isSignedIn() &&
+      // Create: Active signed-in caller initiating a ringing call to a distinct callee
+      allow create: if isActiveUser() &&
         isValidVoiceCall(request.resource.data, callId) &&
         request.resource.data.callerId == request.auth.uid &&
         request.resource.data.calleeId != request.auth.uid &&
         request.resource.data.status == 'ringing' &&
         request.resource.data.get('answer', null) == null;
 
-      // Update: Signed-in participant with role-scoped signaling/state transitions, or admin
-      allow update: if isSignedIn() &&
+      // Update: Active signed-in participant with role-scoped signaling/state transitions, or admin
+      allow update: if isActiveUser() &&
         isValidVoiceCall(request.resource.data, callId) &&
         areImmutableFieldsUnchanged(['id', 'callerId', 'calleeId']) &&
         (!('createdAt' in resource.data) || resource.data.createdAt == null || request.resource.data.get('createdAt', null) == resource.data.createdAt) &&
@@ -3480,7 +3514,7 @@ service cloud.firestore {
       // Caller ICE Candidates: voice_calls/{callId}/callerCandidates/{candidateId}
       match /callerCandidates/{candidateId} {
         allow read: if isAdmin() || isVoiceCallParticipant(callId);
-        allow create: if isSignedIn() &&
+        allow create: if isActiveUser() &&
           voiceCallExists(callId) &&
           voiceCallDoc(callId).data.callerId == request.auth.uid &&
           isValidVoiceCallCandidate(request.resource.data);
@@ -3491,7 +3525,7 @@ service cloud.firestore {
       // Callee ICE Candidates: voice_calls/{callId}/calleeCandidates/{candidateId}
       match /calleeCandidates/{candidateId} {
         allow read: if isAdmin() || isVoiceCallParticipant(callId);
-        allow create: if isSignedIn() &&
+        allow create: if isActiveUser() &&
           voiceCallExists(callId) &&
           voiceCallDoc(callId).data.calleeId == request.auth.uid &&
           isValidVoiceCallCandidate(request.resource.data);
