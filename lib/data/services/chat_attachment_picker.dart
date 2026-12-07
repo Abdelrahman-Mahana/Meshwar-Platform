@@ -104,6 +104,34 @@ class ChatAttachmentPicker {
   };
 
   static ChatAttachmentPicker? _debugOverride;
+  static bool _storageUnavailableInSession = false;
+
+  @visibleForTesting
+  static bool get isStorageCircuitBreakerOpen => _storageUnavailableInSession;
+
+  @visibleForTesting
+  static void resetStorageCircuitBreaker() {
+    _storageUnavailableInSession = false;
+  }
+
+  /// Validates download/open URLs, rejecting `javascript:` and active-content
+  /// `data:` MIME types (`text/html`, `image/svg+xml`, `application/xhtml+xml`).
+  static bool isSafeAttachmentUrl(String rawUrl) {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return false;
+    final normalized =
+        trimmed.replaceAll(RegExp(r'[\x00-\x20]+'), '').toLowerCase();
+    if (normalized.startsWith('javascript:')) return false;
+    if (normalized.startsWith('data:text/html') ||
+        normalized.startsWith('data:image/svg+xml') ||
+        normalized.startsWith('data:application/xhtml+xml')) {
+      return false;
+    }
+    return normalized.startsWith('https://') ||
+        normalized.startsWith('http://') ||
+        normalized.startsWith('blob:') ||
+        normalized.startsWith('data:');
+  }
 
   @visibleForTesting
   static set debugOverride(ChatAttachmentPicker? override) {
@@ -338,8 +366,9 @@ class ChatAttachmentPicker {
     final ts = DateTime.now().toUtc().millisecondsSinceEpoch;
     final storagePath = 'chat_attachments/$cleanConv/$cleanUid/${ts}_$safeName';
 
-    final shouldTryStorage = _injectedStorage != null ||
-        (AppEnvironment.isFirebaseRuntimeActive && _hasFirebaseApp());
+    final shouldTryStorage = !_storageUnavailableInSession &&
+        (_injectedStorage != null ||
+            (AppEnvironment.isFirebaseRuntimeActive && _hasFirebaseApp()));
 
     if (shouldTryStorage) {
       try {
@@ -355,9 +384,9 @@ class ChatAttachmentPicker {
         );
         final snap = await ref
             .putData(attachment.bytes, metadata)
-            .timeout(const Duration(seconds: 20));
+            .timeout(const Duration(seconds: 5));
         final downloadUrl =
-            await snap.ref.getDownloadURL().timeout(const Duration(seconds: 10));
+            await snap.ref.getDownloadURL().timeout(const Duration(seconds: 5));
         if (downloadUrl.trim().isNotEmpty) {
           return UploadedChatAttachment(
             url: downloadUrl.trim(),
@@ -368,9 +397,10 @@ class ChatAttachmentPicker {
           );
         }
       } catch (e) {
+        _storageUnavailableInSession = true;
         if (kDebugMode) {
           debugPrint(
-            '[ChatAttachmentPicker] Storage upload unavailable ($e); falling back to inline data URI.',
+            '[ChatAttachmentPicker] Storage upload unavailable ($e); opening session circuit-breaker and falling back to inline data URI.',
           );
         }
       }
@@ -404,7 +434,7 @@ class ChatAttachmentPicker {
     required String fileName,
   }) async {
     final trimmed = url.trim();
-    if (trimmed.isEmpty) return false;
+    if (!isSafeAttachmentUrl(trimmed)) return false;
 
     if (kIsWeb && trimmed.startsWith('data:')) {
       return platform_picker.triggerPlatformDownload(

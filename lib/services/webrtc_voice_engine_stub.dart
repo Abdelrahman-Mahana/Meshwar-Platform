@@ -1,16 +1,40 @@
+import 'dart:io' show Platform;
+
 import '../models/voice_call_model.dart';
 import 'webrtc_voice_engine.dart';
 
 /// Deterministic non-web / VM test implementation of [MashwarVoiceEngine].
+///
+/// In non-web production builds (Android/iOS/Desktop), [isSupported] returns
+/// `false` so callers cleanly fall back to the native `tel:` dialer unless
+/// explicitly running inside `flutter test` or overridden for tests.
 class PlatformMashwarVoiceEngine implements MashwarVoiceEngine {
+  final bool allowStubInTests;
+  final bool? isSupportedOverride;
+
+  PlatformMashwarVoiceEngine({
+    this.allowStubInTests = false,
+    this.isSupportedOverride,
+  });
+
   bool _muted = false;
   bool _speaker = true;
   bool isRingbackPlaying = false;
   bool isIncomingRingtonePlaying = false;
   void Function(String)? _onConnectionState;
 
+  static bool get _isRunningInFlutterTest {
+    if (const bool.fromEnvironment('FLUTTER_TEST')) return true;
+    try {
+      return Platform.environment.containsKey('FLUTTER_TEST');
+    } catch (_) {
+      return false;
+    }
+  }
+
   @override
-  bool get isSupported => true;
+  bool get isSupported =>
+      isSupportedOverride ?? (allowStubInTests || _isRunningInFlutterTest);
 
   @override
   Future<VoiceEngineSdpResult> createOffer({

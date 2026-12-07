@@ -178,7 +178,7 @@ class FirebaseParcelsRepository
     final cleanDriverId = driverId?.trim();
     final cleanDesc = description.trim();
     final boundedDesc =
-        cleanDesc.length > 500 ? cleanDesc.substring(0, 500) : cleanDesc;
+        cleanDesc.length > 300 ? cleanDesc.substring(0, 300) : cleanDesc;
     final cleanSize = sizeLabel.trim().isNotEmpty ? sizeLabel.trim() : 'medium';
 
     return <String, dynamic>{

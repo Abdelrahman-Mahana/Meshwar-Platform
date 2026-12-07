@@ -114,6 +114,32 @@ class AdminServiceDefinition {
         'activeOrdersCount': activeOrdersCount,
       };
 
+  /// Safely parses `accentHex` from either an `int`/`num` ARGB value or a
+  /// hex `String` (e.g. `#FF0F2A43`, `0xFF0F2A43`, `#0F2A43`, `0F2A43`).
+  static int parseAccentHex(dynamic raw, {int fallback = 0xFF0F2A43}) {
+    if (raw is num) return raw.toInt();
+    if (raw is String) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return fallback;
+      var hex = trimmed;
+      if (hex.startsWith('#')) {
+        hex = hex.substring(1);
+      } else if (hex.startsWith('0x') || hex.startsWith('0X')) {
+        hex = hex.substring(2);
+      }
+      if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(hex)) {
+        final parsed = int.tryParse('FF$hex', radix: 16);
+        if (parsed != null) return parsed;
+      } else if (RegExp(r'^[0-9a-fA-F]{8}$').hasMatch(hex)) {
+        final parsed = int.tryParse(hex, radix: 16);
+        if (parsed != null) return parsed;
+      }
+      final decimal = int.tryParse(trimmed);
+      if (decimal != null) return decimal;
+    }
+    return fallback;
+  }
+
   factory AdminServiceDefinition.fromJson(Map<String, dynamic> json) {
     return AdminServiceDefinition(
       id: (json['id'] ?? '').toString(),
@@ -123,7 +149,7 @@ class AdminServiceDefinition {
       descriptionAr: (json['descriptionAr'] ?? '').toString(),
       descriptionEn: (json['descriptionEn'] ?? '').toString(),
       iconName: (json['iconName'] ?? 'apps').toString(),
-      accentHex: (json['accentHex'] as num?)?.toInt() ?? 0xFF0F2A43,
+      accentHex: parseAccentHex(json['accentHex']),
       isEnabled: json['isEnabled'] as bool? ?? true,
       isMaintenance: json['isMaintenance'] as bool? ?? false,
       commissionPct: (json['commissionPct'] as num?)?.toDouble() ?? 15.0,

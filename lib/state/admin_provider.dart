@@ -601,14 +601,18 @@ class _FirebaseAdminBackendGateway implements AdminBackendGateway {
     if (direct.exists && direct.data() != null) {
       return _normalizeDoc(direct.id, direct.data()!);
     }
-    final query = await db
-        .collection(FirestoreCollections.adminStaff)
-        .where('uid', isEqualTo: uid)
-        .limit(1)
-        .get();
-    if (query.docs.isEmpty) return null;
-    final first = query.docs.first;
-    return _normalizeDoc(first.id, first.data());
+    try {
+      final query = await db
+          .collection(FirestoreCollections.adminStaff)
+          .where('uid', isEqualTo: uid)
+          .limit(1)
+          .get();
+      if (query.docs.isEmpty) return null;
+      final first = query.docs.first;
+      return _normalizeDoc(first.id, first.data());
+    } catch (_) {
+      return null;
+    }
   }
 
   static const Set<String> _allowedAuditLogKeys = {
@@ -1457,6 +1461,9 @@ class AdminProvider extends ChangeNotifier {
       startRealtimeAdminStreams();
       return true;
     } catch (e) {
+      try {
+        await _backendGateway.signOut();
+      } catch (_) {}
       _isLoggedIn = false;
       _staffUid = null;
       _staffEmail = null;
@@ -1505,7 +1512,13 @@ class AdminProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (_) {
+      try {
+        await _backendGateway.signOut();
+      } catch (_) {}
       _isLoggedIn = false;
+      _staffUid = null;
+      _staffEmail = null;
+      _staffName = null;
       notifyListeners();
       return false;
     }
@@ -2235,6 +2248,108 @@ class AdminProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Batch-synchronizes `isVerified` across a user's active `rides` and
+  /// `board_ads`, and optionally suspends `provider_profiles/{uid}` on
+  /// revocation so revoked users cannot submit worksite offers (`QA-INT-05`).
+  Future<void> _syncUserVerificationAcrossListings(
+    String uid, {
+    required bool isVerified,
+    bool suspendProviderProfile = false,
+  }) async {
+    final cleanUid = uid.trim();
+    if (cleanUid.isEmpty || Firebase.apps.isEmpty) return;
+    try {
+      final db = FirebaseFirestore.instance;
+      final refsToUpdate = <DocumentReference<Map<String, dynamic>>>[];
+
+      try {
+        final ridesSnap = await db
+            .collection(FirestoreCollections.rides)
+            .where('driverId', isEqualTo: cleanUid)
+            .where('status', isEqualTo: 'active')
+            .get();
+        for (final doc in ridesSnap.docs) {
+          refsToUpdate.add(doc.reference);
+        }
+      } catch (_) {
+        final fallbackRides = await db
+            .collection(FirestoreCollections.rides)
+            .where('driverId', isEqualTo: cleanUid)
+            .get();
+        for (final doc in fallbackRides.docs) {
+          if ((doc.data()['status']?.toString() ?? '') == 'active') {
+            refsToUpdate.add(doc.reference);
+          }
+        }
+      }
+
+      try {
+        final adsSnap = await db
+            .collection(FirestoreCollections.boardAds)
+            .where('authorId', isEqualTo: cleanUid)
+            .where('status', isEqualTo: 'active')
+            .get();
+        for (final doc in adsSnap.docs) {
+          refsToUpdate.add(doc.reference);
+        }
+      } catch (_) {
+        final fallbackAds = await db
+            .collection(FirestoreCollections.boardAds)
+            .where('authorId', isEqualTo: cleanUid)
+            .get();
+        for (final doc in fallbackAds.docs) {
+          if ((doc.data()['status']?.toString() ?? '') == 'active') {
+            refsToUpdate.add(doc.reference);
+          }
+        }
+      }
+
+      DocumentReference<Map<String, dynamic>>? providerProfileRef;
+      if (suspendProviderProfile) {
+        final candidateRef = db.collection('provider_profiles').doc(cleanUid);
+        final profileSnap = await candidateRef.get();
+        if (profileSnap.exists) {
+          providerProfileRef = candidateRef;
+        }
+      }
+
+      if (refsToUpdate.isEmpty && providerProfileRef == null) return;
+
+      const chunkSize = 400;
+      for (var i = 0; i < refsToUpdate.length; i += chunkSize) {
+        final chunk = refsToUpdate.skip(i).take(chunkSize).toList();
+        final batch = db.batch();
+        for (final ref in chunk) {
+          batch.update(ref, {
+            'isVerified': isVerified,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        }
+        if (providerProfileRef != null && i + chunkSize >= refsToUpdate.length) {
+          batch.update(providerProfileRef, {
+            'approvalStatus': 'suspended',
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+          providerProfileRef = null;
+        }
+        await batch.commit();
+      }
+
+      if (providerProfileRef != null) {
+        final batch = db.batch();
+        batch.update(providerProfileRef, {
+          'approvalStatus': 'suspended',
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+        await batch.commit();
+      }
+    } catch (e) {
+      debugPrint(
+        '[AdminProvider] _syncUserVerificationAcrossListings($cleanUid) warning: $e',
+      );
+    }
+  }
+
   /// Directly marks a user as QID-verified (`isVerified: true`,
   /// `idVerificationStatus: 'verified'`), clears any rejection reason,
   /// notifies the user bilingually, and records an audit log.
@@ -2264,6 +2379,11 @@ class AdminProvider extends ChangeNotifier {
           'idRejectionReason': FieldValue.delete(),
           'updatedAt': FieldValue.serverTimestamp(),
         });
+
+        await _syncUserVerificationAcrossListings(
+          cleanUid,
+          isVerified: true,
+        );
 
         await FirebaseNotificationWriter.send(
           recipientId: cleanUid,
@@ -2338,6 +2458,12 @@ class AdminProvider extends ChangeNotifier {
             'idRejectionReason': FieldValue.delete(),
           'updatedAt': FieldValue.serverTimestamp(),
         });
+
+        await _syncUserVerificationAcrossListings(
+          cleanUid,
+          isVerified: false,
+          suspendProviderProfile: true,
+        );
 
         await FirebaseNotificationWriter.send(
           recipientId: cleanUid,
@@ -6813,6 +6939,13 @@ class AdminProvider extends ChangeNotifier {
             'idRejectionReason': FieldValue.delete(),
           'updatedAt': FieldValue.serverTimestamp(),
         });
+      }
+
+      if (approved) {
+        await _syncUserVerificationAcrossListings(
+          targetUid,
+          isVerified: true,
+        );
       }
 
       await FirebaseNotificationWriter.send(

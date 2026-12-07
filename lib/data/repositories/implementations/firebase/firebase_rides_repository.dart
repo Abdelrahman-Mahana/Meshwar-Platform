@@ -56,6 +56,105 @@ class FirebaseRidesRepository
     }
   }
 
+  static String _normalizeSearchDigits(String raw) {
+    const arabicIndic = '٠١٢٣٤٥٦٧٨٩';
+    const easternArabic = '۰۱۲۳۴۵۶۷۸۹';
+    final buf = StringBuffer();
+    for (final rune in raw.runes) {
+      final ch = String.fromCharCode(rune);
+      final i1 = arabicIndic.indexOf(ch);
+      if (i1 >= 0) {
+        buf.write(i1);
+        continue;
+      }
+      final i2 = easternArabic.indexOf(ch);
+      if (i2 >= 0) {
+        buf.write(i2);
+        continue;
+      }
+      buf.write(ch);
+    }
+    return buf.toString();
+  }
+
+  static DateTime? _parseCalendarDay(String raw, {DateTime? now}) {
+    final normalized = _normalizeSearchDigits(raw).trim();
+    if (normalized.isEmpty) return null;
+    final lower = normalized.toLowerCase();
+    final ref = (now ?? DateTime.now()).toLocal();
+
+    if (lower == 'اليوم' || lower == 'today') {
+      return DateTime(ref.year, ref.month, ref.day);
+    }
+    if (lower == 'غداً' || lower == 'غدا' || lower == 'tomorrow') {
+      final tmrw = ref.add(const Duration(days: 1));
+      return DateTime(tmrw.year, tmrw.month, tmrw.day);
+    }
+
+    final ymd =
+        RegExp(r'(\d{4})[-/](\d{1,2})[-/](\d{1,2})').firstMatch(normalized);
+    if (ymd != null) {
+      final y = int.tryParse(ymd.group(1)!);
+      final m = int.tryParse(ymd.group(2)!);
+      final d = int.tryParse(ymd.group(3)!);
+      if (y != null && m != null && d != null && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        return DateTime(y, m, d);
+      }
+    }
+
+    final dmy =
+        RegExp(r'(\d{1,2})[-/](\d{1,2})[-/](\d{4})').firstMatch(normalized);
+    if (dmy != null) {
+      final d = int.tryParse(dmy.group(1)!);
+      final m = int.tryParse(dmy.group(2)!);
+      final y = int.tryParse(dmy.group(3)!);
+      if (y != null && m != null && d != null && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        return DateTime(y, m, d);
+      }
+    }
+
+    final iso = DateTime.tryParse(normalized);
+    if (iso != null) {
+      final local = iso.toLocal();
+      return DateTime(local.year, local.month, local.day);
+    }
+    return null;
+  }
+
+  /// Matches a ride against an optional search `date` filter by comparing
+  /// `departureAt` or `departureDate` on the same calendar day (`QA-INT-08`).
+  static bool matchesSearchDate(RideModel ride, String rawDate, {DateTime? now}) {
+    final cleanTarget = _normalizeSearchDigits(rawDate).trim();
+    if (cleanTarget.isEmpty) return true;
+
+    final targetDay = _parseCalendarDay(cleanTarget, now: now);
+    if (targetDay != null) {
+      final depAt = ride.departureAt;
+      if (depAt != null) {
+        final localDep = depAt.toLocal();
+        final utcDep = depAt.toUtc();
+        final sameLocal = localDep.year == targetDay.year &&
+            localDep.month == targetDay.month &&
+            localDep.day == targetDay.day;
+        final sameUtc = utcDep.year == targetDay.year &&
+            utcDep.month == targetDay.month &&
+            utcDep.day == targetDay.day;
+        if (sameLocal || sameUtc) return true;
+      }
+
+      final rideDay = _parseCalendarDay(ride.departureDate, now: now);
+      if (rideDay != null) {
+        return rideDay.year == targetDay.year &&
+            rideDay.month == targetDay.month &&
+            rideDay.day == targetDay.day;
+      }
+      return false;
+    }
+
+    final cleanRideDate = _normalizeSearchDigits(ride.departureDate).trim();
+    return cleanRideDate.toLowerCase() == cleanTarget.toLowerCase();
+  }
+
   @override
   Future<List<RideModel>> searchRides({
     required String fromCity,
@@ -80,6 +179,7 @@ class FirebaseRidesRepository
       }
 
       final snapshot = await query.limit(50).get();
+      final cleanDate = date?.trim() ?? '';
       return snapshot.docs
           .map(
             (doc) => RideModel.fromJson(
@@ -94,6 +194,9 @@ class FirebaseRidesRepository
           return false;
         }
         if (seats != null && ride.remainingSeats < seats) return false;
+        if (cleanDate.isNotEmpty && !matchesSearchDate(ride, cleanDate)) {
+          return false;
+        }
         return true;
       }).toList();
     } catch (e) {
@@ -1102,6 +1205,26 @@ class FirebaseRidesRepository
             'declineReason': boundedReason,
             'updatedAt': FieldValue.serverTimestamp(),
           });
+          final trackingToken = data['trackingToken']?.toString().trim() ?? '';
+          if (trackingToken.isNotEmpty) {
+            try {
+              await _firestore
+                  .collection('parcel_tracking_public')
+                  .doc(trackingToken)
+                  .update({
+                'status': 'cancelled',
+                'isCancelled': true,
+                'etaMinutes': 0,
+                'updatedAt': FieldValue.serverTimestamp(),
+              });
+            } catch (e) {
+              if (kDebugMode) {
+                debugPrint(
+                  '[FirebaseRidesRepository] sync public tracking ($trackingToken) skipped: $e',
+                );
+              }
+            }
+          }
           if (senderId.isNotEmpty) {
             final route = data['route']?.toString().trim() ?? doc.id;
             await FirebaseNotificationWriter.send(

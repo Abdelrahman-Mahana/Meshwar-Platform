@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import '../../../services/firebase_firestore_service.dart';
 import '../../contracts/i_admin_repository.dart';
 import '../admin_repository_impl.dart';
@@ -54,6 +55,22 @@ class FirebaseAdminRepository implements IAdminRepository {
     final trimmed = value.trim();
     if (trimmed.length <= maxLen) return trimmed;
     return trimmed.substring(0, maxLen);
+  }
+
+  /// Formats `accentHex` as a canonical `#AARRGGBB` hex string matching
+  /// `firestore.rules` (`isValidServiceCatalogItem`).
+  static String? formatAccentHex(dynamic raw) {
+    if (raw is num) {
+      final val = raw.toInt() & 0xFFFFFFFF;
+      return '#${val.toRadixString(16).padLeft(8, '0').toUpperCase()}';
+    }
+    if (raw is String) {
+      final trimmed = raw.trim();
+      if (trimmed.isNotEmpty) {
+        return _truncate(trimmed, 20);
+      }
+    }
+    return null;
   }
 
   @override
@@ -149,6 +166,7 @@ class FirebaseAdminRepository implements IAdminRepository {
 
           final code = _truncate((item['code'] ?? '').toString(), 64);
           final iconName = _truncate((item['iconName'] ?? '').toString(), 64);
+          final formattedAccentHex = formatAccentHex(item['accentHex']);
           final serviceDoc = <String, dynamic>{
             'id': id,
             if (code.isNotEmpty) 'code': code,
@@ -159,8 +177,7 @@ class FirebaseAdminRepository implements IAdminRepository {
             'descriptionEn':
                 _truncate((item['descriptionEn'] ?? '').toString(), 500),
             if (iconName.isNotEmpty) 'iconName': iconName,
-            if (item['accentHex'] is num)
-              'accentHex': (item['accentHex'] as num).toInt(),
+            if (formattedAccentHex != null) 'accentHex': formattedAccentHex,
             if (item['minFeeQar'] is num)
               'minPrice': (item['minFeeQar'] as num).clamp(0, 100000),
             if (item['maxFeeQar'] is num)
@@ -287,7 +304,10 @@ class FirebaseAdminRepository implements IAdminRepository {
 
       await batch.commit();
       return true;
-    } catch (_) {
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('[FirebaseAdminRepository] savePlatformSnapshot failed: $e\n$st');
+      }
       return false;
     }
   }
