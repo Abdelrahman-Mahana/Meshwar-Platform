@@ -4270,22 +4270,6 @@ class _MainNavShellState extends State<MainNavShell> {
         ),
         actions: [
           IconButton(
-            key: const ValueKey('account_messages_inbox_btn'),
-            tooltip: isAr ? 'المحادثات' : 'Messages',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const MessagesInboxScreen(),
-                ),
-              );
-            },
-            icon: _buildIconWithBadge(
-              Icons.chat_bubble_outline_rounded,
-              color: AppColors.navy,
-              badgeCount: context.watch<ChatProvider?>()?.totalUnreadCount ?? 0,
-            ),
-          ),
-          IconButton(
             tooltip: isAr ? 'الإشعارات' : 'Notifications',
             onPressed: () {
               Navigator.of(context).push(

@@ -277,6 +277,17 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
+          expect(find.textContaining('قطر · مباشر'), findsNothing);
+          expect(find.textContaining('مارينا لوسيل'), findsNothing);
+          expect(find.text('حدد موقعك'), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('home_promo_posters_carousel')),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(const ValueKey('account_messages_inbox_btn')),
+            findsNothing,
+          );
           expect(
             find.byKey(const ValueKey('home_notifications_bell_btn')),
             findsOneWidget,
