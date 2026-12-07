@@ -8,6 +8,7 @@ import 'core/config/app_environment.dart';
 import 'core/constants/app_colors.dart';
 import 'core/localization/app_strings.dart';
 import 'core/theme/app_theme.dart';
+import 'data/services/mashwar_error_reporter.dart';
 import 'main.dart'
     show
         ServiceUnavailableScreen,
@@ -102,7 +103,14 @@ class _MashwarAdminWebAppState extends State<MashwarAdminWebApp> {
           _isRetrying = false;
         });
       }
-    } catch (e) {
+    } catch (e, stack) {
+      MashwarErrorReporter.recordError(
+        e,
+        stackTrace: stack,
+        entrypoint: 'admin',
+        source: 'admin_startup_retry',
+        context: 'MashwarAdminWebApp._handleRetryStartup',
+      );
       if (mounted) {
         setState(() {
           _startupError = e.toString();

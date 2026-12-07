@@ -253,6 +253,17 @@ class FirebaseRidesRepository
     return resolvedRide;
   }
 
+  /// Resolves the initial [BookingStatus] for a ride booking (`QA-INT-08`).
+  /// Returns [BookingStatus.confirmed] when `rideData['isInstantBooking'] == true`,
+  /// otherwise [BookingStatus.pending].
+  static BookingStatus resolveInitialBookingStatus(
+    Map<String, dynamic> rideData,
+  ) {
+    return rideData['isInstantBooking'] == true
+        ? BookingStatus.confirmed
+        : BookingStatus.pending;
+  }
+
   @override
   Future<BookingModel> bookRide({
     required String rideId,
@@ -326,6 +337,8 @@ class FirebaseRidesRepository
             ? '$fromCity -> $toCity'
             : rideId;
 
+        final initialStatus = resolveInitialBookingStatus(rideData);
+
         final booking = BookingModel(
           id: bookingRef.id,
           rideId: rideId,
@@ -341,7 +354,7 @@ class FirebaseRidesRepository
           dropoffLocation: dropoffLocation.trim().isNotEmpty
               ? dropoffLocation.trim()
               : 'Dropoff Hub',
-          status: BookingStatus.pending,
+          status: initialStatus,
           otpCode: otpCode,
           createdAt: now,
         );
@@ -377,6 +390,8 @@ class FirebaseRidesRepository
     }
 
     if (driverId.isNotEmpty && driverId != passengerId) {
+      final isInstantConfirmed =
+          createdBooking.status == BookingStatus.confirmed;
       await FirebaseNotificationWriter.send(
         firestore: _firestore,
         auth: _injectedAuth,
@@ -385,15 +400,24 @@ class FirebaseRidesRepository
         senderName: passengerName,
         type: 'ride_booking_request',
         category: 'rides',
-        title: 'طلب حجز مقعد بانتظار موافقتك ($routeAr)',
-        titleAr: 'طلب حجز مقعد بانتظار موافقتك ($routeAr)',
-        titleEn: 'New seat request awaiting your approval ($routeEn)',
-        body:
-            'طلب $passengerName حجز ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) — افتح الطلبات الواردة للقبول أو الرفض',
-        bodyAr:
-            'طلب $passengerName حجز ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) — افتح الطلبات الواردة للقبول أو الرفض',
-        bodyEn:
-            '$passengerName requested ${createdBooking.seats} seat(s) (${createdBooking.totalPrice} QAR) — open incoming requests to accept or decline.',
+        title: isInstantConfirmed
+            ? 'حجز فوري مؤكد لمقعد ($routeAr)'
+            : 'طلب حجز مقعد بانتظار موافقتك ($routeAr)',
+        titleAr: isInstantConfirmed
+            ? 'حجز فوري مؤكد لمقعد ($routeAr)'
+            : 'طلب حجز مقعد بانتظار موافقتك ($routeAr)',
+        titleEn: isInstantConfirmed
+            ? 'Instant seat booking confirmed ($routeEn)'
+            : 'New seat request awaiting your approval ($routeEn)',
+        body: isInstantConfirmed
+            ? 'حجز $passengerName ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) بالحجز الفوري وتم التأكيد تلقائياً'
+            : 'طلب $passengerName حجز ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) — افتح الطلبات الواردة للقبول أو الرفض',
+        bodyAr: isInstantConfirmed
+            ? 'حجز $passengerName ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) بالحجز الفوري وتم التأكيد تلقائياً'
+            : 'طلب $passengerName حجز ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) — افتح الطلبات الواردة للقبول أو الرفض',
+        bodyEn: isInstantConfirmed
+            ? '$passengerName booked ${createdBooking.seats} seat(s) (${createdBooking.totalPrice} QAR) with instant booking — automatically confirmed.'
+            : '$passengerName requested ${createdBooking.seats} seat(s) (${createdBooking.totalPrice} QAR) — open incoming requests to accept or decline.',
         rideId: rideId,
         bookingId: createdBooking.id,
         targetRoute: '/driver/requests',

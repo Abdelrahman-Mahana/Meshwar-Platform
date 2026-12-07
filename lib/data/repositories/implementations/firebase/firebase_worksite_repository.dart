@@ -98,12 +98,26 @@ abstract interface class FirebaseScopedWorkOfferStore {
   Future<bool> isCurrentUserAdmin();
 }
 
+/// Optional requester-scoped `work_request_secrets/{requestId}` gateway
+/// implemented by live [_FirestoreWorksiteStore] so Spark fallback stores and
+/// reads `handoverCode` outside public `work_requests/{requestId}` docs (`QA-SEC-02`).
+@visibleForTesting
+abstract interface class FirebaseWorkRequestSecretStore {
+  Future<Map<String, dynamic>?> getWorkRequestSecretDoc(String requestId);
+
+  Future<void> setWorkRequestSecretDoc(
+    String requestId,
+    Map<String, dynamic> secretDoc,
+  );
+}
+
 class _FirestoreWorksiteStore
     implements
         FirebaseWorksiteStore,
         SparkWorksiteWriteGateway,
         FirebaseNotificationStore,
-        FirebaseScopedWorkOfferStore {
+        FirebaseScopedWorkOfferStore,
+        FirebaseWorkRequestSecretStore {
   final FirebaseFirestore? _injectedFirestore;
   final fb_auth.FirebaseAuth? _injectedAuth;
 
@@ -241,6 +255,29 @@ class _FirestoreWorksiteStore
         .get();
     if (!snap.exists || snap.data() == null) return null;
     return normalizeFirestoreDocument(snap.data()!, fallbackId: snap.id);
+  }
+
+  @override
+  Future<Map<String, dynamic>?> getWorkRequestSecretDoc(
+    String requestId,
+  ) async {
+    final snap = await _firestore
+        .collection(FirestoreCollections.workRequestSecrets)
+        .doc(requestId)
+        .get();
+    if (!snap.exists || snap.data() == null) return null;
+    return normalizeFirestoreDocument(snap.data()!, fallbackId: snap.id);
+  }
+
+  @override
+  Future<void> setWorkRequestSecretDoc(
+    String requestId,
+    Map<String, dynamic> secretDoc,
+  ) async {
+    await _firestore
+        .collection(FirestoreCollections.workRequestSecrets)
+        .doc(requestId)
+        .set(secretDoc);
   }
 
   @override
@@ -513,6 +550,7 @@ class _FirestoreWorksiteStore
     required String offerId,
     required Map<String, dynamic> offerPatch,
     required Map<String, dynamic> requestPatch,
+    required Map<String, dynamic> secretDoc,
     required String eventId,
     required Map<String, dynamic> eventDoc,
   }) async {
@@ -524,6 +562,7 @@ class _FirestoreWorksiteStore
         .collection(FirestoreCollections.workRequests)
         .doc(requestId)
         .update(requestPatch);
+    await setWorkRequestSecretDoc(requestId, secretDoc);
     try {
       await _firestore
           .collection(FirestoreCollections.requestEvents)
@@ -1935,7 +1974,14 @@ class FirebaseWorksiteRepository
               'agreedAmountMinor': totalAmountMinor,
             if (serviceFeeMinor != null && serviceFeeMinor >= 0)
               'agreedFeeMinor': serviceFeeMinor,
+            'updatedAt': ts,
+          },
+          secretDoc: {
+            'requestId': cleanReqId,
+            'requesterId': requesterId.trim(),
+            'assignedProviderId': providerId,
             'handoverCode': handoverCode,
+            'createdAt': ts,
             'updatedAt': ts,
           },
           eventId: eventId,
@@ -2343,8 +2389,9 @@ class FirebaseWorksiteRepository
         if (code.isNotEmpty) return code;
       }
 
-      // Spark fallback: read `handoverCode` from `work_requests/{requestId}` when
-      // requester owns the request and `work_request_handover_view` doc is absent.
+      // Spark fallback (`QA-SEC-02`): read `handoverCode` from requester-scoped
+      // `work_request_secrets/{requestId}` when `work_request_handover_view` doc
+      // is absent (never from the public `work_requests/{requestId}` doc).
       final reqDoc = await _store.getWorkRequestDoc(cleanReqId);
       if (reqDoc != null) {
         final reqOwner = reqDoc['requesterId']?.toString().trim() ?? '';
@@ -2355,8 +2402,30 @@ class FirebaseWorksiteRepository
             messageEn: 'Only the request owner may read the handover code.',
           );
         }
-        final sparkCode = (reqDoc['handoverCode'] ?? '').toString().trim();
-        if (sparkCode.isNotEmpty) return sparkCode;
+      }
+
+      final secretStore = _store is FirebaseWorkRequestSecretStore
+          ? _store as FirebaseWorkRequestSecretStore
+          : null;
+      if (secretStore != null) {
+        Map<String, dynamic>? secretDoc;
+        try {
+          secretDoc = await secretStore.getWorkRequestSecretDoc(cleanReqId);
+        } on FirebaseException catch (fe) {
+          if (fe.code != 'not-found' && fe.code != 'permission-denied') rethrow;
+        }
+        if (secretDoc != null) {
+          final secretOwner = secretDoc['requesterId']?.toString().trim() ?? '';
+          if (secretOwner.isNotEmpty && secretOwner != uid) {
+            throw const WorksiteRepositoryException(
+              code: 'permission-denied',
+              messageAr: 'رمز التسليم متاح لصاحب الطلب فقط.',
+              messageEn: 'Only the request owner may read the handover code.',
+            );
+          }
+          final sparkCode = (secretDoc['handoverCode'] ?? '').toString().trim();
+          if (sparkCode.isNotEmpty) return sparkCode;
+        }
       }
 
       throw const WorksiteRepositoryException(
@@ -2464,8 +2533,20 @@ class FirebaseWorksiteRepository
         );
       }
 
+      Map<String, dynamic>? secretDoc;
+      final secretStore = _store is FirebaseWorkRequestSecretStore
+          ? _store as FirebaseWorkRequestSecretStore
+          : null;
+      if (secretStore != null) {
+        try {
+          secretDoc = await secretStore.getWorkRequestSecretDoc(cleanReqId);
+        } on FirebaseException catch (fe) {
+          if (fe.code != 'not-found' && fe.code != 'permission-denied') rethrow;
+        }
+      }
+
       final expectedCode =
-          (reqDoc['handoverCode'] ?? '').toString().trim().toUpperCase();
+          (secretDoc?['handoverCode'] ?? '').toString().trim().toUpperCase();
       if (expectedCode.isEmpty) {
         throw const WorksiteRepositoryException(
           code: 'failed-precondition',

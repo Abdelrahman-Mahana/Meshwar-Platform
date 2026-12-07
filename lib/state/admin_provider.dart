@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../core/config/app_environment.dart';
@@ -1998,23 +1999,23 @@ class AdminProvider extends ChangeNotifier {
             e.status == 'receipt_pending' ||
             e.status == 'in_transit' ||
             e.status == 'frozen')
-        .fold(0.0, (sum, e) => sum + e.totalProtectedQar);
+        .fold(0.0, (acc, e) => acc + e.totalProtectedQar);
   }
 
   double get kpiReleasedTodayQar {
     return _escrowItems
         .where((e) => e.status == 'released')
-        .fold(0.0, (sum, e) => sum + e.totalProtectedQar);
+        .fold(0.0, (acc, e) => acc + e.totalProtectedQar);
   }
 
   double get kpiFrozenEscrowQar {
     return _escrowItems
         .where((e) => e.status == 'frozen')
-        .fold(0.0, (sum, e) => sum + e.totalProtectedQar);
+        .fold(0.0, (acc, e) => acc + e.totalProtectedQar);
   }
 
   double get kpiNetPlatformCommissionQar {
-    return _escrowItems.fold(0.0, (sum, e) => sum + e.platformCommissionQar);
+    return _escrowItems.fold(0.0, (acc, e) => acc + e.platformCommissionQar);
   }
 
   // Driver Verifications
@@ -3890,7 +3891,7 @@ class AdminProvider extends ChangeNotifier {
     _recordAudit(
       action: 'تبديل Feature Flag',
       target: key,
-      beforeAfter: '${prev.isEnabled} ← $next (${_activeEnvironment})',
+      beforeAfter: '${prev.isEnabled} ← $next ($_activeEnvironment)',
     );
     _persistSnapshot();
     notifyListeners();
@@ -4007,30 +4008,129 @@ class AdminProvider extends ChangeNotifier {
     ),
   ];
 
+  bool _isInfraHealthSimulated = true;
+  bool get isInfraHealthSimulated => _isInfraHealthSimulated;
+
   List<AdminInfraServiceHealth> get infraServices => _infraServices;
 
-  void runInfraHealthCheck() {
-    for (int i = 0; i < _infraServices.length; i++) {
-      final item = _infraServices[i];
-      final bumpedP50 = (item.p50Ms + (i.isEven ? -1 : 1)).clamp(8, 250);
-      _infraServices[i] = item.copyWith(
-        status: 'operational',
-        p50Ms: bumpedP50,
-        lastChecked: 'الآن (مُفحوص)',
-      );
-    }
+  void runInfraHealthCheck({http.Client? httpClient, Uri? healthEndpoint}) {
+    _applySimulatedInfraMetrics();
     MashwarApiClient.instance.recordRequest(
       'GET',
       '/v1/admin/health',
-      body: {'env': _activeEnvironment, 'services': _infraServices.length},
+      body: {
+        'env': _activeEnvironment,
+        'services': _infraServices.length,
+        'mode': 'simulated',
+      },
       statusCode: 200,
     );
     _recordAudit(
       action: 'فحص صحة البنية التحتية',
       target: '6 أنظمة سحابية ($_activeEnvironment)',
-      beforeAfter: 'تم التحقق ← جميع الأنظمة تعمل بكفاءة 99.9%+',
+      beforeAfter:
+          'وضع محاكاة (simulated) — بانتظار استجابة طرف الفحص المباشر /health.json',
     );
     notifyListeners();
+
+    if (kIsWeb || healthEndpoint != null) {
+      unawaited(
+        probeLiveInfraHealth(
+          endpoint: healthEndpoint,
+          httpClient: httpClient,
+        ),
+      );
+    }
+  }
+
+  void _applySimulatedInfraMetrics() {
+    _isInfraHealthSimulated = true;
+    for (int i = 0; i < _infraServices.length; i++) {
+      final item = _infraServices[i];
+      final bumpedP50 = (item.p50Ms + (i.isEven ? -1 : 1)).clamp(8, 250);
+      _infraServices[i] = item.copyWith(
+        status: 'simulated',
+        p50Ms: bumpedP50,
+        lastChecked: 'محاكاة (simulated)',
+      );
+    }
+  }
+
+  /// Probes `/health.json` (on web or explicit [endpoint]) and updates
+  /// [infraServices] with live latency and status when the endpoint responds.
+  /// Falls back to clearly-tagged `simulated` metrics when no live probe responds.
+  Future<bool> probeLiveInfraHealth({
+    Uri? endpoint,
+    http.Client? httpClient,
+  }) async {
+    final targetUri = endpoint ??
+        (kIsWeb ? Uri.base.resolve('/health.json') : null);
+    if (targetUri == null) {
+      _applySimulatedInfraMetrics();
+      notifyListeners();
+      return false;
+    }
+
+    final ownsClient = httpClient == null;
+    final client = httpClient ?? http.Client();
+    final stopwatch = Stopwatch()..start();
+    try {
+      final response = await client
+          .get(
+            targetUri,
+            headers: const {'Accept': 'application/json'},
+          )
+          .timeout(const Duration(seconds: 4));
+      stopwatch.stop();
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        String liveStatus = 'operational';
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map && decoded['status'] != null) {
+            final rawStatus = decoded['status'].toString().trim().toLowerCase();
+            if (rawStatus == 'degraded' || rawStatus == 'maintenance') {
+              liveStatus = rawStatus;
+            }
+          }
+        } catch (_) {
+          // Non-JSON 2xx health payload still confirms live reachability.
+        }
+
+        final latencyMs = stopwatch.elapsedMilliseconds.clamp(1, 5000);
+        _isInfraHealthSimulated = false;
+        for (int i = 0; i < _infraServices.length; i++) {
+          final item = _infraServices[i];
+          _infraServices[i] = item.copyWith(
+            status: liveStatus,
+            p50Ms: latencyMs,
+            lastChecked: 'مباشر (live · ${latencyMs}ms)',
+          );
+        }
+        MashwarApiClient.instance.recordRequest(
+          'GET',
+          targetUri.path.isEmpty ? '/health.json' : targetUri.path,
+          body: {
+            'env': _activeEnvironment,
+            'mode': 'live',
+            'latencyMs': latencyMs,
+          },
+          statusCode: response.statusCode,
+        );
+        notifyListeners();
+        return true;
+      }
+    } catch (_) {
+      // Live probe unavailable — fall through to simulated tagging.
+    } finally {
+      if (ownsClient) {
+        client.close();
+      }
+    }
+
+    _applySimulatedInfraMetrics();
+    notifyListeners();
+    return false;
   }
 
   void updateBroadcastBanner(AdminBroadcastBanner banner) {

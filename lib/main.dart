@@ -14,6 +14,7 @@ import 'core/localization/app_strings.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/brand_logo.dart';
 import 'data/repositories/app_repositories.dart';
+import 'data/services/mashwar_error_reporter.dart';
 import 'firebase_options.dart';
 import 'providers/call_provider.dart';
 import 'screens/admin/admin_login_screen.dart';
@@ -59,8 +60,16 @@ Future<String?> initializeMashwarStartup({
       AppEnvironment.setFirebaseRuntimeActive(true);
       AppRepositories.instance.useFirebase();
       return null;
-    } catch (e) {
+    } catch (e, stack) {
       AppEnvironment.setFirebaseRuntimeActive(false);
+      MashwarErrorReporter.recordError(
+        e,
+        stackTrace: stack,
+        entrypoint: 'startup',
+        source: 'firebase_init',
+        context: 'initializeMashwarStartup(${env.flavor.name})',
+        fatal: true,
+      );
       debugPrint('Firebase initialization error (${env.flavor.name}): $e');
       return 'Firebase initialization failed in ${env.flavor.name} mode: $e';
     }
@@ -84,6 +93,15 @@ Future<String?> initializeMashwarStartup({
 void configureMashwarErrorHandlers({required String entrypoint}) {
   final previousFlutterHandler = FlutterError.onError;
   FlutterError.onError = (FlutterErrorDetails details) {
+    MashwarErrorReporter.recordError(
+      details.exception,
+      stackTrace: details.stack,
+      entrypoint: entrypoint,
+      source: 'flutter_error',
+      library: details.library,
+      context: details.context?.toDescription(),
+      fatal: !details.silent,
+    );
     debugPrint(
       '[MASHWAR][$entrypoint][FlutterError] '
       'library=${details.library ?? "unknown"} '
@@ -100,6 +118,13 @@ void configureMashwarErrorHandlers({required String entrypoint}) {
   };
 
   PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    MashwarErrorReporter.recordError(
+      error,
+      stackTrace: stack,
+      entrypoint: entrypoint,
+      source: 'platform_error',
+      fatal: true,
+    );
     debugPrint(
       '[MASHWAR][$entrypoint][PlatformError] '
       'error=$error\n$stack',
