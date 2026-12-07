@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -19,7 +19,7 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0F2A43">
+  <meta name="theme-color" content="#081624">
   <meta name="description" content="مشوار (MASHWAR) — منصة السفر التشاركي، إرسال الطرود على الطريق، والشراء والتوريد الموثّق.">
 
   <!-- Open Graph / Social Sharing -->
@@ -30,7 +30,7 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="مشوار | MASHWAR">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
@@ -47,104 +47,398 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
 
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
     html, body {
-      background-color: #0F2A43;
+      background-color: #06101B;
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    #mw-preloader {
+    #mashwar-preloader {
       position: fixed;
       inset: 0;
       z-index: 99999;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      background: radial-gradient(circle at 22% 18%, rgba(20, 184, 166, 0.20), transparent 45%),
-                  radial-gradient(circle at 78% 82%, rgba(245, 165, 36, 0.16), transparent 45%),
-                  #0F2A43;
+      padding: 24px 20px;
+      overflow: hidden;
+      background: linear-gradient(155deg, #06101B 0%, #0D243A 52%, #081624 100%);
       color: #FFFFFF;
       opacity: 1;
-      transition: opacity 0.35s ease;
+      transform: scale(1);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
     }
 
-    #mw-preloader.is-hidden {
+    #mashwar-preloader.is-hidden {
       opacity: 0;
+      transform: scale(1.02);
       pointer-events: none;
     }
 
-    .mw-preloader-emblem {
-      width: 72px;
-      height: 72px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #1B7F79 0%, #14B8A6 55%, #F5A524 100%);
-      display: grid;
-      place-items: center;
-      font-size: 34px;
-      font-weight: 800;
-      color: #FFFFFF;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.18);
-      user-select: none;
+    /* Ambient atmospheric orbs */
+    .mw-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(76px);
+      will-change: transform, opacity;
     }
 
-    .mw-preloader-brand {
+    .mw-orb--teal {
+      width: clamp(240px, 46vw, 520px);
+      height: clamp(240px, 46vw, 520px);
+      top: -12%;
+      right: -10%;
+      background: radial-gradient(circle, rgba(13, 148, 136, 0.28) 0%, rgba(13, 148, 136, 0) 70%);
+      animation: mwOrbDriftA 11s ease-in-out infinite alternate;
+    }
+
+    .mw-orb--amber {
+      width: clamp(220px, 42vw, 480px);
+      height: clamp(220px, 42vw, 480px);
+      bottom: -14%;
+      left: -10%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.20) 0%, rgba(245, 158, 11, 0) 70%);
+      animation: mwOrbDriftB 13s ease-in-out infinite alternate;
+    }
+
+    /* Faint executive route-arc lines */
+    .mw-route-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.24;
+    }
+
+    /* Centered stage */
+    .mw-stage {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      justify-content: center;
       text-align: center;
+      width: 100%;
+      max-width: 400px;
+      gap: clamp(18px, 3.6vh, 26px);
     }
 
-    .mw-preloader-title {
-      font-size: 20px;
+    /* Frosted glass medallion + concentric radar rings */
+    .mw-medallion-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: clamp(108px, 26vw, 132px);
+      height: clamp(108px, 26vw, 132px);
+      animation: mwFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .mw-radar-ring {
+      position: absolute;
+      inset: 6px;
+      border-radius: 32px;
+      border: 1px solid rgba(13, 148, 136, 0.36);
+      pointer-events: none;
+      animation: mwRadarPulse 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .mw-radar-ring--outer {
+      border-color: rgba(245, 158, 11, 0.24);
+      animation-delay: 1.6s;
+    }
+
+    .mw-medallion {
+      position: relative;
+      z-index: 2;
+      width: clamp(86px, 21vw, 102px);
+      height: clamp(86px, 21vw, 102px);
+      border-radius: 26px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        rgba(15, 42, 67, 0.68) 52%,
+        rgba(6, 16, 27, 0.84) 100%
+      );
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(13, 148, 136, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      animation: mwBreathGlow 3.6s ease-in-out infinite;
+      user-select: none;
+    }
+
+    .mw-pin-svg {
+      width: 58%;
+      height: 58%;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.32));
+    }
+
+    /* Brand lockup & tagline */
+    .mw-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .mw-title {
+      margin: 0;
+      font-size: clamp(28px, 7.6vw, 38px);
       font-weight: 800;
-      letter-spacing: 0.04em;
+      line-height: 1.15;
       color: #FFFFFF;
+      letter-spacing: 0.01em;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      animation: mwFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both;
     }
 
-    .mw-preloader-spinner {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.14);
-      border-top-color: #F5A524;
-      border-right-color: #14B8A6;
-      animation: mwSpin 0.85s linear infinite;
+    .mw-subtitle {
+      margin: 0;
+      direction: ltr;
+      font-size: clamp(10.5px, 2.8vw, 12.5px);
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      padding-left: 0.28em;
+      color: rgba(245, 158, 11, 0.92);
+      text-transform: uppercase;
+      animation: mwFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
     }
 
-    .mw-preloader-text {
-      font-size: 13.5px;
+    .mw-tagline {
+      margin: 6px 0 0;
+      font-size: clamp(12px, 3.3vw, 14px);
       font-weight: 600;
-      color: rgba(226, 232, 240, 0.88);
+      line-height: 1.65;
+      color: rgba(226, 232, 240, 0.74);
+      max-width: min(340px, 88vw);
+      animation: mwFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
     }
 
-    @keyframes mwSpin {
-      to { transform: rotate(360deg); }
+    /* Sleek indeterminate shimmer progress bar + status text */
+    .mw-loader-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: min(220px, 68vw);
+      margin-top: 4px;
+      animation: mwFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+    }
+
+    .mw-progress-track {
+      position: relative;
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      direction: ltr;
+    }
+
+    .mw-progress-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 44%;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(13, 148, 136, 0) 0%,
+        #0D9488 32%,
+        #F59E0B 78%,
+        rgba(255, 255, 255, 0.92) 100%
+      );
+      animation: mwShimmer 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      will-change: transform;
+    }
+
+    .mw-status-text {
+      font-size: clamp(12px, 3.1vw, 13px);
+      font-weight: 600;
+      color: rgba(203, 213, 225, 0.80);
+      letter-spacing: 0.01em;
+    }
+
+    @keyframes mwFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes mwRadarPulse {
+      0% {
+        opacity: 0.55;
+        transform: scale(0.94);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.54);
+      }
+    }
+
+    @keyframes mwBreathGlow {
+      0%, 100% {
+        box-shadow:
+          0 20px 44px rgba(0, 0, 0, 0.45),
+          0 0 22px rgba(13, 148, 136, 0.18),
+          0 0 0 1px rgba(255, 255, 255, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      }
+      50% {
+        box-shadow:
+          0 22px 48px rgba(0, 0, 0, 0.50),
+          0 0 34px rgba(245, 158, 11, 0.22),
+          0 0 0 1px rgba(245, 158, 11, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+    }
+
+    @keyframes mwShimmer {
+      0% {
+        transform: translateX(-115%);
+      }
+      100% {
+        transform: translateX(255%);
+      }
+    }
+
+    @keyframes mwOrbDriftA {
+      from {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      to {
+        transform: translate3d(-24px, 20px, 0) scale(1.06);
+      }
+    }
+
+    @keyframes mwOrbDriftB {
+      from {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      to {
+        transform: translate3d(24px, -18px, 0) scale(1.07);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mw-orb,
+      .mw-radar-ring,
+      .mw-medallion,
+      .mw-medallion-wrap,
+      .mw-title,
+      .mw-subtitle,
+      .mw-tagline,
+      .mw-loader-block {
+        animation: none !important;
+      }
+      .mw-progress-bar {
+        animation-duration: 2.8s;
+      }
     }
   </style>
 </head>
 <body>
-  <div id="mw-preloader" role="status" aria-live="polite" aria-label="Loading MASHWAR">
-    <div class="mw-preloader-emblem" aria-hidden="true">م</div>
-    <div class="mw-preloader-brand">
-      <div class="mw-preloader-title">مشوار · MASHWAR</div>
+  <div id="mashwar-preloader" role="status" aria-live="polite" aria-label="Loading MASHWAR">
+    <!-- Soft ambient orbs -->
+    <div class="mw-orb mw-orb--teal" aria-hidden="true"></div>
+    <div class="mw-orb mw-orb--amber" aria-hidden="true"></div>
+
+    <!-- Subtle executive route-arc background -->
+    <svg class="mw-route-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="mwRouteGrad1" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#0D9488" stop-opacity="0"/>
+          <stop offset="45%" stop-color="#0D9488" stop-opacity="0.7"/>
+          <stop offset="75%" stop-color="#F59E0B" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="mwRouteGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#0D9488" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M -80 740 Q 420 520 760 450 T 1520 140" stroke="url(#mwRouteGrad1)" stroke-width="1.5" stroke-dasharray="6 10"/>
+      <path d="M -60 220 Q 460 360 820 520 T 1500 760" stroke="url(#mwRouteGrad2)" stroke-width="1.2"/>
+      <path d="M 180 940 Q 640 580 1240 -40" stroke="url(#mwRouteGrad2)" stroke-width="1" stroke-dasharray="3 9"/>
+      <circle cx="420" cy="545" r="3.5" fill="#0D9488" fill-opacity="0.75"/>
+      <circle cx="1040" cy="312" r="3.5" fill="#F59E0B" fill-opacity="0.80"/>
+      <circle cx="820" cy="520" r="2.5" fill="#FFFFFF" fill-opacity="0.55"/>
+    </svg>
+
+    <!-- Main centered lockup -->
+    <div class="mw-stage">
+      <div class="mw-medallion-wrap" aria-hidden="true">
+        <div class="mw-radar-ring"></div>
+        <div class="mw-radar-ring mw-radar-ring--outer"></div>
+        <div class="mw-medallion">
+          <!-- Exact MASHWAR Pin Emblem SVG matching lib/core/widgets/brand_logo.dart -->
+          <svg class="mw-pin-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="mwPinGold" x1="48" y1="55" x2="48" y2="98" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FBBF24"/>
+                <stop offset="100%" stop-color="#F59E0B"/>
+              </linearGradient>
+            </defs>
+            <!-- Deep navy inner dot -->
+            <circle cx="50" cy="38" r="13.5" fill="#0B1E33"/>
+            <!-- White top loop ring -->
+            <circle cx="50" cy="38" r="24" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"/>
+            <!-- Golden-amber curved teardrop pin tail -->
+            <path d="M 44 55 Q 48 88 36 98 Q 60 90 58 55 Z" fill="url(#mwPinGold)"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="mw-brand">
+        <h1 class="mw-title">مشوار</h1>
+        <p class="mw-subtitle">M A S H W A R</p>
+        <p class="mw-tagline">رحلات تشاركية · طرود على الطريق · توريد ذكي</p>
+      </div>
+
+      <div class="mw-loader-block">
+        <div class="mw-progress-track" aria-hidden="true">
+          <div class="mw-progress-bar"></div>
+        </div>
+        <div id="mashwar-preloader-text" class="mw-status-text">جاري تجهيز مشوارك...</div>
+      </div>
     </div>
-    <div class="mw-preloader-spinner" aria-hidden="true"></div>
-    <div id="mw-preloader-text" class="mw-preloader-text">جاري تجهيز مشوار...</div>
   </div>
 
   <script>
     (function () {
-      var preloader = document.getElementById('mw-preloader');
-      var textEl = document.getElementById('mw-preloader-text');
+      var preloader = document.getElementById('mashwar-preloader');
+      var textEl = document.getElementById('mashwar-preloader-text');
       if (textEl) {
         var isEn = (navigator.language || '').toLowerCase().indexOf('en') === 0;
-        textEl.textContent = isEn ? 'Loading MASHWAR...' : 'جاري تجهيز مشوار...';
+        textEl.textContent = isEn ? 'Preparing your MASHWAR...' : 'جاري تجهيز مشوارك...';
       }
       var dismissed = false;
       function dismissPreloader() {
@@ -155,7 +449,7 @@
           if (preloader && preloader.parentNode) {
             preloader.parentNode.removeChild(preloader);
           }
-        }, 380);
+        }, 450);
       }
       window.addEventListener('flutter-first-frame', dismissPreloader, { once: true });
       setTimeout(dismissPreloader, 12000);
