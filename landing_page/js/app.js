@@ -98,9 +98,9 @@
     }
   };
 
-  /* 5 Consumer App Walkthrough Screens ONLY */
+  /* 5 Consumer App Walkthrough Screens ONLY (all 780x1688 portrait 390:844) */
   const SCREENS = [
-    "./assets/mobile/app_home_v25.png",
+    "./assets/mobile/app_home_hero.png",
     "./assets/mobile/app_live_map_picker.png",
     "./assets/mobile/app_ride_details.png",
     "./assets/mobile/app_parcel_otp.png",
@@ -282,6 +282,11 @@
     document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
       const key = el.getAttribute("data-i18n-aria");
       if (dict[key] !== undefined) el.setAttribute("aria-label", dict[key]);
+    });
+
+    document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-alt");
+      if (dict[key] !== undefined) el.setAttribute("alt", dict[key]);
     });
 
     document.querySelectorAll("[data-cor-ar]").forEach((btn) => {
