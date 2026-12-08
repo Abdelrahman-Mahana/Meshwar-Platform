@@ -1,10 +1,12 @@
 {
-    "name": "مشوار | MASHWAR — رحلات تشاركية، طرود وتوريد ذكي",
+    "id": "/",
+    "name": "مشوار | MASHWAR",
     "short_name": "مشوار",
-    "start_url": ".",
+    "start_url": "/",
+    "scope": "/",
     "display": "standalone",
     "background_color": "#061320",
-    "theme_color": "#006C35",
+    "theme_color": "#061320",
     "description": "Saudi Arabia Inter-City Carpooling, Route Parcels & Smart Worksite Supply — منصة مشوار للرحلات التشاركية والطرود والتوريد الذكي مع توثيق QR و OTP.",
     "lang": "ar",
     "dir": "rtl",
@@ -14,12 +16,14 @@
         {
             "src": "icons/Icon-192.png",
             "sizes": "192x192",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icons/Icon-512.png",
             "sizes": "512x512",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icons/Icon-maskable-192.png",
