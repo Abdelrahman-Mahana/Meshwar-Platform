@@ -275,7 +275,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                     const SizedBox(height: 4),
                     Text(
                       isAr
-                          ? 'البيئة النشطة: ${admin.activeEnvironment.toUpperCase()} · تبديل الأعلام البرمجية وتصدير الإعدادات فوراً'
+                          ? 'البيئة النشطة: ${admin.activeEnvironment.toUpperCase()} · تبديل الأعلام البرمجية وتصدير الإعدادات مباشرةً'
                           : 'Active Env: ${admin.activeEnvironment.toUpperCase()} · Feature Flags, Telemetry & Disaster Recovery',
                       style: TextStyle(color: t.textSecondary, fontSize: 12),
                     ),

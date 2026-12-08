@@ -114,7 +114,7 @@ class _AdminDriverVerificationsScreenState
                     columns: [
                       DataColumn(label: Text(isAr ? 'السائق' : 'Driver')),
                       DataColumn(label: Text(isAr ? 'الهوية / الإقامة' : 'Saudi ID / Iqama')),
-                      DataColumn(label: Text(isAr ? 'البلدية' : 'Municipality')),
+                      DataColumn(label: Text(isAr ? 'المنطقة' : 'Region')),
                       DataColumn(label: Text(isAr ? 'المركبة' : 'Vehicle')),
                       DataColumn(label: Text(isAr ? 'المدة' : 'Wait')),
                       DataColumn(label: Text(isAr ? 'الحالة' : 'Status')),
@@ -638,7 +638,7 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                     const Divider(height: 14),
                     _detail(t, isAr ? 'الهوية الوطنية / الإقامة (10 أرقام)' : 'Saudi National ID / Iqama (10-digit)', r.qidMasked),
                     const Divider(height: 14),
-                    _detail(t, isAr ? 'البلدية' : 'Municipality', r.governorate),
+                    _detail(t, isAr ? 'المنطقة' : 'Region', r.governorate),
                     const Divider(height: 14),
                     _detail(t, isAr ? 'السيارة' : 'Vehicle', r.carModel),
                     const Divider(height: 14),

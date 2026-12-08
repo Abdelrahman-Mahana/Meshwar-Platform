@@ -705,8 +705,8 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     isDense: true,
                     prefixIcon: const Icon(Icons.search_rounded, size: 18),
                     hintText: isAr
-                        ? 'ابحث بالمعرف، العنوان، البلدية، أو المرجع'
-                        : 'Search ID, title, area, or tx ref',
+                        ? 'ابحث بالمعرف، العنوان، المنطقة، أو المرجع'
+                        : 'Search ID, title, region, or tx ref',
                     filled: true,
                     fillColor: t.surfaceAlt,
                     border: OutlineInputBorder(
@@ -1699,7 +1699,7 @@ class _WorkRequestModerationDialogState
                       labelText: isAr
                           ? 'رقم المرجع البنكي للتحويل (مطلوب للتحقق)'
                           : 'Bank Transfer Transaction Reference',
-                      hintText: 'QNB-2026-XXXXX',
+                      hintText: 'SARIE-2026-XXXXX',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),

@@ -491,8 +491,8 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                   children: [
                     Text(
                       isAr
-                          ? 'سجل التسويات المباشرة وإيصالات التحويل (#QA)'
-                          : 'Direct Settlement & Receipt Audit Ledger (#QA)',
+                          ? 'سجل التسويات المباشرة وإيصالات التحويل (#SA)'
+                          : 'Direct Settlement & Receipt Audit Ledger (#SA)',
                       style: TextStyle(
                         color: t.textPrimary,
                         fontWeight: FontWeight.w800,

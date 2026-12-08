@@ -416,7 +416,7 @@ class _AdminServicesCatalogScreenState
                         : descArCtrl.text.trim(),
                     descriptionEn: 'Dynamically provisioned service line.',
                     iconName: 'extension',
-                    accentHex: 0xFF8A1538,
+                    accentHex: 0xFF006C35,
                     isEnabled: true,
                     commissionPct: double.tryParse(commCtrl.text) ?? 16.0,
                     minFeeQar: minFee,
@@ -444,7 +444,7 @@ class _AdminServicesCatalogScreenState
                 }
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(isAr ? 'تمت إضافة الخدمة الجديدة وتفعيلها فوراً' : 'New service published live'),
+                    content: Text(isAr ? 'تمت إضافة الخدمة الجديدة وتفعيلها مباشرةً' : 'New service published live'),
                     backgroundColor: AppColors.teal,
                   ),
                 );

@@ -715,10 +715,10 @@ class _UserDetailModalState extends State<_UserDetailModal> {
               Text(
                 verify
                     ? (isAr
-                        ? 'سيتم اعتماد هوية "${widget.user.fullName}" وتفعيل شارة التوثيق الرسمية في التطبيق فوراً.'
+                        ? 'سيتم اعتماد هوية "${widget.user.fullName}" وتفعيل شارة التوثيق الرسمية في التطبيق مباشرةً.'
                         : 'This marks "${widget.user.fullName}" as Saudi ID / Iqama verified across the platform.')
                     : (isAr
-                        ? 'سيتم إلغاء شارة التوثيق لحساب "${widget.user.fullName}" وإشعار المستخدم فوراً.'
+                        ? 'سيتم إلغاء شارة التوثيق لحساب "${widget.user.fullName}" وإشعار المستخدم مباشرةً.'
                         : 'This revokes Saudi ID / Iqama verification for "${widget.user.fullName}" and notifies them immediately.'),
                 style: TextStyle(color: t.textSecondary, fontSize: 12.5),
               ),

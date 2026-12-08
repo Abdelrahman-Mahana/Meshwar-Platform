@@ -252,7 +252,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                           style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
                         ),
                         Text(
-                          isAr ? 'يظهر فوراً أعلى الشاشة الرئيسية لكل المستخدمين في المملكة' : 'Displays instantly at the top of the MASHWAR KSA Home screen',
+                          isAr ? 'يظهر مباشرةً أعلى الشاشة الرئيسية لكل المستخدمين في المملكة' : 'Displays instantly at the top of the MASHWAR KSA Home screen',
                           style: TextStyle(color: t.textSecondary, fontSize: 12),
                         ),
                       ],
