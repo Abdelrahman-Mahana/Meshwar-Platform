@@ -1,20 +1,37 @@
 {
   "status": "operational",
-  "service": "mashwar-qatar-platform",
+  "service": "mashwar-ksa-platform",
   "version": "2.5.0",
-  "municipalities": 8,
-  "geoHubs": 38,
-  "activeCorridors": 14,
+  "country": "SA",
+  "currency": "SAR",
+  "regions": 13,
+  "geoHubs": 45,
+  "activeCorridors": 18,
+  "corridors": [
+    "Riyadh ↔ Jeddah",
+    "Riyadh ↔ Dammam",
+    "Jeddah ↔ Makkah",
+    "Dammam ↔ Jubail",
+    "Riyadh ↔ Qassim",
+    "Jeddah ↔ Madinah",
+    "Riyadh ↔ Al-Ahsa",
+    "Dammam ↔ Al Khobar",
+    "Riyadh Industrial ↔ KAFD/Diriyah",
+    "Makkah ↔ Taif",
+    "Tabuk ↔ NEOM",
+    "Abha ↔ Khamis Mushait"
+  ],
   "adminModules": 14,
   "portals": {
     "consumerApp": "/",
     "adminCommandCenter": "/admin/",
-    "adminHashRoute": "/#/admin"
+    "adminHashRoute": "/#/admin",
+    "guestParcelTracking": "/track/"
   },
   "security": {
-    "settlementMode": "direct-cod-and-verified-bank-transfer",
+    "settlementMode": "mada-stcpay-applepay-cod-and-verified-bank-transfer",
     "handoverVerification": "salted-sha256-and-dual-otp",
-    "privacyLaw": "Qatar Law No. 13 of 2016",
+    "privacyLaw": "Saudi PDPL (Royal Decree No. M/19)",
     "rbacRoles": 5
   }
 }

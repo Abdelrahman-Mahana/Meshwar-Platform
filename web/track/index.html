@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#092B43" />
+  <meta name="theme-color" content="#061320" />
   <meta
     name="description"
-    content="متابعة طرد مشوار مباشر بدون تحميل التطبيق | MASHWAR Live Guest Parcel Tracking"
+    content="متابعة طرد مشوار السعودية مباشر بدون تحميل التطبيق | MASHWAR KSA Live Guest Parcel Tracking"
   />
-  <title>مشوار — متابعة الطرد المباشرة | MASHWAR Parcel Tracking</title>
+  <title>مشوار السعودية · تتبع الطرود المباشر | MASHWAR KSA Parcel Tracking</title>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,10 +18,11 @@
   />
   <style>
     :root {
-      --navy: #092B43;
-      --navy-soft: #103A58;
-      --teal: #0F766E;
-      --teal-soft: #E6F4F1;
+      --navy: #061320;
+      --navy-soft: #0F2740;
+      --emerald: #006C35;
+      --teal: #006C35;
+      --teal-soft: #E6F5ED;
       --gold: #F5A524;
       --gold-soft: #FEF5E6;
       --pearl: #F5F8F8;
@@ -45,7 +46,7 @@
 
     body {
       font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #092B43 0, #092B43 210px, var(--pearl) 210px, var(--pearl) 100%);
+      background: linear-gradient(180deg, #061320 0, #061320 210px, var(--pearl) 210px, var(--pearl) 100%);
       color: var(--navy);
       min-height: 100vh;
       line-height: 1.55;
@@ -81,7 +82,7 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--teal), #14B8A6);
+      background: linear-gradient(135deg, #006C35, #0D9488);
       display: grid;
       place-items: center;
       font-weight: 800;
@@ -581,8 +582,8 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true" data-i18n="brandMark">م</div>
         <div>
-          <div class="brand-title" data-i18n="brandTitle">مشوار · تتبع الطرد</div>
-          <div class="brand-sub" data-i18n="brandSub">متابعة فورية للمستلم بدون تثبيت تطبيق</div>
+          <div class="brand-title" data-i18n="brandTitle">مشوار السعودية · تتبع الطرود</div>
+          <div class="brand-sub" data-i18n="brandSub">متابعة فورية للشحنة في المملكة بدون تثبيت تطبيق</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -614,8 +615,8 @@
         <button id="retry-btn" type="button" class="btn btn-secondary" hidden data-i18n="retryBtn">
           إعادة المحاولة
         </button>
-        <a href="/" class="btn btn-primary" data-i18n="openAppCta">افتح تطبيق مشوار</a>
-        <a href="mailto:ops@mashwar.qa" class="btn btn-secondary" data-i18n="contactSupport">
+        <a href="/" class="btn btn-primary" data-i18n="openAppCta">افتح تطبيق مشوار السعودية</a>
+        <a href="mailto:info@mashwar.sa" class="btn btn-secondary" data-i18n="contactSupport">
           تواصل مع الدعم
         </a>
       </div>
@@ -646,7 +647,7 @@
         <div class="route-box">
           <div class="city-col">
             <div class="city-label" data-i18n="fromLabel">من</div>
-            <div id="from-city" class="city-name">—</div>
+            <div id="from-city" class="city-name">الرياض</div>
           </div>
           <div class="route-arrow" aria-hidden="true">
             <span class="route-arrow-rtl">←</span>
@@ -654,7 +655,7 @@
           </div>
           <div class="city-col is-end">
             <div class="city-label" data-i18n="toLabel">إلى</div>
-            <div id="to-city" class="city-name">—</div>
+            <div id="to-city" class="city-name">الدمام</div>
           </div>
         </div>
 
@@ -717,9 +718,9 @@
 
       <div class="card">
         <div class="cta-row">
-          <a href="/" class="btn btn-primary" data-i18n="openAppCta">افتح تطبيق مشوار</a>
-          <a href="mailto:ops@mashwar.qa" class="btn btn-secondary" data-i18n="contactSupport">
-            دعم مشوار: ops@mashwar.qa
+          <a href="/" class="btn btn-primary" data-i18n="openAppCta">افتح تطبيق مشوار السعودية</a>
+          <a href="mailto:info@mashwar.sa" class="btn btn-secondary" data-i18n="contactSupport">
+            دعم مشوار: info@mashwar.sa
           </a>
         </div>
       </div>
@@ -728,7 +729,7 @@
     <footer class="footer">
       <div>
         <span data-i18n="supportPrefix">للمساعدة العاجلة:</span>
-        <a href="mailto:ops@mashwar.qa">ops@mashwar.qa</a>
+        <a href="mailto:info@mashwar.sa">info@mashwar.sa</a>
       </div>
       <p class="privacy-note" data-i18n="privacyFooter">
         صفحة تتبع محمية بالخصوصية — لا تعرض أرقام الهواتف أو رموز الأمان السرية.
@@ -750,25 +751,25 @@
 
       const I18N = {
         ar: {
-          pageTitle: "مشوار — متابعة الطرد المباشرة",
+          pageTitle: "مشوار السعودية · تتبع الطرود المباشر",
           brandMark: "م",
-          brandTitle: "مشوار · تتبع الطرد",
-          brandSub: "متابعة فورية للمستلم بدون تثبيت تطبيق",
+          brandTitle: "مشوار السعودية · تتبع الطرود",
+          brandSub: "متابعة فورية للشحنة في المملكة بدون تثبيت تطبيق (ر.س)",
           liveLabel: "تحديث مباشر",
           toggleBtn: "EN",
           loadingTitle: "جاري تحميل بيانات الشحنة...",
-          loadingCopy: "نتصل الآن بنظام مشوار لعرض حالة الطرد ومراحل التسليم مباشرة.",
+          loadingCopy: "نتصل الآن بنظام مشوار السعودية لعرض حالة الطرد ومراحل التسليم مباشرة.",
           missingTitle: "رابط التتبع غير مكتمل",
-          missingCopy: "يرجى التأكد من فتح الرابط الكامل المرسل إليك عبر مشوار أو طلب رابط جديد من المرسل.",
+          missingCopy: "يرجى التأكد من فتح الرابط الكامل المرسل إليك عبر مشوار السعودية أو طلب رابط جديد من المرسل.",
           notFoundTitle: "لم يتم العثور على الشحنة",
           notFoundCopy: "رابط التتبع غير موجود أو انتهت صلاحيته. اطلب من المرسل مشاركة الرابط مرة أخرى.",
           errorTitle: "تعذّر الاتصال بخدمة التتبع",
-          errorCopy: "تحقق من اتصال الإنترنت ثم أعد المحاولة، أو تواصل مع فريق الدعم على ops@mashwar.qa.",
+          errorCopy: "تحقق من اتصال الإنترنت ثم أعد المحاولة، أو تواصل مع فريق الدعم على info@mashwar.sa.",
           retryBtn: "إعادة المحاولة",
-          openAppCta: "افتح تطبيق مشوار",
-          contactSupport: "تواصل مع الدعم: ops@mashwar.qa",
-          cancelledBanner: "تم إلغاء طلب شحن هذا الطرد. يرجى التواصل مع المرسل أو دعم مشوار لأي استفسار.",
-          disputedBanner: "تم تسجيل بلاغ مراجعة على هذه الشحنة ويتابعه فريق مشوار للدعم والأمان.",
+          openAppCta: "افتح تطبيق مشوار السعودية",
+          contactSupport: "تواصل مع الدعم: info@mashwar.sa",
+          cancelledBanner: "تم إلغاء طلب شحن هذا الطرد. يرجى التواصل مع المرسل أو دعم مشوار السعودية لأي استفسار.",
+          disputedBanner: "تم تسجيل بلاغ مراجعة على هذه الشحنة ويتابعه فريق مشوار السعودية للدعم والأمان.",
           fromLabel: "من",
           toLabel: "إلى",
           sizeLabel: "حجم الطرد",
@@ -777,7 +778,7 @@
           updatedLabel: "آخر تحديث",
           timelineTitle: "مراحل توصيل الطرد",
           carrierTitle: "بيانات المسافر الناقل",
-          carrierRole: "ناقل مسار مشوار",
+          carrierRole: "ناقل مسار مشوار السعودية",
           awaitingCarrier: "بانتظار تعيين مسافر على المسار",
           verifiedCarrier: "ناقل موثق",
           handoverTitle: "تذكير هام عند استلام الطرد",
@@ -811,25 +812,25 @@
           },
         },
         en: {
-          pageTitle: "MASHWAR — Live Parcel Tracking",
+          pageTitle: "MASHWAR KSA — Live Parcel Tracking",
           brandMark: "M",
-          brandTitle: "MASHWAR · Parcel Tracking",
-          brandSub: "Live browser tracking — zero app install required",
+          brandTitle: "MASHWAR KSA · Parcel Tracking",
+          brandSub: "Live Saudi Arabia browser tracking — zero app install (SAR)",
           liveLabel: "Live",
           toggleBtn: "عربي",
           loadingTitle: "Loading live shipment status...",
-          loadingCopy: "Connecting to MASHWAR to display real-time delivery milestones.",
+          loadingCopy: "Connecting to MASHWAR KSA to display real-time delivery milestones.",
           missingTitle: "Incomplete Tracking Link",
           missingCopy: "Please open the full tracking link shared by the sender or request a fresh link.",
           notFoundTitle: "Shipment Not Found",
           notFoundCopy: "This tracking token could not be found or is no longer active. Ask the sender for an updated link.",
           errorTitle: "Unable to Reach Tracking Service",
-          errorCopy: "Check your internet connection and retry, or reach MASHWAR Support at ops@mashwar.qa.",
+          errorCopy: "Check your internet connection and retry, or reach MASHWAR Support at info@mashwar.sa.",
           retryBtn: "Retry",
-          openAppCta: "Open MASHWAR App",
-          contactSupport: "Contact Support: ops@mashwar.qa",
-          cancelledBanner: "This parcel shipment has been cancelled. Contact the sender or MASHWAR support for details.",
-          disputedBanner: "A review/dispute ticket has been opened on this shipment and is monitored by MASHWAR Trust & Safety.",
+          openAppCta: "Open MASHWAR KSA App",
+          contactSupport: "Contact Support: info@mashwar.sa",
+          cancelledBanner: "This parcel shipment has been cancelled. Contact the sender or MASHWAR KSA support for details.",
+          disputedBanner: "A review/dispute ticket has been opened on this shipment and is monitored by MASHWAR KSA Trust & Safety.",
           fromLabel: "From",
           toLabel: "To",
           sizeLabel: "Parcel Size",
@@ -838,7 +839,7 @@
           updatedLabel: "Last Updated",
           timelineTitle: "Delivery Progress",
           carrierTitle: "Carrier Details",
-          carrierRole: "MASHWAR Route Carrier",
+          carrierRole: "MASHWAR KSA Route Carrier",
           awaitingCarrier: "Awaiting carrier assignment",
           verifiedCarrier: "Verified Carrier",
           handoverTitle: "Important Handover Reminder",
@@ -965,7 +966,7 @@
         const dt = parseTimestamp(raw);
         if (!dt) return "—";
         try {
-          return dt.toLocaleString(currentLang === "ar" ? "ar-QA" : "en-US", {
+          return dt.toLocaleString(currentLang === "ar" ? "ar-SA" : "en-US", {
             dateStyle: "medium",
             timeStyle: "short",
           });
@@ -1014,9 +1015,9 @@
         refChip.hidden = !parcelId;
 
         document.getElementById("from-city").textContent =
-          String(data.fromCity || "").trim() || "—";
+          String(data.fromCity || "").trim() || (currentLang === "ar" ? "الرياض" : "Riyadh");
         document.getElementById("to-city").textContent =
-          String(data.toCity || "").trim() || "—";
+          String(data.toCity || "").trim() || (currentLang === "ar" ? "الدمام" : "Dammam");
         document.getElementById("parcel-size").textContent = localizeSize(data.sizeLabel);
         document.getElementById("parcel-desc").textContent =
           String(data.description || "").trim() || "—";

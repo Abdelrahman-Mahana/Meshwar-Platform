@@ -152,8 +152,8 @@ function initInvestorContactForm() {
 
       const baseSuccess = getI18nText(
         "f_success",
-        "تم استلام طلبك وحفظه بنجاح! سيتواصل معك فريق مشوار قطر قريباً، ويمكنك أيضاً مراسلتنا مباشرة على ops@mashwar.qa.",
-        "Your inquiry has been saved! The MASHWAR Qatar team will follow up shortly, or you can email ops@mashwar.qa directly."
+        "تم استلام طلبك وحفظه بنجاح! سيتواصل معك فريق مشوار السعودية قريباً، ويمكنك أيضاً مراسلتنا مباشرة على info@mashwar.sa.",
+        "Your inquiry has been saved! The MASHWAR Saudi Arabia team will follow up shortly, or you can email info@mashwar.sa directly."
       );
 
       setStatusState({
@@ -174,8 +174,8 @@ function initInvestorContactForm() {
         type: "error",
         message: getI18nText(
           "f_err",
-          "تعذر حفظ الطلب حالياً. يرجى مراسلتنا مباشرة على ops@mashwar.qa.",
-          "Unable to save your inquiry right now. Please contact ops@mashwar.qa directly."
+          "تعذر حفظ الطلب حالياً. يرجى مراسلتنا مباشرة على info@mashwar.sa.",
+          "Unable to save your inquiry right now. Please contact info@mashwar.sa directly."
         ),
       });
     } finally {
@@ -220,7 +220,7 @@ function initPlatformPulseSync() {
       parts.push(lang === "en" ? `${verifiedProviders} verified providers` : `${verifiedProviders} مزوّد موثق`);
     }
     if (activeCorridors > 0) {
-      parts.push(lang === "en" ? `${activeCorridors} Qatar corridors` : `${activeCorridors} محور تشغيل`);
+      parts.push(lang === "en" ? `${activeCorridors} KSA corridors` : `${activeCorridors} محور تشغيل سعودي`);
     }
     if (bannerActive && bannerText) {
       parts.push(bannerText);

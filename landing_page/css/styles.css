@@ -1,24 +1,25 @@
 /* ==========================================================================
-   MASHWAR (مشوار — Qatar) Public-First Brand & Executive Landing Styles
-   Palette (Zero Maroon):
-     Deep Slate Navy:  #061320 / #0B1F33 / #112D48
-     Signature Teal:   #0F766E / #14B8A6 / #2DD4BF
-     Desert Amber:     #F59E0B / #FBBF24 / #D97706
-     Alabaster Canvas: #F8FAF9 / #F2F5F4 / #FFFFFF
+   MASHWAR (مشوار السعودية — KSA) Public-First Brand & Executive Landing Styles
+   Palette (Saudi Royal Emerald + Obsidian-Navy + Warm Gold):
+     Obsidian-Navy:       #061320 / #0B1F33 / #112D48
+     Saudi Royal Emerald: #006C35 / #0D9488 / #2DD4BF
+     Warm Gold:           #F5A524 / #FBBF24 / #D97706
+     Alabaster Canvas:    #F8FAF9 / #F2F5F4 / #FFFFFF
    ========================================================================== */
 
 :root {
   --navy-deep: #061320;
   --navy: #0B1F33;
   --navy-soft: #112D48;
-  --teal-deep: #0F766E;
+  --saudi-emerald: #006C35;
+  --teal-deep: #006C35;
   --teal: #0D9488;
   --teal-bright: #2DD4BF;
-  --teal-soft: rgba(15, 118, 110, 0.11);
-  --gold: #F59E0B;
+  --teal-soft: rgba(0, 108, 53, 0.11);
+  --gold: #F5A524;
   --gold-bright: #FBBF24;
   --gold-hover: #D97706;
-  --gold-soft: rgba(245, 158, 11, 0.14);
+  --gold-soft: rgba(245, 165, 36, 0.14);
   --sand: #F3F6F5;
   --canvas: #F8FAF9;
   --surface: #FFFFFF;
@@ -118,8 +119,8 @@ textarea {
 .scroll-progress__bar {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, var(--teal-bright) 0%, #14B8A6 45%, var(--gold) 100%);
-  box-shadow: 0 0 10px rgba(45, 212, 191, 0.45);
+  background: linear-gradient(90deg, var(--saudi-emerald) 0%, #14B8A6 48%, var(--gold) 100%);
+  box-shadow: 0 0 10px rgba(0, 108, 53, 0.45);
   will-change: width;
   transition: width 90ms linear;
 }
@@ -150,11 +151,11 @@ textarea {
 }
 
 .section--executive {
-  background: radial-gradient(circle at 18% 0%, rgba(245, 158, 11, 0.11), transparent 44%),
-              radial-gradient(circle at 86% 10%, rgba(20, 184, 166, 0.14), transparent 46%),
+  background: radial-gradient(circle at 18% 0%, rgba(245, 165, 36, 0.11), transparent 44%),
+              radial-gradient(circle at 86% 10%, rgba(0, 108, 53, 0.18), transparent 48%),
               linear-gradient(180deg, #061320 0%, #0B1F33 52%, #071625 100%);
   color: var(--text-light);
-  border-top: 2px solid rgba(245, 158, 11, 0.32);
+  border-top: 2px solid rgba(245, 165, 36, 0.34);
 }
 
 .section-header {
@@ -516,7 +517,7 @@ textarea {
   overflow: hidden;
 }
 
-/* Rich Doha Skyline Atmospheric Backdrop blended into Obsidian-Navy #061320 */
+/* Rich Atmospheric Skyline Backdrop blended into Obsidian-Navy #061320 */
 .hero__skyline-bg {
   position: absolute;
   inset: 0;
@@ -552,7 +553,7 @@ textarea {
 .hero__bg-orb--teal {
   width: 420px;
   height: 420px;
-  background: rgba(20, 184, 166, 0.16);
+  background: rgba(0, 108, 53, 0.24);
   top: -120px;
   inset-inline-end: -80px;
 }
@@ -1465,7 +1466,7 @@ textarea {
 }
 
 /* ==========================================================================
-   6. Everyday Qatar Stories
+   6. Everyday Saudi Stories
    ========================================================================== */
 .stories-grid {
   display: grid;

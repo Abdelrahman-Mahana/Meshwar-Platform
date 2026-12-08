@@ -1,100 +1,100 @@
-/* MASHWAR (مشوار — Qatar) Public-First Interactions, Live Map & Savings Calculator */
+/* MASHWAR (مشوار السعودية — KSA) Public-First Interactions, Live Map & SAR Savings Calculator */
 (function () {
   const CORRIDORS = {
-    doha_alkhor: {
-      origin_ar: "الدوحة (مشيرب / الخليج الغربي)",
-      origin_en: "Doha (Msheireb / West Bay)",
-      dest_ar: "الخور (الكورنيش / رأس لفان)",
-      dest_en: "Al Khor (Corniche / Ras Laffan)",
-      fromLat: 25.2854,
-      fromLng: 51.5310,
-      toLat: 25.6804,
-      toLng: 51.4969,
-      distKm: 52,
-      etaMin: 38,
-      hwy_ar: "طريق الخور الساحلي",
-      hwy_en: "Al Khor Coastal Rd",
+    riyadh_dammam: {
+      origin_ar: "الرياض (كافد / العليا)",
+      origin_en: "Riyadh (KAFD / Al Olaya)",
+      dest_ar: "الدمام والخبر (المنطقة الشرقية)",
+      dest_en: "Dammam & Al Khobar (Eastern Province)",
+      fromLat: 24.7136,
+      fromLng: 46.6753,
+      toLat: 26.4207,
+      toLng: 50.0888,
+      distKm: 395,
+      etaMin: 225,
+      hwy_ar: "طريق الرياض – الدمام السريع (40)",
+      hwy_en: "Riyadh–Dammam Highway (Route 40)",
       defaultMode: "trip",
-      soloQar: 110,
-      mashwarQar: 30,
-      driverEarnQar: 125,
-      co2KgPerTrip: 5.8
+      soloSar: 320,
+      mashwarSar: 95,
+      driverEarnSar: 340,
+      co2KgPerTrip: 36.5
     },
-    doha_alwakrah: {
-      origin_ar: "الدوحة (وسط المدينة / السد)",
-      origin_en: "Doha (Central / Al Sadd)",
-      dest_ar: "الوكرة ومدينة بروة",
-      dest_en: "Al Wakrah & Barwa City",
-      fromLat: 25.2854,
-      fromLng: 51.5310,
-      toLat: 25.1715,
-      toLng: 51.6034,
-      distKm: 22,
-      etaMin: 22,
-      hwy_ar: "طريق الوكرة السريع",
-      hwy_en: "Al Wakrah Expressway",
+    jeddah_makkah: {
+      origin_ar: "جدة (المطار / وسط المدينة)",
+      origin_en: "Jeddah (Airport / Downtown)",
+      dest_ar: "مكة المكرمة (المنطقة المركزية)",
+      dest_en: "Makkah (Central District)",
+      fromLat: 21.4858,
+      fromLng: 39.1925,
+      toLat: 21.3891,
+      toLng: 39.8579,
+      distKm: 79,
+      etaMin: 58,
+      hwy_ar: "طريق الحرمين – مكة السريع",
+      hwy_en: "Al-Haramain – Makkah Expressway",
+      defaultMode: "trip",
+      soloSar: 180,
+      mashwarSar: 45,
+      driverEarnSar: 165,
+      co2KgPerTrip: 8.4
+    },
+    riyadh_jeddah: {
+      origin_ar: "الرياض (طريق مكة / الشمال)",
+      origin_en: "Riyadh (Makkah Rd / North)",
+      dest_ar: "جدة (الكورنيش / الميناء)",
+      dest_en: "Jeddah (Corniche / Port)",
+      fromLat: 24.7136,
+      fromLng: 46.6753,
+      toLat: 21.4858,
+      toLng: 39.1925,
+      distKm: 950,
+      etaMin: 520,
+      hwy_ar: "طريق الرياض – الطائف – جدة السريع",
+      hwy_en: "Riyadh–Taif–Jeddah Highway",
       defaultMode: "parcel",
-      soloQar: 55,
-      mashwarQar: 18,
-      driverEarnQar: 78,
-      co2KgPerTrip: 2.6
+      soloSar: 480,
+      mashwarSar: 145,
+      driverEarnSar: 460,
+      co2KgPerTrip: 68.0
     },
-    lusail_industrial: {
-      origin_ar: "مارينا لوسيل ومواقع الأبراج",
-      origin_en: "Lusail Marina & Project Sites",
-      dest_ar: "المنطقة الصناعية (شارع 10)",
-      dest_en: "Industrial Area (Street 10)",
-      fromLat: 25.4300,
-      fromLng: 51.4900,
-      toLat: 25.1903,
-      toLng: 51.4426,
-      distKm: 36,
-      etaMin: 29,
-      hwy_ar: "طريق الدوحة السريع",
-      hwy_en: "Doha Expressway",
+    dammam_jubail: {
+      origin_ar: "الدمام والخبر (طريق الجبيل)",
+      origin_en: "Dammam & Khobar (Jubail Rd)",
+      dest_ar: "الجبيل الصناعية (الهيئة الملكية)",
+      dest_en: "Jubail Industrial City (RCJY)",
+      fromLat: 26.4207,
+      fromLng: 50.0888,
+      toLat: 27.0046,
+      toLng: 49.6583,
+      distKm: 102,
+      etaMin: 65,
+      hwy_ar: "طريق الظهران – الجبيل السريع",
+      hwy_en: "Dhahran–Jubail Expressway",
+      defaultMode: "trip",
+      soloSar: 195,
+      mashwarSar: 55,
+      driverEarnSar: 190,
+      co2KgPerTrip: 10.8
+    },
+    riyadh_ind_kafd: {
+      origin_ar: "الصناعية الثانية (الرياض)",
+      origin_en: "2nd Industrial City (Riyadh)",
+      dest_ar: "كافد وبوابة الدرعية (مشاريع رؤية 2030)",
+      dest_en: "KAFD & Diriyah Gate (Vision 2030 Sites)",
+      fromLat: 24.5446,
+      fromLng: 46.8732,
+      toLat: 24.7648,
+      toLng: 46.6406,
+      distKm: 42,
+      etaMin: 36,
+      hwy_ar: "الطريق الدائري الشرقي / الشمالي",
+      hwy_en: "Riyadh Eastern / Northern Ring Rd",
       defaultMode: "supply",
-      soloQar: 140,
-      mashwarQar: 48,
-      driverEarnQar: 145,
-      co2KgPerTrip: 4.4
-    },
-    alrayyan_westbay: {
-      origin_ar: "الريان (المدينة التعليمية)",
-      origin_en: "Al Rayyan (Education City)",
-      dest_ar: "الخليج الغربي وأبراج الدوحة",
-      dest_en: "West Bay & Doha Towers",
-      fromLat: 25.3136,
-      fromLng: 51.4342,
-      toLat: 25.3260,
-      toLng: 51.5310,
-      distKm: 19,
-      etaMin: 21,
-      hwy_ar: "محور الريان – الكورنيش",
-      hwy_en: "Al Rayyan – Corniche Axis",
-      defaultMode: "trip",
-      soloQar: 48,
-      mashwarQar: 16,
-      driverEarnQar: 72,
-      co2KgPerTrip: 2.2
-    },
-    alkhor_lusail: {
-      origin_ar: "الخور (وسط المدينة)",
-      origin_en: "Al Khor (Town Center)",
-      dest_ar: "لوسيل (المدينة الترفيهية / مارينا)",
-      dest_en: "Lusail (Marina / Boulevard)",
-      fromLat: 25.6804,
-      fromLng: 51.4969,
-      toLat: 25.4300,
-      toLng: 51.4900,
-      distKm: 39,
-      etaMin: 28,
-      hwy_ar: "طريق الخور الساحلي",
-      hwy_en: "Al Khor Coastal Highway",
-      defaultMode: "trip",
-      soloQar: 85,
-      mashwarQar: 24,
-      driverEarnQar: 105,
-      co2KgPerTrip: 4.6
+      soloSar: 175,
+      mashwarSar: 60,
+      driverEarnSar: 185,
+      co2KgPerTrip: 4.9
     }
   };
 
@@ -109,7 +109,7 @@
 
   const state = {
     lang: "ar",
-    corridor: "doha_alkhor",
+    corridor: "riyadh_dammam",
     mapStyle: "standard", // standard | light | satellite | night
     mapMode: "trip",      // trip | parcel | supply
     calcRole: "rider",    // rider | driver
@@ -117,9 +117,9 @@
     screenIdx: 0
   };
 
-  function fmtQar(val) {
+  function fmtSar(val) {
     const rounded = Math.round(val).toLocaleString("en-US");
-    return state.lang === "ar" ? `${rounded} ر.ق` : `${rounded} QAR`;
+    return state.lang === "ar" ? `${rounded} ر.س` : `${rounded} SAR`;
   }
 
   function buildCorridorMapUrl(c) {
@@ -171,50 +171,50 @@
     if (co2Val) co2Val.textContent = isAr ? `${annualCo2} كجم` : `${annualCo2} kg`;
 
     if (state.calcRole === "rider") {
-      const perTripSave = Math.max(0, c.soloQar - c.mashwarQar);
+      const perTripSave = Math.max(0, c.soloSar - c.mashwarSar);
       const monthlySave = perTripSave * trips;
       const annualSave = monthlySave * 12;
 
       if (monthlyLbl) monthlyLbl.textContent = dict.calc_kpi_monthly_rider || "";
-      if (monthlyVal) monthlyVal.textContent = fmtQar(monthlySave);
+      if (monthlyVal) monthlyVal.textContent = fmtSar(monthlySave);
       if (monthlySub) {
         monthlySub.textContent = isAr
-          ? `${fmtQar(c.mashwarQar)} عبر مشوار بدلاً من ${fmtQar(c.soloQar)} للتنقّل أو التوصيل الفردي`
-          : `${fmtQar(c.mashwarQar)} via MASHWAR vs. ${fmtQar(c.soloQar)} solo ride or rush run`;
+          ? `${fmtSar(c.mashwarSar)} عبر مشوار بدلاً من ${fmtSar(c.soloSar)} للتنقّل أو التوصيل الفردي`
+          : `${fmtSar(c.mashwarSar)} via MASHWAR vs. ${fmtSar(c.soloSar)} solo ride or rush run`;
       }
       if (annualLbl) annualLbl.textContent = dict.calc_kpi_annual_rider || "";
-      if (annualVal) annualVal.textContent = fmtQar(annualSave);
+      if (annualVal) annualVal.textContent = fmtSar(annualSave);
       if (benchVal) {
         benchVal.textContent = isAr
-          ? `${fmtQar(c.mashwarQar)} / طلب`
-          : `${fmtQar(c.mashwarQar)} / trip`;
+          ? `${fmtSar(c.mashwarSar)} / طلب`
+          : `${fmtSar(c.mashwarSar)} / trip`;
       }
       if (benchSub) {
         benchSub.textContent = isAr
-          ? `توفير ${fmtQar(perTripSave)} في كل رحلة`
-          : `Saves ${fmtQar(perTripSave)} per trip`;
+          ? `توفير ${fmtSar(perTripSave)} في كل رحلة`
+          : `Saves ${fmtSar(perTripSave)} per trip`;
       }
     } else {
-      const monthlyEarn = c.driverEarnQar * trips;
+      const monthlyEarn = c.driverEarnSar * trips;
       const annualEarn = monthlyEarn * 12;
 
       if (monthlyLbl) monthlyLbl.textContent = dict.calc_kpi_monthly_driver || "";
-      if (monthlyVal) monthlyVal.textContent = fmtQar(monthlyEarn);
+      if (monthlyVal) monthlyVal.textContent = fmtSar(monthlyEarn);
       if (monthlySub) {
         monthlySub.textContent = isAr
-          ? `متوسط ${fmtQar(c.driverEarnQar)} لكل مسار (مقاعد شاغرة + طرد أو توريد على الطريق)`
-          : `Avg. ${fmtQar(c.driverEarnQar)} per corridor run (spare seats + route parcel or supply)`;
+          ? `متوسط ${fmtSar(c.driverEarnSar)} لكل مسار (مقاعد شاغرة + طرد أو توريد على الطريق)`
+          : `Avg. ${fmtSar(c.driverEarnSar)} per corridor run (spare seats + route parcel or supply)`;
       }
       if (annualLbl) annualLbl.textContent = dict.calc_kpi_annual_driver || "";
-      if (annualVal) annualVal.textContent = fmtQar(annualEarn);
+      if (annualVal) annualVal.textContent = fmtSar(annualEarn);
       if (benchVal) {
         benchVal.textContent = isAr
-          ? `${fmtQar(c.driverEarnQar)} / مسار`
-          : `${fmtQar(c.driverEarnQar)} / run`;
+          ? `${fmtSar(c.driverEarnSar)} / مسار`
+          : `${fmtSar(c.driverEarnSar)} / run`;
       }
       if (benchSub) {
         benchSub.textContent = isAr
-          ? `تسوية مباشرة على طريق ${c.hwy_ar}`
+          ? `تسوية مباشرة على ${c.hwy_ar}`
           : `Direct settlement along ${c.hwy_en}`;
       }
     }

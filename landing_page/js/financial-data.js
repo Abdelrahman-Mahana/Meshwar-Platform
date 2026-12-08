@@ -1,6 +1,6 @@
-/* Auto-generated from MASHWAR Startup Qatar 36-Month Operating Model */
+/* Auto-generated from MASHWAR Saudi Arabia 36-Month Operating Model */
 window.MASHWAR_FINANCIALS = {
-  "usdToQar": 3.64,
+  "usdToSar": 3.75,
   "tranches": [
     {
       "month": 1,
@@ -1015,7 +1015,7 @@ window.MASHWAR_FINANCIALS = {
       },
       {
         "year": 3,
-        "end_corridors": 14,
+        "end_corridors": 18,
         "tx": 330162,
         "seats": 179231,
         "parcels": 98104,
@@ -1188,8 +1188,8 @@ window.MASHWAR_FINANCIALS = {
     ],
     "breakeven_month": 21,
     "min_cash": 72000.0,
-    "tam_usd": 272500000.0,
-    "sam_usd": 59950000.0,
+    "tam_usd": 1850000000.0,
+    "sam_usd": 407000000.0,
     "som_y3_gmv": 3015798.5
   },
   "stress": {
@@ -2186,7 +2186,7 @@ window.MASHWAR_FINANCIALS = {
       },
       {
         "year": 3,
-        "end_corridors": 14,
+        "end_corridors": 18,
         "tx": 231112,
         "seats": 125461,
         "parcels": 68672,
@@ -2359,8 +2359,8 @@ window.MASHWAR_FINANCIALS = {
     ],
     "breakeven_month": 25,
     "min_cash": 72000.0,
-    "tam_usd": 272500000.0,
-    "sam_usd": 59950000.0,
+    "tam_usd": 1850000000.0,
+    "sam_usd": 407000000.0,
     "som_y3_gmv": 2111047.5
   }
 };

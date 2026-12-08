@@ -5,18 +5,18 @@
 
   const state = {
     scenario: "base", // "base" | "stress"
-    currency: "USD",  // "USD" | "QAR"
+    currency: "USD",  // "USD" | "SAR"
     lang: "ar"
   };
 
   const tooltipEl = () => document.getElementById("chart-tooltip");
 
   function mult() {
-    return state.currency === "QAR" ? DATA.usdToQar : 1;
+    return state.currency === "SAR" ? (DATA.usdToSar || 3.75) : 1;
   }
 
   function sym() {
-    return state.currency === "QAR" ? (state.lang === "ar" ? "ر.ق " : "QAR ") : "$";
+    return state.currency === "SAR" ? (state.lang === "ar" ? "ر.س " : "SAR ") : "$";
   }
 
   function fmtMoney(usdVal, compact) {
@@ -33,7 +33,7 @@
   function fmtAxisK(valInK) {
     const sign = valInK < 0 ? "-" : "";
     const abs = Math.abs(valInK);
-    const s = state.currency === "QAR" ? "QAR " : "$";
+    const s = state.currency === "SAR" ? "SAR " : "$";
     if (abs >= 1000) return `${sign}${s}${(abs / 1000).toFixed(1)}M`;
     return `${sign}${s}${Math.round(abs)}K`;
   }
@@ -102,7 +102,7 @@
 
     DATA.tranches.forEach((tr, idx) => {
       const el = document.getElementById(`tranche-amt-${idx + 1}`);
-      if (el) el.textContent = `${fmtMoney(tr.amount, state.currency === "QAR")} (${tr.pct}%)`;
+      if (el) el.textContent = `${fmtMoney(tr.amount, state.currency === "SAR")} (${tr.pct}%)`;
     });
   }
 
@@ -127,8 +127,8 @@
     let svg = `<svg dir="ltr" viewBox="0 0 ${W} ${H}" role="img" aria-label="Quarterly GMV and Net Revenue Chart">`;
     svg += `<defs>
       <linearGradient id="gmvBarGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#14B8A6"/>
-        <stop offset="100%" stop-color="#0B1F33"/>
+        <stop offset="0%" stop-color="#006C35"/>
+        <stop offset="100%" stop-color="#061320"/>
       </linearGradient>
       <linearGradient id="revAreaGrad" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.28"/>
@@ -204,7 +204,7 @@
         key: "b2b",
         label: isAr ? "باقات الشركات والمقاولين (B2B)" : "Contractor & Business Plans (B2B)",
         val: y3.rev_b2b,
-        color: "#0F766E"
+        color: "#006C35"
       },
       {
         key: "parcels",
@@ -318,8 +318,8 @@
     let svg = `<svg dir="ltr" viewBox="0 0 ${W} ${H}" role="img" aria-label="36-Month Cash Runway and Breakeven Chart">`;
     svg += `<defs>
       <linearGradient id="cashAreaGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0F766E" stop-opacity="0.28"/>
-        <stop offset="100%" stop-color="#0F766E" stop-opacity="0.02"/>
+        <stop offset="0%" stop-color="#006C35" stop-opacity="0.30"/>
+        <stop offset="100%" stop-color="#006C35" stop-opacity="0.02"/>
       </linearGradient>
     </defs>`;
 
@@ -341,7 +341,7 @@
     const ebitD = ebitPts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
 
     svg += `<path d="${cashAreaD}" fill="url(#cashAreaGrad)"/>`;
-    svg += `<path d="${cashD}" fill="none" stroke="#0F766E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    svg += `<path d="${cashD}" fill="none" stroke="#006C35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
     svg += `<path d="${ebitD}" fill="none" stroke="#0B1F33" stroke-width="2" stroke-dasharray="6 4"/>`;
 
     const be = model.breakeven_month;
