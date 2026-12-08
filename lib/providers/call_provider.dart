@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../data/repositories/app_repositories.dart';
 import '../data/repositories/contracts/i_call_repository.dart';
+import '../data/repositories/contracts/i_chat_repository.dart';
+import '../data/repositories/firebase_notification_writer.dart';
 import '../models/voice_call_model.dart';
 import '../services/webrtc_voice_engine.dart';
 
@@ -16,16 +18,38 @@ import '../services/webrtc_voice_engine.dart';
 class CallProvider extends ChangeNotifier {
   CallProvider({
     ICallRepository? repository,
+    IChatRepository? chatRepository,
     MashwarVoiceEngine? voiceEngine,
     this.ringTimeout = const Duration(seconds: 45),
+    Future<void> Function({
+      required String recipientId,
+      required String senderId,
+      required String senderName,
+      required String title,
+      required String body,
+      required String conversationId,
+    })? sendMissedCallNotification,
   })  : _customRepo = repository,
-        _engine = voiceEngine ?? createPlatformVoiceEngine();
+        _customChatRepo = chatRepository,
+        _engine = voiceEngine ?? createPlatformVoiceEngine(),
+        _sendMissedCallNotification = sendMissedCallNotification;
 
   final ICallRepository? _customRepo;
+  final IChatRepository? _customChatRepo;
   final MashwarVoiceEngine _engine;
   final Duration ringTimeout;
+  final Future<void> Function({
+    required String recipientId,
+    required String senderId,
+    required String senderName,
+    required String title,
+    required String body,
+    required String conversationId,
+  })? _sendMissedCallNotification;
 
   ICallRepository get _repo => _customRepo ?? AppRepositories.instance.call;
+  IChatRepository get _chatRepo =>
+      _customChatRepo ?? AppRepositories.instance.chat;
 
   String _currentUserId = '';
   String _currentUserName = '';
@@ -49,6 +73,8 @@ class CallProvider extends ChangeNotifier {
 
   final Set<String> _appliedRemoteCandidateIds = <String>{};
   final Set<String> _dismissedIncomingIds = <String>{};
+  final Set<String> _loggedCallIds = <String>{};
+  final Set<String> _notifiedCallIds = <String>{};
 
   StreamSubscription<List<VoiceCallModel>>? _incomingSub;
   StreamSubscription<VoiceCallModel?>? _activeCallSub;
@@ -374,13 +400,22 @@ class CallProvider extends ChangeNotifier {
     _incomingCall = null;
     _safeNotify();
 
+    final endedAt = DateTime.now();
     try {
       await _repo.updateCall(incoming.id, {
         'status': VoiceCallStatus.declined.wireValue,
         'endedBy': _currentUserId,
-        'endedAt': DateTime.now().toIso8601String(),
+        'endedAt': endedAt.toIso8601String(),
       });
     } catch (_) {}
+
+    final declinedCall = incoming.copyWith(
+      status: VoiceCallStatus.declined,
+      endedBy: _currentUserId,
+      endedAt: endedAt,
+      durationSeconds: 0,
+    );
+    await _logCallToChat(declinedCall, durationSeconds: 0);
   }
 
   /// Ends the active call cleanly from either side.
@@ -406,12 +441,14 @@ class CallProvider extends ChangeNotifier {
             : VoiceCallStatus.ended;
 
     final endedAt = DateTime.now();
-    _activeCall = current.copyWith(
+    final duration = _elapsedSeconds;
+    final endedCall = current.copyWith(
       status: finalStatus,
       endedAt: endedAt,
       endedBy: _currentUserId,
-      durationSeconds: _elapsedSeconds,
+      durationSeconds: duration,
     );
+    _activeCall = endedCall;
     _audioLevel = 0.0;
     _safeNotify();
 
@@ -420,9 +457,14 @@ class CallProvider extends ChangeNotifier {
         'status': finalStatus.wireValue,
         'endedBy': _currentUserId,
         'endedAt': endedAt.toIso8601String(),
-        'durationSeconds': _elapsedSeconds,
+        'durationSeconds': duration,
       });
     } catch (_) {}
+
+    await _logCallToChat(endedCall, durationSeconds: duration);
+    if (finalStatus == VoiceCallStatus.missed) {
+      await _notifyMissedCallIfApplicable(endedCall);
+    }
 
     _scheduleAutoDismiss();
   }
@@ -499,6 +541,33 @@ class CallProvider extends ChangeNotifier {
           _engine.playEndTone();
           _engine.hangup();
           _audioLevel = 0.0;
+          if (isCaller) {
+            if (updated.status == VoiceCallStatus.missed ||
+                updated.status == VoiceCallStatus.declined ||
+                updated.status == VoiceCallStatus.busy) {
+              unawaited(_notifyMissedCallIfApplicable(updated));
+            }
+            if (updated.status == VoiceCallStatus.busy ||
+                updated.endedBy == _currentUserId) {
+              unawaited(
+                _logCallToChat(
+                  updated,
+                  durationSeconds: updated.durationSeconds > 0
+                      ? updated.durationSeconds
+                      : _elapsedSeconds,
+                ),
+              );
+            }
+          } else if (updated.endedBy == _currentUserId) {
+            unawaited(
+              _logCallToChat(
+                updated,
+                durationSeconds: updated.durationSeconds > 0
+                    ? updated.durationSeconds
+                    : _elapsedSeconds,
+              ),
+            );
+          }
           _scheduleAutoDismiss();
         }
 
@@ -534,11 +603,13 @@ class CallProvider extends ChangeNotifier {
       _engine.playEndTone();
       _engine.hangup();
       final now = DateTime.now();
-      _activeCall = cur.copyWith(
+      final missedCall = cur.copyWith(
         status: VoiceCallStatus.missed,
         endedAt: now,
         endedBy: _currentUserId,
+        durationSeconds: 0,
       );
+      _activeCall = missedCall;
       _safeNotify();
 
       try {
@@ -548,7 +619,155 @@ class CallProvider extends ChangeNotifier {
           'endedAt': now.toIso8601String(),
         });
       } catch (_) {}
+
+      await _logCallToChat(missedCall, durationSeconds: 0);
+      await _notifyMissedCallIfApplicable(missedCall);
     });
+  }
+
+  /// Formats a voice call duration in seconds as `MM:SS` (or `HH:MM:SS`).
+  static String formatCallDuration(int totalSeconds) {
+    final clamped = totalSeconds < 0 ? 0 : totalSeconds;
+    final hours = clamped ~/ 3600;
+    final mins = ((clamped % 3600) ~/ 60).toString().padLeft(2, '0');
+    final secs = (clamped % 60).toString().padLeft(2, '0');
+    if (hours > 0) {
+      return '${hours.toString().padLeft(2, '0')}:$mins:$secs';
+    }
+    return '$mins:$secs';
+  }
+
+  /// Builds the Arabic call-log message text stored in `conversations/{id}/messages`.
+  static String buildCallLogText(
+    VoiceCallModel call, {
+    int? overrideDurationSeconds,
+  }) {
+    final duration = overrideDurationSeconds ?? call.durationSeconds;
+    if (call.status == VoiceCallStatus.missed) {
+      return '📵 مكالمة فائتة';
+    }
+    if (call.status == VoiceCallStatus.declined ||
+        call.status == VoiceCallStatus.busy) {
+      return '📵 مكالمة لم يتم الرد عليها';
+    }
+    if (duration > 0 ||
+        (call.status == VoiceCallStatus.ended && call.answeredAt != null)) {
+      return '📞 مكالمة صوتية · ${formatCallDuration(duration)}';
+    }
+    return '📵 مكالمة لم يتم الرد عليها';
+  }
+
+  /// Resolves the canonical conversation ID for a voice call between caller and callee.
+  static String resolveConversationIdForCall(VoiceCallModel call) {
+    final cleanCtxId = call.contextId.trim();
+    final cleanCtxType = call.contextType.trim().toLowerCase();
+    if (cleanCtxType == 'chat' &&
+        (cleanCtxId.startsWith('dm_') || cleanCtxId.startsWith('chat_'))) {
+      return cleanCtxId;
+    }
+    return IChatRepository.canonicalConversationId(
+      uidA: call.callerId,
+      uidB: call.calleeId,
+      contextType: cleanCtxType.isNotEmpty ? cleanCtxType : 'direct',
+      contextId: cleanCtxId,
+    );
+  }
+
+  Future<void> _logCallToChat(
+    VoiceCallModel call, {
+    int? durationSeconds,
+  }) async {
+    if (call.id.trim().isEmpty || _currentUserId.isEmpty) return;
+    if (!_loggedCallIds.add(call.id)) return;
+
+    final isCaller = _currentUserId == call.callerId;
+    final otherUserId =
+        isCaller ? call.calleeId.trim() : call.callerId.trim();
+    if (otherUserId.isEmpty || otherUserId == _currentUserId) return;
+
+    final otherUserName =
+        isCaller ? call.calleeName.trim() : call.callerName.trim();
+    final fallbackMyName =
+        isCaller ? call.callerName.trim() : call.calleeName.trim();
+    final senderName = _currentUserName.length >= 2
+        ? _currentUserName
+        : (fallbackMyName.length >= 2 ? fallbackMyName : 'مستخدم مشوار');
+
+    final conversationId = resolveConversationIdForCall(call);
+    final logText =
+        buildCallLogText(call, overrideDurationSeconds: durationSeconds);
+
+    try {
+      await _chatRepo.sendMessage(
+        conversationId: conversationId,
+        senderId: _currentUserId,
+        senderName: senderName,
+        text: logText,
+        recipientId: otherUserId,
+        recipientName: otherUserName.length >= 2 ? otherUserName : null,
+        tripRoute: call.tripRoute.trim().isNotEmpty ? call.tripRoute.trim() : null,
+        contextType:
+            call.contextType.trim().isNotEmpty ? call.contextType.trim() : 'direct',
+        contextId: call.contextId.trim(),
+      );
+    } catch (_) {
+      // Never break call teardown if chat logging fails offline/transiently.
+    }
+  }
+
+  Future<void> _notifyMissedCallIfApplicable(VoiceCallModel call) async {
+    if (call.status != VoiceCallStatus.missed &&
+        call.status != VoiceCallStatus.declined &&
+        call.status != VoiceCallStatus.busy) {
+      return;
+    }
+    final calleeId = call.calleeId.trim();
+    if (_currentUserId.isEmpty ||
+        _currentUserId != call.callerId ||
+        calleeId.isEmpty ||
+        calleeId == _currentUserId) {
+      return;
+    }
+    if (!_notifiedCallIds.add(call.id)) return;
+
+    final callerLabel = call.callerName.trim().isNotEmpty
+        ? call.callerName.trim()
+        : (_currentUserName.isNotEmpty ? _currentUserName : 'مستخدم مشوار');
+    final conversationId = resolveConversationIdForCall(call);
+    const title = 'مكالمة فائتة';
+    final body = 'حاول $callerLabel الاتصال بك عبر مشوار';
+
+    try {
+      final customSender = _sendMissedCallNotification;
+      if (customSender != null) {
+        await customSender(
+          recipientId: calleeId,
+          senderId: _currentUserId,
+          senderName: callerLabel,
+          title: title,
+          body: body,
+          conversationId: conversationId,
+        );
+      } else {
+        await FirebaseNotificationWriter.send(
+          recipientId: calleeId,
+          senderId: _currentUserId,
+          senderName: callerLabel,
+          type: 'missed_call',
+          category: 'calls',
+          title: title,
+          titleAr: title,
+          titleEn: 'Missed Call',
+          body: body,
+          bodyAr: body,
+          bodyEn: '$callerLabel tried to call you on Mashwar',
+          conversationId: conversationId,
+          targetRoute: '/chat/$conversationId',
+        );
+      }
+    } catch (_) {
+      // Never break call teardown if notification write fails.
+    }
   }
 
   void _startDurationTimer() {

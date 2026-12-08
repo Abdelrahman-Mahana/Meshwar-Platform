@@ -804,6 +804,172 @@ class _ChatScreenState extends State<ChatScreen> {
     return msg.text;
   }
 
+  bool _isCallLogMessage(ChatMessageModel msg) {
+    final t = msg.text.trim();
+    return t.startsWith('📞 مكالمة صوتية') || t.startsWith('📵 مكالمة');
+  }
+
+  Widget _buildCallLogBubble({
+    required ChatMessageModel msg,
+    required bool isMe,
+    required bool isAr,
+    required String displayTime,
+    required double maxWidth,
+  }) {
+    final raw = msg.text.trim();
+    final isAnswered = raw.startsWith('📞 مكالمة صوتية');
+    final isNoAnswer = raw.contains('لم يتم الرد');
+
+    String durationText = '';
+    if (isAnswered) {
+      final dotIdx = raw.indexOf('·');
+      if (dotIdx != -1 && dotIdx + 1 < raw.length) {
+        durationText = raw.substring(dotIdx + 1).trim();
+      }
+    }
+
+    final String title = isAnswered
+        ? (isAr ? 'مكالمة صوتية' : 'Voice Call')
+        : isNoAnswer
+            ? (isAr ? 'مكالمة لم يتم الرد عليها' : 'No Answer')
+            : (isAr ? 'مكالمة فائتة' : 'Missed Call');
+
+    final String subtitle = isAnswered
+        ? (durationText.isNotEmpty
+            ? '$durationText · $displayTime'
+            : displayTime)
+        : displayTime;
+
+    const Color answeredGreen = Color(0xFF16A34A);
+    const Color answeredBg = Color(0xFFDCFCE7);
+    const Color answeredBorder = Color(0xFFBBF7D0);
+    const Color missedRed = Color(0xFFDC2626);
+    const Color missedBg = Color(0xFFFEE2E2);
+    const Color missedBorder = Color(0xFFFECACA);
+
+    final Color accentColor = isAnswered ? answeredGreen : missedRed;
+    final Color iconBgColor = isAnswered ? answeredBg : missedBg;
+    final Color borderColor = isAnswered ? answeredBorder : missedBorder;
+    final IconData callIcon =
+        isAnswered ? Icons.call_rounded : Icons.phone_missed_rounded;
+
+    return MashwarFadeSlideIn(
+      duration: const Duration(milliseconds: 180),
+      offsetY: 5,
+      child: Align(
+        alignment: isMe
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: Container(
+          key: ValueKey('chat_call_log_card_${msg.id}'),
+          margin: const EdgeInsets.only(bottom: 10),
+          constraints: BoxConstraints(
+            maxWidth: maxWidth.clamp(220.0, 340.0),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor, width: 1.1),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: iconBgColor,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  callIcon,
+                  color: accentColor,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.label(
+                        color: isAnswered ? AppColors.navy : missedRed,
+                      ).copyWith(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.label(
+                        color: AppColors.textSecondary,
+                      ).copyWith(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Material(
+                color: accentColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(20),
+                child: InkWell(
+                  key: ValueKey('chat_call_log_callback_${msg.id}'),
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () => _callDriver(isAr),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.call_rounded,
+                          size: 14,
+                          color: accentColor,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          isAr ? 'معاودة الاتصال' : 'Call Back',
+                          style: AppTypography.label(
+                            color: accentColor,
+                          ).copyWith(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   String _formatTimestamp(DateTime ts, bool isAr) {
     final local = ts.toLocal();
     final now = DateTime.now();
@@ -1512,10 +1678,21 @@ class _ChatScreenState extends State<ChatScreen> {
                                   itemBuilder: (context, index) {
                                     final msg = _messages[index];
                                     final isMe = _isMyMessage(msg);
-                                    final bodyText =
-                                        _displayMessageBody(msg, isAr);
                                     final displayTime =
                                         _formatTimestamp(msg.timestamp, isAr);
+
+                                    if (_isCallLogMessage(msg)) {
+                                      return _buildCallLogBubble(
+                                        msg: msg,
+                                        isMe: isMe,
+                                        isAr: isAr,
+                                        displayTime: displayTime,
+                                        maxWidth: bubbleMaxWidth,
+                                      );
+                                    }
+
+                                    final bodyText =
+                                        _displayMessageBody(msg, isAr);
                                     final urlMatch = bodyText.isNotEmpty
                                         ? _urlRegex.firstMatch(bodyText)
                                         : null;
