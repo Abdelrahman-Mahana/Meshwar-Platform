@@ -100,7 +100,7 @@
 
   /* 5 Consumer App Walkthrough Screens ONLY */
   const SCREENS = [
-    "./assets/mobile/app_home_hero.png",
+    "./assets/mobile/app_home_v25.png",
     "./assets/mobile/app_live_map_picker.png",
     "./assets/mobile/app_ride_details.png",
     "./assets/mobile/app_parcel_otp.png",
@@ -316,6 +316,7 @@
     const toggle = (open) => {
       drawer.classList.toggle("is-open", open);
       drawer.setAttribute("aria-hidden", String(!open));
+      document.body.style.overflow = open ? "hidden" : "";
     };
 
     openBtn.addEventListener("click", () => toggle(true));
@@ -328,7 +329,17 @@
 
   function initRevealObserver() {
     const els = Array.from(document.querySelectorAll(".reveal"));
-    if (!("IntersectionObserver" in window)) {
+    document.querySelectorAll(".reveal-stagger").forEach((container) => {
+      Array.from(container.children).forEach((child, idx) => {
+        child.style.setProperty("--reveal-delay", `${Math.min(idx * 85, 340)}ms`);
+      });
+    });
+
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reducedMotion || !("IntersectionObserver" in window)) {
       els.forEach((e) => e.classList.add("is-visible"));
       return;
     }
@@ -348,11 +359,72 @@
           }
         });
       },
-      { threshold: 0.02 }
+      { threshold: 0.04, rootMargin: "0px 0px -24px 0px" }
     );
     els.forEach((el) => io.observe(el));
     window.addEventListener("scroll", revealPassed, { passive: true });
     revealPassed();
+  }
+
+  function initKpiCountUp() {
+    const counters = Array.from(document.querySelectorAll("[data-count-to]"));
+    if (!counters.length) return;
+
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const setFinalValue = (el) => {
+      const target = Number(el.getAttribute("data-count-to")) || 0;
+      const prefix = el.getAttribute("data-count-prefix") || "";
+      const suffix = el.getAttribute("data-count-suffix") || "";
+      el.textContent = `${prefix}${target.toLocaleString("en-US")}${suffix}`;
+      el.dataset.counted = "1";
+    };
+
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      counters.forEach(setFinalValue);
+      return;
+    }
+
+    const animateCounter = (el) => {
+      if (el.dataset.counted === "1") return;
+      el.dataset.counted = "1";
+      const target = Number(el.getAttribute("data-count-to")) || 0;
+      const prefix = el.getAttribute("data-count-prefix") || "";
+      const suffix = el.getAttribute("data-count-suffix") || "";
+      const duration = 1050;
+      const start = performance.now();
+
+      const step = (now) => {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        el.textContent = `${prefix}${current.toLocaleString("en-US")}${suffix}`;
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = `${prefix}${target.toLocaleString("en-US")}${suffix}`;
+        }
+      };
+
+      el.textContent = `${prefix}0${suffix}`;
+      requestAnimationFrame(step);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    counters.forEach((el) => io.observe(el));
   }
 
   function initCorridorAndCalculator() {
@@ -478,12 +550,16 @@
       isLocalHost && window.location.port !== "8080" && !isUnifiedLandingPath;
     const consumerUrl = isStandaloneLocalPort ? `${protocol}//${targetHost}:8080/` : "/";
     const adminUrl = isStandaloneLocalPort ? `${protocol}//${targetHost}:8080/admin/` : "/admin/";
+    const trackUrl = isStandaloneLocalPort ? `${protocol}//${targetHost}:8080/track/` : "/track/";
 
     document.querySelectorAll("[data-live-web-btn]").forEach((link) => {
       link.setAttribute("href", consumerUrl);
     });
     document.querySelectorAll("[data-live-admin-btn]").forEach((link) => {
       link.setAttribute("href", adminUrl);
+    });
+    document.querySelectorAll("[data-live-track-btn]").forEach((link) => {
+      link.setAttribute("href", trackUrl);
     });
 
     document.querySelectorAll("[data-contact-track]").forEach((btn) => {
@@ -510,6 +586,7 @@
     initHeaderScroll();
     initMobileDrawer();
     initRevealObserver();
+    initKpiCountUp();
     initCorridorAndCalculator();
     initConsumerShowcase();
     initExecutiveTabs();
