@@ -1,24 +1,32 @@
-# MASHWAR Media & Brand Kit (2026) | حقيبة الهوية البصرية والإعلامية لمشوار
+# MASHWAR Media & Brand Kit (v2.5.0 — December 2026) | حقيبة الهوية البصرية والإعلامية لمشوار
 
-> Official 2026 press, partner, and investor visual package for **MASHWAR (مشوار)** — Qatar's unified platform for intercity shared rides, route-based parcels, and worksite supply & errands across verified QID-checked members.
+> Official **v2.5.0 (December 2026)** press, partner, and investor visual package for **MASHWAR (مشوار)** — Qatar's unified platform for intercity shared rides, route-based parcels, worksite supply & errands, WhatsApp-grade in-app chat, and real-time in-app WebRTC HD voice calling across verified QID-checked members.
 >
-> الحقيبة البصرية الرسمية لعام 2026 لمنصة **مشوار (MASHWAR)** في قطر — المنصة الموحدة للرحلات التشاركية بين المدن، وطرود المسار الفورية، وتوريد مواقع العمل والمشتريات عبر أعضاء موثّقين بالبطاقة القطرية (QID).
+> الحقيبة البصرية الرسمية لإصدار **v2.5.0 (ديسمبر 2026)** لمنصة **مشوار (MASHWAR)** في قطر — المنصة الموحدة للرحلات التشاركية بين المدن، وطرود المسار الفورية، وتوريد مواقع العمل والمشتريات، مع محادثات فورية واتصال صوتي عالي الجودة داخل التطبيق عبر أعضاء موثّقين بالبطاقة القطرية (QID).
 
 ---
 
-## Platform Overview | نبذة عن المنصة
+## Platform Overview | نبذة عن المنصة (v2.5.0 Current State)
 
-**MASHWAR** connects everyday travelers, commuters, and fulfillment runners already driving along Qatar's core corridors — **Doha, Lusail, Al Khor, Al Wakrah, Al Rayyan, West Bay, and the Industrial Area** — with people and site engineers who need reliable rides, direct hand-to-hand parcel delivery, or urgent worksite supplies.
+**MASHWAR** connects everyday travelers, commuters, and fulfillment runners already driving along Qatar's **8 municipalities, 38 geo-hubs, and 14 active corridors** — including **Doha, Lusail, Al Khor, Al Wakrah, Al Rayyan, West Bay, and the Industrial Area** — with people and site engineers who need reliable rides, direct hand-to-hand parcel delivery, or urgent worksite supplies.
 
 - **Three Core Pillars:**
-  1. **Intercity Shared Rides (الرحلات التشاركية بين المدن):** Verified seat sharing that cuts daily intercity commute spend by up to 70%, with a dedicated Ladies-Only option.
-  2. **Route-Based Parcels (طرود المسار الفورية):** Same-hour (35–90 min) direct corridor delivery for contracts, keys, and urgent packages with zero warehouse sorting delays.
-  3. **Worksite Supply & Errands (توريد مواقع العمل والمشتريات):** On-demand electrical, plumbing, HVAC, tools, and PPE delivered from Industrial Area suppliers straight to Lusail and Doha project sites with live store receipt photos.
-- **Trust & Direct Settlement Architecture:**
-  - 11-digit **Qatar ID (QID)**, `+974` phone, and vehicle plate review before provider activation.
-  - **Dual-OTP Handshake** (independent pickup and drop-off codes) plus live receipt photography for supply runs.
-  - **Live MASHWAR Map** with real-time GPS beacon, directional heading cone, interactive pin picker, and Qatar `999` SOS access.
+  1. **Intercity Shared Rides (الرحلات التشاركية بين المدن):** Verified seat sharing cutting daily intercity commute spend by up to 70%, with instant booking support, automatic time-expiry/full-capacity delisting, and a dedicated Ladies-Only option.
+  2. **Route-Based Parcels (طرود المسار الفورية):** Same-hour (35–90 min) direct corridor delivery for contracts, keys, and urgent packages with zero warehouse sorting delays and a public zero-PII guest tracking portal (`/track/`).
+  3. **Worksite Supply & Errands (توريد مواقع العمل والمشتريات):** On-demand electrical, plumbing, HVAC, tools, and PPE delivered from Industrial Area suppliers straight to Lusail and Doha project sites with live store receipt photos and 6-character QR/OTP handover verification.
+
+- **Flagship Product & UX Upgrades (v2.5.0):**
+  - **Full-Bleed Doha Skyline Home & Progressive Disclosure:** Edge-to-edge Doha sunset skyline hero (`doha_skyline_hero.jpg`), below-hero dual-mode switcher (**أحتاج خدمة / Request** | **أقدم خدمة / Provide**), progressive disclosure across the 3 core service cards, interactive user location picker, animated promo posters carousel, and unified **5-tab navigation** (`الرئيسية`, `استكشف`, `نشاطي`, `الرسائل`, `حسابي`).
+  - **Single Flagship Boot Preloader:** Instant inline SVG MASHWAR pin-emblem animated preloader transitioning directly into the live app with zero duplicate splash delay.
+  - **In-App WebRTC HD Voice Calling (`اتصال بالسائق`):** Direct real-time voice calling over Firestore signaling (`voice_calls`), global incoming call ringing overlay across all screens, live call timer, mute/speaker/minimize-to-pill controls, and runtime TURN server configuration.
+  - **WhatsApp-Grade In-App Chat:** Recipient-verified read receipts (`✓` sent / blue `✓✓` read via `isRead` & `readAt`), secure photo & file attachments with fast fallback, and zero clutter.
+  - **14-Module Enterprise Admin Command Portal (`/admin/`):** 5-role RBAC (`superAdmin`, `reviewAdmin`, `supportAdmin`, `financeAdmin`, `devopsAdmin`), strict zero-auto-verify manual KYC gate with cross-listing `isVerified` propagation, real-time Admin-to-Consumer config sync (`platform_config/global`), and live corridor operations map.
+
+- **Trust, Security & Verification Milestones (Verified December 2026):**
+  - **Zero-Auto-Verify KYC Gate:** 11-digit Qatar ID (QID), `+974` phone, and vehicle plate manual review before provider/driver activation.
+  - **Isolated Secret Stores & Server-Side Verification:** Sensitive OTPs and handover codes isolated in `parcel_secrets` and `work_request_secrets`, backed by Cloud Functions v2 (`verifyParcelOtp`, `setUserAccountStatus` with Firebase Auth token revocation).
   - **Direct Transparent Settlement:** Upfront fee and receipt breakdown settled directly on handover (Cash, Fawran, QPay, or SkipCash) with zero fund freezing or custodial wallet holds.
+  - **Automated Verification Suite:** **299/299** Flutter unit/widget tests, **15/15** Cloud Functions security tests, **10/10** live Firebase Emulator Firestore + Storage security rules tests, and **0** `flutter analyze` (`flutter_lints`) issues.
 
 ---
 
@@ -28,10 +36,10 @@
 | :--- | :---: | :--- | :--- |
 | `01_Logos/` | **16** | Transparent/Framed PNG (`@3x`, up to `1024×1024`), Vector SVG, Web/PWA Icons | Pitch decks, press headers, app stores, partner co-branding |
 | `02_Banners_and_Posters/` | **5** | 16:9 UHD Retina PNG (`3840×2160`, rendered from `1920×1080 @ 2x`) | Investor slide covers, press features, brand guidelines reference |
-| `03_Service_Illustrations_Assets/` | **6** | High-Resolution Editorial Photography (JPG) | Press articles, editorial headers, web cards, partner decks |
-| `04_App_Screens_Mobile/` | **9** | Mobile 2x Retina PNG (`780×1688` from `390×844 @ 2x`) | Consumer app product walkthroughs, App Store previews, demos |
+| `03_Service_Illustrations_Assets/` | **8** | High-Resolution Editorial Photography (JPG, incl. Doha Skyline Hero) | Press articles, editorial headers, web cards, partner decks |
+| `04_App_Screens_Mobile/` | **10** | Mobile 2x Retina PNG (`780×1688`) + v2.5.0 Live Doha Hero Showcase | Consumer app product walkthroughs, App Store previews, demos |
 | `05_Web_and_Admin_Screens/` | **8** | Desktop 2x Retina PNG (`2880×1800`) & Mobile Web (`780×1688`) | Public website showcases, live corridor calculator, Admin NOC |
-| **Total Package** | **45** | **44 curated visual assets + `README.md` (~28.8 MB)** | **Press- and investor-ready 2026 release** |
+| **Total Package** | **48** | **47 curated visual assets + `README.md` (~30.74 MB)** | **Press- and investor-ready v2.5.0 release (December 2026)** |
 
 ---
 
@@ -39,20 +47,20 @@
 
 | Role | Token Name | Hex | Usage |
 | :--- | :--- | :--- | :--- |
-| **Dark Canvas** | Deep Slate Navy | `#061320` | Public website hero, dark NOC operations mode, slide backdrops |
+| **Dark Canvas** | Deep Obsidian Navy | `#061320` | Public website hero, preloader, voice call UI, dark NOC operations mode |
 | **Primary Brand** | Midnight Navy | `#0F2A43` | Wordmark, headings, primary app CTAs, navigation surfaces |
 | **Trust & Verification** | Signature Teal | `#0F766E` | QID verification badges, Dual-OTP milestones, route parcels |
-| **Active Telemetry** | Brand Emerald | `#1B7F79` | Success states, live corridor indicators, notification toggles |
-| **Brand Accent** | Warm Amber Gold | `#F5A524` | Signature MASHWAR pin drop tail, worksite supply highlights, CTAs |
+| **Active Telemetry** | Brand Emerald | `#1B7F79` | Success states, active calls, live corridor indicators |
+| **Brand Accent** | Warm Amber Gold | `#F5A524` | Signature MASHWAR pin drop tail, worksite supply highlights, primary CTAs |
 | **Editorial Surface** | Alabaster Canvas | `#F8FAF9` | Consumer app background, clean card layouts, light brand sheets |
 
 ---
 
 ## Typography System | نظام الخطوط
 
-- **Arabic Primary (`AR`):** `Cairo` — Weights `400` Regular, `600` SemiBold, `700` Bold, `800` ExtraBold, `900` Black.
+- **Arabic Primary (`AR`):** `Cairo` — Weights `400` Regular, `600` SemiBold, `700` Bold, `800` ExtraBold, `900` Black (with `Noto Sans Arabic`, `Segoe UI`, `Tahoma`, `Arial` fallback chain).
 - **English Primary (`EN`):** `Plus Jakarta Sans` (UI & body, weights `400–700`) paired with `Outfit` (display headings & numerals, weights `600–800`).
-- **Numerals:** Always enable `tabular-nums` for fares (`QAR` / `ر.ق`), distances (`km`), ETAs, and KPI dashboards.
+- **Numerals:** Always enable `tabular-nums` for fares (`QAR` / `ر.ق`), distances (`km`), ETAs, call timers, and KPI dashboards.
 
 ---
 
@@ -84,12 +92,14 @@
 
 - `02_Banners_and_Posters/01_mashwar_brand_cover_16x9.png` — Executive brand cover combining the MASHWAR mark, Lusail backdrop, mobile app hero frame, and core corridor proof points.
 - `02_Banners_and_Posters/02_three_core_pillars_16x9.png` — Three-column overview of Intercity Shared Rides, Route-Based Parcels, and Worksite Supply & Errands with real editorial photography.
-- `02_Banners_and_Posters/03_live_gps_map_and_corridors_16x9.png` — Live MASHWAR Map showcase featuring GPS beacon, interactive pin picker, 4 adaptive map styles, and Qatar's 5 core corridors.
+- `02_Banners_and_Posters/03_live_gps_map_and_corridors_16x9.png` — Live MASHWAR Map showcase featuring GPS beacon, interactive pin picker, 4 adaptive map styles, and Qatar's core corridors.
 - `02_Banners_and_Posters/04_trust_qid_dual_otp_16x9.png` — Trust, safety, and direct settlement architecture (QID verification, Dual-OTP handshake, live GPS/999 SOS, and direct transparent settlement).
 - `02_Banners_and_Posters/05_brand_guidelines_palette_typography.png` — Single-page brand specification sheet with official hex swatches, bilingual typography specimens, and logo clearspace rules.
 
-### 3. `03_Service_Illustrations_Assets/` (6 Files — Editorial Photography)
+### 3. `03_Service_Illustrations_Assets/` (8 Files — Editorial Photography)
 
+- `03_Service_Illustrations_Assets/doha_skyline_hero.jpg` — **[NEW v2.5.0]** Signature golden-hour Doha West Bay skyline and traditional dhow backdrop used in the full-bleed Consumer Home hero.
+- `03_Service_Illustrations_Assets/pillar_route_parcels.jpg` — **[NEW v2.5.0]** Editorial route-based parcel handoff photography for direct intercity courier runs.
 - `03_Service_Illustrations_Assets/service_rides.jpg` — Modern sedan along the Doha Corniche at golden hour (Intercity Shared Rides).
 - `03_Service_Illustrations_Assets/service_parcels.jpg` — Friendly trunk-side parcel handoff along a shared route (Route-Based Parcels).
 - `03_Service_Illustrations_Assets/service_worksite.jpg` — Site engineer receiving equipment from a supply van with the Lusail skyline in view (Worksite Supply).
@@ -97,13 +107,14 @@
 - `03_Service_Illustrations_Assets/pillar_smart_supply.jpg` — Organized supply parcels, digital checklist, and delivery van ready for dispatch.
 - `03_Service_Illustrations_Assets/cat_tools_ppe.jpg` — Hard hat, safety gloves, laser distance meter, drill, and fasteners arranged over architectural blueprints.
 
-### 4. `04_App_Screens_Mobile/` (9 Files — `780×1688` Mobile 2x Retina)
+### 4. `04_App_Screens_Mobile/` (10 Files — Product Screenshots)
 
-- `04_App_Screens_Mobile/01_home_hero.png` — Redesigned Home screen with 3-pillar service selector, live trip/request counter, and instant route search.
+- `04_App_Screens_Mobile/10_home_doha_skyline_v25.png` — **[NEW v2.5.0]** Live Consumer Home screen showcasing the full-bleed Doha Skyline hero, below-hero dual-mode switcher (`أحتاج خدمة` / `أقدم خدمة`), 3 progressive-disclosure service cards, live upcoming trip card, and unified 5-tab navigation (`الرئيسية`, `استكشف`, `نشاطي`, `الرسائل`, `حسابي`).
+- `04_App_Screens_Mobile/01_home_hero.png` — Mobile Home screen hero and 3-pillar service selector.
 - `04_App_Screens_Mobile/02_live_gps_map_picker.png` — Interactive MASHWAR Live Map pickup picker with live GPS beacon, traffic toggle, and tap-to-pin confirmation.
-- `04_App_Screens_Mobile/03_ride_details_route.png` — Intercity ride details (Doha ↔ Al Khor) with embedded live traffic map, rider/driver perspective switch, and seat/parcel booking actions.
-- `04_App_Screens_Mobile/04_parcels_dual_otp.png` — Direct route-parcel dispatch flow with verified traveler details, corridor summary, and 3-step OTP progression.
-- `04_App_Screens_Mobile/05_worksite_supply.png` — Worksite supply and errands marketplace with category/municipality filters, receipt-backed 6-digit OTP notice, and active requests.
+- `04_App_Screens_Mobile/03_ride_details_route.png` — Intercity ride details (Doha ↔ Al Khor) with embedded live traffic map, rider/driver perspective switch, chat/voice call bar, and seat/parcel booking actions.
+- `04_App_Screens_Mobile/04_parcels_dual_otp.png` — Direct route-parcel dispatch flow with verified traveler details, corridor summary, and 3-step Dual-OTP progression.
+- `04_App_Screens_Mobile/05_worksite_supply.png` — Worksite supply and errands marketplace with category/municipality filters, receipt-backed 6-character QR/OTP handover, and active requests.
 - `04_App_Screens_Mobile/06_welcome_auth.png` — Clean bilingual onboarding & welcome authentication screen introducing MASHWAR's 3 core services.
 - `04_App_Screens_Mobile/07_account_verified_profile.png` — Verified member profile screen displaying QID verification status, activity counters, and provider shortcuts.
 - `04_App_Screens_Mobile/08_settings_clean.png` — Clean settings view featuring QID status, vehicle records, direct payment methods (Fawran, QPay, SkipCash, Cash), emergency contacts, and notification controls.
@@ -116,7 +127,7 @@
 - `05_Web_and_Admin_Screens/03_landing_corridors_calculator.png` — Interactive Qatar corridor map (Lusail ↔ Industrial Area) and monthly/annual savings calculator.
 - `05_Web_and_Admin_Screens/04_landing_investor_room.png` — Partners, Contractors & Investors section highlighting Qatar TAM/SAM/SOM and 36-month financial modeling controls.
 - `05_Web_and_Admin_Screens/05_landing_mobile_ar.png` — Responsive Arabic mobile web landing hero (`390×844 @ 2x`).
-- `05_Web_and_Admin_Screens/06_admin_command_dashboard_ar.png` — MASHWAR Admin Command Portal in Arabic with live KPIs, weekly settlement volume, and live Qatar corridor traffic map.
+- `05_Web_and_Admin_Screens/06_admin_command_dashboard_ar.png` — MASHWAR 14-module Admin Command Portal in Arabic with live KPIs, weekly settlement volume, and live Qatar corridor traffic map.
 - `05_Web_and_Admin_Screens/07_admin_command_dashboard_en.png` — MASHWAR Admin Command Portal in English with unified operations telemetry and Direct Settlement navigation.
 - `05_Web_and_Admin_Screens/08_admin_live_corridors_map.png` — Admin Corridors & Geo operations view managing active Qatar routes, provider density, and live traffic telemetry.
 
