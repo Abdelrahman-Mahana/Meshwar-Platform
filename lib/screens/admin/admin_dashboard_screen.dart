@@ -78,6 +78,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   runSpacing: 6,
                   children: [
                     _bannerTag(
+                      'v2.5.0',
+                      const Color(0xFFFDE68A),
+                    ),
+                    _bannerTag(
                       isAr
                           ? 'الفترة: ${admin.periodLabelFor(true)}'
                           : 'Period: ${admin.periodLabelFor(false)}',
@@ -88,6 +92,177 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       const Color(0xFF5EEAD4),
                     ),
                   ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // v2.5.0 Live Platform Readiness & Capabilities Strip
+          AdminSectionCard(
+            key: const ValueKey('admin_v25_readiness_strip'),
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 10,
+                  runSpacing: 6,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.navy,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            'v2.5.0',
+                            style: TextStyle(
+                              color: AppColors.gold,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            isAr
+                                ? 'جاهزية المنصة والقدرات التشغيلية الحية'
+                                : 'Live Platform Readiness & Capabilities',
+                            style: TextStyle(
+                              color: t.textPrimary,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: t.isDark ? 0.18 : 0.10),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xFF10B981).withValues(alpha: 0.38),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const MashwarLivePulseDot(color: Color(0xFF10B981), size: 7),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              isAr ? 'جميع الأنظمة مستقرة' : 'All Systems Operational',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: t.isDark ? const Color(0xFF34D399) : const Color(0xFF047857),
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                LayoutBuilder(
+                  builder: (context, capConstraints) {
+                    final cw = capConstraints.maxWidth;
+                    final capCols = cw >= 1080 ? 4 : (cw >= 560 ? 2 : 1);
+                    final tileWidth = (cw - (10 * (capCols - 1))) / capCols;
+                    final totalPendingKyc = pendingDriversCount + pendingWorksiteKyc;
+
+                    return Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        SizedBox(
+                          width: tileWidth,
+                          child: _capabilityTile(
+                            key: const ValueKey('dash_cap_kyc'),
+                            t: t,
+                            icon: Icons.verified_user_rounded,
+                            accentColor: totalPendingKyc > 0
+                                ? const Color(0xFFD97706)
+                                : t.accentTeal,
+                            title: isAr
+                                ? 'توثيق KYC صارم (بلا تفعيل تلقائي)'
+                                : 'Strict Zero-Auto-Verify KYC',
+                            subtitle: isAr
+                                ? 'مراجعة يدوية لهوية QID ورخص القيادة والتوريد'
+                                : 'Manual admin review · Tap to open KYC queue',
+                            badgeText: isAr
+                                ? '$totalPendingKyc معلّق'
+                                : '$totalPendingKyc Pending',
+                            onTap: () => widget.onJumpToModule?.call(1),
+                          ),
+                        ),
+                        SizedBox(
+                          width: tileWidth,
+                          child: _capabilityTile(
+                            key: const ValueKey('dash_cap_webrtc'),
+                            t: t,
+                            icon: Icons.spatial_audio_off_rounded,
+                            accentColor: t.accentTeal,
+                            title: isAr
+                                ? 'مكالمات WebRTC والدردشة الحية'
+                                : 'In-App WebRTC Voice & Chat',
+                            subtitle: isAr
+                                ? 'قنوات voice_calls + إيصالات القراءة نشطة'
+                                : 'voice_calls signaling + read receipts active',
+                            badgeText: isAr ? 'نشط' : 'Active',
+                            onTap: () => widget.onJumpToModule?.call(3),
+                          ),
+                        ),
+                        SizedBox(
+                          width: tileWidth,
+                          child: _capabilityTile(
+                            key: const ValueKey('dash_cap_tracking'),
+                            t: t,
+                            icon: Icons.share_location_rounded,
+                            accentColor: t.isDark ? const Color(0xFF38BDF8) : const Color(0xFF0369A1),
+                            title: isAr
+                                ? 'تتبع الضيوف /track/ والمزامنة الحية'
+                                : 'Guest Tracking /track/ & Live Sync',
+                            subtitle: isAr
+                                ? 'platform_config/global + 14 محوراً في قطر'
+                                : 'platform_config/global + 14 Qatar Corridors',
+                            badgeText: isAr ? 'متزامن' : 'Live Sync',
+                            onTap: () => widget.onJumpToModule?.call(9),
+                          ),
+                        ),
+                        SizedBox(
+                          width: tileWidth,
+                          child: _capabilityTile(
+                            key: const ValueKey('dash_cap_security'),
+                            t: t,
+                            icon: Icons.admin_panel_settings_rounded,
+                            accentColor: t.isDark ? AppColors.gold : AppColors.qatarMaroon,
+                            title: isAr
+                                ? 'الأمان وصلاحيات 5 أدوار RBAC'
+                                : 'Security & 5-Role RBAC',
+                            subtitle: isAr
+                                ? 'قواعد Firestore/Storage + عزل parcel_secrets و work_request_secrets'
+                                : 'Firestore/Storage rules + parcel_secrets / work_request_secrets',
+                            badgeText: isAr ? '5 أدوار' : '5 Roles',
+                            onTap: () => widget.onJumpToModule?.call(6),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -561,18 +736,144 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     );
   }
 
+  Widget _capabilityTile({
+    Key? key,
+    required AdminThemeTokens t,
+    required IconData icon,
+    required Color accentColor,
+    required String title,
+    required String subtitle,
+    required String badgeText,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      key: key,
+      color: t.surfaceAlt,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: t.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: accentColor.withValues(alpha: t.isDark ? 0.12 : 0.06),
+        splashColor: accentColor.withValues(alpha: 0.14),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: accentColor.withValues(alpha: t.isDark ? 0.20 : 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(icon, size: 16, color: accentColor),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                        decoration: BoxDecoration(
+                          color: accentColor.withValues(alpha: t.isDark ? 0.20 : 0.11),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: accentColor.withValues(alpha: 0.35),
+                            width: 0.7,
+                          ),
+                        ),
+                        child: Text(
+                          badgeText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: accentColor,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 9),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: t.textPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: t.textSecondary,
+                  fontSize: 10.5,
+                  height: 1.35,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _quickActionBtn({
     required IconData icon,
     required String label,
     required Color color,
     required VoidCallback onTap,
   }) {
-    return ActionChip(
-      avatar: Icon(icon, size: 15, color: color),
-      label: Text(label, style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700)),
-      backgroundColor: color.withValues(alpha: 0.10),
-      side: BorderSide(color: color.withValues(alpha: 0.25)),
-      onPressed: onTap,
+    return Material(
+      color: color.withValues(alpha: 0.10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: color.withValues(alpha: 0.28)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: color.withValues(alpha: 0.18),
+        splashColor: color.withValues(alpha: 0.22),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: color),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

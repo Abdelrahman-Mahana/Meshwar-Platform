@@ -192,6 +192,26 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                       .copyWith(fontSize: 18, fontWeight: FontWeight.w800),
                                 ),
                               ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: AppColors.gold.withValues(alpha: 0.16),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: AppColors.gold.withValues(alpha: 0.45),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'v2.5.0',
+                                  style: TextStyle(
+                                    color: AppColors.gold,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 16),
@@ -227,9 +247,9 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                             spacing: 10,
                             runSpacing: 8,
                             children: [
-                              _securityChip(Icons.verified_user_rounded, isAr ? 'توثيق QID (11 رقماً)' : '11-Digit QID KYC'),
-                              _securityChip(Icons.qr_code_2_rounded, isAr ? 'تحقق تسليم OTP و SHA-256' : 'OTP & SHA-256 Handover'),
-                              _securityChip(Icons.cloud_done_rounded, isAr ? 'صلاحيات 5 أدوار · Firebase حي' : '5 RBAC Roles · Live Firebase'),
+                              _securityChip(Icons.verified_user_rounded, isAr ? 'توثيق QID صارم (11 رقماً)' : 'Strict 11-Digit QID KYC'),
+                              _securityChip(Icons.spatial_audio_off_rounded, isAr ? 'WebRTC وتتبع الضيوف /track/' : 'WebRTC Voice & /track/ Sync'),
+                              _securityChip(Icons.cloud_done_rounded, isAr ? 'صلاحيات 5 أدوار · عزل الأسرار' : '5-Role RBAC · Secrets Isolation'),
                             ],
                           ),
                         ],
@@ -301,19 +321,54 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(10)),
-                      child: Center(
-                        child: Text(
-                          isAr ? 'م' : 'M',
-                          style: AppTypography.brandLogo(
-                            size: 20,
-                            color: AppColors.navy,
-                          ).copyWith(fontWeight: FontWeight.w900),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [AppColors.gold, Color(0xFFE08D0B)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Center(
+                            child: Text(
+                              isAr ? 'م' : 'M',
+                              style: AppTypography.brandLogo(
+                                size: 20,
+                                color: AppColors.navy,
+                              ).copyWith(fontWeight: FontWeight.w900),
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.navy.withValues(alpha: t.isDark ? 0.45 : 0.08),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: t.isDark
+                                  ? AppColors.gold.withValues(alpha: 0.35)
+                                  : AppColors.navy.withValues(alpha: 0.16),
+                            ),
+                          ),
+                          child: Text(
+                            'v2.5.0',
+                            style: AppTypography.label(
+                              color: t.isDark ? AppColors.gold : AppColors.navy,
+                            ).copyWith(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     ActionChip(
                       backgroundColor: t.surfaceAlt,
@@ -475,6 +530,14 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     filled: true,
                     fillColor: t.surfaceAlt,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDimens.radiusField)),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.radiusField),
+                      borderSide: BorderSide(color: t.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.radiusField),
+                      borderSide: BorderSide(color: t.accentPrimary, width: 1.5),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -513,6 +576,14 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     filled: true,
                     fillColor: t.surfaceAlt,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDimens.radiusField)),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.radiusField),
+                      borderSide: BorderSide(color: t.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.radiusField),
+                      borderSide: BorderSide(color: t.accentPrimary, width: 1.5),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -534,10 +605,10 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         );
                       } catch (_) {}
                     },
-                    icon: const Icon(Icons.public_rounded, size: 16, color: AppColors.navy),
+                    icon: Icon(Icons.public_rounded, size: 16, color: t.accentPrimary),
                     label: Text(
                       isAr ? 'صفحة مشوار التعريفية' : 'Public Landing Page',
-                      style: AppTypography.bodySecondary(color: AppColors.navy)
+                      style: AppTypography.bodySecondary(color: t.accentPrimary)
                           .copyWith(fontWeight: FontWeight.w600, fontSize: 12.5),
                     ),
                   ),
@@ -549,12 +620,25 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(
                         isAr ? 'الرجوع لتطبيق مشوار' : 'Back to MASHWAR App',
-                        style: AppTypography.bodySecondary(color: AppColors.navy)
+                        style: AppTypography.bodySecondary(color: t.accentPrimary)
                             .copyWith(fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
                 ],
+                const SizedBox(height: 6),
+                Divider(height: 1, color: t.border.withValues(alpha: 0.7)),
+                const SizedBox(height: 10),
+                Text(
+                  isAr
+                      ? 'بوابة مشوار التنفيذية · v2.5.0 · مصادقة Firebase محمية بـ 5 أدوار'
+                      : 'MASHWAR Command Portal · v2.5.0 · 5-Role RBAC & Firebase Auth',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.label(color: t.textSecondary).copyWith(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
           ),

@@ -318,29 +318,45 @@ class _AdminShellState extends State<AdminShell> {
       case AdminRole.supportAdmin:
         return isAr ? 'مشرف دعم' : 'Support Admin';
       case AdminRole.financeAdmin:
-        return isAr ? 'مشرف المالية والتسوية' : 'Finance & Settlement';
+        return isAr ? 'مشرف المالية' : 'Finance Admin';
       case AdminRole.devopsAdmin:
-        return isAr ? 'مهندس DevOps' : 'DevOps & SRE';
+        return isAr ? 'مشرف DevOps' : 'DevOps Admin';
     }
   }
 
-  String _getRoleInitial(AdminRole role, bool isAr) {
+  Color _getRoleColor(AdminRole role, {bool onDark = false}) {
     switch (role) {
       case AdminRole.superAdmin:
-        return isAr ? 'م' : 'S';
+        return onDark ? AppColors.gold : AppColors.qatarMaroon;
       case AdminRole.reviewAdmin:
-        return isAr ? 'ر' : 'R';
+        return onDark ? const Color(0xFF2DD4BF) : AppColors.teal;
       case AdminRole.supportAdmin:
-        return isAr ? 'د' : 'U';
+        return onDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706);
       case AdminRole.financeAdmin:
-        return isAr ? 'ض' : 'F';
+        return onDark ? const Color(0xFF38BDF8) : const Color(0xFF0369A1);
       case AdminRole.devopsAdmin:
-        return 'D';
+        return onDark ? const Color(0xFFA5B4FC) : const Color(0xFF4338CA);
+    }
+  }
+
+  IconData _getRoleIcon(AdminRole role) {
+    switch (role) {
+      case AdminRole.superAdmin:
+        return Icons.shield_rounded;
+      case AdminRole.reviewAdmin:
+        return Icons.verified_user_rounded;
+      case AdminRole.supportAdmin:
+        return Icons.support_agent_rounded;
+      case AdminRole.financeAdmin:
+        return Icons.account_balance_wallet_rounded;
+      case AdminRole.devopsAdmin:
+        return Icons.terminal_rounded;
     }
   }
 
   PopupMenuItem<AdminRole> _buildRoleMenuItem(AdminRole role, bool isAr, AdminRole currentRole) {
     final isSel = role == currentRole;
+    final roleColor = _getRoleColor(role);
     String desc;
     switch (role) {
       case AdminRole.superAdmin:
@@ -358,24 +374,35 @@ class _AdminShellState extends State<AdminShell> {
       value: role,
       child: Row(
         children: [
-          if (isSel)
-            const Icon(Icons.check_rounded, size: 16, color: AppColors.teal)
-          else
-            const SizedBox(width: 16),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                _getRoleLabel(role, isAr),
-                style: TextStyle(
-                  fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
-                  color: isSel ? AppColors.navy : null,
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: roleColor.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isSel ? Icons.check_rounded : _getRoleIcon(role),
+              size: 14,
+              color: roleColor,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _getRoleLabel(role, isAr),
+                  style: TextStyle(
+                    fontWeight: isSel ? FontWeight.w800 : FontWeight.w600,
+                    color: isSel ? roleColor : null,
+                  ),
                 ),
-              ),
-              Text(desc, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
-            ],
+                Text(desc, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+              ],
+            ),
           ),
         ],
       ),
@@ -454,10 +481,37 @@ class _AdminShellState extends State<AdminShell> {
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
-                            Text(
-                              isAr ? 'لوحة تحكم النظام' : 'Control Panel',
-                              style: const TextStyle(color: Color(0xFF8FA3B8), fontSize: 11),
-                              overflow: TextOverflow.ellipsis,
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    isAr ? 'لوحة تحكم النظام' : 'Control Panel',
+                                    style: const TextStyle(color: Color(0xFF8FA3B8), fontSize: 11),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.gold.withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: AppColors.gold.withValues(alpha: 0.4),
+                                      width: 0.7,
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    'v2.5.0',
+                                    style: TextStyle(
+                                      color: AppColors.gold,
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.2,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -491,39 +545,81 @@ class _AdminShellState extends State<AdminShell> {
                       final statusText = hasIssue
                           ? (isAr ? 'تنبيه اتصال' : 'Stream Issue')
                           : (isAr ? 'متصل' : 'Live');
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: hasIssue
-                              ? AppColors.coral.withValues(alpha: 0.18)
-                              : Colors.white.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: hasIssue
-                                ? AppColors.coral.withValues(alpha: 0.55)
-                                : Colors.white.withValues(alpha: 0.12),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            MashwarLivePulseDot(color: dotColor, size: 7),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                '${admin.activeEnvironment.toUpperCase()} · $statusText',
-                                style: TextStyle(
-                                  color: hasIssue
-                                      ? const Color(0xFFFCA5A5)
-                                      : const Color(0xFFD1D5DB),
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                overflow: TextOverflow.ellipsis,
+                      final roleColor = _getRoleColor(admin.activeRole, onDark: true);
+                      return Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+                            decoration: BoxDecoration(
+                              color: hasIssue
+                                  ? AppColors.coral.withValues(alpha: 0.18)
+                                  : Colors.white.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: hasIssue
+                                    ? AppColors.coral.withValues(alpha: 0.55)
+                                    : Colors.white.withValues(alpha: 0.12),
                               ),
                             ),
-                          ],
-                        ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                MashwarLivePulseDot(color: dotColor, size: 7),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    '${admin.activeEnvironment.toUpperCase()} · $statusText',
+                                    style: TextStyle(
+                                      color: hasIssue
+                                          ? const Color(0xFFFCA5A5)
+                                          : const Color(0xFFD1D5DB),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            key: const ValueKey('admin_sidebar_rbac_pill'),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4.5),
+                            decoration: BoxDecoration(
+                              color: roleColor.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: roleColor.withValues(alpha: 0.45),
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _getRoleIcon(admin.activeRole),
+                                  size: 11.5,
+                                  color: roleColor,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    _getRoleLabel(admin.activeRole, isAr),
+                                    style: TextStyle(
+                                      color: roleColor,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       );
                     },
                   ),
@@ -795,8 +891,8 @@ class _AdminShellState extends State<AdminShell> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          isAr ? 'عمليات مشوار · قطر 🇶🇦' : 'MASHWAR Ops · Qatar 🇶🇦',
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 10),
+                          isAr ? 'عمليات مشوار · v2.5.0 · قطر 🇶🇦' : 'MASHWAR Ops · v2.5.0 · Qatar 🇶🇦',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.52), fontSize: 10, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -813,45 +909,53 @@ class _AdminShellState extends State<AdminShell> {
     bool isAr, {
     required bool compact,
   }) {
+    final roleColor = _getRoleColor(admin.activeRole, onDark: t.isDark);
+    final roleLabel = _getRoleLabel(admin.activeRole, isAr);
     final pill = Container(
+      key: const ValueKey('admin_rbac_role_pill'),
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 9,
+        horizontal: compact ? 8 : 10,
         vertical: 5,
       ),
       decoration: BoxDecoration(
-        color: t.surfaceMuted,
+        color: roleColor.withValues(alpha: t.isDark ? 0.18 : 0.10),
         borderRadius: BorderRadius.circular(compact ? 16 : 18),
-        border: Border.all(color: t.border, width: 0.8),
+        border: Border.all(
+          color: roleColor.withValues(alpha: t.isDark ? 0.48 : 0.35),
+          width: 0.9,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircleAvatar(
-            radius: compact ? 10 : 11,
-            backgroundColor: AppColors.navy,
-            child: Text(
-              _getRoleInitial(admin.activeRole, isAr),
-              style: TextStyle(
-                color: AppColors.gold,
-                fontSize: compact ? 9.5 : 10,
-                fontWeight: FontWeight.bold,
-              ),
+          Container(
+            width: compact ? 20 : 22,
+            height: compact ? 20 : 22,
+            decoration: BoxDecoration(
+              color: roleColor.withValues(alpha: t.isDark ? 0.28 : 0.16),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              _getRoleIcon(admin.activeRole),
+              size: compact ? 11.5 : 12.5,
+              color: roleColor,
             ),
           ),
           SizedBox(width: compact ? 5 : 6),
           Text(
-            _getRoleLabel(admin.activeRole, isAr),
+            roleLabel,
             style: TextStyle(
-              color: t.textPrimary,
-              fontSize: compact ? 10.5 : 11,
-              fontWeight: FontWeight.w700,
+              color: roleColor,
+              fontSize: compact ? 10.5 : 11.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.1,
             ),
           ),
           if (admin.canSwitchRoleLocally)
             Icon(
               Icons.arrow_drop_down_rounded,
               size: compact ? 15 : 16,
-              color: t.textSecondary,
+              color: roleColor,
             ),
         ],
       ),
@@ -859,7 +963,9 @@ class _AdminShellState extends State<AdminShell> {
 
     if (!admin.canSwitchRoleLocally) {
       return Tooltip(
-        message: admin.staffEmail ?? _getRoleLabel(admin.activeRole, isAr),
+        message: admin.staffEmail != null
+            ? '$roleLabel · ${admin.staffEmail}'
+            : roleLabel,
         child: pill,
       );
     }
