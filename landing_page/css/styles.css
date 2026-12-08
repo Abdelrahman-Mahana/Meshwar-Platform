@@ -796,13 +796,13 @@ textarea {
 }
 
 .float-chip--top {
-  top: 168px;
-  inset-inline-start: -44px;
+  top: 120px;
+  inset-inline-end: calc(50% + 162px);
 }
 
 .float-chip--bottom {
-  bottom: 104px;
-  inset-inline-end: -34px;
+  bottom: 132px;
+  inset-inline-start: calc(50% + 162px);
 }
 
 .float-chip__icon {
@@ -3099,15 +3099,15 @@ html[dir="ltr"] .v25-card__link:hover {
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
-@media (max-width: 1180px) {
-  .float-chip--top {
-    top: 176px;
-    inset-inline-start: -18px;
+@media (max-width: 1340px) {
+  .float-chip {
+    display: none;
   }
+}
 
-  .float-chip--bottom {
-    bottom: 104px;
-    inset-inline-end: -14px;
+@media (max-width: 1180px) {
+  .float-chip {
+    display: none;
   }
 }
 
