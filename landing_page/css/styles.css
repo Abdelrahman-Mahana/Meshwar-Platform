@@ -526,7 +526,7 @@ textarea {
     radial-gradient(circle at 80% 18%, rgba(20, 184, 166, 0.22), transparent 48%),
     radial-gradient(circle at 12% 72%, rgba(245, 158, 11, 0.16), transparent 48%),
     linear-gradient(180deg, rgba(6, 19, 32, 0.84) 0%, rgba(6, 19, 32, 0.72) 48%, rgba(6, 19, 32, 0.94) 100%),
-    url('../assets/doha_skyline_hero.jpg');
+    url('../assets/ksa_skyline_hero.jpg');
   background-size: cover;
   background-position: center 42%;
   background-repeat: no-repeat;
@@ -2608,7 +2608,7 @@ html[dir="rtl"] .carousel-arrow svg {
   font-weight: 700;
 }
 
-.doha-hires-grid {
+.ksa-hires-grid {
   display: flex;
   flex-direction: column;
   gap: 12px;
