@@ -917,6 +917,11 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.tap(
+          find.byKey(const ValueKey('welcome_signup_tab')),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
           find.byKey(const ValueKey('welcome_email_register_btn')),
         );
         await tester.pumpAndSettle();

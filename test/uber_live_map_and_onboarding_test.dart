@@ -106,7 +106,7 @@ void main() {
     await tester.pumpWidget(wrapApp(const WelcomeScreen()));
     await tester.pumpAndSettle();
     expect(
-      find.text('رحلات تشاركية · طرود على الطريق · توريد ومهام'),
+      find.text('رحلتك أسهل .. وأقرب لوجهتك'),
       findsOneWidget,
     );
     expect(find.text('المتابعة بالبريد الإلكتروني'), findsOneWidget);

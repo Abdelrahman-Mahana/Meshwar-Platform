@@ -78,7 +78,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('رحلات تشاركية · طرود على الطريق · توريد ومهام'),
+          find.text('رحلتك أسهل .. وأقرب لوجهتك'),
           findsOneWidget,
         );
         expect(find.text('المتابعة بالبريد الإلكتروني'), findsOneWidget);
@@ -112,7 +112,7 @@ void main() {
         await tester.pumpWidget(buildAppWidget(child: const WelcomeScreen()));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('المتابعة برقم الجوال'));
+        await tester.tap(find.text('تسجيل الدخول برقم الجوال'));
         await tester.pumpAndSettle();
 
         expect(find.byType(PhoneInputScreen), findsOneWidget);
