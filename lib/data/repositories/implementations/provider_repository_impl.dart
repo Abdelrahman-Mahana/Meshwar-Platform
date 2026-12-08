@@ -11,9 +11,9 @@ import '../contracts/i_provider_repository.dart';
 /// `!USE_FIREBASE`, and `USE_DEV_MOCKS=true` or explicit `allowDevMocks: true`).
 /// Never seeds mock data or allows mock mutations in staging/production.
 class ProviderRepositoryImpl implements IProviderRepository {
-  static final RegExp _qatarQidRegex = RegExp(r'^[0-9]{11}$');
+  static final RegExp _qatarQidRegex = RegExp(r'^[0-9]{10,11}$');
   static final RegExp _phoneRegex =
-      RegExp(r'^(?:\+?974)?[3567][0-9]{7}$|^\+?[0-9\s-]{10,20}$');
+      RegExp(r'^(?:(?:\+?966|0)?5[0-9]{8}|(?:\+?974)?[3567][0-9]{7})$|^\+?[0-9\s-]{10,20}$');
 
   static const String pilotApprovedProviderId = 'dev_prov_khalid';
   static const String pilotBackupProviderId = 'dev_prov_tariq';
@@ -69,13 +69,13 @@ class ProviderRepositoryImpl implements IProviderRepository {
       phone: '55234567',
       qidNumber: '29163401122',
       vehicleType: 'بيك أب غمارة',
-      vehiclePlate: 'قطر 48291',
+      vehiclePlate: 'أ ب ج 4829',
       serviceMunicipalities: const [
-        'الدوحة',
-        'لوسيل',
-        'الريان',
-        'الوكرة',
-        'المنطقة الصناعية',
+        'الرياض',
+        'كافد',
+        'الدرعية',
+        'جدة',
+        'الصناعية الثانية',
       ],
       supplySpecialties: const ['electrical', 'plumbing', 'hardware'],
       approvalStatus: ProviderApprovalStatus.approved,
@@ -94,8 +94,8 @@ class ProviderRepositoryImpl implements IProviderRepository {
       phone: '66778899',
       qidNumber: '28945612301',
       vehicleType: 'فان توصيل مبرد ومجهز',
-      vehiclePlate: 'قطر 73104',
-      serviceMunicipalities: const ['الدوحة', 'الخور', 'رأس لفان', 'لوسيل'],
+      vehiclePlate: 'د هـ و 7310',
+      serviceMunicipalities: const ['الرياض', 'الدمام', 'الجبيل', 'كافد'],
       supplySpecialties: const ['safety_ppe', 'tools', 'civil_materials'],
       approvalStatus: ProviderApprovalStatus.approved,
       rating: 4.7,
@@ -111,12 +111,12 @@ class ProviderRepositoryImpl implements IProviderRepository {
       fullName: 'سالم الدوسري',
       phone: '77112233',
       qidNumber: '29663401842',
-      qidFrontUrl: 'https://storage.mashwar.qa/dev/qid_front.jpg',
-      qidBackUrl: 'https://storage.mashwar.qa/dev/qid_back.jpg',
-      selfieUrl: 'https://storage.mashwar.qa/dev/selfie.jpg',
+      qidFrontUrl: 'https://storage.mashwar.sa/dev/qid_front.jpg',
+      qidBackUrl: 'https://storage.mashwar.sa/dev/qid_back.jpg',
+      selfieUrl: 'https://storage.mashwar.sa/dev/selfie.jpg',
       vehicleType: 'سيدان / بيك أب خفيف',
-      vehiclePlate: 'قطر 90215',
-      serviceMunicipalities: const ['الوكرة', 'مسيعيد'],
+      vehiclePlate: 'ح ط ي 9021',
+      serviceMunicipalities: const ['جدة', 'الجبيل'],
       supplySpecialties: const ['hardware'],
       approvalStatus: ProviderApprovalStatus.pending,
       rating: 0.0,
@@ -137,8 +137,8 @@ class ProviderRepositoryImpl implements IProviderRepository {
       SavedWorksite(
         id: 'dev_site_lusail_42',
         ownerUserId: 'dev_req_fahad',
-        label: 'مشروع مارينا لوسيل - قطعة 42',
-        municipality: 'لوسيل',
+        label: 'مشروع كافد - قطعة 42',
+        municipality: 'كافد',
         zoneOrStreet: 'منطقة 69، شارع 210',
         landmark: 'بوابة المقاولين الشرقية',
         gateInstructions: 'الاتصال بالمشرف قبل الوصول بـ 10 دقائق',
@@ -268,8 +268,8 @@ class ProviderRepositoryImpl implements IProviderRepository {
     if (!_phoneRegex.hasMatch(profile.phone.trim())) {
       throw const WorksiteRepositoryException(
         code: 'invalid-argument',
-        messageAr: 'رقم الجوال القطري غير صالح.',
-        messageEn: 'Valid Qatar mobile number is required.',
+        messageAr: 'رقم الجوال السعودي غير صالح.',
+        messageEn: 'Valid Saudi mobile number is required.',
       );
     }
 
@@ -323,8 +323,8 @@ class ProviderRepositoryImpl implements IProviderRepository {
     if (!_qatarQidRegex.hasMatch(cleanQid)) {
       throw const WorksiteRepositoryException(
         code: 'invalid-argument',
-        messageAr: 'البطاقة الشخصية القطرية (QID) يجب أن تتكون من 11 رقماً.',
-        messageEn: 'Qatar QID must be exactly 11 numeric digits.',
+        messageAr: 'رقم الهوية الوطنية / الإقامة يجب أن يتكون من 10 أرقام.',
+        messageEn: 'Saudi National ID / Iqama must be 10 numeric digits.',
       );
     }
     if (!_isValidUrl(qidFrontUrl) ||
@@ -332,7 +332,7 @@ class ProviderRepositoryImpl implements IProviderRepository {
         (selfieUrl != null && selfieUrl.trim().isNotEmpty && !_isValidUrl(selfieUrl))) {
       throw const WorksiteRepositoryException(
         code: 'invalid-argument',
-        messageAr: 'روابط صور البطاقة القطرية غير صالحة.',
+        messageAr: 'روابط صور الهوية الوطنية / الإقامة غير صالحة.',
         messageEn: 'Valid HTTPS/GS URLs are required for verification photos.',
       );
     }
@@ -351,10 +351,10 @@ class ProviderRepositoryImpl implements IProviderRepository {
       qidBackUrl: qidBackUrl.trim(),
       selfieUrl: selfieUrl?.trim(),
       vehicleType: vehicleType?.trim() ?? existing?.vehicleType ?? 'بيك أب',
-      vehiclePlate: vehiclePlate?.trim() ?? existing?.vehiclePlate ?? 'قطر 00000',
+      vehiclePlate: vehiclePlate?.trim() ?? existing?.vehiclePlate ?? 'أ أ أ 0000',
       serviceMunicipalities: serviceMunicipalities.isNotEmpty
           ? serviceMunicipalities
-          : (existing?.serviceMunicipalities ?? const ['الدوحة']),
+          : (existing?.serviceMunicipalities ?? const ['الرياض']),
       supplySpecialties: supplySpecialties.isNotEmpty
           ? supplySpecialties
           : (existing?.supplySpecialties ?? const ['general_site_supply']),

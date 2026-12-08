@@ -5,7 +5,7 @@ import '../constants/app_colors.dart';
 import '../constants/app_dimens.dart';
 import '../constants/app_typography.dart';
 
-/// Executive Gulf-style semantic palette tokens for MASHWAR (Qatar).
+/// Executive Gulf-style semantic palette tokens for MASHWAR (Saudi Arabia).
 class GulfPalette {
   GulfPalette._();
 

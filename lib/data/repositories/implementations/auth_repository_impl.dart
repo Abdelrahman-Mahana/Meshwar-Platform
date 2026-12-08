@@ -10,8 +10,8 @@ import '../contracts/i_auth_repository.dart';
 ///
 /// Never grants default `isVerified: true`, fake QIDs, or demo wallet balances.
 class DevMockAuthRepository implements IAuthRepository {
-  static final RegExp _qatarQidRegex = RegExp(r'^[0-9]{11}$');
-  static final RegExp _qatarLocalPhoneRegex = RegExp(r'^[3567][0-9]{7}$');
+  static final RegExp _qatarQidRegex = RegExp(r'^[0-9]{10,11}$');
+  static final RegExp _qatarLocalPhoneRegex = RegExp(r'^(?:5[0-9]{8}|[3567][0-9]{7})$');
 
   final bool? _allowDevMocks;
   final String expectedDevOtp;
@@ -59,7 +59,15 @@ class DevMockAuthRepository implements IAuthRepository {
 
   static String _normalizeLocalQatarDigits(String raw) {
     var cleaned = raw.trim().replaceAll(RegExp(r'[\s\-\(\)]'), '');
-    if (cleaned.startsWith('+974')) {
+    if (cleaned.startsWith('+966')) {
+      cleaned = cleaned.substring(4);
+    } else if (cleaned.startsWith('00966')) {
+      cleaned = cleaned.substring(5);
+    } else if (cleaned.length == 12 && cleaned.startsWith('966')) {
+      cleaned = cleaned.substring(3);
+    } else if (cleaned.length == 10 && cleaned.startsWith('05')) {
+      cleaned = cleaned.substring(1);
+    } else if (cleaned.startsWith('+974')) {
       cleaned = cleaned.substring(4);
     } else if (cleaned.startsWith('00974')) {
       cleaned = cleaned.substring(5);
@@ -82,9 +90,9 @@ class DevMockAuthRepository implements IAuthRepository {
       throw const AuthException(
         code: 'invalid-phone-number',
         messageAr:
-            'رقم الجوال القطري يجب أن يتكون من 8 أرقام ويبدأ بـ 3 أو 5 أو 6 أو 7 (+974).',
+            'رقم الجوال السعودي يجب أن يتكون من 9 أرقام ويبدأ بـ 5 (+966).',
         messageEn:
-            'Qatar mobile number must be 8 digits starting with 3, 5, 6, or 7 (+974).',
+            'Saudi mobile number must be 9 digits starting with 5 (+966).',
       );
     }
     _pendingPhone = normalized;
@@ -230,7 +238,7 @@ class DevMockAuthRepository implements IAuthRepository {
       throw ArgumentError.value(
         nationalId,
         'nationalId',
-        'Qatar QID must be exactly 11 digits',
+        'Saudi National ID / Iqama must be 10 digits',
       );
     }
     _currentUser = _currentUser!.copyWith(

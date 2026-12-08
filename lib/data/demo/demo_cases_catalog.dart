@@ -1,7 +1,7 @@
 import '../models/admin_platform_models.dart';
 import '../models/worksite_models.dart';
 
-/// Provider profile + KYC verification metadata entry for the Qatar MVP demo catalog.
+/// Provider profile + KYC verification metadata entry for the Saudi Arabia MVP demo catalog.
 class DemoProviderEntry {
   final ProviderProfile profile;
   final String? vehicleLicenseUrl;
@@ -84,8 +84,8 @@ class DemoAuditLogEntry {
   });
 }
 
-/// Immutable bundle containing all Qatar Worksite Supply MVP demo cases across
-/// every status, Qatar municipality, payment method, settlement status, and role.
+/// Immutable bundle containing all Saudi Worksite Supply MVP demo cases across
+/// every status, Saudi city, payment method, settlement status, and role.
 class MashwarDemoCasesBundle {
   final String currentUserId;
   final String currentUserName;
@@ -150,10 +150,10 @@ class MashwarDemoCasesBundle {
   }
 }
 
-/// Canonical bilingual Qatar MVP "ALL cases" showcase & seeding catalog.
+/// Canonical bilingual Saudi Arabia MVP "ALL cases" showcase & seeding catalog.
 ///
 /// Covers:
-/// - 3 Qatar `SavedWorksite`s for the signed-in user
+/// - 3 Saudi `SavedWorksite`s for the signed-in user
 /// - All 4 `ProviderApprovalStatus` values (`approved`, `pending`, `rejected`, `suspended`)
 ///   including an approved provider profile for `currentUserId`
 /// - 14 `WorkRequest`s spanning ALL 11 `WorkRequestStatus` values, ALL 7+ Qatar
@@ -162,7 +162,7 @@ class MashwarDemoCasesBundle {
 ///   with `requesterId != assignedProviderId` on every request
 /// - 5 `WorkOffer`s, 5 deterministic 6-character handover codes, rich `RequestEvent`
 ///   timelines, post-completion `RequestRating`s, bilingual `notifications`,
-///   Qatar `investor_inquiries`, and `admin_audit_logs`.
+///   Saudi `investor_inquiries`, and `admin_audit_logs`.
 class MashwarDemoCasesCatalog {
   MashwarDemoCasesCatalog._();
 
@@ -205,15 +205,15 @@ class MashwarDemoCasesCatalog {
       SavedWorksite(
         id: 'demo_site_lusail_marina',
         ownerUserId: ownerUid,
-        label: 'مارينا لوسيل - برج B | Lusail Marina Tower B',
-        municipality: 'لوسيل',
-        zoneOrStreet: 'منطقة 69، شارع المارينا 210',
-        landmark: 'بوابة المقاولين الشمالية',
+        label: 'كافد - برج B | KAFD Tower B',
+        municipality: 'كافد',
+        zoneOrStreet: 'منطقة 69، طريق الملك فهد، كافد',
+        landmark: 'بوابة المقاولين تبوكية',
         gateInstructions: 'الاتصال بمسؤول الموقع قبل الوصول بـ 10 دقائق',
         siteContactName: ownerName,
         siteContactPhone: '55123456',
-        latitude: 25.4192,
-        longitude: 51.5290,
+        latitude: 24.7648,
+        longitude: 46.6406,
         isDefault: true,
         createdAt: anchor.subtract(const Duration(days: 10)),
         updatedAt: anchor.subtract(const Duration(days: 2)),
@@ -221,15 +221,15 @@ class MashwarDemoCasesCatalog {
       SavedWorksite(
         id: 'demo_site_industrial_18',
         ownerUserId: ownerUid,
-        label: 'المنطقة الصناعية - ورشة شارع 18 | Industrial Area St. 18 Yard',
-        municipality: 'المنطقة الصناعية',
-        zoneOrStreet: 'المنطقة الصناعية، شارع 18، قسيمة 44',
+        label: 'الصناعية الثانية - ورشة قطاع 18 | 2nd Industrial City Yard 18',
+        municipality: 'الصناعية الثانية',
+        zoneOrStreet: 'الصناعية الثانية، شارع 18، قسيمة 44',
         landmark: 'مقابل مخازن المعدات الثقيلة',
         gateInstructions: 'الدخول من بوابة الشحن الخلفية وإبراز سند التوريد',
         siteContactName: 'م. طارق الكواري',
         siteContactPhone: '55224466',
-        latitude: 25.1610,
-        longitude: 51.4417,
+        latitude: 24.5446,
+        longitude: 46.8732,
         isDefault: false,
         createdAt: anchor.subtract(const Duration(days: 8)),
         updatedAt: anchor.subtract(const Duration(days: 1)),
@@ -237,15 +237,15 @@ class MashwarDemoCasesCatalog {
       SavedWorksite(
         id: 'demo_site_wakrah_yard',
         ownerUserId: ownerUid,
-        label: 'ساحة الوكرة اللوجستية - قطاع 4 | Al Wakrah Logistics Yard',
-        municipality: 'الوكرة',
-        zoneOrStreet: 'طريق الوكير، قطاع 90، بوابة 4',
-        landmark: 'بجوار محطة وقود وقود الوكرة',
+        label: 'ساحة جدة اللوجستية - قطاع 4 | Jeddah Logistics Yard',
+        municipality: 'جدة',
+        zoneOrStreet: 'طريق الملك عبدالعزيز، قطاع 90، بوابة 4',
+        landmark: 'بجوار محطة ساسكو جدة',
         gateInstructions: 'تسليم السند عند مكتب الأمن الداخلي قبل التفريغ',
         siteContactName: 'م. جاسم المهندي',
         siteContactPhone: '66335577',
-        latitude: 25.1715,
-        longitude: 51.6034,
+        latitude: 21.4858,
+        longitude: 39.1925,
         isDefault: false,
         createdAt: anchor.subtract(const Duration(days: 5)),
         updatedAt: anchor.subtract(const Duration(days: 1)),
@@ -261,20 +261,20 @@ class MashwarDemoCasesCatalog {
           phone: '55341122',
           qidNumber: '28963401122',
           qidFrontUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_main/qid_front.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_main/qid_front.jpg',
           qidBackUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_main/qid_back.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_main/qid_back.jpg',
           selfieUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_main/selfie.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_main/selfie.jpg',
           vehicleType: 'Toyota Hilux 4x4 Pickup',
-          vehiclePlate: 'قطر 482910',
+          vehiclePlate: 'أ ب ج 4829',
           serviceMunicipalities: const [
-            'الدوحة',
-            'لوسيل',
-            'المنطقة الصناعية',
-            'الريان',
-            'الوكرة',
-            'مسيعيد',
+            'الرياض',
+            'كافد',
+            'الصناعية الثانية',
+            'مكة المكرمة',
+            'جدة',
+            'الجبيل',
           ],
           supplySpecialties: const ['electrical', 'plumbing', 'hardware'],
           approvalStatus: ProviderApprovalStatus.approved,
@@ -285,7 +285,7 @@ class MashwarDemoCasesCatalog {
           updatedAt: anchor.subtract(const Duration(days: 1)),
         ),
         vehicleLicenseUrl:
-            'https://storage.mashwar.qa/kyc/demo_prov_main/istamara.jpg',
+            'https://storage.mashwar.sa/kyc/demo_prov_main/istamara.jpg',
         reviewedBy: ownerUid,
         reviewedAtUtc: anchor.subtract(const Duration(days: 25)),
         hasVerificationRecord: true,
@@ -298,19 +298,19 @@ class MashwarDemoCasesCatalog {
           phone: '66778899',
           qidNumber: '28745612301',
           qidFrontUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_safety/qid_front.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_safety/qid_front.jpg',
           qidBackUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_safety/qid_back.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_safety/qid_back.jpg',
           selfieUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_safety/selfie.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_safety/selfie.jpg',
           vehicleType: 'Nissan Urvan Cargo Van',
-          vehiclePlate: 'قطر 731042',
+          vehiclePlate: 'السعودية 731042',
           serviceMunicipalities: const [
-            'الدوحة',
-            'الخور',
-            'لوسيل',
+            'الرياض',
+            'الدمام',
+            'كافد',
             'الضعاين',
-            'أم صلال',
+            'الدرعية',
           ],
           supplySpecialties: const ['safety_ppe', 'tools', 'electrical'],
           approvalStatus: ProviderApprovalStatus.approved,
@@ -321,7 +321,7 @@ class MashwarDemoCasesCatalog {
           updatedAt: anchor.subtract(const Duration(days: 2)),
         ),
         vehicleLicenseUrl:
-            'https://storage.mashwar.qa/kyc/demo_prov_safety/istamara.jpg',
+            'https://storage.mashwar.sa/kyc/demo_prov_safety/istamara.jpg',
         reviewedBy: ownerUid,
         reviewedAtUtc: anchor.subtract(const Duration(days: 18)),
         hasVerificationRecord: true,
@@ -334,19 +334,19 @@ class MashwarDemoCasesCatalog {
           phone: '77445566',
           qidNumber: '29011223344',
           qidFrontUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_fast/qid_front.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_fast/qid_front.jpg',
           qidBackUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_fast/qid_back.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_fast/qid_back.jpg',
           selfieUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_fast/selfie.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_fast/selfie.jpg',
           vehicleType: 'Mitsubishi L200 Double Cab',
-          vehiclePlate: 'قطر 519204',
+          vehiclePlate: 'السعودية 519204',
           serviceMunicipalities: const [
-            'المنطقة الصناعية',
-            'الوكرة',
-            'مسيعيد',
+            'الصناعية الثانية',
+            'جدة',
+            'الجبيل',
             'الشيحانية',
-            'الشمال',
+            'تبوك',
           ],
           supplySpecialties: const ['civil_materials', 'hardware', 'tools'],
           approvalStatus: ProviderApprovalStatus.approved,
@@ -357,7 +357,7 @@ class MashwarDemoCasesCatalog {
           updatedAt: anchor.subtract(const Duration(days: 1)),
         ),
         vehicleLicenseUrl:
-            'https://storage.mashwar.qa/kyc/demo_prov_fast/istamara.jpg',
+            'https://storage.mashwar.sa/kyc/demo_prov_fast/istamara.jpg',
         reviewedBy: ownerUid,
         reviewedAtUtc: anchor.subtract(const Duration(days: 14)),
         hasVerificationRecord: true,
@@ -373,17 +373,17 @@ class MashwarDemoCasesCatalog {
             phone: '55889900',
             qidNumber: '29263401845',
             qidFrontUrl:
-                'https://storage.mashwar.qa/kyc/$ownerUid/qid_front.jpg',
-            qidBackUrl: 'https://storage.mashwar.qa/kyc/$ownerUid/qid_back.jpg',
-            selfieUrl: 'https://storage.mashwar.qa/kyc/$ownerUid/selfie.jpg',
+                'https://storage.mashwar.sa/kyc/$ownerUid/qid_front.jpg',
+            qidBackUrl: 'https://storage.mashwar.sa/kyc/$ownerUid/qid_back.jpg',
+            selfieUrl: 'https://storage.mashwar.sa/kyc/$ownerUid/selfie.jpg',
             vehicleType: 'GMC Sierra 1500 Worksite Pickup',
-            vehiclePlate: 'قطر 610482',
+            vehiclePlate: 'السعودية 610482',
             serviceMunicipalities: const [
-              'الدوحة',
-              'لوسيل',
-              'المنطقة الصناعية',
-              'الوكرة',
-              'الريان',
+              'الرياض',
+              'كافد',
+              'الصناعية الثانية',
+              'جدة',
+              'مكة المكرمة',
               'الشيحانية',
             ],
             supplySpecialties: const [
@@ -400,7 +400,7 @@ class MashwarDemoCasesCatalog {
             updatedAt: anchor.subtract(const Duration(hours: 6)),
           ),
           vehicleLicenseUrl:
-              'https://storage.mashwar.qa/kyc/$ownerUid/istamara.jpg',
+              'https://storage.mashwar.sa/kyc/$ownerUid/istamara.jpg',
           reviewedBy: ownerUid,
           reviewedAtUtc: anchor.subtract(const Duration(days: 21)),
           hasVerificationRecord: true,
@@ -413,14 +413,14 @@ class MashwarDemoCasesCatalog {
           phone: '77112233',
           qidNumber: '29663401842',
           qidFrontUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_pending/qid_front.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_pending/qid_front.jpg',
           qidBackUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_pending/qid_back.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_pending/qid_back.jpg',
           selfieUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_pending/selfie.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_pending/selfie.jpg',
           vehicleType: 'Ford Ranger Pickup',
-          vehiclePlate: 'قطر 902150',
-          serviceMunicipalities: const ['الوكرة', 'مسيعيد', 'الدوحة'],
+          vehiclePlate: 'السعودية 902150',
+          serviceMunicipalities: const ['جدة', 'الجبيل', 'الرياض'],
           supplySpecialties: const ['hardware', 'plumbing'],
           approvalStatus: ProviderApprovalStatus.pending,
           rating: 0.0,
@@ -430,7 +430,7 @@ class MashwarDemoCasesCatalog {
           updatedAt: anchor.subtract(const Duration(hours: 4)),
         ),
         vehicleLicenseUrl:
-            'https://storage.mashwar.qa/kyc/demo_prov_pending/istamara.jpg',
+            'https://storage.mashwar.sa/kyc/demo_prov_pending/istamara.jpg',
         hasVerificationRecord: true,
       ),
       DemoProviderEntry(
@@ -444,8 +444,8 @@ class MashwarDemoCasesCatalog {
           qidBackUrl: null,
           selfieUrl: null,
           vehicleType: 'Isuzu D-Max',
-          vehiclePlate: 'قطر 314509',
-          serviceMunicipalities: const ['الريان', 'أم صلال'],
+          vehiclePlate: 'السعودية 314509',
+          serviceMunicipalities: const ['مكة المكرمة', 'الدرعية'],
           supplySpecialties: const ['general_site_supply'],
           approvalStatus: ProviderApprovalStatus.pending,
           rating: 0.0,
@@ -464,18 +464,18 @@ class MashwarDemoCasesCatalog {
           phone: '66448822',
           qidNumber: '29163407781',
           qidFrontUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_rejected/qid_front.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_rejected/qid_front.jpg',
           qidBackUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_rejected/qid_back.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_rejected/qid_back.jpg',
           selfieUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_rejected/selfie.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_rejected/selfie.jpg',
           vehicleType: 'Toyota Land Cruiser Pickup',
-          vehiclePlate: 'قطر 339105',
-          serviceMunicipalities: const ['الضعاين', 'لوسيل'],
+          vehiclePlate: 'السعودية 339105',
+          serviceMunicipalities: const ['الضعاين', 'كافد'],
           supplySpecialties: const ['civil_materials'],
           approvalStatus: ProviderApprovalStatus.rejected,
           rejectionReason:
-              'صورة الوجه الخلفي للبطاقة القطرية (QID) منتهية الصلاحية وغير واضحة — يرجى إعادة الرفع | Back of Qatar QID is expired and blurry.',
+              'صورة الوجه الخلفي للبطاقة الالسعوديةية (National ID) منتهية الصلاحية وغير واضحة — يرجى إعادة الرفع | Back of Saudi National ID is expired and blurry.',
           rating: 0.0,
           completedJobsCount: 0,
           isAvailable: false,
@@ -483,7 +483,7 @@ class MashwarDemoCasesCatalog {
           updatedAt: anchor.subtract(const Duration(days: 4)),
         ),
         vehicleLicenseUrl:
-            'https://storage.mashwar.qa/kyc/demo_prov_rejected/istamara.jpg',
+            'https://storage.mashwar.sa/kyc/demo_prov_rejected/istamara.jpg',
         reviewedBy: ownerUid,
         reviewedAtUtc: anchor.subtract(const Duration(days: 4)),
         hasVerificationRecord: true,
@@ -496,18 +496,18 @@ class MashwarDemoCasesCatalog {
           phone: '55998811',
           qidNumber: '28863405599',
           qidFrontUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_suspended/qid_front.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_suspended/qid_front.jpg',
           qidBackUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_suspended/qid_back.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_suspended/qid_back.jpg',
           selfieUrl:
-              'https://storage.mashwar.qa/kyc/demo_prov_suspended/selfie.jpg',
+              'https://storage.mashwar.sa/kyc/demo_prov_suspended/selfie.jpg',
           vehicleType: 'Hyundai H100 Van',
-          vehiclePlate: 'قطر 228941',
-          serviceMunicipalities: const ['الدوحة', 'الريان'],
+          vehiclePlate: 'السعودية 228941',
+          serviceMunicipalities: const ['الرياض', 'مكة المكرمة'],
           supplySpecialties: const ['tools', 'hardware'],
           approvalStatus: ProviderApprovalStatus.suspended,
           rejectionReason:
-              'إيقاف مؤقت لحين تجديد رخصة المركبة (استمارة قطر) | Suspended pending Qatar vehicle istamara renewal.',
+              'إيقاف مؤقت لحين تجديد رخصة المركبة (استمارة السعودية) | Suspended pending Saudi vehicle istamara renewal.',
           rating: 4.2,
           completedJobsCount: 6,
           isAvailable: false,
@@ -515,7 +515,7 @@ class MashwarDemoCasesCatalog {
           updatedAt: anchor.subtract(const Duration(days: 2)),
         ),
         vehicleLicenseUrl:
-            'https://storage.mashwar.qa/kyc/demo_prov_suspended/istamara.jpg',
+            'https://storage.mashwar.sa/kyc/demo_prov_suspended/istamara.jpg',
         reviewedBy: ownerUid,
         reviewedAtUtc: anchor.subtract(const Duration(days: 2)),
         hasVerificationRecord: true,
@@ -523,7 +523,7 @@ class MashwarDemoCasesCatalog {
     ];
 
     final requests = <WorkRequest>[
-      // 1. open (mine - Lusail, COD, unpaid, urgent)
+      // 1. open (mine - KAFD, COD, unpaid, urgent)
       WorkRequest(
         id: 'demo_wr_01_open_mine',
         requesterId: ownerUid,
@@ -532,11 +532,11 @@ class MashwarDemoCasesCatalog {
         title:
             'قواطع كهربائية Schneider 32A وكابلات نحاس | Schneider 32A Breakers & Copper Cables',
         description:
-            'توريد 12 قاطع كهربائي Schneider 32A و3 لفات أسلاك نحاس 4مم من المنطقة الصناعية مع فاتورة متجر معتمدة.',
+            'توريد 12 قاطع كهربائي Schneider 32A و3 لفات أسلاك نحاس 4مم من الصناعية الثانية مع فاتورة متجر معتمدة.',
         supplyCategory: 'electrical',
-        pickupLocation: 'المنطقة الصناعية - شارع 10 (شركة الدوحة للكهرباء)',
-        dropoffWorksite: 'مارينا لوسيل - برج B',
-        municipality: 'لوسيل',
+        pickupLocation: 'الصناعية الثانية - شارع 10 (شركة الرياض للكهرباء)',
+        dropoffWorksite: 'كافد - برج B',
+        municipality: 'كافد',
         siteContactName: ownerName,
         siteContactPhone: '55123456',
         itemNotes: 'التأكد من ختم الوكيل المعتمد على الكرتون وإرفاق الفاتورة.',
@@ -551,7 +551,7 @@ class MashwarDemoCasesCatalog {
         scheduledBy: anchor.add(const Duration(hours: 3)),
       ),
 
-      // 2. open (marketplace peer - Industrial Area, bank transfer, unpaid, urgent)
+      // 2. open (marketplace peer - 2nd Industrial City, bank transfer, unpaid, urgent)
       WorkRequest(
         id: 'demo_wr_02_open_mkt',
         requesterId: peerRequesterKhaledId,
@@ -559,11 +559,11 @@ class MashwarDemoCasesCatalog {
         title:
             'أسمنت مقاوم للأملاح 30 كيس وشبكة تسليح | 30 Bags Sulfate-Resistant Cement',
         description:
-            'مطلوب 30 كيس أسمنت قطري مقاوم للأملاح مع شبك حديدي خفيف وتسليم فوري لساحة المدار.',
+            'مطلوب 30 كيس أسمنت السعوديةي مقاوم للأملاح مع شبك حديدي خفيف وتسليم فوري لساحة المدار.',
         supplyCategory: 'civil_materials',
-        pickupLocation: 'المنطقة الصناعية - ساحة 22 لمواد البناء',
-        dropoffWorksite: 'المنطقة الصناعية - مستودع المدار شارع 33',
-        municipality: 'المنطقة الصناعية',
+        pickupLocation: 'الصناعية الثانية - ساحة 22 لمواد البناء',
+        dropoffWorksite: 'الصناعية الثانية - مستودع المدار شارع 33',
+        municipality: 'الصناعية الثانية',
         siteContactName: 'م. خالد العطية',
         siteContactPhone: '50312290',
         itemNotes: 'تغطية الأكياس بمشمع مقاوم للرطوبة أثناء التحميل.',
@@ -578,7 +578,7 @@ class MashwarDemoCasesCatalog {
         scheduledBy: anchor.add(const Duration(hours: 4)),
       ),
 
-      // 3. offer_received (mine - 3 competing offers! Doha, bank transfer, unpaid)
+      // 3. offer_received (mine - 3 competing offers! Riyadh, bank transfer, unpaid)
       WorkRequest(
         id: 'demo_wr_03_offers_mine',
         requesterId: ownerUid,
@@ -588,9 +588,9 @@ class MashwarDemoCasesCatalog {
         description:
             '20 ماسورة PPR مقاس 32مم مع 8 محابس نحاس إيطالي، مطلوب مقارنة عروض الموردين قبل الترسية.',
         supplyCategory: 'plumbing',
-        pickupLocation: 'طريق سلوى - مجمع الدوحة للسباكة',
-        dropoffWorksite: 'مشيرب قلب الدوحة - مبنى الصيانة 4',
-        municipality: 'الدوحة',
+        pickupLocation: 'طريق الخرج - مجمع الرياض للسباكة',
+        dropoffWorksite: 'العليا قلب الرياض - مبنى الصيانة 4',
+        municipality: 'الرياض',
         siteContactName: ownerName,
         siteContactPhone: '55123456',
         itemNotes: 'مطابقة المقاس 32mm PN20 مع الفاتورة الأصلية.',
@@ -606,7 +606,7 @@ class MashwarDemoCasesCatalog {
         scheduledBy: anchor.add(const Duration(hours: 5)),
       ),
 
-      // 4. offer_received (marketplace peer - Al Wakrah, COD, unpaid)
+      // 4. offer_received (marketplace peer - Jeddah, COD, unpaid)
       WorkRequest(
         id: 'demo_wr_04_offers_mkt',
         requesterId: peerRequesterSaraId,
@@ -614,11 +614,11 @@ class MashwarDemoCasesCatalog {
         title:
             'خوذات سلامة MSA وسترات عاكسة (25 طقم) | 25 MSA Safety Helmets & Vests',
         description:
-            'توريد مستلزمات السلامة المهنية المعتمدة لفرق التشغيل في مرفأ الوكرة.',
+            'توريد مستلزمات السلامة المهنية المعتمدة لفرق التشغيل في مرفأ جدة.',
         supplyCategory: 'safety_ppe',
-        pickupLocation: 'المنطقة الصناعية - مركز الخليج للسلامة المهنية',
-        dropoffWorksite: 'الوكرة - مشروع المرفأ الساحلي بوابة 2',
-        municipality: 'الوكرة',
+        pickupLocation: 'الصناعية الثانية - مركز الخليج للسلامة المهنية',
+        dropoffWorksite: 'جدة - مشروع المرفأ الساحلي بوابة 2',
+        municipality: 'جدة',
         siteContactName: 'مشرف السلامة راشد',
         siteContactPhone: '55449988',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(480),
@@ -633,7 +633,7 @@ class MashwarDemoCasesCatalog {
         scheduledBy: anchor.add(const Duration(hours: 6)),
       ),
 
-      // 5. offer_selected (mine - Al Rayyan, COD, unpaid)
+      // 5. offer_selected (mine - Makkah, COD, unpaid)
       WorkRequest(
         id: 'demo_wr_05_offer_sel',
         requesterId: ownerUid,
@@ -643,9 +643,9 @@ class MashwarDemoCasesCatalog {
         description:
             'شراء مثقاب خرسانة مع طقم ريش 8-16مم وقرص قطع ألماس من وكيل المعدات.',
         supplyCategory: 'tools',
-        pickupLocation: 'طريق سلوى - وكيل معدات البناء',
-        dropoffWorksite: 'الريان - المدينة التعليمية بوابة الصيانة 6',
-        municipality: 'الريان',
+        pickupLocation: 'طريق الخرج - وكيل معدات البناء',
+        dropoffWorksite: 'مكة المكرمة - المدينة المنورة بوابة الصيانة 6',
+        municipality: 'مكة المكرمة',
         siteContactName: 'م. يوسف السليطي',
         siteContactPhone: '55771122',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(780),
@@ -663,7 +663,7 @@ class MashwarDemoCasesCatalog {
         updatedAt: anchor.subtract(const Duration(hours: 1)),
       ),
 
-      // 6. accepted (mine - Al Khor, bank transfer with proof submitted, code K7M4P9)
+      // 6. accepted (mine - Dammam, bank transfer with proof submitted, code K7M4P9)
       WorkRequest(
         id: 'demo_wr_06_accepted',
         requesterId: ownerUid,
@@ -671,11 +671,11 @@ class MashwarDemoCasesCatalog {
         title:
             'مرابط تثبيت فولاذية M16 ومفاتيح عزم | M16 Steel Anchor Bolts & Wrenches',
         description:
-            'توريد 100 مسمار تثبيت فولاذي M16 مع مفاتيح شد عيارية لبوابة رأس لفان.',
+            'توريد 100 مسمار تثبيت فولاذي M16 مع مفاتيح شد عيارية لبوابة الجبيل الصناعية.',
         supplyCategory: 'hardware',
-        pickupLocation: 'المنطقة الصناعية - شارع 14 مستودع الحديد',
-        dropoffWorksite: 'الخور - بوابة رأس لفان اللوجستية 3',
-        municipality: 'الخور',
+        pickupLocation: 'الصناعية الثانية - شارع 14 مستودع الحديد',
+        dropoffWorksite: 'الدمام - بوابة الجبيل الصناعية اللوجستية 3',
+        municipality: 'الدمام',
         siteContactName: 'مشرف التركيبات فهد',
         siteContactPhone: '66332211',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(620),
@@ -690,13 +690,13 @@ class MashwarDemoCasesCatalog {
         paymentMethod: PaymentMethod.bankTransferManual,
         paymentSettlementStatus: PaymentSettlementStatus.transferProofSubmitted,
         paymentProofUrl:
-            'https://storage.mashwar.qa/demo/proof_demo_wr_06_qnb.jpg',
+            'https://storage.mashwar.sa/demo/proof_demo_wr_06_qnb.jpg',
         paymentReference: 'QNB-2026-44102',
         createdAt: anchor.subtract(const Duration(hours: 6)),
         updatedAt: anchor.subtract(const Duration(hours: 2)),
       ),
 
-      // 7. in_progress (mine - Umm Salal, COD, unpaid, code Q9R3W8)
+      // 7. in_progress (mine - Diriyah, COD, unpaid, code Q9R3W8)
       WorkRequest(
         id: 'demo_wr_07_in_prog',
         requesterId: ownerUid,
@@ -704,11 +704,11 @@ class MashwarDemoCasesCatalog {
         title:
             'طفايات حريق CO2 6كجم ولوحات تحذير | 6kg CO2 Fire Extinguishers & Signage',
         description:
-            'تجهيز 6 طفايات حريق معتمدة من الدفاع المدني مع لوحات إرشادية لمستودع أم صلال.',
+            'تجهيز 6 طفايات حريق معتمدة من الدفاع المدني مع لوحات إرشادية لمستودع الدرعية.',
         supplyCategory: 'safety_ppe',
-        pickupLocation: 'الدوحة - شارع المطار التجاري معدات السلامة',
-        dropoffWorksite: 'أم صلال محمد - مجمع المخازن رقم 9',
-        municipality: 'أم صلال',
+        pickupLocation: 'الرياض - شارع المطار التجاري معدات السلامة',
+        dropoffWorksite: 'الدرعية محمد - مجمع المخازن رقم 9',
+        municipality: 'الدرعية',
         siteContactName: 'مشرف المستودع عادل',
         siteContactPhone: '55883322',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(510),
@@ -736,8 +736,8 @@ class MashwarDemoCasesCatalog {
         description:
             'شراء 8 كشافات LED للعمل الليلي بالموقع مع إرفاق فاتورة المتجر الأصلية.',
         supplyCategory: 'electrical',
-        pickupLocation: 'المنطقة الصناعية - شارع 10 معرض الإنارة',
-        dropoffWorksite: 'الضعاين - مشروع الفلل الشمالية قطعة 14',
+        pickupLocation: 'الصناعية الثانية - شارع 10 معرض الإنارة',
+        dropoffWorksite: 'الضعاين - مشروع الفلل تبوكية قطعة 14',
         municipality: 'الضعاين',
         siteContactName: 'المهندس ماجد',
         siteContactPhone: '55994411',
@@ -748,20 +748,20 @@ class MashwarDemoCasesCatalog {
         selectedOfferId: 'demo_off_seed_08',
         assignedProviderId: approvedFastProviderId,
         assignedProviderName: 'ناصر راشد الهاجري للنقل السريع | Nasser Al-Hajri Supply',
-        receiptImageUrl: 'https://storage.mashwar.qa/demo/inv_demo_wr_08.jpg',
+        receiptImageUrl: 'https://storage.mashwar.sa/demo/inv_demo_wr_08.jpg',
         actualReceiptTotalMinor: MoneyMinor.fromMajorQar(435),
         offerCount: 2,
         status: WorkRequestStatus.pickedUp,
         paymentMethod: PaymentMethod.bankTransferManual,
         paymentSettlementStatus: PaymentSettlementStatus.transferProofSubmitted,
         paymentProofUrl:
-            'https://storage.mashwar.qa/demo/proof_demo_wr_08_cbq.jpg',
+            'https://storage.mashwar.sa/demo/proof_demo_wr_08_cbq.jpg',
         paymentReference: 'CBQ-2026-55819',
         createdAt: anchor.subtract(const Duration(hours: 10)),
         updatedAt: anchor.subtract(const Duration(minutes: 50)),
       ),
 
-      // 9. in_transit (mine - Mesaieed, COD, unpaid, receipt attached, code H6P2V5)
+      // 9. in_transit (mine - Jubail, COD, unpaid, receipt attached, code H6P2V5)
       WorkRequest(
         id: 'demo_wr_09_transit',
         requesterId: ownerUid,
@@ -769,11 +769,11 @@ class MashwarDemoCasesCatalog {
         title:
             'عوازل مائية بيتومين وغراء سيراميك صناعي | Bitumen Waterproofing & Adhesive',
         description:
-            'توريد 10 براميل عازل مائي و15 كيس غراء صناعي لمحطة الصيانة في مسيعيد.',
+            'توريد 10 براميل عازل مائي و15 كيس غراء صناعي لمحطة الصيانة في الجبيل.',
         supplyCategory: 'civil_materials',
-        pickupLocation: 'المنطقة الصناعية - شارع 28 مستودع العوازل',
-        dropoffWorksite: 'مسيعيد الصناعية - محطة الصيانة البحرية',
-        municipality: 'مسيعيد',
+        pickupLocation: 'الصناعية الثانية - شارع 28 مستودع العوازل',
+        dropoffWorksite: 'الجبيل الصناعية - محطة الصيانة البحرية',
+        municipality: 'الجبيل',
         siteContactName: 'م. حمد البوعينين',
         siteContactPhone: '66115522',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(720),
@@ -783,7 +783,7 @@ class MashwarDemoCasesCatalog {
         selectedOfferId: 'demo_off_seed_09',
         assignedProviderId: approvedMainProviderId,
         assignedProviderName: 'خالد بن حمد المناعي للتوريدات | Khalid Al-Mannai Supply',
-        receiptImageUrl: 'https://storage.mashwar.qa/demo/inv_demo_wr_09.jpg',
+        receiptImageUrl: 'https://storage.mashwar.sa/demo/inv_demo_wr_09.jpg',
         actualReceiptTotalMinor: MoneyMinor.fromMajorQar(710),
         offerCount: 2,
         status: WorkRequestStatus.inTransit,
@@ -803,7 +803,7 @@ class MashwarDemoCasesCatalog {
         description:
             'وصلت الشحنة مع الفاتورة الأصلية إلى موقع الشيحانية بانتظار إدخال رمز التسليم T5K9B3 لإغلاق الطلب.',
         supplyCategory: 'plumbing',
-        pickupLocation: 'طريق سلوى - مركز المضخات القطري',
+        pickupLocation: 'طريق الخرج - مركز المضخات الالسعوديةي',
         dropoffWorksite: 'الشيحانية - محطة الخدمات بوابة 2',
         municipality: 'الشيحانية',
         siteContactName: 'م. خالد العطية',
@@ -816,20 +816,20 @@ class MashwarDemoCasesCatalog {
         selectedOfferId: 'demo_off_seed_10',
         assignedProviderId: ownerUid,
         assignedProviderName: ownerName,
-        receiptImageUrl: 'https://storage.mashwar.qa/demo/inv_demo_wr_10.jpg',
+        receiptImageUrl: 'https://storage.mashwar.sa/demo/inv_demo_wr_10.jpg',
         actualReceiptTotalMinor: MoneyMinor.fromMajorQar(530),
         offerCount: 2,
         status: WorkRequestStatus.deliveredPendingConfirmation,
         paymentMethod: PaymentMethod.bankTransferManual,
         paymentSettlementStatus: PaymentSettlementStatus.transferProofSubmitted,
         paymentProofUrl:
-            'https://storage.mashwar.qa/demo/proof_demo_wr_10_qib.jpg',
-        paymentReference: 'FAWRAN-2026-88301',
+            'https://storage.mashwar.sa/demo/proof_demo_wr_10_qib.jpg',
+        paymentReference: 'MADA-2026-88301',
         createdAt: anchor.subtract(const Duration(hours: 15)),
         updatedAt: anchor.subtract(const Duration(minutes: 10)),
       ),
 
-      // 11. completed (mine - Al Shamal, COD, verifiedSettled)
+      // 11. completed (mine - Tabuk, COD, verifiedSettled)
       WorkRequest(
         id: 'demo_wr_11_comp_cash',
         requesterId: ownerUid,
@@ -837,11 +837,11 @@ class MashwarDemoCasesCatalog {
         title:
             'أقفال أمان حديدية وسلاسل ربط للمعدات | Heavy-Duty Padlocks & Equipment Chains',
         description:
-            'تم شراء 15 قفل أمان ثقيل وسلاسل تثبيت وتسليمها في ميناء الرويس بالشمال.',
+            'تم شراء 15 قفل أمان ثقيل وسلاسل تثبيت وتسليمها في ميناء الرويس بتبوك.',
         supplyCategory: 'hardware',
-        pickupLocation: 'الخور - سوق المعدات المركزي',
-        dropoffWorksite: 'الشمال - مشروع ميناء الرويس قطاع C',
-        municipality: 'الشمال',
+        pickupLocation: 'الدمام - سوق المعدات المركزي',
+        dropoffWorksite: 'تبوك - مشروع ميناء الرويس قطاع C',
+        municipality: 'تبوك',
         siteContactName: 'مشرف المخازن علي',
         siteContactPhone: '55441100',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(400),
@@ -851,7 +851,7 @@ class MashwarDemoCasesCatalog {
         selectedOfferId: 'demo_off_seed_11',
         assignedProviderId: approvedMainProviderId,
         assignedProviderName: 'خالد بن حمد المناعي للتوريدات | Khalid Al-Mannai Supply',
-        receiptImageUrl: 'https://storage.mashwar.qa/demo/inv_demo_wr_11.jpg',
+        receiptImageUrl: 'https://storage.mashwar.sa/demo/inv_demo_wr_11.jpg',
         actualReceiptTotalMinor: MoneyMinor.fromMajorQar(390),
         offerCount: 2,
         isHandoverVerified: true,
@@ -863,7 +863,7 @@ class MashwarDemoCasesCatalog {
         updatedAt: anchor.subtract(const Duration(days: 1, hours: 18)),
       ),
 
-      // 12. completed (provider-assigned to currentUserId - Lusail, bank transfer, verifiedSettled)
+      // 12. completed (provider-assigned to currentUserId - KAFD, bank transfer, verifiedSettled)
       WorkRequest(
         id: 'demo_wr_12_comp_bank',
         requesterId: peerRequesterSaraId,
@@ -871,11 +871,11 @@ class MashwarDemoCasesCatalog {
         title:
             'لوحة توزيع فرعية 3 فاز وقاطع رئيسي 100A | 3-Phase Distribution Board 100A',
         description:
-            'توريد لوحة توزيع كهربائية 3 فاز مع قاطع 100A وفاتورة ضريبية معتمدة لبوليفارد لوسيل.',
+            'توريد لوحة توزيع كهربائية 3 فاز مع قاطع 100A وفاتورة ضريبية معتمدة لبوليفارد الرياض.',
         supplyCategory: 'electrical',
-        pickupLocation: 'المنطقة الصناعية - شارع 10 الموزع الكهربائي',
-        dropoffWorksite: 'لوسيل - منطقة البوليفارد مبنى الأعمال 7',
-        municipality: 'لوسيل',
+        pickupLocation: 'الصناعية الثانية - شارع 10 الموزع الكهربائي',
+        dropoffWorksite: 'كافد - منطقة البوليفارد مبنى الأعمال 7',
+        municipality: 'كافد',
         siteContactName: 'م. سارة الكواري',
         siteContactPhone: '55449988',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(880),
@@ -885,7 +885,7 @@ class MashwarDemoCasesCatalog {
         selectedOfferId: 'demo_off_seed_12',
         assignedProviderId: ownerUid,
         assignedProviderName: ownerName,
-        receiptImageUrl: 'https://storage.mashwar.qa/demo/inv_demo_wr_12.jpg',
+        receiptImageUrl: 'https://storage.mashwar.sa/demo/inv_demo_wr_12.jpg',
         actualReceiptTotalMinor: MoneyMinor.fromMajorQar(865),
         offerCount: 3,
         isHandoverVerified: true,
@@ -893,13 +893,13 @@ class MashwarDemoCasesCatalog {
         paymentMethod: PaymentMethod.bankTransferManual,
         paymentSettlementStatus: PaymentSettlementStatus.verifiedSettled,
         paymentProofUrl:
-            'https://storage.mashwar.qa/demo/proof_demo_wr_12_qnb.jpg',
+            'https://storage.mashwar.sa/demo/proof_demo_wr_12_qnb.jpg',
         paymentReference: 'QNB-2026-77419',
         createdAt: anchor.subtract(const Duration(days: 3)),
         updatedAt: anchor.subtract(const Duration(days: 2, hours: 20)),
       ),
 
-      // 13. cancelled (mine - Al Wakrah, COD, unpaid)
+      // 13. cancelled (mine - Jeddah, COD, unpaid)
       WorkRequest(
         id: 'demo_wr_13_cancelled',
         requesterId: ownerUid,
@@ -910,9 +910,9 @@ class MashwarDemoCasesCatalog {
         description:
             'طلب 10 لفات بلاستيك حماية ثقيل لأرضيات المستودع قبل البدء بأعمال الدهان.',
         supplyCategory: 'general_site_supply',
-        pickupLocation: 'طريق سلوى - سوق الجملة',
-        dropoffWorksite: 'ساحة الوكرة اللوجستية - قطاع 4',
-        municipality: 'الوكرة',
+        pickupLocation: 'طريق الخرج - سوق الجملة',
+        dropoffWorksite: 'ساحة جدة اللوجستية - قطاع 4',
+        municipality: 'جدة',
         siteContactName: 'م. جاسم المهندي',
         siteContactPhone: '66335577',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(260),
@@ -927,7 +927,7 @@ class MashwarDemoCasesCatalog {
         updatedAt: anchor.subtract(const Duration(days: 3, hours: 22)),
       ),
 
-      // 14. disputed (mine - Doha, bank transfer, payment disputed)
+      // 14. disputed (mine - Riyadh, bank transfer, payment disputed)
       WorkRequest(
         id: 'demo_wr_14_disputed',
         requesterId: ownerUid,
@@ -936,11 +936,11 @@ class MashwarDemoCasesCatalog {
         title:
             'صمامات عدم رجوع نحاسية 2 إنش PN16 | 2-Inch Brass Check Valves PN16',
         description:
-            'توريد 12 صمام عدم رجوع نحاسي مقاس 2 إنش لغرفة المضخات في الدفنة.',
+            'توريد 12 صمام عدم رجوع نحاسي مقاس 2 إنش لغرفة المضخات في كافد.',
         supplyCategory: 'plumbing',
-        pickupLocation: 'المنطقة الصناعية - شارع 18 مخزن الصمامات',
-        dropoffWorksite: 'الدفنة - برج الأعمال رقم 12 غرفة المضخات',
-        municipality: 'الدوحة',
+        pickupLocation: 'الصناعية الثانية - شارع 18 مخزن الصمامات',
+        dropoffWorksite: 'كافد - برج الأعمال رقم 12 غرفة المضخات',
+        municipality: 'الرياض',
         siteContactName: 'م. طارق الكواري',
         siteContactPhone: '55224466',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(460),
@@ -950,7 +950,7 @@ class MashwarDemoCasesCatalog {
         selectedOfferId: 'demo_off_seed_14',
         assignedProviderId: approvedFastProviderId,
         assignedProviderName: 'ناصر راشد الهاجري للنقل السريع | Nasser Al-Hajri Supply',
-        receiptImageUrl: 'https://storage.mashwar.qa/demo/inv_demo_wr_14.jpg',
+        receiptImageUrl: 'https://storage.mashwar.sa/demo/inv_demo_wr_14.jpg',
         actualReceiptTotalMinor: MoneyMinor.fromMajorQar(495),
         offerCount: 2,
         disputeReason:
@@ -959,7 +959,7 @@ class MashwarDemoCasesCatalog {
         paymentMethod: PaymentMethod.bankTransferManual,
         paymentSettlementStatus: PaymentSettlementStatus.disputed,
         paymentProofUrl:
-            'https://storage.mashwar.qa/demo/proof_demo_wr_14_qnb.jpg',
+            'https://storage.mashwar.sa/demo/proof_demo_wr_14_qnb.jpg',
         paymentReference: 'QNB-2026-66201',
         createdAt: anchor.subtract(const Duration(days: 1, hours: 6)),
         updatedAt: anchor.subtract(const Duration(hours: 3)),
@@ -979,7 +979,7 @@ class MashwarDemoCasesCatalog {
           estimatedItemsCostMinor: MoneyMinor.fromMajorQar(330),
           estimatedEtaMinutes: 35,
           notes:
-              'متواجد قرب طريق سلوى والسيارة البيك أب جاهزة مع فاتورة ضريبية فورية.',
+              'متواجد قرب طريق الخرج والسيارة البيك أب جاهزة مع فاتورة ضريبية فورية.',
           isSelected: false,
           status: 'pending',
           createdAt: anchor.subtract(const Duration(minutes: 55)),
@@ -996,7 +996,7 @@ class MashwarDemoCasesCatalog {
           estimatedItemsCostMinor: MoneyMinor.fromMajorQar(340),
           estimatedEtaMinutes: 45,
           notes:
-              'تسليم مباشر لبوابة الصيانة في مشيرب مع تغليف محكم للمحابس.',
+              'تسليم مباشر لبوابة الصيانة في العليا مع تغليف محكم للمحابس.',
           isSelected: false,
           status: 'pending',
           createdAt: anchor.subtract(const Duration(minutes: 35)),
@@ -1067,7 +1067,7 @@ class MashwarDemoCasesCatalog {
           actorRole: 'requester',
           eventType: 'request_created',
           toStatus: WorkRequestStatus.open,
-          note: 'تم نشر طلب التوريد لموقع مارينا لوسيل بانتظار عروض المزودين.',
+          note: 'تم نشر طلب التوريد لموقع كافد الرياض بانتظار عروض المزودين.',
           createdAt: anchor.subtract(const Duration(minutes: 25)),
         ),
       ],
@@ -1091,7 +1091,7 @@ class MashwarDemoCasesCatalog {
           actorRole: 'requester',
           eventType: 'request_created',
           toStatus: WorkRequestStatus.open,
-          note: 'تم إنشاء طلب السباكة لمشروع مشيرب.',
+          note: 'تم إنشاء طلب السباكة لمشروع العليا.',
           createdAt: anchor.subtract(const Duration(hours: 2)),
         ),
         RequestEvent(
@@ -1102,7 +1102,7 @@ class MashwarDemoCasesCatalog {
           eventType: 'offer_submitted',
           fromStatus: WorkRequestStatus.open,
           toStatus: WorkRequestStatus.offerReceived,
-          note: 'تم تقديم 3 عروض تنافسية من مزودين معتمدين بالبطاقة القطرية.',
+          note: 'تم تقديم 3 عروض تنافسية من مزودين معتمدين بالبطاقة الالسعوديةية.',
           metadata: const {'offerId': 'demo_off_01', 'feeMinor': 4500},
           createdAt: anchor.subtract(const Duration(minutes: 55)),
         ),
@@ -1115,7 +1115,7 @@ class MashwarDemoCasesCatalog {
           actorRole: 'requester',
           eventType: 'request_created',
           toStatus: WorkRequestStatus.open,
-          note: 'تم نشر طلب خوذات السلامة لمرفأ الوكرة.',
+          note: 'تم نشر طلب خوذات السلامة لمرفأ جدة.',
           createdAt: anchor.subtract(const Duration(hours: 3)),
         ),
         RequestEvent(
@@ -1126,7 +1126,7 @@ class MashwarDemoCasesCatalog {
           eventType: 'offer_submitted',
           fromStatus: WorkRequestStatus.open,
           toStatus: WorkRequestStatus.offerReceived,
-          note: 'عرض مقدم من طارق المهندي للسلامة (55 ر.ق رسوم توصيل).',
+          note: 'عرض مقدم من طارق المهندي للسلامة (55 ر.س رسوم توصيل).',
           metadata: const {'offerId': 'demo_off_04', 'feeMinor': 5500},
           createdAt: anchor.subtract(const Duration(minutes: 40)),
         ),
@@ -1139,7 +1139,7 @@ class MashwarDemoCasesCatalog {
           actorRole: 'requester',
           eventType: 'request_created',
           toStatus: WorkRequestStatus.open,
-          note: 'تم إنشاء طلب المثقاب الكهربائي لموقع الريان.',
+          note: 'تم إنشاء طلب المثقاب الكهربائي لموقع مكة المكرمة.',
           createdAt: anchor.subtract(const Duration(hours: 4)),
         ),
         RequestEvent(
@@ -1212,7 +1212,7 @@ class MashwarDemoCasesCatalog {
           eventType: 'status_changed',
           fromStatus: WorkRequestStatus.inProgress,
           toStatus: WorkRequestStatus.pickedUp,
-          note: 'تم شراء الكشافات وإرفاق فاتورة المتجر بقيمة 435 ر.ق.',
+          note: 'تم شراء الكشافات وإرفاق فاتورة المتجر بقيمة 435 ر.س.',
           createdAt: anchor.subtract(const Duration(minutes: 50)),
         ),
       ],
@@ -1225,7 +1225,7 @@ class MashwarDemoCasesCatalog {
           eventType: 'status_changed',
           fromStatus: WorkRequestStatus.pickedUp,
           toStatus: WorkRequestStatus.inTransit,
-          note: 'المزود في الطريق عبر طريق الوكرة السريع نحو مسيعيد.',
+          note: 'المزود في الطريق عبر طريق جدة السريع نحو الجبيل.',
           createdAt: anchor.subtract(const Duration(minutes: 30)),
         ),
       ],
@@ -1276,7 +1276,7 @@ class MashwarDemoCasesCatalog {
           eventType: 'handover_completed',
           fromStatus: WorkRequestStatus.deliveredPendingConfirmation,
           toStatus: WorkRequestStatus.completed,
-          note: 'تم تأكيد التسليم في لوسيل وتسوية التحويل البنكي QNB-2026-77419.',
+          note: 'تم تأكيد التسليم في كافد وتسوية التحويل البنكي QNB-2026-77419.',
           createdAt: anchor.subtract(const Duration(days: 2, hours: 20)),
         ),
       ],
@@ -1329,7 +1329,7 @@ class MashwarDemoCasesCatalog {
         targetUserId: ownerUid,
         score: 5,
         comment:
-            'توريد احترافي وسرعة في إيصال لوحة التوزيع إلى بوليفارد لوسيل.',
+            'توريد احترافي وسرعة في إيصال لوحة التوزيع إلى بوليفارد الرياض.',
         tags: const ['fast_delivery', 'professional_handover'],
         createdAt: anchor.subtract(const Duration(days: 2, hours: 19)),
       ),
@@ -1343,11 +1343,11 @@ class MashwarDemoCasesCatalog {
         titleAr: '3 عروض جديدة على طلب مواسير السباكة',
         titleEn: '3 new offers on your plumbing supply request',
         body:
-            'تلقيت 3 عروض من مزودين معتمدين بالبطاقة القطرية لموقع مشيرب الدوحة.',
+            'تلقيت 3 عروض من مزودين معتمدين بالبطاقة الالسعوديةية لموقع العليا الرياض.',
         bodyAr:
-            'تلقيت 3 عروض من مزودين معتمدين بالبطاقة القطرية لموقع مشيرب الدوحة.',
+            'تلقيت 3 عروض من مزودين معتمدين بالبطاقة الالسعوديةية لموقع العليا الرياض.',
         bodyEn:
-            'You received 3 offers from QID-approved providers for Msheireb Doha.',
+            'You received 3 offers from National ID-approved providers for Al Olaya Riyadh.',
         type: 'new_offer',
         category: 'worksite_supply',
         requestId: 'demo_wr_03_offers_mine',
@@ -1359,9 +1359,9 @@ class MashwarDemoCasesCatalog {
       DemoNotificationEntry(
         id: 'demo_ntf_02',
         userId: ownerUid,
-        title: 'شحنة مسيعيد في الطريق إلى الموقع',
-        titleAr: 'شحنة مسيعيد في الطريق إلى الموقع',
-        titleEn: 'Mesaieed delivery is in transit',
+        title: 'شحنة الجبيل في الطريق إلى الموقع',
+        titleAr: 'شحنة الجبيل في الطريق إلى الموقع',
+        titleEn: 'Jubail delivery is in transit',
         body:
             'المزود خالد المناعي في الطريق. رمز تأكيد التسليم السري: H6P2V5',
         bodyAr:
@@ -1397,9 +1397,9 @@ class MashwarDemoCasesCatalog {
       DemoNotificationEntry(
         id: 'demo_ntf_04',
         userId: ownerUid,
-        title: 'تم توثيق السداد وإغلاق طلب الشمال',
-        titleAr: 'تم توثيق السداد وإغلاق طلب الشمال',
-        titleEn: 'Al Shamal delivery completed & settled',
+        title: 'تم توثيق الملزاد وإغلاق طلب تبوك',
+        titleAr: 'تم توثيق الملزاد وإغلاق طلب تبوك',
+        titleEn: 'Tabuk delivery completed & settled',
         body: 'تم إغلاق طلب ميناء الرويس بنجاح وتقييم المزود 5 نجوم.',
         bodyAr: 'تم إغلاق طلب ميناء الرويس بنجاح وتقييم المزود 5 نجوم.',
         bodyEn: 'Ruwais Port order completed and rated 5 stars.',
@@ -1416,15 +1416,15 @@ class MashwarDemoCasesCatalog {
       AdminInvestorInquiry(
         id: 'demo_inq_qdb_2026',
         fullName: 'طارق المنصور | Tariq Al-Mansoor',
-        organization: 'Startup Qatar / QDB Venture Desk',
+        organization: 'Startup Saudi / QDB Venture Desk',
         email: 'tariq.mansoor@qdb.qa',
-        phone: '+974 5512 8840',
-        inquiryType: 'جلسة عرض ومراجعة نموذج توريد المواقع (Startup Qatar / VC)',
+        phone: '+966 5512 8840',
+        inquiryType: 'جلسة عرض ومراجعة نموذج توريد المواقع (Startup Saudi / VC)',
         notes:
-            'مراجعة خطة التوسع بين المنطقة الصناعية ولوسيل ومؤشرات الامتثال بالريال القطري.',
+            'مراجعة خطة التوسع بين الصناعية الثانية وكافد ومؤشرات الامتثال بالريال الالسعوديةي.',
         lang: 'ar',
         source: 'landing_page',
-        pageUrl: 'https://mashwar-qatar.vercel.app/#contact',
+        pageUrl: 'https://mashwar-sa.vercel.app/#contact',
         status: 'new',
         createdAtIso: anchor.subtract(const Duration(hours: 6)).toIso8601String(),
       ),
@@ -1433,28 +1433,28 @@ class MashwarDemoCasesCatalog {
         fullName: 'Nadia Al-Kuwari',
         organization: 'QSTP Incubation & Tech Review',
         email: 'n.alkuwari@qstp.org.qa',
-        phone: '+974 4454 7120',
+        phone: '+966 4454 7120',
         inquiryType: 'B2B Pilot & Security Rules Walkthrough',
         notes:
-            'Requested live walkthrough of QID 11-digit KYC review and SHA-256 handover verification.',
+            'Requested live walkthrough of National ID 11-digit KYC review and SHA-256 handover verification.',
         lang: 'en',
         source: 'landing_page',
-        pageUrl: 'https://mashwar-qatar.vercel.app/#contact',
+        pageUrl: 'https://mashwar-sa.vercel.app/#contact',
         status: 'contacted',
         createdAtIso: anchor.subtract(const Duration(days: 1)).toIso8601String(),
       ),
       AdminInvestorInquiry(
         id: 'demo_inq_almadar_b2b',
         fullName: 'م. خالد العطية',
-        organization: 'شركة المدار للمقاولات - لوسيل',
+        organization: 'شركة المدار للمقاولات - كافد',
         email: 'khaled@almadar-contracting.qa',
-        phone: '+974 5031 2290',
+        phone: '+966 5031 2290',
         inquiryType: 'شراكة توريد يومي للمواقع الإنشائية (B2B Supply)',
         notes:
-            'تغطية 12 موقع عمل بين المنطقة الصناعية ولوسيل والوكرة.',
+            'تغطية 12 موقع عمل بين الصناعية الثانية وكافد وجدة.',
         lang: 'ar',
         source: 'web_app',
-        pageUrl: 'https://mashwar-qatar.vercel.app',
+        pageUrl: 'https://mashwar-sa.vercel.app',
         status: 'new',
         createdAtIso: anchor.subtract(const Duration(days: 2)).toIso8601String(),
       ),
@@ -1470,8 +1470,8 @@ class MashwarDemoCasesCatalog {
         targetEntityId: approvedMainProviderId,
         previousState: const {'approvalStatus': 'pending'},
         newState: const {'approvalStatus': 'approved'},
-        reason: 'تم التحقق من البطاقة القطرية QID والاستمارة',
-        beforeAfter: 'pending ← approved (QID verified)',
+        reason: 'تم التحقق من البطاقة الالسعوديةية National ID والاستمارة',
+        beforeAfter: 'pending ← approved (National ID verified)',
         createdAt: anchor.subtract(const Duration(days: 2)),
       ),
       DemoAuditLogEntry(
@@ -1499,8 +1499,8 @@ class MashwarDemoCasesCatalog {
         targetEntityId: rejectedProviderId,
         previousState: const {'approvalStatus': 'pending'},
         newState: const {'approvalStatus': 'rejected'},
-        reason: 'صورة الوجه الخلفي للبطاقة القطرية منتهية الصلاحية',
-        beforeAfter: 'pending ← rejected (Expired QID back photo)',
+        reason: 'صورة الوجه الخلفي للبطاقة الالسعوديةية منتهية الصلاحية',
+        beforeAfter: 'pending ← rejected (Expired National ID back photo)',
         createdAt: anchor.subtract(const Duration(days: 1)),
       ),
       DemoAuditLogEntry(

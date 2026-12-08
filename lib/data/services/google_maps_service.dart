@@ -59,7 +59,7 @@ class MashwarPickedLocation {
     if (primary.isNotEmpty) return primary;
     final fallback = isArabic ? labelEn.trim() : labelAr.trim();
     if (fallback.isNotEmpty) return fallback;
-    return isArabic ? 'الدوحة' : 'Doha';
+    return isArabic ? 'الرياض' : 'Riyadh';
   }
 
   static MashwarPickedLocation? fromMap(Map<Object?, Object?> raw) {
@@ -159,7 +159,7 @@ class MashwarLiveRouteUpdate {
   }
 }
 
-/// Structured bilingual geo-hub entry for instant Qatar & GCC resolution.
+/// Structured bilingual geo-hub entry for instant Saudi Arabia (KSA) & GCC resolution.
 class MashwarGeoHubEntry {
   final String id;
   final String nameAr;
@@ -168,7 +168,7 @@ class MashwarGeoHubEntry {
   final String govEn;
   final double lat;
   final double lng;
-  final String zoneCode; // north | north_coast | lusail | central | west | rayyan | industrial | salwa | south | airport | gcc
+  final String zoneCode; // riyadh | central | industrial | airport | west_hijaz | madinah | east | qassim | south | north | gcc
   final List<String> aliases;
 
   const MashwarGeoHubEntry({
@@ -346,7 +346,7 @@ class GoogleMapsService {
       return trimmed;
     }
     if (trimmed.isNotEmpty) return trimmed;
-    return isArabic ? 'الدوحة' : 'Doha';
+    return isArabic ? 'الرياض' : 'Riyadh';
   }
 
   /// Builds the relative URL to the self-contained MASHWAR live GPS & routing
@@ -404,10 +404,10 @@ class GoogleMapsService {
       final origCoordText = _parseLatLngText(cleanOrigin);
       final destCoordText = _parseLatLngText(cleanDest);
 
-      final oLat = origHub?.lat ?? origCoordText?.lat ?? 25.2854;
-      final oLng = origHub?.lng ?? origCoordText?.lng ?? 51.5310;
-      final dLat = destHub?.lat ?? destCoordText?.lat ?? 25.4357;
-      final dLng = destHub?.lng ?? destCoordText?.lng ?? 51.4910;
+      final oLat = origHub?.lat ?? origCoordText?.lat ?? 24.7136;
+      final oLng = origHub?.lng ?? origCoordText?.lng ?? 46.6753;
+      final dLat = destHub?.lat ?? destCoordText?.lat ?? 21.4858;
+      final dLng = destHub?.lng ?? destCoordText?.lng ?? 39.1925;
 
       final identicalCoords =
           (oLat - dLat).abs() < 0.00025 && (oLng - dLng).abs() < 0.00025;
@@ -467,12 +467,12 @@ class GoogleMapsService {
         ? cleanPlace
         : (cleanOrigin.isNotEmpty
             ? cleanOrigin
-            : (cleanDest.isNotEmpty ? cleanDest : (isArabic ? 'الدوحة' : 'Doha')));
+            : (cleanDest.isNotEmpty ? cleanDest : (isArabic ? 'الرياض' : 'Riyadh')));
     final placeHub = resolveHubEntry(effectiveLabel);
     final placeCoordText = _parseLatLngText(effectiveLabel);
 
-    final pLat = lat ?? placeHub?.lat ?? placeCoordText?.lat ?? 25.2854;
-    final pLng = lng ?? placeHub?.lng ?? placeCoordText?.lng ?? 51.5310;
+    final pLat = lat ?? placeHub?.lat ?? placeCoordText?.lat ?? 24.7136;
+    final pLng = lng ?? placeHub?.lng ?? placeCoordText?.lng ?? 46.6753;
     final pLabel = _resolveDisplayHubLabel(
       effectiveLabel,
       placeHub,
@@ -526,7 +526,7 @@ class GoogleMapsService {
 
     if (cleanOrigin.isEmpty && cleanDest.isEmpty) {
       return buildEmbeddedPlaceUrl(
-        query: 'Doha',
+        query: 'Riyadh',
         isArabic: isArabic,
         satellite: satellite,
         zoom: zoom,
@@ -609,7 +609,7 @@ class GoogleMapsService {
     } else {
       final trimmed = query.trim();
       final resolved = _resolveEmbeddedLocationParam(trimmed);
-      resolvedTarget = resolved.isNotEmpty ? resolved : '25.28540,51.53100';
+      resolvedTarget = resolved.isNotEmpty ? resolved : '24.71360,46.67530';
     }
 
     if (hasActiveApiKey) {
@@ -664,7 +664,7 @@ class GoogleMapsService {
     } else if (trimmed.isNotEmpty) {
       effectiveQuery = _qualifyPlaceQuery(trimmed);
     } else {
-      effectiveQuery = 'Doha, Qatar';
+      effectiveQuery = 'Riyadh, Saudi Arabia';
     }
     return Uri.https('www.google.com', '/maps/search/', <String, String>{
       'api': '1',
@@ -674,16 +674,18 @@ class GoogleMapsService {
 
   static String _qualifyPlaceQuery(String raw) {
     final cleaned = raw.trim();
-    if (cleaned.isEmpty) return 'Doha, Qatar';
+    if (cleaned.isEmpty) return 'Riyadh, Saudi Arabia';
     final entry = resolveHubEntry(cleaned);
     if (entry != null && entry.zoneCode == 'gcc') {
       return cleaned;
     }
     final lower = cleaned.toLowerCase();
-    if (lower.contains('qatar') ||
-        lower.contains('قطر') ||
-        lower.contains('saudi') ||
+    if (lower.contains('saudi') ||
         lower.contains('السعودية') ||
+        lower.contains('المملكة') ||
+        lower.contains('ksa') ||
+        lower.contains('qatar') ||
+        lower.contains('قطر') ||
         lower.contains('uae') ||
         lower.contains('الإمارات') ||
         lower.contains('kuwait') ||
@@ -694,416 +696,308 @@ class GoogleMapsService {
         lower.contains('عمان')) {
       return cleaned;
     }
-    return '$cleaned, Qatar';
+    return '$cleaned, Saudi Arabia';
   }
 
-  /// Expanded bilingual Qatar (all 8 municipalities + logistics, ports, metro,
-  /// WOQOD, industrial & coastal hubs) and GCC cross-border corridors catalog.
+  /// Expanded bilingual Saudi Arabia (major cities, industrial zones, airports,
+  /// mega-projects, and logistics hubs) and GCC cross-border corridors catalog.
   static const List<MashwarGeoHubEntry> bilingualGeoCatalog = [
-    // 8 Municipalities of Qatar
+    // Riyadh & Central Region Hubs
     MashwarGeoHubEntry(
-      id: 'doha',
-      nameAr: 'الدوحة',
-      nameEn: 'Doha',
-      govAr: 'بلدية الدوحة',
-      govEn: 'Doha Municipality',
-      lat: 25.2854,
-      lng: 51.5310,
-      zoneCode: 'central',
-      aliases: ['وسط الدوحة', 'كورنيش الدوحة', 'corniche', 'central doha'],
+      id: 'riyadh',
+      nameAr: 'الرياض',
+      nameEn: 'Riyadh',
+      govAr: 'منطقة الرياض',
+      govEn: 'Riyadh Region',
+      lat: 24.7136,
+      lng: 46.6753,
+      zoneCode: 'riyadh',
+      aliases: ['وسط الرياض', 'العليا', 'الملز', 'olaya', 'malaz', 'central riyadh'],
     ),
     MashwarGeoHubEntry(
-      id: 'rayyan',
-      nameAr: 'الريان',
-      nameEn: 'Al Rayyan',
-      govAr: 'بلدية الريان',
-      govEn: 'Al Rayyan Municipality',
-      lat: 25.2919,
-      lng: 51.4244,
-      zoneCode: 'rayyan',
-      aliases: ['معيذر', 'الوجبة', 'اسباير', 'aspire', 'muaither'],
+      id: 'kafd',
+      nameAr: 'كافد',
+      nameEn: 'KAFD',
+      govAr: 'الرياض · المركز المالي',
+      govEn: 'KAFD · Riyadh',
+      lat: 24.7648,
+      lng: 46.6406,
+      zoneCode: 'riyadh',
+      aliases: ['مركز الملك عبدالله المالي', 'king abdullah financial district', 'kafd riyadh'],
     ),
     MashwarGeoHubEntry(
-      id: 'wakrah',
-      nameAr: 'الوكرة',
-      nameEn: 'Al Wakrah',
-      govAr: 'بلدية الوكرة',
-      govEn: 'Al Wakrah Municipality',
-      lat: 25.1715,
-      lng: 51.6034,
-      zoneCode: 'south',
-      aliases: ['الوكير', 'سوق الوكرة', 'جنوب', 'wakra', 'al wukair'],
+      id: 'diriyah',
+      nameAr: 'الدرعية',
+      nameEn: 'Diriyah',
+      govAr: 'منطقة الرياض',
+      govEn: 'Diriyah · Riyadh',
+      lat: 24.7340,
+      lng: 46.5760,
+      zoneCode: 'riyadh',
+      aliases: ['بجيري', 'الدرعية التاريخية', 'bujairi', 'diriyah gate'],
     ),
     MashwarGeoHubEntry(
-      id: 'khor',
-      nameAr: 'الخور',
-      nameEn: 'Al Khor',
-      govAr: 'بلدية الخور والذخيرة',
-      govEn: 'Al Khor & Al Thakhira',
-      lat: 25.6804,
-      lng: 51.4969,
-      zoneCode: 'north_coast',
-      aliases: ['استاد البيت', 'سميسمة', 'al bayt', 'simaisma'],
+      id: 'riyadh_industrial_2',
+      nameAr: 'الصناعية الثانية',
+      nameEn: '2nd Industrial City',
+      govAr: 'الرياض · المدينة الصناعية الثانية',
+      govEn: '2nd Industrial City · Riyadh',
+      lat: 24.5446,
+      lng: 46.8732,
+      zoneCode: 'industrial',
+      aliases: ['المنطقة الصناعية', 'الصناعية', 'صناعية الرياض', 'طريق الخرج', 'industrial city', 'second industrial'],
     ),
     MashwarGeoHubEntry(
-      id: 'umm_salal',
-      nameAr: 'أم صلال',
-      nameEn: 'Umm Salal',
-      govAr: 'بلدية أم صلال',
-      govEn: 'Umm Salal Municipality',
-      lat: 25.4152,
-      lng: 51.4065,
-      zoneCode: 'north',
-      aliases: ['أم صلال محمد', 'أم صلال علي', 'الخريطيات', 'umm salal mohammed', 'umm salal ali'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'daayen',
-      nameAr: 'الضعاين',
-      nameEn: 'Al Daayen',
-      govAr: 'بلدية الضعاين',
-      govEn: 'Al Daayen Municipality',
-      lat: 25.4648,
-      lng: 51.4601,
-      zoneCode: 'north',
-      aliases: ['الخيسة', 'العب', 'لعبيب', 'al kheesa', 'leabaib'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'shamal',
-      nameAr: 'الشمال',
-      nameEn: 'Al Shamal',
-      govAr: 'بلدية الشمال',
-      govEn: 'Al Shamal Municipality',
-      lat: 26.1293,
-      lng: 51.2009,
-      zoneCode: 'north',
-      aliases: ['مدينة الشمال', 'الزبارة', 'madinat ash shamal', 'zubarah'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'shahaniya',
-      nameAr: 'الشيحانية',
-      nameEn: 'Al Shahaniya',
-      govAr: 'بلدية الشيحانية',
-      govEn: 'Al Shahaniya Municipality',
-      lat: 25.3709,
-      lng: 51.2226,
-      zoneCode: 'west',
-      aliases: ['الشحانية', 'روضة راشد', 'ash shahaniyah'],
-    ),
-
-    // Major Urban, Coastal, Academic & Airport Hubs
-    MashwarGeoHubEntry(
-      id: 'lusail',
-      nameAr: 'لوسيل',
-      nameEn: 'Lusail',
-      govAr: 'بلدية الضعاين',
-      govEn: 'Lusail City · Al Daayen',
-      lat: 25.4357,
-      lng: 51.4910,
-      zoneCode: 'lusail',
-      aliases: ['مارينا لوسيل', 'درب لوسيل', 'بوليفارد لوسيل', 'lusail marina', 'lusail boulevard', 'vendome'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'pearl',
-      nameAr: 'اللؤلؤة',
-      nameEn: 'The Pearl-Qatar',
-      govAr: 'بلدية الدوحة',
-      govEn: 'The Pearl · Doha',
-      lat: 25.3679,
-      lng: 51.5514,
-      zoneCode: 'lusail',
-      aliases: ['بورتو أرابيا', 'قناة كارتييه', 'اللؤلؤة قطر', 'the pearl', 'porto arabia', 'qanat quartier'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'katara',
-      nameAr: 'كتارا',
-      nameEn: 'Katara Cultural Village',
-      govAr: 'بلدية الدوحة',
-      govEn: 'Katara · Doha',
-      lat: 25.3602,
-      lng: 51.5245,
-      zoneCode: 'lusail',
-      aliases: ['الحي الثقافي كتارا', 'شاطئ كتارا', 'katara beach'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'msheireb',
-      nameAr: 'مشيرب',
-      nameEn: 'Msheireb Downtown Doha',
-      govAr: 'بلدية الدوحة',
-      govEn: 'Msheireb · Doha',
-      lat: 25.2877,
-      lng: 51.5276,
-      zoneCode: 'central',
-      aliases: ['مشيرب قلب الدوحة', 'سوق واقف', 'souq waqif', 'msheireb'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'education_city',
-      nameAr: 'المدينة التعليمية',
-      nameEn: 'Education City',
-      govAr: 'بلدية الريان',
-      govEn: 'Education City · Al Rayyan',
-      lat: 25.3147,
-      lng: 51.4384,
-      zoneCode: 'rayyan',
-      aliases: ['مؤسسة قطر', 'بوابة المدينة التعليمية', 'سدرة', 'qatar foundation', 'sidra', 'qf'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'hia_airport',
-      nameAr: 'مطار حمد الدولي',
-      nameEn: 'Hamad International Airport (HIA)',
-      govAr: 'بلدية الدوحة',
-      govEn: 'HIA Airport · Doha',
-      lat: 25.2731,
-      lng: 51.6081,
+      id: 'ruh_airport',
+      nameAr: 'مطار الملك خالد الدولي',
+      nameEn: 'King Khalid Int\'l Airport (RUH)',
+      govAr: 'منطقة الرياض',
+      govEn: 'RUH Airport · Riyadh',
+      lat: 24.9576,
+      lng: 46.6988,
       zoneCode: 'airport',
-      aliases: ['المطار', 'مطار الدوحة', 'صالة المغادرون', 'hia', 'doha airport', 'hamad airport', 'doh'],
+      aliases: ['المطار', 'مطار الرياض', 'ruh', 'riyadh airport', 'kkia'],
     ),
     MashwarGeoHubEntry(
-      id: 'sadd',
-      nameAr: 'السد',
-      nameEn: 'Al Sadd',
-      govAr: 'بلدية الدوحة',
-      govEn: 'Al Sadd · Doha',
-      lat: 25.2816,
-      lng: 51.5008,
-      zoneCode: 'central',
-      aliases: ['بن محمود', 'النصر', 'bin mahmoud', 'c ring'],
+      id: 'qiddiya',
+      nameAr: 'القدية',
+      nameEn: 'Qiddiya',
+      govAr: 'منطقة الرياض',
+      govEn: 'Qiddiya · Riyadh',
+      lat: 24.5880,
+      lng: 46.3220,
+      zoneCode: 'riyadh',
+      aliases: ['مشروع القدية', 'qiddiya city'],
     ),
     MashwarGeoHubEntry(
-      id: 'west_bay',
-      nameAr: 'الدفنة',
-      nameEn: 'West Bay (Al Dafna)',
-      govAr: 'بلدية الدوحة',
-      govEn: 'West Bay · Doha',
-      lat: 25.3260,
-      lng: 51.5318,
-      zoneCode: 'central',
-      aliases: ['الخليج الغربي', 'أبراج الدفنة', 'سيتي سنتر', 'west bay', 'city center doha'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'gharafa',
-      nameAr: 'الغرافة',
-      nameEn: 'Al Gharafa',
-      govAr: 'بلدية الريان',
-      govEn: 'Al Gharafa · Al Rayyan',
-      lat: 25.3510,
-      lng: 51.4540,
-      zoneCode: 'rayyan',
-      aliases: ['إزدان مول', 'سوق الغرافة', 'gharafa', 'ezdan mall'],
+      id: 'al_kharj',
+      nameAr: 'الخرج',
+      nameEn: 'Al Kharj',
+      govAr: 'منطقة الرياض',
+      govEn: 'Al Kharj · Riyadh Region',
+      lat: 24.1556,
+      lng: 47.3346,
+      zoneCode: 'riyadh',
+      aliases: ['محافظة الخرج', 'kharj'],
     ),
 
-    // Industrial, Logistics, Ports, Energy & Border Hubs
+    // Western Region (Makkah, Jeddah, Taif)
     MashwarGeoHubEntry(
-      id: 'industrial_area',
-      nameAr: 'المنطقة الصناعية',
-      nameEn: 'Industrial Area',
-      govAr: 'بلدية الريان',
-      govEn: 'Industrial Area · Doha',
-      lat: 25.1610,
-      lng: 51.4417,
-      zoneCode: 'industrial',
-      aliases: ['الصناعية', 'صناعية الدوحة', 'منطقة الورش', 'industrial'],
+      id: 'jeddah',
+      nameAr: 'جدة',
+      nameEn: 'Jeddah',
+      govAr: 'منطقة مكة المكرمة',
+      govEn: 'Jeddah · Makkah Region',
+      lat: 21.4858,
+      lng: 39.1925,
+      zoneCode: 'west_hijaz',
+      aliases: ['جده', 'كورنيش جدة', 'أبحر', 'التحلية', 'jeddah corniche', 'obhur'],
     ),
     MashwarGeoHubEntry(
-      id: 'industrial_st10',
-      nameAr: 'شارع 10 · الصناعية',
-      nameEn: 'Industrial Area Street 10',
-      govAr: 'المنطقة الصناعية · بلدية الريان',
-      govEn: 'Street 10 · Industrial Area',
-      lat: 25.1745,
-      lng: 51.4480,
-      zoneCode: 'industrial',
-      aliases: ['شارع ١٠', 'صناعية شارع 10', 'st 10', 'street 10'],
+      id: 'jed_airport',
+      nameAr: 'مطار الملك عبدالعزيز الدولي',
+      nameEn: 'King Abdulaziz Int\'l Airport (JED)',
+      govAr: 'جدة · منطقة مكة المكرمة',
+      govEn: 'JED Airport · Jeddah',
+      lat: 21.6796,
+      lng: 39.1565,
+      zoneCode: 'airport',
+      aliases: ['مطار جدة', 'صالة 1', 'jed', 'jeddah airport', 'kaia'],
     ),
     MashwarGeoHubEntry(
-      id: 'industrial_st18',
-      nameAr: 'شارع 18 · الصناعية',
-      nameEn: 'Industrial Area Street 18',
-      govAr: 'المنطقة الصناعية · بلدية الريان',
-      govEn: 'Street 18 · Industrial Area',
-      lat: 25.1632,
-      lng: 51.4395,
-      zoneCode: 'industrial',
-      aliases: ['شارع ١٨', 'صناعية شارع 18', 'شارع 14', 'st 14', 'st 18', 'street 18'],
+      id: 'makkah',
+      nameAr: 'مكة المكرمة',
+      nameEn: 'Makkah',
+      govAr: 'منطقة مكة المكرمة',
+      govEn: 'Makkah Region',
+      lat: 21.3891,
+      lng: 39.8579,
+      zoneCode: 'west_hijaz',
+      aliases: ['مكة', 'مكه', 'الحرم', 'العزيزية', 'mecca', 'makkah al mukarramah'],
     ),
     MashwarGeoHubEntry(
-      id: 'salwa_road',
-      nameAr: 'طريق سلوى',
-      nameEn: 'Salwa Road Logistics Hub',
-      govAr: 'بلدية الريان',
-      govEn: 'Salwa Road · Al Rayyan',
-      lat: 25.2280,
-      lng: 51.4390,
-      zoneCode: 'salwa',
-      aliases: ['سوق الجملة', 'عين خالد', 'أبو هامور', 'salwa rd', 'ain khaled', 'abu hamour'],
+      id: 'taif',
+      nameAr: 'الطائف',
+      nameEn: 'Taif',
+      govAr: 'منطقة مكة المكرمة',
+      govEn: 'Taif · Makkah Region',
+      lat: 21.2703,
+      lng: 40.4158,
+      zoneCode: 'west_hijaz',
+      aliases: ['الطايف', 'الهدا', 'الشفا', 'al hada', 'shafa'],
+    ),
+
+    // Madinah & Red Sea Coast
+    MashwarGeoHubEntry(
+      id: 'madinah',
+      nameAr: 'المدينة المنورة',
+      nameEn: 'Madinah',
+      govAr: 'منطقة المدينة المنورة',
+      govEn: 'Madinah Region',
+      lat: 24.5247,
+      lng: 39.5692,
+      zoneCode: 'madinah',
+      aliases: ['المدينة', 'طيبة', 'medina', 'al madinah'],
     ),
     MashwarGeoHubEntry(
-      id: 'hamad_port',
-      nameAr: 'ميناء حمد',
-      nameEn: 'Hamad Port (Umm Al Houl)',
-      govAr: 'بلدية الوكرة',
-      govEn: 'Hamad Port · Al Wakrah',
-      lat: 25.0289,
-      lng: 51.6228,
+      id: 'yanbu',
+      nameAr: 'ينبع',
+      nameEn: 'Yanbu',
+      govAr: 'منطقة المدينة المنورة',
+      govEn: 'Yanbu · Madinah Region',
+      lat: 24.0232,
+      lng: 38.1900,
+      zoneCode: 'madinah',
+      aliases: ['ينبع الصناعية', 'ميناء ينبع', 'yanbu industrial'],
+    ),
+
+    // Eastern Province Hubs
+    MashwarGeoHubEntry(
+      id: 'dammam',
+      nameAr: 'الدمام',
+      nameEn: 'Dammam',
+      govAr: 'المنطقة الشرقية',
+      govEn: 'Eastern Province',
+      lat: 26.4207,
+      lng: 50.0888,
+      zoneCode: 'east',
+      aliases: ['ميناء الملك عبدالعزيز', 'الشرقية', 'dammam port'],
+    ),
+    MashwarGeoHubEntry(
+      id: 'khobar',
+      nameAr: 'الخبر',
+      nameEn: 'Al Khobar',
+      govAr: 'المنطقة الشرقية',
+      govEn: 'Al Khobar · Eastern Province',
+      lat: 26.2172,
+      lng: 50.1971,
+      zoneCode: 'east',
+      aliases: ['كورنيش الخبر', 'العقربية', 'khobar'],
+    ),
+    MashwarGeoHubEntry(
+      id: 'dhahran',
+      nameAr: 'الظهران',
+      nameEn: 'Dhahran',
+      govAr: 'المنطقة الشرقية',
+      govEn: 'Dhahran · Eastern Province',
+      lat: 26.2361,
+      lng: 50.0393,
+      zoneCode: 'east',
+      aliases: ['أرامكو', 'إثراء', 'aramco', 'ithra'],
+    ),
+    MashwarGeoHubEntry(
+      id: 'jubail',
+      nameAr: 'الجبيل',
+      nameEn: 'Jubail',
+      govAr: 'المنطقة الشرقية',
+      govEn: 'Jubail Industrial City · Eastern Province',
+      lat: 27.0046,
+      lng: 49.6583,
+      zoneCode: 'east',
+      aliases: ['الجبيل الصناعية', 'الهيئة الملكية بالجبيل', 'jubail industrial'],
+    ),
+    MashwarGeoHubEntry(
+      id: 'al_ahsa',
+      nameAr: 'الأحساء',
+      nameEn: 'Al-Ahsa',
+      govAr: 'المنطقة الشرقية',
+      govEn: 'Al-Ahsa · Eastern Province',
+      lat: 25.3800,
+      lng: 49.5888,
+      zoneCode: 'east',
+      aliases: ['الاحساء', 'الهفوف', 'المبرز', 'hofuf', 'ahsa'],
+    ),
+    MashwarGeoHubEntry(
+      id: 'dmm_airport',
+      nameAr: 'مطار الملك فهد الدولي',
+      nameEn: 'King Fahd Int\'l Airport (DMM)',
+      govAr: 'المنطقة الشرقية',
+      govEn: 'DMM Airport · Dammam',
+      lat: 26.4712,
+      lng: 49.7979,
+      zoneCode: 'airport',
+      aliases: ['مطار الدمام', 'dmm', 'kfia'],
+    ),
+
+    // Qassim, Northern & Southern Regions
+    MashwarGeoHubEntry(
+      id: 'qassim',
+      nameAr: 'القصيم',
+      nameEn: 'Qassim',
+      govAr: 'منطقة القصيم',
+      govEn: 'Qassim Region',
+      lat: 26.3260,
+      lng: 43.9750,
+      zoneCode: 'qassim',
+      aliases: ['بريدة', 'عنيزة', 'الرس', 'buraydah', 'unaizah'],
+    ),
+    MashwarGeoHubEntry(
+      id: 'hail',
+      nameAr: 'حائل',
+      nameEn: 'Hail',
+      govAr: 'منطقة حائل',
+      govEn: 'Hail Region',
+      lat: 27.5114,
+      lng: 41.7208,
+      zoneCode: 'qassim',
+      aliases: ['حايل', 'hayel'],
+    ),
+    MashwarGeoHubEntry(
+      id: 'abha',
+      nameAr: 'أبها',
+      nameEn: 'Abha',
+      govAr: 'منطقة عسير',
+      govEn: 'Abha · Asir Region',
+      lat: 18.2164,
+      lng: 42.5053,
       zoneCode: 'south',
-      aliases: ['أم الحول', 'المنطقة الحرة', 'الميناء', 'hamad port', 'umm al houl', 'free zone'],
+      aliases: ['ابها', 'خميس مشيط', 'عسير', 'khamis mushait', 'asir'],
     ),
     MashwarGeoHubEntry(
-      id: 'mesaieed',
-      nameAr: 'مسيعيد',
-      nameEn: 'Mesaieed Industrial City',
-      govAr: 'بلدية الوكرة',
-      govEn: 'Mesaieed · Al Wakrah',
-      lat: 24.9946,
-      lng: 51.5473,
+      id: 'jazan',
+      nameAr: 'جازان',
+      nameEn: 'Jazan',
+      govAr: 'منطقة جازان',
+      govEn: 'Jazan Region',
+      lat: 16.8892,
+      lng: 42.5511,
       zoneCode: 'south',
-      aliases: ['مسيعيد الصناعية', 'امسيعيد', 'mesaieed', 'umm said'],
+      aliases: ['جيزان', 'jizan'],
     ),
     MashwarGeoHubEntry(
-      id: 'sealine',
-      nameAr: 'سيلين',
-      nameEn: 'Sealine & Khor Al Adaid',
-      govAr: 'بلدية الوكرة',
-      govEn: 'Sealine · Al Wakrah',
-      lat: 24.8636,
-      lng: 51.5119,
-      zoneCode: 'south',
-      aliases: ['شاطئ سيلين', 'خور العديد', 'sealine beach', 'inland sea', 'khor al adaid'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'ras_laffan',
-      nameAr: 'رأس لفان',
-      nameEn: 'Ras Laffan Industrial City',
-      govAr: 'بلدية الخور والذخيرة',
-      govEn: 'Ras Laffan · Al Khor',
-      lat: 25.9189,
-      lng: 51.5370,
-      zoneCode: 'north_coast',
-      aliases: ['راس لفان', 'مدينة رأس لفان', 'ras laffan', 'rlic'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'thakhira',
-      nameAr: 'الذخيرة',
-      nameEn: 'Al Thakhira',
-      govAr: 'بلدية الخور والذخيرة',
-      govEn: 'Al Thakhira · Al Khor',
-      lat: 25.7302,
-      lng: 51.5469,
-      zoneCode: 'north_coast',
-      aliases: ['ذخيرة', 'al dhakira', 'thakhira'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'al_ruwais',
-      nameAr: 'الرويس',
-      nameEn: 'Al Ruwais Port',
-      govAr: 'بلدية الشمال',
-      govEn: 'Al Ruwais · Al Shamal',
-      lat: 26.1419,
-      lng: 51.2136,
+      id: 'tabuk',
+      nameAr: 'تبوك',
+      nameEn: 'Tabuk',
+      govAr: 'منطقة تبوك',
+      govEn: 'Tabuk Region',
+      lat: 28.3838,
+      lng: 36.5550,
       zoneCode: 'north',
-      aliases: ['ميناء الرويس', 'أبو ظلوف', 'ruwais', 'al ruwais'],
+      aliases: ['محافظة تبوك'],
     ),
     MashwarGeoHubEntry(
-      id: 'dukhan',
-      nameAr: 'دخان',
-      nameEn: 'Dukhan',
-      govAr: 'بلدية الشيحانية',
-      govEn: 'Dukhan · Al Shahaniya',
-      lat: 25.4247,
-      lng: 50.7824,
-      zoneCode: 'west',
-      aliases: ['مدينة دخان', 'زكريت', 'حقل دخان', 'dukhan city', 'zekreet'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'abu_samra',
-      nameAr: 'أبو سمرة',
-      nameEn: 'Abu Samra Border Crossing',
-      govAr: 'بلدية الريان',
-      govEn: 'Abu Samra · Saudi Border',
-      lat: 24.7453,
-      lng: 50.8588,
-      zoneCode: 'salwa',
-      aliases: ['منفذ أبو سمرة', 'معبر سلوى', 'حدود السعودية', 'abu samra', 'salwa border'],
-    ),
-
-    // WOQOD & Doha Metro Hubs
-    MashwarGeoHubEntry(
-      id: 'woqod_msheireb',
-      nameAr: 'محطة وقود وقود (WOQOD) - الدوحة',
-      nameEn: 'WOQOD Petrol Station - Doha Hub',
-      govAr: 'بلدية الدوحة',
-      govEn: 'WOQOD Meeting Point · Doha',
-      lat: 25.3012,
-      lng: 51.5150,
-      zoneCode: 'central',
-      aliases: ['وقود', 'محطة وقود', 'سدرة وقود', 'woqod', 'petrol station', 'sidra store'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'woqod_al_khor',
-      nameAr: 'محطة وقود وقود (WOQOD) - مدخل الخور',
-      nameEn: 'WOQOD Station - Al Khor Coastal Rd',
-      govAr: 'بلدية الخور والذخيرة',
-      govEn: 'WOQOD Hub · Al Khor',
-      lat: 25.6490,
-      lng: 51.4985,
-      zoneCode: 'north_coast',
-      aliases: ['وقود الخور', 'woqod al khor', 'woqod north'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'metro_msheireb',
-      nameAr: 'محطة مترو مشيرب (الريل)',
-      nameEn: 'Msheireb Metro Station (Doha Metro)',
-      govAr: 'مترو الدوحة · الخط الأحمر والذهبي والأخضر',
-      govEn: 'Doha Metro Central Hub · Qatar Rail',
-      lat: 25.2861,
-      lng: 51.5269,
-      zoneCode: 'central',
-      aliases: ['مترو الدوحة', 'الريل', 'محطة مترو', 'doha metro', 'qatar rail', 'msheireb metro'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'metro_lusail',
-      nameAr: 'محطة مترو لوسيل QNB (الريل)',
-      nameEn: 'Lusail QNB Metro Station (Doha Metro)',
-      govAr: 'مترو الدوحة · الخط الأحمر',
-      govEn: 'Red Line Terminal · Lusail',
-      lat: 25.4215,
-      lng: 51.4902,
-      zoneCode: 'lusail',
-      aliases: ['مترو لوسيل', 'lusail metro', 'red line metro'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'metro_wakrah',
-      nameAr: 'محطة مترو الوكرة (الريل)',
-      nameEn: 'Al Wakrah Metro Station (Doha Metro)',
-      govAr: 'مترو الدوحة · الخط الأحمر الجنوبي',
-      govEn: 'Red Line South · Al Wakrah',
-      lat: 25.1852,
-      lng: 51.5924,
-      zoneCode: 'south',
-      aliases: ['مترو الوكرة', 'wakrah metro'],
+      id: 'neom',
+      nameAr: 'نيوم',
+      nameEn: 'NEOM',
+      govAr: 'منطقة تبوك · نيوم',
+      govEn: 'NEOM · Tabuk Region',
+      lat: 28.0000,
+      lng: 35.2000,
+      zoneCode: 'north',
+      aliases: ['ذا لاين', 'أوكساجون', 'تروجينا', 'the line', 'oxagon'],
     ),
 
     // GCC Cross-Border Corridors
     MashwarGeoHubEntry(
-      id: 'riyadh',
-      nameAr: 'الرياض',
-      nameEn: 'Riyadh, Saudi Arabia',
-      govAr: 'المملكة العربية السعودية',
-      govEn: 'Riyadh Province, KSA',
-      lat: 24.7136,
-      lng: 46.6753,
+      id: 'manama',
+      nameAr: 'المنامة',
+      nameEn: 'Manama, Bahrain',
+      govAr: 'مملكة البحرين',
+      govEn: 'Kingdom of Bahrain',
+      lat: 26.2285,
+      lng: 50.5860,
       zoneCode: 'gcc',
-      aliases: ['السعودية', 'riyadh', 'ksa'],
-    ),
-    MashwarGeoHubEntry(
-      id: 'dammam',
-      nameAr: 'الدمام',
-      nameEn: 'Dammam & Khobar, Saudi Arabia',
-      govAr: 'المنطقة الشرقية · السعودية',
-      govEn: 'Eastern Province, KSA',
-      lat: 26.4207,
-      lng: 50.0888,
-      zoneCode: 'gcc',
-      aliases: ['الخبر', 'الأحساء', 'الهفوف', 'khobar', 'ahsa', 'hofuf', 'dammam'],
+      aliases: ['البحرين', 'جسر الملك فهد', 'bahrain', 'manama'],
     ),
     MashwarGeoHubEntry(
       id: 'dubai',
@@ -1128,17 +1022,6 @@ class GoogleMapsService {
       aliases: ['مدينة الكويت', 'kuwait'],
     ),
     MashwarGeoHubEntry(
-      id: 'manama',
-      nameAr: 'المنامة',
-      nameEn: 'Manama, Bahrain',
-      govAr: 'مملكة البحرين',
-      govEn: 'Kingdom of Bahrain',
-      lat: 26.2285,
-      lng: 50.5860,
-      zoneCode: 'gcc',
-      aliases: ['البحرين', 'bahrain', 'manama'],
-    ),
-    MashwarGeoHubEntry(
       id: 'muscat',
       nameAr: 'مسقط',
       nameEn: 'Muscat, Oman',
@@ -1151,7 +1034,7 @@ class GoogleMapsService {
     ),
   ];
 
-  /// Backward-compatible Qatar Geo-Catalog map indexed by Arabic hub name.
+  /// Backward-compatible Geo-Catalog map indexed by Arabic hub name.
   static final Map<String, Map<String, dynamic>> qatarCitiesCatalog = {
     for (final e in bilingualGeoCatalog)
       e.nameAr: {
@@ -1193,12 +1076,12 @@ class GoogleMapsService {
       }
     }
 
-    // 2. Specific hub / street / landmark substring match (check more specific entries before generic Doha/Rayyan)
+    // 2. Specific hub / street / landmark substring match (check more specific entries before generic Riyadh/Jeddah/Dammam)
     final prioritized = [
       ...bilingualGeoCatalog.where((e) =>
-          e.id != 'doha' && e.id != 'rayyan' && e.id != 'wakrah' && e.id != 'khor'),
+          e.id != 'riyadh' && e.id != 'jeddah' && e.id != 'dammam' && e.id != 'makkah'),
       ...bilingualGeoCatalog.where((e) =>
-          e.id == 'khor' || e.id == 'wakrah' || e.id == 'rayyan' || e.id == 'doha'),
+          e.id == 'makkah' || e.id == 'dammam' || e.id == 'jeddah' || e.id == 'riyadh'),
     ];
 
     for (final e in prioritized) {
@@ -1261,12 +1144,12 @@ class GoogleMapsService {
               body: json.encode(<String, dynamic>{
                 'input': rawTrimmed,
                 'languageCode': isArQuery ? 'ar' : 'en',
-                'regionCode': 'qa',
+                'regionCode': 'sa',
                 'locationBias': <String, dynamic>{
                   'circle': <String, dynamic>{
                     'center': <String, double>{
-                      'latitude': 25.2854,
-                      'longitude': 51.5310,
+                      'latitude': 24.7136,
+                      'longitude': 46.6753,
                     },
                     'radius': 50000.0,
                   },
@@ -1293,7 +1176,7 @@ class GoogleMapsService {
               if (mainText.isEmpty) continue;
               final secondaryText =
                   (structured?['secondaryText']?['text'] ??
-                          (isArQuery ? 'قطر' : 'Qatar'))
+                          (isArQuery ? 'السعودية' : 'Saudi Arabia'))
                       .toString()
                       .trim();
               final coords = resolveCoordinates(mainText) ??
@@ -1328,7 +1211,7 @@ class GoogleMapsService {
           final legacyUri = Uri.parse(
             'https://maps.googleapis.com/maps/api/place/autocomplete/json?'
             'input=${Uri.encodeComponent(rawTrimmed)}&'
-            'components=country:qa&'
+            'components=country:sa&'
             'language=${isArQuery ? "ar" : "en"}&'
             'key=$activeKey',
           );
@@ -1347,7 +1230,7 @@ class GoogleMapsService {
                     (structured['main_text'] ?? p['description'] ?? '')
                         .toString();
                 final secondaryText =
-                    (structured['secondary_text'] ?? (isArQuery ? 'قطر' : 'Qatar'))
+                    (structured['secondary_text'] ?? (isArQuery ? 'السعودية' : 'Saudi Arabia'))
                         .toString();
                 final coords = resolveCoordinates(mainText);
                 return LocationSearchResult(
@@ -1398,7 +1281,7 @@ class GoogleMapsService {
             : '${entry.govEn} · ${entry.nameAr}';
         matches.add(
           LocationSearchResult(
-            placeId: 'qa_${entry.id}',
+            placeId: 'sa_${entry.id}',
             mainText: primary,
             secondaryText: secondary,
             latitude: entry.lat,
@@ -1552,7 +1435,7 @@ class GoogleMapsService {
             'https://maps.googleapis.com/maps/api/directions/json?'
             'origin=${Uri.encodeComponent(_qualifyPlaceQuery(origin))}&'
             'destination=${Uri.encodeComponent(_qualifyPlaceQuery(destination))}&'
-            'region=qa&'
+            'region=sa&'
             'language=ar&'
             'key=$activeKey',
           );
@@ -1628,7 +1511,7 @@ class GoogleMapsService {
               data['status'] == 'OK' &&
               data['results'] is List &&
               (data['results'] as List).isNotEmpty) {
-            return (data['results'][0]['formatted_address'] ?? 'قطر')
+            return (data['results'][0]['formatted_address'] ?? 'المملكة العربية السعودية')
                 .toString();
           }
         }
@@ -1760,26 +1643,26 @@ class GoogleMapsService {
       distanceKm: 24.0,
       durationMinutes: 26,
       polyline: '',
-      startAddress: origEntry?.govAr ?? (origin.trim().isEmpty ? 'الدوحة' : origin.trim()),
+      startAddress: origEntry?.govAr ?? (origin.trim().isEmpty ? 'الرياض' : origin.trim()),
       endAddress:
-          destEntry?.govAr ?? (destination.trim().isEmpty ? 'لوسيل' : destination.trim()),
-      originLat: origEntry?.lat ?? known?.lat ?? 25.2854,
-      originLng: origEntry?.lng ?? known?.lng ?? 51.5310,
-      destLat: destEntry?.lat ?? 25.4357,
-      destLng: destEntry?.lng ?? 51.4910,
+          destEntry?.govAr ?? (destination.trim().isEmpty ? 'جدة' : destination.trim()),
+      originLat: origEntry?.lat ?? known?.lat ?? 24.7136,
+      originLng: origEntry?.lng ?? known?.lng ?? 46.6753,
+      destLat: destEntry?.lat ?? 21.4858,
+      destLng: destEntry?.lng ?? 39.1925,
       corridorHighwayAr: corridor.ar,
       corridorHighwayEn: corridor.en,
       googleMapsDirectionsUrl: directionsUrl,
       polylinePoints: _buildCurvedPolylinePoints(
-        origEntry?.lat ?? 25.2854,
-        origEntry?.lng ?? 51.5310,
-        destEntry?.lat ?? 25.4357,
-        destEntry?.lng ?? 51.4910,
+        origEntry?.lat ?? 24.7136,
+        origEntry?.lng ?? 46.6753,
+        destEntry?.lat ?? 21.4858,
+        destEntry?.lng ?? 39.1925,
       ),
     );
   }
 
-  /// Dynamically selects the real expressway/corridor connecting [origin] and [destination].
+  /// Dynamically selects the real Saudi expressway/corridor connecting [origin] and [destination].
   static ({String ar, String en}) resolveCorridorHighway({
     required String origin,
     required String destination,
@@ -1791,100 +1674,104 @@ class GoogleMapsService {
     final zones = <String>{if (a != null) a.zoneCode, if (b != null) b.zoneCode};
     final ids = <String>{if (a != null) a.id, if (b != null) b.id};
 
-    // 1. GCC Cross-border / Abu Samra / Salwa International Highway
-    if (zones.contains('gcc') || ids.contains('abu_samra')) {
+    // 1. GCC Cross-border Expressways
+    if (zones.contains('gcc')) {
       return (
-        ar: 'طريق سلوى الدولي (طريق Q5 - معبر أبو سمرة)',
-        en: 'Salwa International Highway (Route Q5)',
+        ar: 'طريق الخليج الدولي (جسر الملك فهد / منفذ البطحاء)',
+        en: 'GCC International Highway (King Fahd Causeway / Al Batha)',
       );
     }
 
-    // 2. Western Corridor (Dukhan / Al Shahaniya)
-    if (zones.contains('west')) {
+    // 2. Riyadh <-> Eastern Province (Dammam / Al Khobar / Jubail / Al-Ahsa)
+    if (zones.contains('east') && (zones.contains('riyadh') || zones.contains('industrial') || zones.contains('qassim'))) {
       return (
-        ar: 'طريق دخان السريع (طريق Q3)',
-        en: 'Dukhan Highway (Route Q3)',
+        ar: 'طريق الرياض - الدمام السريع (طريق 40)',
+        en: 'Riyadh–Dammam Expressway (Route 40)',
       );
     }
 
-    // 3. Northern Coastal Corridor (Al Khor / Ras Laffan / Al Thakhira)
-    if (zones.contains('north_coast')) {
-      if (zones.contains('industrial') || zones.contains('south')) {
+    // 3. Eastern Province Coastal Corridor
+    if (zones.contains('east')) {
+      if (ids.contains('jubail')) {
         return (
-          ar: 'طريق المجد المداري / طريق الخور الساحلي',
-          en: 'Al Majd Orbital Hwy / Al Khor Coastal Rd',
+          ar: 'طريق الظهران - الجبيل السريع',
+          en: 'Dhahran–Jubail Expressway',
         );
       }
       return (
-        ar: 'طريق الخور الساحلي / طريق الشمال (طريق 1)',
-        en: 'Al Khor Coastal Rd / Al Shamal Hwy (Route 1)',
+        ar: 'طريق الملك فهد · محور الدمام والخبر',
+        en: 'King Fahd Rd · Dammam–Al Khobar Corridor',
       );
     }
 
-    // 4. Far North Corridor (Al Shamal / Al Ruwais / Umm Salal / Al Daayen)
+    // 4. Makkah / Jeddah <-> Madinah (Al Hijrah)
+    if (zones.contains('madinah') && zones.contains('west_hijaz')) {
+      return (
+        ar: 'طريق الهجرة السريع (مكة - المدينة المنورة)',
+        en: 'Al Hijrah Highway (Makkah–Madinah)',
+      );
+    }
+
+    // 5. Riyadh <-> Jeddah / Makkah / Taif
+    if (zones.contains('west_hijaz') && (zones.contains('riyadh') || zones.contains('industrial'))) {
+      return (
+        ar: 'طريق الرياض - الطائف - مكة السريع (طريق 40)',
+        en: 'Riyadh–Taif–Makkah Expressway (Route 40)',
+      );
+    }
+
+    // 6. Western Hijaz (Jeddah <-> Makkah / Taif)
+    if (zones.contains('west_hijaz')) {
+      return (
+        ar: 'طريق مكة - جدة السريع (طريق الحرمين)',
+        en: 'Makkah–Jeddah Expressway (Al Haramain Hwy)',
+      );
+    }
+
+    // 7. Riyadh <-> Qassim / Hail
+    if (zones.contains('qassim')) {
+      return (
+        ar: 'طريق الرياض - القصيم السريع (طريق 65)',
+        en: 'Riyadh–Qassim Expressway (Route 65)',
+      );
+    }
+
+    // 8. Northern Corridor (Tabuk / NEOM)
     if (zones.contains('north')) {
       return (
-        ar: 'طريق الشمال السريع (طريق Q1)',
-        en: 'Al Shamal Highway (Route Q1)',
+        ar: 'طريق تبوك - نيوم السريع (طريق 15)',
+        en: 'Tabuk–NEOM Highway (Route 15)',
       );
     }
 
-    // 5. Southern Corridor (Al Wakrah / Mesaieed / Hamad Port / Sealine)
+    // 9. Southern Corridor (Abha / Khamis Mushait / Jazan)
     if (zones.contains('south')) {
-      if (zones.contains('industrial') || zones.contains('salwa')) {
-        return (
-          ar: 'طريق المجد المداري / محور الوكرة ومسيعيد',
-          en: 'Al Majd Orbital / Al Wakrah Expressway',
-        );
-      }
       return (
-        ar: 'طريق الوكرة ومسيعيد السريع (طريق Q6)',
-        en: 'Al Wakrah & Mesaieed Expressway (Route Q6)',
+        ar: 'طريق الجنوب السريع · محور عسير (طريق 15)',
+        en: 'Southern Region Expressway · Asir (Route 15)',
       );
     }
 
-    // 6. Industrial Area & Salwa Road Logistics Corridor
-    if (zones.contains('industrial') || zones.contains('salwa')) {
-      if (zones.contains('lusail')) {
-        return (
-          ar: 'طريق الدوحة السريع / محور سلوى والمداري',
-          en: 'Doha Expressway / Salwa & Orbital Corridor',
-        );
-      }
-      return (
-        ar: 'طريق سلوى / محور المنطقة الصناعية',
-        en: 'Salwa Road / Industrial Area Expressway',
-      );
-    }
-
-    // 7. Hamad International Airport Corridor
+    // 10. Airport Corridor
     if (zones.contains('airport')) {
       return (
-        ar: 'محور صباح الأحمد / طريق مطار حمد الدولي',
-        en: 'Sabah Al Ahmad Corridor / HIA Expressway',
+        ar: 'طريق المطار السريع (محور الملك سلمان)',
+        en: 'Airport Expressway (King Salman Corridor)',
       );
     }
 
-    // 8. Lusail / The Pearl / Katara <-> Central Doha
-    if (zones.contains('lusail')) {
+    // 11. Riyadh 2nd Industrial City Corridor
+    if (zones.contains('industrial')) {
       return (
-        ar: 'طريق لوسيل السريع / محور الكورنيش',
-        en: 'Lusail Expressway / Corniche Corridor',
+        ar: 'طريق الخرج السريع · محور الصناعية الثانية',
+        en: 'Al Kharj Hwy · 2nd Industrial City Corridor',
       );
     }
 
-    // 9. Al Rayyan / Education City / Al Gharafa
-    if (zones.contains('rayyan')) {
-      return (
-        ar: 'طريق الريان السريع / محور خليفة أفينيو',
-        en: 'Al Rayyan Expressway / Khalifa Avenue',
-      );
-    }
-
-    // 10. Central Doha Urban Arterial
+    // 12. Central Riyadh Urban Arterial
     return (
-      ar: 'طريق الدوحة السريع (محور 22 فبراير)',
-      en: 'Doha Expressway (22 February Corridor)',
+      ar: 'طريق الملك فهد / الطريق الدائري الشمالي',
+      en: 'King Fahd Rd / Northern Ring Road',
     );
   }
 

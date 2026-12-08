@@ -22,7 +22,7 @@ enum AuthStatus {
 }
 
 class AuthProvider extends ChangeNotifier {
-  static final RegExp _qatarQidRegex = RegExp(r'^[0-9]{11}$');
+  static final RegExp _qatarQidRegex = RegExp(r'^[0-9]{10,11}$');
 
   static bool get _isLiveBackendMode =>
       AppEnvironment.isFirebaseRuntimeActive ||
@@ -70,7 +70,7 @@ class AuthProvider extends ChangeNotifier {
         _walletTransactions = <Map<String, dynamic>>[],
         _driverCarModel = _isLiveBackendMode ? '' : 'تويوتا كامري 2024',
         _driverCarColor = _isLiveBackendMode ? '' : 'أبيض لؤلؤي',
-        _driverPlateLetters = 'قطر',
+        _driverPlateLetters = 'أ ب ج',
         _driverPlateNumbers = _isLiveBackendMode ? '' : '482910';
 
   @visibleForTesting
@@ -93,7 +93,7 @@ class AuthProvider extends ChangeNotifier {
             List<Map<String, dynamic>>.from(walletTransactions),
         _driverCarModel = _isLiveBackendMode ? '' : 'تويوتا كامري 2024',
         _driverCarColor = _isLiveBackendMode ? '' : 'أبيض لؤلؤي',
-        _driverPlateLetters = 'قطر',
+        _driverPlateLetters = 'أ ب ج',
         _driverPlateNumbers = _isLiveBackendMode ? '' : '482910';
 
   IAuthRepository get _repo =>
@@ -253,14 +253,22 @@ class AuthProvider extends ChangeNotifier {
     _safeNotify();
   }
 
-  // Qatar mobile number validator: 8 digits starting with 3, 5, 6, or 7 (Ooredoo & Vodafone Qatar)
+  // Saudi mobile number validator: 9 digits starting with 5 (+966), with backward tolerance for 8-digit inputs
   static String? validateQatarPhone(String? value) {
     if (value == null || value.isEmpty) {
       return 'أدخل رقم الجوال';
     }
-    final regex = RegExp(r'^[3567][0-9]{7}$');
-    if (!regex.hasMatch(value)) {
-      return 'الرقم يجب أن يتكون من 8 أرقام ويبدأ بـ 3 أو 5 أو 6 أو 7';
+    var cleaned = value.trim().replaceAll(RegExp(r'[\s\-\(\)]'), '');
+    if (cleaned.startsWith('+966')) {
+      cleaned = cleaned.substring(4);
+    } else if (cleaned.startsWith('00966')) {
+      cleaned = cleaned.substring(5);
+    } else if (cleaned.length == 10 && cleaned.startsWith('05')) {
+      cleaned = cleaned.substring(1);
+    }
+    final regex = RegExp(r'^(?:5[0-9]{8}|[3567][0-9]{7})$');
+    if (!regex.hasMatch(cleaned)) {
+      return 'الرقم يجب أن يتكون من 9 أرقام ويبدأ بـ 5 (+966)';
     }
     return null;
   }
@@ -505,9 +513,9 @@ class AuthProvider extends ChangeNotifier {
             code: 'sms-provider-unavailable',
             suggestEmailFallback: true,
             messageAr:
-                'خدمة رسائل التحقق SMS (+974) غير مفعّلة في هذه البيئة حالياً. يرجى المتابعة بالبريد الإلكتروني وكلمة المرور.',
+                'خدمة رسائل التحقق SMS (+966) غير مفعّلة في هذه البيئة حالياً. يرجى المتابعة بالبريد الإلكتروني وكلمة المرور.',
             messageEn:
-                'SMS OTP (+974) is not configured in this environment. Please continue with Email & Password sign-in.',
+                'SMS OTP (+966) is not configured in this environment. Please continue with Email & Password sign-in.',
           );
           _lastError = _lastAuthException.toString();
         } else {
@@ -520,15 +528,17 @@ class AuthProvider extends ChangeNotifier {
     }
 
     final localCheck = validateQatarPhone(
-      cleanPhone.startsWith('+974') ? cleanPhone.substring(4) : cleanPhone,
+      cleanPhone.startsWith('+966')
+          ? cleanPhone.substring(4)
+          : (cleanPhone.startsWith('+974') ? cleanPhone.substring(4) : cleanPhone),
     );
     if (localCheck != null) {
       _lastAuthException = const AuthException(
         code: 'invalid-phone-number',
         messageAr:
-            'الرقم يجب أن يتكون من 8 أرقام ويبدأ بـ 3 أو 5 أو 6 أو 7 (+974).',
+            'الرقم يجب أن يتكون من 9 أرقام ويبدأ بـ 5 (+966).',
         messageEn:
-            'Phone must be 8 digits starting with 3, 5, 6, or 7 (+974).',
+            'Phone must be 9 digits starting with 5 (+966).',
       );
       _lastError = _lastAuthException.toString();
       _isLoading = false;
@@ -918,7 +928,7 @@ class AuthProvider extends ChangeNotifier {
   }) async {
     final qid = nationalId.trim();
     if (!_qatarQidRegex.hasMatch(qid)) {
-      _lastError = 'Qatar QID must be exactly 11 digits';
+      _lastError = 'Saudi National ID / Iqama must be 10 digits';
       _safeNotify();
       return false;
     }
@@ -1134,7 +1144,7 @@ class AuthProvider extends ChangeNotifier {
       'titleEn': tx.titleEn,
       'date': dateAr,
       'dateEn': dateEn,
-      'amount': '$sign$formattedVal ر.ق',
+      'amount': '$sign$formattedVal ر.س',
       'amountValue': isPositive ? absVal : -absVal,
       'isPositive': isPositive,
       'referenceNumber': tx.referenceNumber,
@@ -1144,10 +1154,10 @@ class AuthProvider extends ChangeNotifier {
 
   static PaymentMethodType parsePaymentMethodType(String raw) {
     final clean = raw.trim().toLowerCase();
-    if (clean.contains('fawran') || clean.contains('فورا')) {
+    if (clean.contains('mada') || clean.contains('مدى') || clean.contains('fawran') || clean.contains('فورا')) {
       return PaymentMethodType.fawran;
     }
-    if (clean.contains('qpay') || clean.contains('كيو') || clean.contains('هميان')) {
+    if (clean.contains('stc') || clean.contains('qpay') || clean.contains('كيو') || clean.contains('هميان')) {
       return PaymentMethodType.qpay;
     }
     if (clean.contains('skip') || clean.contains('apple') || clean.contains('سكيب')) {
@@ -1227,7 +1237,7 @@ class AuthProvider extends ChangeNotifier {
           'titleEn': 'Top-up - $methodEn',
           'date': 'الآن',
           'dateEn': 'Just now',
-          'amount': '+${amount.toStringAsFixed(0)} ر.ق',
+          'amount': '+${amount.toStringAsFixed(0)} ر.س',
           'amountValue': amount,
           'isPositive': true,
           'referenceNumber': ref,
@@ -1282,7 +1292,7 @@ class AuthProvider extends ChangeNotifier {
           'titleEn': 'Withdrawal to $destinationEn',
           'date': 'الآن',
           'dateEn': 'Just now',
-          'amount': '-${amount.toStringAsFixed(0)} ر.ق',
+          'amount': '-${amount.toStringAsFixed(0)} ر.س',
           'amountValue': -amount,
           'isPositive': false,
         });
@@ -1351,7 +1361,7 @@ class AuthProvider extends ChangeNotifier {
       'titleEn': 'Top-up - $methodEn',
       'date': 'الآن',
       'dateEn': 'Just now',
-      'amount': '+${amount.toStringAsFixed(0)} ر.ق',
+      'amount': '+${amount.toStringAsFixed(0)} ر.س',
       'amountValue': amount,
       'isPositive': true,
     });
@@ -1389,7 +1399,7 @@ class AuthProvider extends ChangeNotifier {
       'titleEn': 'Withdrawal to $destinationEn',
       'date': 'الآن',
       'dateEn': 'Just now',
-      'amount': '-${amount.toStringAsFixed(0)} ر.ق',
+      'amount': '-${amount.toStringAsFixed(0)} ر.س',
       'amountValue': -amount,
       'isPositive': false,
     });
@@ -1419,7 +1429,7 @@ class AuthProvider extends ChangeNotifier {
   void _resetDriverVehicleState() {
     _driverCarModel = _isLiveBackendMode ? '' : 'تويوتا كامري 2024';
     _driverCarColor = _isLiveBackendMode ? '' : 'أبيض لؤلؤي';
-    _driverPlateLetters = 'قطر';
+    _driverPlateLetters = 'أ ب ج';
     _driverPlateNumbers = _isLiveBackendMode ? '' : '482910';
     _driverSeatsCount = 3;
     _driverHasAC = true;

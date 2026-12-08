@@ -77,8 +77,8 @@ class AlertBanner extends StatelessWidget {
     if (displayMessage.contains('لقينا رحلة مطابقة لتنبيهك') ||
         displayMessage.contains('توفرت رحلة مطابقة لتنبيهك')) {
       displayMessage = isAr
-          ? 'توفرت رحلة مطابقة لتنبيهك: الدوحة ← الخور\n7:30 ص'
-          : 'Found a matching ride for your alert: Doha → Al Khor\n7:30 AM';
+          ? 'توفرت رحلة مطابقة لتنبيهك: الرياض ← الدمام\n7:30 ص'
+          : 'Found a matching ride for your alert: Riyadh → Dammam\n7:30 AM';
     } else if (displayMessage.contains('أنت في وضع غير متصل')) {
       displayMessage = isAr
           ? 'أنت في وضع غير متصل. النتائج المعروضة من آخر تحديث'

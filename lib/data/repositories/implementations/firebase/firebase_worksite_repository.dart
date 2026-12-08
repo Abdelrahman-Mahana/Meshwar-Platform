@@ -1444,7 +1444,7 @@ class FirebaseWorksiteRepository
         throw const WorksiteRepositoryException(
           code: 'permission-denied',
           messageAr:
-              'تقديم العروض متاح فقط للمزودين المعتمدين بالبطاقة القطرية (QID).',
+              'تقديم العروض متاح فقط للمزودين المعتمدين بالهوية الوطنية / الإقامة.',
           messageEn:
               'Provider profile must have approvalStatus == approved to submit offers.',
         );

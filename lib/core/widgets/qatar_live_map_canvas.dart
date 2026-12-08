@@ -174,49 +174,49 @@ class _QatarHub {
 }
 
 const List<_QatarHub> _qatarHubs = [
-  _QatarHub(id: 'shamal', nameAr: 'الشمال', nameEn: 'Al Shamal', nx: 0.45, ny: 0.14),
-  _QatarHub(id: 'khor', nameAr: 'الخور', nameEn: 'Al Khor', nx: 0.62, ny: 0.27, isPrimary: true),
-  _QatarHub(id: 'lusail', nameAr: 'لوسيل', nameEn: 'Lusail', nx: 0.61, ny: 0.43, isPrimary: true),
-  _QatarHub(id: 'doha', nameAr: 'الدوحة', nameEn: 'Doha', nx: 0.59, ny: 0.56, isPrimary: true),
-  _QatarHub(id: 'rayyan', nameAr: 'الريان', nameEn: 'Al Rayyan', nx: 0.42, ny: 0.55),
-  _QatarHub(id: 'airport', nameAr: 'مطار حمد', nameEn: 'HIA Airport', nx: 0.68, ny: 0.62, isCourierHub: true),
-  _QatarHub(id: 'industrial', nameAr: 'الصناعية', nameEn: 'Industrial', nx: 0.45, ny: 0.70, isCourierHub: true),
-  _QatarHub(id: 'wakrah', nameAr: 'الوكرة', nameEn: 'Al Wakrah', nx: 0.63, ny: 0.74, isPrimary: true),
-  _QatarHub(id: 'mesaieed', nameAr: 'مسيعيد', nameEn: 'Mesaieed', nx: 0.59, ny: 0.87),
-  _QatarHub(id: 'dukhan', nameAr: 'دخان', nameEn: 'Dukhan', nx: 0.19, ny: 0.56),
+  _QatarHub(id: 'tabuk', nameAr: 'تبوك', nameEn: 'Tabuk', nx: 0.22, ny: 0.16),
+  _QatarHub(id: 'dammam', nameAr: 'الدمام', nameEn: 'Dammam', nx: 0.76, ny: 0.36, isPrimary: true),
+  _QatarHub(id: 'qassim', nameAr: 'القصيم', nameEn: 'Qassim', nx: 0.48, ny: 0.31, isPrimary: true),
+  _QatarHub(id: 'riyadh', nameAr: 'الرياض', nameEn: 'Riyadh', nx: 0.58, ny: 0.48, isPrimary: true),
+  _QatarHub(id: 'madinah', nameAr: 'المدينة', nameEn: 'Madinah', nx: 0.28, ny: 0.44),
+  _QatarHub(id: 'airport', nameAr: 'مطار الملك خالد', nameEn: 'RUH Airport', nx: 0.65, ny: 0.42, isCourierHub: true),
+  _QatarHub(id: 'industrial', nameAr: 'الصناعية الثانية', nameEn: '2nd Industrial', nx: 0.62, ny: 0.58, isCourierHub: true),
+  _QatarHub(id: 'jeddah', nameAr: 'جدة', nameEn: 'Jeddah', nx: 0.21, ny: 0.64, isPrimary: true),
+  _QatarHub(id: 'makkah', nameAr: 'مكة المكرمة', nameEn: 'Makkah', nx: 0.31, ny: 0.67, isPrimary: true),
+  _QatarHub(id: 'abha', nameAr: 'أبها', nameEn: 'Abha', nx: 0.42, ny: 0.85),
 ];
 
 _QatarHub _resolveHub(String? rawCity, {required _QatarHub fallback}) {
   if (rawCity == null || rawCity.trim().isEmpty) return fallback;
   final q = rawCity.toLowerCase();
-  if (q.contains('خور') || q.contains('khor') || q.contains('ذخيرة') || q.contains('لفان') || q.contains('laffan') || q.contains('سميسمة')) {
+  if (q.contains('دمام') || q.contains('dammam') || q.contains('خبر') || q.contains('khobar') || q.contains('ظهران') || q.contains('dhahran') || q.contains('جبيل') || q.contains('jubail') || q.contains('أحساء') || q.contains('احساء') || q.contains('ahsa')) {
     return _qatarHubs[1];
   }
-  if (q.contains('لوسيل') || q.contains('lusail') || q.contains('الضعاين') || q.contains('daayen') || q.contains('اللؤلؤة') || q.contains('pearl') || q.contains('كتارا') || q.contains('katara') || q.contains('أم صلال') || q.contains('umm salal')) {
+  if (q.contains('قصيم') || q.contains('qassim') || q.contains('بريدة') || q.contains('buraydah') || q.contains('حائل') || q.contains('hail')) {
     return _qatarHubs[2];
   }
-  if (q.contains('مطار') || q.contains('airport') || q.contains('hia') || q.contains('مطار حمد')) {
+  if (q.contains('مطار') || q.contains('airport') || q.contains('ruh') || q.contains('خالد')) {
     return _qatarHubs[5];
   }
-  if (q.contains('صناعية') || q.contains('industrial') || q.contains('سلوى') || q.contains('salwa') || q.contains('أبو سمرة') || q.contains('abu samra')) {
+  if (q.contains('صناعية') || q.contains('industrial') || q.contains('خرج') || q.contains('kharj')) {
     return _qatarHubs[6];
   }
-  if (q.contains('مسيعيد') || q.contains('mesaieed') || q.contains('ميناء حمد') || q.contains('hamad port') || q.contains('سيلين') || q.contains('sealine')) {
+  if (q.contains('مكة') || q.contains('مكه') || q.contains('makkah') || q.contains('mecca') || q.contains('طائف') || q.contains('taif')) {
     return _qatarHubs[8];
   }
-  if (q.contains('وكرة') || q.contains('wakrah') || q.contains('وكير')) {
+  if (q.contains('جدة') || q.contains('جده') || q.contains('jeddah')) {
     return _qatarHubs[7];
   }
-  if (q.contains('دخان') || q.contains('الشيحانية') || q.contains('dukhan') || q.contains('shahaniya')) {
+  if (q.contains('أبها') || q.contains('ابها') || q.contains('abha') || q.contains('خميس') || q.contains('جازان') || q.contains('عسير')) {
     return _qatarHubs[9];
   }
-  if (q.contains('الشمال') || q.contains('shamal') || q.contains('الرويس') || q.contains('ruwais')) {
+  if (q.contains('تبوك') || q.contains('tabuk') || q.contains('نيوم') || q.contains('neom')) {
     return _qatarHubs[0];
   }
-  if (q.contains('ريان') || q.contains('التعليمية') || q.contains('rayyan') || q.contains('education') || q.contains('غرافة') || q.contains('gharafa')) {
+  if (q.contains('مدينة') || q.contains('مدينه') || q.contains('madinah') || q.contains('medina') || q.contains('ينبع') || q.contains('yanbu')) {
     return _qatarHubs[4];
   }
-  if (q.contains('الدوحة') || q.contains('مشيرب') || q.contains('السد') || q.contains('الدفنة') || q.contains('doha') || q.contains('msheireb') || q.contains('west bay') || q.contains('وقود') || q.contains('woqod') || q.contains('مترو') || q.contains('metro')) {
+  if (q.contains('رياض') || q.contains('riyadh') || q.contains('كافد') || q.contains('kafd') || q.contains('درعية') || q.contains('diriyah') || q.contains('عليا') || q.contains('olaya')) {
     return _qatarHubs[3];
   }
   return fallback;
@@ -561,7 +561,7 @@ class _QatarLiveMapPainter extends CustomPainter {
     if (showHubLabels) {
       final hubsToDraw = isCompact
           ? _qatarHubs.where((e) => e.isPrimary || e.id == fromHub.id || e.id == toHub.id).toList()
-          : _qatarHubs.where((e) => e.id != 'airport' && e.id != 'shamal').toList();
+          : _qatarHubs.where((e) => e.id != 'airport' && e.id != 'tabuk').toList();
 
       for (final hub in hubsToDraw) {
         final pos = hubOffset(hub);

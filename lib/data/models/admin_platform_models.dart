@@ -289,7 +289,7 @@ class AdminEscrowLedgerItem {
   final double receiptCapQar;
   final double actualReceiptQar;
   final double platformCommissionQar;
-  final String paymentRail; // 'Fawran', 'QPay', 'SkipCash', 'Apple Pay', 'Wallet'
+  final String paymentRail; // 'Mada', 'STC Pay', 'Apple Pay', 'Bank Transfer', 'Cash'
   final bool hasReceiptPhoto;
   final bool receiptApproved;
   final String otpCode;
@@ -406,7 +406,7 @@ class AdminEscrowLedgerItem {
       actualReceiptQar: (json['actualReceiptQar'] as num?)?.toDouble() ?? 0,
       platformCommissionQar:
           (json['platformCommissionQar'] as num?)?.toDouble() ?? 0,
-      paymentRail: (json['paymentRail'] ?? 'Fawran').toString(),
+      paymentRail: (json['paymentRail'] ?? 'Mada').toString(),
       hasReceiptPhoto: json['hasReceiptPhoto'] as bool? ?? false,
       receiptApproved: json['receiptApproved'] as bool? ?? false,
       otpCode: (json['otpCode'] ?? '0000').toString(),
@@ -662,9 +662,9 @@ class AdminBroadcastBanner {
     this.isEnabled = false,
     this.severity = 'info',
     this.messageAr =
-        'شبكة مشوار قطر تعمل الآن عبر 8 بلديات مع حماية الضمان المالي المزدوج وفاتورة المحل الحية.',
+        'شبكة مشوار السعودية تعمل الآن عبر مدن المملكة مع حماية التحقق المزدوج وفاتورة المحل الحية.',
     this.messageEn =
-        'MASHWAR Qatar network live across 8 municipalities with Bilateral Escrow & live receipt verification.',
+        'MASHWAR Saudi Arabia network live across KSA regions with Bilateral OTP Protection & live receipt verification.',
   });
 
   static String normalizeSeverity(String raw) {

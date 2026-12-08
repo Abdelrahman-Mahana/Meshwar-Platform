@@ -21,10 +21,15 @@ class AppColors {
   static const Color emerald = Color(0xFF1B7F79);
   static const Color emeraldSurface = Color(0xFFE8F5F3);
 
+  // Saudi Arabia Royal Brand Accent Tokens (KSA)
+  static const Color saudiGreen = Color(0xFF006C35); // الأخضر السعودي الملكي
+  static const Color saudiGreenDark = Color(0xFF004D26); // أخضر سعودي داكن للتدرجات
+  static const Color saudiGreenSurface = Color(0xFFE8F5EE); // خلفية خضراء سعودية ناعمة
+
   // Legacy Regional & Trust Tokens (kept for backward compatibility)
-  static const Color qatarMaroon = Color(0xFF8A1538); // العنابي القطري (الأدعم)
-  static const Color qatarMaroonDark = Color(0xFF5C0E26); // عنابي داكن للتدرجات
-  static const Color qatarMaroonSurface = Color(0xFFFDF2F5); // خلفية عنابية ناعمة
+  static const Color qatarMaroon = Color(0xFF006C35); // Aligned to Saudi Royal Emerald
+  static const Color qatarMaroonDark = Color(0xFF004D26); // أخضر داكن للتدرجات
+  static const Color qatarMaroonSurface = Color(0xFFE8F5EE); // خلفية خضراء ناعمة
   static const Color escrowGreen = Color(0xFF0F766E); // أخضر الضمان المالي
   static const Color escrowSurface = Color(0xFFECFDF5); // خلفية ضمان مشوار الآمن
 

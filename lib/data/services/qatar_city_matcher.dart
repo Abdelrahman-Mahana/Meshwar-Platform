@@ -1,4 +1,4 @@
-/// Shared Qatar municipality, city, and logistics hub alias matcher.
+/// Shared Saudi Arabia (KSA) region, city, and logistics hub alias matcher.
 ///
 /// Used across [RidesProvider], [BoardProvider], and [AlertsProvider] to ensure
 /// consistent bilingual (Arabic/English) corridor and alert matching.
@@ -6,41 +6,58 @@ class QatarCityMatcher {
   QatarCityMatcher._();
 
   static const Map<String, List<String>> cityAliases = {
-    'الدوحة': [
-      'doha',
-      'الدوحة',
-      'مشيرب',
-      'الخليج الغربي',
-      'west bay',
-      'msheireb',
+    'الرياض': [
+      'riyadh',
+      'الرياض',
+      'العليا',
+      'الملز',
+      'olaya',
+      'malaz',
+      'وسط الرياض',
     ],
-    'لوسيل': ['lusail', 'لوسيل', 'marina'],
-    'الخور': ['al khor', 'alkhor', 'khor', 'الخور'],
-    'الوكرة': ['al wakrah', 'wakrah', 'الوكرة'],
-    'الريان': ['al rayyan', 'rayyan', 'الريان'],
-    'المنطقة الصناعية': [
-      'industrial area',
+    'كافد': ['kafd', 'كافد', 'مركز الملك عبدالله المالي'],
+    'الدرعية': ['diriyah', 'الدرعية', 'بجيري'],
+    'الصناعية الثانية': [
+      '2nd industrial city',
+      'second industrial',
       'industrial',
-      'المنطقة الصناعية',
+      'الصناعية الثانية',
       'الصناعية',
+      'المنطقة الصناعية',
     ],
-    'دخان': ['dukhan', 'دخان'],
-    'مسيعيد': ['mesaieed', 'مسيعيد'],
-    'أم صلال': ['umm salal', 'أم صلال', 'ام صلال'],
-    'الضعاين': ['al daayen', 'daayen', 'الضعاين'],
-    'الشمال': ['al shamal', 'shamal', 'الشمال'],
-    'رأس لفان': ['ras laffan', 'رأس لفان', 'راس لفان'],
-    'المدينة التعليمية': ['education city', 'المدينة التعليمية'],
-    'مطار حمد الدولي': [
-      'hamad international airport',
-      'hia',
-      'airport',
-      'مطار حمد الدولي',
+    'جدة': ['jeddah', 'جدة', 'جده', 'الكورنيش', 'أبحر'],
+    'مكة المكرمة': ['makkah', 'mecca', 'مكة المكرمة', 'مكة', 'مكه'],
+    'المدينة المنورة': ['madinah', 'medina', 'المدينة المنورة', 'المدينة'],
+    'الدمام': ['dammam', 'الدمام', 'الشرقية'],
+    'الخبر': ['al khobar', 'khobar', 'الخبر'],
+    'الظهران': ['dhahran', 'الظهران', 'أرامكو'],
+    'الجبيل': ['jubail', 'الجبيل', 'الجبيل الصناعية'],
+    'الأحساء': ['al-ahsa', 'ahsa', 'hofuf', 'الأحساء', 'الاحساء', 'الهفوف'],
+    'الطائف': ['taif', 'الطائف', 'الطايف'],
+    'القصيم': ['qassim', 'buraydah', 'القصيم', 'بريدة', 'عنيزة'],
+    'أبها': ['abha', 'أبها', 'ابها', 'خميس مشيط', 'عسير'],
+    'تبوك': ['tabuk', 'تبوك'],
+    'نيوم': ['neom', 'نيوم', 'ذا لاين'],
+    'ينبع': ['yanbu', 'ينبع', 'ينبع الصناعية'],
+    'حائل': ['hail', 'حائل', 'حايل'],
+    'مطار الملك خالد الدولي': [
+      'king khalid international airport',
+      'ruh',
+      'riyadh airport',
+      'مطار الملك خالد الدولي',
+      'مطار الرياض',
       'المطار',
+    ],
+    'مطار الملك عبدالعزيز الدولي': [
+      'king abdulaziz international airport',
+      'jed',
+      'jeddah airport',
+      'مطار الملك عبدالعزيز الدولي',
+      'مطار جدة',
     ],
   };
 
-  /// Checks whether two city strings refer to the same canonical Qatar city/area.
+  /// Checks whether two city strings refer to the same canonical Saudi city/area.
   static bool areCitiesEquivalent(String a, String b) {
     final cleanA = a.trim().toLowerCase();
     final cleanB = b.trim().toLowerCase();

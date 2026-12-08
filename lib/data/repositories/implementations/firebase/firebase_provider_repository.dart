@@ -225,9 +225,9 @@ class _FirestoreProviderStore
 
 /// Production Cloud Firestore + Cloud Functions implementation of [IProviderRepository].
 class FirebaseProviderRepository implements IProviderRepository {
-  static final RegExp _qatarQidRegex = RegExp(r'^[0-9]{11}$');
+  static final RegExp _qatarQidRegex = RegExp(r'^[0-9]{10,11}$');
   static final RegExp _phoneRegex =
-      RegExp(r'^(?:\+?974)?[3567][0-9]{7}$|^\+?[0-9\s-]{10,20}$');
+      RegExp(r'^(?:(?:\+?966|0)?5[0-9]{8}|(?:\+?974)?[3567][0-9]{7})$|^\+?[0-9\s-]{10,20}$');
 
   final Future<String?> Function() _currentUidProvider;
   final FirebaseFunctionsCallableClient _functionsClient;
@@ -338,8 +338,8 @@ class FirebaseProviderRepository implements IProviderRepository {
     if (!_phoneRegex.hasMatch(phone)) {
       throw const WorksiteRepositoryException(
         code: 'invalid-argument',
-        messageAr: 'أدخل رقم جوال قطري صحيح.',
-        messageEn: 'Valid Qatar mobile phone number is required.',
+        messageAr: 'أدخل رقم جوال سعودي صحيح.',
+        messageEn: 'Valid Saudi mobile phone number is required.',
       );
     }
     if (vehicleType.isEmpty || vehicleType.length > 80) {
@@ -433,8 +433,8 @@ class FirebaseProviderRepository implements IProviderRepository {
     if (!_qatarQidRegex.hasMatch(cleanQid)) {
       throw const WorksiteRepositoryException(
         code: 'invalid-argument',
-        messageAr: 'البطاقة الشخصية القطرية (QID) يجب أن تتكون من 11 رقماً.',
-        messageEn: 'Qatar QID must be exactly 11 numeric digits.',
+        messageAr: 'رقم الهوية الوطنية / الإقامة يجب أن يتكون من 10 أرقام.',
+        messageEn: 'Saudi National ID / Iqama must be 10 numeric digits.',
       );
     }
     if (!_isValidMvpUrl(cleanFront) ||
@@ -443,7 +443,7 @@ class FirebaseProviderRepository implements IProviderRepository {
       throw const WorksiteRepositoryException(
         code: 'invalid-argument',
         messageAr:
-            'روابط صور البطاقة القطرية (والسيلفي إن أُضيفت) يجب أن تكون بصيغة HTTPS أو GS صالحة.',
+            'روابط صور الهوية الوطنية / الإقامة (والسيلفي إن أُضيفت) يجب أن تكون بصيغة HTTPS أو GS صالحة.',
         messageEn:
             'Valid HTTPS/HTTP/GS URLs are required for QID front, back, and optional selfie.',
       );

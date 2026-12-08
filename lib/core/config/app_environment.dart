@@ -1,4 +1,4 @@
-/// Environment & MVP Feature Configuration for MASHWAR Qatar Pilot.
+/// Environment & MVP Feature Configuration for MASHWAR Saudi Arabia (KSA).
 ///
 /// Controlled via compile-time `--dart-define` values:
 /// - `APP_ENV=development|staging|production` (default: `development`)
@@ -202,8 +202,8 @@ class AppEnvironment {
   // Platform Scope, Settlement & Legal Notices
   // ---------------------------------------------------------------------------
 
-  static const String pilotCountryCode = 'QA';
-  static const String pilotCurrencyCode = 'QAR';
+  static const String pilotCountryCode = 'SA';
+  static const String pilotCurrencyCode = 'SAR';
 
   static const String pilotScopeDisclaimerEn =
       'Platform Scope: MASHWAR is an international 3-service mobility, parcel, '

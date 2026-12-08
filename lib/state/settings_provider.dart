@@ -62,7 +62,7 @@ class SettingsProvider extends ChangeNotifier with WidgetsBindingObserver {
     try {
       final binding = WidgetsBinding.instance;
       // In Flutter test runners where platformDispatcher defaults to en_US,
-      // maintain Arabic as the default test harness baseline matching MASHWAR Qatar market
+      // maintain Arabic as the default test harness baseline matching MASHWAR Saudi Arabia market
       if (binding.runtimeType.toString().contains('Test')) {
         return const Locale('ar', 'QA');
       }

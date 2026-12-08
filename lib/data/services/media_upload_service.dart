@@ -527,7 +527,7 @@ class MediaUploadService {
       final normalizedPath =
           storagePath.startsWith('/') ? storagePath : '/$storagePath';
       return MediaUploadResult(
-        downloadUrl: 'https://storage.mashwar.qa$normalizedPath',
+        downloadUrl: 'https://storage.mashwar.sa$normalizedPath',
         storagePath: normalizedPath,
         fileName: cleanFileName,
         mimeType: validatedMime,

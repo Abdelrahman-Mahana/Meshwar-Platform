@@ -119,7 +119,7 @@ class AdminDriverVerificationRequest {
     required this.carModel,
     required this.carPlate,
     required this.licenseExpiryDate,
-    this.qidMasked = '294•••••812',
+    this.qidMasked = '109••••746',
     this.nationalId,
     this.idFrontImage,
     this.idBackImage,
@@ -164,7 +164,7 @@ class AdminUserItem {
     this.currentStrikeReason,
     this.internalNotes,
     this.walletBalanceQar = 450.0,
-    this.qidStatus = 'QID موثق',
+    this.qidStatus = 'هوية وطنية موثقة',
     this.idFrontImage,
     this.idBackImage,
     this.selfieImage,
@@ -905,17 +905,17 @@ class _FirebaseAdminBackendGateway implements AdminBackendGateway {
           ? 'Your MASHWAR Provider KYC is approved!'
           : 'Provider KYC Review Update',
       body: isApproved
-          ? 'يمكنك الآن تقديم عروضك وتنفيذ طلبات التوريد الميداني عبر قطر.'
+          ? 'يمكنك الآن تقديم عروضك وتنفيذ طلبات التوريد الميداني عبر السعودية.'
           : (cleanReason.isNotEmpty
               ? 'السبب: $cleanReason'
-              : 'يرجى مراجعة بيانات البطاقة القطرية وإعادة التقديم.'),
+              : 'يرجى مراجعة بيانات الهوية الوطنية / الإقامة وإعادة التقديم.'),
       bodyAr: isApproved
-          ? 'يمكنك الآن تقديم عروضك وتنفيذ طلبات التوريد الميداني عبر قطر.'
+          ? 'يمكنك الآن تقديم عروضك وتنفيذ طلبات التوريد الميداني عبر السعودية.'
           : (cleanReason.isNotEmpty
               ? 'السبب: $cleanReason'
-              : 'يرجى مراجعة بيانات البطاقة القطرية وإعادة التقديم.'),
+              : 'يرجى مراجعة بيانات الهوية الوطنية / الإقامة وإعادة التقديم.'),
       bodyEn: isApproved
-          ? 'You can now submit offers and fulfill worksite supply orders across Qatar.'
+          ? 'You can now submit offers and fulfill worksite supply orders across Saudi Arabia.'
           : (cleanReason.isNotEmpty
               ? 'Reason: $cleanReason'
               : 'Please review your QID documents and resubmit.'),
@@ -1127,7 +1127,7 @@ class AdminProvider extends ChangeNotifier {
         _activeRole = role,
         _isDarkMode = isDarkMode,
         _staffUid = loggedIn ? 'test_admin_uid' : null,
-        _staffEmail = loggedIn ? 'test.admin@mashwar.qa' : null,
+        _staffEmail = loggedIn ? 'test.admin@mashwar.sa' : null,
         _staffName = loggedIn ? 'Test Admin Staff' : null {
     _worksiteProviders = worksiteProviders != null
         ? List<AdminWorksiteProviderRecord>.from(worksiteProviders)
@@ -1765,7 +1765,7 @@ class AdminProvider extends ChangeNotifier {
     if (_isLiveProductionMetrics) {
       final verified = _users
           .where((u) =>
-              u.qidStatus == 'QID موثق' ||
+              u.qidStatus == 'هوية وطنية موثقة' ||
               (_userMetaById[u.id]?['isVerified'] == true))
           .length;
       return isAr ? '$verified موثّق بالـ QID' : '$verified QID verified';
@@ -2023,11 +2023,11 @@ class AdminProvider extends ChangeNotifier {
     AdminDriverVerificationRequest(
       id: 'req_1',
       driverName: 'مريم العطية',
-      governorate: 'بلدية الدوحة',
+      governorate: 'منطقة الرياض',
       submittedAt: 'أمس 3:10 م',
       durationText: '27 ساعة',
       carModel: 'لكزس RX · أسود',
-      carPlate: 'قطر 482910',
+      carPlate: 'أ ب ج 4829',
       licenseExpiryDate: '15 يوليو 2027',
       qidMasked: '291•••••408',
       status: 'قيد المراجعة',
@@ -2035,11 +2035,11 @@ class AdminProvider extends ChangeNotifier {
     AdminDriverVerificationRequest(
       id: 'req_2',
       driverName: 'حمد الكواري',
-      governorate: 'بلدية الخور والذخيرة',
+      governorate: 'منطقة المدينة المنورة',
       submittedAt: 'اليوم 9:40 ص',
       durationText: '4 ساعات',
       carModel: 'تويوتا كامري · أبيض لؤلؤي',
-      carPlate: 'قطر 615304',
+      carPlate: 'السعودية 615304',
       licenseExpiryDate: '12 مارس 2028',
       qidMasked: '288•••••119',
       status: 'قيد المراجعة',
@@ -2047,11 +2047,11 @@ class AdminProvider extends ChangeNotifier {
     AdminDriverVerificationRequest(
       id: 'req_3',
       driverName: 'جاسم المري',
-      governorate: 'بلدية الوكرة',
+      governorate: 'المنطقة الشرقية',
       submittedAt: 'اليوم 11:05 ص',
       durationText: '3 ساعات',
       carModel: 'نيسان باترول · رمادي',
-      carPlate: 'قطر 209871',
+      carPlate: 'ك ل م 2098',
       licenseExpiryDate: '20 نوفمبر 2027',
       qidMasked: '293•••••772',
       status: 'قيد المراجعة',
@@ -2059,11 +2059,11 @@ class AdminProvider extends ChangeNotifier {
     AdminDriverVerificationRequest(
       id: 'req_4',
       driverName: 'راشد النعيمي',
-      governorate: 'بلدية الريان',
+      governorate: 'منطقة مكة المكرمة',
       submittedAt: '3 نوفمبر 2:00 م',
       durationText: 'معتمد',
       carModel: 'تويوتا لاندكروزر · فضي',
-      carPlate: 'قطر 774120',
+      carPlate: 'السعودية 774120',
       licenseExpiryDate: '10 أغسطس 2027',
       qidMasked: '285•••••304',
       status: 'مقبولة',
@@ -2071,16 +2071,16 @@ class AdminProvider extends ChangeNotifier {
     AdminDriverVerificationRequest(
       id: 'req_5',
       driverName: 'فيصل الدوسري',
-      governorate: 'بلدية الضعاين',
+      governorate: 'منطقة عسير',
       submittedAt: '2 نوفمبر 5:15 م',
       durationText: 'مرفوض',
       carModel: 'ميتسوبيشي أوتلاندر · أزرق',
-      carPlate: 'قطر 339105',
+      carPlate: 'السعودية 339105',
       licenseExpiryDate: '5 يناير 2026',
       qidMasked: '297•••••615',
       status: 'مرفوضة',
       rejectionReason: 'صورة غير واضحة',
-      rejectionNote: 'صورة رخصة القيادة القطرية غير واضحة، يرجى إعادة التصوير في إضاءة جيدة.',
+      rejectionNote: 'صورة رخصة القيادة الالسعوديةية غير واضحة، يرجى إعادة التصوير في إضاءة جيدة.',
     ),
   ];
 
@@ -2136,7 +2136,7 @@ class AdminProvider extends ChangeNotifier {
       rideCount: 12,
       strikesCount: 0,
       walletBalanceQar: 640.0,
-      qidStatus: 'QID موثق',
+      qidStatus: 'هوية وطنية موثقة',
     ),
     AdminUserItem(
       id: 'user_2',
@@ -2149,7 +2149,7 @@ class AdminProvider extends ChangeNotifier {
       rideCount: 6,
       strikesCount: 0,
       walletBalanceQar: 290.0,
-      qidStatus: 'QID موثق',
+      qidStatus: 'هوية وطنية موثقة',
     ),
     AdminUserItem(
       id: 'user_3',
@@ -2364,7 +2364,7 @@ class AdminProvider extends ChangeNotifier {
     final prevRole = idx != -1 ? _users[idx].role : 'راكب';
 
     if (idx != -1) {
-      _users[idx].qidStatus = 'QID موثق';
+      _users[idx].qidStatus = 'هوية وطنية موثقة';
       _users[idx].role = 'راكب وسائق';
       notifyListeners();
     }
@@ -2396,13 +2396,13 @@ class AdminProvider extends ChangeNotifier {
           titleAr: 'تم توثيق حسابك بنجاح في مشوار!',
           titleEn: 'Your MASHWAR account is now verified!',
           body: cleanReason.isNotEmpty
-              ? 'تم اعتماد توثيق هويتك القطرية ($cleanReason).'
-              : 'حسابك موثّق الآن بالبطاقة القطرية (QID) ويمكنك استخدام جميع الخدمات.',
+              ? 'تم اعتماد توثيق هويتك الالسعوديةية ($cleanReason).'
+              : 'حسابك موثّق الآن بالهوية الوطنية / الإقامة ويمكنك استخدام جميع الخدمات.',
           bodyAr: cleanReason.isNotEmpty
-              ? 'تم اعتماد توثيق هويتك القطرية ($cleanReason).'
-              : 'حسابك موثّق الآن بالبطاقة القطرية (QID) ويمكنك استخدام جميع الخدمات.',
+              ? 'تم اعتماد توثيق هويتك الالسعوديةية ($cleanReason).'
+              : 'حسابك موثّق الآن بالهوية الوطنية / الإقامة ويمكنك استخدام جميع الخدمات.',
           bodyEn: cleanReason.isNotEmpty
-              ? 'Your Qatar ID verification has been approved ($cleanReason).'
+              ? 'Your National ID / Iqama verification has been approved ($cleanReason).'
               : 'Your account is now QID verified with full platform access.',
           targetRoute: '/account',
         );
@@ -2421,7 +2421,7 @@ class AdminProvider extends ChangeNotifier {
       action: 'توثيق مستخدم إدارياً',
       target: 'مستخدم: $userName',
       beforeAfter:
-          '$prevQid ← QID موثق${cleanReason.isNotEmpty ? ' ($cleanReason)' : ''}',
+          '$prevQid ← هوية وطنية موثقة${cleanReason.isNotEmpty ? ' ($cleanReason)' : ''}',
     );
     notifyListeners();
     return true;
@@ -2436,7 +2436,7 @@ class AdminProvider extends ChangeNotifier {
     final cleanReason = _clampText(reason ?? '', 500);
     final idx = _users.indexWhere((u) => u.id == cleanUid);
     final userName = idx != -1 ? _users[idx].fullName : cleanUid;
-    final prevQid = idx != -1 ? _users[idx].qidStatus : 'QID موثق';
+    final prevQid = idx != -1 ? _users[idx].qidStatus : 'هوية وطنية موثقة';
     final prevRole = idx != -1 ? _users[idx].role : 'راكب وسائق';
 
     if (idx != -1) {
@@ -2570,7 +2570,7 @@ class AdminProvider extends ChangeNotifier {
     _recordAudit(
       action: 'تعديل رصيد محفظة',
       target: 'مستخدم: ${user.fullName}',
-      beforeAfter: '${prev.toStringAsFixed(0)} ر.ق ← ${next.toStringAsFixed(0)} ر.ق ($reason)',
+      beforeAfter: '${prev.toStringAsFixed(0)} ر.س ← ${next.toStringAsFixed(0)} ر.س ($reason)',
     );
     if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
       unawaited(
@@ -2590,38 +2590,38 @@ class AdminProvider extends ChangeNotifier {
     AdminRideItem(
       id: '#T-1021',
       driver: 'حمد الكواري',
-      route: 'الدوحة ← الخور',
+      route: 'الرياض ← الدمام',
       time: '6 نوفمبر 7:30 ص',
       seats: '2 / 3',
       status: 'منشورة',
-      governorate: 'بلدية الدوحة',
+      governorate: 'منطقة الرياض',
     ),
     AdminRideItem(
       id: '#T-1020',
       driver: 'جاسم المري',
-      route: 'الدوحة ← الوكرة',
+      route: 'جدة ← مكة المكرمة',
       time: '7 نوفمبر 9:00 ص',
       seats: '0 / 3',
       status: 'مكتملة الحجز',
-      governorate: 'بلدية الوكرة',
+      governorate: 'المنطقة الشرقية',
     ),
     AdminRideItem(
       id: '#T-1018',
       driver: 'مريم العطية',
-      route: 'الدوحة ← دخان',
+      route: 'الرياض ← جدة',
       time: '5 نوفمبر 4:00 م',
       seats: '1 / 4',
       status: 'ملغاة',
-      governorate: 'بلدية الشيحانية',
+      governorate: 'منطقة حائل',
     ),
     AdminRideItem(
       id: '#T-1015',
       driver: 'راشد النعيمي',
-      route: 'المنطقة الصناعية ← مسيعيد',
+      route: 'الصناعية الثانية ← الجبيل',
       time: 'اليوم 6:00 م',
       seats: '3 / 4',
       status: 'جارية',
-      governorate: 'بلدية الريان',
+      governorate: 'منطقة مكة المكرمة',
     ),
   ];
 
@@ -2632,34 +2632,34 @@ class AdminProvider extends ChangeNotifier {
       id: '#B-3012',
       passenger: 'عبدالرحمن المهنا',
       driver: 'حمد الكواري',
-      route: 'الدوحة ← الخور',
+      route: 'الرياض ← الدمام',
       time: '6 نوفمبر 7:30 ص',
       seats: 1,
       fare: 35.0,
       status: 'مؤكد',
-      governorate: 'بلدية الدوحة',
+      governorate: 'منطقة الرياض',
     ),
     AdminBookingItem(
       id: '#B-3011',
       passenger: 'نورة السليطي',
       driver: 'جاسم المري',
-      route: 'الدوحة ← الوكرة',
+      route: 'جدة ← مكة المكرمة',
       time: '7 نوفمبر 9:00 ص',
       seats: 2,
       fare: 50.0,
       status: 'مؤكد',
-      governorate: 'بلدية الوكرة',
+      governorate: 'المنطقة الشرقية',
     ),
     AdminBookingItem(
       id: '#B-3009',
       passenger: 'طلال المناعي',
       driver: 'مريم العطية',
-      route: 'الدوحة ← دخان',
+      route: 'الرياض ← جدة',
       time: '5 نوفمبر 4:00 م',
       seats: 1,
       fare: 45.0,
       status: 'ملغى',
-      governorate: 'بلدية الشيحانية',
+      governorate: 'منطقة حائل',
     ),
   ];
 
@@ -2671,36 +2671,36 @@ class AdminProvider extends ChangeNotifier {
       sender: 'طلال المناعي',
       receiver: 'سارة المالك',
       driver: 'حمد الكواري',
-      route: 'الدوحة ← الخور',
+      route: 'الرياض ← الدمام',
       item: 'أوراق ومستندات (صغير)',
       fee: 20.0,
       pin: '4821',
       status: 'تم التسليم',
-      governorate: 'بلدية الدوحة',
+      governorate: 'منطقة الرياض',
     ),
     AdminParcelItem(
       id: '#P-8422',
       sender: 'نورة السليطي',
       receiver: 'شيخة الهاجري',
       driver: 'جاسم المري',
-      route: 'الدوحة ← الوكرة',
+      route: 'جدة ← مكة المكرمة',
       item: 'ملابس وهدايا (متوسط)',
       fee: 25.0,
       pin: '7391',
       status: 'في الطريق',
-      governorate: 'بلدية الوكرة',
+      governorate: 'المنطقة الشرقية',
     ),
     AdminParcelItem(
       id: '#P-8425',
       sender: 'فيصل الدوسري',
       receiver: 'خالد الكعبي',
       driver: 'راشد النعيمي',
-      route: 'المنطقة الصناعية ← مسيعيد',
+      route: 'الصناعية الثانية ← الجبيل',
       item: 'قطع غيار إلكترونية (كبير)',
       fee: 45.0,
       pin: '1092',
       status: 'متنازع عليه',
-      governorate: 'بلدية الريان',
+      governorate: 'منطقة مكة المكرمة',
     ),
   ];
 
@@ -2716,8 +2716,8 @@ class AdminProvider extends ChangeNotifier {
       companyEn: 'Gulf MEP & Hardware Co.',
       sectorAr: 'مقاولات وتوريد مواقع',
       sectorEn: 'Construction & MEP Supply',
-      municipalityAr: 'المنطقة الصناعية ↔ لوسيل',
-      municipalityEn: 'Industrial Area ↔ Lusail',
+      municipalityAr: 'الصناعية الثانية ↔ كافد',
+      municipalityEn: '2nd Industrial City ↔ KAFD',
       monthlyRuns: 142,
       creditLimitQar: 15000,
       status: 'active',
@@ -2729,8 +2729,8 @@ class AdminProvider extends ChangeNotifier {
       companyEn: 'Al Waha Pharmacies & Labs',
       sectorAr: 'طرود ومستلزمات طبية',
       sectorEn: 'Healthcare Micro-Cargo',
-      municipalityAr: 'الدوحة ↔ الوكرة والريان',
-      municipalityEn: 'Doha ↔ Al Wakrah & Al Rayyan',
+      municipalityAr: 'الرياض ↔ جدة ومكة المكرمة',
+      municipalityEn: 'Riyadh ↔ Jeddah & Makkah',
       monthlyRuns: 98,
       creditLimitQar: 8500,
       status: 'active',
@@ -2738,12 +2738,12 @@ class AdminProvider extends ChangeNotifier {
     ),
     const AdminB2BAccountItem(
       id: 'b2b_3',
-      companyAr: 'مجموعة الريان للخدمات التعليمية',
-      companyEn: 'Al-Rayyan Education Services',
+      companyAr: 'مجموعة مكة المكرمة للخدمات التعليمية',
+      companyEn: 'Al-Makkah Education Services',
       sectorAr: 'اشتراكات تنقل يومي للكوادر',
       sectorEn: 'Scheduled Daily Staff Commutes',
-      municipalityAr: 'الريان ↔ لوسيل',
-      municipalityEn: 'Al Rayyan ↔ Lusail',
+      municipalityAr: 'مكة المكرمة ↔ كافد',
+      municipalityEn: 'Makkah ↔ KAFD',
       monthlyRuns: 64,
       creditLimitQar: 6000,
       status: 'active',
@@ -3043,7 +3043,7 @@ class AdminProvider extends ChangeNotifier {
     _recordAudit(
       action: 'تسجيل حساب أعمال B2B',
       target: item.companyAr,
-      beforeAfter: 'جديد ← نشط (سقف ${item.creditLimitQar} ر.ق)',
+      beforeAfter: 'جديد ← نشط (سقف ${item.creditLimitQar} ر.س)',
     );
     notifyListeners();
   }
@@ -3056,7 +3056,7 @@ class AdminProvider extends ChangeNotifier {
       category: 'وصل تالف',
       complainantName: 'طلال المناعي',
       againstName: 'حمد الكواري',
-      parcelOrRideDetails: 'أوراق · صغير · 300 ر.ق',
+      parcelOrRideDetails: 'أوراق · صغير · 300 ر.س',
       status: 'مفتوح',
       assignedTo: null,
       isSosPriority: true,
@@ -3074,7 +3074,7 @@ class AdminProvider extends ChangeNotifier {
       category: 'قيادة متهورة',
       complainantName: 'نورة السليطي',
       againstName: 'جاسم المري',
-      parcelOrRideDetails: 'رحلة الدوحة ← الوكرة',
+      parcelOrRideDetails: 'رحلة جدة ← مكة المكرمة',
       status: 'قيد المراجعة',
       assignedTo: 'راشد النعيمي (دعم)',
       isSosPriority: false,
@@ -3089,7 +3089,7 @@ class AdminProvider extends ChangeNotifier {
       category: 'احتيال',
       complainantName: 'مريم العطية',
       againstName: 'سائق غير مسجل',
-      parcelOrRideDetails: 'رحلة الدوحة ← الخور',
+      parcelOrRideDetails: 'رحلة الرياض ← الدمام',
       status: 'محلول',
       assignedTo: 'راشد النعيمي (دعم)',
       resolutionDecision: 'تم حظر الحساب وتعويض الراكبة',
@@ -3183,8 +3183,8 @@ class AdminProvider extends ChangeNotifier {
           code: 'site_supply',
           nameAr: 'توريد مواقع ومعدات للمهندسين',
           nameEn: 'Engineer & Site Supply',
-          descriptionAr: 'نقل قطع الغيار والأدوات من المنطقة الصناعية إلى مواقع لوسيل والدوحة والوكرة.',
-          descriptionEn: 'Urgent spare parts & tools run from Industrial Area directly to Lusail/Doha worksites.',
+          descriptionAr: 'نقل قطع الغيار والأدوات من الصناعية الثانية إلى مواقع كافد والرياض وجدة.',
+          descriptionEn: 'Urgent spare parts & tools run from 2nd Industrial City directly to KAFD/Riyadh worksites.',
           iconName: 'engineering',
           accentHex: 0xFF8A1538,
           isEnabled: true,
@@ -3246,8 +3246,8 @@ class AdminProvider extends ChangeNotifier {
           code: 'shared_seats',
           nameAr: 'مشاركة مقاعد بين المدن والبلديات',
           nameEn: 'Shared Empty Seats',
-          descriptionAr: 'استثمار المقاعد الشاغرة على خطوط الدوحة والخور والوكرة ودخان بتسعيرة عادلة.',
-          descriptionEn: 'Inter-municipality seat sharing along active Qatar corridors with price guardrails.',
+          descriptionAr: 'استثمار المقاعد الشاغرة على خطوط الرياض والدمام وجدة والطائف بتسعيرة عادلة.',
+          descriptionEn: 'Inter-municipality seat sharing along active Saudi corridors with price guardrails.',
           iconName: 'directions_car',
           accentHex: 0xFF0F2A43,
           isEnabled: true,
@@ -3327,18 +3327,18 @@ class AdminProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Qatar Corridors & Municipalities Control
+  // Saudi Corridors & Municipalities Control
   late List<AdminCorridorNode> _corridors = _buildDefaultCorridors();
 
   static List<AdminCorridorNode> _buildDefaultCorridors() => [
         const AdminCorridorNode(
           id: 'cor_1',
-          fromCityAr: 'الدوحة',
-          fromCityEn: 'Doha',
-          toCityAr: 'الخور',
-          toCityEn: 'Al Khor',
-          municipalityAr: 'بلدية الخور والذخيرة',
-          municipalityEn: 'Al Khor & Al Thakhira',
+          fromCityAr: 'الرياض',
+          fromCityEn: 'Riyadh',
+          toCityAr: 'الدمام',
+          toCityEn: 'Dammam',
+          municipalityAr: 'منطقة المدينة المنورة',
+          municipalityEn: 'Dammam & Al Thakhira',
           status: 'peak',
           activeProviders: 34,
           openRequests: 94,
@@ -3349,12 +3349,12 @@ class AdminProvider extends ChangeNotifier {
         ),
         const AdminCorridorNode(
           id: 'cor_2',
-          fromCityAr: 'المنطقة الصناعية',
-          fromCityEn: 'Industrial Area',
-          toCityAr: 'لوسيل',
-          toCityEn: 'Lusail',
-          municipalityAr: 'بلدية الضعاين والريان',
-          municipalityEn: 'Al Daayen & Al Rayyan',
+          fromCityAr: 'الصناعية الثانية',
+          fromCityEn: '2nd Industrial City',
+          toCityAr: 'كافد',
+          toCityEn: 'KAFD',
+          municipalityAr: 'منطقة عسير ومكة المكرمة',
+          municipalityEn: 'Abha & Makkah',
           status: 'peak',
           activeProviders: 28,
           openRequests: 79,
@@ -3365,12 +3365,12 @@ class AdminProvider extends ChangeNotifier {
         ),
         const AdminCorridorNode(
           id: 'cor_3',
-          fromCityAr: 'الدوحة',
-          fromCityEn: 'Doha',
-          toCityAr: 'الوكرة',
-          toCityEn: 'Al Wakrah',
-          municipalityAr: 'بلدية الوكرة',
-          municipalityEn: 'Al Wakrah Municipality',
+          fromCityAr: 'الرياض',
+          fromCityEn: 'Riyadh',
+          toCityAr: 'جدة',
+          toCityEn: 'Jeddah',
+          municipalityAr: 'المنطقة الشرقية',
+          municipalityEn: 'Jeddah Municipality',
           status: 'active',
           activeProviders: 26,
           openRequests: 61,
@@ -3381,12 +3381,12 @@ class AdminProvider extends ChangeNotifier {
         ),
         const AdminCorridorNode(
           id: 'cor_4',
-          fromCityAr: 'الدوحة',
-          fromCityEn: 'Doha',
-          toCityAr: 'دخان',
-          toCityEn: 'Dukhan',
-          municipalityAr: 'بلدية الشيحانية',
-          municipalityEn: 'Al Shahaniya',
+          fromCityAr: 'الرياض',
+          fromCityEn: 'Riyadh',
+          toCityAr: 'الطائف',
+          toCityEn: 'Taif',
+          municipalityAr: 'منطقة حائل',
+          municipalityEn: 'Taif',
           status: 'active',
           activeProviders: 14,
           openRequests: 38,
@@ -3397,12 +3397,12 @@ class AdminProvider extends ChangeNotifier {
         ),
         const AdminCorridorNode(
           id: 'cor_5',
-          fromCityAr: 'المنطقة الصناعية',
-          fromCityEn: 'Industrial Area',
-          toCityAr: 'مسيعيد',
-          toCityEn: 'Mesaieed',
-          municipalityAr: 'بلدية الوكرة - مسيعيد',
-          municipalityEn: 'Mesaieed Industrial',
+          fromCityAr: 'الصناعية الثانية',
+          fromCityEn: '2nd Industrial City',
+          toCityAr: 'الجبيل',
+          toCityEn: 'Jubail',
+          municipalityAr: 'المنطقة الشرقية - الجبيل',
+          municipalityEn: 'Jubail Industrial',
           status: 'active',
           activeProviders: 19,
           openRequests: 44,
@@ -3413,12 +3413,12 @@ class AdminProvider extends ChangeNotifier {
         ),
         const AdminCorridorNode(
           id: 'cor_6',
-          fromCityAr: 'الريان',
-          fromCityEn: 'Al Rayyan',
-          toCityAr: 'لوسيل',
-          toCityEn: 'Lusail',
-          municipalityAr: 'بلدية الريان والضعاين',
-          municipalityEn: 'Al Rayyan & Al Daayen',
+          fromCityAr: 'مكة المكرمة',
+          fromCityEn: 'Makkah',
+          toCityAr: 'كافد',
+          toCityEn: 'KAFD',
+          municipalityAr: 'منطقة مكة المكرمة وأبها',
+          municipalityEn: 'Makkah & Abha',
           status: 'active',
           activeProviders: 22,
           openRequests: 51,
@@ -3463,7 +3463,7 @@ class AdminProvider extends ChangeNotifier {
     _corridors.add(node);
     _selectedCorridorId = node.id;
     _recordAudit(
-      action: 'إضافة ممر قطري جديد',
+      action: 'إضافة ممر السعوديةي جديد',
       target: '${node.fromCityAr} ↔ ${node.toCityAr}',
       beforeAfter: 'جديد ← ${node.municipalityAr}',
     );
@@ -3476,17 +3476,17 @@ class AdminProvider extends ChangeNotifier {
     const AdminEscrowLedgerItem(
       id: '#QA-8492',
       serviceCode: 'site_supply',
-      serviceTitleAr: 'توريد موقع هندسي (لوسيل)',
-      serviceTitleEn: 'Engineer Site Supply (Lusail)',
+      serviceTitleAr: 'توريد موقع هندسي (كافد)',
+      serviceTitleEn: 'Engineer Site Supply (KAFD)',
       requesterName: 'م. فهد المري',
       providerName: 'راشد النعيمي',
-      corridorAr: 'المنطقة الصناعية ← لوسيل',
-      corridorEn: 'Industrial Area -> Lusail',
+      corridorAr: 'الصناعية الثانية ← كافد',
+      corridorEn: '2nd Industrial City -> KAFD',
       serviceFeeQar: 45,
       receiptCapQar: 180,
       actualReceiptQar: 164,
       platformCommissionQar: 8.1,
-      paymentRail: 'Fawran',
+      paymentRail: 'Mada',
       hasReceiptPhoto: true,
       receiptApproved: true,
       otpCode: '5912',
@@ -3501,13 +3501,13 @@ class AdminProvider extends ChangeNotifier {
       serviceTitleEn: 'Store Buy & Receipt',
       requesterName: 'نورة السليطي',
       providerName: 'مريم العطية',
-      corridorAr: 'الخليج الغربي ← الريان',
-      corridorEn: 'West Bay -> Al Rayyan',
+      corridorAr: 'الخليج الغربي ← مكة المكرمة',
+      corridorEn: 'KAFD -> Makkah',
       serviceFeeQar: 30,
       receiptCapQar: 220,
       actualReceiptQar: 195,
       platformCommissionQar: 5.4,
-      paymentRail: 'QPay',
+      paymentRail: 'STC Pay',
       hasReceiptPhoto: true,
       receiptApproved: false,
       otpCode: '3384',
@@ -3518,12 +3518,12 @@ class AdminProvider extends ChangeNotifier {
     const AdminEscrowLedgerItem(
       id: '#QA-8511',
       serviceCode: 'doc_parcel',
-      serviceTitleAr: 'جلب مستند رسمي من الخور',
-      serviceTitleEn: 'Al Khor Stamped Document',
+      serviceTitleAr: 'جلب مستند رسمي من الدمام',
+      serviceTitleEn: 'Dammam Stamped Document',
       requesterName: 'طلال المناعي',
       providerName: 'حمد الكواري',
-      corridorAr: 'الخور ← الدوحة',
-      corridorEn: 'Al Khor -> Doha',
+      corridorAr: 'الدمام ← الرياض',
+      corridorEn: 'Dammam -> Riyadh',
       serviceFeeQar: 35,
       receiptCapQar: 0,
       actualReceiptQar: 0,
@@ -3543,8 +3543,8 @@ class AdminProvider extends ChangeNotifier {
       serviceTitleEn: '2 Shared Corridor Seats',
       requesterName: 'عبدالرحمن المهنا',
       providerName: 'جاسم المري',
-      corridorAr: 'الدوحة ← الوكرة',
-      corridorEn: 'Doha -> Al Wakrah',
+      corridorAr: 'جدة ← مكة المكرمة',
+      corridorEn: 'Riyadh -> Jeddah',
       serviceFeeQar: 50,
       receiptCapQar: 0,
       actualReceiptQar: 0,
@@ -3564,13 +3564,13 @@ class AdminProvider extends ChangeNotifier {
       serviceTitleEn: 'B2B Maintenance Micro-Cargo',
       requesterName: 'مؤسسة الخليج للمعدات',
       providerName: 'راشد النعيمي',
-      corridorAr: 'المنطقة الصناعية ← مسيعيد',
-      corridorEn: 'Industrial Area -> Mesaieed',
+      corridorAr: 'الصناعية الثانية ← الجبيل',
+      corridorEn: '2nd Industrial City -> Jubail',
       serviceFeeQar: 75,
       receiptCapQar: 420,
       actualReceiptQar: 0,
       platformCommissionQar: 13.5,
-      paymentRail: 'SkipCash',
+      paymentRail: 'STC Pay',
       hasReceiptPhoto: false,
       receiptApproved: false,
       otpCode: '9024',
@@ -3585,8 +3585,8 @@ class AdminProvider extends ChangeNotifier {
   final List<AdminPaymentGatewayConfig> _paymentGateways = [
     const AdminPaymentGatewayConfig(
       id: 'gw_fawran',
-      nameAr: 'فوراً (مصرف قطر المركزي QCB Fawran)',
-      nameEn: 'QCB Fawran Instant',
+      nameAr: 'مدىً (مصرف السعودية المركزي QCB Mada)',
+      nameEn: 'QCB Mada Instant',
       isEnabled: true,
       isPrimary: true,
       feePct: 0.35,
@@ -3597,8 +3597,8 @@ class AdminProvider extends ChangeNotifier {
     ),
     const AdminPaymentGatewayConfig(
       id: 'gw_qpay',
-      nameAr: 'بطاقة هميان القطرية / QPay',
-      nameEn: 'QPay / Himyan Debit',
+      nameAr: 'بطاقة هميان الالسعوديةية / STC Pay',
+      nameEn: 'STC Pay / Himyan Debit',
       isEnabled: true,
       isPrimary: false,
       feePct: 1.15,
@@ -3609,8 +3609,8 @@ class AdminProvider extends ChangeNotifier {
     ),
     const AdminPaymentGatewayConfig(
       id: 'gw_skipcash',
-      nameAr: 'بوابة SkipCash قطر',
-      nameEn: 'SkipCash Qatar',
+      nameAr: 'بوابة STC Pay السعودية',
+      nameEn: 'STC Pay Saudi Arabia',
       isEnabled: true,
       isPrimary: false,
       feePct: 1.60,
@@ -3661,7 +3661,7 @@ class AdminProvider extends ChangeNotifier {
       action: 'اعتماد فاتورة ضمان مالي',
       target: 'Escrow $escrowId',
       beforeAfter:
-          'بانتظار مراجعة الفاتورة ← معتمدة (${prev.actualReceiptQar} ر.ق)',
+          'بانتظار مراجعة الفاتورة ← معتمدة (${prev.actualReceiptQar} ر.س)',
     );
     if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
       unawaited(
@@ -3698,7 +3698,7 @@ class AdminProvider extends ChangeNotifier {
       action: 'تحرير مبلغ الضمان للمنفذ',
       target: 'Escrow $escrowId (${prev.providerName})',
       beforeAfter:
-          '${prev.status} ← released (${prev.totalProtectedQar.toStringAsFixed(0)} ر.ق: $note)',
+          '${prev.status} ← released (${prev.totalProtectedQar.toStringAsFixed(0)} ر.س: $note)',
     );
     if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
       unawaited(
@@ -3712,9 +3712,9 @@ class AdminProvider extends ChangeNotifier {
           titleAr: 'تم تحرير مبلغ الضمان المالي',
           titleEn: 'Escrow Funds Released',
           bodyAr:
-              'تم تحرير مبلغ الضمان ($escrowId) بقيمة ${prev.totalProtectedQar.toStringAsFixed(0)} ر.ق.',
+              'تم تحرير مبلغ الضمان ($escrowId) بقيمة ${prev.totalProtectedQar.toStringAsFixed(0)} ر.س.',
           bodyEn:
-              'Escrow ($escrowId) of ${prev.totalProtectedQar.toStringAsFixed(0)} QAR has been released.',
+              'Escrow ($escrowId) of ${prev.totalProtectedQar.toStringAsFixed(0)} SAR has been released.',
         ),
       );
     }
@@ -3803,10 +3803,10 @@ class AdminProvider extends ChangeNotifier {
   static List<AdminFeatureFlag> _buildDefaultFlags() => [
         const AdminFeatureFlag(
           key: 'strict_qid_for_escrow',
-          nameAr: 'إلزامية QID للمدفوعات فوق 500 ر.ق',
-          nameEn: 'Strict QID Check Above 500 QAR',
-          descriptionAr: 'يفرض توثيق البطاقة القطرية قبل اعتماد التسويات للطلبات المرتفعة.',
-          descriptionEn: 'Enforces verified Qatar ID before confirming high-value direct settlements.',
+          nameAr: 'إلزامية QID للمدفوعات فوق 500 ر.س',
+          nameEn: 'Strict QID Check Above 500 SAR',
+          descriptionAr: 'يفرض توثيق الهوية الوطنية / الإقامة قبل اعتماد التسويات للطلبات المرتفعة.',
+          descriptionEn: 'Enforces verified National ID / Iqama before confirming high-value direct settlements.',
           category: 'security',
           isEnabled: true,
           rolloutPct: 100,
@@ -3815,8 +3815,8 @@ class AdminProvider extends ChangeNotifier {
         ),
         const AdminFeatureFlag(
           key: 'instant_fawran_payouts',
-          nameAr: 'التحويل الفوري للمنفذين عبر فوراً',
-          nameEn: 'Instant QCB Fawran Payouts',
+          nameAr: 'التحويل الفوري للمنفذين عبر مدىً',
+          nameEn: 'Instant QCB Mada Payouts',
           descriptionAr: 'توثيق التسوية المباشرة للمنفذ تلقائياً فور تأكيد كود OTP.',
           descriptionEn: 'Verify direct provider settlement automatically upon 4-digit OTP completion.',
           category: 'payments',
@@ -3841,7 +3841,7 @@ class AdminProvider extends ChangeNotifier {
           key: 'ai_route_matching_v2',
           nameAr: 'مطابقة المسارات الذكية v2',
           nameEn: 'Smart Corridor Matcher v2',
-          descriptionAr: 'إطلاق تدريجي لمحرك المطابقة متعدد المحطات على محور الصناعية - لوسيل.',
+          descriptionAr: 'إطلاق تدريجي لمحرك المطابقة متعدد المحطات على محور الصناعية - كافد.',
           descriptionEn: 'Gradual rollout of multi-stop corridor affinity scoring.',
           category: 'operations',
           isEnabled: true,
@@ -3932,7 +3932,7 @@ class AdminProvider extends ChangeNotifier {
       id: 'srv_firestore',
       nameAr: 'قاعدة بيانات Cloud Firestore الحية',
       nameEn: 'Cloud Firestore Primary',
-      region: 'me-central1 (Doha/Edge)',
+      region: 'me-central1 (Riyadh/Edge)',
       status: 'operational',
       uptimePct: 99.98,
       p50Ms: 24,
@@ -3969,8 +3969,8 @@ class AdminProvider extends ChangeNotifier {
     ),
     const AdminInfraServiceHealth(
       id: 'srv_qpay',
-      nameAr: 'بوابة QCB Fawran و QPay للدفع',
-      nameEn: 'Fawran & QPay Rail Gateway',
+      nameAr: 'بوابة QCB Mada و STC Pay للدفع',
+      nameEn: 'Mada & STC Pay Rail Gateway',
       region: 'doha-banking-relay',
       status: 'operational',
       uptimePct: 99.92,
@@ -3982,8 +3982,8 @@ class AdminProvider extends ChangeNotifier {
     ),
     const AdminInfraServiceHealth(
       id: 'srv_geo',
-      nameAr: 'محرك خرائط قطر الـ 22 نقطة',
-      nameEn: 'Qatar 22-Hub Geo Router',
+      nameAr: 'محرك خرائط السعودية الـ 22 نقطة',
+      nameEn: 'Saudi 22-Hub Geo Router',
       region: 'doh-edge-1',
       status: 'operational',
       uptimePct: 99.97,
@@ -4150,7 +4150,7 @@ class AdminProvider extends ChangeNotifier {
   static List<AdminSystemSetting> _buildDefaultSettings() => [
         AdminSystemSetting(
           key: 'match_radius_m',
-          nameAr: 'نصف قطر المطابقة',
+          nameAr: 'نصف السعودية المطابقة',
           nameEn: 'Match Radius',
           value: '3000',
           unitAr: 'م',
@@ -4197,10 +4197,10 @@ class AdminProvider extends ChangeNotifier {
           nameAr: 'أقصى قيمة مصرّحة',
           nameEn: 'Max Declared Value',
           value: '2000',
-          unitAr: 'ر.ق',
-          unitEn: 'QAR',
-          descriptionAr: 'القيمة المالية القصوى للتغطية التعويضية للطرد بالريال القطري',
-          descriptionEn: 'Max valuation in QAR covered under direct settlement & OTP verification',
+          unitAr: 'ر.س',
+          unitEn: 'SAR',
+          descriptionAr: 'القيمة المالية القصوى للتغطية التعويضية للطرد بالريال الالسعوديةي',
+          descriptionEn: 'Max valuation in SAR covered under direct settlement & OTP verification',
           category: 'escrow',
         ),
         AdminSystemSetting(
@@ -4493,35 +4493,35 @@ class AdminProvider extends ChangeNotifier {
     const AdminStaffMember(
       id: 'staff_1',
       name: 'راشد النعيمي',
-      email: 'rashed@mashwar.qa',
+      email: 'rashed@mashwar.sa',
       role: AdminRole.reviewAdmin,
       isActive: true,
     ),
     const AdminStaffMember(
       id: 'staff_2',
       name: 'شيخة الهاجري',
-      email: 'shaikha@mashwar.qa',
+      email: 'shaikha@mashwar.sa',
       role: AdminRole.supportAdmin,
       isActive: true,
     ),
     const AdminStaffMember(
       id: 'staff_3',
       name: 'مدير النظام',
-      email: 'admin@mashwar.qa',
+      email: 'admin@mashwar.sa',
       role: AdminRole.superAdmin,
       isActive: true,
     ),
     const AdminStaffMember(
       id: 'staff_4',
       name: 'سارة الكعبي',
-      email: 'finance@mashwar.qa',
+      email: 'finance@mashwar.sa',
       role: AdminRole.financeAdmin,
       isActive: true,
     ),
     const AdminStaffMember(
       id: 'staff_5',
       name: 'يوسف السويدي',
-      email: 'devops@mashwar.qa',
+      email: 'devops@mashwar.sa',
       role: AdminRole.devopsAdmin,
       isActive: true,
     ),
@@ -4644,7 +4644,7 @@ class AdminProvider extends ChangeNotifier {
             AdminCommandSearchResult(
               targetMenuIndex: 10,
               title: '${e.id} · ${isAr ? e.serviceTitleAr : e.serviceTitleEn}',
-              subtitle: '${e.requesterName} -> ${e.providerName} (${e.totalProtectedQar.toStringAsFixed(0)} QAR)',
+              subtitle: '${e.requesterName} -> ${e.providerName} (${e.totalProtectedQar.toStringAsFixed(0)} SAR)',
               categoryTag: 'Escrow',
             ),
           );
@@ -4661,7 +4661,7 @@ class AdminProvider extends ChangeNotifier {
             AdminCommandSearchResult(
               targetMenuIndex: 8,
               title: isAr ? s.nameAr : s.nameEn,
-              subtitle: '${s.commissionPct}% · ${s.minFeeQar}-${s.maxFeeQar} QAR',
+              subtitle: '${s.commissionPct}% · ${s.minFeeQar}-${s.maxFeeQar} SAR',
               categoryTag: isAr ? 'خدمة' : 'Service',
             ),
           );
@@ -4676,7 +4676,7 @@ class AdminProvider extends ChangeNotifier {
             AdminCommandSearchResult(
               targetMenuIndex: 2,
               title: u.fullName,
-              subtitle: '${u.role} · ${u.status} · ${u.walletBalanceQar.toStringAsFixed(0)} QAR',
+              subtitle: '${u.role} · ${u.status} · ${u.walletBalanceQar.toStringAsFixed(0)} SAR',
               categoryTag: isAr ? 'مستخدم' : 'User',
             ),
           );
@@ -4742,7 +4742,7 @@ class AdminProvider extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
-  // Module 13: Qatar Worksite Supply Ops (Providers, Requests, Payments, Audit)
+  // Module 13: Saudi Worksite Supply Ops (Providers, Requests, Payments, Audit)
   // ---------------------------------------------------------------------------
 
   static String _formatLocationField(dynamic raw) {
@@ -5192,56 +5192,56 @@ class AdminProvider extends ChangeNotifier {
           id: 'prov_101',
           userId: 'prov_101',
           fullName: 'حمد سعيد الكواري',
-          phone: '+97455112233',
+          phone: '+96655112233',
           qidNumber: '28963401842',
-          qidFrontUrl: 'https://storage.mashwar.qa/kyc/prov_101/qid_front.jpg',
-          qidBackUrl: 'https://storage.mashwar.qa/kyc/prov_101/qid_back.jpg',
-          selfieUrl: 'https://storage.mashwar.qa/kyc/prov_101/selfie.jpg',
+          qidFrontUrl: 'https://storage.mashwar.sa/kyc/prov_101/qid_front.jpg',
+          qidBackUrl: 'https://storage.mashwar.sa/kyc/prov_101/qid_back.jpg',
+          selfieUrl: 'https://storage.mashwar.sa/kyc/prov_101/selfie.jpg',
           vehicleType: 'Pickup 1.5 Ton',
-          vehiclePlate: 'قطر 418920',
-          serviceMunicipalities: const ['المنطقة الصناعية', 'لوسيل', 'الدوحة'],
+          vehiclePlate: 'السعودية 418920',
+          serviceMunicipalities: const ['الصناعية الثانية', 'كافد', 'الرياض'],
           supplySpecialties: const ['معدات كهربائية', 'سباكة ومواسير'],
           approvalStatus: ProviderApprovalStatus.pending,
           createdAt: now.subtract(const Duration(hours: 5)),
           updatedAt: now.subtract(const Duration(hours: 5)),
         ),
         vehicleLicenseUrl:
-            'https://storage.mashwar.qa/kyc/prov_101/istamara.jpg',
+            'https://storage.mashwar.sa/kyc/prov_101/istamara.jpg',
       ),
       AdminWorksiteProviderRecord(
         profile: ProviderProfile(
           id: 'prov_102',
           userId: 'prov_102',
           fullName: 'راشد ناصر الهاجري',
-          phone: '+97433884411',
+          phone: '+96633884411',
           qidNumber: '29463409115',
-          qidFrontUrl: 'https://storage.mashwar.qa/kyc/prov_102/qid_front.jpg',
-          qidBackUrl: 'https://storage.mashwar.qa/kyc/prov_102/qid_back.jpg',
-          selfieUrl: 'https://storage.mashwar.qa/kyc/prov_102/selfie.jpg',
+          qidFrontUrl: 'https://storage.mashwar.sa/kyc/prov_102/qid_front.jpg',
+          qidBackUrl: 'https://storage.mashwar.sa/kyc/prov_102/qid_back.jpg',
+          selfieUrl: 'https://storage.mashwar.sa/kyc/prov_102/selfie.jpg',
           vehicleType: 'Toyota Hilux 4x4',
-          vehiclePlate: 'قطر 602114',
-          serviceMunicipalities: const ['الوكرة', 'مسيعيد'],
+          vehiclePlate: 'السعودية 602114',
+          serviceMunicipalities: const ['جدة', 'الجبيل'],
           supplySpecialties: const ['مواد بناء', 'أدوات سلامة'],
           approvalStatus: ProviderApprovalStatus.pending,
           createdAt: now.subtract(const Duration(hours: 3)),
           updatedAt: now.subtract(const Duration(hours: 3)),
         ),
         vehicleLicenseUrl:
-            'https://storage.mashwar.qa/kyc/prov_102/istamara.jpg',
+            'https://storage.mashwar.sa/kyc/prov_102/istamara.jpg',
       ),
       AdminWorksiteProviderRecord(
         profile: ProviderProfile(
           id: 'prov_103',
           userId: 'prov_103',
           fullName: 'سالم فهد المري',
-          phone: '+97455990044',
+          phone: '+96655990044',
           qidNumber: '28563405519',
-          qidFrontUrl: 'https://storage.mashwar.qa/kyc/prov_103/qid_front.jpg',
-          qidBackUrl: 'https://storage.mashwar.qa/kyc/prov_103/qid_back.jpg',
-          selfieUrl: 'https://storage.mashwar.qa/kyc/prov_103/selfie.jpg',
+          qidFrontUrl: 'https://storage.mashwar.sa/kyc/prov_103/qid_front.jpg',
+          qidBackUrl: 'https://storage.mashwar.sa/kyc/prov_103/qid_back.jpg',
+          selfieUrl: 'https://storage.mashwar.sa/kyc/prov_103/selfie.jpg',
           vehicleType: 'Nissan Navara',
-          vehiclePlate: 'قطر 219084',
-          serviceMunicipalities: const ['الدوحة', 'الريان', 'لوسيل'],
+          vehiclePlate: 'السعودية 219084',
+          serviceMunicipalities: const ['الرياض', 'مكة المكرمة', 'كافد'],
           supplySpecialties: const ['معدات ميكانيكية'],
           approvalStatus: ProviderApprovalStatus.approved,
           rating: 4.8,
@@ -5251,7 +5251,7 @@ class AdminProvider extends ChangeNotifier {
           updatedAt: now.subtract(const Duration(days: 2)),
         ),
         vehicleLicenseUrl:
-            'https://storage.mashwar.qa/kyc/prov_103/istamara.jpg',
+            'https://storage.mashwar.sa/kyc/prov_103/istamara.jpg',
         reviewedBy: 'admin_seed',
         reviewedAtUtc: now.subtract(const Duration(days: 10)),
       ),
@@ -5260,16 +5260,16 @@ class AdminProvider extends ChangeNotifier {
           id: 'prov_104',
           userId: 'prov_104',
           fullName: 'طلال جاسم المناعي',
-          phone: '+97466771122',
+          phone: '+96666771122',
           qidNumber: '29163407781',
-          qidFrontUrl: 'https://storage.mashwar.qa/kyc/prov_104/qid_front.jpg',
-          qidBackUrl: 'https://storage.mashwar.qa/kyc/prov_104/qid_back.jpg',
-          selfieUrl: 'https://storage.mashwar.qa/kyc/prov_104/selfie.jpg',
+          qidFrontUrl: 'https://storage.mashwar.sa/kyc/prov_104/qid_front.jpg',
+          qidBackUrl: 'https://storage.mashwar.sa/kyc/prov_104/qid_back.jpg',
+          selfieUrl: 'https://storage.mashwar.sa/kyc/prov_104/selfie.jpg',
           vehicleType: 'Mitsubishi L200',
-          vehiclePlate: 'قطر 339105',
-          serviceMunicipalities: const ['الضعاين'],
+          vehiclePlate: 'السعودية 339105',
+          serviceMunicipalities: const ['أبها'],
           approvalStatus: ProviderApprovalStatus.rejected,
-          rejectionReason: 'صورة الوجه الخلفي للبطاقة القطرية QID غير مقروءة',
+          rejectionReason: 'صورة الوجه الخلفي للبطاقة الالسعوديةية QID غير مقروءة',
           createdAt: now.subtract(const Duration(days: 4)),
           updatedAt: now.subtract(const Duration(days: 3)),
         ),
@@ -5304,10 +5304,10 @@ class AdminProvider extends ChangeNotifier {
         requesterId: 'biz_almadar',
         requesterName: 'م. فهد المري (شركة المدار)',
         title: 'توريد لوحات قواطع كهربائية وكابلات 16mm',
-        description: 'طلب توريد عاجل من مورد الكهرباء المعتمد إلى موقع أبراج لوسيل.',
-        pickupLocation: 'المنطقة الصناعية - شارع 14',
-        dropoffWorksite: 'مشروع أبراج لوسيل - البوابة 3',
-        municipality: 'بلدية الضعاين / لوسيل',
+        description: 'طلب توريد عاجل من مورد الكهرباء المعتمد إلى موقع أبراج كافد.',
+        pickupLocation: 'الصناعية الثانية - شارع 14',
+        dropoffWorksite: 'مشروع أبراج كافد - البوابة 3',
+        municipality: 'منطقة عسير / كافد',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(650),
         maxItemsCapMinor: MoneyMinor.fromMajorQar(800),
         deliveryFeeBudgetMinor: MoneyMinor.fromMajorQar(65),
@@ -5315,7 +5315,7 @@ class AdminProvider extends ChangeNotifier {
         status: WorkRequestStatus.deliveredPendingConfirmation,
         paymentMethod: PaymentMethod.bankTransferManual,
         paymentSettlementStatus: PaymentSettlementStatus.transferProofSubmitted,
-        paymentProofUrl: 'https://storage.mashwar.qa/proofs/req_ws_901_qnb.jpg',
+        paymentProofUrl: 'https://storage.mashwar.sa/proofs/req_ws_901_qnb.jpg',
         assignedProviderId: 'prov_103',
         assignedProviderName: 'سالم فهد المري',
         createdAt: now.subtract(const Duration(hours: 6)),
@@ -5327,9 +5327,9 @@ class AdminProvider extends ChangeNotifier {
         requesterName: 'شركة الخليج للمقاولات',
         title: 'قطع سباكة وصمامات ضغط عالي 2 إنش',
         description: 'توريد 12 صمام نحاسي مع وصلات تثبيت.',
-        pickupLocation: 'طريق سلوى - سوق الحديد',
-        dropoffWorksite: 'موقع الوكرة اللوجستي',
-        municipality: 'بلدية الوكرة',
+        pickupLocation: 'طريق الخرج - سوق الحديد',
+        dropoffWorksite: 'موقع جدة اللوجستي',
+        municipality: 'المنطقة الشرقية',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(420),
         maxItemsCapMinor: MoneyMinor.fromMajorQar(500),
         deliveryFeeBudgetMinor: MoneyMinor.fromMajorQar(50),
@@ -5337,7 +5337,7 @@ class AdminProvider extends ChangeNotifier {
         status: WorkRequestStatus.disputed,
         paymentMethod: PaymentMethod.bankTransferManual,
         paymentSettlementStatus: PaymentSettlementStatus.disputed,
-        paymentProofUrl: 'https://storage.mashwar.qa/proofs/req_ws_902_cbq.jpg',
+        paymentProofUrl: 'https://storage.mashwar.sa/proofs/req_ws_902_cbq.jpg',
         disputeReason: 'اختلاف مواصفات الصمامات عن الفاتورة المرفوعة',
         assignedProviderId: 'prov_103',
         assignedProviderName: 'سالم فهد المري',
@@ -5349,10 +5349,10 @@ class AdminProvider extends ChangeNotifier {
         requesterId: 'biz_adv_build',
         requesterName: 'شركة البناء المتقدم',
         title: 'خوذ سلامة وأحذية موقع (20 طقم)',
-        description: 'مستلزمات HSE قياسية للموقع الشمالي.',
-        pickupLocation: 'المنطقة الصناعية - بوابة 7',
-        dropoffWorksite: 'مدينة خليفة الشمالية - موقع B',
-        municipality: 'بلدية الدوحة',
+        description: 'مستلزمات HSE قياسية للموقع تبوكي.',
+        pickupLocation: 'الصناعية الثانية - بوابة 7',
+        dropoffWorksite: 'مدينة خليفة تبوكية - موقع B',
+        municipality: 'منطقة الرياض',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(1100),
         maxItemsCapMinor: MoneyMinor.fromMajorQar(1250),
         deliveryFeeBudgetMinor: MoneyMinor.fromMajorQar(75),
@@ -5366,12 +5366,12 @@ class AdminProvider extends ChangeNotifier {
       WorkRequest(
         id: 'req_ws_904',
         requesterId: 'biz_rayyan_eng',
-        requesterName: 'مؤسسة الريان الهندسية',
+        requesterName: 'مؤسسة مكة المكرمة الهندسية',
         title: 'مضخة مياه غاطسة مع خرطوم 25 متر',
-        description: 'مضخة طوارئ لموقع الخور الساحلي.',
+        description: 'مضخة طوارئ لموقع الدمام الساحلي.',
         pickupLocation: 'سوق واقف الصناعي',
-        dropoffWorksite: 'مشروع الخور الساحلي',
-        municipality: 'بلدية الخور والذخيرة',
+        dropoffWorksite: 'مشروع الدمام الساحلي',
+        municipality: 'منطقة المدينة المنورة',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(890),
         maxItemsCapMinor: MoneyMinor.fromMajorQar(950),
         deliveryFeeBudgetMinor: MoneyMinor.fromMajorQar(90),
@@ -5405,14 +5405,14 @@ class AdminProvider extends ChangeNotifier {
     const AdminInvestorInquiry(
       id: 'qdb2026a1',
       fullName: 'طارق المنصور / Tariq Al-Mansoor',
-      organization: 'Startup Qatar / QDB Venture',
+      organization: 'Startup Saudi / QDB Venture',
       email: 'tariq.mansoor@qdb.qa',
-      phone: '+974 5512 8840',
-      inquiryType: 'جلسة عرض ومراجعة النموذج المالي (Startup Qatar / VC)',
-      notes: 'مراجعة أرقام M21 التعادل وخطة استقطاب المنفذين بالمنطقة الصناعية.',
+      phone: '+966 5512 8840',
+      inquiryType: 'جلسة عرض ومراجعة النموذج المالي (Startup Saudi / VC)',
+      notes: 'مراجعة أرقام M21 التعادل وخطة استقطاب المنفذين بالصناعية الثانية.',
       lang: 'ar',
       source: 'landing_page',
-      pageUrl: 'https://mashwar-qatar.vercel.app/#contact',
+      pageUrl: 'https://mashwar-sa.vercel.app/#contact',
       status: 'new',
       createdAtIso: '2026-11-24T14:10:00Z',
     ),
@@ -5421,26 +5421,26 @@ class AdminProvider extends ChangeNotifier {
       fullName: 'Nadia Al-Kuwari',
       organization: 'QSTP Incubation & Tech Review',
       email: 'n.alkuwari@qstp.org.qa',
-      phone: '+974 4454 7120',
+      phone: '+966 4454 7120',
       inquiryType: 'Request iOS TestFlight / Android APK Build',
       notes: 'Requested reviewer TestFlight invite and Firebase security rules walk-through.',
       lang: 'en',
       source: 'landing_page',
-      pageUrl: 'https://mashwar-qatar.vercel.app/#contact',
+      pageUrl: 'https://mashwar-sa.vercel.app/#contact',
       status: 'contacted',
       createdAtIso: '2026-11-23T11:25:00Z',
     ),
     const AdminInvestorInquiry(
       id: 'b2b2026c3',
       fullName: 'م. خالد العطية',
-      organization: 'شركة المدار للمقاولات - لوسيل',
+      organization: 'شركة المدار للمقاولات - كافد',
       email: 'khaled@almadar-contracting.qa',
-      phone: '+974 5031 2290',
-      inquiryType: 'شراكة تجارية وتوريد مواقع في قطر (B2B Pilot)',
-      notes: 'توريد قطع غيار ومعدات خفيفة يومياً بين المنطقة الصناعية ولوسيل.',
+      phone: '+966 5031 2290',
+      inquiryType: 'شراكة تجارية وتوريد مواقع في السعودية (B2B Pilot)',
+      notes: 'توريد قطع غيار ومعدات خفيفة يومياً بين الصناعية الثانية وكافد.',
       lang: 'ar',
       source: 'landing_page',
-      pageUrl: 'https://mashwar-qatar.vercel.app/#contact',
+      pageUrl: 'https://mashwar-sa.vercel.app/#contact',
       status: 'new',
       createdAtIso: '2026-11-22T09:40:00Z',
     ),
@@ -5851,7 +5851,7 @@ class AdminProvider extends ChangeNotifier {
             }
             final String qidLabel;
             if (isVerified || verStatus == 'verified') {
-              qidLabel = 'QID موثق';
+              qidLabel = 'هوية وطنية موثقة';
             } else if (verStatus == 'underReview') {
               qidLabel = 'قيد المراجعة';
             } else if (verStatus == 'rejected') {
@@ -6209,13 +6209,13 @@ class AdminProvider extends ChangeNotifier {
                       ? receiptUrl.trim()
                       : null,
               notes: data['notes']?.toString(),
-              corridorAr: 'قطر',
-              corridorEn: 'Qatar',
+              corridorAr: 'السعودية',
+              corridorEn: 'Saudi Arabia',
               serviceFeeQar: fee,
               receiptCapQar: budget,
               actualReceiptQar: budget,
               platformCommissionQar: fee * 0.18,
-              paymentRail: (data['fundingChannel'] ?? 'Fawran').toString(),
+              paymentRail: (data['fundingChannel'] ?? 'Mada').toString(),
               hasReceiptPhoto:
                   receiptUrl != null && receiptUrl.trim().isNotEmpty,
               receiptApproved: data['receiptApproved'] == true,
@@ -6451,7 +6451,7 @@ class AdminProvider extends ChangeNotifier {
               ]) ??
               'Driver',
           governorate:
-              (data['governorate'] ?? userDoc?['governorate'] ?? 'الدوحة')
+              (data['governorate'] ?? userDoc?['governorate'] ?? 'الرياض')
                   .toString(),
           submittedAt: _formatShortDateTime(submittedDt),
           durationText: uiStatus == 'مقبولة'
@@ -6773,7 +6773,7 @@ class AdminProvider extends ChangeNotifier {
       final toEn =
           (raw['toCityEn'] ?? existing?.toCityEn ?? toAr).toString();
       final munAr =
-          (raw['governorate'] ?? raw['municipalityAr'] ?? existing?.municipalityAr ?? 'قطر')
+          (raw['governorate'] ?? raw['municipalityAr'] ?? existing?.municipalityAr ?? 'السعودية')
               .toString();
       final munEn =
           (raw['municipalityEn'] ?? existing?.municipalityEn ?? munAr)
@@ -6812,28 +6812,28 @@ class AdminProvider extends ChangeNotifier {
 
   static String _inferMunicipality(String a, String b) {
     final joined = '$a $b';
-    if (joined.contains('الخور') || joined.contains('Al Khor')) {
-      return 'بلدية الخور والذخيرة';
+    if (joined.contains('الدمام') || joined.contains('Dammam')) {
+      return 'منطقة المدينة المنورة';
     }
-    if (joined.contains('الوكرة') ||
-        joined.contains('مسيعيد') ||
-        joined.contains('Wakrah')) {
-      return 'بلدية الوكرة';
+    if (joined.contains('جدة') ||
+        joined.contains('الجبيل') ||
+        joined.contains('Jeddah')) {
+      return 'المنطقة الشرقية';
     }
-    if (joined.contains('الريان') ||
+    if (joined.contains('مكة المكرمة') ||
         joined.contains('الصناعية') ||
-        joined.contains('Rayyan')) {
-      return 'بلدية الريان';
+        joined.contains('Makkah')) {
+      return 'منطقة مكة المكرمة';
     }
-    if (joined.contains('دخان') || joined.contains('Dukhan')) {
-      return 'بلدية الشيحانية';
+    if (joined.contains('الطائف') || joined.contains('Taif')) {
+      return 'منطقة حائل';
     }
-    if (joined.contains('لوسيل') ||
-        joined.contains('الضعاين') ||
-        joined.contains('Lusail')) {
-      return 'بلدية الضعاين';
+    if (joined.contains('كافد') ||
+        joined.contains('أبها') ||
+        joined.contains('KAFD')) {
+      return 'منطقة عسير';
     }
-    return 'بلدية الدوحة';
+    return 'منطقة الرياض';
   }
 
   void _recomputeLiveDerivedMetrics() {
@@ -7064,17 +7064,17 @@ class AdminProvider extends ChangeNotifier {
             ? 'Your driver verification is approved!'
             : 'Driver Verification Update',
         body: approved
-            ? 'حسابك موثّق الآن ويمكنك نشر الرحلات واستقبال الطلبات في قطر.'
+            ? 'حسابك موثّق الآن ويمكنك نشر الرحلات واستقبال الطلبات في السعودية.'
             : (combinedReason.isNotEmpty
                 ? 'سبب الرفض: $combinedReason'
                 : 'يرجى مراجعة المستندات وإعادة الإرسال.'),
         bodyAr: approved
-            ? 'حسابك موثّق الآن ويمكنك نشر الرحلات واستقبال الطلبات في قطر.'
+            ? 'حسابك موثّق الآن ويمكنك نشر الرحلات واستقبال الطلبات في السعودية.'
             : (combinedReason.isNotEmpty
                 ? 'سبب الرفض: $combinedReason'
                 : 'يرجى مراجعة المستندات وإعادة الإرسال.'),
         bodyEn: approved
-            ? 'Your driver verification is approved! You can now publish rides across Qatar.'
+            ? 'Your driver verification is approved! You can now publish rides across Saudi Arabia.'
             : (combinedReason.isNotEmpty
                 ? 'Reason: $combinedReason'
                 : 'Please review your documents and resubmit.'),
@@ -7251,11 +7251,11 @@ class AdminProvider extends ChangeNotifier {
         titleAr: 'تحديث رصيد المحفظة',
         titleEn: 'Wallet Balance Updated',
         body:
-            'تم تعديل رصيد محفظتك بمقدار ${deltaQar >= 0 ? '+' : ''}${deltaQar.toStringAsFixed(0)} ر.ق ($reason)',
+            'تم تعديل رصيد محفظتك بمقدار ${deltaQar >= 0 ? '+' : ''}${deltaQar.toStringAsFixed(0)} ر.س ($reason)',
         bodyAr:
-            'تم تعديل رصيد محفظتك بمقدار ${deltaQar >= 0 ? '+' : ''}${deltaQar.toStringAsFixed(0)} ر.ق ($reason)',
+            'تم تعديل رصيد محفظتك بمقدار ${deltaQar >= 0 ? '+' : ''}${deltaQar.toStringAsFixed(0)} ر.س ($reason)',
         bodyEn:
-            'Your wallet was adjusted by ${deltaQar >= 0 ? '+' : ''}${deltaQar.toStringAsFixed(0)} QAR ($reason).',
+            'Your wallet was adjusted by ${deltaQar >= 0 ? '+' : ''}${deltaQar.toStringAsFixed(0)} SAR ($reason).',
         targetRoute: '/wallet',
       );
     } catch (e) {

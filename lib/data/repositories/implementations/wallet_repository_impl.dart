@@ -13,8 +13,8 @@ class WalletRepositoryImpl implements IWalletRepository {
       type: TransactionType.deposit,
       method: PaymentMethodType.fawran,
       referenceNumber: 'FW-984210',
-      titleAr: 'شحن محفظة عبر فوراً (Fawran)',
-      titleEn: 'Wallet Deposit via Fawran',
+      titleAr: 'شحن محفظة عبر مدى (Mada)',
+      titleEn: 'Wallet Deposit via Mada',
       timestamp: DateTime.now().subtract(const Duration(days: 2)),
     ),
     WalletTransactionModel(
@@ -24,8 +24,8 @@ class WalletRepositoryImpl implements IWalletRepository {
       type: TransactionType.ridePayment,
       method: PaymentMethodType.cash,
       referenceNumber: 'RD-541290',
-      titleAr: 'سفر تشاركي: الدوحة ← الخور',
-      titleEn: 'Carpooling: Doha → Al Khor',
+      titleAr: 'سفر تشاركي: الرياض ← الدمام',
+      titleEn: 'Carpooling: Riyadh → Dammam',
       timestamp: DateTime.now().subtract(const Duration(days: 5)),
     ),
   ];
@@ -33,9 +33,9 @@ class WalletRepositoryImpl implements IWalletRepository {
   static String _methodLabelAr(PaymentMethodType method) {
     switch (method) {
       case PaymentMethodType.fawran:
-        return 'فوراً (Fawran)';
+        return 'مدى (Mada)';
       case PaymentMethodType.qpay:
-        return 'كيوباي (QPay)';
+        return 'STC Pay';
       case PaymentMethodType.skipCash:
       case PaymentMethodType.applePay:
         return 'سكيب كاش / Apple Pay';
@@ -47,12 +47,12 @@ class WalletRepositoryImpl implements IWalletRepository {
   static String _methodLabelEn(PaymentMethodType method) {
     switch (method) {
       case PaymentMethodType.fawran:
-        return 'Fawran';
+        return 'Mada';
       case PaymentMethodType.qpay:
-        return 'QPay';
+        return 'STC Pay';
       case PaymentMethodType.skipCash:
       case PaymentMethodType.applePay:
-        return 'SkipCash / Apple Pay';
+        return 'Apple Pay';
       case PaymentMethodType.cash:
         return 'Cash';
     }

@@ -170,7 +170,7 @@ class MashwarEmbeddedGoogleMap extends StatelessWidget {
         ? cleanQuery
         : (cleanOrigin.isNotEmpty
             ? cleanOrigin
-            : (cleanDest.isNotEmpty ? cleanDest : 'Doha'));
+            : (cleanDest.isNotEmpty ? cleanDest : 'Riyadh'));
 
     return GoogleMapsService.buildEmbeddedPlaceUrl(
       query: effectiveQuery,

@@ -1008,8 +1008,8 @@ Future<void> showMashwarHandoverContingencySheet(
                         ? '2. بطارية الموبايل فصلت بالكامل عند التسليم'
                         : '2. Phone Battery Died / Device Powered Off',
                     body: isAr
-                        ? '• الحل الأسرع: توصيل الجهاز 2 دقيقة بشاحن السيارة لعرض الكود أو الـ QR.\n• الحل الاستباقي: مشاركة الكود مسبقاً مع مستلم احتياطي معتمد في الموقع.\n• الحل الفوري بدون جوال: تفعيل «تسليم الطوارئ الموثّق» أدناه بتسجيل بيانات المستلم البديل وآخر 4 أرقام من البطاقة QID وصورة إثبات التسليم.'
-                        : '• Fastest: Charge for 2 mins via vehicle charger to view the code/QR.\n• Proactive: Share the code ahead of time with an authorized backup site contact.\n• Instant No-Phone Fallback: Use "Audited Emergency Handover" below with backup contact details, optional last 4 QID digits, and handover proof note.',
+                        ? '• الحل الأسرع: توصيل الجهاز 2 دقيقة بشاحن السيارة لعرض الكود أو الـ QR.\n• الحل الاستباقي: مشاركة الكود مسبقاً مع مستلم احتياطي معتمد في الموقع.\n• الحل الفوري بدون جوال: تفعيل «تسليم الطوارئ الموثّق» أدناه بتسجيل بيانات المستلم البديل وآخر 4 أرقام من الهوية الوطنية / الإقامة وصورة إثبات التسليم.'
+                        : '• Fastest: Charge for 2 mins via vehicle charger to view the code/QR.\n• Proactive: Share the code ahead of time with an authorized backup site contact.\n• Instant No-Phone Fallback: Use "Audited Emergency Handover" below with backup contact details, optional last 4 National ID / Iqama digits, and handover proof note.',
                     actionKey: const ValueKey('emergency_dead_battery_btn'),
                     actionLabel: savedRecord != null
                         ? (isAr
@@ -1072,9 +1072,9 @@ Future<void> showMashwarHandoverContingencySheet(
                               filled: true,
                               fillColor: Colors.white,
                               labelText: isAr
-                                  ? 'رقم جوال بديل للتأكيد (+974) *'
-                                  : 'Backup Verification Phone *',
-                              hintText: '+974 55112233',
+                                  ? 'رقم جوال بديل للتأكيد (+966) *'
+                                  : 'Backup Verification Phone (+966) *',
+                              hintText: '+966 551122334',
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -1091,8 +1091,8 @@ Future<void> showMashwarHandoverContingencySheet(
                               fillColor: Colors.white,
                               counterText: '',
                               labelText: isAr
-                                  ? 'آخر 4 أرقام من البطاقة الشخصية QID (اختياري)'
-                                  : 'Last 4 Digits of QID (Optional)',
+                                  ? 'آخر 4 أرقام من الهوية الوطنية / الإقامة (اختياري)'
+                                  : 'Last 4 Digits of National ID / Iqama (Optional)',
                               hintText: '4821',
                             ),
                           ),
@@ -1227,8 +1227,8 @@ Future<void> showMashwarHandoverContingencySheet(
                         ? '4. تعذّر الوصول للكود أو الحاجة لتدخل فوري'
                         : '4. Lost Code or Immediate Operations Help',
                     body: isAr
-                        ? 'تواصل مع عمليات مشوار على ops@mashwar.qa مع ذكر رقم المرجع ($referenceId) للتحقق الهاتفي الفوري وحماية حق الطرفين.'
-                        : 'Contact MASHWAR Operations at ops@mashwar.qa with ref ($referenceId) for live phone verification and bilateral protection.',
+                        ? 'تواصل مع عمليات مشوار على ops@mashwar.sa مع ذكر رقم المرجع ($referenceId) للتحقق الهاتفي الفوري وحماية حق الطرفين.'
+                        : 'Contact MASHWAR Operations at ops@mashwar.sa with ref ($referenceId) for live phone verification and bilateral protection.',
                     actionLabel: isAr ? 'نسخ رقم المرجع' : 'Copy Reference ID',
                     onAction: () {
                       Clipboard.setData(ClipboardData(text: referenceId));

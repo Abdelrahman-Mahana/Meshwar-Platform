@@ -284,7 +284,7 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
             ? cleanOrigin
             : (cleanDest.isNotEmpty
                 ? cleanDest
-                : (widget.isArabic ? 'الدوحة' : 'Doha')));
+                : (widget.isArabic ? 'الرياض' : 'Riyadh')));
     final hub = GoogleMapsService.resolveHubEntry(effectiveLabel);
     final pLat = widget.lat ?? hub?.lat ?? 25.2854;
     final pLng = widget.lng ?? hub?.lng ?? 51.5310;

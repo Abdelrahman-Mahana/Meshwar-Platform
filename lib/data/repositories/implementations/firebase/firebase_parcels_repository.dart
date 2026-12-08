@@ -123,14 +123,14 @@ class FirebaseParcelsRepository
         return 0;
       case 'inTransit':
         final routeText = '$fromCity $toCity';
-        if (routeText.contains('الخور') ||
-            routeText.contains('Al Khor') ||
-            routeText.contains('دخان') ||
-            routeText.contains('Dukhan') ||
-            routeText.contains('الشمال') ||
-            routeText.contains('Al Shamal') ||
-            routeText.contains('مسيعيد') ||
-            routeText.contains('Mesaieed')) {
+        if (routeText.contains('الدمام') ||
+            routeText.contains('Dammam') ||
+            routeText.contains('الطائف') ||
+            routeText.contains('Taif') ||
+            routeText.contains('تبوك') ||
+            routeText.contains('Tabuk') ||
+            routeText.contains('الجبيل') ||
+            routeText.contains('Jubail')) {
           return 35;
         }
         return 20;
@@ -757,11 +757,11 @@ class FirebaseParcelsRepository
           titleAr: 'طلب شحن طرد بانتظار موافقتك (${resolvedParcel.route})',
           titleEn: 'New parcel request awaiting your approval (${resolvedParcel.route})',
           body:
-              '${resolvedSenderName ?? "مرسل"} يطلب توصيل: ${resolvedParcel.description} (${resolvedParcel.fee} ر.ق) — افتح الطلب للقبول أو الرفض.',
+              '${resolvedSenderName ?? "مرسل"} يطلب توصيل: ${resolvedParcel.description} (${resolvedParcel.fee} ر.س) — افتح الطلب للقبول أو الرفض.',
           bodyAr:
-              '${resolvedSenderName ?? "مرسل"} يطلب توصيل: ${resolvedParcel.description} (${resolvedParcel.fee} ر.ق) — افتح الطلب للقبول أو الرفض.',
+              '${resolvedSenderName ?? "مرسل"} يطلب توصيل: ${resolvedParcel.description} (${resolvedParcel.fee} ر.س) — افتح الطلب للقبول أو الرفض.',
           bodyEn:
-              '${resolvedSenderName ?? "Sender"} requested parcel delivery: ${resolvedParcel.description} (${resolvedParcel.fee} QAR) — open to accept or decline.',
+              '${resolvedSenderName ?? "Sender"} requested parcel delivery: ${resolvedParcel.description} (${resolvedParcel.fee} SAR) — open to accept or decline.',
           parcelId: resolvedParcel.id,
           targetRoute: '/parcels/${resolvedParcel.id}',
         );
@@ -1065,11 +1065,11 @@ class FirebaseParcelsRepository
           titleAr: 'طلب شحن طرد بانتظار موافقتك ($parcelRoute)',
           titleEn: 'New parcel request awaiting your approval ($parcelRoute)',
           body:
-              '${senderName ?? "مرسل"} يطلب توصيل: $description ($effectiveFee ر.ق) — افتح الطلب للقبول أو الرفض.',
+              '${senderName ?? "مرسل"} يطلب توصيل: $description ($effectiveFee ر.س) — افتح الطلب للقبول أو الرفض.',
           bodyAr:
-              '${senderName ?? "مرسل"} يطلب توصيل: $description ($effectiveFee ر.ق) — افتح الطلب للقبول أو الرفض.',
+              '${senderName ?? "مرسل"} يطلب توصيل: $description ($effectiveFee ر.س) — افتح الطلب للقبول أو الرفض.',
           bodyEn:
-              '${senderName ?? "Sender"} requested parcel delivery: $description ($effectiveFee QAR) — open to accept or decline.',
+              '${senderName ?? "Sender"} requested parcel delivery: $description ($effectiveFee SAR) — open to accept or decline.',
           parcelId: cleanId,
           targetRoute: '/parcels/$cleanId',
         );

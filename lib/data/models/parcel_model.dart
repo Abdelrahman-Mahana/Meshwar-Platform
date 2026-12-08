@@ -248,7 +248,7 @@ class ParcelModel {
 
   static String _normalizePhone(String raw) {
     final compact = raw.replaceAll(' ', '').trim();
-    if (RegExp(r'^(?:\+?974)?[3567][0-9]{7}$').hasMatch(compact)) {
+    if (RegExp(r'^(?:(?:\+?966|0)?5[0-9]{8}|(?:\+?974)?[3567][0-9]{7})$').hasMatch(compact)) {
       return compact;
     }
     final trimmed = raw.trim();

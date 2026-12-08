@@ -322,7 +322,7 @@ class RideModel {
 
   static String _normalizePhone(String raw) {
     final compact = raw.replaceAll(' ', '').trim();
-    if (RegExp(r'^(?:\+?974)?[3567][0-9]{7}$').hasMatch(compact)) {
+    if (RegExp(r'^(?:(?:\+?966|0)?5[0-9]{8}|(?:\+?974)?[3567][0-9]{7})$').hasMatch(compact)) {
       return compact;
     }
     final trimmed = raw.trim();
@@ -355,8 +355,8 @@ class RideModel {
       'driverName': resolvedName,
       'driverCar': resolvedCar,
       'driverPhone': _normalizePhone(driverPhone),
-      'fromCity': fromCity.trim().isNotEmpty ? fromCity.trim() : 'Doha',
-      'toCity': toCity.trim().isNotEmpty ? toCity.trim() : 'Lusail',
+      'fromCity': fromCity.trim().isNotEmpty ? fromCity.trim() : 'Riyadh',
+      'toCity': toCity.trim().isNotEmpty ? toCity.trim() : 'Jeddah',
       'pickupPoint': pickupPoint.trim().isNotEmpty
           ? pickupPoint.trim()
           : (fromCity.trim().isNotEmpty ? fromCity.trim() : 'Main Hub'),

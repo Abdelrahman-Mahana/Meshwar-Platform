@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 
-/// Immutable integer minor-unit money wrapper for QAR (`1 QAR = 100 dirhams/fils`).
+/// Immutable integer minor-unit money wrapper for SAR (`1 SAR = 100 halalas`).
 ///
 /// All new MVP models use [MoneyMinor] (serialized as integer `minorUnits`)
 /// rather than floating-point `double` fields to eliminate rounding drift.
 @immutable
 class MoneyMinor implements Comparable<MoneyMinor> {
   static const int minorPerMajor = 100;
-  static const String defaultCurrency = 'QAR';
+  static const String defaultCurrency = 'SAR';
 
   final int minorUnits;
   final String currency;
@@ -141,7 +141,7 @@ class MoneyMinor implements Comparable<MoneyMinor> {
     final amountStr = toDecimalString(
       alwaysShowDecimals: forceDecimals || remainderMinor != 0,
     );
-    final unit = isArabic ? 'ر.ق' : currency;
+    final unit = isArabic ? 'ر.س' : currency;
     return '$amountStr $unit';
   }
 

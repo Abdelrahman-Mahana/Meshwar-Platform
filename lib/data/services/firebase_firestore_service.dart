@@ -32,7 +32,7 @@ class FirestoreCollections {
   static const String adminStaff = 'admin_staff';
   static const String investorInquiries = 'investor_inquiries';
 
-  // Worksite Supply MVP (Qatar Pilot Collections 20-29)
+  // Worksite Supply MVP (Saudi Arabia Collections 20-29)
   static const String businessProfiles = 'business_profiles';
   static const String providerProfiles = 'provider_profiles';
   static const String providerVerifications = 'provider_verifications';

@@ -18,8 +18,8 @@ class MashwarOnboardingShell extends StatelessWidget {
     this.showcaseTitle,
     this.showcaseSubtitle,
     this.showcaseBadge,
-    this.activeFromCity = 'الدوحة',
-    this.activeToCity = 'لوسيل',
+    this.activeFromCity = 'الرياض',
+    this.activeToCity = 'جدة',
     this.maxFormWidth = 480,
     this.scrollable = true,
   });

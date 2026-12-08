@@ -118,8 +118,8 @@ typedef PhoneCredentialFactory = fb_auth.PhoneAuthCredential Function({
 class FirebaseAuthRepository implements IAuthRepository {
   static const String providerVerificationsCollection =
       'provider_verifications';
-  static final RegExp qatarQidRegex = RegExp(r'^[0-9]{11}$');
-  static final RegExp qatarLocalPhoneRegex = RegExp(r'^[3567][0-9]{7}$');
+  static final RegExp qatarQidRegex = RegExp(r'^[0-9]{10,11}$');
+  static final RegExp qatarLocalPhoneRegex = RegExp(r'^(?:5[0-9]{8}|[3567][0-9]{7})$');
   static final RegExp _otpSixDigitsRegex = RegExp(r'^[0-9]{6}$');
 
   final fb_auth.FirebaseAuth? _injectedAuth;
@@ -202,8 +202,9 @@ class FirebaseAuthRepository implements IAuthRepository {
 
   static bool isValidQatarQid(String qid) => qatarQidRegex.hasMatch(qid.trim());
 
-  /// Normalizes Arabic/Eastern digits and formats a Qatar mobile number (`[3567]xxxxxxx`)
-  /// into strict E.164 format (`+974XXXXXXXX`). Throws [AuthException] on invalid input.
+  /// Normalizes Arabic/Eastern digits and formats a Saudi mobile number (`5xxxxxxxx`)
+  /// into strict E.164 format (`+9665XXXXXXXX`), with backward tolerance for 8-digit inputs.
+  /// Throws [AuthException] on invalid input.
   static String normalizeQatarE164(String rawPhone) {
     const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
     const easternDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
@@ -215,7 +216,15 @@ class FirebaseAuthRepository implements IAuthRepository {
     normalized = normalized.replaceAll(RegExp(r'[\s\-\(\)]'), '');
 
     String localDigits = normalized;
-    if (localDigits.startsWith('+974')) {
+    if (localDigits.startsWith('+966')) {
+      localDigits = localDigits.substring(4);
+    } else if (localDigits.startsWith('00966')) {
+      localDigits = localDigits.substring(5);
+    } else if (localDigits.length == 12 && localDigits.startsWith('966')) {
+      localDigits = localDigits.substring(3);
+    } else if (localDigits.length == 10 && localDigits.startsWith('05')) {
+      localDigits = localDigits.substring(1);
+    } else if (localDigits.startsWith('+966')) {
       localDigits = localDigits.substring(4);
     } else if (localDigits.startsWith('00974')) {
       localDigits = localDigits.substring(5);
@@ -227,24 +236,27 @@ class FirebaseAuthRepository implements IAuthRepository {
       throw const AuthException(
         code: 'invalid-phone-number',
         messageAr:
-            'رقم الجوال القطري غير صالح. يجب أن يتكون من 8 أرقام ويبدأ بـ 3 أو 5 أو 6 أو 7 (+974).',
+            'رقم الجوال السعودي غير صالح. يجب أن يتكون من 9 أرقام ويبدأ بـ 5 (+966).',
         messageEn:
-            'Invalid Qatar mobile number. Must be +974 followed by 8 digits starting with 3, 5, 6, or 7.',
+            'Invalid Saudi mobile number. Must be +966 followed by 9 digits starting with 5.',
       );
     }
-    return '+974$localDigits';
+    return '+966$localDigits';
   }
 
   static String extractQatarLocalDigits(String phoneOrE164) {
     final trimmed = phoneOrE164.trim();
-    if (trimmed.startsWith('+974') && trimmed.length == 12) {
+    if (trimmed.startsWith('+966') && (trimmed.length == 13 || trimmed.length == 12)) {
+      return trimmed.substring(4);
+    }
+    if (trimmed.startsWith('+966') && trimmed.length == 12) {
       return trimmed.substring(4);
     }
     return trimmed;
   }
 
   /// Maps [fb_auth.FirebaseAuthException] codes into clear bilingual [AuthException]s
-  /// for both Email+Password (`isEmailFlow: true`) and `+974` Phone OTP flows.
+  /// for both Email+Password (`isEmailFlow: true`) and `+966` Phone OTP flows.
   static AuthException mapFirebaseAuthException(
     fb_auth.FirebaseAuthException e, {
     bool isEmailFlow = false,
@@ -335,9 +347,9 @@ class FirebaseAuthRepository implements IAuthRepository {
           code: 'billing-not-enabled',
           suggestEmailFallback: true,
           messageAr:
-              'إرسال رسائل SMS (+974) يتطلب تفعيل فوترة الرسائل (Blaze Plan) في Firebase Console. يمكنك المتابعة فوراً بالبريد الإلكتروني وكلمة المرور.',
+              'إرسال رسائل SMS (+966) يتطلب تفعيل فوترة الرسائل (Blaze Plan) في Firebase Console. يمكنك المتابعة فوراً بالبريد الإلكتروني وكلمة المرور.',
           messageEn:
-              'SMS OTP (+974) requires SMS billing (Blaze plan) enabled in Firebase Console. Please sign in with Email & Password instead.',
+              'SMS OTP (+966) requires SMS billing (Blaze plan) enabled in Firebase Console. Please sign in with Email & Password instead.',
         );
       case 'operation-not-allowed':
         if (isEmailFlow) {
@@ -410,9 +422,9 @@ class FirebaseAuthRepository implements IAuthRepository {
           code: 'invalid-phone-number',
           suggestEmailFallback: false,
           messageAr:
-              'رقم الجوال القطري غير صالح (+974). تأكد من إدخال 8 أرقام تبدأ بـ 3 أو 5 أو 6 أو 7.',
+              'رقم الجوال السعودي غير صالح (+966). تأكد من إدخال 9 أرقام تبدأ بـ 5.',
           messageEn:
-              'Invalid +974 Qatar phone number. Enter 8 digits starting with 3, 5, 6, or 7.',
+              'Invalid +966 Saudi phone number. Enter 9 digits starting with 5.',
         );
       case 'captcha-check-failed':
       case 'app-not-authorized':
@@ -877,7 +889,7 @@ class FirebaseAuthRepository implements IAuthRepository {
       throw ArgumentError.value(
         nationalId,
         'nationalId',
-        'Qatar QID must be exactly 11 numeric digits',
+        'Saudi National ID / Iqama must be 10 numeric digits',
       );
     }
 

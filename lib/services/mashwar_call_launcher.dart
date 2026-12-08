@@ -20,7 +20,12 @@ class MashwarCallLauncher {
     final cleaned = raw.replaceAll(RegExp(r'[^0-9+]'), '');
     if (cleaned.isEmpty) return '';
     if (cleaned.startsWith('+')) return cleaned;
-    if (cleaned.length == 8) return '+974$cleaned';
+    if (cleaned.startsWith('00966')) return '+966${cleaned.substring(5)}';
+    if (cleaned.length == 10 && cleaned.startsWith('05')) {
+      return '+966${cleaned.substring(1)}';
+    }
+    if (cleaned.length == 9 && cleaned.startsWith('5')) return '+966$cleaned';
+    if (cleaned.length == 8) return '+966$cleaned';
     return '+$cleaned';
   }
 

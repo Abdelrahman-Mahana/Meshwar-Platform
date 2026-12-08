@@ -391,14 +391,14 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
             ? widget.origin!.trim()
             : (widget.destination?.trim().isNotEmpty == true
                 ? widget.destination!.trim()
-                : 'الدوحة'));
+                : 'الرياض'));
     final hub = GoogleMapsService.resolveHubEntry(raw);
     _pickedLocation = MashwarPickedLocation(
       target: widget.pickMode == MashwarMapPickMode.destination
           ? 'destination'
           : (widget.pickMode == MashwarMapPickMode.origin ? 'origin' : 'point'),
-      lat: widget.lat ?? hub?.lat ?? 25.2854,
-      lng: widget.lng ?? hub?.lng ?? 51.5310,
+      lat: widget.lat ?? hub?.lat ?? 24.7136,
+      lng: widget.lng ?? hub?.lng ?? 46.6753,
       labelAr: hub?.nameAr ?? raw,
       labelEn: hub?.nameEn ?? raw,
       municipality: hub?.govAr ?? '',
@@ -433,7 +433,7 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
     if (o.isNotEmpty) return o;
     final d = widget.destination?.trim() ?? '';
     if (d.isNotEmpty) return d;
-    return isAr ? 'دولة قطر' : 'State of Qatar';
+    return isAr ? 'المملكة العربية السعودية' : 'Saudi Arabia';
   }
 
   void _handleConfirmLocation() {
@@ -441,11 +441,11 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
       final resolved = _pickedLocation ??
           const MashwarPickedLocation(
             target: 'point',
-            lat: 25.2854,
-            lng: 51.5310,
-            labelAr: 'الدوحة',
-            labelEn: 'Doha',
-            municipality: 'بلدية الدوحة',
+            lat: 24.7136,
+            lng: 46.6753,
+            labelAr: 'الرياض',
+            labelEn: 'Riyadh',
+            municipality: 'منطقة الرياض',
           );
       Navigator.of(context).pop<MashwarPickedLocation>(resolved);
     } else {

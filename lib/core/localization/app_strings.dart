@@ -5,41 +5,54 @@ import '../../state/settings_provider.dart';
 class AppStrings {
   AppStrings._();
 
-  // Qatar Municipalities, Cities & Key Logistics Hubs
+  // Saudi Arabia Regions, Cities & Key Logistics Hubs
   static const Map<String, String> _citiesArToEn = {
-    'الدوحة': 'Doha',
-    'الريان': 'Al Rayyan',
-    'الوكرة': 'Al Wakrah',
-    'الخور': 'Al Khor',
-    'أم صلال': 'Umm Salal',
-    'الضعاين': 'Al Daayen',
-    'الشمال': 'Al Shamal',
-    'الشيحانية': 'Al Shahaniya',
-    'لوسيل': 'Lusail',
-    'دخان': 'Dukhan',
-    'مسيعيد': 'Mesaieed',
-    'المنطقة الصناعية': 'Industrial Area',
-    'رأس لفان': 'Ras Laffan',
-    'اللؤلؤة': 'The Pearl',
-    'كتارا': 'Katara',
-    'مشيرب': 'Msheireb',
-    'المدينة التعليمية': 'Education City',
-    'مطار حمد الدولي': 'Hamad Int\'l Airport',
-    'السد': 'Al Sadd',
-    'الدفنة': 'West Bay',
-    'الذخيرة': 'Al Thakhira',
-    'أبو سمرة': 'Abu Samra',
-    'بلدية الدوحة': 'Doha Municipality',
-    'بلدية الريان': 'Al Rayyan Municipality',
-    'بلدية الوكرة': 'Al Wakrah Municipality',
-    'بلدية الخور والذخيرة': 'Al Khor & Al Thakhira',
-    'بلدية أم صلال': 'Umm Salal Municipality',
-    'بلدية الضعاين': 'Al Daayen Municipality',
-    'بلدية الشمال': 'Al Shamal Municipality',
-    'بلدية الشيحانية': 'Al Shahaniya Municipality',
+    'الرياض': 'Riyadh',
+    'جدة': 'Jeddah',
+    'مكة المكرمة': 'Makkah',
+    'المدينة المنورة': 'Madinah',
+    'الدمام': 'Dammam',
+    'الخبر': 'Al Khobar',
+    'الظهران': 'Dhahran',
+    'الجبيل': 'Jubail',
+    'الأحساء': 'Al-Ahsa',
+    'الطائف': 'Taif',
+    'القصيم': 'Qassim',
+    'بريدة': 'Buraydah',
+    'أبها': 'Abha',
+    'خميس مشيط': 'Khamis Mushait',
+    'تبوك': 'Tabuk',
+    'نيوم': 'NEOM',
+    'الدرعية': 'Diriyah',
+    'الصناعية الثانية': '2nd Industrial City',
+    'كافد': 'KAFD',
+    'ينبع': 'Yanbu',
+    'حائل': 'Hail',
+    'نجران': 'Najran',
+    'جازان': 'Jazan',
+    'الباحة': 'Al Baha',
+    'الخرج': 'Al Kharj',
+    'حفر الباطن': 'Hafar Al-Batin',
+    'العليا': 'Al Olaya',
+    'الملز': 'Al Malaz',
+    'مطار الملك خالد الدولي': 'King Khalid Int\'l Airport',
+    'مطار الملك عبدالعزيز الدولي': 'King Abdulaziz Int\'l Airport',
+    'مطار الملك فهد الدولي': 'King Fahd Int\'l Airport',
+    'القدية': 'Qiddiya',
+    'الجبيل الصناعية': 'Jubail Industrial City',
+    'منطقة الرياض': 'Riyadh Region',
+    'منطقة مكة المكرمة': 'Makkah Region',
+    'المنطقة الشرقية': 'Eastern Province',
+    'منطقة المدينة المنورة': 'Madinah Region',
+    'منطقة القصيم': 'Qassim Region',
+    'منطقة عسير': 'Asir Region',
+    'منطقة تبوك': 'Tabuk Region',
+    'السعودية': 'Saudi Arabia',
+    'المملكة': 'KSA',
+    'المملكة العربية السعودية': 'Kingdom of Saudi Arabia',
     'مدينة': 'City',
-    'منطقة': 'Area',
-    'بلدية': 'Municipality',
+    'منطقة': 'Region',
+    'محافظة': 'Governorate',
   };
 
   static final Map<String, String> _citiesEnToAr = {
@@ -68,9 +81,9 @@ class AppStrings {
     'سيدات فقط': 'Ladies Only',
     'للسيدات فقط': 'Ladies Only',
     'حساب موثق': 'Verified Account',
-    'حساب موثق بالبطاقة القطرية': 'QID Verified Account',
-    'البطاقة قيد المراجعة': 'QID Under Review',
-    'يرجى توثيق البطاقة الشخصية': 'Verify Qatar ID (QID)',
+    'حساب موثق بالهوية الوطنية': 'National ID Verified Account',
+    'الهوية قيد المراجعة': 'National ID Under Review',
+    'يرجى توثيق الهوية الوطنية / الإقامة': 'Verify National ID / Iqama',
     'معتمدة': 'Approved',
     'مركبة معتمدة': 'Approved Vehicle',
     'مرفوعة وموثقة': 'Uploaded & Verified',
@@ -197,7 +210,7 @@ class AppStrings {
     'الوجهة': 'Destination',
     'موقعي الحالي': 'My Current Location',
     'اقتراحات سابقة': 'Recent Locations',
-    'ابحث عن بلدية أو منطقة': 'Search municipality or district',
+    'ابحث عن مدينة أو منطقة': 'Search city or district',
     'الأقرب وقتاً': 'Earliest',
     'الأرخص': 'Cheapest',
     'تقبل طرود': 'Accepts Parcels',
@@ -247,13 +260,15 @@ class AppStrings {
     'رحلتك الآن': 'Your Active Ride',
     'المسار': 'Route',
     'الإجمالي': 'Total',
-    'ر.ق نقداً': 'QAR Cash',
-    'ر.ق': 'QAR',
+    'ر.س نقداً': 'SAR Cash',
+    'ر.س': 'SAR',
+    'مدى': 'Mada',
+    'العمليات الأمنية الموحدة (911)': 'Unified Security Operations (911)',
 
     // Parcels
     'محتوى الطرد': 'Parcel Content',
     'الوزن التقديري (كجم)': 'Estimated Weight (kg)',
-    'القيمة التقديرية (ر.ق)': 'Estimated Value (QAR)',
+    'القيمة التقديرية (ر.س)': 'Estimated Value (SAR)',
     'اسم المستلم': 'Receiver Name',
     'رقم جوال المستلم': 'Receiver Mobile',
     'قائمة المواد المحظورة': 'Prohibited Items List',
@@ -275,12 +290,12 @@ class AppStrings {
     'كبير': 'Large',
     'ظرف': 'Envelope',
 
-    // Qatar ID (QID) & Settings
-    'توثيق البطاقة الشخصية القطرية (QID)': 'Qatar ID (QID) Verification',
-    'توثيق الهوية بالبطاقة القطرية': 'Qatar ID Verification',
-    'الرقم الشخصي القطري (11 رقم)': 'Qatar ID Number (11 digits)',
-    'وجه البطاقة الشخصية': 'Front of ID Card',
-    'ظهر البطاقة الشخصية': 'Back of ID Card',
+    // Saudi National ID / Iqama & Settings
+    'توثيق الهوية الوطنية / الإقامة': 'National ID / Iqama Verification',
+    'توثيق الهوية الوطنية عبر أبشر / نفاذ': 'National ID Verification',
+    'رقم الهوية الوطنية / الإقامة (10 أرقام)': 'National ID / Iqama Number (10 digits)',
+    'وجه الهوية الوطنية / الإقامة': 'Front of National ID / Iqama',
+    'ظهر الهوية الوطنية / الإقامة': 'Back of National ID / Iqama',
     'صورة شخصية (سيلفي للتحقق)': 'Verification Selfie',
     'إعدادات التطبيق': 'App Settings',
     'إعدادات التطبيق واللغة': 'App Settings & Language',
@@ -295,7 +310,7 @@ class AppStrings {
     'عروض اللوحة المجتمعية القريبة': 'Nearby Community Board Offers',
     'مركز المساعدة والدعم الفني 24/7': 'Help & Support 24/7',
     'شروط الخدمة وسياسة الخصوصية': 'Terms of Service & Privacy Policy',
-    'الترخيص والامتثال لوزارة المواصلات القطرية': 'MOT Qatar Compliance & License',
+    'الترخيص والامتثال للهيئة العامة للنقل (TGA)': 'TGA Saudi Arabia Compliance & License',
 
     // Dates & Times
     'اليوم': 'Today',
@@ -316,7 +331,7 @@ class AppStrings {
     for (final entry in _phrasesArToEn.entries) entry.value.toLowerCase(): entry.key,
   };
 
-  /// Translate City / Municipality name (e.g. الدوحة <-> Doha)
+  /// Translate City / Region name (e.g. الرياض <-> Riyadh)
   static String translateCity(String city, {required bool isArabic}) {
     final trimmed = city.trim();
     if (isArabic) {
@@ -326,7 +341,7 @@ class AppStrings {
     }
   }
 
-  /// Translate Route text (e.g. الدوحة ← الخور <-> Doha → Al Khor)
+  /// Translate Route text (e.g. الرياض ← جدة <-> Riyadh → Jeddah)
   static String translateRoute(String route, {required bool isArabic}) {
     if (route.contains('←')) {
       final parts = route.split('←').map((s) => s.trim()).toList();
@@ -477,7 +492,7 @@ class AppLocalizations {
       _AppLocalizationsDelegate();
 
   static const List<Locale> supportedLocales = [
-    Locale('ar', 'QA'),
+    Locale('ar', 'SA'),
     Locale('ar'),
     Locale('en', 'US'),
     Locale('en'),

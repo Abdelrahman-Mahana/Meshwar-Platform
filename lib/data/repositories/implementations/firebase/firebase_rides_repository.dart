@@ -410,14 +410,14 @@ class FirebaseRidesRepository
             ? 'Instant seat booking confirmed ($routeEn)'
             : 'New seat request awaiting your approval ($routeEn)',
         body: isInstantConfirmed
-            ? 'حجز $passengerName ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) بالحجز الفوري وتم التأكيد تلقائياً'
-            : 'طلب $passengerName حجز ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) — افتح الطلبات الواردة للقبول أو الرفض',
+            ? 'حجز $passengerName ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.س) بالحجز الفوري وتم التأكيد تلقائياً'
+            : 'طلب $passengerName حجز ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.س) — افتح الطلبات الواردة للقبول أو الرفض',
         bodyAr: isInstantConfirmed
-            ? 'حجز $passengerName ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) بالحجز الفوري وتم التأكيد تلقائياً'
-            : 'طلب $passengerName حجز ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.ق) — افتح الطلبات الواردة للقبول أو الرفض',
+            ? 'حجز $passengerName ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.س) بالحجز الفوري وتم التأكيد تلقائياً'
+            : 'طلب $passengerName حجز ${createdBooking.seats} مقعد (${createdBooking.totalPrice} ر.س) — افتح الطلبات الواردة للقبول أو الرفض',
         bodyEn: isInstantConfirmed
-            ? '$passengerName booked ${createdBooking.seats} seat(s) (${createdBooking.totalPrice} QAR) with instant booking — automatically confirmed.'
-            : '$passengerName requested ${createdBooking.seats} seat(s) (${createdBooking.totalPrice} QAR) — open incoming requests to accept or decline.',
+            ? '$passengerName booked ${createdBooking.seats} seat(s) (${createdBooking.totalPrice} SAR) with instant booking — automatically confirmed.'
+            : '$passengerName requested ${createdBooking.seats} seat(s) (${createdBooking.totalPrice} SAR) — open incoming requests to accept or decline.',
         rideId: rideId,
         bookingId: createdBooking.id,
         targetRoute: '/driver/requests',

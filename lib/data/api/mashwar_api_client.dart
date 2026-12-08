@@ -69,7 +69,7 @@ class MashwarApiClient {
     ApiRequestLog(
       method: 'GET',
       path: ApiEndpoints.searchRides,
-      body: {'fromCity': 'الدوحة', 'toCity': 'الخور'},
+      body: {'fromCity': 'الرياض', 'toCity': 'جدة'},
       timestamp: DateTime.now().subtract(const Duration(minutes: 2)),
       statusCode: 200,
     ),
