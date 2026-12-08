@@ -1,0 +1,19 @@
+# Large media, submission kits, and local build artifacts
+videos/
+MASHWAR_MEDIA_KIT/
+MASHWAR_MEDIA_KIT.zip
+STARTUP_QATAR_SUBMISSION_DOCS/
+build/
+.dart_tool/
+
+# Non-web Flutter platforms and backend/test directories
+android/
+ios/
+windows/
+macos/
+linux/
+test/
+functions/
+
+# Git metadata
+.git/

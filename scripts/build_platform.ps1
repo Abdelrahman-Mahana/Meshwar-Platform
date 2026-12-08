@@ -56,7 +56,17 @@ if ($landingHtml -notmatch '<base\s+href=') {
 }
 
 Copy-Item -Path "web/health.json" -Destination "build/web/health.json" -Force
-Copy-Item -Path "vercel.json" -Destination "build/web/vercel.json" -Force
+
+# Stage sanitized vercel.json for direct `npx vercel build/web --prod` deploys
+# (strip root-only buildCommand/outputDirectory/installCommand so prebuilt uploads work seamlessly)
+$rootVercelJson = Get-Content -Path "vercel.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+$rootVercelJson.PSObject.Properties.Remove("buildCommand") | Out-Null
+$rootVercelJson.PSObject.Properties.Remove("outputDirectory") | Out-Null
+$rootVercelJson.PSObject.Properties.Remove("installCommand") | Out-Null
+$prebuiltVercelPath = Join-Path (Resolve-Path "build/web").Path "vercel.json"
+$prebuiltVercelJson = ($rootVercelJson | ConvertTo-Json -Depth 10) + "`n"
+[System.IO.File]::WriteAllText($prebuiltVercelPath, $prebuiltVercelJson, (New-Object System.Text.UTF8Encoding $false))
+Write-Host "Staged prebuilt vercel.json -> build/web/vercel.json (stripped buildCommand/outputDirectory/installCommand)" -ForegroundColor DarkGray
 
 if (-not (Test-Path "web/track/index.html")) {
   throw "Missing source guest tracking page: web/track/index.html"
