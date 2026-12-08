@@ -68,34 +68,38 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       backgroundColor: isDark ? const Color(0xFF0A1626) : const Color(0xFFF4F7FB),
       body: Stack(
         children: [
-          // Full-bleed Saudi executive canvas: gradient, corner ribbons,
-          // map-pin route watermark, Riyadh skyline & curved highway.
+          // Full-bleed Saudi studio background artwork (Light mode)
+          // with clean dark-mode painter fallback.
           Positioned.fill(
             child: IgnorePointer(
               child: RepaintBoundary(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: isDark
-                          ? const [
+                child: isDark
+                    ? DecoratedBox(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
                               Color(0xFF0A1626),
                               Color(0xFF0F2138),
                               Color(0xFF0A1626),
-                            ]
-                          : const [
-                              Color(0xFFF4F7FB),
-                              Color(0xFFFFFFFF),
-                              Color(0xFFF1F5FA),
                             ],
-                    ),
-                  ),
-                  child: CustomPaint(
-                    painter: _SaudiExecutiveCanvasPainter(isDark: isDark),
-                    child: const SizedBox.expand(),
-                  ),
-                ),
+                          ),
+                        ),
+                        child: CustomPaint(
+                          painter: _SaudiExecutiveCanvasPainter(isDark: true),
+                          child: const SizedBox.expand(),
+                        ),
+                      )
+                    : Image.asset(
+                        'assets/images/welcome_saudi_bg.jpg',
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                        errorBuilder: (_, __, ___) => CustomPaint(
+                          painter: _SaudiExecutiveCanvasPainter(isDark: false),
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
               ),
             ),
           ),
@@ -148,7 +152,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                       isDark: isDark,
                                       isCompact: isCompact,
                                     ),
-                                    SizedBox(height: isCompact ? 16 : 26),
+                                    SizedBox(height: isCompact ? 16 : 24),
                                     _buildAuthCard(
                                       context: context,
                                       auth: auth,
@@ -156,20 +160,19 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                       isDark: isDark,
                                       isCompact: isCompact,
                                     ),
+                                    SizedBox(height: isCompact ? 12 : 16),
+                                    _buildLegalFooter(
+                                      isAr: isAr,
+                                      isDark: isDark,
+                                    ),
                                   ],
                                 ),
                               ),
                             ),
                           ),
 
-                          // Clean Legal Footer below card
-                          Padding(
-                            padding: EdgeInsets.only(
-                              top: isCompact ? 6 : 10,
-                              bottom: isCompact ? 4 : 8,
-                            ),
-                            child: _buildLegalFooter(isAr: isAr, isDark: isDark),
-                          ),
+                          // Breathing space so Riyadh skyline & curved road shine cleanly
+                          SizedBox(height: isCompact ? 28 : 56),
                         ],
                       ),
                     ),
@@ -564,20 +567,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             isCompact: isCompact,
             onTap: () => _openPhoneAuth(auth),
           ),
-          if (!auth.isDevMockAuthEnabled) ...[
-            const SizedBox(height: 6),
-            Text(
-              isAr
-                  ? 'تتوفر خدمة رسائل التحقق تدريجياً، ويمكنك الدخول فوراً بالبريد الإلكتروني أدناه.'
-                  : 'SMS verification is rolling out gradually — you can sign in immediately with Email below.',
-              textAlign: TextAlign.center,
-              style: AppTypography.bodySmall(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.68)
-                    : AppColors.textSecondary,
-              ).copyWith(fontSize: 11.5),
-            ),
-          ],
         ] else
           _buildSmsUnavailableNotice(
             auth: auth,
@@ -585,13 +574,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             isDark: isDark,
             isRegister: false,
           ),
-        SizedBox(height: isCompact ? 12 : 16),
+        SizedBox(height: isCompact ? 14 : 18),
         _buildOrDivider(isAr: isAr, isDark: isDark),
-        SizedBox(height: isCompact ? 12 : 16),
+        SizedBox(height: isCompact ? 14 : 18),
         _buildPrimaryNavyPill(
           key: const ValueKey('welcome_email_login_btn'),
           text: isAr ? 'المتابعة بالبريد الإلكتروني' : 'Continue with Email',
-          icon: Icons.mail_rounded,
+          icon: Icons.email_outlined,
           isDark: isDark,
           isCompact: isCompact,
           onTap: () => _openEmailAuth(auth, isRegister: false),
@@ -617,7 +606,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           text: isAr
               ? 'إنشاء حساب بالبريد الإلكتروني'
               : 'Create Account with Email',
-          icon: Icons.mail_rounded,
+          icon: Icons.email_outlined,
           isDark: isDark,
           isCompact: isCompact,
           onTap: () => _openEmailAuth(auth, isRegister: true),
@@ -676,7 +665,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           child: Row(
             children: [
               Icon(
-                Icons.phone_in_talk_outlined,
+                Icons.phone_outlined,
                 size: 20,
                 color: fg,
               ),
