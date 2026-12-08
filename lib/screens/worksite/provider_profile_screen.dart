@@ -746,8 +746,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                       controller: _customAreaController,
                       decoration: _cleanInputDecoration(
                         hintText: isAr
-                            ? 'اكتب اسم منطقة إضافية (مثل: سيلين، ميناء حمد)'
-                            : 'Enter custom area (e.g. Sealine, Hamad Port)',
+                            ? 'اكتب اسم منطقة إضافية (مثل: الصناعية الثانية، الجبيل الصناعية)'
+                            : 'Enter custom area (e.g. 2nd Industrial City, Jubail)',
                       ),
                     ),
                   ),
@@ -952,8 +952,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
         children: [
           Text(
             isAr
-                ? '2. توثيق الهوية الوطنية / الإقامة (National ID - 11 رقماً)'
-                : '2. National ID / Iqama (11-Digit National ID) Verification',
+                ? '2. توثيق الهوية الوطنية / الإقامة (10 أرقام)'
+                : '2. National ID / Iqama (10-Digit ID) Verification',
             style: AppTypography.title().copyWith(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -962,8 +962,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           const SizedBox(height: 4),
           Text(
             isAr
-                ? 'يُراجع فريق العمليات بيانات National ID لاعتماد حسابك كمزود توريد مؤهل لتقديم العروض.'
-                : 'Operations staff review your 11-digit National ID before enabling offer submissions.',
+                ? 'يُراجع فريق العمليات بيانات الهوية الوطنية / الإقامة لاعتماد حسابك كمزود توريد مؤهل لتقديم العروض.'
+                : 'Operations staff review your 10-digit National ID / Iqama before enabling offer submissions.',
             style: AppTypography.bodySmall(color: AppColors.textSecondary)
                 .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
           ),
@@ -974,13 +974,13 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               key: const ValueKey('provider_qid_input'),
               controller: _qidController,
               keyboardType: TextInputType.number,
-              maxLength: 11,
+              maxLength: 10,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: _cleanInputDecoration(
                 labelText: isAr
-                    ? 'رقم الهوية الوطنية / الإقامة (11 رقماً) *'
-                    : '11-Digit National ID / Iqama Number *',
-                hintText: '29163401122',
+                    ? 'رقم الهوية الوطنية / الإقامة (10 أرقام) *'
+                    : '10-Digit National ID / Iqama Number *',
+                hintText: '1054321098',
                 counterText: '',
               ),
             ),

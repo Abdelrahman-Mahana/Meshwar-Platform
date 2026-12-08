@@ -586,7 +586,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
 
                     // Executive Saudi Arabia License Plate Card
                     Text(
-                      isAr ? 'لوحة المركبة الالسعوديةية' : 'Saudi Arabia License Plate',
+                      isAr ? 'لوحة المركبة السعودية' : 'Saudi Arabia License Plate',
                       style: AppTypography.body(color: AppColors.navy)
                           .copyWith(fontWeight: FontWeight.w700),
                     ),

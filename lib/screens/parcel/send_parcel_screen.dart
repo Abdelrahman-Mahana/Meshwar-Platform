@@ -73,10 +73,10 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
 
   // Step 3: Recipient & OTP Security
   final TextEditingController _receiverNameController = TextEditingController(
-    text: _isLiveMode ? '' : 'نورة الكواري',
+    text: _isLiveMode ? '' : 'نورة القحطاني',
   );
   final TextEditingController _receiverPhoneController = TextEditingController(
-    text: _isLiveMode ? '' : '+966 66123456',
+    text: _isLiveMode ? '' : '+966 551234567',
   );
   bool _agreedProhibited = false;
   bool _isSubmitting = false;
@@ -1361,7 +1361,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 label: isAr
                     ? 'رقم جوال المستلم (يقبل الأرقام الدولية +)'
                     : 'Recipient Phone (International + supported)',
-                hint: '+966 66123456',
+                hint: '+966 551234567',
                 keyboardType: TextInputType.phone,
                 errorText: _receiverPhoneError,
               ),

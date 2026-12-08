@@ -1014,7 +1014,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                   : (isAr ? 'حسابك' : 'Your Account');
               final verificationSubtitle = bothVerified
                   ? (isAr
-                      ? '${ad.authorName} و $currentName · كلاهما موثق برقم السعوديةي'
+                      ? '${ad.authorName} و $currentName · كلاهما موثق بالهوية الوطنية'
                       : '${ad.authorName} & $currentName · Both ID Verified')
                   : userVerified
                       ? (isAr

@@ -78,9 +78,15 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
 
   static String _normalizeDialPhone(String raw) {
     final compact = raw.replaceAll(RegExp(r'[\s\-\(\)]'), '').trim();
-    if (compact.isEmpty) return '+96655234567';
+    if (compact.isEmpty) return '+966552345678';
     if (compact.startsWith('+')) return compact;
-    if (compact.startsWith('00974')) return '+${compact.substring(2)}';
+    if (compact.startsWith('00966')) return '+${compact.substring(2)}';
+    if (compact.length == 10 && compact.startsWith('05')) {
+      return '+966${compact.substring(1)}';
+    }
+    if (compact.length == 9 && compact.startsWith('5')) {
+      return '+966$compact';
+    }
     if (compact.length == 8 && RegExp(r'^[3567][0-9]{7}$').hasMatch(compact)) {
       return '+966$compact';
     }

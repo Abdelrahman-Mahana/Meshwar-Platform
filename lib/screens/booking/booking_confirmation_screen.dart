@@ -67,8 +67,12 @@ class BookingConfirmationScreen extends StatelessWidget {
     final trimmed = rawPhone.trim();
     final digits = trimmed.replaceAll(RegExp(r'[^0-9+]'), '');
     if (digits.startsWith('+')) return digits;
+    if (digits.length == 10 && digits.startsWith('05')) {
+      return '+966${digits.substring(1)}';
+    }
+    if (digits.length == 9 && digits.startsWith('5')) return '+966$digits';
     if (digits.length == 8) return '+966$digits';
-    return digits.isNotEmpty ? digits : '+96644009999';
+    return digits.isNotEmpty ? digits : '920004400';
   }
 
   static Uri buildPickupDirectionsUri(RideModel ride) {

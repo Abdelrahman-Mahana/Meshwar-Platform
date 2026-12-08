@@ -152,8 +152,8 @@ class WelcomeScreen extends StatelessWidget {
                   Flexible(
                     child: Text(
                       isAr
-                          ? 'مشوار السعودية · المملكة العربية السعودية'
-                          : 'MASHWAR Saudi Arabia · 3 Services in One App',
+                          ? 'مشوار · المملكة العربية السعودية'
+                          : 'MASHWAR · Saudi Arabia · 3 Services in One App',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label(color: Colors.white),

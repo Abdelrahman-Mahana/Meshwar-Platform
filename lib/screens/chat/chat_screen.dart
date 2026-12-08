@@ -686,7 +686,7 @@ class _ChatScreenState extends State<ChatScreen> {
         }
       }
     }
-    return '+96655234567';
+    return '+966552345678';
   }
 
   String _resolvePeerId() {

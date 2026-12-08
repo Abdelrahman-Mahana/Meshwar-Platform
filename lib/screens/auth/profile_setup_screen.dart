@@ -691,8 +691,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                       : 'Specify Custom Area / City *',
                                   controller: _customGovController,
                                   hint: isAr
-                                      ? 'مثال: العليا، كافد، سيلين...'
-                                      : 'e.g. The Pearl, KAFD, Sealine...',
+                                      ? 'مثال: العليا، كافد، الدرعية...'
+                                      : 'e.g. Olaya, KAFD, Diriyah...',
                                   errorText: _customGovError,
                                   onChanged: (_) {
                                     if (_customGovError != null) {

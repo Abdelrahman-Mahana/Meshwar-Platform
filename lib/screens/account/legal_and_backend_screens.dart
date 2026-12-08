@@ -244,8 +244,8 @@ class LegalComplianceScreen extends StatelessWidget {
         _buildInfoCard(
           icon: Icons.policy_outlined,
           title: isAr
-              ? 'الخدمات المؤجلة لحين استكمال التراخيص (MoT / QCB)'
-              : 'Deferred Modules Pending Licensing (MoT / QCB)',
+              ? 'الخدمات المؤجلة لحين استكمال التراخيص (TGA / SAMA)'
+              : 'Deferred Modules Pending Licensing (TGA / SAMA)',
           subtitle: isAr
               ? 'ضوابط النطاق التشغيلي والتراخيص التنظيمية'
               : 'Operational scope & regulatory licensing boundaries',

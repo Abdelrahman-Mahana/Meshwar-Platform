@@ -402,7 +402,9 @@ class SettingsScreen extends StatelessWidget {
                     icon: Icons.account_balance_wallet_outlined,
                     iconColor: AppColors.teal,
                     title: isAr ? 'محفظة مشوار وطرق الدفع' : 'Wallet & Payment Methods',
-                    subtitle: isAr ? 'فوراً، STC Pay، Apple Pay، الدفع نقداً' : 'mada / Sarie, STC Pay, Apple Pay, Cash',
+                    subtitle: isAr
+                        ? 'مدى / سريع، STC Pay، Apple Pay، الدفع نقداً'
+                        : 'mada / Sarie, STC Pay, Apple Pay, Cash',
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

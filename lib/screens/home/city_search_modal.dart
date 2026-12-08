@@ -480,8 +480,8 @@ class _CitySearchModalState extends State<CitySearchModal> {
                   children: [
                     _buildLandmarkChip(
                       isAr
-                          ? 'محطة وقود وقود (WOQOD)'
-                          : 'WOQOD Petrol Station',
+                          ? 'محطة ساسكو (SASCO)'
+                          : 'SASCO Petrol Station',
                       Icons.local_gas_station_outlined,
                     ),
                     const SizedBox(width: 8),
@@ -493,17 +493,19 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     ),
                     const SizedBox(width: 8),
                     _buildLandmarkChip(
-                      isAr ? 'مطار الملك خالد الدولي' : 'Hamad Int\'l Airport',
+                      isAr
+                          ? 'مطار الملك خالد الدولي'
+                          : 'King Khalid Int\'l Airport',
                       Icons.flight_takeoff_rounded,
                     ),
                     const SizedBox(width: 8),
                     _buildLandmarkChip(
-                      isAr ? 'بوابة المدينة التعليمية' : 'Education City Gate',
+                      isAr ? 'جامعة الملك سعود' : 'King Saud University',
                       Icons.school_outlined,
                     ),
                     const SizedBox(width: 8),
                     _buildLandmarkChip(
-                      isAr ? 'شارع 10 · الصناعية' : 'Industrial Area St 10',
+                      isAr ? 'المدينة الصناعية الثانية' : '2nd Industrial City',
                       Icons.precision_manufacturing_outlined,
                     ),
                     const SizedBox(width: 8),

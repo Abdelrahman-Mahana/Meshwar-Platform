@@ -822,7 +822,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String? _phoneError;
   bool _isSaving = false;
 
-  static String _normalizeQatarDigits(String raw) {
+  static String _normalizeSaudiDigits(String raw) {
     const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
     const easternDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
     var result = raw.trim();
@@ -833,10 +833,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     result = result.replaceAll(RegExp(r'[\s\-\(\)]'), '');
     if (result.startsWith('+966')) {
       result = result.substring(4);
-    } else if (result.startsWith('00974')) {
+    } else if (result.startsWith('00966')) {
       result = result.substring(5);
-    } else if (result.length == 11 && result.startsWith('974')) {
+    } else if (result.length == 12 && result.startsWith('966')) {
       result = result.substring(3);
+    } else if (result.length == 10 && result.startsWith('05')) {
+      result = result.substring(1);
     }
     return result.replaceAll(RegExp(r'[^0-9]'), '');
   }
@@ -877,14 +879,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     final rawPhone = _phoneController.text.trim();
     final normalizedPhone =
-        rawPhone.isNotEmpty ? _normalizeQatarDigits(rawPhone) : '';
+        rawPhone.isNotEmpty ? _normalizeSaudiDigits(rawPhone) : '';
     if (_isPhoneEditable &&
         rawPhone.isNotEmpty &&
         AuthProvider.validateQatarPhone(normalizedPhone) != null) {
       setState(() {
         _phoneError = isAr
-            ? 'الرقم يجب أن يتكون من 8 أرقام ويبدأ بـ 3 أو 5 أو 6 أو 7'
-            : 'Mobile number must be 8 digits starting with 3, 5, 6, or 7';
+            ? 'الرقم يجب أن يتكون من 9 أرقام ويبدأ بـ 5 (+966)'
+            : 'Mobile number must be 9 digits starting with 5 (+966)';
       });
       return;
     }
@@ -1133,7 +1135,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         },
                         decoration: _fieldDecoration(
                           readOnly: !_isPhoneEditable,
-                          hintText: '55123456',
+                          hintText: '551234567',
                           errorText: _phoneError,
                         ),
                       ),
@@ -1142,8 +1144,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     Text(
                       _isPhoneEditable
                           ? (isAr
-                              ? 'أدخل رقم جوالك الالسعوديةي (8 أرقام) لتنسيق الرحلات والطرود وأكواد OTP.'
-                              : 'Add your 8-digit Saudi mobile number for trip coordination & OTP handovers.')
+                              ? 'أدخل رقم جوالك السعودي (9 أرقام تبدأ بـ 5) لتنسيق الرحلات والطرود وأكواد OTP.'
+                              : 'Add your 9-digit Saudi mobile number (5XXXXXXXX) for trip coordination & OTP handovers.')
                           : (isAr
                               ? 'يتطلب تغيير رقم الجوال رمز تأكيد جديد.'
                               : 'Changing mobile number requires SMS OTP verification.'),
@@ -1365,7 +1367,7 @@ class HelpSupportScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'ops@mashwar.sa · +966 4400 9999',
+                                  'ops@mashwar.sa · 9200 04400',
                                   style: AppTypography.bodySmall(
                                           color: AppColors.textSecondary)
                                       .copyWith(fontWeight: FontWeight.w600),

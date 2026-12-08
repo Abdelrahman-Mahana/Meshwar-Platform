@@ -1320,15 +1320,15 @@ class DriverStatusScreen extends StatelessWidget {
         primaryBtnText = isAr ? 'تواصل مع الدعم' : 'Contact Support';
         onPrimary = () async {
           final messenger = ScaffoldMessenger.maybeOf(context);
-          final uri = Uri(scheme: 'tel', path: '+96644009999');
+          final uri = Uri(scheme: 'tel', path: '920004400');
           final ok = await launchMashwarExternalUri(uri);
           if (!ok) {
             messenger?.showSnackBar(
               SnackBar(
                 content: Text(
                   isAr
-                      ? 'تواصل مع دعم مشوار على +966 4400 9999'
-                      : 'Contact MASHWAR support at +966 4400 9999',
+                      ? 'تواصل مع دعم مشوار على 9200 04400'
+                      : 'Contact MASHWAR support at 9200 04400',
                 ),
                 backgroundColor: AppColors.navy,
               ),

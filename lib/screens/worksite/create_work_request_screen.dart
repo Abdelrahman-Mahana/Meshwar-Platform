@@ -101,13 +101,13 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
       titleAr: 'قواطع كهربائية 32A وكابلات نحاس 4مم',
       titleEn: '12x 32A Circuit Breakers & 4mm Copper Cable',
       descAr:
-          '12 قاطع كهربائي 32A معتمد (كهرماء) + لفة كابل نحاس 4مم مقاوم للحرارة للموقع.',
+          '12 قاطع كهربائي 32A معتمد (SASO) + لفة كابل نحاس 4مم مقاوم للحرارة للموقع.',
       descEn:
-          '12x Kahramaa-approved 32A MCB breakers + 1x 4mm heat-resistant copper cable coil.',
+          '12x SASO-approved 32A MCB breakers + 1x 4mm heat-resistant copper cable coil.',
       unit: 'set',
       qty: '12',
-      pickupAr: 'المنطقة الصناعية - شارع 10، مستودع مستلزمات الكهرباء',
-      pickupEn: 'Industrial Area - St 10 Electrical Supply Depot',
+      pickupAr: 'المدينة الصناعية الثانية - مستودع مستلزمات الكهرباء',
+      pickupEn: '2nd Industrial City - Electrical Supply Depot',
       estimatedItemsQar: '420',
       maxCapQar: '480',
       deliveryFeeQar: '55',
@@ -126,7 +126,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
       unit: 'pcs',
       qty: '18',
       pickupAr: 'طريق الخرج - مجمع مواد السباكة والصحية',
-      pickupEn: 'Salwa Road - Plumbing & Sanitary Materials Hub',
+      pickupEn: 'Al Kharj Road - Plumbing & Sanitary Materials Hub',
       estimatedItemsQar: '340',
       maxCapQar: '400',
       deliveryFeeQar: '50',
@@ -144,8 +144,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
           '2 boxes Hilti M12 heavy-duty wedge anchors + SDS-Plus masonry drill bit set (10-16mm).',
       unit: 'carton',
       qty: '2',
-      pickupAr: 'المنطقة الصناعية - شارع 18، مركز المعدات والعدد',
-      pickupEn: 'Industrial Area - St 18 Hilti & Tools Center',
+      pickupAr: 'المدينة الصناعية الثانية - مركز المعدات والعدد',
+      pickupEn: '2nd Industrial City - Hilti & Tools Center',
       estimatedItemsQar: '290',
       maxCapQar: '330',
       deliveryFeeQar: '45',
@@ -164,7 +164,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
       unit: 'set',
       qty: '10',
       pickupAr: 'طريق الخرج - معرض تجهيزات السلامة المهنية',
-      pickupEn: 'Salwa Road - Industrial Safety & PPE Warehouse',
+      pickupEn: 'Al Kharj Road - Industrial Safety & PPE Warehouse',
       estimatedItemsQar: '520',
       maxCapQar: '580',
       deliveryFeeQar: '60',
@@ -522,10 +522,10 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
             : 'Please enter the delivery worksite address.';
       }
       if (phone.isNotEmpty &&
-          !RegExp(r'^(?:\+?974)?[3567][0-9]{7}$').hasMatch(phone)) {
+          !RegExp(r'^(?:(?:\+|00)?966|0)?5[0-9]{8}$').hasMatch(phone)) {
         return isAr
-            ? 'رقم جوال مسؤول الموقع يجب أن يكون رقماً السعوديةياً صحيحاً (8 أرقام).'
-            : 'Site contact phone must be a valid 8-digit Saudi mobile number.';
+            ? 'رقم جوال مسؤول الموقع يجب أن يكون رقماً سعودياً صحيحاً (9 أرقام تبدأ بـ 5).'
+            : 'Site contact phone must be a valid 9-digit Saudi mobile number (5XXXXXXXX).';
       }
       return null;
     }
@@ -1507,14 +1507,14 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
     final savedSites = provider.savedWorksites;
     final pickupPresets = isAr
         ? const [
-            'المنطقة الصناعية - شارع 10',
+            'المدينة الصناعية الثانية - الرياض',
             'طريق الخرج - مجمع مواد البناء',
-            'المنطقة الصناعية - شارع 18',
+            'صناعية الخليج - الرياض',
           ]
         : const [
-            'Industrial Area - Street 10',
-            'Salwa Road - Building Materials Hub',
-            'Industrial Area - Street 18',
+            '2nd Industrial City - Riyadh',
+            'Al Kharj Road - Building Materials Hub',
+            'Al Khaleej Industrial - Riyadh',
           ];
 
     return Column(
@@ -1634,8 +1634,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 inputFormatters: [LengthLimitingTextInputFormatter(300)],
                 decoration: _cleanInputDecoration(
                   hintText: isAr
-                      ? 'مثال: المنطقة الصناعية - شارع 10، مستودع الكهرباء'
-                      : 'e.g. Industrial Area - St 10 Electrical Supply',
+                      ? 'مثال: المدينة الصناعية الثانية، مستودع الكهرباء'
+                      : 'e.g. 2nd Industrial City, Electrical Supply Depot',
                   prefixIcon: const Icon(Icons.storefront_outlined,
                       color: AppColors.teal, size: 20),
                 ),
@@ -1717,8 +1717,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                         ? 'اكتب اسم المنطقة أو المشروع *'
                         : 'Specify Custom Area / Project *',
                     hintText: isAr
-                        ? 'مثال: ميناء حمد، سيلين، طريق أبها...'
-                        : 'e.g. Hamad Port, Sealine, Al Shamal Road...',
+                        ? 'مثال: ميناء جدة، الصناعية الثانية، الجبيل الصناعية...'
+                        : 'e.g. Jeddah Port, 2nd Industrial City, Jubail...',
                     prefixIcon: const Icon(
                       Icons.add_location_alt_outlined,
                       color: AppColors.navy,
@@ -2073,7 +2073,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildFieldLabel(isAr
-                  ? 'طريقة النخيلاد المباشر (السعودية)'
+                  ? 'طريقة السداد المباشر (السعودية)'
                   : 'Direct Payment Method (Saudi Arabia)'),
               const SizedBox(height: 8),
               _buildPaymentOptionTile(
@@ -2090,7 +2090,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 icon: Icons.receipt_long_outlined,
                 title: PaymentMethod.bankTransferManual.label(isArabic: isAr),
                 subtitle: isAr
-                    ? 'تحويل بنكي يدوي / فوراً مع إرفاق إيصال التحويل للتوثيق.'
+                    ? 'تحويل بنكي يدوي / سريع مع إرفاق إيصال التحويل للتوثيق.'
                     : 'Manual bank transfer / mada / Sarie with uploaded transfer proof.',
               ),
               const SizedBox(height: 8),
@@ -2177,7 +2177,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
               ),
               const SizedBox(height: 6),
               _buildSummaryRow(
-                isAr ? 'النخيلاد' : 'Payment',
+                isAr ? 'السداد' : 'Payment',
                 _paymentMethod.label(isArabic: isAr),
               ),
               const Divider(height: 18, color: AppColors.slateBorder),

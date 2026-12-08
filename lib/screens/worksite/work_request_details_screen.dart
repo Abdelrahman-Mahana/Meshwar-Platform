@@ -1067,7 +1067,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
           else
             Text(
               isAr
-                  ? 'ارفع رابط إيصال التحويل البنكي / فوراً ورقم المرجع لتوثيق النخيلاد.'
+                  ? 'ارفع رابط إيصال التحويل البنكي / سريع ورقم المرجع لتوثيق السداد.'
                   : 'Upload your manual bank / mada / Sarie transfer receipt URL and reference number.',
               style: AppTypography.bodySmall(color: AppColors.textSecondary)
                   .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
@@ -1478,7 +1478,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                         : 'Propose your SAR delivery fee, item estimate, and ETA in minutes.')
                     : (isAr
                         ? 'أكمل ملف المزود وارفع الهوية الوطنية / الإقامة للمراجعة والاعتماد قبل تقديم عروض التوريد.'
-                        : 'Complete your provider profile and 11-digit National ID verification to unlock bidding on worksite requests.')),
+                        : 'Complete your provider profile and 10-digit National ID / Iqama verification to unlock bidding on worksite requests.')),
             style: AppTypography.bodySmall(color: AppColors.textSecondary)
                 .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
           ),
@@ -2934,7 +2934,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                       controller: refCtrl,
                       decoration: InputDecoration(
                         labelText: isAr
-                            ? 'رقم المرجع البنكي / فوراً'
+                            ? 'رقم المرجع البنكي / سريع'
                             : 'Bank / mada / Sarie Reference Number',
                       ),
                     ),

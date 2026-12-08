@@ -68,7 +68,7 @@ Future<void> _launchDialerCall(
 }) async {
   final digits = rawPhone.replaceAll(RegExp(r'[^0-9+]'), '');
   final dialable = digits.isEmpty
-      ? '+96655234567'
+      ? '+966552345678'
       : (digits.startsWith('+')
           ? digits
           : (digits.length == 8 ? '+966$digits' : '+$digits'));
@@ -1547,7 +1547,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           {
             'id': 'req_r1',
             'passenger': 'نورة العطية',
-            'phone': '+96655612345',
+            'phone': '+966556123450',
             'route': 'الخبر ← الرياض',
             'fromCity': 'الخبر',
             'toCity': 'الرياض',
@@ -1560,7 +1560,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           {
             'id': 'req_r2',
             'passenger': 'تميم الهاجري',
-            'phone': '+96655823456',
+            'phone': '+966558234560',
             'route': 'الدمام ← الرياض',
             'fromCity': 'الدمام',
             'toCity': 'الرياض',
@@ -1578,7 +1578,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           {
             'id': 'req_p1',
             'sender': 'حمد الكواري',
-            'phone': '+96655234567',
+            'phone': '+966552345678',
             'fromCity': 'الرياض',
             'toCity': 'جدة',
             'desc': 'صغير · 2 كجم · أوراق رسمية مغلفة',
@@ -1960,7 +1960,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
   void _showPassengerDetails(BuildContext context, Map<String, dynamic> item) {
     final isAr = context.read<SettingsProvider>().isArabic;
     final passengerName = item['passenger'] as String;
-    final phone = (item['phone'] as String?) ?? '+96655612345';
+    final phone = (item['phone'] as String?) ?? '+966556123450';
 
     showModalBottomSheet<void>(
       context: context,
@@ -2162,7 +2162,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           driverId: uid.isNotEmpty ? uid : refRide.driverId,
           passengerId: (r['passengerId'] as String?) ?? 'pass_$id',
           passengerName: (r['passenger'] as String?) ?? 'راكب مشوار',
-          passengerPhone: (r['phone'] as String?) ?? '+96655612345',
+          passengerPhone: (r['phone'] as String?) ?? '+966556123450',
           seats: (r['seats'] as num?)?.toInt() ?? 1,
           totalPrice: (r['price'] as num?)?.toInt() ?? refRide.pricePerSeat,
           pickupLocation:
@@ -2213,7 +2213,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           estimatedValue: (p['val'] as num?)?.toInt() ?? 200,
           receiverName: (p['receiverName'] as String?) ??
               (isAr ? 'المستلم' : 'Recipient'),
-          receiverPhone: '+96655112233',
+          receiverPhone: '+966551122330',
           fee: (p['fee'] as num?)?.toInt() ?? 25,
           pickupOtp: '4821',
           status: ParcelStatusStep.accepted,
@@ -2455,7 +2455,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                       (r['toCity'] as String?) ?? 'الرياض';
                                   final passengerName = r['passenger'] as String;
                                   final phone =
-                                      (r['phone'] as String?) ?? '+96655612345';
+                                      (r['phone'] as String?) ?? '+966556123450';
 
                                   return MashwarFadeSlideIn(
                                     offsetY: 8,
@@ -2752,7 +2752,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                   ..._parcelRequests.map((p) {
                                     final senderName = p['sender'] as String;
                                     final phone =
-                                        (p['phone'] as String?) ?? '+96655234567';
+                                        (p['phone'] as String?) ?? '+966552345678';
                                     final fromCity =
                                         (p['fromCity'] as String?) ?? 'الرياض';
                                     final toCity =
@@ -3040,14 +3040,14 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
             'name': 'نورة العطية',
             'pickupAr': 'محطة مترو الخبر',
             'pickupEn': 'Khobar Metro Station',
-            'phone': '+96655612345',
+            'phone': '+966556123450',
           },
           {
             'id': 'p_2',
             'name': 'تميم الهاجري',
             'pickupAr': 'مدخل الدمام الرئيسي',
             'pickupEn': 'Dammam Main Entrance',
-            'phone': '+96655823456',
+            'phone': '+966558234560',
           },
         ];
 
