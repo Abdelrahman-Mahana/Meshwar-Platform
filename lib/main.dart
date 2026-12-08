@@ -16,6 +16,7 @@ import 'core/services/web_os_notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/brand_logo.dart';
 import 'core/widgets/mashwar_skeleton.dart';
+import 'core/widgets/mashwar_top_notification_host.dart';
 import 'data/repositories/app_repositories.dart';
 import 'data/services/mashwar_error_reporter.dart';
 import 'firebase_options.dart';
@@ -333,6 +334,7 @@ class _MashwarAppState extends State<MashwarApp> {
     if (cleanUid == _osNotifBoundUid) return;
     _osNotifBoundUid = cleanUid;
     _lastSeenConvTimestamps.clear();
+    MashwarTopNotificationController.instance.reset();
     if (cleanUid.isEmpty) {
       WebOsNotificationService.instance.endSession();
     } else {
@@ -344,15 +346,15 @@ class _MashwarAppState extends State<MashwarApp> {
     final currentUid = _osNotifBoundUid;
     if (currentUid.isEmpty) return;
     final osNotif = WebOsNotificationService.instance;
-    if (!osNotif.isSupported) return;
 
     for (final item in _effectiveWorksite.notifications) {
       if (item.isRead || item.isDerived) continue;
       if (item.senderId != null && item.senderId!.trim() == currentUid) {
         continue;
       }
+      final normalizedType = item.type.trim().toLowerCase();
       // Chat messages trigger dedicated chat banners via _onChatConversationsChanged.
-      if (item.type.trim().toLowerCase() == 'chat_message') continue;
+      if (normalizedType == 'chat_message') continue;
       if (!osNotif.isAfterSessionStart(item.createdAt)) continue;
 
       final title = item.titleAr.trim().isNotEmpty
@@ -364,15 +366,28 @@ class _MashwarAppState extends State<MashwarApp> {
       final url = (item.targetRoute != null && item.targetRoute!.trim().isNotEmpty)
           ? item.targetRoute!.trim()
           : '/';
+      final tag = 'notif_${item.id}';
+      final bannerType = normalizedType == 'missed_call'
+          ? MashwarBannerType.missedCall
+          : MashwarBannerType.notification;
 
-      unawaited(
-        osNotif.showOnce(
-          tag: 'notif_${item.id}',
-          title: title,
-          body: body,
-          url: url,
-        ),
+      MashwarTopNotificationController.instance.show(
+        id: tag,
+        title: title,
+        body: body,
+        type: bannerType,
       );
+
+      if (osNotif.isSupported) {
+        unawaited(
+          osNotif.showOnce(
+            tag: tag,
+            title: title,
+            body: body,
+            url: url,
+          ),
+        );
+      }
     }
   }
 
@@ -380,7 +395,6 @@ class _MashwarAppState extends State<MashwarApp> {
     final currentUid = _osNotifBoundUid;
     if (currentUid.isEmpty) return;
     final osNotif = WebOsNotificationService.instance;
-    if (!osNotif.isSupported) return;
 
     for (final conv in _effectiveChat.conversations) {
       final prevTs = _lastSeenConvTimestamps[conv.id];
@@ -398,18 +412,29 @@ class _MashwarAppState extends State<MashwarApp> {
       }
 
       final senderName = conv.otherParticipantName(currentUid);
+      final title = 'رسالة جديدة من $senderName';
       final body = conv.lastMessage.trim().isNotEmpty
           ? conv.lastMessage.trim()
           : 'رسالة جديدة';
+      final tag = 'chat_${conv.id}_${currentTs.millisecondsSinceEpoch}';
 
-      unawaited(
-        osNotif.showOnce(
-          tag: 'chat_${conv.id}_${currentTs.millisecondsSinceEpoch}',
-          title: 'رسالة جديدة من $senderName',
-          body: body,
-          url: '/',
-        ),
+      MashwarTopNotificationController.instance.show(
+        id: tag,
+        title: title,
+        body: body,
+        type: MashwarBannerType.message,
       );
+
+      if (osNotif.isSupported) {
+        unawaited(
+          osNotif.showOnce(
+            tag: tag,
+            title: title,
+            body: body,
+            url: '/',
+          ),
+        );
+      }
     }
   }
 
@@ -617,8 +642,10 @@ class _MashwarAppState extends State<MashwarApp> {
               if (isSuspendedGate) {
                 return buildSuspended();
               }
-              return MashwarCallOverlayHost(
-                child: navigatorChild ?? const SizedBox.shrink(),
+              return MashwarTopNotificationHost(
+                child: MashwarCallOverlayHost(
+                  child: navigatorChild ?? const SizedBox.shrink(),
+                ),
               );
             },
             routes: {
