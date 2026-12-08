@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import '../../core/utils/ksa_city_normalizer.dart';
+
 enum ParcelSize {
   envelope, // ظرف
   small,    // صغير
@@ -357,10 +359,10 @@ class ParcelModel {
       driverId: json['driverId']?.toString(),
       driverName: (json['driverName'] ?? '').toString(),
       receiverId: json['receiverId']?.toString(),
-      route: (json['route'] ?? '').toString(),
-      fromCity: json['fromCity']?.toString(),
-      toCity: json['toCity']?.toString(),
-      stopoverCity: json['stopoverCity']?.toString(),
+      route: KsaCityNormalizer.normalizeRoute((json['route'] ?? '').toString()),
+      fromCity: KsaCityNormalizer.normalizeNullableCity(json['fromCity']?.toString()),
+      toCity: KsaCityNormalizer.normalizeNullableCity(json['toCity']?.toString()),
+      stopoverCity: KsaCityNormalizer.normalizeNullableCity(json['stopoverCity']?.toString()),
       description: (json['description'] ?? '').toString(),
       size: ParcelSize.values.firstWhere(
         (e) => e.name == json['size'],

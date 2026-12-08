@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
@@ -10,6 +11,7 @@ import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/ksa_city_normalizer.dart';
 import '../../core/utils/route_compatibility.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/mashwar_animations.dart';
@@ -62,6 +64,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const String _selectedLocationPrefKey = 'mashwar_user_selected_location';
+
   bool _isProvideMode = false; // false = Need a Service, true = Offer a Service
   int? _selectedHeroMode; // null = none selected yet; 0 = Trips, 1 = Parcels, 2 = Supply
   double _swapTurns = 0.0;
@@ -173,10 +177,12 @@ class _HomeScreenState extends State<HomeScreen> {
       _didAttemptInitialLoad = true;
 
       final auth = context.read<AuthProvider?>();
-      final savedGov = auth?.user.governorate?.trim();
-      if (savedGov != null && savedGov.isNotEmpty && _userSelectedLocation == null) {
-        setState(() => _userSelectedLocation = savedGov);
+      final rawGov = auth?.user.governorate?.trim();
+      if (rawGov != null && rawGov.isNotEmpty && _userSelectedLocation == null) {
+        final cleanGov = KsaCityNormalizer.normalizeCity(rawGov);
+        setState(() => _userSelectedLocation = cleanGov);
       }
+      _loadSavedUserLocation();
       final rides = context.read<RidesProvider?>() ?? _fallbackRidesProvider;
       final board = context.read<BoardProvider?>() ?? _fallbackBoardProvider;
       final parcels =
@@ -262,14 +268,50 @@ class _HomeScreenState extends State<HomeScreen> {
   IconData _directionalChevron(bool isAr) =>
       isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded;
 
+  Future<void> _loadSavedUserLocation() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_selectedLocationPrefKey)?.trim();
+      if (saved == null || saved.isEmpty) return;
+
+      if (KsaCityNormalizer.isLegacyQatarLocation(saved)) {
+        await prefs.setString(_selectedLocationPrefKey, '');
+        if (!mounted) return;
+        if (_userSelectedLocation != null &&
+            KsaCityNormalizer.isLegacyQatarLocation(_userSelectedLocation!)) {
+          setState(() => _userSelectedLocation = null);
+        }
+        return;
+      }
+
+      if (!mounted) return;
+      if (_userSelectedLocation == null ||
+          _userSelectedLocation!.trim().isEmpty) {
+        setState(() => _userSelectedLocation = saved);
+      }
+    } catch (_) {
+      // Ignore SharedPreferences errors in constrained test environments.
+    }
+  }
+
+  Future<void> _persistSavedUserLocation(String location) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final clean = KsaCityNormalizer.normalizeCity(location).trim();
+      await prefs.setString(_selectedLocationPrefKey, clean);
+    } catch (_) {
+      // Ignore SharedPreferences errors in constrained test environments.
+    }
+  }
+
   String _formatRouteLabel(
     BuildContext context,
     String from,
     String to,
     bool isAr,
   ) {
-    final fromLabel = context.trCity(from);
-    final toLabel = context.trCity(to);
+    final fromLabel = context.trCity(KsaCityNormalizer.normalizeCity(from));
+    final toLabel = context.trCity(KsaCityNormalizer.normalizeCity(to));
     return isAr ? '$fromLabel ← $toLabel' : '$fromLabel → $toLabel';
   }
 
@@ -1315,8 +1357,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               );
               if (picked != null && picked.trim().isNotEmpty && mounted) {
-                final clean = picked.trim();
+                final clean = KsaCityNormalizer.normalizeCity(picked.trim());
                 setState(() => _userSelectedLocation = clean);
+                _persistSavedUserLocation(clean);
                 rides.setRoute(from: clean);
                 board.setRouteFilter(from: clean);
               }
@@ -2220,10 +2263,13 @@ class _HomeScreenState extends State<HomeScreen> {
       final req = activeSupplyReq;
       cardIcon = Icons.shopping_bag_outlined;
       statusCaption = req.status.label(isArabic: isAr);
-      routeTitle = req.title;
-      subtitleText = isAr
-          ? '${req.pickupLocation} ← ${req.dropoffWorksite}'
-          : '${req.pickupLocation} → ${req.dropoffWorksite}';
+      routeTitle = KsaCityNormalizer.normalizeRoute(req.title);
+      subtitleText = _formatRouteLabel(
+        context,
+        req.pickupLocation,
+        req.dropoffWorksite,
+        isAr,
+      );
       onCardTap = () {
         Navigator.of(context).push(
           MaterialPageRoute(
@@ -3813,14 +3859,17 @@ class _HomeScreenState extends State<HomeScreen> {
   ({String from, String to}) _resolveParcelCorridorEndpoints(
     ParcelModel parcel,
   ) {
-    final fromRaw = parcel.fromCity?.trim() ?? '';
-    final toRaw = parcel.toCity?.trim() ?? '';
+    final fromRaw =
+        KsaCityNormalizer.normalizeCity(parcel.fromCity?.trim() ?? '').trim();
+    final toRaw =
+        KsaCityNormalizer.normalizeCity(parcel.toCity?.trim() ?? '').trim();
     if (fromRaw.isNotEmpty && toRaw.isNotEmpty) {
       return (from: fromRaw, to: toRaw);
     }
-    final parts = parcel.route
-        .split(RegExp(r'←|→|↔|-'))
-        .map((s) => s.trim())
+    final normalizedRoute = KsaCityNormalizer.normalizeRoute(parcel.route);
+    final parts = normalizedRoute
+        .split(RegExp(r'←|→|↔|—|-'))
+        .map((s) => KsaCityNormalizer.normalizeCity(s).trim())
         .where((s) => s.isNotEmpty)
         .toList();
     if (parts.length >= 2) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../state/settings_provider.dart';
+import '../utils/ksa_city_normalizer.dart';
 
 class AppStrings {
   AppStrings._();
@@ -24,6 +25,7 @@ class AppStrings {
     'تبوك': 'Tabuk',
     'نيوم': 'NEOM',
     'الدرعية': 'Diriyah',
+    'بوليفارد الرياض': 'Riyadh Boulevard',
     'الصناعية الثانية': '2nd Industrial City',
     'كافد': 'KAFD',
     'ينبع': 'Yanbu',
@@ -333,32 +335,29 @@ class AppStrings {
 
   /// Translate City / Region name (e.g. الرياض <-> Riyadh)
   static String translateCity(String city, {required bool isArabic}) {
-    final trimmed = city.trim();
+    final normalized = KsaCityNormalizer.normalizeCity(city).trim();
     if (isArabic) {
-      return _citiesEnToAr[trimmed.toLowerCase()] ?? trimmed;
+      return _citiesEnToAr[normalized.toLowerCase()] ?? normalized;
     } else {
-      return _citiesArToEn[trimmed] ?? trimmed;
+      return _citiesArToEn[normalized] ?? normalized;
     }
   }
 
   /// Translate Route text (e.g. الرياض ← جدة <-> Riyadh → Jeddah)
   static String translateRoute(String route, {required bool isArabic}) {
-    if (route.contains('←')) {
-      final parts = route.split('←').map((s) => s.trim()).toList();
-      if (parts.length == 2) {
-        final c1 = translateCity(parts[0], isArabic: isArabic);
-        final c2 = translateCity(parts[1], isArabic: isArabic);
-        return isArabic ? '$c1 ← $c2' : '$c1 → $c2';
-      }
-    } else if (route.contains('→')) {
-      final parts = route.split('→').map((s) => s.trim()).toList();
-      if (parts.length == 2) {
-        final c1 = translateCity(parts[0], isArabic: isArabic);
-        final c2 = translateCity(parts[1], isArabic: isArabic);
-        return isArabic ? '$c1 ← $c2' : '$c1 → $c2';
+    final normalized = KsaCityNormalizer.normalizeRoute(route);
+    for (final sep in const ['←', '→', '↔', '—', ' - ']) {
+      if (normalized.contains(sep)) {
+        final parts = normalized.split(sep).map((s) => s.trim()).toList();
+        if (parts.length == 2) {
+          final c1 = translateCity(parts[0], isArabic: isArabic);
+          final c2 = translateCity(parts[1], isArabic: isArabic);
+          if (sep == '↔') return '$c1 ↔ $c2';
+          return isArabic ? '$c1 ← $c2' : '$c1 → $c2';
+        }
       }
     }
-    return translate(route, isArabic: isArabic);
+    return translate(normalized, isArabic: isArabic);
   }
 
   /// Translate Status Badge label (e.g. مؤكد <-> Confirmed)

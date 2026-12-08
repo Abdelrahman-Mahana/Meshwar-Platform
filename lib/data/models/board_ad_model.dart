@@ -1,3 +1,5 @@
+import '../../core/utils/ksa_city_normalizer.dart';
+
 enum BoardAdType {
   all,
   rideOffer,     // عرض مقاعد ورحلة مشتركة
@@ -406,9 +408,9 @@ class BoardAdModel {
       isVerified: json['isVerified'] as bool? ?? false,
       tripCount: (json['tripCount'] as num?)?.toInt() ?? 1,
       postedAgo: (json['postedAgo'] ?? 'الآن').toString(),
-      fromCity: (json['fromCity'] ?? '').toString(),
-      toCity: (json['toCity'] ?? '').toString(),
-      stopoverCity: json['stopoverCity']?.toString(),
+      fromCity: KsaCityNormalizer.normalizeCity((json['fromCity'] ?? '').toString()),
+      toCity: KsaCityNormalizer.normalizeCity((json['toCity'] ?? '').toString()),
+      stopoverCity: KsaCityNormalizer.normalizeNullableCity(json['stopoverCity']?.toString()),
       timeText: (json['timeText'] ?? '').toString(),
       description: (json['description'] ?? '').toString(),
       priceOrBudget: (json['priceOrBudget'] as num?)?.toInt() ?? 35,

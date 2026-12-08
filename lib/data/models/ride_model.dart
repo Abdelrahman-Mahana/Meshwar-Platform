@@ -1,3 +1,5 @@
+import '../../core/utils/ksa_city_normalizer.dart';
+
 class RideModel {
   final String id;
   final String? driverId;
@@ -395,11 +397,11 @@ class RideModel {
       driverName: (json['driverName'] ?? '').toString(),
       driverCar: (json['driverCar'] ?? '').toString(),
       driverPhone: (json['driverPhone'] ?? '').toString(),
-      fromCity: (json['fromCity'] ?? '').toString(),
-      toCity: (json['toCity'] ?? '').toString(),
-      stopoverCity: json['stopoverCity']?.toString(),
-      pickupPoint: (json['pickupPoint'] ?? '').toString(),
-      dropoffPoint: (json['dropoffPoint'] ?? '').toString(),
+      fromCity: KsaCityNormalizer.normalizeCity((json['fromCity'] ?? '').toString()),
+      toCity: KsaCityNormalizer.normalizeCity((json['toCity'] ?? '').toString()),
+      stopoverCity: KsaCityNormalizer.normalizeNullableCity(json['stopoverCity']?.toString()),
+      pickupPoint: KsaCityNormalizer.normalizeCity((json['pickupPoint'] ?? '').toString()),
+      dropoffPoint: KsaCityNormalizer.normalizeCity((json['dropoffPoint'] ?? '').toString()),
       departureTime: (json['departureTime'] ?? '').toString(),
       departureDate: (json['departureDate'] ?? '').toString(),
       departureAt: _parseNullableDateTime(json['departureAt']),

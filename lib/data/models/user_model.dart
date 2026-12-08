@@ -1,3 +1,5 @@
+import '../../core/utils/ksa_city_normalizer.dart';
+
 enum UserGender {
   female, // سيدة
   male, // رجل
@@ -193,8 +195,8 @@ class UserModel {
       isVerified: json['isVerified'] as bool? ?? false,
       hasActiveAlerts: json['hasActiveAlerts'] as bool? ?? false,
       hasUpcomingBooking: json['hasUpcomingBooking'] as bool? ?? false,
-      governorate: json['governorate'] as String?,
-      city: json['city'] as String?,
+      governorate: KsaCityNormalizer.normalizeNullableCity(json['governorate'] as String?),
+      city: KsaCityNormalizer.normalizeNullableCity(json['city'] as String?),
       birthDate: json['birthDate'] as String?,
       email: json['email'] as String?,
       emergencyContactName: json['emergencyContactName'] as String?,
