@@ -37,9 +37,9 @@
 | `01_Logos/` | **16** | Transparent/Framed PNG (`@3x`, up to `1024×1024`), Vector SVG, Web/PWA Icons | Pitch decks, press headers, app stores, partner co-branding |
 | `02_Banners_and_Posters/` | **5** | 16:9 UHD Retina PNG (`3840×2160`, rendered from `1920×1080 @ 2x`) | Investor slide covers, press features, brand guidelines reference |
 | `03_Service_Illustrations_Assets/` | **8** | High-Resolution Editorial Photography (JPG, incl. Doha Skyline Hero) | Press articles, editorial headers, web cards, partner decks |
-| `04_App_Screens_Mobile/` | **10** | Mobile 2x Retina PNG (`780×1688`) + v2.5.0 Live Doha Hero Showcase | Consumer app product walkthroughs, App Store previews, demos |
-| `05_Web_and_Admin_Screens/` | **8** | Desktop 2x Retina PNG (`2880×1800`) & Mobile Web (`780×1688`) | Public website showcases, live corridor calculator, Admin NOC |
-| **Total Package** | **48** | **47 curated visual assets + `README.md` (~30.74 MB)** | **Press- and investor-ready v2.5.0 release (December 2026)** |
+| `04_App_Screens_Mobile/` | **9** | Mobile 2x Retina PNG (`780×1688` from `390×844 @ 2x`, strictly portrait) | Consumer app product walkthroughs, App Store previews, demos |
+| `05_Web_and_Admin_Screens/` | **9** | Desktop 2x Retina PNG (`2880×1800`) & Mobile Web (`780×1688`) | Public website showcases, `/track/`, live corridor calculator, v2.5.0 Admin NOC |
+| **Total Package** | **48** | **47 curated visual assets + `README.md`** | **Press- and investor-ready v2.5.0 release (December 2026)** |
 
 ---
 
@@ -107,10 +107,9 @@
 - `03_Service_Illustrations_Assets/pillar_smart_supply.jpg` — Organized supply parcels, digital checklist, and delivery van ready for dispatch.
 - `03_Service_Illustrations_Assets/cat_tools_ppe.jpg` — Hard hat, safety gloves, laser distance meter, drill, and fasteners arranged over architectural blueprints.
 
-### 4. `04_App_Screens_Mobile/` (10 Files — Product Screenshots)
+### 4. `04_App_Screens_Mobile/` (9 Files — `780×1688` Portrait 2x Retina)
 
-- `04_App_Screens_Mobile/10_home_doha_skyline_v25.png` — **[NEW v2.5.0]** Live Consumer Home screen showcasing the full-bleed Doha Skyline hero, below-hero dual-mode switcher (`أحتاج خدمة` / `أقدم خدمة`), 3 progressive-disclosure service cards, live upcoming trip card, and unified 5-tab navigation (`الرئيسية`, `استكشف`, `نشاطي`, `الرسائل`, `حسابي`).
-- `04_App_Screens_Mobile/01_home_hero.png` — Mobile Home screen hero and 3-pillar service selector.
+- `04_App_Screens_Mobile/01_home_hero.png` — **[UPDATED v2.5.0]** Live Consumer Home screen (`780×1688` portrait) showcasing the full-bleed Doha Skyline hero, below-hero dual-mode switcher (`أحتاج خدمة` / `أقدم خدمة`), 3 progressive-disclosure service cards, live upcoming trip card, and unified 5-tab navigation (`الرئيسية`, `استكشف`, `نشاطي`, `الرسائل`, `حسابي`).
 - `04_App_Screens_Mobile/02_live_gps_map_picker.png` — Interactive MASHWAR Live Map pickup picker with live GPS beacon, traffic toggle, and tap-to-pin confirmation.
 - `04_App_Screens_Mobile/03_ride_details_route.png` — Intercity ride details (Doha ↔ Al Khor) with embedded live traffic map, rider/driver perspective switch, chat/voice call bar, and seat/parcel booking actions.
 - `04_App_Screens_Mobile/04_parcels_dual_otp.png` — Direct route-parcel dispatch flow with verified traveler details, corridor summary, and 3-step Dual-OTP progression.
@@ -120,16 +119,17 @@
 - `04_App_Screens_Mobile/08_settings_clean.png` — Clean settings view featuring QID status, vehicle records, direct payment methods (Fawran, QPay, SkipCash, Cash), emergency contacts, and notification controls.
 - `04_App_Screens_Mobile/09_live_map_fullscreen_nav.png` — Fullscreen live corridor navigation view along Al Khor Coastal Road with live traffic colors, GPS beacon, and route recenter controls.
 
-### 5. `05_Web_and_Admin_Screens/` (8 Files — Desktop & Mobile 2x Retina)
+### 5. `05_Web_and_Admin_Screens/` (9 Files — Desktop `2880×1800` & Mobile `780×1688`)
 
-- `05_Web_and_Admin_Screens/01_landing_hero_ar_desktop.png` — Public-first Arabic desktop landing hero (`1440×900 @ 2x`).
-- `05_Web_and_Admin_Screens/02_landing_hero_en_desktop.png` — Public-first English desktop landing hero (`1440×900 @ 2x`).
+- `05_Web_and_Admin_Screens/01_landing_hero_ar_desktop.png` — **[UPDATED v2.5.0]** Public-first Arabic desktop landing hero (`2880×1800`) with Doha skyline backdrop and v2.5.0 portrait phone mockup.
+- `05_Web_and_Admin_Screens/02_landing_hero_en_desktop.png` — **[UPDATED v2.5.0]** Public-first English desktop landing hero (`2880×1800`).
 - `05_Web_and_Admin_Screens/03_landing_corridors_calculator.png` — Interactive Qatar corridor map (Lusail ↔ Industrial Area) and monthly/annual savings calculator.
 - `05_Web_and_Admin_Screens/04_landing_investor_room.png` — Partners, Contractors & Investors section highlighting Qatar TAM/SAM/SOM and 36-month financial modeling controls.
-- `05_Web_and_Admin_Screens/05_landing_mobile_ar.png` — Responsive Arabic mobile web landing hero (`390×844 @ 2x`).
-- `05_Web_and_Admin_Screens/06_admin_command_dashboard_ar.png` — MASHWAR 14-module Admin Command Portal in Arabic with live KPIs, weekly settlement volume, and live Qatar corridor traffic map.
-- `05_Web_and_Admin_Screens/07_admin_command_dashboard_en.png` — MASHWAR Admin Command Portal in English with unified operations telemetry and Direct Settlement navigation.
+- `05_Web_and_Admin_Screens/05_landing_mobile_ar.png` — **[UPDATED v2.5.0]** Responsive Arabic mobile web landing hero (`780×1688`).
+- `05_Web_and_Admin_Screens/06_admin_command_dashboard_ar.png` — **[UPDATED v2.5.0]** MASHWAR 14-module Admin Command Portal in Arabic with `v2.5.0` badge, 5-role RBAC pill (`مشرف أول`), and 4-card Platform Readiness Strip.
+- `05_Web_and_Admin_Screens/07_admin_command_dashboard_en.png` — **[UPDATED v2.5.0]** MASHWAR Admin Command Portal in English with `Super Admin` RBAC pill and live telemetry.
 - `05_Web_and_Admin_Screens/08_admin_live_corridors_map.png` — Admin Corridors & Geo operations view managing active Qatar routes, provider density, and live traffic telemetry.
+- `05_Web_and_Admin_Screens/09_public_parcel_tracking.png` — **[NEW v2.5.0]** Zero-PII public guest parcel tracking portal (`/track/`).
 
 ---
 
