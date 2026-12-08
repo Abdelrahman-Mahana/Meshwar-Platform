@@ -35,11 +35,11 @@
 | Folder | Files | Formats & Resolution | Best Used For |
 | :--- | :---: | :--- | :--- |
 | `01_Logos/` | **16** | Transparent/Framed PNG (`@3x`, up to `1024×1024`), Vector SVG, Web/PWA Icons | Pitch decks, press headers, app stores, partner co-branding |
-| `02_Banners_and_Posters/` | **5** | 16:9 UHD Retina PNG (`3840×2160`, rendered from `1920×1080 @ 2x`) | Investor slide covers, press features, brand guidelines reference |
+| `02_Banners_and_Posters/` | **5** | 16:9 UHD Retina PNG (`3840×2160`, freshly rendered Dec 2026 v2.5.0) | Investor slide covers, press features, brand guidelines reference |
 | `03_Service_Illustrations_Assets/` | **8** | High-Resolution Editorial Photography (JPG, incl. Doha Skyline Hero) | Press articles, editorial headers, web cards, partner decks |
-| `04_App_Screens_Mobile/` | **9** | Mobile 2x Retina PNG (`780×1688` from `390×844 @ 2x`, strictly portrait) | Consumer app product walkthroughs, App Store previews, demos |
-| `05_Web_and_Admin_Screens/` | **9** | Desktop 2x Retina PNG (`2880×1800`) & Mobile Web (`780×1688`) | Public website showcases, `/track/`, live corridor calculator, v2.5.0 Admin NOC |
-| **Total Package** | **48** | **47 curated visual assets + `README.md`** | **Press- and investor-ready v2.5.0 release (December 2026)** |
+| `04_App_Screens_Mobile/` | **11** | Mobile 2x Retina PNG (`780×1688` strictly portrait, 100% v2.5.0) | Consumer app walkthroughs (Home, Explore, Activity, Chat, WebRTC Voice, Account) |
+| `05_Web_and_Admin_Screens/` | **10** | Desktop 2x Retina PNG (`2880×1800`) & Mobile Web (`780×1688`) | Live `/landing/`, `/track/`, preloader, and v2.5.0 Admin NOC |
+| **Total Package** | **51** | **50 curated visual assets + `README.md`** | **100% fresh v2.5.0 release (December 2026)** |
 
 ---
 
@@ -88,13 +88,13 @@
   - `01_Logos/web_icons/Icon-maskable-192.png`
   - `01_Logos/web_icons/Icon-maskable-512.png`
 
-### 2. `02_Banners_and_Posters/` (5 Files — `3840×2160` 16:9 UHD)
+### 2. `02_Banners_and_Posters/` (5 Files — `3840×2160` 16:9 UHD, Fresh v2.5.0)
 
-- `02_Banners_and_Posters/01_mashwar_brand_cover_16x9.png` — Executive brand cover combining the MASHWAR mark, Lusail backdrop, mobile app hero frame, and core corridor proof points.
+- `02_Banners_and_Posters/01_mashwar_brand_cover_16x9.png` — Executive v2.5.0 brand cover with Doha skyline backdrop, MASHWAR pin emblem, portrait v2.5.0 Home frame, and Qatar scale badges (`8 Municipalities · 38 Geo-Hubs · 14 Corridors`).
 - `02_Banners_and_Posters/02_three_core_pillars_16x9.png` — Three-column overview of Intercity Shared Rides, Route-Based Parcels, and Worksite Supply & Errands with real editorial photography.
-- `02_Banners_and_Posters/03_live_gps_map_and_corridors_16x9.png` — Live MASHWAR Map showcase featuring GPS beacon, interactive pin picker, 4 adaptive map styles, and Qatar's core corridors.
-- `02_Banners_and_Posters/04_trust_qid_dual_otp_16x9.png` — Trust, safety, and direct settlement architecture (QID verification, Dual-OTP handshake, live GPS/999 SOS, and direct transparent settlement).
-- `02_Banners_and_Posters/05_brand_guidelines_palette_typography.png` — Single-page brand specification sheet with official hex swatches, bilingual typography specimens, and logo clearspace rules.
+- `02_Banners_and_Posters/03_voice_chat_and_live_map_16x9.png` — **[NEW v2.5.0]** Real-time communication & live map showcase (In-App WebRTC HD Voice Calling, WhatsApp-Grade Chat with `✓✓` read receipts & attachments, Public Guest `/track/` portal, Live GPS Map).
+- `02_Banners_and_Posters/04_trust_qid_dual_otp_16x9.png` — Trust, zero-auto-verify QID KYC, isolated `parcel_secrets` & `work_request_secrets` Dual-OTP/QR, 5-role Admin RBAC, direct handover settlement, and 299+ verified tests.
+- `02_Banners_and_Posters/05_brand_guidelines_palette_typography.png` — Updated v2.5.0 brand specification sheet with official hex swatches, bilingual typography specimens, and logo clearspace rules.
 
 ### 3. `03_Service_Illustrations_Assets/` (8 Files — Editorial Photography)
 
@@ -107,29 +107,32 @@
 - `03_Service_Illustrations_Assets/pillar_smart_supply.jpg` — Organized supply parcels, digital checklist, and delivery van ready for dispatch.
 - `03_Service_Illustrations_Assets/cat_tools_ppe.jpg` — Hard hat, safety gloves, laser distance meter, drill, and fasteners arranged over architectural blueprints.
 
-### 4. `04_App_Screens_Mobile/` (9 Files — `780×1688` Portrait 2x Retina)
+### 4. `04_App_Screens_Mobile/` (11 Files — `780×1688` Portrait 2x Retina, 100% Fresh v2.5.0)
 
-- `04_App_Screens_Mobile/01_home_hero.png` — **[UPDATED v2.5.0]** Live Consumer Home screen (`780×1688` portrait) showcasing the full-bleed Doha Skyline hero, below-hero dual-mode switcher (`أحتاج خدمة` / `أقدم خدمة`), 3 progressive-disclosure service cards, live upcoming trip card, and unified 5-tab navigation (`الرئيسية`, `استكشف`, `نشاطي`, `الرسائل`, `حسابي`).
-- `04_App_Screens_Mobile/02_live_gps_map_picker.png` — Interactive MASHWAR Live Map pickup picker with live GPS beacon, traffic toggle, and tap-to-pin confirmation.
-- `04_App_Screens_Mobile/03_ride_details_route.png` — Intercity ride details (Doha ↔ Al Khor) with embedded live traffic map, rider/driver perspective switch, chat/voice call bar, and seat/parcel booking actions.
-- `04_App_Screens_Mobile/04_parcels_dual_otp.png` — Direct route-parcel dispatch flow with verified traveler details, corridor summary, and 3-step Dual-OTP progression.
-- `04_App_Screens_Mobile/05_worksite_supply.png` — Worksite supply and errands marketplace with category/municipality filters, receipt-backed 6-character QR/OTP handover, and active requests.
-- `04_App_Screens_Mobile/06_welcome_auth.png` — Clean bilingual onboarding & welcome authentication screen introducing MASHWAR's 3 core services.
-- `04_App_Screens_Mobile/07_account_verified_profile.png` — Verified member profile screen displaying QID verification status, activity counters, and provider shortcuts.
-- `04_App_Screens_Mobile/08_settings_clean.png` — Clean settings view featuring QID status, vehicle records, direct payment methods (Fawran, QPay, SkipCash, Cash), emergency contacts, and notification controls.
-- `04_App_Screens_Mobile/09_live_map_fullscreen_nav.png` — Fullscreen live corridor navigation view along Al Khor Coastal Road with live traffic colors, GPS beacon, and route recenter controls.
+- `04_App_Screens_Mobile/01_home_hero.png` — Live v2.5.0 Consumer Home screen with full-bleed Doha Skyline hero, below-hero mode switcher (`أحتاج خدمة` / `أقدم خدمة`), 3 progressive-disclosure service cards, `رحلتي القادمة`, and unified 5-tab navigation.
+- `04_App_Screens_Mobile/02_home_service_selected.png` — Progressive disclosure in action: Trips selected revealing the Doha → Lusail route card, quick corridor pills, and live results.
+- `04_App_Screens_Mobile/03_explore_marketplace.png` — Unified Explore marketplace tab (`استكشف`) with live Qatar intercity trips and filters.
+- `04_App_Screens_Mobile/04_my_activity_orders.png` — My Activity tab (`نشاطي`) with active vs history/expired lifecycle tabs and order tracking cards.
+- `04_App_Screens_Mobile/05_chat_whatsapp_grade.png` — WhatsApp-grade Chat with verified driver header, Arabic bubbles, recipient-verified `✓✓` read receipts, and file/photo attachments.
+- `04_App_Screens_Mobile/06_inapp_voice_call.png` — Obsidian-Navy In-App WebRTC HD Voice Call screen (`متصل · 00:42`, pulsing audio rings, Mute, Speaker, Dialpad, End Call).
+- `04_App_Screens_Mobile/07_ride_details_route.png` — Intercity ride details (`الدوحة ← الخور`) with live Qatar map, Chat & In-App Call bar, and seat/parcel booking actions.
+- `04_App_Screens_Mobile/08_parcels_dual_otp.png` — Route-parcel tracking screen with live corridor map and Dual-OTP/QR handover security.
+- `04_App_Screens_Mobile/09_worksite_supply.png` — Worksite supply & errands feed (`Lusail` / `Industrial Area`) with QAR budgets and verified offers.
+- `04_App_Screens_Mobile/10_account_clean_profile.png` — Clean Account screen (`حسابي`) with zero header clutter and QID verification status.
+- `04_App_Screens_Mobile/11_welcome_auth.png` — Bilingual Welcome & Authentication onboarding screen.
 
-### 5. `05_Web_and_Admin_Screens/` (9 Files — Desktop `2880×1800` & Mobile `780×1688`)
+### 5. `05_Web_and_Admin_Screens/` (10 Files — Desktop `2880×1800` & Mobile `780×1688`, 100% Fresh v2.5.0)
 
-- `05_Web_and_Admin_Screens/01_landing_hero_ar_desktop.png` — **[UPDATED v2.5.0]** Public-first Arabic desktop landing hero (`2880×1800`) with Doha skyline backdrop and v2.5.0 portrait phone mockup.
-- `05_Web_and_Admin_Screens/02_landing_hero_en_desktop.png` — **[UPDATED v2.5.0]** Public-first English desktop landing hero (`2880×1800`).
-- `05_Web_and_Admin_Screens/03_landing_corridors_calculator.png` — Interactive Qatar corridor map (Lusail ↔ Industrial Area) and monthly/annual savings calculator.
-- `05_Web_and_Admin_Screens/04_landing_investor_room.png` — Partners, Contractors & Investors section highlighting Qatar TAM/SAM/SOM and 36-month financial modeling controls.
-- `05_Web_and_Admin_Screens/05_landing_mobile_ar.png` — **[UPDATED v2.5.0]** Responsive Arabic mobile web landing hero (`780×1688`).
-- `05_Web_and_Admin_Screens/06_admin_command_dashboard_ar.png` — **[UPDATED v2.5.0]** MASHWAR 14-module Admin Command Portal in Arabic with `v2.5.0` badge, 5-role RBAC pill (`مشرف أول`), and 4-card Platform Readiness Strip.
-- `05_Web_and_Admin_Screens/07_admin_command_dashboard_en.png` — **[UPDATED v2.5.0]** MASHWAR Admin Command Portal in English with `Super Admin` RBAC pill and live telemetry.
-- `05_Web_and_Admin_Screens/08_admin_live_corridors_map.png` — Admin Corridors & Geo operations view managing active Qatar routes, provider density, and live traffic telemetry.
-- `05_Web_and_Admin_Screens/09_public_parcel_tracking.png` — **[NEW v2.5.0]** Zero-PII public guest parcel tracking portal (`/track/`).
+- `05_Web_and_Admin_Screens/01_landing_hero_ar_desktop.png` — Live `/landing/` Arabic desktop hero with Doha skyline backdrop, zero-overlap float chips, and portrait v2.5.0 phone mockup.
+- `05_Web_and_Admin_Screens/02_landing_hero_en_desktop.png` — Live `/landing/` English desktop hero with zero-overlap float chips.
+- `05_Web_and_Admin_Screens/03_landing_corridors_calculator.png` — Live `/landing/` interactive Qatar corridors map and QAR monthly savings calculator.
+- `05_Web_and_Admin_Screens/04_landing_investor_room.png` — Live `/landing/` Investor & Partner Operations Command section with embedded v2.5.0 Admin browser preview.
+- `05_Web_and_Admin_Screens/05_landing_mobile_ar.png` — Live `/landing/` responsive Arabic mobile web hero (`780×1688`).
+- `05_Web_and_Admin_Screens/06_admin_command_dashboard_ar.png` — Live v2.5.0 Admin Command Portal in Arabic (`v2.5.0` badge, `مشرف أول` 5-role RBAC pill, 4-card Platform Readiness Strip).
+- `05_Web_and_Admin_Screens/07_admin_command_dashboard_en.png` — Live v2.5.0 Admin Command Portal in English (`Super Admin` RBAC pill, readiness strip).
+- `05_Web_and_Admin_Screens/08_admin_login_v25.png` — Live v2.5.0 Executive Admin Login portal with Night-mode live Qatar corridors map (`Industrial Area → Lusail`).
+- `05_Web_and_Admin_Screens/09_public_parcel_tracking.png` — Live zero-PII public guest parcel tracking portal (`/track/`).
+- `05_Web_and_Admin_Screens/10_web_preloader_splash.png` — Flagship single-boot inline SVG MASHWAR animated preloader (`web/index.html`).
 
 ---
 
