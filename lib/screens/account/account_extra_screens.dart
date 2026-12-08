@@ -5,6 +5,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
+import '../../core/services/web_os_notification_service.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_button.dart';
@@ -1978,10 +1979,12 @@ class NotificationsCenterScreen extends StatefulWidget {
 class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
   bool _unreadOnly = false;
   bool _didLoadInitial = false;
+  bool _isRequestingOsNotif = false;
 
   @override
   void initState() {
     super.initState();
+    WebOsNotificationService.instance.refreshPermission();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _didLoadInitial) return;
       _didLoadInitial = true;
@@ -2270,6 +2273,192 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                     ],
                   ),
                 ),
+                if (WebOsNotificationService.instance.isSupported)
+                  ValueListenableBuilder<String>(
+                    valueListenable:
+                        WebOsNotificationService.instance.permissionNotifier,
+                    builder: (context, permission, _) {
+                      if (permission == 'granted') {
+                        return Container(
+                          color: Colors.white,
+                          padding: const EdgeInsets.fromLTRB(
+                            AppDimens.space16,
+                            0,
+                            AppDimens.space16,
+                            10,
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Container(
+                              key: const ValueKey(
+                                'os_notifications_enabled_badge',
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.emeraldSurface,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: AppColors.emerald.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.notifications_active_rounded,
+                                    size: 14,
+                                    color: AppColors.emerald,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    isAr
+                                        ? 'إشعارات الموبايل مفعّلة'
+                                        : 'Mobile Notifications Enabled',
+                                    style: AppTypography.label(
+                                      color: AppColors.emerald,
+                                    ).copyWith(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+                      if (permission == 'default') {
+                        return Container(
+                          color: Colors.white,
+                          padding: const EdgeInsets.fromLTRB(
+                            AppDimens.space16,
+                            0,
+                            AppDimens.space16,
+                            12,
+                          ),
+                          child: InkWell(
+                            key: const ValueKey(
+                              'os_notifications_enable_banner',
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: _isRequestingOsNotif
+                                ? null
+                                : () async {
+                                    setState(
+                                      () => _isRequestingOsNotif = true,
+                                    );
+                                    try {
+                                      await WebOsNotificationService.instance
+                                          .requestPermission();
+                                    } finally {
+                                      if (mounted) {
+                                        setState(
+                                          () => _isRequestingOsNotif = false,
+                                        );
+                                      }
+                                    }
+                                  },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 11,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.tealSurface,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: AppColors.teal.withValues(alpha: 0.3),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 34,
+                                    height: 34,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.teal.withValues(
+                                        alpha: 0.14,
+                                      ),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.notifications_active_outlined,
+                                      color: AppColors.teal,
+                                      size: 18,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          isAr
+                                              ? 'تفعيل إشعارات الموبايل'
+                                              : 'Enable Mobile Notifications',
+                                          style: AppTypography.label(
+                                            color: AppColors.navy,
+                                          ).copyWith(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          isAr
+                                              ? 'استقبل تنبيهات الرحلات والرسائل والمكالمات من أعلى الشاشة'
+                                              : 'Receive instant trip, message, and call alerts at the top of your screen',
+                                          style: AppTypography.label(
+                                            color: AppColors.textSecondary,
+                                          ).copyWith(fontSize: 11.5),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.teal,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: _isRequestingOsNotif
+                                        ? const SizedBox(
+                                            width: 14,
+                                            height: 14,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : Text(
+                                            isAr ? 'تفعيل' : 'Enable',
+                                            style: AppTypography.label(
+                                              color: Colors.white,
+                                            ).copyWith(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
                 const Divider(height: 1, color: AppColors.slateBorder),
                 Expanded(
                   child: RefreshIndicator(

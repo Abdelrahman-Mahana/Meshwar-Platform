@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_core/firebase_core.dart';
@@ -11,12 +12,14 @@ import 'core/constants/app_colors.dart';
 import 'core/constants/app_dimens.dart';
 import 'core/constants/app_typography.dart';
 import 'core/localization/app_strings.dart';
+import 'core/services/web_os_notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/brand_logo.dart';
 import 'core/widgets/mashwar_skeleton.dart';
 import 'data/repositories/app_repositories.dart';
 import 'data/services/mashwar_error_reporter.dart';
 import 'firebase_options.dart';
+import 'models/voice_call_model.dart';
 import 'providers/call_provider.dart';
 import 'screens/admin/admin_login_screen.dart';
 import 'screens/admin/admin_shell.dart';
@@ -196,6 +199,8 @@ class _MashwarAppState extends State<MashwarApp> {
   String? _startupError;
   bool _isRetrying = false;
   bool _isRestoringSession = false;
+  String _osNotifBoundUid = '';
+  final Map<String, DateTime> _lastSeenConvTimestamps = <String, DateTime>{};
 
   AuthProvider get _effectiveAuth => widget.authProvider ?? _ownedAuthProvider!;
   WorksiteProvider get _effectiveWorksite =>
@@ -268,6 +273,9 @@ class _MashwarAppState extends State<MashwarApp> {
     _effectiveAuth.addListener(_onAuthChanged);
     _effectiveRides.addListener(_syncLinkedBoardCatalogs);
     _effectiveParcels.addListener(_syncLinkedBoardCatalogs);
+    _effectiveWorksite.addListener(_onWorksiteNotificationsChanged);
+    _effectiveChat.addListener(_onChatConversationsChanged);
+    _effectiveCall.addListener(_onIncomingCallChanged);
 
     if (_startupError == null && widget.authProvider == null) {
       if (!_shouldBootAdminPortal()) {
@@ -317,6 +325,117 @@ class _MashwarAppState extends State<MashwarApp> {
       fullName: fullName,
       phone: phone,
     );
+    _syncOsNotificationSession(uid);
+  }
+
+  void _syncOsNotificationSession(String uid) {
+    final cleanUid = uid.trim();
+    if (cleanUid == _osNotifBoundUid) return;
+    _osNotifBoundUid = cleanUid;
+    _lastSeenConvTimestamps.clear();
+    if (cleanUid.isEmpty) {
+      WebOsNotificationService.instance.endSession();
+    } else {
+      WebOsNotificationService.instance.startSession(cleanUid);
+    }
+  }
+
+  void _onWorksiteNotificationsChanged() {
+    final currentUid = _osNotifBoundUid;
+    if (currentUid.isEmpty) return;
+    final osNotif = WebOsNotificationService.instance;
+    if (!osNotif.isSupported) return;
+
+    for (final item in _effectiveWorksite.notifications) {
+      if (item.isRead || item.isDerived) continue;
+      if (item.senderId != null && item.senderId!.trim() == currentUid) {
+        continue;
+      }
+      // Chat messages trigger dedicated chat banners via _onChatConversationsChanged.
+      if (item.type.trim().toLowerCase() == 'chat_message') continue;
+      if (!osNotif.isAfterSessionStart(item.createdAt)) continue;
+
+      final title = item.titleAr.trim().isNotEmpty
+          ? item.titleAr.trim()
+          : (item.title.trim().isNotEmpty ? item.title.trim() : 'إشعار جديد من مشوار');
+      final body = item.bodyAr.trim().isNotEmpty
+          ? item.bodyAr.trim()
+          : item.body.trim();
+      final url = (item.targetRoute != null && item.targetRoute!.trim().isNotEmpty)
+          ? item.targetRoute!.trim()
+          : '/';
+
+      unawaited(
+        osNotif.showOnce(
+          tag: 'notif_${item.id}',
+          title: title,
+          body: body,
+          url: url,
+        ),
+      );
+    }
+  }
+
+  void _onChatConversationsChanged() {
+    final currentUid = _osNotifBoundUid;
+    if (currentUid.isEmpty) return;
+    final osNotif = WebOsNotificationService.instance;
+    if (!osNotif.isSupported) return;
+
+    for (final conv in _effectiveChat.conversations) {
+      final prevTs = _lastSeenConvTimestamps[conv.id];
+      final currentTs = conv.lastMessageTimestamp;
+      _lastSeenConvTimestamps[conv.id] = currentTs;
+
+      if (conv.lastSenderId.trim().isEmpty ||
+          conv.lastSenderId.trim() == currentUid) {
+        continue;
+      }
+      final isNewerThanPrev =
+          prevTs == null ? true : currentTs.isAfter(prevTs);
+      if (!isNewerThanPrev || !osNotif.isAfterSessionStart(currentTs)) {
+        continue;
+      }
+
+      final senderName = conv.otherParticipantName(currentUid);
+      final body = conv.lastMessage.trim().isNotEmpty
+          ? conv.lastMessage.trim()
+          : 'رسالة جديدة';
+
+      unawaited(
+        osNotif.showOnce(
+          tag: 'chat_${conv.id}_${currentTs.millisecondsSinceEpoch}',
+          title: 'رسالة جديدة من $senderName',
+          body: body,
+          url: '/',
+        ),
+      );
+    }
+  }
+
+  void _onIncomingCallChanged() {
+    final currentUid = _osNotifBoundUid;
+    if (currentUid.isEmpty) return;
+    final incoming = _effectiveCall.incomingCall;
+    if (incoming == null || incoming.status != VoiceCallStatus.ringing) return;
+    if (incoming.callerId.trim() == currentUid) return;
+
+    final osNotif = WebOsNotificationService.instance;
+    if (!osNotif.isSupported) return;
+
+    final callerName = incoming.callerName.trim().isNotEmpty
+        ? incoming.callerName.trim()
+        : 'عضو مشوار';
+
+    unawaited(
+      osNotif.showOnce(
+        tag: 'call_${incoming.id}',
+        title: 'مكالمة صوتية واردة',
+        body: '$callerName يتصل بك الآن عبر مشوار',
+        url: '/',
+        isUrgent: true,
+      ),
+    );
   }
 
   void _syncLinkedBoardCatalogs() {
@@ -343,6 +462,9 @@ class _MashwarAppState extends State<MashwarApp> {
     _effectiveAuth.removeListener(_onAuthChanged);
     _effectiveRides.removeListener(_syncLinkedBoardCatalogs);
     _effectiveParcels.removeListener(_syncLinkedBoardCatalogs);
+    _effectiveWorksite.removeListener(_onWorksiteNotificationsChanged);
+    _effectiveChat.removeListener(_onChatConversationsChanged);
+    _effectiveCall.removeListener(_onIncomingCallChanged);
     _ownedAuthProvider?.dispose();
     _ownedWorksiteProvider?.dispose();
     _ownedRidesProvider?.dispose();
