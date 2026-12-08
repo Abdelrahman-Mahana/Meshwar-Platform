@@ -12,7 +12,7 @@ class WalletRepositoryImpl implements IWalletRepository {
       amount: 150.0,
       type: TransactionType.deposit,
       method: PaymentMethodType.fawran,
-      referenceNumber: 'FW-984210',
+      referenceNumber: 'MD-984210',
       titleAr: 'شحن محفظة عبر مدى (Mada)',
       titleEn: 'Wallet Deposit via Mada',
       timestamp: DateTime.now().subtract(const Duration(days: 2)),
@@ -38,7 +38,7 @@ class WalletRepositoryImpl implements IWalletRepository {
         return 'STC Pay';
       case PaymentMethodType.skipCash:
       case PaymentMethodType.applePay:
-        return 'سكيب كاش / Apple Pay';
+        return 'Apple Pay';
       case PaymentMethodType.cash:
         return 'نقداً';
     }

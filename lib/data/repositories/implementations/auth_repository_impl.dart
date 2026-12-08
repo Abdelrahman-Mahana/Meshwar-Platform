@@ -231,7 +231,7 @@ class DevMockAuthRepository implements IAuthRepository {
     required String selfieImage,
   }) async {
     if (!await isSignedIn()) {
-      throw StateError('Authentication required to submit QID verification');
+      throw StateError('Authentication required to submit National ID / Iqama verification');
     }
     final qid = nationalId.trim();
     if (!_qatarQidRegex.hasMatch(qid)) {

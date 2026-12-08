@@ -51,8 +51,8 @@ Widget buildPlatformEmbeddedGoogleMap({
       onLocationPicked(
         MashwarPickedLocation(
           target: target,
-          lat: hub?.lat ?? 25.2854,
-          lng: hub?.lng ?? 51.5310,
+          lat: hub?.lat ?? 24.7136,
+          lng: hub?.lng ?? 46.6753,
           labelAr: hub?.nameAr ?? city,
           labelEn: hub?.nameEn ?? city,
           municipality: isArabic ? (hub?.govAr ?? '') : (hub?.govEn ?? ''),

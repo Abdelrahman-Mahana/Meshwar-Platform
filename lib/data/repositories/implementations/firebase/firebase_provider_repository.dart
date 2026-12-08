@@ -445,7 +445,7 @@ class FirebaseProviderRepository implements IProviderRepository {
         messageAr:
             'روابط صور الهوية الوطنية / الإقامة (والسيلفي إن أُضيفت) يجب أن تكون بصيغة HTTPS أو GS صالحة.',
         messageEn:
-            'Valid HTTPS/HTTP/GS URLs are required for QID front, back, and optional selfie.',
+            'Valid HTTPS/HTTP/GS URLs are required for National ID / Iqama front, back, and optional selfie.',
       );
     }
 

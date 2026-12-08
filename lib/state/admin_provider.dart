@@ -918,7 +918,7 @@ class _FirebaseAdminBackendGateway implements AdminBackendGateway {
           ? 'You can now submit offers and fulfill worksite supply orders across Saudi Arabia.'
           : (cleanReason.isNotEmpty
               ? 'Reason: $cleanReason'
-              : 'Please review your QID documents and resubmit.'),
+              : 'Please review your National ID / Iqama documents and resubmit.'),
       targetRoute: '/worksite/provider/register',
     );
 
@@ -1023,7 +1023,7 @@ class _FirebaseAdminBackendGateway implements AdminBackendGateway {
 }
 
 class AdminProvider extends ChangeNotifier {
-  static final RegExp qatarQidRegex = RegExp(r'^[0-9]{11}$');
+  static final RegExp qatarQidRegex = RegExp(r'^[0-9]{10,11}$');
 
   final AdminBackendGateway _backendGateway;
   final bool _requestedDevMock;
@@ -1768,7 +1768,7 @@ class AdminProvider extends ChangeNotifier {
               u.qidStatus == 'هوية وطنية موثقة' ||
               (_userMetaById[u.id]?['isVerified'] == true))
           .length;
-      return isAr ? '$verified موثّق بالـ QID' : '$verified QID verified';
+      return isAr ? '$verified موثّق بالهوية الوطنية' : '$verified National ID verified';
     }
     if (_currentPeriod == 'اليوم' || _currentPeriod == 'Today') {
       return isAr ? '+4 عن الأمس' : '+4 vs yesterday';
@@ -2080,7 +2080,7 @@ class AdminProvider extends ChangeNotifier {
       qidMasked: '297•••••615',
       status: 'مرفوضة',
       rejectionReason: 'صورة غير واضحة',
-      rejectionNote: 'صورة رخصة القيادة الالسعوديةية غير واضحة، يرجى إعادة التصوير في إضاءة جيدة.',
+      rejectionNote: 'صورة رخصة القيادة السعودية غير واضحة، يرجى إعادة التصوير في إضاءة جيدة.',
     ),
   ];
 
@@ -2177,7 +2177,7 @@ class AdminProvider extends ChangeNotifier {
       rideCount: 16,
       strikesCount: 0,
       walletBalanceQar: 1420.0,
-      qidStatus: 'QID + حساب أعمال',
+      qidStatus: 'هوية وطنية + حساب أعمال',
     ),
   ];
 
@@ -2396,14 +2396,14 @@ class AdminProvider extends ChangeNotifier {
           titleAr: 'تم توثيق حسابك بنجاح في مشوار!',
           titleEn: 'Your MASHWAR account is now verified!',
           body: cleanReason.isNotEmpty
-              ? 'تم اعتماد توثيق هويتك الالسعوديةية ($cleanReason).'
+              ? 'تم اعتماد توثيق هويتك الوطنية ($cleanReason).'
               : 'حسابك موثّق الآن بالهوية الوطنية / الإقامة ويمكنك استخدام جميع الخدمات.',
           bodyAr: cleanReason.isNotEmpty
-              ? 'تم اعتماد توثيق هويتك الالسعوديةية ($cleanReason).'
+              ? 'تم اعتماد توثيق هويتك الوطنية ($cleanReason).'
               : 'حسابك موثّق الآن بالهوية الوطنية / الإقامة ويمكنك استخدام جميع الخدمات.',
           bodyEn: cleanReason.isNotEmpty
               ? 'Your National ID / Iqama verification has been approved ($cleanReason).'
-              : 'Your account is now QID verified with full platform access.',
+              : 'Your account is now National ID / Iqama verified with full platform access.',
           targetRoute: '/account',
         );
       } catch (e) {
@@ -3060,7 +3060,7 @@ class AdminProvider extends ChangeNotifier {
       status: 'مفتوح',
       assignedTo: null,
       isSosPriority: true,
-      linkedEscrowId: '#QA-8511',
+      linkedEscrowId: '#SA-8511',
       timeline: [
         '7 نوفمبر 7:35 ص: استلم السائق الطرد (صورة مرفقة)',
         '7 نوفمبر 9:50 ص: تسليم برمز صحيح للمستلم',
@@ -3267,8 +3267,8 @@ class AdminProvider extends ChangeNotifier {
           code: 'commercial_cargo',
           nameAr: 'نقل بضائع وشحنات الورش والمتاجر',
           nameEn: 'Commercial Micro-Cargo',
-          descriptionAr: 'إمداد سريع للمتاجر والورش والعيادات مع أولوية لأصحاب المركبات الموثقين بالـ QID.',
-          descriptionEn: 'Same-day stock transfers for SMEs, workshops & clinics with QID priority dispatch.',
+          descriptionAr: 'إمداد سريع للمتاجر والورش والعيادات مع أولوية لأصحاب المركبات الموثقين بالهوية الوطنية.',
+          descriptionEn: 'Same-day stock transfers for SMEs, workshops & clinics with National ID priority dispatch.',
           iconName: 'local_shipping',
           accentHex: 0xFF4338CA,
           isEnabled: true,
@@ -3337,8 +3337,8 @@ class AdminProvider extends ChangeNotifier {
           fromCityEn: 'Riyadh',
           toCityAr: 'الدمام',
           toCityEn: 'Dammam',
-          municipalityAr: 'منطقة المدينة المنورة',
-          municipalityEn: 'Dammam & Al Thakhira',
+          municipalityAr: 'المنطقة الشرقية',
+          municipalityEn: 'Dammam & Al Khobar',
           status: 'peak',
           activeProviders: 34,
           openRequests: 94,
@@ -3463,7 +3463,7 @@ class AdminProvider extends ChangeNotifier {
     _corridors.add(node);
     _selectedCorridorId = node.id;
     _recordAudit(
-      action: 'إضافة ممر السعوديةي جديد',
+      action: 'إضافة ممر سعودي جديد',
       target: '${node.fromCityAr} ↔ ${node.toCityAr}',
       beforeAfter: 'جديد ← ${node.municipalityAr}',
     );
@@ -3474,7 +3474,7 @@ class AdminProvider extends ChangeNotifier {
   // Bilateral Escrow Ledger & Payment Gateways
   final List<AdminEscrowLedgerItem> _escrowItems = [
     const AdminEscrowLedgerItem(
-      id: '#QA-8492',
+      id: '#SA-8492',
       serviceCode: 'site_supply',
       serviceTitleAr: 'توريد موقع هندسي (كافد)',
       serviceTitleEn: 'Engineer Site Supply (KAFD)',
@@ -3495,13 +3495,13 @@ class AdminProvider extends ChangeNotifier {
       createdAt: 'اليوم 10:15 ص',
     ),
     const AdminEscrowLedgerItem(
-      id: '#QA-8503',
+      id: '#SA-8503',
       serviceCode: 'store_errand',
       serviceTitleAr: 'شراء وتوصيل بفاتورة حية',
       serviceTitleEn: 'Store Buy & Receipt',
       requesterName: 'نورة السليطي',
       providerName: 'مريم العطية',
-      corridorAr: 'الخليج الغربي ← مكة المكرمة',
+      corridorAr: 'كافد ← مكة المكرمة',
       corridorEn: 'KAFD -> Makkah',
       serviceFeeQar: 30,
       receiptCapQar: 220,
@@ -3516,7 +3516,7 @@ class AdminProvider extends ChangeNotifier {
       createdAt: 'اليوم 11:02 ص',
     ),
     const AdminEscrowLedgerItem(
-      id: '#QA-8511',
+      id: '#SA-8511',
       serviceCode: 'doc_parcel',
       serviceTitleAr: 'جلب مستند رسمي من الدمام',
       serviceTitleEn: 'Dammam Stamped Document',
@@ -3537,7 +3537,7 @@ class AdminProvider extends ChangeNotifier {
       createdAt: 'أمس 9:50 ص',
     ),
     const AdminEscrowLedgerItem(
-      id: '#QA-8519',
+      id: '#SA-8519',
       serviceCode: 'shared_seats',
       serviceTitleAr: 'مقعدان تشاركيان مع تأمين',
       serviceTitleEn: '2 Shared Corridor Seats',
@@ -3558,7 +3558,7 @@ class AdminProvider extends ChangeNotifier {
       createdAt: 'اليوم 8:30 ص',
     ),
     const AdminEscrowLedgerItem(
-      id: '#QA-8524',
+      id: '#SA-8524',
       serviceCode: 'commercial_cargo',
       serviceTitleAr: 'شحنة قطع صيانة عاجلة',
       serviceTitleEn: 'B2B Maintenance Micro-Cargo',
@@ -3585,8 +3585,8 @@ class AdminProvider extends ChangeNotifier {
   final List<AdminPaymentGatewayConfig> _paymentGateways = [
     const AdminPaymentGatewayConfig(
       id: 'gw_fawran',
-      nameAr: 'مدىً (مصرف السعودية المركزي QCB Mada)',
-      nameEn: 'QCB Mada Instant',
+      nameAr: 'مدى (البنك المركزي السعودي SAMA Mada)',
+      nameEn: 'SAMA Mada Instant',
       isEnabled: true,
       isPrimary: true,
       feePct: 0.35,
@@ -3597,8 +3597,8 @@ class AdminProvider extends ChangeNotifier {
     ),
     const AdminPaymentGatewayConfig(
       id: 'gw_qpay',
-      nameAr: 'بطاقة هميان الالسعوديةية / STC Pay',
-      nameEn: 'STC Pay / Himyan Debit',
+      nameAr: 'بطاقة مدى / STC Pay',
+      nameEn: 'STC Pay / Mada Debit',
       isEnabled: true,
       isPrimary: false,
       feePct: 1.15,
@@ -3803,8 +3803,8 @@ class AdminProvider extends ChangeNotifier {
   static List<AdminFeatureFlag> _buildDefaultFlags() => [
         const AdminFeatureFlag(
           key: 'strict_qid_for_escrow',
-          nameAr: 'إلزامية QID للمدفوعات فوق 500 ر.س',
-          nameEn: 'Strict QID Check Above 500 SAR',
+          nameAr: 'إلزامية الهوية الوطنية للمدفوعات فوق 500 ر.س',
+          nameEn: 'Strict National ID Check Above 500 SAR',
           descriptionAr: 'يفرض توثيق الهوية الوطنية / الإقامة قبل اعتماد التسويات للطلبات المرتفعة.',
           descriptionEn: 'Enforces verified National ID / Iqama before confirming high-value direct settlements.',
           category: 'security',
@@ -3815,8 +3815,8 @@ class AdminProvider extends ChangeNotifier {
         ),
         const AdminFeatureFlag(
           key: 'instant_fawran_payouts',
-          nameAr: 'التحويل الفوري للمنفذين عبر مدىً',
-          nameEn: 'Instant QCB Mada Payouts',
+          nameAr: 'التحويل الفوري للمنفذين عبر مدى',
+          nameEn: 'Instant SAMA Mada Payouts',
           descriptionAr: 'توثيق التسوية المباشرة للمنفذ تلقائياً فور تأكيد كود OTP.',
           descriptionEn: 'Verify direct provider settlement automatically upon 4-digit OTP completion.',
           category: 'payments',
@@ -3945,7 +3945,7 @@ class AdminProvider extends ChangeNotifier {
       id: 'srv_escrow',
       nameAr: 'محرك التسوية المباشرة والتحقق (OTP)',
       nameEn: 'Direct Settlement & OTP Engine',
-      region: 'qatar-core-vault',
+      region: 'ksa-core-vault',
       status: 'operational',
       uptimePct: 99.99,
       p50Ms: 31,
@@ -3956,8 +3956,8 @@ class AdminProvider extends ChangeNotifier {
     ),
     const AdminInfraServiceHealth(
       id: 'srv_auth_qid',
-      nameAr: 'مصادقة Firebase والتحقق من QID',
-      nameEn: 'Firebase Auth & QID Guard',
+      nameAr: 'مصادقة Firebase والتحقق من الهوية الوطنية',
+      nameEn: 'Firebase Auth & National ID Guard',
       region: 'europe-west1',
       status: 'operational',
       uptimePct: 99.95,
@@ -3969,9 +3969,9 @@ class AdminProvider extends ChangeNotifier {
     ),
     const AdminInfraServiceHealth(
       id: 'srv_qpay',
-      nameAr: 'بوابة QCB Mada و STC Pay للدفع',
+      nameAr: 'بوابة مدى (SAMA) و STC Pay للدفع',
       nameEn: 'Mada & STC Pay Rail Gateway',
-      region: 'doha-banking-relay',
+      region: 'riyadh-banking-relay',
       status: 'operational',
       uptimePct: 99.92,
       p50Ms: 74,
@@ -3984,7 +3984,7 @@ class AdminProvider extends ChangeNotifier {
       id: 'srv_geo',
       nameAr: 'محرك خرائط السعودية الـ 22 نقطة',
       nameEn: 'Saudi 22-Hub Geo Router',
-      region: 'doh-edge-1',
+      region: 'ruh-edge-1',
       status: 'operational',
       uptimePct: 99.97,
       p50Ms: 18,
@@ -3997,7 +3997,7 @@ class AdminProvider extends ChangeNotifier {
       id: 'srv_cdn',
       nameAr: 'شبكة التوصيل Vercel Edge CDN',
       nameEn: 'Vercel Edge Distribution',
-      region: 'global-doh1',
+      region: 'global-ruh1',
       status: 'operational',
       uptimePct: 100.00,
       p50Ms: 12,
@@ -4199,7 +4199,7 @@ class AdminProvider extends ChangeNotifier {
           value: '2000',
           unitAr: 'ر.س',
           unitEn: 'SAR',
-          descriptionAr: 'القيمة المالية القصوى للتغطية التعويضية للطرد بالريال الالسعوديةي',
+          descriptionAr: 'القيمة المالية القصوى للتغطية التعويضية للطرد بالريال السعودي',
           descriptionEn: 'Max valuation in SAR covered under direct settlement & OTP verification',
           category: 'escrow',
         ),
@@ -4606,7 +4606,7 @@ class AdminProvider extends ChangeNotifier {
           results.add(
             AdminCommandSearchResult(
               targetMenuIndex: 13,
-              title: '${prof.fullName} (QID: ${prof.qidNumber ?? '—'})',
+              title: '${prof.fullName} (ID: ${prof.qidNumber ?? '—'})',
               subtitle:
                   '${prof.approvalStatus.label(isArabic: isAr)} · ${prof.vehicleType ?? ''}',
               categoryTag: isAr ? 'مزود توريد' : 'Supply KYC',
@@ -5269,7 +5269,7 @@ class AdminProvider extends ChangeNotifier {
           vehiclePlate: 'السعودية 339105',
           serviceMunicipalities: const ['أبها'],
           approvalStatus: ProviderApprovalStatus.rejected,
-          rejectionReason: 'صورة الوجه الخلفي للبطاقة الالسعوديةية QID غير مقروءة',
+          rejectionReason: 'صورة الوجه الخلفي للهوية الوطنية غير مقروءة',
           createdAt: now.subtract(const Duration(days: 4)),
           updatedAt: now.subtract(const Duration(days: 3)),
         ),
@@ -5315,7 +5315,7 @@ class AdminProvider extends ChangeNotifier {
         status: WorkRequestStatus.deliveredPendingConfirmation,
         paymentMethod: PaymentMethod.bankTransferManual,
         paymentSettlementStatus: PaymentSettlementStatus.transferProofSubmitted,
-        paymentProofUrl: 'https://storage.mashwar.sa/proofs/req_ws_901_qnb.jpg',
+        paymentProofUrl: 'https://storage.mashwar.sa/proofs/req_ws_901_snb.jpg',
         assignedProviderId: 'prov_103',
         assignedProviderName: 'سالم فهد المري',
         createdAt: now.subtract(const Duration(hours: 6)),
@@ -5337,7 +5337,7 @@ class AdminProvider extends ChangeNotifier {
         status: WorkRequestStatus.disputed,
         paymentMethod: PaymentMethod.bankTransferManual,
         paymentSettlementStatus: PaymentSettlementStatus.disputed,
-        paymentProofUrl: 'https://storage.mashwar.sa/proofs/req_ws_902_cbq.jpg',
+        paymentProofUrl: 'https://storage.mashwar.sa/proofs/req_ws_902_rjhi.jpg',
         disputeReason: 'اختلاف مواصفات الصمامات عن الفاتورة المرفوعة',
         assignedProviderId: 'prov_103',
         assignedProviderName: 'سالم فهد المري',
@@ -5349,9 +5349,9 @@ class AdminProvider extends ChangeNotifier {
         requesterId: 'biz_adv_build',
         requesterName: 'شركة البناء المتقدم',
         title: 'خوذ سلامة وأحذية موقع (20 طقم)',
-        description: 'مستلزمات HSE قياسية للموقع تبوكي.',
+        description: 'مستلزمات HSE قياسية للموقع الشمالي.',
         pickupLocation: 'الصناعية الثانية - بوابة 7',
-        dropoffWorksite: 'مدينة خليفة تبوكية - موقع B',
+        dropoffWorksite: 'حي النرجس بالرياض - موقع B',
         municipality: 'منطقة الرياض',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(1100),
         maxItemsCapMinor: MoneyMinor.fromMajorQar(1250),
@@ -5369,9 +5369,9 @@ class AdminProvider extends ChangeNotifier {
         requesterName: 'مؤسسة مكة المكرمة الهندسية',
         title: 'مضخة مياه غاطسة مع خرطوم 25 متر',
         description: 'مضخة طوارئ لموقع الدمام الساحلي.',
-        pickupLocation: 'سوق واقف الصناعي',
+        pickupLocation: 'المنطقة الصناعية الثانية',
         dropoffWorksite: 'مشروع الدمام الساحلي',
-        municipality: 'منطقة المدينة المنورة',
+        municipality: 'المنطقة الشرقية',
         estimatedItemsCostMinor: MoneyMinor.fromMajorQar(890),
         maxItemsCapMinor: MoneyMinor.fromMajorQar(950),
         deliveryFeeBudgetMinor: MoneyMinor.fromMajorQar(90),
@@ -5379,7 +5379,7 @@ class AdminProvider extends ChangeNotifier {
         status: WorkRequestStatus.completed,
         paymentMethod: PaymentMethod.bankTransferManual,
         paymentSettlementStatus: PaymentSettlementStatus.verifiedSettled,
-        paymentReference: 'QNB-2026-77419',
+        paymentReference: 'SNB-2026-77419',
         assignedProviderId: 'prov_103',
         assignedProviderName: 'سالم فهد المري',
         isHandoverVerified: true,
@@ -5403,11 +5403,11 @@ class AdminProvider extends ChangeNotifier {
   String? _inquiriesSyncStatus;
   List<AdminInvestorInquiry> _inquiries = [
     const AdminInvestorInquiry(
-      id: 'qdb2026a1',
+      id: 'monshaat2026a1',
       fullName: 'طارق المنصور / Tariq Al-Mansoor',
-      organization: 'Startup Saudi / QDB Venture',
-      email: 'tariq.mansoor@qdb.qa',
-      phone: '+966 5512 8840',
+      organization: 'Startup Saudi / Monsha\'at Venture',
+      email: 'tariq.mansoor@monshaat.gov.sa',
+      phone: '+966 55 128 8401',
       inquiryType: 'جلسة عرض ومراجعة النموذج المالي (Startup Saudi / VC)',
       notes: 'مراجعة أرقام M21 التعادل وخطة استقطاب المنفذين بالصناعية الثانية.',
       lang: 'ar',
@@ -5417,11 +5417,11 @@ class AdminProvider extends ChangeNotifier {
       createdAtIso: '2026-11-24T14:10:00Z',
     ),
     const AdminInvestorInquiry(
-      id: 'qstp2026b2',
-      fullName: 'Nadia Al-Kuwari',
-      organization: 'QSTP Incubation & Tech Review',
-      email: 'n.alkuwari@qstp.org.qa',
-      phone: '+966 4454 7120',
+      id: 'kacst2026b2',
+      fullName: 'Nadia Al-Qahtani',
+      organization: 'The Garage / KACST Tech Review',
+      email: 'n.alqahtani@kacst.gov.sa',
+      phone: '+966 54 454 7120',
       inquiryType: 'Request iOS TestFlight / Android APK Build',
       notes: 'Requested reviewer TestFlight invite and Firebase security rules walk-through.',
       lang: 'en',
@@ -5434,8 +5434,8 @@ class AdminProvider extends ChangeNotifier {
       id: 'b2b2026c3',
       fullName: 'م. خالد العطية',
       organization: 'شركة المدار للمقاولات - كافد',
-      email: 'khaled@almadar-contracting.qa',
-      phone: '+966 5031 2290',
+      email: 'khaled@almadar-contracting.sa',
+      phone: '+966 50 312 2901',
       inquiryType: 'شراكة تجارية وتوريد مواقع في السعودية (B2B Pilot)',
       notes: 'توريد قطع غيار ومعدات خفيفة يومياً بين الصناعية الثانية وكافد.',
       lang: 'ar',

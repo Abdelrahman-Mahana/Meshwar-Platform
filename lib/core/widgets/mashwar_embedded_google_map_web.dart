@@ -261,11 +261,11 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
           cleanStop.isNotEmpty ? GoogleMapsService.resolveHubEntry(cleanStop) : null;
       return <String, Object?>{
         'mode': widget.vehicleMode.name,
-        'fromLat': origHub?.lat ?? 25.2854,
-        'fromLng': origHub?.lng ?? 51.5310,
+        'fromLat': origHub?.lat ?? 24.7136,
+        'fromLng': origHub?.lng ?? 46.6753,
         'fromName': cleanOrigin,
-        'toLat': destHub?.lat ?? 25.4357,
-        'toLng': destHub?.lng ?? 51.4910,
+        'toLat': destHub?.lat ?? 24.7650,
+        'toLng': destHub?.lng ?? 46.6410,
         'toName': cleanDest,
         if (stopHub != null) 'stopLat': stopHub.lat,
         if (stopHub != null) 'stopLng': stopHub.lng,
@@ -286,8 +286,8 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
                 ? cleanDest
                 : (widget.isArabic ? 'الرياض' : 'Riyadh')));
     final hub = GoogleMapsService.resolveHubEntry(effectiveLabel);
-    final pLat = widget.lat ?? hub?.lat ?? 25.2854;
-    final pLng = widget.lng ?? hub?.lng ?? 51.5310;
+    final pLat = widget.lat ?? hub?.lat ?? 24.7136;
+    final pLng = widget.lng ?? hub?.lng ?? 46.6753;
     return <String, Object?>{
       'mode': MashwarMapVehicleMode.place.name,
       'fromLat': pLat,

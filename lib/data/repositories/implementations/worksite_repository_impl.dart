@@ -595,7 +595,7 @@ class WorksiteRepositoryImpl
         request.deliveryFeeBudgetMinor.minorUnits < 0) {
       throw const WorksiteRepositoryException(
         code: 'invalid-argument',
-        messageAr: 'قيم الميزانية يجب أن تكون أرقاماً صحيحة موجبة بالهللة/الدرهم.',
+        messageAr: 'قيم الميزانية يجب أن تكون أرقاماً صحيحة موجبة بالهللة.',
         messageEn:
             'Budget minor units must be valid positive integers with max cap >= estimated cost.',
       );

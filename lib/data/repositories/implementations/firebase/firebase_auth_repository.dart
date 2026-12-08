@@ -881,7 +881,7 @@ class FirebaseAuthRepository implements IAuthRepository {
   }) async {
     final uid = _firebaseAuth.currentUser?.uid;
     if (uid == null) {
-      throw StateError('Authentication required to submit QID verification');
+      throw StateError('Authentication required to submit National ID / Iqama verification');
     }
 
     final trimmedQid = nationalId.trim();
