@@ -274,126 +274,24 @@ class MashwarListSkeleton extends StatelessWidget {
 /// Ultra-clean minimal branded boot hold displayed during the brief Firebase
 /// Auth session hydration frame in `main.dart`.
 ///
-/// Matches the `#061320` background and gradient of the HTML launch splash
-/// (`web/index.html`) with a centered subtly pulsing [BrandLogo] and a sleek
-/// shimmer progress bar — zero raw `CircularProgressIndicator` wheels.
-class MashwarBootSplashView extends StatefulWidget {
+/// Matches the clean `#061320` background and compact background-free emblem of
+/// the HTML launch splash (`web/index.html`) with zero container box, zero
+/// scale/pulse animation, and zero shimmer bar for a motionless handoff.
+class MashwarBootSplashView extends StatelessWidget {
   const MashwarBootSplashView({super.key});
 
   static const Color bootBackground = Color(0xFF061320);
 
   @override
-  State<MashwarBootSplashView> createState() => _MashwarBootSplashViewState();
-}
-
-class _MashwarBootSplashViewState extends State<MashwarBootSplashView>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulseController;
-  late final Animation<double> _pulseScale;
-  late final Animation<double> _pulseOpacity;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    );
-    final curved = CurvedAnimation(
-      parent: _pulseController,
-      curve: Curves.easeInOut,
-    );
-    _pulseScale = Tween<double>(begin: 0.985, end: 1.015).animate(curved);
-    _pulseOpacity = Tween<double>(begin: 0.88, end: 1.0).animate(curved);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final disableAnimations =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final shouldRun = mashwarShouldAnimateContinuous() && !disableAnimations;
-    if (shouldRun && !_pulseController.isAnimating) {
-      _pulseController.repeat(reverse: true);
-    } else if (!shouldRun && _pulseController.isAnimating) {
-      _pulseController.stop();
-      _pulseController.value = 0.0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final disableAnimations =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final animate = mashwarShouldAnimateContinuous() && !disableAnimations;
-
-    final emblem = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.14),
-        ),
-      ),
-      child: const BrandLogo(fontSize: 40, isLight: true),
-    );
-
-    return Scaffold(
-      key: const ValueKey('mashwar_boot_splash_view'),
-      backgroundColor: MashwarBootSplashView.bootBackground,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF061320),
-              Color(0xFF092434),
-              Color(0xFF061320),
-            ],
-            stops: [0.0, 0.52, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (animate)
-                  AnimatedBuilder(
-                    animation: _pulseController,
-                    builder: (context, child) {
-                      return Opacity(
-                        opacity: _pulseOpacity.value,
-                        child: Transform.scale(
-                          scale: _pulseScale.value,
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: emblem,
-                  )
-                else
-                  emblem,
-                const SizedBox(height: 24),
-                const MashwarShimmerBox(
-                  width: 132,
-                  height: 4,
-                  borderRadius: 99,
-                  baseColor: MashwarShimmerBox.darkBaseColor,
-                  highlightColor: Color(0xFF284868),
-                ),
-              ],
-            ),
+    return const Scaffold(
+      key: ValueKey('mashwar_boot_splash_view'),
+      backgroundColor: bootBackground,
+      body: SafeArea(
+        child: Center(
+          child: SizedBox(
+            height: 56,
+            child: BrandLogo(fontSize: 24, isLight: true),
           ),
         ),
       ),

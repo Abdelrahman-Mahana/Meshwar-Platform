@@ -74,49 +74,19 @@
       justify-content: center;
       padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(28px + env(safe-area-inset-bottom, 0px));
       overflow: hidden;
-      background: linear-gradient(155deg, #061320 0%, #0A2438 52%, #071A2B 100%);
+      background-color: #061320;
       color: #FFFFFF;
       opacity: 1;
-      transform: scale(1);
-      transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform;
+      transition: opacity 280ms ease-out;
+      will-change: opacity;
     }
 
     #mashwar-preloader.is-hidden {
       opacity: 0;
-      transform: scale(1.03);
       pointer-events: none;
     }
 
-    /* Ambient atmospheric orbs */
-    .mw-orb {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      filter: blur(76px);
-      will-change: transform, opacity;
-    }
-
-    .mw-orb--teal {
-      width: clamp(240px, 46vw, 520px);
-      height: clamp(240px, 46vw, 520px);
-      top: -12%;
-      right: -10%;
-      background: radial-gradient(circle, rgba(0, 108, 53, 0.35) 0%, rgba(13, 148, 136, 0.14) 44%, rgba(0, 108, 53, 0) 72%);
-      animation: mwOrbDriftA 11s ease-in-out infinite alternate;
-    }
-
-    .mw-orb--amber {
-      width: clamp(220px, 42vw, 480px);
-      height: clamp(220px, 42vw, 480px);
-      bottom: -14%;
-      left: -10%;
-      background: radial-gradient(circle, rgba(245, 165, 36, 0.18) 0%, rgba(245, 165, 36, 0) 70%);
-      animation: mwOrbDriftB 13s ease-in-out infinite alternate;
-    }
-
-    /* Centered native launch stage */
+    /* Centered clean launch stage — zero box, zero zoom */
     .mw-stage {
       position: relative;
       z-index: 2;
@@ -125,59 +95,14 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 20px;
-      animation: mwStageEnter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    /* Glowing frosted-glass squircle medallion */
-    .mw-medallion-wrap {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: clamp(106px, 25vw, 124px);
-      height: clamp(106px, 25vw, 124px);
-    }
-
-    .mw-halo {
-      position: absolute;
-      inset: -12px;
-      border-radius: 36px;
-      background: radial-gradient(circle at 75% 22%, rgba(0, 108, 53, 0.42), transparent 62%),
-                  radial-gradient(circle at 25% 80%, rgba(245, 165, 36, 0.28), transparent 62%);
-      filter: blur(22px);
-      pointer-events: none;
-      animation: mwHaloBreathe 3.4s ease-in-out infinite;
-    }
-
-    .mw-medallion {
-      position: relative;
-      z-index: 2;
-      width: clamp(88px, 21vw, 104px);
-      height: clamp(88px, 21vw, 104px);
-      border-radius: 26px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(
-        145deg,
-        rgba(255, 255, 255, 0.14) 0%,
-        rgba(10, 36, 56, 0.76) 52%,
-        rgba(6, 19, 32, 0.90) 100%
-      );
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow:
-        0 20px 44px rgba(0, 0, 0, 0.45),
-        0 0 0 1px rgba(0, 108, 53, 0.20),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      user-select: none;
+      gap: 14px;
     }
 
     .mw-pin-svg {
-      width: 58%;
-      height: 58%;
+      width: 56px;
+      height: 56px;
       display: block;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.34));
+      user-select: none;
     }
 
     /* Crisp brand wordmark */
@@ -190,26 +115,25 @@
 
     .mw-title {
       margin: 0;
-      font-size: clamp(30px, 7.8vw, 38px);
+      font-size: 24px;
       font-weight: 800;
-      line-height: 1.15;
+      line-height: 1.2;
       color: #FFFFFF;
       letter-spacing: 0.01em;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
     }
 
     .mw-subtitle {
       margin: 0;
       direction: ltr;
-      font-size: clamp(10.5px, 2.7vw, 12px);
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.30em;
       padding-left: 0.30em;
-      color: rgba(245, 165, 36, 0.92);
+      color: rgba(245, 165, 36, 0.78);
       text-transform: uppercase;
     }
 
-    /* Ultra-subtle 3-dot breathing pulse anchored at bottom safe-area */
+    /* Quiet breathing dots anchored at bottom safe-area (opacity-only, zero scale) */
     .mw-pulse-dots {
       position: absolute;
       left: 50%;
@@ -218,7 +142,7 @@
       z-index: 2;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       direction: ltr;
     }
 
@@ -226,8 +150,8 @@
       width: 4px;
       height: 4px;
       border-radius: 50%;
-      opacity: 0.25;
-      animation: mwDotPulse 1.5s ease-in-out infinite;
+      opacity: 0.22;
+      animation: mwDotFade 1.5s ease-in-out infinite;
     }
 
     .mw-dot--emerald {
@@ -245,97 +169,42 @@
       animation-delay: 0.44s;
     }
 
-    @keyframes mwStageEnter {
-      from {
-        opacity: 0;
-        transform: scale(0.92);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    @keyframes mwHaloBreathe {
+    @keyframes mwDotFade {
       0%, 100% {
-        opacity: 0.65;
-        transform: scale(0.96);
+        opacity: 0.22;
       }
       50% {
-        opacity: 1;
-        transform: scale(1.06);
-      }
-    }
-
-    @keyframes mwDotPulse {
-      0%, 100% {
-        opacity: 0.25;
-        transform: scale(0.9);
-      }
-      50% {
-        opacity: 0.85;
-        transform: scale(1.15);
-      }
-    }
-
-    @keyframes mwOrbDriftA {
-      from {
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-      to {
-        transform: translate3d(-24px, 20px, 0) scale(1.06);
-      }
-    }
-
-    @keyframes mwOrbDriftB {
-      from {
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-      to {
-        transform: translate3d(24px, -18px, 0) scale(1.07);
+        opacity: 0.78;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .mw-orb,
-      .mw-halo,
-      .mw-stage {
-        animation: none !important;
-      }
       .mw-dot {
-        animation-duration: 2.4s;
+        animation: none !important;
+        opacity: 0.45;
       }
     }
   </style>
 </head>
 <body>
   <div id="mashwar-preloader" aria-label="MASHWAR">
-    <!-- Soft ambient orbs -->
-    <div class="mw-orb mw-orb--teal" aria-hidden="true"></div>
-    <div class="mw-orb mw-orb--amber" aria-hidden="true"></div>
-
-    <!-- Clean native launch stage -->
+    <!-- Clean background-free launch stage -->
     <div class="mw-stage">
-      <div class="mw-medallion-wrap" aria-hidden="true">
-        <div class="mw-halo"></div>
-        <div class="mw-medallion">
-          <!-- Exact MASHWAR Pin Emblem SVG matching lib/core/widgets/brand_logo.dart -->
-          <svg class="mw-pin-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="mwPinGold" x1="48" y1="55" x2="48" y2="98" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FBBF24"/>
-                <stop offset="100%" stop-color="#F59E0B"/>
-              </linearGradient>
-            </defs>
-            <!-- Deep navy inner dot -->
-            <circle cx="50" cy="38" r="13.5" fill="#0B1E33"/>
-            <!-- White top loop ring -->
-            <circle cx="50" cy="38" r="24" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"/>
-            <!-- Golden-amber curved teardrop pin tail -->
-            <path d="M 44 55 Q 48 88 36 98 Q 60 90 58 55 Z" fill="url(#mwPinGold)"/>
-          </svg>
-        </div>
-      </div>
+      <!-- Exact MASHWAR Pin Emblem SVG matching lib/core/widgets/brand_logo.dart -->
+      <svg class="mw-pin-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="mwPinGold" x1="48" y1="55" x2="48" y2="98" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FBBF24"/>
+            <stop offset="100%" stop-color="#F59E0B"/>
+          </linearGradient>
+        </defs>
+        <!-- Deep navy inner dot -->
+        <circle cx="50" cy="38" r="13.5" fill="#061320"/>
+        <!-- White top loop ring -->
+        <circle cx="50" cy="38" r="24" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"/>
+        <!-- Golden-amber curved teardrop pin tail -->
+        <path d="M 44 55 Q 48 88 36 98 Q 60 90 58 55 Z" fill="url(#mwPinGold)"/>
+      </svg>
 
       <div class="mw-brand">
         <h1 class="mw-title">مشوار</h1>
@@ -343,7 +212,7 @@
       </div>
     </div>
 
-    <!-- Ultra-subtle 3-dot breathing pulse -->
+    <!-- Quiet breathing dots -->
     <div class="mw-pulse-dots" aria-hidden="true">
       <span class="mw-dot mw-dot--emerald"></span>
       <span class="mw-dot mw-dot--gold"></span>
@@ -363,7 +232,7 @@
           if (preloader && preloader.parentNode) {
             preloader.parentNode.removeChild(preloader);
           }
-        }, 400);
+        }, 300);
       }
       window.addEventListener('flutter-first-frame', function () {
         requestAnimationFrame(function () {
