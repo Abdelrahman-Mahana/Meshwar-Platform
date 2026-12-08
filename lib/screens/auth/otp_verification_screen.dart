@@ -153,11 +153,15 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   }
 
   String _formatMaskedPhone(String? raw) {
-    if (raw == null || raw.isEmpty) return '+974 5512 ****';
+    if (raw == null || raw.isEmpty) return '+966 5523 ****';
     final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.length == 9) {
+      final prefix = digits.substring(0, 4);
+      return '+966 $prefix *****';
+    }
     if (digits.length == 8) {
       final prefix = digits.substring(0, 4);
-      return '+974 $prefix ****';
+      return '+966 $prefix ****';
     }
     if (digits.length >= 10) {
       final prefix = digits.substring(0, 4);

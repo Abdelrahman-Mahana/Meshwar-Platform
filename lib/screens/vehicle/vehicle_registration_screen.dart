@@ -55,7 +55,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
     text: _isLiveMode ? '' : 'أبيض لؤلؤي',
   );
   final TextEditingController _plateLettersController = TextEditingController(
-    text: _isLiveMode ? '' : 'قطر',
+    text: _isLiveMode ? '' : 'السعودية',
   );
   final TextEditingController _plateNumbersController = TextEditingController(
     text: _isLiveMode ? '' : '482910',
@@ -179,7 +179,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
     final color = _colorController.text.trim();
     final plateLetters = _plateLettersController.text.trim().isNotEmpty
         ? _plateLettersController.text.trim()
-        : 'قطر';
+        : 'السعودية';
     final plateNumbers = _plateNumbersController.text.trim();
 
     if (model.length < 2) {
@@ -201,7 +201,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
       setState(() {
         _validationError = isAr
             ? 'يرجى إدخال رقم لوحة المركبة بشكل صحيح'
-            : 'Please enter a valid Qatar plate number';
+            : 'Please enter a valid Saudi Arabia plate number';
       });
       return;
     }
@@ -408,7 +408,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                               : 'Your documents are under review by Mashwar Ops.')
                                           : (isAr
                                               ? 'ارفع الهوية ورخصة القيادة والاستمارة عبر خطوات التوثيق لتفعيل مركبتك.'
-                                              : 'Submit your QID, driving license, and Istamara for Admin approval.'),
+                                              : 'Submit your National ID, driving license, and Istamara for Admin approval.'),
                                   style: AppTypography.label(
                                     color: AppColors.textSecondary,
                                   ),
@@ -584,9 +584,9 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     ),
                     const SizedBox(height: AppDimens.space16),
 
-                    // Executive Qatar License Plate Card
+                    // Executive Saudi Arabia License Plate Card
                     Text(
-                      isAr ? 'لوحة المركبة القطرية' : 'Qatar License Plate',
+                      isAr ? 'لوحة المركبة الالسعوديةية' : 'Saudi Arabia License Plate',
                       style: AppTypography.body(color: AppColors.navy)
                           .copyWith(fontWeight: FontWeight.w700),
                     ),
@@ -606,14 +606,14 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                               horizontal: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.navy,
+                              color: const Color(0xFF006C35),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'QATAR',
+                                  'KSA',
                                   style: AppTypography.label(color: Colors.white)
                                       .copyWith(
                                     fontWeight: FontWeight.w800,
@@ -621,7 +621,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                   ),
                                 ),
                                 Text(
-                                  'قـطـر',
+                                  'السعودية',
                                   style: AppTypography.label(color: Colors.white)
                                       .copyWith(fontWeight: FontWeight.w800),
                                 ),
@@ -643,7 +643,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                     color: AppColors.navy,
                                   ),
                                   decoration: const InputDecoration(
-                                    hintText: 'قطر',
+                                    hintText: 'السعودية',
                                     border: InputBorder.none,
                                   ),
                                 ),

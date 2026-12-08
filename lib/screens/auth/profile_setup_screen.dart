@@ -41,7 +41,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   static const String _otherGovValue = '__other_gov__';
 
   UserGender _selectedGender = UserGender.preferNotToSay;
-  String _selectedGovernorate = 'بلدية الدوحة';
+  String _selectedGovernorate = 'منطقة الرياض';
   final TextEditingController _customGovController = TextEditingController();
   String? _customGovError;
   String? _selectedAvatarUrl;
@@ -56,28 +56,38 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   bool _isSaving = false;
 
   final List<String> _governoratesAr = const [
-    'بلدية الدوحة',
-    'بلدية الريان',
-    'بلدية الوكرة',
-    'بلدية الخور والذخيرة',
-    'بلدية أم صلال',
-    'بلدية الضعاين (لوسيل)',
-    'بلدية الشمال',
-    'بلدية الشيحانية (دخان)',
+    'منطقة الرياض',
+    'منطقة مكة المكرمة',
+    'المنطقة الشرقية',
+    'منطقة المدينة المنورة',
+    'منطقة القصيم',
+    'منطقة عسير',
+    'منطقة تبوك',
+    'منطقة حائل',
+    'منطقة جازان',
+    'منطقة نجران',
+    'منطقة الباحة',
+    'منطقة الجوف',
+    'منطقة الحدود أبهاية',
   ];
 
   final List<String> _governoratesEn = const [
-    'Doha Municipality',
-    'Al Rayyan Municipality',
-    'Al Wakrah Municipality',
-    'Al Khor & Al Thakhira',
-    'Umm Salal Municipality',
-    'Al Daayen (Lusail)',
-    'Al Shamal Municipality',
-    'Al Shahaniya (Dukhan)',
+    'Riyadh Region',
+    'Makkah Region',
+    'Eastern Province',
+    'Madinah Region',
+    'Qassim Region',
+    'Asir Region',
+    'Tabuk Region',
+    'Hail Region',
+    'Jazan Region',
+    'Najran Region',
+    'Al-Baha Region',
+    'Al-Jouf Region',
+    'Northern Borders Region',
   ];
 
-  static String _normalizeQatarLocalDigits(String raw) {
+  static String _normalizeSaudiLocalDigits(String raw) {
     const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
     const easternDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
     var result = raw.trim();
@@ -86,12 +96,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       result = result.replaceAll(easternDigits[i], '$i');
     }
     result = result.replaceAll(RegExp(r'[\s\-\(\)]'), '');
-    if (result.startsWith('+974')) {
+    if (result.startsWith('+966')) {
       result = result.substring(4);
-    } else if (result.startsWith('00974')) {
+    } else if (result.startsWith('00966')) {
       result = result.substring(5);
-    } else if (result.length == 11 && result.startsWith('974')) {
+    } else if (result.length == 12 && result.startsWith('966')) {
       result = result.substring(3);
+    } else if (result.length == 10 && result.startsWith('05')) {
+      result = result.substring(1);
     }
     return result.replaceAll(RegExp(r'[^0-9]'), '');
   }
@@ -127,7 +139,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         ? user.phone.trim()
         : auth.phoneNumber.trim();
     if (hydratedPhone.isNotEmpty) {
-      _phoneController.text = _normalizeQatarLocalDigits(hydratedPhone);
+      _phoneController.text = _normalizeSaudiLocalDigits(hydratedPhone);
     }
 
     final hydratedGov = user.governorate?.trim() ?? '';
@@ -148,7 +160,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     final hydratedEmergencyPhone = user.emergencyContactPhone?.trim() ?? '';
     if (hydratedEmergencyPhone.isNotEmpty) {
       _emergencyPhoneController.text =
-          _normalizeQatarLocalDigits(hydratedEmergencyPhone);
+          _normalizeSaudiLocalDigits(hydratedEmergencyPhone);
     }
   }
 
@@ -172,11 +184,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     final email = _emailController.text.trim();
     final rawPhone = _phoneController.text.trim();
     final normalizedPhone =
-        rawPhone.isNotEmpty ? _normalizeQatarLocalDigits(rawPhone) : '';
+        rawPhone.isNotEmpty ? _normalizeSaudiLocalDigits(rawPhone) : '';
     final emergencyName = _emergencyNameController.text.trim();
     final rawEmergencyPhone = _emergencyPhoneController.text.trim();
     final normalizedEmergencyPhone = rawEmergencyPhone.isNotEmpty
-        ? _normalizeQatarLocalDigits(rawEmergencyPhone)
+        ? _normalizeSaudiLocalDigits(rawEmergencyPhone)
         : '';
 
     bool hasError = false;
@@ -207,20 +219,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     }
 
     if (rawPhone.isNotEmpty &&
-        AuthProvider.validateQatarPhone(normalizedPhone) != null) {
+        !RegExp(r'^5[0-9]{8}$').hasMatch(normalizedPhone)) {
       _phoneError = isAr
-          ? 'الرقم يجب أن يتكون من 8 أرقام ويبدأ بـ 3 أو 5 أو 6 أو 7'
-          : 'Mobile number must be 8 digits starting with 3, 5, 6, or 7';
+          ? 'الرقم يجب أن يتكون من 9 أرقام ويبدأ بـ 5'
+          : 'Mobile number must be 9 digits starting with 5';
       hasError = true;
     } else {
       _phoneError = null;
     }
 
     if (rawEmergencyPhone.isNotEmpty &&
-        AuthProvider.validateQatarPhone(normalizedEmergencyPhone) != null) {
+        !RegExp(r'^5[0-9]{8}$').hasMatch(normalizedEmergencyPhone)) {
       _emergencyPhoneError = isAr
-          ? 'رقم الطوارئ يجب أن يتكون من 8 أرقام ويبدأ بـ 3 أو 5 أو 6 أو 7'
-          : 'Emergency number must be 8 digits starting with 3, 5, 6, or 7';
+          ? 'رقم الطوارئ يجب أن يتكون من 9 أرقام ويبدأ بـ 5'
+          : 'Emergency number must be 9 digits starting with 5';
       hasError = true;
     } else {
       _emergencyPhoneError = null;
@@ -428,8 +440,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                               const SizedBox(height: 6),
                               Text(
                                 isAr
-                                    ? 'أدخل بياناتك كما تظهر في بطاقتك القطرية لتسهيل طلب الخدمات والمشاوير وتوثيق الضمان بين الطرفين.'
-                                    : 'Enter your name as shown on your QID so service providers and requesters can verify you safely.',
+                                    ? 'أدخل بياناتك كما تظهر في الهوية الوطنية أو الإقامة لتسهيل طلب الخدمات والمشاوير وتوثيق الضمان بين الطرفين.'
+                                    : 'Enter your name as shown on your National ID or Iqama so service providers and requesters can verify you safely.',
                                 style: AppTypography.bodySecondary(),
                               ),
 
@@ -547,16 +559,16 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
                               const SizedBox(height: AppDimens.space16),
 
-                              // Qatar Mobile Number (+974)
-                              _buildQatarPhoneField(
+                              // Saudi Mobile Number (+966)
+                              _buildSaudiPhoneField(
                                 fieldKey: const ValueKey(
                                   'profile_setup_phone_input',
                                 ),
                                 label: isAr
-                                    ? 'رقم الجوال القطري (+974)'
-                                    : 'Qatar Mobile Number (+974)',
+                                    ? 'رقم الجوال السعودي (+966)'
+                                    : 'Saudi Mobile Number (+966)',
                                 controller: _phoneController,
-                                hint: '55123456',
+                                hint: '55 234 5678',
                                 errorText: _phoneError,
                                 helperText: isAr
                                     ? 'يُستخدم للتنسيق المباشر مع السائق أو طالب الخدمة وتأكيد أكواد التسليم OTP.'
@@ -679,8 +691,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                       : 'Specify Custom Area / City *',
                                   controller: _customGovController,
                                   hint: isAr
-                                      ? 'مثال: اللؤلؤة، مشيرب، سيلين...'
-                                      : 'e.g. The Pearl, Msheireb, Sealine...',
+                                      ? 'مثال: العليا، كافد، سيلين...'
+                                      : 'e.g. The Pearl, KAFD, Sealine...',
                                   errorText: _customGovError,
                                   onChanged: (_) {
                                     if (_customGovError != null) {
@@ -847,16 +859,16 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                                   : 'e.g. Nasser Al-Qahtani (Family)',
                                             ),
                                             const SizedBox(height: 12),
-                                            _buildQatarPhoneField(
+                                            _buildSaudiPhoneField(
                                               fieldKey: const ValueKey(
                                                 'profile_setup_emergency_phone_input',
                                               ),
                                               label: isAr
-                                                  ? 'رقم جوال الطوارئ (+974)'
-                                                  : 'Emergency Mobile (+974)',
+                                                  ? 'رقم جوال الطوارئ (+966)'
+                                                  : 'Emergency Mobile (+966)',
                                               controller:
                                                   _emergencyPhoneController,
-                                              hint: '55998877',
+                                              hint: '55 998 8776',
                                               errorText: _emergencyPhoneError,
                                               onChanged: (_) {
                                                 if (_emergencyPhoneError !=
@@ -965,8 +977,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   ? 'أكمل ملفك الشخصي لتجربة تنقل سلسة'
                   : 'Complete your profile for seamless journeys',
               showcaseSubtitle: isAr
-                  ? 'اختر بلديتك ورقم تواصلك ليظهر لك أقرب المسافرين والخدمات في الدوحة ولوسيل والخور والوكرة.'
-                  : 'Complete your municipality and contact details so travelers & services match you faster.',
+                  ? 'اختر منطقتك ورقم تواصلك ليظهر لك أقرب المسافرين والخدمات في الرياض وجدة والدمام والخبر.'
+                  : 'Complete your region and contact details so travelers & services match you faster.',
               child: formBody,
             );
           },
@@ -975,7 +987,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     );
   }
 
-  Widget _buildQatarPhoneField({
+  Widget _buildSaudiPhoneField({
     required Key fieldKey,
     required String label,
     required TextEditingController controller,
@@ -1020,8 +1032,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   ),
                 ),
                 child: Text(
-                  '+974',
-                  style: AppTypography.label(color: AppColors.navy).copyWith(
+                  '+966',
+                  style: AppTypography.label(color: const Color(0xFF006C35))
+                      .copyWith(
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),

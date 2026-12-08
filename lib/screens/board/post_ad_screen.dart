@@ -245,10 +245,10 @@ class _PostAdScreenState extends State<PostAdScreen> {
 
   // Form Controllers
   final TextEditingController _fromController = TextEditingController(
-    text: _isLiveMode ? '' : 'الدوحة',
+    text: _isLiveMode ? '' : 'الرياض',
   );
   final TextEditingController _toController = TextEditingController(
-    text: _isLiveMode ? '' : 'الخور',
+    text: _isLiveMode ? '' : 'الدمام',
   );
   final TextEditingController _timeController = TextEditingController(
     text: _isLiveMode ? '' : 'الجمعة بعد الظهر',
@@ -326,7 +326,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
         _intentIndex = 0;
         _selectedCategory = BoardAdType.goodsDelivery;
         _fromController.text = 'المنطقة الصناعية';
-        _toController.text = 'لوسيل';
+        _toController.text = 'جدة';
         _timeController.text = isAr ? 'الآن / فوري' : 'Now / Instant';
         _priceController.text = '45';
         _itemBudgetController.text = '180';
@@ -344,8 +344,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
       } else if (index == 1) {
         _intentIndex = 0;
         _selectedCategory = BoardAdType.localTrip;
-        _fromController.text = 'أم صلال';
-        _toController.text = 'الدوحة';
+        _fromController.text = 'المدينة المنورة';
+        _toController.text = 'الرياض';
         _timeController.text = isAr ? 'صباحاً 7:15 ص' : 'Morning 7:15 AM';
         _priceController.text = '40';
         _seatsController.text = '2';
@@ -360,13 +360,13 @@ class _PostAdScreenState extends State<PostAdScreen> {
       } else if (index == 2) {
         _intentIndex = 0;
         _selectedCategory = BoardAdType.errandService;
-        _fromController.text = 'الدوحة';
-        _toController.text = 'الخور';
+        _fromController.text = 'الرياض';
+        _toController.text = 'الدمام';
         _timeController.text = isAr ? 'اليوم قبل الظهر' : 'Today Noon';
         _priceController.text = '50';
         _errandDescController.text = isAr
             ? 'جلب شهادة / مستند رسمي مختوم مع مسافر متجه للخور'
-            : 'Collect stamped official document with traveler heading to Al Khor';
+            : 'Collect stamped official document with traveler heading to Dammam';
         _notesController.text = isAr
             ? 'تسليم يداً بيد بكود 4 أرقام OTP'
             : 'Delivered hand-to-hand with 4-digit OTP protection';
@@ -378,14 +378,14 @@ class _PostAdScreenState extends State<PostAdScreen> {
       } else if (index == 3) {
         _intentIndex = 0;
         _selectedCategory = BoardAdType.parcelRequest;
-        _fromController.text = 'الدوحة';
-        _toController.text = 'الريان';
+        _fromController.text = 'الرياض';
+        _toController.text = 'مكة المكرمة';
         _timeController.text = isAr ? 'خلال ساعتين' : 'Within 2 hours';
         _priceController.text = '30';
         _itemBudgetController.text = '95';
         _parcelDescController.text = isAr
             ? 'شراء مستلزمات من المتجر وتوصيلها للريان'
-            : 'Buy store items and deliver to Al Rayyan';
+            : 'Buy store items and deliver to Makkah';
         _notesController.text = isAr
             ? 'يُعتمد إيصال الشراء وكود التسليم OTP قبل التسوية المباشرة'
             : 'Store receipt & handover OTP verified upon direct settlement';
@@ -397,8 +397,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
       } else if (index == 4) {
         _intentIndex = 1;
         _selectedCategory = BoardAdType.rideOffer;
-        _fromController.text = 'الخور';
-        _toController.text = 'الدوحة';
+        _fromController.text = 'الدمام';
+        _toController.text = 'الرياض';
         _timeController.text = isAr ? 'غداً صباحاً' : 'Tomorrow morning';
         _priceController.text = '35';
         _seatsController.text = '3';
@@ -521,8 +521,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
           ? '$timeText · ${_weightController.text.trim()} كجم'
           : '$timeText · ${_weightController.text.trim()} kg';
       computedDesc = isAr
-          ? 'طلب/طرد: ${_parcelDescController.text.trim()} · المكافأة: $price ر.ق'
-          : 'Parcel/Item: ${_parcelDescController.text.trim()} · Reward: $price QAR';
+          ? 'طلب/طرد: ${_parcelDescController.text.trim()} · المكافأة: $price ر.س'
+          : 'Parcel/Item: ${_parcelDescController.text.trim()} · Reward: $price SAR';
     } else if (type == BoardAdType.rideOffer) {
       computedTimeText = isAr
           ? '$timeText · $seats مقاعد شاغرة'
@@ -532,8 +532,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
               ? 'متاح مقاعد شاغرة وتوصيل أمانات أو طرود على الطريق'
               : 'Accepts seats & parcels along route')
           : (isAr
-              ? 'رحلة سفر تشاركي مباشرة · السعر للمقعد $price ر.ق'
-              : 'Direct ride · $price QAR per seat');
+              ? 'رحلة سفر تشاركي مباشرة · السعر للمقعد $price ر.س'
+              : 'Direct ride · $price SAR per seat');
     } else if (type == BoardAdType.localTrip) {
       computedTimeText = isAr
           ? '$timeText · مشوار يومي منتظم'
@@ -541,8 +541,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
       computedDesc = _notesController.text.trim().isNotEmpty
           ? _notesController.text.trim()
           : (isAr
-              ? 'طلب توصيل ومشوار محلي · الأجرة المقترحة: $price ر.ق'
-              : 'Local/school commute · Proposed fare: $price QAR');
+              ? 'طلب توصيل ومشوار محلي · الأجرة المقترحة: $price ر.س'
+              : 'Local/school commute · Proposed fare: $price SAR');
     } else if (type == BoardAdType.errandService) {
       final customSrv = _customServiceController.text.trim();
       computedTimeText = _isOtherCategory && customSrv.isNotEmpty
@@ -558,8 +558,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
                   ? 'جلب أوراق ومستندات رسمية بالطريق'
                   : 'Official documents & items along route'));
       computedDesc = isAr
-          ? '${_isOtherCategory && customSrv.isNotEmpty ? "[$customSrv] " : ""}$errandText · أتعاب الخدمة: $price ر.ق'
-          : '${_isOtherCategory && customSrv.isNotEmpty ? "[$customSrv] " : ""}$errandText · Service fee: $price QAR';
+          ? '${_isOtherCategory && customSrv.isNotEmpty ? "[$customSrv] " : ""}$errandText · أتعاب الخدمة: $price ر.س'
+          : '${_isOtherCategory && customSrv.isNotEmpty ? "[$customSrv] " : ""}$errandText · Service fee: $price SAR';
     } else if (type == BoardAdType.goodsDelivery) {
       computedTimeText = isAr
           ? '$timeText · توريد مواقع وبضائع'
@@ -570,15 +570,15 @@ class _PostAdScreenState extends State<PostAdScreen> {
               ? 'توريد مستلزمات ومعدات لموقع العمل أو المحل'
               : 'Worksite supplies & store goods');
       computedDesc = isAr
-          ? '$goodsText · الأجرة: $price ر.ق'
-          : '$goodsText · Fare: $price QAR';
+          ? '$goodsText · الأجرة: $price ر.س'
+          : '$goodsText · Fare: $price SAR';
     } else {
       computedTimeText = isAr
           ? '$timeText · ${seats == 1 ? "مقعد واحد" : "$seats مقاعد"}'
           : '$timeText · $seats seat(s)';
       computedDesc = isAr
-          ? 'طلب سفر تشاركي · الميزانية: حتى $price ر.ق للمقعد'
-          : 'Ride request · Budget: up to $price QAR per seat';
+          ? 'طلب سفر تشاركي · الميزانية: حتى $price ر.س للمقعد'
+          : 'Ride request · Budget: up to $price SAR per seat';
     }
 
     final resolvedExpiresAt = PostAdScreen.resolveAdExpiresAt(timeText);
@@ -1067,8 +1067,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
                                 MashwarTextField(
                                   controller: _itemBudgetController,
                                   label: isAr
-                                      ? 'السقف التقديري لفاتورة الشراء (ر.ق)'
-                                      : 'Estimated Store Receipt Cap (QAR)',
+                                      ? 'السقف التقديري لفاتورة الشراء (ر.س)'
+                                      : 'Estimated Store Receipt Cap (SAR)',
                                   hint: '150',
                                   keyboardType: TextInputType.number,
                                 ),
@@ -1209,8 +1209,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
           'type': BoardAdType.localTrip,
           'title': isAr ? 'مشاوير وتوصيل يومي' : 'Daily Commute',
           'subtitle': isAr
-              ? 'توصيل عمل أو تنقل يومي منتظم داخل قطر'
-              : 'Daily work & district commute across Qatar',
+              ? 'توصيل عمل أو تنقل يومي منتظم داخل المملكة'
+              : 'Daily work & district commute across Saudi Arabia',
           'pillar': MashwarServicePillar.sharedTrips,
         },
         {
@@ -2086,12 +2086,12 @@ class _PostAdScreenState extends State<PostAdScreen> {
 
   Widget _buildPriceSection(bool isAr) {
     final label = _selectedCategory == BoardAdType.parcelRequest
-        ? (isAr ? 'مكافأة توصيل الطرد (ر.ق)' : 'Offered Parcel Reward (QAR)')
+        ? (isAr ? 'مكافأة توصيل الطرد (ر.س)' : 'Offered Parcel Reward (SAR)')
         : _selectedCategory == BoardAdType.rideOffer
-            ? (isAr ? 'سعر المقعد الواحد (ر.ق)' : 'Price per Seat (QAR)')
+            ? (isAr ? 'سعر المقعد الواحد (ر.س)' : 'Price per Seat (SAR)')
             : (isAr
-                ? 'الميزانية أو الأتعاب المقترحة (ر.ق)'
-                : 'Proposed Budget / Fee (QAR)');
+                ? 'الميزانية أو الأتعاب المقترحة (ر.س)'
+                : 'Proposed Budget / Fee (SAR)');
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -2152,7 +2152,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                     focusedBorder: InputBorder.none,
                     filled: false,
                     isDense: true,
-                    suffixText: isAr ? 'ر.ق' : 'QAR',
+                    suffixText: isAr ? 'ر.س' : 'SAR',
                     suffixStyle: AppTypography.body(color: AppColors.navy)
                         .copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
                   ),
@@ -2187,7 +2187,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
             children: ['20', '35', '50', '75', '100', '150'].map((preset) {
               final isSelected = _priceController.text.trim() == preset;
               return ActionChip(
-                label: Text(isAr ? '$preset ر.ق' : '$preset QAR'),
+                label: Text(isAr ? '$preset ر.س' : '$preset SAR'),
                 labelStyle: TextStyle(
                   fontSize: 11.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,

@@ -263,7 +263,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                           ),
                           _buildRow(
                             isAr ? 'الإجمالي' : 'Total Price',
-                            '$totalPrice ${isAr ? "ر.ق" : "QAR"}',
+                            '$totalPrice ${isAr ? "ر.س" : "SAR"}',
                             isBold: true,
                           ),
                         ],
@@ -489,7 +489,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                                         ),
                                       ),
                                       Text(
-                                        '${alt.pricePerSeat} ${isAr ? "ر.ق" : "QAR"}',
+                                        '${alt.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
                                         style: AppTypography.label(
                                           color: AppColors.navy,
                                         ),

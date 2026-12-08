@@ -14,7 +14,7 @@ import '../../data/services/media_upload_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/worksite_provider.dart';
 
-/// Provider / Business Profile Setup, 11-digit Qatar ID (`QID`) Verification,
+/// Provider / Business Profile Setup, 10-digit Saudi National ID / Iqama Verification,
 /// Real Approval Badge (`pending`/`approved`/`rejected`/`suspended`),
 /// Saved Worksites Management, and Real Completed Jobs & Performance Stats.
 class ProviderProfileScreen extends StatefulWidget {
@@ -30,16 +30,16 @@ class ProviderProfileScreen extends StatefulWidget {
 }
 
 class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
-  static final RegExp _qidRegex = RegExp(r'^[0-9]{11}$');
+  static final RegExp _qidRegex = RegExp(r'^[12][0-9]{9}$');
 
   static const List<String> _municipalitiesAr = [
-    'الدوحة',
-    'لوسيل',
+    'الرياض',
+    'جدة',
     'المنطقة الصناعية',
-    'الريان',
-    'الوكرة',
-    'الخور',
-    'مسيعيد',
+    'مكة المكرمة',
+    'الخبر',
+    'الدمام',
+    'الجبيل',
   ];
 
   static const List<(String, String, String)> _specialties = [
@@ -71,7 +71,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
   MediaUploadResult? _uploadedQidBack;
   MediaUploadResult? _uploadedQidSelfie;
 
-  final Set<String> _selectedMunicipalities = {'الدوحة', 'لوسيل'};
+  final Set<String> _selectedMunicipalities = {'الرياض', 'جدة'};
   final Set<String> _selectedSpecialties = {'electrical', 'hardware'};
   bool _isAvailable = true;
 
@@ -113,11 +113,11 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     final isDevMocks = auth?.isDevMockAuthEnabled ?? false;
     _qidFrontUrlController = TextEditingController(
       text: existing?.qidFrontUrl ??
-          (isDevMocks ? 'https://storage.mashwar.qa/kyc/qid_front.jpg' : ''),
+          (isDevMocks ? 'https://storage.mashwar.sa/kyc/qid_front.jpg' : ''),
     );
     _qidBackUrlController = TextEditingController(
       text: existing?.qidBackUrl ??
-          (isDevMocks ? 'https://storage.mashwar.qa/kyc/qid_back.jpg' : ''),
+          (isDevMocks ? 'https://storage.mashwar.sa/kyc/qid_back.jpg' : ''),
     );
     _qidSelfieUrlController = TextEditingController(
       text: auth?.user.selfieImage ?? '',
@@ -265,8 +265,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     if (!_qidRegex.hasMatch(qid)) {
       setState(() {
         _localMessage = isAr
-            ? 'البطاقة الشخصية القطرية (QID) يجب أن تتكون من 11 رقماً بالضبط.'
-            : 'Qatar ID (QID) must be exactly 11 numeric digits.';
+            ? 'الهوية الوطنية / الإقامة يجب أن تتكون من 10 أرقام تبدأ بـ 1 أو 2.'
+            : 'National ID / Iqama must be 10 numeric digits starting with 1 or 2.';
         _localMessageIsError = true;
       });
       return;
@@ -277,8 +277,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     if (frontUrl.isEmpty || backUrl.isEmpty) {
       setState(() {
         _localMessage = isAr
-            ? 'يرجى رفع صورة وجه وظهر البطاقة القطرية (QID) أولاً.'
-            : 'Please upload both QID front and QID back images before submitting.';
+            ? 'يرجى رفع صورة وجه وظهر الهوية الوطنية / الإقامة أولاً.'
+            : 'Please upload both National ID front and National ID back images before submitting.';
         _localMessageIsError = true;
       });
       return;
@@ -344,8 +344,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     if (res != null) {
       setState(() {
         _localMessage = isAr
-            ? 'تم إرسال طلب توثيق البطاقة القطرية (QID) للمراجعة.'
-            : 'Qatar ID (QID) verification submitted for admin review.';
+            ? 'تم إرسال طلب توثيق الهوية الوطنية / الإقامة للمراجعة.'
+            : 'National ID / Iqama verification submitted for admin review.';
         _localMessageIsError = false;
       });
     } else {
@@ -440,7 +440,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                   _buildProfileSetupSection(provider, auth, isAr),
                   const SizedBox(height: 14),
 
-                  // 11-Digit QID Verification Form
+                  // 11-Digit National ID Verification Form
                   _buildQidVerificationSection(provider, auth, isAr),
                   const SizedBox(height: 14),
 
@@ -490,8 +490,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 children: [
                   Text(
                     isAr
-                        ? 'حالة اعتماد المزود (QID)'
-                        : 'Provider QID Approval Status',
+                        ? 'حالة اعتماد المزود (National ID)'
+                        : 'Provider National ID Approval Status',
                     style: AppTypography.bodySmall(
                       color: AppColors.textSecondary,
                     ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
@@ -625,7 +625,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               keyboardType: TextInputType.phone,
               decoration: _cleanInputDecoration(
                 labelText:
-                    isAr ? 'رقم الجوال القطري *' : 'Qatar Mobile Number *',
+                    isAr ? 'رقم الجوال السعودي *' : 'Saudi Arabia Mobile Number *',
                 hintText: '55234567',
               ),
             ),
@@ -653,7 +653,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              isAr ? 'مناطق الخدمة في قطر' : 'Service Areas in Qatar',
+              isAr ? 'مناطق الخدمة في السعودية' : 'Service Areas in Saudi Arabia',
               style: AppTypography.label(color: AppColors.navy)
                   .copyWith(fontSize: 13, fontWeight: FontWeight.w700),
             ),
@@ -952,8 +952,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
         children: [
           Text(
             isAr
-                ? '2. توثيق البطاقة الشخصية القطرية (QID - 11 رقماً)'
-                : '2. Qatar ID (11-Digit QID) Verification',
+                ? '2. توثيق الهوية الوطنية / الإقامة (National ID - 11 رقماً)'
+                : '2. National ID / Iqama (11-Digit National ID) Verification',
             style: AppTypography.title().copyWith(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -962,8 +962,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           const SizedBox(height: 4),
           Text(
             isAr
-                ? 'يُراجع فريق العمليات بيانات QID لاعتماد حسابك كمزود توريد مؤهل لتقديم العروض.'
-                : 'Operations staff review your 11-digit QID before enabling offer submissions.',
+                ? 'يُراجع فريق العمليات بيانات National ID لاعتماد حسابك كمزود توريد مؤهل لتقديم العروض.'
+                : 'Operations staff review your 11-digit National ID before enabling offer submissions.',
             style: AppTypography.bodySmall(color: AppColors.textSecondary)
                 .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
           ),
@@ -978,8 +978,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: _cleanInputDecoration(
                 labelText: isAr
-                    ? 'الرقم الشخصي القطري (11 رقماً) *'
-                    : '11-Digit Qatar ID Number *',
+                    ? 'رقم الهوية الوطنية / الإقامة (11 رقماً) *'
+                    : '11-Digit National ID / Iqama Number *',
                 hintText: '29163401122',
                 counterText: '',
               ),
@@ -991,8 +991,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             uploadBtnKey: 'upload_provider_qid_front_btn',
             pillKey: 'provider_qid_front_pill',
             buttonLabel: isAr
-                ? 'رفع صورة وجه البطاقة (QID Front)'
-                : 'Upload QID Front Photo',
+                ? 'رفع صورة وجه البطاقة (National ID Front)'
+                : 'Upload National ID Front Photo',
             uploaded: _uploadedQidFront,
             provider: provider,
             auth: auth,
@@ -1004,8 +1004,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             controller: _qidFrontUrlController,
             decoration: _cleanInputDecoration(
               labelText: isAr
-                  ? 'رابط صورة وجه البطاقة القطرية *'
-                  : 'QID Front Photo URL *',
+                  ? 'رابط صورة وجه الهوية الوطنية / الإقامة *'
+                  : 'National ID Front Photo URL *',
             ),
           ),
           const SizedBox(height: 10),
@@ -1014,8 +1014,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             uploadBtnKey: 'upload_provider_qid_back_btn',
             pillKey: 'provider_qid_back_pill',
             buttonLabel: isAr
-                ? 'رفع صورة ظهر البطاقة (QID Back)'
-                : 'Upload QID Back Photo',
+                ? 'رفع صورة ظهر البطاقة (National ID Back)'
+                : 'Upload National ID Back Photo',
             uploaded: _uploadedQidBack,
             provider: provider,
             auth: auth,
@@ -1027,8 +1027,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             controller: _qidBackUrlController,
             decoration: _cleanInputDecoration(
               labelText: isAr
-                  ? 'رابط صورة ظهر البطاقة القطرية *'
-                  : 'QID Back Photo URL *',
+                  ? 'رابط صورة ظهر الهوية الوطنية / الإقامة *'
+                  : 'National ID Back Photo URL *',
             ),
           ),
           const SizedBox(height: 10),
@@ -1058,8 +1058,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           MashwarButton(
             key: const ValueKey('submit_qid_verification_btn'),
             text: isAr
-                ? 'إرسال طلب توثيق QID للمراجعة'
-                : 'Submit QID Verification',
+                ? 'إرسال طلب توثيق National ID للمراجعة'
+                : 'Submit National ID Verification',
             isLoading: provider.isSubmitting,
             onPressed: () => _handleSubmitQid(provider, auth, isAr),
           ),
@@ -1169,8 +1169,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     if (uid.trim().isEmpty) {
       setState(() {
         _localMessage = isAr
-            ? 'يرجى تسجيل الدخول قبل رفع وثائق البطاقة القطرية.'
-            : 'Please sign in before uploading QID verification images.';
+            ? 'يرجى تسجيل الدخول قبل رفع وثائق الهوية الوطنية / الإقامة.'
+            : 'Please sign in before uploading National ID verification images.';
         _localMessageIsError = true;
       });
       return;
@@ -1452,7 +1452,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     final streetCtrl = TextEditingController();
     final contactNameCtrl = TextEditingController();
     final contactPhoneCtrl = TextEditingController();
-    String selectedArea = 'لوسيل';
+    String selectedArea = 'جدة';
     String? modalErr;
 
     showModalBottomSheet(

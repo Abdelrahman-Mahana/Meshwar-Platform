@@ -136,7 +136,7 @@ class WelcomeScreen extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(AppDimens.radiusChip),
                 border: Border.all(
-                  color: AppColors.teal.withValues(alpha: 0.5),
+                  color: const Color(0xFF006C35).withValues(alpha: 0.65),
                   width: AppDimens.borderWidth,
                 ),
               ),
@@ -146,14 +146,14 @@ class WelcomeScreen extends StatelessWidget {
                   const Icon(
                     Icons.verified_user_rounded,
                     size: 14,
-                    color: AppColors.teal,
+                    color: Color(0xFF006C35),
                   ),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
                       isAr
-                          ? 'منصة مشوار المتكاملة · 3 خدمات في تطبيق واحد'
-                          : 'Unified Platform · 3 Services in One App',
+                          ? 'مشوار السعودية · المملكة العربية السعودية'
+                          : 'MASHWAR Saudi Arabia · 3 Services in One App',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label(color: Colors.white),
@@ -586,7 +586,7 @@ class WelcomeScreen extends StatelessWidget {
                   ? null
                   : () async {
                       final ok = await auth.loginWithEmail(
-                        'pilot.dev@mashwar.qa',
+                        'pilot.dev@mashwar.sa',
                         'devpass123',
                       );
                       if (!context.mounted) return;

@@ -15,7 +15,7 @@ import '../../state/auth_provider.dart';
 import 'email_input_screen.dart';
 import 'otp_verification_screen.dart';
 
-/// Executive Phone Number input screen for +974 SMS OTP verification.
+/// Executive Phone Number input screen for +966 SMS OTP verification.
 class PhoneInputScreen extends StatefulWidget {
   const PhoneInputScreen({super.key});
 
@@ -27,7 +27,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
   final TextEditingController _phoneController = TextEditingController(
     text: (AppEnvironment.isFirebaseRuntimeActive && !AppEnvironment.useDevMocks)
         ? ''
-        : '55123456',
+        : '552345678',
   );
   final FocusNode _focusNode = FocusNode();
   String? _errorText;
@@ -71,12 +71,12 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
       );
     }
 
-    final validationError = AuthProvider.validateQatarPhone(phone);
-    if (validationError != null) {
+    final bool isValidSaudi = RegExp(r'^5[0-9]{8}$').hasMatch(phone);
+    if (!isValidSaudi) {
       setState(() {
         _errorText = isAr
-            ? validationError
-            : 'Phone must be 8 digits starting with 3, 5, 6, or 7';
+            ? 'يرجى إدخال رقم جوال سعودي صحيح (9 أرقام يبدأ بـ 5)'
+            : 'Phone must be 9 digits starting with 5 (e.g. 55 234 5678)';
       });
       return;
     }
@@ -131,11 +131,11 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
           isAr: isAr,
           showcaseBadge: isAr ? 'توثيق سريع' : 'Instant SMS',
           showcaseTitle: isAr
-              ? 'دخول آمن لحماية طلباتك وخدماتك برقمك القطري +974'
-              : 'Secure +974 access for all your Qatar services & rides',
+              ? 'دخول آمن لحماية طلباتك وخدماتك برقمك السعودي +966'
+              : 'Secure +966 access for all your Saudi Arabia services & rides',
           showcaseSubtitle: isAr
-              ? 'ربط فوري مع شبكة Ooredoo و Vodafone Qatar لضمان موثوقية طالب الخدمة والمنفّذ.'
-              : 'Instant OTP across Ooredoo & Vodafone Qatar protecting every transaction.',
+              ? 'ربط فوري مع شبكات STC و Mobily و Zain لضمان موثوقية طالب الخدمة والمنفّذ.'
+              : 'Instant OTP across STC, Mobily & Zain protecting every transaction.',
           child: LayoutBuilder(
             builder: (context, constraints) {
               return _buildSingleLayout(
@@ -307,13 +307,13 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'QA',
-                    style: AppTypography.label(color: AppColors.teal)
+                    'SA',
+                    style: AppTypography.label(color: const Color(0xFF006C35))
                         .copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    '+974',
+                    '+966',
                     style: AppTypography.body(color: AppColors.navy)
                         .copyWith(fontWeight: FontWeight.w700, fontSize: 14),
                   ),
@@ -334,7 +334,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
                 focusNode: _focusNode,
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.done,
-                maxLength: 8,
+                maxLength: 9,
                 onSubmitted: (_) => _handleSubmit(isAr),
                 style: AppTypography.body(color: AppColors.navy).copyWith(
                   fontSize: 16.5,
@@ -343,7 +343,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
                 ),
                 decoration: InputDecoration(
                   counterText: '',
-                  hintText: '55XXXXXX',
+                  hintText: '55 234 5678',
                   hintStyle: AppTypography.bodySecondary(
                     color: AppColors.textSecondary.withValues(alpha: 0.65),
                   ).copyWith(letterSpacing: 1.0),
@@ -481,8 +481,8 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
         Expanded(
           child: Text(
             isAr
-                ? 'رقم جوال قطري (Ooredoo / Vodafone) يبدأ بـ 3 أو 5 أو 6 أو 7'
-                : 'Qatar mobile (Ooredoo / Vodafone) starting with 3, 5, 6, or 7',
+                ? 'رقم جوال سعودي (STC / Mobily / Zain) يبدأ بـ 5 (9 أرقام)'
+                : 'Saudi mobile (STC / Mobily / Zain) starting with 5 (9 digits)',
             style: AppTypography.bodySmall(),
           ),
         ),

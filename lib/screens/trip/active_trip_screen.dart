@@ -78,22 +78,22 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
 
   static String _normalizeDialPhone(String raw) {
     final compact = raw.replaceAll(RegExp(r'[\s\-\(\)]'), '').trim();
-    if (compact.isEmpty) return '+97455234567';
+    if (compact.isEmpty) return '+96655234567';
     if (compact.startsWith('+')) return compact;
     if (compact.startsWith('00974')) return '+${compact.substring(2)}';
     if (compact.length == 8 && RegExp(r'^[3567][0-9]{7}$').hasMatch(compact)) {
-      return '+974$compact';
+      return '+966$compact';
     }
     return compact;
   }
 
   String _buildGoogleMapsDirectionsUrl(RideModel ride) {
     final origin = ride.pickupPoint.trim().isNotEmpty
-        ? '${ride.pickupPoint.trim()}, ${ride.fromCity.trim()}, Qatar'
-        : '${ride.fromCity.trim()}, Qatar';
+        ? '${ride.pickupPoint.trim()}, ${ride.fromCity.trim()}, Saudi Arabia'
+        : '${ride.fromCity.trim()}, Saudi Arabia';
     final destination = ride.dropoffPoint.trim().isNotEmpty
-        ? '${ride.dropoffPoint.trim()}, ${ride.toCity.trim()}, Qatar'
-        : '${ride.toCity.trim()}, Qatar';
+        ? '${ride.dropoffPoint.trim()}, ${ride.toCity.trim()}, Saudi Arabia'
+        : '${ride.toCity.trim()}, Saudi Arabia';
     final buffer = StringBuffer(
       'https://www.google.com/maps/dir/?api=1'
       '&origin=${Uri.encodeComponent(origin)}'
@@ -101,7 +101,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
     );
     if (ride.stopoverCity != null && ride.stopoverCity!.trim().isNotEmpty) {
       buffer.write(
-        '&waypoints=${Uri.encodeComponent('${ride.stopoverCity!.trim()}, Qatar')}',
+        '&waypoints=${Uri.encodeComponent('${ride.stopoverCity!.trim()}, Saudi Arabia')}',
       );
     }
     buffer.write('&travelmode=driving');
@@ -679,7 +679,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                           const SizedBox(height: 12),
                           _buildRow(
                             isAr ? 'تكلفة المقعد' : 'Seat Fare',
-                            '${ride.pricePerSeat} ${isAr ? "ر.ق" : "QAR"}',
+                            '${ride.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
                             isBold: true,
                           ),
                         ],
@@ -954,8 +954,8 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                         Expanded(
                           child: Text(
                             isAr
-                                ? 'طوارئ: مشاركة خط السير المباشر أو طلب نجدة 999'
-                                : 'Emergency SOS: Share live route or call 999',
+                                ? 'طوارئ: مشاركة خط السير المباشر أو طلب نجدة 911'
+                                : 'Emergency SOS: Share live route or call 911',
                             style: AppTypography.label(color: AppColors.navy),
                           ),
                         ),
@@ -1178,7 +1178,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                               ),
                               _buildRow(
                                 isAr ? 'الإجمالي' : 'Total',
-                                '${ride.pricePerSeat} ${isAr ? "ر.ق نقداً" : "QAR Cash"}',
+                                '${ride.pricePerSeat} ${isAr ? "ر.س نقداً" : "SAR Cash"}',
                                 isBold: true,
                               ),
                             ],

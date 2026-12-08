@@ -49,7 +49,7 @@ import '../worksite/work_request_details_screen.dart';
 import '../worksite/work_requests_feed_screen.dart';
 import 'city_search_modal.dart';
 
-/// MASHWAR Flagship Home Screen — Human-crafted, calm, high-utility Qatar workspace.
+/// MASHWAR Flagship Home Screen — Human-crafted, calm, high-utility Saudi Arabia workspace.
 ///
 /// Designed around two clear modes (`أحتاج خدمة` | `أقدم خدمة`) and three core
 /// pillars (`رحلة مشتركة` · `إرسال طرد` · `طلبات وتوريد`), adapting the
@@ -100,6 +100,8 @@ class _HomeScreenState extends State<HomeScreen> {
   static const Color _tealSoftBg = Color(0xFFEBF7F5);
   static const Color _tealSoftBorder = Color(0xFFCFECE7);
 
+  static const Color _saudiEmerald = Color(0xFF006C35);
+  static const Color _saudiEmeraldSoft = Color(0xFFE6F4EC);
   static const Color _amberPrimary = Color(0xFFF5A623);
   static const Color _amberTop = Color(0xFFF8B334);
   static const Color _amberIcon = Color(0xFFD9820B);
@@ -124,13 +126,13 @@ class _HomeScreenState extends State<HomeScreen> {
         cleanFrom.toLowerCase() == cleanCandidate.toLowerCase() ||
         (fromHub != null && candHub != null && fromHub.id == candHub.id);
     if (!sameHub) return cleanCandidate;
-    if (fromHub?.id == 'lusail' || cleanFrom == 'لوسيل') {
-      return 'الدوحة';
+    if (fromHub?.id == 'jeddah' || cleanFrom == 'جدة') {
+      return 'الرياض';
     }
-    if (fromHub?.id == 'doha' || cleanFrom == 'الدوحة') {
-      return 'الخور';
+    if (fromHub?.id == 'riyadh' || cleanFrom == 'الرياض') {
+      return 'الدمام';
     }
-    return 'لوسيل';
+    return 'جدة';
   }
 
   WorksiteProvider _resolveWorksite(BuildContext context, AuthProvider auth) {
@@ -516,9 +518,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final corridorFrom = rides.fromCity.trim().isNotEmpty
         ? rides.fromCity.trim()
-        : (activeSite?.municipality ?? 'الدوحة');
+        : (activeSite?.municipality ?? 'الرياض');
     final rawPreviewHub =
-        rides.toCity.trim().isNotEmpty ? rides.toCity.trim() : 'لوسيل';
+        rides.toCity.trim().isNotEmpty ? rides.toCity.trim() : 'جدة';
     final previewHub = _resolveDistinctCorridorDestination(
       corridorFrom,
       rawPreviewHub,
@@ -767,7 +769,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ===========================================================================
-  // 1. FULL-BLEED CINEMATIC DOHA SKYLINE HERO (EDGE-TO-EDGE, ZERO CURVE)
+  // 1. FULL-BLEED CINEMATIC RIYADH SKYLINE HERO (EDGE-TO-EDGE, ZERO CURVE)
   // ===========================================================================
 
   Widget _buildObsidianNavyHero({
@@ -789,7 +791,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Full-bleed, edge-to-edge Doha skyline & Qatari dhow hero photo (no border radius)
+          // Full-bleed, edge-to-edge Riyadh skyline hero photo (keep asset path unchanged)
           Image.asset(
             'assets/images/doha_skyline_hero.jpg',
             fit: BoxFit.cover,
@@ -923,11 +925,55 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
 
-                      // Lower Editorial Overlay: Headline + Subtitle ONLY (Mode buttons sit cleanly below photo)
+                      // Lower Editorial Overlay: Saudi Emerald Seal + Headline + Subtitle
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _saudiEmerald.withValues(alpha: 0.88),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.28),
+                                  width: 0.8,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: const BoxDecoration(
+                                      color: _amberPrimary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    isAr
+                                        ? 'رؤية 2030 · مشوار السعودية'
+                                        : 'Vision 2030 · MASHWAR Saudi Arabia',
+                                    style: AppTypography.label(
+                                      color: Colors.white,
+                                    ).copyWith(
+                                      fontSize: isUltraCompact ? 9.5 : 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: isAr ? 0 : 0.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
                           Text(
                             isAr
                                 ? 'وين مشوارك اليوم؟'
@@ -1556,9 +1602,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final hasTo = rides.toCity.trim().isNotEmpty;
     final fromDisplay = hasFrom
         ? context.trCity(rides.fromCity)
-        : (isAr ? 'الدوحة' : 'Doha');
+        : (isAr ? 'الرياض' : 'Riyadh');
     final toDisplay =
-        hasTo ? context.trCity(rides.toCity) : (isAr ? 'لوسيل' : 'Lusail');
+        hasTo ? context.trCity(rides.toCity) : (isAr ? 'جدة' : 'Jeddah');
 
     final effectiveMode = _selectedHeroMode ?? 0;
     final String ctaLabel;
@@ -1823,7 +1869,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            _buildQuickQatarCorridorsStrip(
+            _buildQuickSaudiCorridorsStrip(
               rides: rides,
               board: board,
               isAr: isAr,
@@ -1833,7 +1879,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
           if (isWide) ...[
             const SizedBox(height: 10),
-            _buildQuickQatarCorridorsStrip(
+            _buildQuickSaudiCorridorsStrip(
               rides: rides,
               board: board,
               isAr: isAr,
@@ -1965,16 +2011,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildQuickQatarCorridorsStrip({
+  Widget _buildQuickSaudiCorridorsStrip({
     required RidesProvider rides,
     required BoardProvider board,
     required bool isAr,
   }) {
     const presets = <(String, String, String, String)>[
-      ('الدوحة', 'لوسيل', 'Doha', 'Lusail'),
-      ('الدوحة', 'الخور', 'Doha', 'Al Khor'),
-      ('الدوحة', 'الوكرة', 'Doha', 'Al Wakrah'),
-      ('الدوحة', 'مطار حمد الدولي', 'Doha', 'Hamad Airport'),
+      ('الرياض', 'الدمام', 'Riyadh', 'Dammam'),
+      ('جدة', 'مكة المكرمة', 'Jeddah', 'Makkah'),
+      ('الرياض', 'الدرعية', 'Riyadh', 'Diriyah'),
+      ('الدمام', 'الخبر', 'Dammam', 'Khobar'),
+      ('الرياض', 'مطار الملك خالد', 'Riyadh', 'King Khalid Airport'),
     ];
     final currentFrom = rides.fromCity.trim();
     final currentTo = rides.toCity.trim();
@@ -2510,7 +2557,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Row 1: Crisp Route + Bold QAR Price
+              // Row 1: Crisp Route + Bold SAR Price
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -2546,7 +2593,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        isAr ? '$priceValue ر.ق' : '$priceValue QAR',
+                        isAr ? '$priceValue ر.س' : '$priceValue SAR',
                         style: AppTypography.title(color: _inkDark).copyWith(
                           fontSize: isUltraCompact ? 15 : 16,
                           fontWeight: FontWeight.w800,
@@ -2934,13 +2981,13 @@ class _HomeScreenState extends State<HomeScreen> {
         imageAsset: 'assets/images/pillar_shared_trips.jpg',
         badge: isAr ? 'مشوار يومي أذكى' : 'Smarter Commutes',
         title: isAr
-            ? 'شارك مشوارك اليومي في قطر'
-            : 'Share Your Daily Qatar Commute',
+            ? 'شارك مشوارك اليومي في السعودية'
+            : 'Share Your Daily Saudi Commute',
         subtitle: isAr
-            ? 'تنقّل بين الدوحة ولوسيل والخور بتكلفة أقل مع مسافرين على نفس طريقك'
-            : 'Travel between Doha, Lusail & Al Khor for less with verified commuters',
+            ? 'تنقّل بين الرياض وجدة والدمام والخبر بتكلفة أقل مع مسافرين موثقين على نفس طريقك'
+            : 'Travel between Riyadh, Jeddah, Dammam & Khobar for less with verified commuters',
         ctaLabel: isAr ? 'استكشف الرحلات' : 'Explore Rides',
-        accent: _tealAccent,
+        accent: _saudiEmerald,
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute(
@@ -3242,8 +3289,8 @@ class _HomeScreenState extends State<HomeScreen> {
     })>[
       (
         icon: Icons.verified_user_outlined,
-        color: _tealAccent,
-        bg: _tealSoftBg,
+        color: _saudiEmerald,
+        bg: _saudiEmeraldSoft,
         title: isAr ? 'توثيق يدوي حقيقي' : 'Manual ID Verification',
         subtitle: isAr
             ? 'مراجعة فعلية لمستندات السائقين والمنفذين قبل تفعيل التوثيق'
@@ -3336,12 +3383,12 @@ class _HomeScreenState extends State<HomeScreen> {
               const Icon(
                 Icons.auto_awesome_rounded,
                 size: 18,
-                color: _tealAccent,
+                color: _saudiEmerald,
               ),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  isAr ? 'لماذا مشوار؟' : 'Why MASHWAR?',
+                  isAr ? 'لماذا مشوار السعودية؟' : 'Why MASHWAR Saudi Arabia?',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.title(color: _inkDark).copyWith(
@@ -3613,7 +3660,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (!hasPhone) {
       nextStepText =
-          isAr ? 'إضافة رقم الجوال القطري' : 'Add Qatar mobile number';
+          isAr ? 'إضافة رقم الجوال السعودي' : 'Add Saudi mobile number';
       onCompleteStep = () {
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const EditProfileScreen()),
@@ -3637,7 +3684,7 @@ class _HomeScreenState extends State<HomeScreen> {
       };
     } else {
       nextStepText =
-          isAr ? 'توثيق البطاقة القطرية (QID)' : 'Verify Qatar ID (QID)';
+          isAr ? 'توثيق الهوية الوطنية / الإقامة' : 'Verify National ID / Iqama';
       onCompleteStep = () {
         Navigator.of(context).push(
           MaterialPageRoute(
@@ -3780,8 +3827,8 @@ class _HomeScreenState extends State<HomeScreen> {
       return (from: parts.first, to: parts.last);
     }
     return (
-      from: fromRaw.isNotEmpty ? fromRaw : 'الدوحة',
-      to: toRaw.isNotEmpty ? toRaw : 'الخور',
+      from: fromRaw.isNotEmpty ? fromRaw : 'الرياض',
+      to: toRaw.isNotEmpty ? toRaw : 'الدمام',
     );
   }
 
@@ -3912,8 +3959,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ? 'سيتم تفعيل استقبال الطلبات فور اعتماد مستنداتك.'
             : 'Provider privileges activate as soon as review completes.')
         : (isAr
-            ? 'وثّق هويتك وبيانات المركبة لقبول الركاب والطرود والطلبات.'
-            : 'Verify your Qatar ID & vehicle details to accept requests.');
+            ? 'وثّق هويتك الوطنية وبيانات المركبة لقبول الركاب والطرود والطلبات.'
+            : 'Verify your National ID & vehicle details to accept requests.');
 
     return Container(
       key: const ValueKey('home_provider_verification_banner'),
@@ -4215,8 +4262,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 6),
                 Text(
                   isAr
-                      ? '${nextRide.departureDate} · ${nextRide.departureTime} · ${nextRide.remainingSeats} مقاعد شاغرة · ${nextRide.pricePerSeat} ر.ق/مقعد'
-                      : '${nextRide.departureDate} · ${nextRide.departureTime} · ${nextRide.remainingSeats} seats left · ${nextRide.pricePerSeat} QAR/seat',
+                      ? '${nextRide.departureDate} · ${nextRide.departureTime} · ${nextRide.remainingSeats} مقاعد شاغرة · ${nextRide.pricePerSeat} ر.س/مقعد'
+                      : '${nextRide.departureDate} · ${nextRide.departureTime} · ${nextRide.remainingSeats} seats left · ${nextRide.pricePerSeat} SAR/seat',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodySmall(color: _mutedSlate).copyWith(
@@ -4474,8 +4521,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ? 'لا توجد طلبات مفتوحة مطابقة حالياً على هذا المسار'
                 : 'No matching open requests on this route right now',
             subtitle: isAr
-                ? 'تصفح جميع الطلبات المفتوحة في قطر عبر تبويب استكشف'
-                : 'Browse all open requests across Qatar in Explore',
+                ? 'تصفح جميع الطلبات المفتوحة في المملكة عبر تبويب استكشف'
+                : 'Browse all open requests across Saudi Arabia in Explore',
             actionLabel: isAr ? 'استكشف الكل' : 'Explore All',
             onAction: () => _openExploreDestination(context),
           )
@@ -4554,8 +4601,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final routeLine =
         _formatRouteLabel(context, item.fromCity, item.toCity, isAr);
     final payoutLabel = isAr
-        ? '+${assessment.netPayoutQar.round()} ر.ق'
-        : '+${assessment.netPayoutQar.round()} QAR';
+        ? '+${assessment.netPayoutQar.round()} ر.س'
+        : '+${assessment.netPayoutQar.round()} SAR';
     final detourInfo =
         '${assessment.matchLabel(isAr)} · ${assessment.detourLabel(isAr)}';
 

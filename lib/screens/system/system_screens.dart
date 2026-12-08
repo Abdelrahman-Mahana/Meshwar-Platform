@@ -138,7 +138,7 @@ class ForceUpdateScreen extends StatelessWidget {
           onPressed: onUpdate ??
               () async {
                 final messenger = ScaffoldMessenger.maybeOf(context);
-                final uri = Uri.parse('https://mashwar.qa/update');
+                final uri = Uri.parse('https://mashwar.sa/update');
                 final ok = await launchMashwarExternalUri(
                   uri,
                   mode: LaunchMode.externalApplication,
@@ -353,11 +353,11 @@ class AccountSuspendedScreen extends StatelessWidget {
         : 'Your account has been suspended or banned by Mashwar Operations. Access to services is currently restricted.';
     final fullSubtitle = cleanReason.isNotEmpty
         ? (isAr
-            ? '$baseMessage\n\nالسبب: $cleanReason\n\nللاستفسار أو تقديم تظلم: ops@mashwar.qa'
-            : '$baseMessage\n\nReason: $cleanReason\n\nFor inquiries or appeals, contact: ops@mashwar.qa')
+            ? '$baseMessage\n\nالسبب: $cleanReason\n\nللاستفسار أو تقديم تظلم: ops@mashwar.sa'
+            : '$baseMessage\n\nReason: $cleanReason\n\nFor inquiries or appeals, contact: ops@mashwar.sa')
         : (isAr
-            ? '$baseMessage\n\nللاستفسار أو تقديم تظلم تواصل مع الدعم: ops@mashwar.qa'
-            : '$baseMessage\n\nFor inquiries or appeals, contact Support: ops@mashwar.qa');
+            ? '$baseMessage\n\nللاستفسار أو تقديم تظلم تواصل مع الدعم: ops@mashwar.sa'
+            : '$baseMessage\n\nFor inquiries or appeals, contact Support: ops@mashwar.sa');
 
     return _buildSystemStateScaffold(
       context: context,
@@ -376,12 +376,12 @@ class AccountSuspendedScreen extends StatelessWidget {
         const SizedBox(height: AppDimens.space12),
         MashwarButton(
           key: const ValueKey('system_suspended_support_btn'),
-          text: isAr ? 'مراسلة ops@mashwar.qa' : 'Email ops@mashwar.qa',
+          text: isAr ? 'مراسلة ops@mashwar.sa' : 'Email ops@mashwar.sa',
           variant: MashwarButtonVariant.secondary,
           onPressed: () async {
             final uri = Uri(
               scheme: 'mailto',
-              path: 'ops@mashwar.qa',
+              path: 'ops@mashwar.sa',
               query: 'subject=Mashwar%20Account%20Suspension%20Review',
             );
             await launchMashwarExternalUri(

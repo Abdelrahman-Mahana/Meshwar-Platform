@@ -23,7 +23,7 @@ import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
 import '../system/system_screens.dart';
 
-/// 1. Legal Terms, Qatar PDPL Data Privacy & Regulatory Boundaries Screen
+/// 1. Legal Terms, Saudi PDPL Data Privacy & Regulatory Boundaries Screen
 class LegalComplianceScreen extends StatelessWidget {
   final int initialTabIndex;
   const LegalComplianceScreen({super.key, this.initialTabIndex = 0});
@@ -106,18 +106,18 @@ class LegalComplianceScreen extends StatelessWidget {
               ? 'شروط المرحلة التجريبية لتوريد مواقع العمل (MASHWAR)'
               : 'MASHWAR Worksite Supply Pilot Terms',
           subtitle: isAr
-              ? 'نطاق المرحلة الأولى (MVP) — ساري في دولة قطر'
-              : 'Phase 1 MVP Pilot Scope — State of Qatar',
+              ? 'نطاق المرحلة الأولى (MVP) — ساري في المملكة العربية السعودية'
+              : 'Phase 1 MVP Pilot Scope — Kingdom of Saudi Arabia',
           points: isAr
               ? const [
-                  'تعمل منصة مشوار في مرحلتها التجريبية الأولى كمنصة تقنية لتنسيق طلبات توريد مستلزمات ومواد مواقع العمل والورش داخل بلديات دولة قطر الثماني.',
-                  'يشترط لتقديم عروض التوريد أو تنفيذ الطلبات استكمال توثيق البطاقة الشخصية القطرية المكونة من 11 رقماً (QID) واعتماد حساب المزود من إدارة الامتثال.',
+                  'تعمل منصة مشوار في مرحلتها التجريبية الأولى كمنصة تقنية لتنسيق طلبات توريد مستلزمات ومواد مواقع العمل والورش داخل مناطق المملكة العربية السعودية.',
+                  'يشترط لتقديم عروض التوريد أو تنفيذ الطلبات استكمال توثيق الهوية الوطنية أو الإقامة المكونة من 10 أرقام واعتماد حساب المزود من إدارة الامتثال.',
                   'يُحظر تماماً طلب أو نقل أي مواد محظورة قانوناً أو خطرة، ويلتزم المزود بإرفاق صورة فاتورة الشراء عند التوريد متى تطلب الطلب ذلك.',
                   'يُوثق التسليم الفعلي في موقع العمل حصرياً عبر رمز التسليم الأحادي المكون من 6 محارف والخاص بصاحب الطلب (بحد أقصى 5 محاولات وصلاحية 24 ساعة).',
                 ]
               : const [
-                  'MASHWAR Phase 1 MVP operates solely as a technology coordination platform for worksite supplies, hardware, and site material errands across Qatar\'s 8 municipalities.',
-                  'Providers submitting offers or fulfilling orders must complete 11-digit Qatar ID (QID) verification and hold active compliance approval.',
+                  'MASHWAR Phase 1 MVP operates solely as a technology coordination platform for worksite supplies, hardware, and site material errands across Saudi Arabia\'s regions.',
+                  'Providers submitting offers or fulfilling orders must complete 10-digit National ID / Iqama verification and hold active compliance approval.',
                   'Requesting or transporting unlawful or hazardous materials is strictly prohibited; providers must attach store purchase invoices where applicable.',
                   'On-site delivery completion is verified via the requester\'s single-use 6-character handover code (enforced server-side with a 5-attempt cap and 24-hour expiry).',
                 ],
@@ -133,12 +133,12 @@ class LegalComplianceScreen extends StatelessWidget {
               : 'Direct settlement only: Cash on Delivery or Verified Bank Transfer',
           points: isAr
               ? const [
-                  'تُعرض جميع الميزانيات وعروض التوريد بالريال القطري (QAR) بشفافية كاملة قبل قبول العرض.',
+                  'تُعرض جميع الميزانيات وعروض التوريد بالريال السعودي (SAR) بشفافية كاملة قبل قبول العرض.',
                   'تتم التسوية المباشرة بين الأطراف عبر الدفع النقدي عند الاستلام أو التحويل البنكي اليدوي المباشر مع إرفاق صورة إيصال التحويل للتوثيق.',
                   'لا تحتفظ منصة مشوار بأرصدة محافظ رقمية مسبقة الدفع ولا تحجز أموال المستخدمين أو تعالج مدفوعات بطاقات داخل التطبيق في هذه المرحلة.',
                 ]
               : const [
-                  'All request budgets and supplier offers are quoted transparently in Qatari Riyals (QAR) prior to offer acceptance.',
+                  'All request budgets and supplier offers are quoted transparently in Saudi Riyals (SAR) prior to offer acceptance.',
                   'Settlement happens directly between members via Cash on Delivery or direct Manual Bank Transfer with uploaded transfer proof.',
                   'MASHWAR does not hold stored-value wallet balances, process in-app card payments, or lock customer funds in custody during Phase 1.',
                 ],
@@ -154,20 +154,20 @@ class LegalComplianceScreen extends StatelessWidget {
         _buildInfoCard(
           icon: Icons.privacy_tip_outlined,
           title: isAr
-              ? 'قانون حماية خصوصية البيانات الشخصية رقم 13 لسنة 2016'
-              : 'Qatar Personal Data Privacy Law (PDPL) No. 13 of 2016',
+              ? 'نظام حماية البيانات الشخصية السعودي (PDPL — سدايا)'
+              : 'Saudi Personal Data Protection Law (PDPL — SDAIA)',
           subtitle: isAr
-              ? 'ضوابط الخصوصية وحقوق أصحاب البيانات في دولة قطر'
-              : 'Data protection safeguards & data subject rights in Qatar',
+              ? 'ضوابط الخصوصية وحقوق أصحاب البيانات في المملكة العربية السعودية'
+              : 'Data protection safeguards & data subject rights in Saudi Arabia',
           points: isAr
               ? const [
-                  'تُجمع البيانات الأساسية (الاسم، البريد الإلكتروني، رقم الجوال +974) وصور البطاقة الشخصية القطرية (QID) بموافقة صريحة ولأغراض التحقق من الهوية وتنفيذ الطلبات فقط.',
+                  'تُجمع البيانات الأساسية (الاسم، البريد الإلكتروني، رقم الجوال +966) وصور الهوية الوطنية / الإقامة بموافقة صريحة ولأغراض التحقق من الهوية وتنفيذ الطلبات فقط.',
                   'تُحفظ وثائق التحقق من الهوية بصلاحيات وصول مقيدة للمستخدم نفسه وفريق الامتثال المخوّل فقط، وتُحمى رموز التسليم بتشفير أحادي الاتجاه غير قابل للاسترجاع.',
                   'تُشارك تفاصيل الموقع والتواصل بين صاحب الطلب والمزود المعتمد المكلف بالطلب النشط فقط، وتُستضاف البيانات عبر بنية سحابية مؤمّنة ومشفّرة أثناء النقل والتخزين.',
                   'حق حذف الحساب والبيانات: يحق للمستخدم طلب تصحيح بياناته أو حذف حسابه وملفات التوثيق نهائياً من داخل التطبيق فور عدم وجود طلبات نشطة أو نزاعات قائمة.',
                 ]
               : const [
-                  'Account details (name, email, +974 phone) and 11-digit Qatar ID (QID) identity documents are collected with explicit consent strictly for identity verification and order fulfillment.',
+                  'Account details (name, email, +966 phone) and 10-digit National ID / Iqama identity documents are collected with explicit consent strictly for identity verification and order fulfillment.',
                   'Identity verification documents are isolated under strict owner and authorized compliance access only, and handover codes are protected with secure one-way encryption.',
                   'Contact and site location details are shared strictly between the requester and the assigned approved provider on encrypted, high-security cloud infrastructure.',
                   'Account Deletion Rights: Users may update their profile or permanently delete their account and identity records in-app once any active or disputed orders are closed.',
@@ -263,18 +263,18 @@ class LegalComplianceScreen extends StatelessWidget {
         _buildInfoCard(
           icon: Icons.workspace_premium_outlined,
           title: isAr
-              ? 'إشعار العلامة التجارية — وزارة التجارة والصناعة (MoCI)'
-              : 'Trademark Notice — Qatar MoCI Single Window',
+              ? 'إشعار العلامة التجارية — الهيئة السعودية للملكية الفكرية (SAIP)'
+              : 'Trademark Notice — Saudi Authority for Intellectual Property (SAIP)',
           subtitle: isAr
               ? 'العلامة التجارية «مشوار / MASHWAR» (الفئات 35 و39 و42)'
               : 'MASHWAR / مشوار Brand Filing (Nice Classes 35, 39 & 42)',
           points: isAr
               ? [
-                  'تخضع إجراءات البحث وإيداع العلامة التجارية «مشوار / MASHWAR» في دولة قطر لضوابط إدارة حماية الملكية الفكرية بوزارة التجارة والصناعة عبر النافذة الواحدة (الفئات 35 و39 و42).',
+                  'تخضع إجراءات البحث وإيداع العلامة التجارية «مشوار / MASHWAR» في المملكة العربية السعودية لضوابط الهيئة السعودية للملكية الفكرية (SAIP) ووزارة التجارة (الفئات 35 و39 و42).',
                   AppEnvironment.trademarkNoticeAr,
                 ]
               : [
-                  'Clearance search and filing for the MASHWAR / مشوار mark in the State of Qatar are governed by the Ministry of Commerce and Industry (MoCI) Single Window IP framework (Nice Classes 35, 39, and 42).',
+                  'Clearance search and filing for the MASHWAR / مشوار mark in the Kingdom of Saudi Arabia are governed by the Saudi Authority for Intellectual Property (SAIP) & Ministry of Commerce framework (Nice Classes 35, 39, and 42).',
                   AppEnvironment.trademarkNoticeEn,
                 ],
         ),
@@ -393,28 +393,28 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
   static const List<({String from, String to, String labelAr, String labelEn})>
       _corridorPresets = [
     (
-      from: 'الدوحة',
-      to: 'الخور',
-      labelAr: 'الدوحة ← الخور',
-      labelEn: 'Doha → Al Khor',
+      from: 'الرياض',
+      to: 'الدمام',
+      labelAr: 'الرياض ← الدمام',
+      labelEn: 'Riyadh → Dammam',
     ),
     (
-      from: 'الدوحة',
-      to: 'دخان',
-      labelAr: 'الدوحة ← دخان',
-      labelEn: 'Doha → Dukhan',
+      from: 'جدة',
+      to: 'مكة المكرمة',
+      labelAr: 'جدة ← مكة المكرمة',
+      labelEn: 'Jeddah → Makkah',
     ),
     (
-      from: 'لوسيل',
-      to: 'مسيعيد',
-      labelAr: 'لوسيل ← مسيعيد',
-      labelEn: 'Lusail → Mesaieed',
+      from: 'الدمام',
+      to: 'الجبيل',
+      labelAr: 'الدمام ← الجبيل',
+      labelEn: 'Dammam → Jubail',
     ),
     (
       from: 'المنطقة الصناعية',
-      to: 'رأس لفان',
-      labelAr: 'الصناعية ← رأس لفان',
-      labelEn: 'Industrial → Ras Laffan',
+      to: 'ينبع',
+      labelAr: 'الصناعية ← ينبع',
+      labelEn: 'Industrial → Yanbu',
     ),
   ];
 
@@ -1202,8 +1202,8 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                     ? 'المفتاح النشط ($maskedKey) جاهز لطلبات Places API (New) عبر POST و Routes API v2 مع تراجع آمن تلقائي.'
                     : 'Active key ($maskedKey) is wired to Places API (New) POST & Routes API v2 with automatic resilient fallback.')
                 : (isAr
-                    ? 'يعمل التطبيق حالياً بمحرك قطر والخليج المدمج (Haversine + المحاور السريعة) وروابط الملاحة الرسمية. يمكنك لصق مفتاح GOOGLE_MAPS_API_KEY أدناه للتفعيل الفوري وقت التشغيل دون إعادة بناء.'
-                    : 'Currently running on the built-in Qatar & GCC Geo Engine + official Maps URLs. Paste a GOOGLE_MAPS_API_KEY below to enable live Places API (New) & Routes API at runtime.'),
+                    ? 'يعمل التطبيق حالياً بمحرك السعودية والخليج المدمج (Haversine + المحاور السريعة) وروابط الملاحة الرسمية. يمكنك لصق مفتاح GOOGLE_MAPS_API_KEY أدناه للتفعيل الفوري وقت التشغيل دون إعادة بناء.'
+                    : 'Currently running on the built-in Saudi Arabia & GCC Geo Engine + official Maps URLs. Paste a GOOGLE_MAPS_API_KEY below to enable live Places API (New) & Routes API at runtime.'),
             style: AppTypography.bodySmall(color: AppColors.textSecondary)
                 .copyWith(height: 1.45),
           ),

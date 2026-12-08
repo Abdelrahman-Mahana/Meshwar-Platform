@@ -29,8 +29,8 @@ String _buildGoogleMapsDirectionsUrl({
   required String origin,
   required String destination,
 }) {
-  final encOrigin = Uri.encodeComponent('${origin.trim()}, Qatar');
-  final encDest = Uri.encodeComponent('${destination.trim()}, Qatar');
+  final encOrigin = Uri.encodeComponent('${origin.trim()}, Saudi Arabia');
+  final encDest = Uri.encodeComponent('${destination.trim()}, Saudi Arabia');
   return 'https://www.google.com/maps/dir/?api=1&origin=$encOrigin&destination=$encDest&travelmode=driving';
 }
 
@@ -40,8 +40,8 @@ Future<void> _launchExternalRouteMap(
   required String destination,
   required bool isAr,
 }) async {
-  final cleanOrigin = origin.trim().isNotEmpty ? origin.trim() : 'الدوحة';
-  final cleanDest = destination.trim().isNotEmpty ? destination.trim() : 'الخور';
+  final cleanOrigin = origin.trim().isNotEmpty ? origin.trim() : 'الرياض';
+  final cleanDest = destination.trim().isNotEmpty ? destination.trim() : 'الدمام';
   final override = EmergencySosSheet.debugUrlLauncher;
   if (override != null) {
     final url = _buildGoogleMapsDirectionsUrl(
@@ -68,10 +68,10 @@ Future<void> _launchDialerCall(
 }) async {
   final digits = rawPhone.replaceAll(RegExp(r'[^0-9+]'), '');
   final dialable = digits.isEmpty
-      ? '+97455234567'
+      ? '+96655234567'
       : (digits.startsWith('+')
           ? digits
-          : (digits.length == 8 ? '+974$digits' : '+$digits'));
+          : (digits.length == 8 ? '+966$digits' : '+$digits'));
   final telUri = Uri(scheme: 'tel', path: dialable);
   bool launched = false;
   try {
@@ -226,8 +226,8 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         isAr
-                            ? '${_formatPlannerAmount(plan.grossEarningsQar)} ر.ق'
-                            : '${_formatPlannerAmount(plan.grossEarningsQar)} QAR',
+                            ? '${_formatPlannerAmount(plan.grossEarningsQar)} ر.س'
+                            : '${_formatPlannerAmount(plan.grossEarningsQar)} SAR',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.title(color: AppColors.navy)
@@ -270,8 +270,8 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         isAr
-                            ? '${_formatPlannerAmount(plan.netEarningsQar)} ر.ق'
-                            : '${_formatPlannerAmount(plan.netEarningsQar)} QAR',
+                            ? '${_formatPlannerAmount(plan.netEarningsQar)} ر.س'
+                            : '${_formatPlannerAmount(plan.netEarningsQar)} SAR',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.title(color: AppColors.teal)
@@ -405,8 +405,8 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                               const SizedBox(width: 6),
                               Text(
                                 isAr
-                                    ? '+${_formatPlannerAmount(stop.payoutQar)} ر.ق'
-                                    : '+${_formatPlannerAmount(stop.payoutQar)} QAR',
+                                    ? '+${_formatPlannerAmount(stop.payoutQar)} ر.س'
+                                    : '+${_formatPlannerAmount(stop.payoutQar)} SAR',
                                 style: AppTypography.label(
                                   color: AppColors.teal,
                                 ).copyWith(
@@ -709,7 +709,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      isAr ? '$formattedEarnings ر.ق' : '$formattedEarnings QAR',
+                      isAr ? '$formattedEarnings ر.س' : '$formattedEarnings SAR',
                       key: const ValueKey('driver_analytics_earnings_value'),
                       style: AppTypography.largeTitle(color: AppColors.navy).copyWith(
                         fontSize: 27,
@@ -993,8 +993,8 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                 children: [
                                   Text(
                                     isAr
-                                        ? 'عوائدك المحسوبة: $formattedMonthly ر.ق'
-                                        : 'Computed Earnings: $formattedMonthly QAR',
+                                        ? 'عوائدك المحسوبة: $formattedMonthly ر.س'
+                                        : 'Computed Earnings: $formattedMonthly SAR',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.body(color: AppColors.navy)
@@ -1130,8 +1130,8 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                     date:
                                         '${context.trDate(ride.departureDate)} · ${ride.departureTime}',
                                     stats: isAr
-                                        ? '${ride.remainingSeats} مقاعد متاحة · ${ride.pricePerSeat} ر.ق/مقعد'
-                                        : '${ride.remainingSeats} seats left · ${ride.pricePerSeat} QAR/seat',
+                                        ? '${ride.remainingSeats} مقاعد متاحة · ${ride.pricePerSeat} ر.س/مقعد'
+                                        : '${ride.remainingSeats} seats left · ${ride.pricePerSeat} SAR/seat',
                                     badge: isInTransit
                                         ? (isAr ? 'جارية الآن' : 'In Transit')
                                         : (isAr ? 'منشورة' : 'Open'),
@@ -1233,8 +1233,8 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                                 ? 'انتهى موعد الانطلاق دون بدء الرحلة'
                                                 : 'Departure time passed')
                                             : (isAr
-                                                ? 'مكتملة بنجاح · ${ride.pricePerSeat} ر.ق/مقعد'
-                                                : 'Completed · ${ride.pricePerSeat} QAR/seat'),
+                                                ? 'مكتملة بنجاح · ${ride.pricePerSeat} ر.س/مقعد'
+                                                : 'Completed · ${ride.pricePerSeat} SAR/seat'),
                                     badge: isCancelled
                                         ? (isAr ? 'ملغاة' : 'Cancelled')
                                         : isExpired
@@ -1547,12 +1547,12 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           {
             'id': 'req_r1',
             'passenger': 'نورة العطية',
-            'phone': '+97455612345',
-            'route': 'الوكرة ← الدوحة',
-            'fromCity': 'الوكرة',
-            'toCity': 'الدوحة',
-            'pickup': 'محطة مترو الوكرة',
-            'dropoff': 'مترو مشيرب',
+            'phone': '+96655612345',
+            'route': 'الخبر ← الرياض',
+            'fromCity': 'الخبر',
+            'toCity': 'الرياض',
+            'pickup': 'محطة مترو الخبر',
+            'dropoff': 'مترو كافد',
             'seats': 1,
             'timeLeft': '24 د',
             'price': 25,
@@ -1560,12 +1560,12 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           {
             'id': 'req_r2',
             'passenger': 'تميم الهاجري',
-            'phone': '+97455823456',
-            'route': 'الخور ← الدوحة',
-            'fromCity': 'الخور',
-            'toCity': 'الدوحة',
-            'pickup': 'مدخل الخور الرئيسي',
-            'dropoff': 'برج الدفنة',
+            'phone': '+96655823456',
+            'route': 'الدمام ← الرياض',
+            'fromCity': 'الدمام',
+            'toCity': 'الرياض',
+            'pickup': 'مدخل الدمام الرئيسي',
+            'dropoff': 'برج الملقا',
             'seats': 2,
             'timeLeft': '11 د',
             'price': 70,
@@ -1578,9 +1578,9 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           {
             'id': 'req_p1',
             'sender': 'حمد الكواري',
-            'phone': '+97455234567',
-            'fromCity': 'الدوحة',
-            'toCity': 'لوسيل',
+            'phone': '+96655234567',
+            'fromCity': 'الرياض',
+            'toCity': 'جدة',
             'desc': 'صغير · 2 كجم · أوراق رسمية مغلفة',
             'sizeCode': 'small',
             'weightKg': 2.0,
@@ -1662,9 +1662,9 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
               }
             }
             final fromCity = matchedRide?.fromCity ??
-                (b.pickupLocation.isNotEmpty ? b.pickupLocation : 'الدوحة');
+                (b.pickupLocation.isNotEmpty ? b.pickupLocation : 'الرياض');
             final toCity = matchedRide?.toCity ??
-                (b.dropoffLocation.isNotEmpty ? b.dropoffLocation : 'لوسيل');
+                (b.dropoffLocation.isNotEmpty ? b.dropoffLocation : 'جدة');
             return {
               'id': b.id,
               'rideId': b.rideId,
@@ -1960,7 +1960,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
   void _showPassengerDetails(BuildContext context, Map<String, dynamic> item) {
     final isAr = context.read<SettingsProvider>().isArabic;
     final passengerName = item['passenger'] as String;
-    final phone = (item['phone'] as String?) ?? '+97455612345';
+    final phone = (item['phone'] as String?) ?? '+96655612345';
 
     showModalBottomSheet<void>(
       context: context,
@@ -2000,7 +2000,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
               ),
               _buildDetailRow(
                 isAr ? 'السعر' : 'Price',
-                '${item['price']} ${isAr ? "ر.ق نقداً" : "QAR Cash"}',
+                '${item['price']} ${isAr ? "ر.س نقداً" : "SAR Cash"}',
               ),
               const SizedBox(height: 18),
               Row(
@@ -2112,10 +2112,10 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           : 'كابتن مشوار',
       driverCar: auth?.driverFormattedCar ?? 'Sedan',
       driverPhone: auth?.user.phone ?? '55123456',
-      fromCity: 'الدوحة',
-      toCity: 'الخور',
-      pickupPoint: 'نقطة تجمع الدوحة',
-      dropoffPoint: 'مركز الخور',
+      fromCity: 'الرياض',
+      toCity: 'الدمام',
+      pickupPoint: 'نقطة تجمع الرياض',
+      dropoffPoint: 'مركز الدمام',
       departureTime: '08:00 ص',
       departureDate: 'اليوم',
       remainingSeats: 3,
@@ -2162,7 +2162,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           driverId: uid.isNotEmpty ? uid : refRide.driverId,
           passengerId: (r['passengerId'] as String?) ?? 'pass_$id',
           passengerName: (r['passenger'] as String?) ?? 'راكب مشوار',
-          passengerPhone: (r['phone'] as String?) ?? '+97455612345',
+          passengerPhone: (r['phone'] as String?) ?? '+96655612345',
           seats: (r['seats'] as num?)?.toInt() ?? 1,
           totalPrice: (r['price'] as num?)?.toInt() ?? refRide.pricePerSeat,
           pickupLocation:
@@ -2213,7 +2213,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           estimatedValue: (p['val'] as num?)?.toInt() ?? 200,
           receiverName: (p['receiverName'] as String?) ??
               (isAr ? 'المستلم' : 'Recipient'),
-          receiverPhone: '+97455112233',
+          receiverPhone: '+96655112233',
           fee: (p['fee'] as num?)?.toInt() ?? 25,
           pickupOtp: '4821',
           status: ParcelStatusStep.accepted,
@@ -2450,12 +2450,12 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                   ..._rideRequests.map((r) {
                                   final routeText = (r['route'] as String?) ?? '';
                                   final fromCity =
-                                      (r['fromCity'] as String?) ?? 'الوكرة';
+                                      (r['fromCity'] as String?) ?? 'الخبر';
                                   final toCity =
-                                      (r['toCity'] as String?) ?? 'الدوحة';
+                                      (r['toCity'] as String?) ?? 'الرياض';
                                   final passengerName = r['passenger'] as String;
                                   final phone =
-                                      (r['phone'] as String?) ?? '+97455612345';
+                                      (r['phone'] as String?) ?? '+96655612345';
 
                                   return MashwarFadeSlideIn(
                                     offsetY: 8,
@@ -2532,7 +2532,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                '${r['price']} ${isAr ? "ر.ق" : "QAR"}',
+                                                '${r['price']} ${isAr ? "ر.س" : "SAR"}',
                                                 style: AppTypography.title(
                                                   color: AppColors.teal,
                                                 ).copyWith(fontSize: 17),
@@ -2752,11 +2752,11 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                   ..._parcelRequests.map((p) {
                                     final senderName = p['sender'] as String;
                                     final phone =
-                                        (p['phone'] as String?) ?? '+97455234567';
+                                        (p['phone'] as String?) ?? '+96655234567';
                                     final fromCity =
-                                        (p['fromCity'] as String?) ?? 'الدوحة';
+                                        (p['fromCity'] as String?) ?? 'الرياض';
                                     final toCity =
-                                        (p['toCity'] as String?) ?? 'لوسيل';
+                                        (p['toCity'] as String?) ?? 'جدة';
                                     final assessment =
                                         TripStopPlanner.assessItemForRide(
                                       ride: refRide,
@@ -2831,7 +2831,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                   MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Text(
-                                                  '${p['fee']} ${isAr ? "ر.ق" : "QAR"}',
+                                                  '${p['fee']} ${isAr ? "ر.س" : "SAR"}',
                                                   style: AppTypography.title(
                                                     color: AppColors.teal,
                                                   ).copyWith(fontSize: 17),
@@ -3038,16 +3038,16 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
           {
             'id': 'p_1',
             'name': 'نورة العطية',
-            'pickupAr': 'محطة مترو الوكرة',
-            'pickupEn': 'Al Wakrah Metro Station',
-            'phone': '+97455612345',
+            'pickupAr': 'محطة مترو الخبر',
+            'pickupEn': 'Khobar Metro Station',
+            'phone': '+96655612345',
           },
           {
             'id': 'p_2',
             'name': 'تميم الهاجري',
-            'pickupAr': 'مدخل الخور الرئيسي',
-            'pickupEn': 'Al Khor Main Entrance',
-            'phone': '+97455823456',
+            'pickupAr': 'مدخل الدمام الرئيسي',
+            'pickupEn': 'Dammam Main Entrance',
+            'phone': '+96655823456',
           },
         ];
 
@@ -3318,8 +3318,8 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
 
     final bookings = _liveBookings(rides);
     final targetRide = _resolveRide(rides, bookings);
-    final origin = targetRide?.fromCity ?? 'الدوحة';
-    final destination = targetRide?.toCity ?? 'الخور';
+    final origin = targetRide?.fromCity ?? 'الرياض';
+    final destination = targetRide?.toCity ?? 'الدمام';
     final routeLabel = '$origin ← $destination';
     final liveParcels = _carrierParcels(parcelsProvider, uid);
     final showMockPassengers = !_isLiveMode && bookings.isEmpty;
@@ -3959,8 +3959,8 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
     final parcelsProvider = Provider.of<ParcelsProvider?>(context);
     final uid = _currentUidOf(context);
     final ride = _resolveRide(rides);
-    final origin = ride?.fromCity ?? 'الدوحة';
-    final destination = ride?.toCity ?? 'الخور';
+    final origin = ride?.fromCity ?? 'الرياض';
+    final destination = ride?.toCity ?? 'الدمام';
     final parcels = _onBoardParcels(parcelsProvider, uid);
     final confirmedBookings = ride != null && rides != null
         ? rides.confirmedBookingsForRide(ride.id)

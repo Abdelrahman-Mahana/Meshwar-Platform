@@ -2370,8 +2370,8 @@ class _MainNavShellState extends State<MainNavShell> {
             children: [
               Text(
                 isAr
-                    ? '${booking.seats} مقاعد · ${booking.totalPrice} ر.ق'
-                    : '${booking.seats} seats · ${booking.totalPrice} QAR',
+                    ? '${booking.seats} مقاعد · ${booking.totalPrice} ر.س'
+                    : '${booking.seats} seats · ${booking.totalPrice} SAR',
                 style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
               ),
               if (canCancelBooking)
@@ -2897,7 +2897,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      '${ride.driverName} · ${ride.pricePerSeat} ${isAr ? "ر.ق" : "QAR"}',
+                      '${ride.driverName} · ${ride.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.body(color: AppColors.navy)
@@ -3376,7 +3376,7 @@ class _MainNavShellState extends State<MainNavShell> {
             runSpacing: 8,
             children: [
               Text(
-                '${parcel.fee} ${isAr ? "ر.ق" : "QAR"}',
+                '${parcel.fee} ${isAr ? "ر.س" : "SAR"}',
                 style: AppTypography.body(color: AppColors.navy)
                     .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
               ),
@@ -3708,7 +3708,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       children: [
                         statusBadge,
                         Text(
-                          '${(!isAuthor ? ad.myOfferPrice : null) ?? ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
+                          '${(!isAuthor ? ad.myOfferPrice : null) ?? ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
                           style: AppTypography.body(color: AppColors.navy)
                               .copyWith(
                             fontWeight: FontWeight.w800,
@@ -4535,7 +4535,7 @@ class _MainNavShellState extends State<MainNavShell> {
                         iconColor: AppColors.teal,
                         title: isAr
                             ? 'ملف المزود والمواقع المحفوظة'
-                            : 'Provider Profile & QID Verification',
+                            : 'Provider Profile & National ID Verification',
                         badge: prov != null
                             ? MashwarBadge(
                                 type: prov.approvalStatus ==

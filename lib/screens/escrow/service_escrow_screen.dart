@@ -76,8 +76,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
         EmergencySosSheet.debugUrlLauncher;
     if (override != null) {
       final messenger = ScaffoldMessenger.maybeOf(context);
-      final origin = '${ad.fromCity.trim()}, Qatar';
-      final dest = '${ad.toCity.trim()}, Qatar';
+      final origin = '${ad.fromCity.trim()}, Saudi Arabia';
+      final dest = '${ad.toCity.trim()}, Saudi Arabia';
       final buffer = StringBuffer(
         'https://www.google.com/maps/dir/?api=1'
         '&origin=${Uri.encodeComponent(origin)}'
@@ -85,7 +85,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
       );
       if (ad.stopoverCity != null && ad.stopoverCity!.trim().isNotEmpty) {
         buffer.write(
-          '&waypoints=${Uri.encodeComponent('${ad.stopoverCity!.trim()}, Qatar')}',
+          '&waypoints=${Uri.encodeComponent('${ad.stopoverCity!.trim()}, Saudi Arabia')}',
         );
       }
       buffer.write('&travelmode=driving');
@@ -405,8 +405,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                           Expanded(
                             child: Text(
                               isAr
-                                  ? 'نموذج التسوية المباشرة المعتمد في قطر'
-                                  : 'Qatar Direct Settlement & Verified Handover',
+                                  ? 'نموذج التسوية المباشرة المعتمد في السعودية'
+                                  : 'Saudi Arabia Direct Settlement & Verified Handover',
                               style: AppTypography.title().copyWith(fontSize: 16),
                             ),
                           ),
@@ -429,8 +429,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                         const SizedBox(height: 6),
                         Text(
                           isAr
-                              ? 'الأتعاب المتفق عليها: ${ad.priceOrBudget} ر.ق'
-                              : 'Agreed Fee: ${ad.priceOrBudget} QAR',
+                              ? 'الأتعاب المتفق عليها: ${ad.priceOrBudget} ر.س'
+                              : 'Agreed Fee: ${ad.priceOrBudget} SAR',
                           style: AppTypography.label(color: AppColors.teal)
                               .copyWith(fontWeight: FontWeight.w700),
                         ),
@@ -526,7 +526,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    '${ad.displaySubTag(isAr)} · ${context.trRoute(ad.route)} ($totalLocked ${isAr ? "ر.ق" : "QAR"})',
+                    '${ad.displaySubTag(isAr)} · ${context.trRoute(ad.route)} ($totalLocked ${isAr ? "ر.س" : "SAR"})',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodySmall(
@@ -630,7 +630,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                   ? 'مستحقاتك + ميزانية الشراء محجوزة مسبقاً'
                   : 'Fee + purchase cap locked upfront',
               isAr
-                  ? 'لن تشتري غرضاً أو تتحرك إلا والمبلغ محجوز ومؤكد في الضمان عبر فوراً.'
+                  ? 'لن تشتري غرضاً أو تتحرك إلا والمبلغ محجوز ومؤكد في الضمان عبر مدى أو STC Pay.'
                   : 'Never spend upfront without verified Escrow backing.',
             ),
             (
@@ -824,7 +824,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
             label: isAr
                 ? 'أتعاب المشوار / التوصيل المتفق عليها'
                 : 'Agreed Service / Delivery Fee',
-            value: '$serviceFee ${isAr ? "ر.ق" : "QAR"}',
+            value: '$serviceFee ${isAr ? "ر.س" : "SAR"}',
           ),
           if (itemBudget > 0) ...[
             const SizedBox(height: 6),
@@ -832,7 +832,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
               label: isAr
                   ? 'سقف فاتورة المشتريات المودع بالضمان'
                   : 'Reserved Store Receipt Budget',
-              value: '$itemBudget ${isAr ? "ر.ق" : "QAR"}',
+              value: '$itemBudget ${isAr ? "ر.س" : "SAR"}',
             ),
           ],
           const Divider(height: 18, color: AppColors.slateBorder),
@@ -840,7 +840,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
             label: isAr
                 ? 'إجمالي المحجوز في الضمان'
                 : 'Total Protected in Escrow',
-            value: '$totalLocked ${isAr ? "ر.ق" : "QAR"}',
+            value: '$totalLocked ${isAr ? "ر.س" : "SAR"}',
             isHighlight: true,
           ),
           const SizedBox(height: 12),
@@ -856,10 +856,10 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              ('fawran', isAr ? 'فوراً Fawran' : 'Fawran'),
-              ('qpay', isAr ? 'QPay / هميان' : 'QPay'),
+              ('fawran', isAr ? 'مدى mada' : 'mada / Sarie'),
+              ('qpay', isAr ? 'STC Pay / مدى' : 'STC Pay'),
               ('wallet', isAr ? 'محفظة مشوار' : 'Wallet'),
-              ('skipcash', 'SkipCash'),
+              ('skipcash', 'Apple Pay'),
             ].map((ch) {
               final sel = _fundingChannel == ch.$1;
               return InkWell(
@@ -1014,25 +1014,25 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                   : (isAr ? 'حسابك' : 'Your Account');
               final verificationSubtitle = bothVerified
                   ? (isAr
-                      ? '${ad.authorName} و $currentName · كلاهما موثق برقم قطري'
-                      : '${ad.authorName} & $currentName · Both QID Verified')
+                      ? '${ad.authorName} و $currentName · كلاهما موثق برقم السعوديةي'
+                      : '${ad.authorName} & $currentName · Both ID Verified')
                   : userVerified
                       ? (isAr
                           ? '$currentName موثق · الطرف الآخر بانتظار توثيق الهوية'
-                          : '$currentName verified · Counterparty pending QID verification')
+                          : '$currentName verified · Counterparty pending National ID verification')
                       : authorVerified
                           ? (isAr
-                              ? '${ad.authorName} موثق · يرجى إكمال توثيق هويتك بالبطاقة القطرية'
-                              : '${ad.authorName} verified · Complete your QID verification')
+                              ? '${ad.authorName} موثق · يرجى إكمال توثيق هويتك بالهوية الوطنية / الإقامة'
+                              : '${ad.authorName} verified · Complete your National ID verification')
                           : (isAr
-                              ? 'بانتظار توثيق الهوية بالبطاقة القطرية وموافقة الإدارة'
-                              : 'Pending QID submission & Mashwar Admin verification');
+                              ? 'بانتظار توثيق الهوية بالهوية الوطنية / الإقامة وموافقة الإدارة'
+                              : 'Pending National ID submission & Mashwar Admin verification');
               return _buildStageRow(
                 number: '1',
                 isDone: bothVerified,
                 title: isAr
-                    ? 'توثيق الهوية بالبطاقة القطرية (QID) للطرفين'
-                    : 'Mutual Qatar ID (QID) Verification',
+                    ? 'توثيق الهوية بالهوية الوطنية / الإقامة للطرفين'
+                    : 'Mutual National ID / Iqama Verification',
                 subtitle: verificationSubtitle,
               );
             },
@@ -1115,8 +1115,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                           Text(
                             itemBudget > 0
                                 ? (isAr
-                                    ? 'فاتورة بقيمة ${(itemBudget * 0.92).round()} ر.ق ضمن السقف المحدد'
-                                    : 'Receipt ${(itemBudget * 0.92).round()} QAR within approved cap')
+                                    ? 'فاتورة بقيمة ${(itemBudget * 0.92).round()} ر.س ضمن السقف المحدد'
+                                    : 'Receipt ${(itemBudget * 0.92).round()} SAR within approved cap')
                                 : (isAr
                                     ? 'مستند / غرض مطابق للمواصفات المتفق عليها'
                                     : 'Item matches agreed specs'),
@@ -1141,7 +1141,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                       isAr ? 'صورة الغرض مرفقة ✓' : 'Item Photo ✓',
                     ),
                     _buildMiniReceiptTag(
-                      isAr ? 'ختم توثيق QID' : 'QID Stamped',
+                      isAr ? 'ختم توثيق National ID' : 'National ID Stamped',
                     ),
                   ],
                 ),

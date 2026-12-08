@@ -31,13 +31,13 @@ Future<void> _openBoardRouteInGoogleMaps(
   String? stopoverCity,
   required bool isAr,
 }) async {
-  final cleanFrom = fromCity.trim().isNotEmpty ? fromCity.trim() : 'الدوحة';
-  final cleanTo = toCity.trim().isNotEmpty ? toCity.trim() : 'الخور';
+  final cleanFrom = fromCity.trim().isNotEmpty ? fromCity.trim() : 'الرياض';
+  final cleanTo = toCity.trim().isNotEmpty ? toCity.trim() : 'الدمام';
   final override = EmergencySosSheet.debugUrlLauncher;
   if (override != null) {
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final origin = '$cleanFrom, Qatar';
-    final dest = '$cleanTo, Qatar';
+    final origin = '$cleanFrom, Saudi Arabia';
+    final dest = '$cleanTo, Saudi Arabia';
     final buffer = StringBuffer(
       'https://www.google.com/maps/dir/?api=1'
       '&origin=${Uri.encodeComponent(origin)}'
@@ -45,7 +45,7 @@ Future<void> _openBoardRouteInGoogleMaps(
     );
     if (stopoverCity != null && stopoverCity.trim().isNotEmpty) {
       buffer.write(
-        '&waypoints=${Uri.encodeComponent('${stopoverCity.trim()}, Qatar')}',
+        '&waypoints=${Uri.encodeComponent('${stopoverCity.trim()}, Saudi Arabia')}',
       );
     }
     buffer.write('&travelmode=driving');
@@ -85,7 +85,7 @@ Future<void> _dialBoardContactPhone(
 ) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final compact = rawPhone.replaceAll(' ', '').trim();
-  final dialPath = compact.startsWith('+') ? compact : '+974$compact';
+  final dialPath = compact.startsWith('+') ? compact : '+966$compact';
   final uri = Uri(scheme: 'tel', path: dialPath);
   final launched = await launchMashwarExternalUri(uri);
 
@@ -328,7 +328,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
               typeLabel: ad.typeTitle(isAr),
               route: context.trRoute('${ad.fromCity} ← ${ad.toCity}'),
               details: '${ad.timeText} · ${ad.description}',
-              priceText: '${ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
+              priceText: '${ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
               offersCount: liveOffersCount,
               isAr: isAr,
               onTap: () {
@@ -594,8 +594,8 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                   children: [
                     Text(
                       isAr
-                          ? 'عرضك المقدم: ${ad.myOfferPrice ?? ad.priceOrBudget} ر.ق'
-                          : 'Your Offer: ${ad.myOfferPrice ?? ad.priceOrBudget} QAR',
+                          ? 'عرضك المقدم: ${ad.myOfferPrice ?? ad.priceOrBudget} ر.س'
+                          : 'Your Offer: ${ad.myOfferPrice ?? ad.priceOrBudget} SAR',
                       style: AppTypography.body(color: AppColors.teal)
                           .copyWith(fontWeight: FontWeight.w700),
                     ),
@@ -794,7 +794,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
           typeLabel: ad.typeTitle(isAr),
           route: context.trRoute('${ad.fromCity} ← ${ad.toCity}'),
           details: '${ad.timeText} · ${ad.description}',
-          priceText: '${ad.myOfferPrice ?? ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
+          priceText: '${ad.myOfferPrice ?? ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
           offersCount: 0,
           isAr: isAr,
           isLinkedClosed: boardProvider.isLinkedCatalogClosed(ad),
@@ -1097,7 +1097,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                   style: AppTypography.bodySecondary(),
                 ),
                 Text(
-                  '$price ${isAr ? "ر.ق" : "QAR"}',
+                  '$price ${isAr ? "ر.س" : "SAR"}',
                   style: AppTypography.title(color: AppColors.navy),
                 ),
               ],
@@ -1232,8 +1232,8 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
       }
     }
 
-    final fromCity = liveAd?.fromCity ?? 'الدوحة';
-    final toCity = liveAd?.toCity ?? 'الخور';
+    final fromCity = liveAd?.fromCity ?? 'الرياض';
+    final toCity = liveAd?.toCity ?? 'الدمام';
     final routeText = context.trRoute('$fromCity ← $toCity');
     final budgetPrice = liveAd?.priceOrBudget ?? 80;
     final isMatched = liveAd != null && liveAd.status == BoardAdStatus.matched;
@@ -1595,8 +1595,8 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                 ),
                                 child: Text(
                                   isAr
-                                      ? 'ميزانيتك $budgetPrice ر.ق'
-                                      : 'Budget $budgetPrice QAR',
+                                      ? 'ميزانيتك $budgetPrice ر.س'
+                                      : 'Budget $budgetPrice SAR',
                                   style: AppTypography.label(
                                     color: AppColors.teal,
                                   ).copyWith(fontWeight: FontWeight.w700),
@@ -2130,7 +2130,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '$price ${isAr ? "ر.ق" : "QAR"}',
+                  '$price ${isAr ? "ر.س" : "SAR"}',
                   style: AppTypography.title(color: AppColors.navy),
                 ),
               ],
@@ -2388,7 +2388,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
         targetRide.driverId?.trim() == currentUid;
     final routeLabel = targetRide != null
         ? context.trRoute('${targetRide.fromCity} ← ${targetRide.toCity}')
-        : (isAr ? 'الدوحة ← الخور' : 'Doha → Al Khor');
+        : (isAr ? 'الرياض ← الدمام' : 'Riyadh → Dammam');
 
     if (_state == 1) {
       final scheduleText = _savedScheduleLabel ??

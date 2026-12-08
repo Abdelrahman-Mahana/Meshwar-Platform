@@ -373,7 +373,7 @@ class UserProfileScreen extends StatelessWidget {
                   child: Text(
                     isAr
                         ? 'حالة التوثيق والمواقع المحفوظة'
-                        : 'QID Verification & Worksites',
+                        : 'National ID Verification & Worksites',
                     style: AppTypography.label(color: const Color(0xFF64748B))
                         .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
                   ),
@@ -420,8 +420,8 @@ class UserProfileScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     isAr
-                                        ? 'توثيق الهوية القطرية والمزود'
-                                        : 'QID & Provider Verification',
+                                        ? 'توثيق الهوية الوطنية / الإقامة والمزود'
+                                        : 'National ID & Provider Verification',
                                     style: AppTypography.body(
                                       color: AppColors.navy,
                                     ).copyWith(
@@ -439,7 +439,7 @@ class UserProfileScreen extends StatelessWidget {
                                                 : 'Verified Identity')
                                             : (isAr
                                                 ? 'عضو نشط · اضغط لإكمال التوثيق'
-                                                : 'Active Member · Tap to verify QID')),
+                                                : 'Active Member · Tap to verify National ID')),
                                     style: AppTypography.label(
                                       color: AppColors.textSecondary,
                                     ).copyWith(
@@ -831,7 +831,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       result = result.replaceAll(easternDigits[i], '$i');
     }
     result = result.replaceAll(RegExp(r'[\s\-\(\)]'), '');
-    if (result.startsWith('+974')) {
+    if (result.startsWith('+966')) {
       result = result.substring(4);
     } else if (result.startsWith('00974')) {
       result = result.substring(5);
@@ -1114,7 +1114,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                     const SizedBox(height: AppDimens.space16),
                     Text(
-                      isAr ? 'رقم الجوال (+974)' : 'Mobile Number (+974)',
+                      isAr ? 'رقم الجوال (+966)' : 'Mobile Number (+966)',
                       style: AppTypography.label(color: AppColors.navy)
                           .copyWith(fontWeight: FontWeight.w700, fontSize: 12.5),
                     ),
@@ -1142,8 +1142,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     Text(
                       _isPhoneEditable
                           ? (isAr
-                              ? 'أدخل رقم جوالك القطري (8 أرقام) لتنسيق الرحلات والطرود وأكواد OTP.'
-                              : 'Add your 8-digit Qatar mobile number for trip coordination & OTP handovers.')
+                              ? 'أدخل رقم جوالك الالسعوديةي (8 أرقام) لتنسيق الرحلات والطرود وأكواد OTP.'
+                              : 'Add your 8-digit Saudi mobile number for trip coordination & OTP handovers.')
                           : (isAr
                               ? 'يتطلب تغيير رقم الجوال رمز تأكيد جديد.'
                               : 'Changing mobile number requires SMS OTP verification.'),
@@ -1173,8 +1173,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 controller: _govController,
                                 decoration: _fieldDecoration(
                                   hintText: isAr
-                                      ? 'مثال: بلدية الدوحة'
-                                      : 'e.g. Doha Municipality',
+                                      ? 'مثال: منطقة الرياض'
+                                      : 'e.g. Riyadh Region',
                                 ),
                               ),
                             ],
@@ -1198,7 +1198,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               TextField(
                                 controller: _cityController,
                                 decoration: _fieldDecoration(
-                                  hintText: isAr ? 'مثال: الدوحة' : 'e.g. Doha',
+                                  hintText: isAr ? 'مثال: الرياض' : 'e.g. Riyadh',
                                 ),
                               ),
                             ],
@@ -1355,7 +1355,7 @@ class HelpSupportScreen extends StatelessWidget {
                                 Text(
                                   isAr
                                       ? 'مكتب عمليات ودعم مشوار (الرحلات · الطرود · التوريد)'
-                                      : 'Qatar Worksite Operations Desk',
+                                      : 'Saudi Arabia Worksite Operations Desk',
                                   style: AppTypography.body(
                                           color: AppColors.navy)
                                       .copyWith(
@@ -1365,7 +1365,7 @@ class HelpSupportScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'ops@mashwar.qa · +974 4400 9999',
+                                  'ops@mashwar.sa · +966 4400 9999',
                                   style: AppTypography.bodySmall(
                                           color: AppColors.textSecondary)
                                       .copyWith(fontWeight: FontWeight.w600),
@@ -1439,7 +1439,7 @@ class HelpSupportScreen extends StatelessWidget {
                           color: Colors.white, size: 18),
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.maybeOf(context);
-                        final uri = Uri.parse('https://wa.me/97444009999');
+                        final uri = Uri.parse('https://wa.me/966920009911');
                         bool launched = false;
                         try {
                           launched = await launchUrl(
@@ -1454,8 +1454,8 @@ class HelpSupportScreen extends StatelessWidget {
                             SnackBar(
                               content: Text(
                                 isAr
-                                    ? 'تعذّر فتح واتساب تلقائياً. تواصل معنا على +974 4400 9999'
-                                    : 'Unable to launch WhatsApp automatically. Contact +974 4400 9999.',
+                                    ? 'تعذّر فتح واتساب تلقائياً. تواصل معنا على +966 9200 09911'
+                                    : 'Unable to launch WhatsApp automatically. Contact +966 9200 09911.',
                               ),
                               backgroundColor: AppColors.navy,
                             ),
@@ -1477,7 +1477,7 @@ class HelpSupportScreen extends StatelessWidget {
                       icon: const Icon(Icons.phone_in_talk_rounded, size: 17),
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.maybeOf(context);
-                        final uri = Uri(scheme: 'tel', path: '+97444009999');
+                        final uri = Uri(scheme: 'tel', path: '+966920009911');
                         bool launched = false;
                         try {
                           launched = await launchUrl(uri);
@@ -1489,8 +1489,8 @@ class HelpSupportScreen extends StatelessWidget {
                             SnackBar(
                               content: Text(
                                 isAr
-                                    ? 'لا يدعم هذا الجهاز الاتصال المباشر. تواصل مع الدعم على +974 4400 9999.'
-                                    : 'This device lacks a phone handler. Contact Support at +974 4400 9999.',
+                                    ? 'لا يدعم هذا الجهاز الاتصال المباشر. تواصل مع الدعم على +966 9200 09911.'
+                                    : 'This device lacks a phone handler. Contact Support at +966 9200 09911.',
                               ),
                               backgroundColor: AppColors.navy,
                             ),
@@ -1499,8 +1499,8 @@ class HelpSupportScreen extends StatelessWidget {
                       },
                       label: Text(
                         isAr
-                            ? 'الاتصال بالدعم المباشر (+974 4400 9999)'
-                            : 'Call Qatar Support (+974 4400 9999)',
+                            ? 'الاتصال بالدعم المباشر (+966 9200 09911)'
+                            : 'Call Saudi Arabia Support (+966 9200 09911)',
                         style: AppTypography.label(color: AppColors.navy)
                             .copyWith(
                           fontWeight: FontWeight.w700,
@@ -1524,7 +1524,7 @@ class HelpSupportScreen extends StatelessWidget {
                         final messenger = ScaffoldMessenger.maybeOf(context);
                         final uri = Uri(
                           scheme: 'mailto',
-                          path: 'ops@mashwar.qa',
+                          path: 'ops@mashwar.sa',
                           query: 'subject=MASHWAR%20Support',
                         );
                         bool launched = false;
@@ -1538,8 +1538,8 @@ class HelpSupportScreen extends StatelessWidget {
                             SnackBar(
                               content: Text(
                                 isAr
-                                    ? 'راسل فريق العمليات مباشرة على ops@mashwar.qa'
-                                    : 'Email our operations desk directly at ops@mashwar.qa',
+                                    ? 'راسل فريق العمليات مباشرة على ops@mashwar.sa'
+                                    : 'Email our operations desk directly at ops@mashwar.sa',
                               ),
                               backgroundColor: AppColors.navy,
                             ),
@@ -1548,8 +1548,8 @@ class HelpSupportScreen extends StatelessWidget {
                       },
                       label: Text(
                         isAr
-                            ? 'مراسلة العمليات (ops@mashwar.qa)'
-                            : 'Email Operations (ops@mashwar.qa)',
+                            ? 'مراسلة العمليات (ops@mashwar.sa)'
+                            : 'Email Operations (ops@mashwar.sa)',
                         style: AppTypography.label(color: AppColors.navy)
                             .copyWith(
                           fontWeight: FontWeight.w700,

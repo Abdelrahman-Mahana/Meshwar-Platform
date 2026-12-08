@@ -17,7 +17,7 @@ class ProhibitedItemsSheet extends StatelessWidget {
     'النقد والمجوهرات',
     'الأغذية سريعة التلف',
     'الكائنات الحية',
-    'أي شيء مخالف لقوانين دولة قطر',
+    'أي شيء مخالف لقوانين المملكة العربية السعودية',
   ];
 
   static const List<String> prohibitedItemsEn = [
@@ -28,7 +28,7 @@ class ProhibitedItemsSheet extends StatelessWidget {
     'Cash, gold & jewelry',
     'Perishable foods',
     'Live animals & pets',
-    'Anything prohibited by Qatari law',
+    'Anything prohibited by Saudi law',
   ];
 
   @override

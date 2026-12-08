@@ -1008,8 +1008,8 @@ class _BoardScreenState extends State<BoardScreen> {
         ? (isAr ? 'عرض العروض' : 'View Offers')
         : isOfferSent
             ? (isAr
-                ? 'عرضك (${ad.myOfferPrice ?? ad.priceOrBudget} ر.ق)'
-                : 'Your Offer (${ad.myOfferPrice ?? ad.priceOrBudget} QAR)')
+                ? 'عرضك (${ad.myOfferPrice ?? ad.priceOrBudget} ر.س)'
+                : 'Your Offer (${ad.myOfferPrice ?? ad.priceOrBudget} SAR)')
             : ad.isOfferCard
                 ? (isAr ? 'احجز الآن' : 'Book Now')
                 : (isAr ? 'قدّم عرضاً' : 'Send Offer');
@@ -1243,7 +1243,7 @@ class _BoardScreenState extends State<BoardScreen> {
                           ),
                           const SizedBox(width: 3),
                           Text(
-                            isAr ? 'ر.ق' : 'QAR',
+                            isAr ? 'ر.س' : 'SAR',
                             style: AppTypography.label(color: AppColors.navy)
                                 .copyWith(
                               fontSize: 11.5,

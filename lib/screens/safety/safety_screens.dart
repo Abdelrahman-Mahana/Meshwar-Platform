@@ -26,8 +26,8 @@ import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
 
 String _buildSafetyGoogleMapsDirectionsUrl(String fromCity, String toCity) {
-  final origin = '${fromCity.trim().isNotEmpty ? fromCity.trim() : 'الدوحة'}, Qatar';
-  final dest = '${toCity.trim().isNotEmpty ? toCity.trim() : 'الخور'}, Qatar';
+  final origin = '${fromCity.trim().isNotEmpty ? fromCity.trim() : 'الرياض'}, Saudi Arabia';
+  final dest = '${toCity.trim().isNotEmpty ? toCity.trim() : 'الدمام'}, Saudi Arabia';
   return 'https://www.google.com/maps/dir/?api=1'
       '&origin=${Uri.encodeComponent(origin)}'
       '&destination=${Uri.encodeComponent(dest)}'
@@ -53,8 +53,8 @@ Future<void> _confirmAndCallOperationsSupport(
   BuildContext context,
   bool isAr,
 ) async {
-  const opsPhone = '+97444009999';
-  const opsDisplay = '+974 4400 9999';
+  const opsPhone = '+966920009911';
+  const opsDisplay = '+966 9200 09911';
   final messenger = ScaffoldMessenger.maybeOf(context);
 
   final confirmed = await showDialog<bool>(
@@ -78,8 +78,8 @@ Future<void> _confirmAndCallOperationsSupport(
       ),
       content: Text(
         isAr
-            ? 'هل ترغب في الاتصال المباشر بفريق العمليات والطوارئ على الرقم $opsDisplay؟ (في حالات الخطر الفوري اتصل بـ 999).'
-            : 'Call MASHWAR 24/7 Safety Operations at $opsDisplay? (For immediate life-threatening emergencies, dial 999).',
+            ? 'هل ترغب في الاتصال المباشر بفريق العمليات والطوارئ على الرقم $opsDisplay؟ (في حالات الخطر الفوري اتصل بـ 911).'
+            : 'Call MASHWAR 24/7 Safety Operations at $opsDisplay? (For immediate life-threatening emergencies, dial 911).',
         style: AppTypography.bodySecondary(),
       ),
       actions: [
@@ -397,7 +397,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                                         .replaceAll(' ', '')
                                         .startsWith('+')
                                     ? activeRide.driverPhone.replaceAll(' ', '')
-                                    : '+97455234567';
+                                    : '+966552345678';
                                 final uri = Uri(scheme: 'tel', path: phone);
                                 final launched = await launchMashwarExternalUri(uri);
                                 if (!launched) {
@@ -585,9 +585,9 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
   }
 
   String get _fromCity =>
-      widget.origin ?? widget.ride?.fromCity ?? 'الدوحة';
+      widget.origin ?? widget.ride?.fromCity ?? 'الرياض';
   String get _toCity =>
-      widget.destination ?? widget.ride?.toCity ?? 'الخور';
+      widget.destination ?? widget.ride?.toCity ?? 'الدمام';
   String get _gmapsRouteUrl =>
       _buildSafetyGoogleMapsDirectionsUrl(_fromCity, _toCity);
 
@@ -1069,7 +1069,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
 
   /// Best-effort live write to `disputes/{id}` (`category: 'sos_emergency'`)
   /// matching `isValidDispute` in `firestore.rules` so AdminDisputesScreen's
-  /// `SOS 999` priority filter immediately receives live emergency alerts.
+  /// `SOS 911` priority filter immediately receives live emergency alerts.
   Future<void> _logSosDisputeToFirestore(
     BuildContext context, {
     required String triggerAction,
@@ -1093,7 +1093,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
       final phone = auth?.user.phone.trim() ?? '';
       final disputeId = 'sos_${DateTime.now().toUtc().millisecondsSinceEpoch}';
       final detailsText =
-          'SOS 999 Emergency triggered ($triggerAction) by $complainantName'
+          'SOS 911 Emergency triggered ($triggerAction) by $complainantName'
           '${phone.isNotEmpty ? ' · Phone: $phone' : ''}';
 
       await FirebaseFirestore.instance.collection('disputes').doc(disputeId).set({
@@ -1102,7 +1102,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
         'category': 'sos_emergency',
         'complainantId': uid,
         'complainantName': complainantName,
-        'parcelOrRideDetails': 'SOS 999 Emergency Alert — Immediate Ops Response',
+        'parcelOrRideDetails': 'SOS 911 Emergency Alert — Immediate Ops Response',
         'description': detailsText.length > 2000
             ? detailsText.substring(0, 2000)
             : detailsText,
@@ -1115,12 +1115,12 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
     }
   }
 
-  Future<void> _callQatarEmergency999(BuildContext context, bool isAr) async {
+  Future<void> _callSaudiEmergency(BuildContext context, bool isAr, {String number = '911'}) async {
     unawaited(
-      _logSosDisputeToFirestore(context, triggerAction: 'call_999'),
+      _logSosDisputeToFirestore(context, triggerAction: 'call_$number'),
     );
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final uri = Uri(scheme: 'tel', path: '999');
+    final uri = Uri(scheme: 'tel', path: number);
     final launched = await launchMashwarExternalUri(uri);
 
     if (launched) {
@@ -1131,8 +1131,8 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
     }
 
     final fallbackMsg = isAr
-        ? 'هذا الجهاز لا يدعم فتح تطبيق الاتصال التلقائي. يرجى الاتصال فوراً بالرقم 999 من أقرب هاتف.'
-        : 'This device does not have a phone dialer handler. Please dial 999 on a phone immediately.';
+        ? 'هذا الجهاز لا يدعم فتح تطبيق الاتصال التلقائي. يرجى الاتصال فوراً بالرقم $number من أقرب هاتف.'
+        : 'This device does not have a phone dialer handler. Please dial 911 on a phone immediately.';
     if (mounted) {
       setState(() => _dialerFallbackNotice = fallbackMsg);
     }
@@ -1172,8 +1172,8 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
             const SizedBox(height: 6),
             Text(
               isAr
-                  ? 'تم إرسال موقعك وبيانات الرحلة. إذا كنت في خطر اتصل بالطوارئ 999 فوراً.'
-                  : 'Your live location and trip details were shared. If in danger, call 999.',
+                  ? 'تم إرسال موقعك وبيانات الرحلة. إذا كنت في خطر اتصل بالعمليات الأمنية الموحدة 911 فوراً.'
+                  : 'Your live location and trip details were shared. If in danger, call 911.',
               textAlign: TextAlign.center,
               style: AppTypography.bodySecondary(),
             ),
@@ -1207,11 +1207,11 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
                   borderRadius: BorderRadius.circular(AppDimens.radiusButton),
                 ),
               ),
-              onPressed: () => _callQatarEmergency999(context, isAr),
+              onPressed: () => _callSaudiEmergency(context, isAr, number: '911'),
               child: Text(
                 isAr
-                    ? 'اتصل بالطوارئ والشرطة · 999'
-                    : 'Call Police / MOI · 999',
+                    ? 'اتصل بالعمليات الأمنية الموحدة · 911'
+                    : 'Call Unified Security Ops · 911',
               ),
             ),
             const SizedBox(height: 8),
@@ -1225,11 +1225,11 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
                   borderRadius: BorderRadius.circular(AppDimens.radiusButton),
                 ),
               ),
-              onPressed: () => _callQatarEmergency999(context, isAr),
+              onPressed: () => _callSaudiEmergency(context, isAr, number: '997'),
               child: Text(
                 isAr
-                    ? 'اتصل بالإسعاف والطوارئ · 999'
-                    : 'Call Ambulance · 999',
+                    ? 'اتصل بالهلال الأحمر السعودي · 997'
+                    : 'Call Saudi Red Crescent · 997',
               ),
             ),
             const SizedBox(height: 10),
@@ -1256,8 +1256,8 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
           const SizedBox(height: 4),
           Text(
             isAr
-                ? 'إذا كنت في خطر مباشر اتصل بالطوارئ القطرية 999 فوراً.'
-                : 'If in immediate danger, call Qatar emergency 999 first.',
+                ? 'إذا كنت في خطر مباشر اتصل بالعمليات الأمنية الموحدة 911 فوراً.'
+                : 'If in immediate danger, call Saudi Unified Security Ops 911 first.',
             style: AppTypography.bodySecondary(),
           ),
           if (_dialerFallbackNotice != null) ...[
@@ -1292,10 +1292,10 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
                 borderRadius: BorderRadius.circular(AppDimens.radiusButton),
               ),
             ),
-            onPressed: () => _callQatarEmergency999(context, isAr),
+            onPressed: () => _callSaudiEmergency(context, isAr, number: '911'),
             icon: const Icon(Icons.local_police_outlined, size: 18),
             label: Text(
-              isAr ? 'اتصل بالطوارئ والشرطة · 999' : 'Call Police / MOI · 999',
+              isAr ? 'اتصل بالعمليات الأمنية الموحدة · 911' : 'Call Unified Security Ops · 911',
               style: AppTypography.button(),
             ),
           ),
@@ -1311,10 +1311,10 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
                 borderRadius: BorderRadius.circular(AppDimens.radiusButton),
               ),
             ),
-            onPressed: () => _callQatarEmergency999(context, isAr),
+            onPressed: () => _callSaudiEmergency(context, isAr, number: '997'),
             icon: const Icon(Icons.medical_services_outlined, size: 18),
             label: Text(
-              isAr ? 'اتصل بالإسعاف والطوارئ · 999' : 'Call Ambulance · 999',
+              isAr ? 'اتصل بالهلال الأحمر السعودي · 997' : 'Call Saudi Red Crescent · 997',
               style: AppTypography.button(),
             ),
           ),
@@ -1369,8 +1369,8 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
             ),
             label: Text(
               isAr
-                  ? 'عمليات وأمان مشوار · 4400 9999'
-                  : 'MASHWAR Safety Ops · 4400 9999',
+                  ? 'عمليات وأمان مشوار · 9200 09911'
+                  : 'MASHWAR Safety Ops · 9200 09911',
               style: AppTypography.button(color: AppColors.navy)
                   .copyWith(fontSize: 14),
             ),
@@ -2118,7 +2118,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                             c['phone']!.replaceAll(' ', '').trim();
                                         final path = raw.startsWith('+')
                                             ? raw
-                                            : '+974$raw';
+                                            : '+966$raw';
                                         final ok = await launchMashwarExternalUri(
                                           Uri(scheme: 'tel', path: path),
                                         );

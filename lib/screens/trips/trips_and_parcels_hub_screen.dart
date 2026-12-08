@@ -415,7 +415,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             ),
                           const SizedBox(height: 10),
 
-                          // 1-Tap Popular Qatar Corridor Chips
+                          // 1-Tap Popular Saudi Arabia Corridor Chips
                           _buildPopularCorridorChips(
                             rides: rides,
                             board: board,
@@ -590,13 +590,13 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
   }) {
     const corridors = <({String from, String to, String ar, String en})>[
       (from: '', to: '', ar: 'الكل', en: 'All'),
-      (from: 'الدوحة', to: 'لوسيل', ar: 'الدوحة ← لوسيل', en: 'Doha → Lusail'),
-      (from: 'الدوحة', to: 'الخور', ar: 'الدوحة ← الخور', en: 'Doha → Al Khor'),
+      (from: 'الرياض', to: 'جدة', ar: 'الرياض ← جدة', en: 'Riyadh → Jeddah'),
+      (from: 'الرياض', to: 'الدمام', ar: 'الرياض ← الدمام', en: 'Riyadh → Dammam'),
       (
-        from: 'الدوحة',
-        to: 'الوكرة',
-        ar: 'الدوحة ← الوكرة',
-        en: 'Doha → Al Wakrah'
+        from: 'الرياض',
+        to: 'الخبر',
+        ar: 'الرياض ← الخبر',
+        en: 'Riyadh → Khobar'
       ),
     ];
 
@@ -1061,7 +1061,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Row 1: Route (من ← إلى) + Bold QAR Price
+            // Row 1: Route (من ← إلى) + Bold SAR Price
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1100,7 +1100,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '${ride.pricePerSeat} ${isAr ? 'ر.ق' : 'QAR'}',
+                      '${ride.pricePerSeat} ${isAr ? 'ر.س' : 'SAR'}',
                       style: AppTypography.title(color: AppColors.navy)
                           .copyWith(
                         fontSize: 17,
@@ -1247,8 +1247,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         Flexible(
                           child: Text(
                             isAr
-                                ? 'طرود · ${ride.parcelPrice} ر.ق'
-                                : 'Parcels · ${ride.parcelPrice} QAR',
+                                ? 'طرود · ${ride.parcelPrice} ر.س'
+                                : 'Parcels · ${ride.parcelPrice} SAR',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -1628,7 +1628,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Row 1: Route (من ← إلى) + Bold QAR Price
+            // Row 1: Route (من ← إلى) + Bold SAR Price
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1718,7 +1718,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '${ad.priceOrBudget} ${isAr ? 'ر.ق' : 'QAR'}',
+                      '${ad.priceOrBudget} ${isAr ? 'ر.س' : 'SAR'}',
                       style: AppTypography.title(color: AppColors.navy)
                           .copyWith(
                         fontSize: 17,
@@ -1867,8 +1867,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           ? (isAr ? 'مراجعة العروض' : 'View Offers')
                           : isOfferSent
                               ? (isAr
-                                  ? 'تم العرض (${ad.myOfferPrice ?? ad.priceOrBudget} ر.ق)'
-                                  : 'Sent (${ad.myOfferPrice ?? ad.priceOrBudget} QAR)')
+                                  ? 'تم العرض (${ad.myOfferPrice ?? ad.priceOrBudget} ر.س)'
+                                  : 'Sent (${ad.myOfferPrice ?? ad.priceOrBudget} SAR)')
                               : (isAr ? 'قدّم عرضك' : 'Make Offer'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

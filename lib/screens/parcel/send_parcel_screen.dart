@@ -76,7 +76,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
     text: _isLiveMode ? '' : 'نورة الكواري',
   );
   final TextEditingController _receiverPhoneController = TextEditingController(
-    text: _isLiveMode ? '' : '+974 66123456',
+    text: _isLiveMode ? '' : '+966 66123456',
   );
   bool _agreedProhibited = false;
   bool _isSubmitting = false;
@@ -90,11 +90,11 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
     _fromCity = widget.ride?.fromCity ??
         (widget.initialFromCity?.trim().isNotEmpty == true
             ? widget.initialFromCity!.trim()
-            : 'الدوحة');
+            : 'الرياض');
     _toCity = widget.ride?.toCity ??
         (widget.initialToCity?.trim().isNotEmpty == true
             ? widget.initialToCity!.trim()
-            : 'لوسيل');
+            : 'جدة');
     _proposedFeeController = TextEditingController(
       text: '${widget.ride?.parcelPrice ?? 25}',
     );
@@ -669,7 +669,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                         border: Border.all(color: AppColors.slateBorder),
                       ),
                       child: Text(
-                        '${_selectedRide!.parcelPrice} ${isAr ? "ر.ق" : "QAR"}',
+                        '${_selectedRide!.parcelPrice} ${isAr ? "ر.س" : "SAR"}',
                         style: AppTypography.title(color: AppColors.navy)
                             .copyWith(fontSize: 15.5, fontWeight: FontWeight.w800),
                       ),
@@ -803,8 +803,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 MashwarTextField(
                   controller: _proposedFeeController,
                   label: isAr
-                      ? 'مكافأة التوصيل المقترحة للمسافر (ر.ق)'
-                      : 'Proposed Delivery Fee for Traveler (QAR)',
+                      ? 'مكافأة التوصيل المقترحة للمسافر (ر.س)'
+                      : 'Proposed Delivery Fee for Traveler (SAR)',
                   hint: '25',
                   keyboardType: TextInputType.number,
                   inputFormatters: [LengthLimitingTextInputFormatter(6)],
@@ -948,8 +948,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                         ),
                         child: Text(
                           isAr
-                              ? 'اختر (${traveler.parcelPrice} ر.ق)'
-                              : 'Select (${traveler.parcelPrice} QAR)',
+                              ? 'اختر (${traveler.parcelPrice} ر.س)'
+                              : 'Select (${traveler.parcelPrice} SAR)',
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
@@ -1306,7 +1306,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                     child: MashwarTextField(
                       controller: _valController,
                       label:
-                          isAr ? 'القيمة المصرّح بها (ر.ق)' : 'Declared Value (QAR)',
+                          isAr ? 'القيمة المصرّح بها (ر.س)' : 'Declared Value (SAR)',
                       hint: '250',
                       keyboardType: TextInputType.number,
                       inputFormatters: [LengthLimitingTextInputFormatter(7)],
@@ -1361,7 +1361,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 label: isAr
                     ? 'رقم جوال المستلم (يقبل الأرقام الدولية +)'
                     : 'Recipient Phone (International + supported)',
-                hint: '+974 66123456',
+                hint: '+966 66123456',
                 keyboardType: TextInputType.phone,
                 errorText: _receiverPhoneError,
               ),
@@ -1548,7 +1548,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 ),
               ),
               Text(
-                '$resolvedFee ${isAr ? "ر.ق" : "QAR"}',
+                '$resolvedFee ${isAr ? "ر.س" : "SAR"}',
                 style: AppTypography.title(color: AppColors.navy)
                     .copyWith(fontSize: 18, fontWeight: FontWeight.w800),
               ),

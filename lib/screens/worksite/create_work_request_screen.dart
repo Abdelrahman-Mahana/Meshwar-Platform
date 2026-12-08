@@ -21,8 +21,8 @@ import 'work_request_details_screen.dart';
 /// 3-step validated Worksite Supply Request creation screen (P0 + Quick Reorder prefill).
 ///
 /// Step 1: Title, Supply Category, Item Description, Quantity & Unit, Reference Photo URL/Selector.
-/// Step 2: Pickup Store/Location & Qatar Area + Delivery Worksite & Saved Worksites Picker.
-/// Step 3: Delivery Deadline, QAR Budget (`MoneyMinor`), Pilot Payment (`COD` / `Manual Bank Transfer`),
+/// Step 2: Pickup Store/Location & Saudi Arabia Area + Delivery Worksite & Saved Worksites Picker.
+/// Step 3: Delivery Deadline, SAR Budget (`MoneyMinor`), Pilot Payment (`COD` / `Manual Bank Transfer`),
 ///         Additional Instructions, Review Summary & Publish.
 class CreateWorkRequestScreen extends StatefulWidget {
   final WorkRequestReorderDraft? initialDraft;
@@ -79,17 +79,17 @@ class _WorksiteQuickTemplate {
 
 class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
   static const List<String> _qatarAreasAr = [
-    'الدوحة',
-    'لوسيل',
+    'الرياض',
+    'جدة',
     'المنطقة الصناعية',
-    'الريان',
-    'الوكرة',
-    'الخور',
-    'أم صلال',
-    'الضعاين',
-    'مسيعيد',
-    'دخان',
-    'رأس لفان',
+    'مكة المكرمة',
+    'الخبر',
+    'الدمام',
+    'المدينة المنورة',
+    'القصيم',
+    'الجبيل',
+    'الطائف',
+    'ينبع',
   ];
 
   static const List<_WorksiteQuickTemplate> _quickTemplates = [
@@ -125,7 +125,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
           '8x heavy-duty 32mm brass shutoff valves + 10x PPR PN20 pipes with elbow fittings.',
       unit: 'pcs',
       qty: '18',
-      pickupAr: 'طريق سلوى - مجمع مواد السباكة والصحية',
+      pickupAr: 'طريق الخرج - مجمع مواد السباكة والصحية',
       pickupEn: 'Salwa Road - Plumbing & Sanitary Materials Hub',
       estimatedItemsQar: '340',
       maxCapQar: '400',
@@ -163,7 +163,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
           '10x EN397 safety helmets + 10x hi-vis reflective vests + protective gloves & goggles.',
       unit: 'set',
       qty: '10',
-      pickupAr: 'طريق سلوى - معرض تجهيزات السلامة المهنية',
+      pickupAr: 'طريق الخرج - معرض تجهيزات السلامة المهنية',
       pickupEn: 'Salwa Road - Industrial Safety & PPE Warehouse',
       estimatedItemsQar: '520',
       maxCapQar: '580',
@@ -202,7 +202,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
   late final TextEditingController _siteContactNameController;
   late final TextEditingController _siteContactPhoneController;
   late final TextEditingController _customAreaController;
-  String _selectedArea = 'لوسيل';
+  String _selectedArea = 'جدة';
   String? _selectedSavedWorksiteId;
 
   // Step 3 controllers & state
@@ -507,8 +507,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
       }
       if (_selectedArea.trim().isEmpty) {
         return isAr
-            ? 'يرجى اختيار المنطقة / البلدية في قطر.'
-            : 'Please select the Qatar area / municipality.';
+            ? 'يرجى اختيار المنطقة / البلدية في السعودية.'
+            : 'Please select the Saudi Arabia area / municipality.';
       }
       if (_selectedArea == _otherAreaValue &&
           _customAreaController.text.trim().length < 2) {
@@ -524,8 +524,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
       if (phone.isNotEmpty &&
           !RegExp(r'^(?:\+?974)?[3567][0-9]{7}$').hasMatch(phone)) {
         return isAr
-            ? 'رقم جوال مسؤول الموقع يجب أن يكون رقماً قطرياً صحيحاً (8 أرقام).'
-            : 'Site contact phone must be a valid 8-digit Qatar mobile number.';
+            ? 'رقم جوال مسؤول الموقع يجب أن يكون رقماً السعوديةياً صحيحاً (8 أرقام).'
+            : 'Site contact phone must be a valid 8-digit Saudi mobile number.';
       }
       return null;
     }
@@ -543,8 +543,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
       }
       if (estMinor == null || estMinor.minorUnits <= 0) {
         return isAr
-            ? 'يرجى إدخال التكلفة التقديرية للمشتريات بالريال القطري (أكبر من 0).'
-            : 'Please enter a valid positive estimated items cost in QAR.';
+            ? 'يرجى إدخال التكلفة التقديرية للمشتريات بالريال السعودي (أكبر من 0).'
+            : 'Please enter a valid positive estimated items cost in SAR.';
       }
 
       final capText = _maxCapQarController.text.trim();
@@ -553,8 +553,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
           capMinor = MoneyMinor.fromDecimalString(capText);
         } catch (_) {
           return isAr
-              ? 'يرجى إدخال حد أقصى صحيح للفاتورة بالريال القطري.'
-              : 'Please enter a valid max receipt cap in QAR.';
+              ? 'يرجى إدخال حد أقصى صحيح للفاتورة بالريال السعودي.'
+              : 'Please enter a valid max receipt cap in SAR.';
         }
         if (capMinor.minorUnits < estMinor.minorUnits) {
           return isAr
@@ -570,8 +570,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
       }
       if (feeMinor == null || feeMinor.minorUnits <= 0) {
         return isAr
-            ? 'يرجى إدخال ميزانية رسوم التوصيل والتوريد بالريال القطري (أكبر من 0).'
-            : 'Please enter a valid positive delivery fee budget in QAR.';
+            ? 'يرجى إدخال ميزانية رسوم التوصيل والتوريد بالريال السعودي (أكبر من 0).'
+            : 'Please enter a valid positive delivery fee budget in SAR.';
       }
       if (_deadlinePresetIndex == 4) {
         final custom = _customDeadlineLocal;
@@ -819,7 +819,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                                   child: Text(
                                     isAr
                                         ? 'إعادة طلب سريعة: تم تعبئة المواد والموقع والميزانية من طلبك السابق بدون أي عروض أو حالات سابقة.'
-                                        : 'Quick Reorder: Items, worksite, and QAR budget were prefilled cleanly from your previous request.',
+                                        : 'Quick Reorder: Items, worksite, and SAR budget were prefilled cleanly from your previous request.',
                                     style: AppTypography.label(
                                             color: AppColors.navy)
                                         .copyWith(height: 1.35),
@@ -1035,8 +1035,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                                 ),
                                 Text(
                                   isAr
-                                      ? '${tpl.estimatedItemsQar}+${tpl.deliveryFeeQar} ر.ق'
-                                      : '${tpl.estimatedItemsQar}+${tpl.deliveryFeeQar} QAR',
+                                      ? '${tpl.estimatedItemsQar}+${tpl.deliveryFeeQar} ر.س'
+                                      : '${tpl.estimatedItemsQar}+${tpl.deliveryFeeQar} SAR',
                                   style: AppTypography.label(
                                           color: AppColors.teal)
                                       .copyWith(
@@ -1508,7 +1508,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
     final pickupPresets = isAr
         ? const [
             'المنطقة الصناعية - شارع 10',
-            'طريق سلوى - مجمع مواد البناء',
+            'طريق الخرج - مجمع مواد البناء',
             'المنطقة الصناعية - شارع 18',
           ]
         : const [
@@ -1674,8 +1674,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
               const SizedBox(height: 16),
 
               _buildFieldLabel(isAr
-                  ? 'المنطقة / البلدية في قطر *'
-                  : 'Qatar Area / Municipality *'),
+                  ? 'المنطقة / البلدية في السعودية *'
+                  : 'Saudi Arabia Area / Municipality *'),
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
                 key: const ValueKey('create_step2_area'),
@@ -1717,7 +1717,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                         ? 'اكتب اسم المنطقة أو المشروع *'
                         : 'Specify Custom Area / Project *',
                     hintText: isAr
-                        ? 'مثال: ميناء حمد، سيلين، طريق الشمال...'
+                        ? 'مثال: ميناء حمد، سيلين، طريق أبها...'
                         : 'e.g. Hamad Port, Sealine, Al Shamal Road...',
                     prefixIcon: const Icon(
                       Icons.add_location_alt_outlined,
@@ -1743,8 +1743,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 inputFormatters: [LengthLimitingTextInputFormatter(300)],
                 decoration: _cleanInputDecoration(
                   hintText: isAr
-                      ? 'مثال: مشروع مارينا لوسيل - بوابة المقاولين رقم 3'
-                      : 'e.g. Lusail Marina Plot 42 - Contractors Gate 3',
+                      ? 'مثال: مشروع مارينا جدة - بوابة المقاولين رقم 3'
+                      : 'e.g. Jeddah Marina Plot 42 - Contractors Gate 3',
                   prefixIcon: const Icon(Icons.location_on_outlined,
                       color: AppColors.navy, size: 20),
                 ),
@@ -1781,8 +1781,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildFieldLabel(isAr
-                            ? 'جوال الموقع (+974)'
-                            : 'Site Phone (+974)'),
+                            ? 'جوال الموقع (+966)'
+                            : 'Site Phone (+966)'),
                         const SizedBox(height: 6),
                         TextField(
                           key: const ValueKey('create_step2_contact_phone'),
@@ -1893,8 +1893,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
               const SizedBox(height: 16),
 
               _buildFieldLabel(isAr
-                  ? 'التكلفة التقديرية للمشتريات (QAR) *'
-                  : 'Estimated Items Cost (QAR) *'),
+                  ? 'التكلفة التقديرية للمشتريات (SAR) *'
+                  : 'Estimated Items Cost (SAR) *'),
               const SizedBox(height: 6),
               TextField(
                 key: const ValueKey('create_step3_items_qar'),
@@ -1904,7 +1904,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 inputFormatters: [LengthLimitingTextInputFormatter(10)],
                 decoration: _cleanInputDecoration(
                   hintText: '180',
-                  suffixText: isAr ? 'ر.ق' : 'QAR',
+                  suffixText: isAr ? 'ر.س' : 'SAR',
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -1918,8 +1918,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildFieldLabel(isAr
-                            ? 'سقف الفاتورة الأقصى (QAR)'
-                            : 'Max Receipt Cap (QAR)'),
+                            ? 'سقف الفاتورة الأقصى (SAR)'
+                            : 'Max Receipt Cap (SAR)'),
                         const SizedBox(height: 6),
                         TextField(
                           key: const ValueKey('create_step3_cap_qar'),
@@ -1931,7 +1931,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                           ],
                           decoration: _cleanInputDecoration(
                             hintText: '220',
-                            suffixText: isAr ? 'ر.ق' : 'QAR',
+                            suffixText: isAr ? 'ر.س' : 'SAR',
                           ),
                           onChanged: (_) => setState(() {}),
                         ),
@@ -1944,8 +1944,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildFieldLabel(isAr
-                            ? 'ميزانية التوصيل (QAR) *'
-                            : 'Delivery Fee Budget (QAR) *'),
+                            ? 'ميزانية التوصيل (SAR) *'
+                            : 'Delivery Fee Budget (SAR) *'),
                         const SizedBox(height: 6),
                         TextField(
                           key: const ValueKey('create_step3_fee_qar'),
@@ -1957,7 +1957,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                           ],
                           decoration: _cleanInputDecoration(
                             hintText: '45',
-                            suffixText: isAr ? 'ر.ق' : 'QAR',
+                            suffixText: isAr ? 'ر.س' : 'SAR',
                           ),
                           onChanged: (_) => setState(() {}),
                         ),
@@ -1968,7 +1968,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Live QAR Cost Breakdown & Receipt Cap Summary Card
+              // Live SAR Cost Breakdown & Receipt Cap Summary Card
               Container(
                 key: const ValueKey('create_live_cost_summary'),
                 padding: const EdgeInsets.all(14),
@@ -1996,7 +1996,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                           child: Text(
                             isAr
                                 ? 'ملخص التكلفة وسقف الفاتورة المباشر'
-                                : 'Live QAR Cost & Receipt Cap Breakdown',
+                                : 'Live SAR Cost & Receipt Cap Breakdown',
                             style: AppTypography.label(color: AppColors.navy)
                                 .copyWith(
                               fontWeight: FontWeight.w700,
@@ -2073,8 +2073,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildFieldLabel(isAr
-                  ? 'طريقة السداد المباشر (قطر)'
-                  : 'Direct Payment Method (Qatar)'),
+                  ? 'طريقة النخيلاد المباشر (السعودية)'
+                  : 'Direct Payment Method (Saudi Arabia)'),
               const SizedBox(height: 8),
               _buildPaymentOptionTile(
                 method: PaymentMethod.cashOnDelivery,
@@ -2082,7 +2082,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 title: PaymentMethod.cashOnDelivery.label(isArabic: isAr),
                 subtitle: isAr
                     ? 'تسوية نقدية مباشرة عند التسليم والتحقق من الفاتورة بالموقع.'
-                    : 'Settle in QAR cash upon delivery and receipt check at worksite.',
+                    : 'Settle in SAR cash upon delivery and receipt check at worksite.',
               ),
               const SizedBox(height: 8),
               _buildPaymentOptionTile(
@@ -2091,7 +2091,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 title: PaymentMethod.bankTransferManual.label(isArabic: isAr),
                 subtitle: isAr
                     ? 'تحويل بنكي يدوي / فوراً مع إرفاق إيصال التحويل للتوثيق.'
-                    : 'Manual bank transfer / Fawran with uploaded transfer proof.',
+                    : 'Manual bank transfer / mada / Sarie with uploaded transfer proof.',
               ),
               const SizedBox(height: 8),
               Container(
@@ -2177,7 +2177,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
               ),
               const SizedBox(height: 6),
               _buildSummaryRow(
-                isAr ? 'السداد' : 'Payment',
+                isAr ? 'النخيلاد' : 'Payment',
                 _paymentMethod.label(isArabic: isAr),
               ),
               const Divider(height: 18, color: AppColors.slateBorder),

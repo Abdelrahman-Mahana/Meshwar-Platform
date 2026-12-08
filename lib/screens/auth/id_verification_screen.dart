@@ -98,7 +98,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
       );
     }
 
-    if (id.length != 11 || !RegExp(r'^[0-9]{11}$').hasMatch(id)) {
+    if (id.length != 10 || !RegExp(r'^[0-9]{10}$').hasMatch(id)) {
       setState(() {
         _detectedBirthDate = null;
         _detectedGovNameAr = null;
@@ -107,8 +107,8 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
       return;
     }
 
-    final centuryDigit = int.tryParse(id.substring(0, 1)) ?? 0;
-    if (centuryDigit != 2 && centuryDigit != 3) {
+    final typeDigit = int.tryParse(id.substring(0, 1)) ?? 0;
+    if (typeDigit != 1 && typeDigit != 2) {
       setState(() {
         _detectedBirthDate = null;
         _detectedGovNameAr = null;
@@ -117,31 +117,15 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
       return;
     }
 
-    final yearPrefix = centuryDigit == 2 ? '19' : '20';
-    final year = '$yearPrefix${id.substring(1, 3)}';
-    final countryCode = id.substring(3, 6);
-
-    const Map<String, List<String>> nationalities = {
-      '634': ['دولة قطر', 'Qatar'],
-      '682': ['المملكة العربية السعودية', 'Saudi Arabia'],
-      '784': ['الإمارات العربية المتحدة', 'UAE'],
-      '414': ['دولة الكويت', 'Kuwait'],
-      '512': ['سلطنة عُمان', 'Oman'],
-      '048': ['مملكة البحرين', 'Bahrain'],
-      '818': ['مصر', 'Egypt'],
-      '400': ['الأردن', 'Jordan'],
-      '422': ['لبنان', 'Lebanon'],
-      '356': ['الهند', 'India'],
-      '608': ['الفلبين', 'Philippines'],
-      '586': ['باكستان', 'Pakistan'],
-    };
-
-    final nat =
-        nationalities[countryCode] ?? ['مقيم في دولة قطر', 'Qatar Resident'];
+    final isCitizen = typeDigit == 1;
     setState(() {
-      _detectedBirthDate = year;
-      _detectedGovNameAr = nat[0];
-      _detectedGovNameEn = nat[1];
+      _detectedBirthDate = isCitizen ? 'هوية وطنية' : 'إقامة نظامية';
+      _detectedGovNameAr = isCitizen
+          ? 'مواطن سعودي (المملكة العربية السعودية)'
+          : 'مقيم في المملكة العربية السعودية';
+      _detectedGovNameEn = isCitizen
+          ? 'Saudi Citizen (KSA)'
+          : 'Resident in Saudi Arabia (Iqama)';
       _idError = null;
     });
   }
@@ -222,11 +206,11 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
     final isAr = context.read<SettingsProvider>().isArabic;
     final auth = context.read<AuthProvider>();
     final idText = _normalizeDigits(_idController.text.trim());
-    if (idText.length != 11 || !RegExp(r'^[23][0-9]{10}$').hasMatch(idText)) {
+    if (idText.length != 10 || !RegExp(r'^[12][0-9]{9}$').hasMatch(idText)) {
       setState(() {
         _idError = isAr
-            ? 'يرجى إدخال الرقم الشخصي القطري (QID) المكون من 11 رقم ويبدأ بـ 2 أو 3'
-            : 'Please enter a valid 11-digit Qatar ID (QID) starting with 2 or 3';
+            ? 'يرجى إدخال رقم الهوية الوطنية أو الإقامة المكون من 10 أرقام ويبدأ بـ 1 أو 2'
+            : 'Please enter a valid 10-digit Saudi National ID or Iqama starting with 1 or 2';
       });
       return;
     }
@@ -238,8 +222,8 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
     if (frontUrl.isEmpty || backUrl.isEmpty) {
       setState(() {
         _uploadError = isAr
-            ? 'يرجى رفع صورة واضحة لوجه وظهر البطاقة الشخصية القطرية (QID) قبل الإرسال.'
-            : 'Please upload clear photos of the front and back of your Qatar ID (QID) before submitting.';
+            ? 'يرجى رفع صورة واضحة لوجه وظهر الهوية الوطنية أو الإقامة قبل الإرسال.'
+            : 'Please upload clear photos of the front and back of your National ID / Iqama before submitting.';
       });
       return;
     }
@@ -327,8 +311,8 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
         ),
         content: Text(
           isArabic
-              ? 'تم رفع البطاقة الشخصية القطرية (QID) بنجاح، وتتم مراجعة البيانات بواسطة فريق الأمان في مشوار خلال 24 ساعة.'
-              : 'Your Qatar ID (QID) documents have been uploaded and submitted for safety team review within 24 hours.',
+              ? 'تم رفع الهوية الوطنية / الإقامة بنجاح، وتتم مراجعة البيانات بواسطة فريق الأمان في مشوار خلال 24 ساعة.'
+              : 'Your National ID / Iqama documents have been uploaded and submitted for safety team review within 24 hours.',
           style: AppTypography.bodySecondary(),
         ),
         actions: [
@@ -397,23 +381,23 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
     Color statusIconFg = AppColors.navy;
     IconData statusIcon = Icons.shield_outlined;
     String statusTitle = isAr
-        ? 'توثيق الهوية القطرية (QID)'
-        : 'Qatar ID (QID) Identity Verification';
+        ? 'توثيق الهوية الوطنية / الإقامة'
+        : 'National ID / Iqama Verification';
     String statusSubtitle = isAr
-        ? 'ارفع صور البطاقة الشخصية القطرية (QID) بصيغة صورة صالحة (حتى 10 ميجابايت).'
-        : 'Upload clear Qatar ID (QID) photos (valid image up to 10 MB).';
+        ? 'ارفع صور الهوية الوطنية أو الإقامة بصيغة صورة صالحة (حتى 10 ميجابايت).'
+        : 'Upload clear National ID or Iqama photos (valid image up to 10 MB).';
 
     if (isVerified) {
-      statusCardBg = AppColors.tealSurface;
-      statusCardBorder = AppColors.teal.withValues(alpha: 0.35);
-      statusIconBg = AppColors.teal;
+      statusCardBg = const Color(0xFFE6F4EC);
+      statusCardBorder = const Color(0xFF006C35).withValues(alpha: 0.35);
+      statusIconBg = const Color(0xFF006C35);
       statusIconFg = Colors.white;
       statusIcon = Icons.verified_user_rounded;
       statusTitle =
-          isAr ? 'حساب موثق بالبطاقة القطرية' : 'QID Verified Account';
+          isAr ? 'حساب موثق بالهوية الوطنية' : 'Verified National ID Account';
       statusSubtitle = isAr
-          ? 'تم التحقق من بياناتك وبطاقتك القطرية ومطابقتها.'
-          : 'Your Qatar ID has been verified.';
+          ? 'تم التحقق من بياناتك وهويتك الوطنية ومطابقتها.'
+          : 'Your National ID / Iqama has been verified.';
     } else if (isUnderReview) {
       statusCardBg = AppColors.goldSurface;
       statusCardBorder = AppColors.gold.withValues(alpha: 0.45);
@@ -425,7 +409,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
           : 'ID Documents Under Review';
       statusSubtitle = isAr
           ? 'استلم فريق الأمان وثائقك وسيتم تأكيد التوثيق خلال 24 ساعة. يمكنك تحديث الصور أدناه عند الحاجة.'
-          : 'Our safety team received your QID documents. You may update photos below if needed.';
+          : 'Our safety team received your ID documents. You may update photos below if needed.';
     } else if (isRejected) {
       final rejectionReason = auth.user.idRejectionReason?.trim() ?? '';
       statusCardBg = AppColors.dangerBg;
@@ -455,8 +439,8 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
         ),
         title: Text(
           isAr
-              ? 'توثيق البطاقة الشخصية القطرية (QID)'
-              : 'Qatar ID (QID) Verification',
+              ? 'توثيق الهوية الوطنية / الإقامة'
+              : 'National ID / Iqama Verification',
           style: AppTypography.title().copyWith(fontSize: 17),
         ),
         leading: widget.isOnboarding
@@ -533,7 +517,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                     ),
                     const SizedBox(height: AppDimens.space20),
 
-                    // QID Input Section Card
+                    // National ID Input Section Card
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
@@ -550,8 +534,8 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                         children: [
                           Text(
                             isAr
-                                ? 'الرقم الشخصي القطري - QID (11 رقم)'
-                                : 'Qatar Personal ID - QID (11 digits)',
+                                ? 'رقم الهوية الوطنية / الإقامة (10 أرقام)'
+                                : 'National ID / Iqama Number (10 digits)',
                             style: AppTypography.label(color: AppColors.navy),
                           ),
                           const SizedBox(height: 8),
@@ -561,12 +545,12 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                               key: const ValueKey('id_verif_qid_input'),
                               controller: _idController,
                               keyboardType: TextInputType.number,
-                              maxLength: 11,
+                              maxLength: 10,
                               inputFormatters: [
                                 FilteringTextInputFormatter.allow(
                                   RegExp(r'[0-9٠-٩۰-۹]'),
                                 ),
-                                LengthLimitingTextInputFormatter(11),
+                                LengthLimitingTextInputFormatter(10),
                               ],
                               onChanged: _analyzeNationalId,
                               style: AppTypography.body().copyWith(
@@ -574,7 +558,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                                 letterSpacing: 2.0,
                               ),
                               decoration: InputDecoration(
-                                hintText: '29663401842',
+                                hintText: '1098765432',
                                 filled: true,
                                 fillColor: Colors.white,
                                 counterText: '',
@@ -664,8 +648,8 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                         Expanded(
                           child: Text(
                             isAr
-                                ? 'صور البطاقة الشخصية القطرية (QID)'
-                                : 'Qatar ID (QID) Card Photos',
+                                ? 'صور الهوية الوطنية / الإقامة'
+                                : 'National ID / Iqama Card Photos',
                             style: AppTypography.title().copyWith(fontSize: 16),
                           ),
                         ),
@@ -740,11 +724,11 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                       uploadBtnKey: 'id_verif_upload_qid_front_btn',
                       pillKey: 'id_verif_pill_qid_front',
                       title: isAr
-                          ? 'وجه البطاقة الشخصية (QID)'
-                          : 'Front of Qatar ID',
+                          ? 'وجه الهوية الوطنية / الإقامة'
+                          : 'Front of National ID / Iqama',
                       subtitle: isAr
-                          ? 'صورة واضحة بالاسم والصورة والرقم الشخصي'
-                          : 'Clear photo showing name, photo & QID number',
+                          ? 'صورة واضحة بالاسم والصورة ورقم الهوية'
+                          : 'Clear photo showing name, photo & ID number',
                       hasPhoto: hasFront,
                       isUploading: _uploadingDocSlot == 'qid_front',
                       uploadResult: _frontUpload,
@@ -861,8 +845,8 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                           Expanded(
                             child: Text(
                               isAr
-                                  ? 'بياناتك مشفرة ومحمية بالكامل بموجب قانون حماية خصوصية البيانات الشخصية القطري رقم 13 لسنة 2016. لا يتم مشاركة بطاقتك مع أي طرف ثالث.'
-                                  : 'Your data is strictly encrypted and protected under Qatar Personal Data Privacy Protection Law No. 13 of 2016. Never shared with third parties.',
+                                  ? 'بياناتك مشفرة ومحمية بالكامل بموجب نظام حماية البيانات الشخصية السعودي (PDPL). لا يتم مشاركة هويتك مع أي طرف ثالث.'
+                                  : 'Your data is strictly encrypted and protected under Saudi Personal Data Protection Law (PDPL). Never shared with third parties.',
                               style: AppTypography.bodySmall(),
                             ),
                           ),

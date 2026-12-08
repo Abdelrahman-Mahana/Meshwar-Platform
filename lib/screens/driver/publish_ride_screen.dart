@@ -50,8 +50,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
   double _swapTurns = 0.0;
 
   // Step 1: Route & Schedule
-  String _fromCity = 'الدوحة';
-  String _toCity = 'الخور';
+  String _fromCity = 'الرياض';
+  String _toCity = 'الدمام';
   String? _stopover;
   String _date = 'غداً · صباحاً 7:30 ص';
   String _flexibility = '± 15 د';
@@ -375,8 +375,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
         parsedSeatPrice > maxSeatPrice) {
       setState(() {
         _priceError = isAr
-            ? 'أدخل مساهمة مقعد بين $minSeatPrice و $maxSeatPrice ر.ق'
-            : 'Enter a seat contribution between $minSeatPrice and $maxSeatPrice QAR';
+            ? 'أدخل مساهمة مقعد بين $minSeatPrice و $maxSeatPrice ر.س'
+            : 'Enter a seat contribution between $minSeatPrice and $maxSeatPrice SAR';
       });
       return false;
     }
@@ -388,8 +388,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
         setState(() {
           _priceError = null;
           _parcelFeeError = isAr
-              ? 'أدخل رسوم توصيل الطرد بين $minParcelFee و $maxParcelFee ر.ق'
-              : 'Enter a parcel fee between $minParcelFee and $maxParcelFee QAR';
+              ? 'أدخل رسوم توصيل الطرد بين $minParcelFee و $maxParcelFee ر.س'
+              : 'Enter a parcel fee between $minParcelFee and $maxParcelFee SAR';
         });
         return false;
       }
@@ -420,8 +420,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
         ),
         content: Text(
           isAr
-              ? 'لحماية الركاب، يجب رفع البطاقة القطرية (QID) ورخص القيادة وموافقة إدارة مشوار قبل نشر الرحلات.'
-              : 'For passenger safety, please submit your Qatar ID (QID) and driver documents for Mashwar Admin approval before publishing live trips.',
+              ? 'لحماية الركاب، يجب رفع الهوية الوطنية / الإقامة ورخص القيادة وموافقة إدارة مشوار قبل نشر الرحلات.'
+              : 'For passenger safety, please submit your National ID / Iqama and driver documents for Mashwar Admin approval before publishing live trips.',
           style: AppTypography.bodySecondary(),
         ),
         actions: [
@@ -438,7 +438,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 ),
               );
             },
-            child: Text(isAr ? 'توثيق الهوية (QID)' : 'Verify QID'),
+            child: Text(isAr ? 'توثيق الهوية (National ID)' : 'Verify National ID'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -566,8 +566,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
             : '$_date · $_seatsCount empty seats',
         description: _acceptParcels
             ? (isAr
-                ? 'مسافر بمقاعد شاغرة ويقبل توصيل طرود خفيفة في طريقه ($parcelFee ر.ق للطرد)'
-                : 'Traveler with empty seats & accepts parcels along route ($parcelFee QAR)')
+                ? 'مسافر بمقاعد شاغرة ويقبل توصيل طرود خفيفة في طريقه ($parcelFee ر.س للطرد)'
+                : 'Traveler with empty seats & accepts parcels along route ($parcelFee SAR)')
             : (isAr
                 ? 'رحلة تشاركية مباشرة · $_seatsCount مقاعد متاحة'
                 : 'Direct shared trip · $_seatsCount seats available'),
@@ -846,7 +846,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                         children: [
                           Text(
                             isAr
-                                ? 'مطلوب توثيق الهوية (QID) قبل نشر الرحلة'
+                                ? 'مطلوب توثيق الهوية (National ID) قبل نشر الرحلة'
                                 : 'Driver KYC Verification Required',
                             style: AppTypography.label(color: AppColors.navy)
                                 .copyWith(
@@ -857,8 +857,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                           const SizedBox(height: 4),
                           Text(
                             isAr
-                                ? 'أكمل توثيق البطاقة القطرية (QID) الآن حتى تتمكن من نشر رحلتك فوراً بعد إكمال الخطوات.'
-                                : 'Verify your Qatar ID (QID) first so your trip can be published without interruption.',
+                                ? 'أكمل توثيق الهوية الوطنية / الإقامة الآن حتى تتمكن من نشر رحلتك فوراً بعد إكمال الخطوات.'
+                                : 'Verify your National ID / Iqama first so your trip can be published without interruption.',
                             style: AppTypography.bodySmall(
                               color: AppColors.textSecondary,
                             ).copyWith(fontSize: 12, height: 1.4),
@@ -894,7 +894,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                     },
                     icon: const Icon(Icons.badge_outlined, size: 16),
                     label: Text(
-                      isAr ? 'توثيق الهوية الآن' : 'Verify QID Now',
+                      isAr ? 'توثيق الهوية الآن' : 'Verify National ID Now',
                       style: AppTypography.label(color: Colors.white)
                           .copyWith(fontWeight: FontWeight.w700),
                     ),
@@ -1311,8 +1311,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
               MashwarTextField(
                 controller: _priceController,
                 label: isAr
-                    ? 'مساهمة المقعد الواحد (5 - 2000 ر.ق)'
-                    : 'Seat Contribution (5 - 2000 QAR)',
+                    ? 'مساهمة المقعد الواحد (5 - 2000 ر.س)'
+                    : 'Seat Contribution (5 - 2000 SAR)',
                 hint: '35',
                 keyboardType: TextInputType.number,
                 inputFormatters: [LengthLimitingTextInputFormatter(6)],
@@ -1325,7 +1325,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 children: ['15', '25', '35', '50', '75', '120'].map((val) {
                   final sel = _priceController.text.trim() == val;
                   return ActionChip(
-                    label: Text('$val ${isAr ? "ر.ق" : "QAR"}'),
+                    label: Text('$val ${isAr ? "ر.س" : "SAR"}'),
                     labelStyle: TextStyle(
                       fontSize: 11.5,
                       fontWeight: sel ? FontWeight.w700 : FontWeight.w600,
@@ -1486,8 +1486,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 MashwarTextField(
                   controller: _parcelFeeController,
                   label: isAr
-                      ? 'رسوم توصيل الطرد على طريقك (ر.ق)'
-                      : 'Parcel Delivery Fee Along Route (QAR)',
+                      ? 'رسوم توصيل الطرد على طريقك (ر.س)'
+                      : 'Parcel Delivery Fee Along Route (SAR)',
                   hint: '25',
                   keyboardType: TextInputType.number,
                   inputFormatters: [LengthLimitingTextInputFormatter(6)],
@@ -1500,7 +1500,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   children: ['15', '25', '40', '60'].map((fee) {
                     final sel = _parcelFeeController.text.trim() == fee;
                     return ActionChip(
-                      label: Text('$fee ${isAr ? "ر.ق" : "QAR"}'),
+                      label: Text('$fee ${isAr ? "ر.س" : "SAR"}'),
                       labelStyle: TextStyle(
                         fontSize: 11.5,
                         fontWeight: sel ? FontWeight.w700 : FontWeight.w600,
@@ -1748,16 +1748,16 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
               _buildSummaryRow(
                 isAr ? 'المقاعد الشاغرة' : 'Empty Seats',
                 isAr
-                    ? '$_seatsCount مقاعد · $seatPrice ر.ق للمقعد'
-                    : '$_seatsCount seats · $seatPrice QAR / seat',
+                    ? '$_seatsCount مقاعد · $seatPrice ر.س للمقعد'
+                    : '$_seatsCount seats · $seatPrice SAR / seat',
               ),
               const Divider(height: 16, color: AppColors.slateBorder),
               _buildSummaryRow(
                 isAr ? 'الطرود على الطريق' : 'Route Parcels',
                 _acceptParcels
                     ? (isAr
-                        ? 'متاح (${_parcelSizeLabel(_maxParcelSize, isAr)} · $_cargoWeightKg كجم · $parcelFee ر.ق)'
-                        : 'Accepted (${_parcelSizeLabel(_maxParcelSize, isAr)} · $_cargoWeightKg kg · $parcelFee QAR)')
+                        ? 'متاح (${_parcelSizeLabel(_maxParcelSize, isAr)} · $_cargoWeightKg كجم · $parcelFee ر.س)'
+                        : 'Accepted (${_parcelSizeLabel(_maxParcelSize, isAr)} · $_cargoWeightKg kg · $parcelFee SAR)')
                     : (isAr ? 'مقاعد فقط' : 'Seats only'),
               ),
             ],
@@ -1812,11 +1812,11 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                         Text(
                           _acceptParcels
                               ? (isAr
-                                  ? '$_seatsCount مقاعد × ${_formatQarValue(parsedSeatPrice)} ر.ق + طرد مسار (${_formatQarValue(parsedParcelFee)} ر.ق)'
-                                  : '$_seatsCount seats × ${_formatQarValue(parsedSeatPrice)} QAR + 1 route parcel (${_formatQarValue(parsedParcelFee)} QAR)')
+                                  ? '$_seatsCount مقاعد × ${_formatQarValue(parsedSeatPrice)} ر.س + طرد مسار (${_formatQarValue(parsedParcelFee)} ر.س)'
+                                  : '$_seatsCount seats × ${_formatQarValue(parsedSeatPrice)} SAR + 1 route parcel (${_formatQarValue(parsedParcelFee)} SAR)')
                               : (isAr
-                                  ? '$_seatsCount مقاعد × ${_formatQarValue(parsedSeatPrice)} ر.ق (بدون طرود)'
-                                  : '$_seatsCount seats × ${_formatQarValue(parsedSeatPrice)} QAR (seats only)'),
+                                  ? '$_seatsCount مقاعد × ${_formatQarValue(parsedSeatPrice)} ر.س (بدون طرود)'
+                                  : '$_seatsCount seats × ${_formatQarValue(parsedSeatPrice)} SAR (seats only)'),
                           style: AppTypography.bodySecondary().copyWith(
                             fontSize: 12,
                           ),
@@ -1852,8 +1852,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                           const SizedBox(height: 3),
                           Text(
                             isAr
-                                ? '${_formatQarValue(earningsPreview.grossEarningsQar)} ر.ق'
-                                : '${_formatQarValue(earningsPreview.grossEarningsQar)} QAR',
+                                ? '${_formatQarValue(earningsPreview.grossEarningsQar)} ر.س'
+                                : '${_formatQarValue(earningsPreview.grossEarningsQar)} SAR',
                             style: AppTypography.title(color: AppColors.navy)
                                 .copyWith(
                               fontSize: 16.5,
@@ -1892,8 +1892,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                           const SizedBox(height: 3),
                           Text(
                             isAr
-                                ? '${_formatQarValue(earningsPreview.netEarningsQar)} ر.ق'
-                                : '${_formatQarValue(earningsPreview.netEarningsQar)} QAR',
+                                ? '${_formatQarValue(earningsPreview.netEarningsQar)} ر.س'
+                                : '${_formatQarValue(earningsPreview.netEarningsQar)} SAR',
                             style: AppTypography.title(color: AppColors.teal)
                                 .copyWith(
                               fontSize: 16.5,
@@ -1909,8 +1909,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
               const SizedBox(height: 8),
               Text(
                 isAr
-                    ? 'بعد رسوم المنصة (${_acceptParcels ? "11% مقاعد · 18% طرود" : "11% مقاعد"} = ${_formatQarValue(earningsPreview.platformFeeQar)} ر.ق)'
-                    : 'After platform fees (${_acceptParcels ? "11% seats · 18% parcels" : "11% seats"} = ${_formatQarValue(earningsPreview.platformFeeQar)} QAR)',
+                    ? 'بعد رسوم المنصة (${_acceptParcels ? "11% مقاعد · 18% طرود" : "11% مقاعد"} = ${_formatQarValue(earningsPreview.platformFeeQar)} ر.س)'
+                    : 'After platform fees (${_acceptParcels ? "11% seats · 18% parcels" : "11% seats"} = ${_formatQarValue(earningsPreview.platformFeeQar)} SAR)',
                 style: AppTypography.label(color: AppColors.textSecondary)
                     .copyWith(fontSize: 11),
               ),

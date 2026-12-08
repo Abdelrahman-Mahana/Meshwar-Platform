@@ -34,12 +34,12 @@ class _WalletScreenState extends State<WalletScreen> {
     final isAr = settings.isArabic;
     final amountController = TextEditingController(text: '100');
     final targetController = TextEditingController(
-      text: auth.user.phone.trim().isNotEmpty ? auth.user.phone.trim() : '+974 55123456',
+      text: auth.user.phone.trim().isNotEmpty ? auth.user.phone.trim() : '+966 552345678',
     );
     final channels = [
-      ('fawran', isAr ? 'فوراً (Fawran)' : 'Fawran (QCB)'),
-      ('qpay', isAr ? 'كيوباي (QPay)' : 'QPay'),
-      ('skipcash', isAr ? 'سكيب كاش (SkipCash)' : 'SkipCash'),
+      ('mada', isAr ? 'مدى (mada)' : 'mada Card'),
+      ('stcpay', isAr ? 'STC Pay' : 'STC Pay'),
+      ('applepay', isAr ? 'Apple Pay / تحويل سريع' : 'Apple Pay / Sarie'),
     ];
     String selectedChannelKey = channels.first.$1;
     String? errorText;
@@ -75,8 +75,8 @@ class _WalletScreenState extends State<WalletScreen> {
                     MashwarSheetHeader(
                       title: isAr ? 'سحب رصيد إلى حسابك' : 'Withdraw Wallet Balance',
                       subtitle: isAr
-                          ? 'الرصيد المتاح للسحب: ${availableBalance.toStringAsFixed(0)} ر.ق'
-                          : 'Available balance: ${availableBalance.toStringAsFixed(0)} QAR',
+                          ? 'الرصيد المتاح للسحب: ${availableBalance.toStringAsFixed(0)} ر.س'
+                          : 'Available balance: ${availableBalance.toStringAsFixed(0)} SAR',
                       onClose: () => Navigator.of(ctx).pop(),
                     ),
                     const SizedBox(height: AppDimens.space16),
@@ -135,7 +135,7 @@ class _WalletScreenState extends State<WalletScreen> {
                         }
                       },
                       decoration: InputDecoration(
-                        labelText: isAr ? 'المبلغ (ر.ق)' : 'Amount (QAR)',
+                        labelText: isAr ? 'المبلغ (ر.س)' : 'Amount (SAR)',
                         filled: true,
                         fillColor: Colors.white,
                         enabledBorder: OutlineInputBorder(
@@ -162,8 +162,8 @@ class _WalletScreenState extends State<WalletScreen> {
                       },
                       decoration: InputDecoration(
                         labelText: isAr
-                            ? 'رقم الجوال المرتبط بـ فوراً أو IBAN'
-                            : 'Fawran Alias, Mobile or IBAN',
+                            ? 'رقم الجوال المرتبط بـ STC Pay أو الآيبان السعودي (SA IBAN)'
+                            : 'STC Pay Mobile or Saudi IBAN (SA...)',
                         filled: true,
                         fillColor: Colors.white,
                         enabledBorder: OutlineInputBorder(
@@ -229,8 +229,8 @@ class _WalletScreenState extends State<WalletScreen> {
                         if (amount > auth.user.walletBalance) {
                           setSheetState(() {
                             errorText = isAr
-                                ? 'الرصيد المتاح (${auth.user.walletBalance.toStringAsFixed(0)} ر.ق) غير كافٍ للسحب'
-                                : 'Insufficient available balance (${auth.user.walletBalance.toStringAsFixed(0)} QAR)';
+                                ? 'الرصيد المتاح (${auth.user.walletBalance.toStringAsFixed(0)} ر.س) غير كافٍ للسحب'
+                                : 'Insufficient available balance (${auth.user.walletBalance.toStringAsFixed(0)} SAR)';
                           });
                           return;
                         }
@@ -253,8 +253,8 @@ class _WalletScreenState extends State<WalletScreen> {
                             content: Text(
                               ok
                                   ? (isAr
-                                      ? 'تم تحويل ${amount.toStringAsFixed(0)} ر.ق بنجاح عبر ${chosen.$2}'
-                                      : 'Withdrawn ${amount.toStringAsFixed(0)} QAR via ${chosen.$2}')
+                                      ? 'تم تحويل ${amount.toStringAsFixed(0)} ر.س بنجاح عبر ${chosen.$2}'
+                                      : 'Withdrawn ${amount.toStringAsFixed(0)} SAR via ${chosen.$2}')
                                   : (isAr
                                       ? 'الرصيد غير كافٍ لإتمام عملية السحب'
                                       : 'Insufficient wallet balance'),
@@ -284,7 +284,7 @@ class _WalletScreenState extends State<WalletScreen> {
     final isAr = settings.isArabic;
     int selectedAmount = 100;
     final customAmountController = TextEditingController(text: '100');
-    String selectedChannel = 'fawran';
+    String selectedChannel = 'mada';
     String? errorText;
     bool isSubmitting = false;
 
@@ -302,22 +302,22 @@ class _WalletScreenState extends State<WalletScreen> {
           builder: (sheetContext, setSheetState) {
             final channels = [
               (
-                'fawran',
-                Icons.flash_on_rounded,
-                isAr ? 'فوراً Fawran (تحويل لحظي)' : 'Fawran Instant',
-                'Fawran',
-              ),
-              (
-                'qpay',
+                'mada',
                 Icons.credit_card_rounded,
-                isAr ? 'كيوباي QPay / هميان' : 'QPay / Himyan Card',
-                'QPay',
+                isAr ? 'مدى mada (بطاقات البنوك السعودية)' : 'mada Saudi Debit Card',
+                'mada',
               ),
               (
-                'skipcash',
-                Icons.phone_android_rounded,
-                'SkipCash / Apple Pay',
-                'SkipCash',
+                'stcpay',
+                Icons.account_balance_wallet_rounded,
+                isAr ? 'STC Pay (محفظة رقمية فورية)' : 'STC Pay Instant Wallet',
+                'STC Pay',
+              ),
+              (
+                'applepay',
+                Icons.phone_iphone_rounded,
+                'Apple Pay / سريع Sarie',
+                'Apple Pay',
               ),
             ];
             final parsedAmount =
@@ -346,8 +346,8 @@ class _WalletScreenState extends State<WalletScreen> {
                     MashwarSheetHeader(
                       title: isAr ? 'شحن رصيد المحفظة' : 'Add Wallet Balance',
                       subtitle: isAr
-                          ? 'اختر المبلغ للشحن الفوري عبر خدمة فوراً أو البطاقة'
-                          : 'Select or enter an amount to top-up via Fawran or QPay',
+                          ? 'اختر المبلغ للشحن الفوري عبر مدى أو STC Pay أو Apple Pay'
+                          : 'Select or enter an amount to top-up via mada, STC Pay or Apple Pay',
                       onClose: () => Navigator.of(ctx).pop(),
                     ),
                     const SizedBox(height: AppDimens.space16),
@@ -385,7 +385,7 @@ class _WalletScreenState extends State<WalletScreen> {
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    '$amount ${isAr ? 'ر.ق' : 'QAR'}',
+                                    '$amount ${isAr ? 'ر.س' : 'SAR'}',
                                     style: AppTypography.label(
                                       color: isSel ? Colors.white : AppColors.navy,
                                     ).copyWith(
@@ -417,7 +417,7 @@ class _WalletScreenState extends State<WalletScreen> {
                       },
                       decoration: InputDecoration(
                         labelText:
-                            isAr ? 'أو أدخل مبلغاً مخصصاً (ر.ق)' : 'Custom Amount (QAR)',
+                            isAr ? 'أو أدخل مبلغاً مخصصاً (ر.س)' : 'Custom Amount (SAR)',
                         filled: true,
                         fillColor: Colors.white,
                         enabledBorder: OutlineInputBorder(
@@ -527,8 +527,8 @@ class _WalletScreenState extends State<WalletScreen> {
                     MashwarButton(
                       key: const ValueKey('wallet_confirm_topup_btn'),
                       text: isAr
-                          ? 'تأكيد الشحن بمبلغ $displayAmount ر.ق'
-                          : 'Confirm Deposit of $displayAmount QAR',
+                          ? 'تأكيد الشحن بمبلغ $displayAmount ر.س'
+                          : 'Confirm Deposit of $displayAmount SAR',
                       isLoading: isSubmitting,
                       onPressed: () async {
                         final amount =
@@ -537,8 +537,8 @@ class _WalletScreenState extends State<WalletScreen> {
                         if (amount <= 0 || amount > 50000) {
                           setSheetState(() {
                             errorText = isAr
-                                ? 'يرجى إدخال مبلغ صحيح بين 1 و 50,000 ر.ق'
-                                : 'Please enter an amount between 1 and 50,000 QAR';
+                                ? 'يرجى إدخال مبلغ صحيح بين 1 و 50,000 ر.س'
+                                : 'Please enter an amount between 1 and 50,000 SAR';
                           });
                           return;
                         }
@@ -560,8 +560,8 @@ class _WalletScreenState extends State<WalletScreen> {
                           SnackBar(
                             content: Text(
                               isAr
-                                  ? 'تم شحن المحفظة بنجاح بمبلغ $displayAmount ر.ق عبر ${chosen.$3}'
-                                  : 'Wallet topped up with $displayAmount QAR via ${chosen.$4}',
+                                  ? 'تم شحن المحفظة بنجاح بمبلغ $displayAmount ر.س عبر ${chosen.$3}'
+                                  : 'Wallet topped up with $displayAmount SAR via ${chosen.$4}',
                             ),
                             backgroundColor: AppColors.teal,
                           ),
@@ -701,7 +701,7 @@ class _WalletScreenState extends State<WalletScreen> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            isAr ? 'ريال قطري' : 'QAR',
+                            isAr ? 'ريال سعودي' : 'SAR',
                             style: AppTypography.body(color: Colors.white70).copyWith(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
@@ -927,11 +927,11 @@ class _WalletScreenState extends State<WalletScreen> {
                       _buildPaymentTile(
                         icon: Icons.flash_on_rounded,
                         title: isAr
-                            ? 'فوراً Fawran (التحويل اللحظي)'
-                            : 'Fawran (QCB Instant Transfer)',
+                            ? 'مدى mada وبطاقات البنوك السعودية'
+                            : 'mada & Saudi Bank Cards',
                         subtitle: isAr
-                            ? 'تحويل بنكي فوري في قطر بدون رسوم إضافية'
-                            : 'Instant zero-fee bank transfer in Qatar',
+                            ? 'مدى، فيزا، ماستركارد — الراجحي، الأهلي، الإنماء'
+                            : 'mada, Visa & Mastercard across all Saudi banks',
                         isDefault: auth.selectedPaymentMethod == 'fawran',
                         isAr: isAr,
                         onTap: () => auth.setSelectedPaymentMethod('fawran'),
@@ -945,11 +945,11 @@ class _WalletScreenState extends State<WalletScreen> {
                       _buildPaymentTile(
                         icon: Icons.credit_card_rounded,
                         title: isAr
-                            ? 'كيوباي QPay وبطاقات البنوك القطرية'
-                            : 'QPay Debit & Qatari Bank Cards',
+                            ? 'STC Pay (المحفظة الرقمية)'
+                            : 'STC Pay Digital Wallet',
                         subtitle: isAr
-                            ? 'بطاقة هميان الوطنية، QPay، فيزا وماستركارد'
-                            : 'Himyan National Card, QPay, Visa & Mastercard',
+                            ? 'دفع وتحويل فوري في المملكة العربية السعودية'
+                            : 'Instant digital wallet payments across Saudi Arabia',
                         isDefault: auth.selectedPaymentMethod == 'qpay',
                         isAr: isAr,
                         onTap: () => auth.setSelectedPaymentMethod('qpay'),
@@ -963,11 +963,11 @@ class _WalletScreenState extends State<WalletScreen> {
                       _buildPaymentTile(
                         icon: Icons.phone_android_rounded,
                         title: isAr
-                            ? 'سكيب كاش SkipCash و Apple Pay'
-                            : 'SkipCash & Apple Pay',
+                            ? 'Apple Pay وتحويل سريع (Sarie)'
+                            : 'Apple Pay & Sarie Instant Transfer',
                         subtitle: isAr
-                            ? 'دفع رقمي فوري عبر الهاتف في قطر'
-                            : 'Instant mobile digital payment in Qatar',
+                            ? 'دفع لا تلامسي فوري عبر الهاتف في السعودية'
+                            : 'Instant contactless & Sarie bank transfer in KSA',
                         isDefault: auth.selectedPaymentMethod == 'skipcash',
                         isAr: isAr,
                         onTap: () => auth.setSelectedPaymentMethod('skipcash'),
@@ -1058,23 +1058,23 @@ class _WalletScreenState extends State<WalletScreen> {
                                   ? val.toStringAsFixed(0)
                                   : val.toStringAsFixed(2);
                               amountLabel =
-                                  '${isPositive ? '+' : '-'}$formatted ${isAr ? 'ر.ق' : 'QAR'}';
+                                  '${isPositive ? '+' : '-'}$formatted ${isAr ? 'ر.س' : 'SAR'}';
                             } else if (rawAmount is num) {
                               final val = rawAmount.abs();
                               final formatted = val == val.roundToDouble()
                                   ? val.toStringAsFixed(0)
                                   : val.toStringAsFixed(2);
                               amountLabel =
-                                  '${isPositive ? '+' : '-'}$formatted ${isAr ? 'ر.ق' : 'QAR'}';
+                                  '${isPositive ? '+' : '-'}$formatted ${isAr ? 'ر.س' : 'SAR'}';
                             } else {
                               final str = rawAmount?.toString() ?? '0';
                               amountLabel = isAr
-                                  ? (str.contains('ر.ق')
+                                  ? (str.contains('ر.س')
                                       ? str
-                                      : '${str.replaceAll('ج.م', '').trim()} ر.ق')
+                                      : '${str.replaceAll('ج.م', '').trim()} ر.س')
                                   : str
-                                      .replaceAll('ر.ق', 'QAR')
-                                      .replaceAll('ج.م', 'QAR');
+                                      .replaceAll('ر.س', 'SAR')
+                                      .replaceAll('ج.م', 'SAR');
                             }
                             return ListTile(
                               contentPadding: const EdgeInsets.symmetric(

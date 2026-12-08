@@ -33,8 +33,8 @@ class LocationPermissionScreen extends StatelessWidget {
               ? 'نقاط التقاء ومواقع عمل دقيقة على مسارك'
               : 'Exact pickup spots & worksites along your route',
           showcaseSubtitle: isAr
-              ? 'من لوسيل والخور والوكرة إلى المنطقة الصناعية — نصل طالب الخدمة بأقرب منفّذ أو مسافر بدقة.'
-              : 'From Lusail, Al Khor & Al Wakrah to Industrial Area — accurate peer-to-peer matching.',
+              ? 'من جدة والدمام والخبر إلى المنطقة الصناعية — نصل طالب الخدمة بأقرب منفّذ أو مسافر بدقة.'
+              : 'From Jeddah, Dammam & Khobar to Industrial Area — accurate peer-to-peer matching.',
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
               padding: const EdgeInsets.symmetric(
@@ -81,8 +81,8 @@ class LocationPermissionScreen extends StatelessWidget {
                                     const Positioned.fill(
                                       child: QatarLiveMapCanvas(
                                         style: QatarMapStyle.light,
-                                        activeFromCity: 'الدوحة',
-                                        activeToCity: 'لوسيل',
+                                        activeFromCity: 'الرياض',
+                                        activeToCity: 'جدة',
                                         borderRadius: 17,
                                       ),
                                     ),

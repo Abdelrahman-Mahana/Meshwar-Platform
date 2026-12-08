@@ -583,7 +583,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
           const Divider(height: 1, color: AppColors.slateBorder),
           const SizedBox(height: 12),
 
-          // Financial Breakdown in QAR minor units
+          // Financial Breakdown in SAR minor units
           Wrap(
             spacing: 16,
             runSpacing: 8,
@@ -604,7 +604,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                     .format(isArabic: isAr),
               ),
               _buildMetricChip(
-                label: isAr ? 'الإجمالي الفعلي/التقديري' : 'Total QAR',
+                label: isAr ? 'الإجمالي الفعلي/التقديري' : 'Total SAR',
                 value: req.effectiveTotalMinor.format(isArabic: isAr),
                 highlight: true,
               ),
@@ -1067,8 +1067,8 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
           else
             Text(
               isAr
-                  ? 'ارفع رابط إيصال التحويل البنكي / فوراً ورقم المرجع لتوثيق السداد.'
-                  : 'Upload your manual bank / Fawran transfer receipt URL and reference number.',
+                  ? 'ارفع رابط إيصال التحويل البنكي / فوراً ورقم المرجع لتوثيق النخيلاد.'
+                  : 'Upload your manual bank / mada / Sarie transfer receipt URL and reference number.',
               style: AppTypography.bodySmall(color: AppColors.textSecondary)
                   .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
             ),
@@ -1456,8 +1456,8 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                               ? 'أنت مزود معتمد — يمكنك تقديم عرض توريد لهذا الطلب'
                               : 'Approved Provider — Submit a Supply Offer')
                           : (isAr
-                              ? 'تقديم العروض متاح فقط للمزودين المعتمدين بالبطاقة القطرية (QID)'
-                              : 'Only Approved QID-Verified Providers Can Submit Offers')),
+                              ? 'تقديم العروض متاح فقط للمزودين المعتمدين بالهوية الوطنية / الإقامة'
+                              : 'Only Approved National ID-Verified Providers Can Submit Offers')),
                   style: AppTypography.title().copyWith(
                     fontWeight: FontWeight.w700,
                     fontSize: 15.5,
@@ -1474,11 +1474,11 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                     : 'Your offer has been sent to the requester. Order chat and site contact unlock once your offer is accepted.')
                 : (approved
                     ? (isAr
-                        ? 'حدد أتعاب التوصيل ووقت الوصول التقديري بالريال القطري.'
-                        : 'Propose your QAR delivery fee, item estimate, and ETA in minutes.')
+                        ? 'حدد أتعاب التوصيل ووقت الوصول التقديري بالريال السعودي.'
+                        : 'Propose your SAR delivery fee, item estimate, and ETA in minutes.')
                     : (isAr
-                        ? 'أكمل ملف المزود وارفع البطاقة القطرية للمراجعة والاعتماد قبل تقديم عروض التوريد.'
-                        : 'Complete your provider profile and 11-digit QID verification to unlock bidding on worksite requests.')),
+                        ? 'أكمل ملف المزود وارفع الهوية الوطنية / الإقامة للمراجعة والاعتماد قبل تقديم عروض التوريد.'
+                        : 'Complete your provider profile and 11-digit National ID verification to unlock bidding on worksite requests.')),
             style: AppTypography.bodySmall(color: AppColors.textSecondary)
                 .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
           ),
@@ -1513,8 +1513,8 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                 },
                 child: Text(
                   isAr
-                      ? 'إعداد وتوثيق حساب المزود (QID)'
-                      : 'Complete Provider QID Verification',
+                      ? 'إعداد وتوثيق حساب المزود (National ID)'
+                      : 'Complete Provider National ID Verification',
                   style: AppTypography.label(color: AppColors.navy)
                       .copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
                 ),
@@ -2077,8 +2077,8 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
                         labelText: isAr
-                            ? 'رسوم التوصيل المقترحة (QAR) *'
-                            : 'Proposed Delivery Fee (QAR) *',
+                            ? 'رسوم التوصيل المقترحة (SAR) *'
+                            : 'Proposed Delivery Fee (SAR) *',
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -2089,8 +2089,8 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
                         labelText: isAr
-                            ? 'تقدير تكلفة المشتريات (QAR)'
-                            : 'Estimated Items Cost (QAR)',
+                            ? 'تقدير تكلفة المشتريات (SAR)'
+                            : 'Estimated Items Cost (SAR)',
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -2128,8 +2128,8 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                         } catch (_) {
                           setModalState(() {
                             modalErr = isAr
-                                ? 'يرجى إدخال مبالغ صحيحة بالريال القطري.'
-                                : 'Please enter valid QAR amounts.';
+                                ? 'يرجى إدخال مبالغ صحيحة بالريال السعودي.'
+                                : 'Please enter valid SAR amounts.';
                           });
                           return;
                         }
@@ -2374,8 +2374,8 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
                         labelText: isAr
-                            ? 'إجمالي الفاتورة الفعلي (QAR)'
-                            : 'Actual Receipt Total (QAR)',
+                            ? 'إجمالي الفاتورة الفعلي (SAR)'
+                            : 'Actual Receipt Total (SAR)',
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -2399,8 +2399,8 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                           } catch (_) {
                             setModalState(() {
                               modalErr = isAr
-                                  ? 'أدخل قيمة صحيحة للفاتورة بالريال القطري.'
-                                  : 'Enter a valid QAR receipt total.';
+                                  ? 'أدخل قيمة صحيحة للفاتورة بالريال السعودي.'
+                                  : 'Enter a valid SAR receipt total.';
                             });
                             return;
                           }
@@ -2702,7 +2702,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     final digits = rawPhone.replaceAll(RegExp(r'[^0-9+]'), '');
     final normalized = digits.startsWith('+')
         ? digits
-        : (digits.length == 8 ? '+974$digits' : digits);
+        : (digits.length == 8 ? '+966$digits' : digits);
     final launched = await _launchExternalUri(
       Uri(scheme: 'tel', path: normalized),
     );
@@ -2727,16 +2727,16 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
   ) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final subject =
-        Uri.encodeComponent('MASHWAR Qatar Order #${req.id} - ${req.title}');
-    final uri = Uri.parse('mailto:ops@mashwar.qa?subject=$subject');
+        Uri.encodeComponent('MASHWAR Saudi Arabia Order #${req.id} - ${req.title}');
+    final uri = Uri.parse('mailto:ops@mashwar.sa?subject=$subject');
     final launched = await _launchExternalUri(uri);
     if (!launched) {
       messenger?.showSnackBar(
         SnackBar(
           content: Text(
             isAr
-                ? 'تعذّر فتح تطبيق البريد تلقائياً. راسلنا على ops@mashwar.qa بخصوص الطلب #${req.id}'
-                : 'No email handler configured on this device. Contact ops@mashwar.qa regarding #${req.id}.',
+                ? 'تعذّر فتح تطبيق البريد تلقائياً. راسلنا على ops@mashwar.sa بخصوص الطلب #${req.id}'
+                : 'No email handler configured on this device. Contact ops@mashwar.sa regarding #${req.id}.',
           ),
           backgroundColor: AppColors.navy,
         ),
@@ -2935,7 +2935,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                       decoration: InputDecoration(
                         labelText: isAr
                             ? 'رقم المرجع البنكي / فوراً'
-                            : 'Bank / Fawran Reference Number',
+                            : 'Bank / mada / Sarie Reference Number',
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -3191,7 +3191,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
         : const [
             'Sourced items directly near worksite',
             'Worksite schedule or specs changed',
-            'Need to adjust quantity or QAR budget',
+            'Need to adjust quantity or SAR budget',
           ];
     String? modalErr;
 

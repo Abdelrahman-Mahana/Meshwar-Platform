@@ -42,7 +42,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     final cleanToken = token.trim();
     return kIsWeb
         ? '${Uri.base.origin}/track/?t=$cleanToken'
-        : 'https://mashwar-qatar.vercel.app/track/?t=$cleanToken';
+        : 'https://mashwar.sa/track/?t=$cleanToken';
   }
 
   Future<void> _shareRecipientTrackingLink(
@@ -282,8 +282,8 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
       return (origin: parts.first, destination: parts.last);
     }
     return (
-      origin: fromRaw.isNotEmpty ? fromRaw : 'الدوحة',
-      destination: toRaw.isNotEmpty ? toRaw : 'الخور',
+      origin: fromRaw.isNotEmpty ? fromRaw : 'الرياض',
+      destination: toRaw.isNotEmpty ? toRaw : 'الدمام',
     );
   }
 
@@ -688,7 +688,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${liveParcel.sizeLabel(isAr)} · ${liveParcel.weightKg} ${isAr ? "كجم" : "kg"} · ${liveParcel.fee} ${isAr ? "ر.ق" : "QAR"}',
+                                  '${liveParcel.sizeLabel(isAr)} · ${liveParcel.weightKg} ${isAr ? "كجم" : "kg"} · ${liveParcel.fee} ${isAr ? "ر.س" : "SAR"}',
                                   style: AppTypography.label(
                                     color: AppColors.navy,
                                   ).copyWith(

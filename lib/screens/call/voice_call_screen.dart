@@ -39,7 +39,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
     final cleaned = raw.replaceAll(RegExp(r'[^0-9+]'), '');
     if (cleaned.isEmpty) return '';
     if (cleaned.startsWith('+')) return cleaned;
-    if (cleaned.length == 8) return '+974$cleaned';
+    if (cleaned.length == 8) return '+966$cleaned';
     return '+$cleaned';
   }
 

@@ -137,7 +137,7 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       title: Text(
-                        'العربية (قطر)',
+                        'العربية (السعودية)',
                         style: AppTypography.body().copyWith(
                           fontWeight: (!settings.isFollowingSystem && isAr) ? FontWeight.w800 : FontWeight.w600,
                           color: (!settings.isFollowingSystem && isAr) ? AppColors.navy : AppColors.textPrimary,
@@ -326,7 +326,7 @@ class SettingsScreen extends StatelessWidget {
                   _buildSettingsTile(
                     icon: Icons.badge_outlined,
                     iconColor: AppColors.teal,
-                    title: isAr ? 'توثيق البطاقة الشخصية القطرية (QID)' : 'Qatar ID (QID) Verification',
+                    title: isAr ? 'توثيق الهوية الوطنية / الإقامة' : 'National ID / Iqama Verification',
                     subtitle: user.idVerificationStatus == IdVerificationStatus.rejected
                         ? ((user.idRejectionReason?.trim().isNotEmpty ?? false)
                             ? (isAr
@@ -336,7 +336,7 @@ class SettingsScreen extends StatelessWidget {
                                 ? 'تم رفض المستندات · اضغط لإعادة التقديم'
                                 : 'Documents rejected · Tap to resubmit'))
                         : (user.nationalId != null
-                            ? (isAr ? 'البطاقة القطرية: ${user.nationalId}' : 'QID: ${user.nationalId}')
+                            ? (isAr ? 'الهوية الوطنية / الإقامة: ${user.nationalId}' : 'National ID: ${user.nationalId}')
                             : (isAr ? 'إلزامي للأمان ومطابقة بيانات الهوية' : 'Mandatory for safety compliance')),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -402,7 +402,7 @@ class SettingsScreen extends StatelessWidget {
                     icon: Icons.account_balance_wallet_outlined,
                     iconColor: AppColors.teal,
                     title: isAr ? 'محفظة مشوار وطرق الدفع' : 'Wallet & Payment Methods',
-                    subtitle: isAr ? 'فوراً، كيوباي، سكيب كاش، الدفع نقداً' : 'Fawran, QPay, SkipCash, Cash',
+                    subtitle: isAr ? 'فوراً، STC Pay، Apple Pay، الدفع نقداً' : 'mada / Sarie, STC Pay, Apple Pay, Cash',
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -414,7 +414,7 @@ class SettingsScreen extends StatelessWidget {
                             border: Border.all(color: AppColors.teal.withValues(alpha: 0.28), width: 0.9),
                           ),
                           child: Text(
-                            '${user.walletBalance.toStringAsFixed(0)} ${isAr ? 'ر.ق' : 'QAR'}',
+                            '${user.walletBalance.toStringAsFixed(0)} ${isAr ? 'ر.س' : 'SAR'}',
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -474,7 +474,7 @@ class SettingsScreen extends StatelessWidget {
                     title: isAr ? 'لغة التطبيق' : 'App Language',
                     subtitle: settings.isFollowingSystem
                         ? (isAr ? 'لغة الهاتف الافتراضية' : 'System Default (Phone)')
-                        : (isAr ? 'العربية (دولة قطر)' : 'English (United States)'),
+                        : (isAr ? 'العربية (المملكة العربية السعودية)' : 'English (United States)'),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -649,11 +649,11 @@ class SettingsScreen extends StatelessWidget {
                     icon: Icons.verified_outlined,
                     iconColor: AppColors.teal,
                     title: isAr
-                        ? 'الامتثال التنظيمي وحماية البيانات (قطر)'
-                        : 'Regulatory Compliance & Data Protection (Qatar)',
+                        ? 'الامتثال التنظيمي وحماية البيانات (السعودية)'
+                        : 'Regulatory Compliance & Data Protection (Saudi Arabia)',
                     subtitle: isAr
                         ? 'الإفصاحات القانونية ونطاق المنصة وقانون الخصوصية رقم 13 لسنة 2016'
-                        : 'Platform scope, legal disclosures & Qatar Law No. 13 of 2016',
+                        : 'Platform scope, legal disclosures & Saudi Arabia Law No. 13 of 2016',
                     trailing: const Icon(Icons.check_circle_rounded, color: AppColors.teal, size: 18),
                     onTap: () {
                       Navigator.of(context).push(
@@ -800,7 +800,7 @@ class SettingsScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              isAr ? 'دولة قطر · جميع الحقوق محفوظة' : 'State of Qatar · All Rights Reserved',
+                              isAr ? 'المملكة العربية السعودية · جميع الحقوق محفوظة' : 'Kingdom of Saudi Arabia · All Rights Reserved',
                               style: AppTypography.label(color: const Color(0xFF94A3B8)).copyWith(fontSize: 10.5),
                             ),
                           ],

@@ -258,8 +258,8 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                         if (widget.hasPriceChanged) ...[
                           AlertBanner(
                             message: isAr
-                                ? 'تم تعديل السعر من ${liveRide.pricePerSeat} إلى $unitPrice ر.ق. يرجى المراجعة قبل المتابعة'
-                                : 'Price changed from ${liveRide.pricePerSeat} to $unitPrice QAR. Review before confirming',
+                                ? 'تم تعديل السعر من ${liveRide.pricePerSeat} إلى $unitPrice ر.س. يرجى المراجعة قبل المتابعة'
+                                : 'Price changed from ${liveRide.pricePerSeat} to $unitPrice SAR. Review before confirming',
                             type: AlertBannerType.warning,
                           ),
                           const SizedBox(height: AppDimens.space12),
@@ -402,8 +402,8 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                     ),
                                     Text(
                                       isAr
-                                          ? 'المتاح: ${liveRide.remainingSeats} · $unitPrice ر.ق للمقعد'
-                                          : 'Available: ${liveRide.remainingSeats} · $unitPrice QAR / seat',
+                                          ? 'المتاح: ${liveRide.remainingSeats} · $unitPrice ر.س للمقعد'
+                                          : 'Available: ${liveRide.remainingSeats} · $unitPrice SAR / seat',
                                       style: AppTypography.bodySmall(),
                                     ),
                                   ],
@@ -502,12 +502,12 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                               ),
                               _buildRow(
                                 isAr ? 'تفصيل المقاعد' : 'Seat Breakdown',
-                                '$effectiveSeats × $unitPrice ${isAr ? "ر.ق" : "QAR"}',
+                                '$effectiveSeats × $unitPrice ${isAr ? "ر.س" : "SAR"}',
                               ),
                               const SizedBox(height: 8),
                               _buildRow(
                                 isAr ? 'الإجمالي المستحق' : 'Total Contribution',
-                                '$total ${isAr ? "ر.ق" : "QAR"}',
+                                '$total ${isAr ? "ر.س" : "SAR"}',
                                 isBold: true,
                               ),
                             ],
@@ -591,8 +591,8 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                             ? 'المقاعد مكتملة'
                                             : 'Seats Full')
                                         : (isAr
-                                            ? 'إرسال طلب الحجز للموافقة · $total ر.ق'
-                                            : 'Send Booking Request · $total QAR'),
+                                            ? 'إرسال طلب الحجز للموافقة · $total ر.س'
+                                            : 'Send Booking Request · $total SAR'),
                         isLoading: _isLoading,
                         onPressed: canBook ? _submitBooking : null,
                       ),

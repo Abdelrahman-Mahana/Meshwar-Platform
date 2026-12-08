@@ -39,8 +39,8 @@ class ChatScreen extends StatefulWidget {
   const ChatScreen({
     super.key,
     this.driverName = 'جاسم الكواري',
-    this.driverCar = 'تويوتا كامري، أبيض لؤلؤي (قطر 482910)',
-    this.tripRoute = 'الدوحة ← الخور',
+    this.driverCar = 'تويوتا كامري، أبيض لؤلؤي (السعودية 482910)',
+    this.tripRoute = 'الرياض ← الدمام',
     this.chatId,
     this.driverPhone,
     this.recipientId,
@@ -659,12 +659,12 @@ class _ChatScreenState extends State<ChatScreen> {
       final clean = p.trim();
       if (clean.isNotEmpty) return clean;
     }
-    return isAr ? 'الدوحة' : 'Doha';
+    return isAr ? 'الرياض' : 'Riyadh';
   }
 
   Future<void> _shareLocation(bool isAr) async {
     final origin = _extractOriginLocation(isAr);
-    final encodedQuery = Uri.encodeComponent('$origin, Qatar');
+    final encodedQuery = Uri.encodeComponent('$origin, Saudi Arabia');
     final mapsUrl =
         'https://www.google.com/maps/search/?api=1&query=$encodedQuery';
     final messageText = isAr
@@ -686,7 +686,7 @@ class _ChatScreenState extends State<ChatScreen> {
         }
       }
     }
-    return '+97455234567';
+    return '+96655234567';
   }
 
   String _resolvePeerId() {

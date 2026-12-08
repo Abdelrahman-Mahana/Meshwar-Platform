@@ -329,7 +329,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                           ),
                           _buildRow(
                             isAr ? 'المقاعد والإجمالي' : 'Seats & Total',
-                            '${widget.seatsCount} · ${widget.totalPrice} ${isAr ? "ر.ق" : "QAR"}',
+                            '${widget.seatsCount} · ${widget.totalPrice} ${isAr ? "ر.س" : "SAR"}',
                           ),
                         ],
                       ),

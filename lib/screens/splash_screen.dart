@@ -122,8 +122,8 @@ class _SplashScreenState extends State<SplashScreen> {
               opacity: 0.20,
               child: QatarLiveMapCanvas(
                 style: QatarMapStyle.darkExecutive,
-                activeFromCity: 'الدوحة',
-                activeToCity: 'لوسيل',
+                activeFromCity: 'الرياض',
+                activeToCity: 'جدة',
                 showHubLabels: false,
                 showWaterLabels: false,
                 borderRadius: 0,
@@ -212,7 +212,7 @@ class _SplashScreenState extends State<SplashScreen> {
                             borderRadius:
                                 BorderRadius.circular(AppDimens.radiusChip),
                             border: Border.all(
-                              color: AppColors.teal.withValues(alpha: 0.45),
+                              color: const Color(0xFF006C35).withValues(alpha: 0.55),
                               width: AppDimens.borderWidth,
                             ),
                           ),
@@ -221,7 +221,7 @@ class _SplashScreenState extends State<SplashScreen> {
                             children: [
                               const Icon(
                                 Icons.verified_user_rounded,
-                                color: AppColors.teal,
+                                color: Color(0xFF006C35),
                                 size: 15,
                               ),
                               const SizedBox(width: 8),

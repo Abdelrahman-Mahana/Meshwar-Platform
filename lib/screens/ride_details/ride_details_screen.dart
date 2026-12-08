@@ -212,7 +212,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${liveRide.pricePerSeat} ${isAr ? "ر.ق" : "QAR"}',
+                                  '${liveRide.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
                                   style: AppTypography.title(
                                     color: AppColors.navy,
                                   ).copyWith(
@@ -225,8 +225,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                             const SizedBox(height: 4),
                             Text(
                               isAr
-                                  ? 'المتبقي ${liveRide.remainingSeats} مقاعد متاحة${liveRide.acceptsParcels ? " · توصيل الطرود: ${liveRide.parcelPrice} ر.ق" : ""}'
-                                  : '${liveRide.remainingSeats} seats left${liveRide.acceptsParcels ? " · Parcels: ${liveRide.parcelPrice} QAR" : ""}',
+                                  ? 'المتبقي ${liveRide.remainingSeats} مقاعد متاحة${liveRide.acceptsParcels ? " · توصيل الطرود: ${liveRide.parcelPrice} ر.س" : ""}'
+                                  : '${liveRide.remainingSeats} seats left${liveRide.acceptsParcels ? " · Parcels: ${liveRide.parcelPrice} SAR" : ""}',
                               style: AppTypography.bodySmall(
                                 color: AppColors.textSecondary,
                               ).copyWith(
@@ -650,8 +650,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                           ),
                           Text(
                             isAr
-                                ? 'رسوم التوصيل: ${liveRide.parcelPrice} ر.ق · محمي بكود استلام وتسليم OTP'
-                                : 'Delivery fee: ${liveRide.parcelPrice} QAR · OTP-protected handover',
+                                ? 'رسوم التوصيل: ${liveRide.parcelPrice} ر.س · محمي بكود استلام وتسليم OTP'
+                                : 'Delivery fee: ${liveRide.parcelPrice} SAR · OTP-protected handover',
                             style: AppTypography.label(
                               color: AppColors.teal,
                             ).copyWith(fontWeight: FontWeight.w700),
@@ -737,8 +737,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
             ),
             label: Text(
               isAr
-                  ? 'أرسل طرداً / طلباً مع هذا المسافر (${liveRide.parcelPrice} ر.ق)'
-                  : 'Send a Parcel / Item with Traveler (${liveRide.parcelPrice} QAR)',
+                  ? 'أرسل طرداً / طلباً مع هذا المسافر (${liveRide.parcelPrice} ر.س)'
+                  : 'Send a Parcel / Item with Traveler (${liveRide.parcelPrice} SAR)',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -790,8 +790,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
     final seatBtn = MashwarButton(
       key: const ValueKey('ride_details_book_seat_btn'),
       text: isAr
-          ? 'حجز مقعد في الرحلة · ${liveRide.pricePerSeat} ر.ق'
-          : 'Book a Seat · ${liveRide.pricePerSeat} QAR',
+          ? 'حجز مقعد في الرحلة · ${liveRide.pricePerSeat} ر.س'
+          : 'Book a Seat · ${liveRide.pricePerSeat} SAR',
       onPressed: () {
         Navigator.of(context).push(
           MaterialPageRoute(

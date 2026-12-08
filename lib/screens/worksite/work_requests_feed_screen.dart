@@ -19,7 +19,7 @@ import 'work_request_details_screen.dart';
 /// Worksite Supply Open & Active Requests Feed (`Tab 2: Requests / الطلبات`).
 ///
 /// Provides instant search, supply category chips, role perspective pills,
-/// sort options, Qatar municipality/area, status/urgency, and QAR budget filters;
+/// sort options, Saudi Arabia municipality/area, status/urgency, and SAR budget filters;
 /// interactive request cards; shimmer loading skeleton; error retry; pull-to-refresh;
 /// and empty state.
 class WorkRequestsFeedScreen extends StatefulWidget {
@@ -39,13 +39,13 @@ class WorkRequestsFeedScreen extends StatefulWidget {
 class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
   static const List<String> _areaFilterOptions = [
     '',
-    'الدوحة',
-    'لوسيل',
+    'الرياض',
+    'جدة',
     'المنطقة الصناعية',
-    'الوكرة',
-    'الخور',
-    'الريان',
-    'مسيعيد',
+    'الخبر',
+    'الدمام',
+    'مكة المكرمة',
+    'الجبيل',
   ];
 
   static const List<int?> _budgetQarOptions = [
@@ -592,7 +592,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
           ),
           const SizedBox(height: 6),
 
-          // Row 3: Qatar Area filter chips
+          // Row 3: Saudi Arabia Area filter chips
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -679,7 +679,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                     padding: const EdgeInsetsDirectional.only(end: 6),
                     child: _buildCompactFilterPill(
                       key: ValueKey('feed_budget_$qar'),
-                      label: isAr ? '≤ $qar ر.ق' : '≤ $qar QAR',
+                      label: isAr ? '≤ $qar ر.س' : '≤ $qar SAR',
                       selected: selected,
                       onTap: () {
                         if (selected) {
@@ -940,8 +940,8 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                             ? 'جرّب تعديل أو مسح الفلاتر المختارة لعرض طلبات إضافية.'
                             : 'Try adjusting or clearing active filters to see more requests.')
                         : (isAr
-                            ? 'انشر أول طلب توريد لموقع عملك وسيظهر للمزودين المعتمدين في قطر.'
-                            : 'Publish a worksite supply request to reach approved providers across Qatar.'),
+                            ? 'انشر أول طلب توريد لموقع عملك وسيظهر للمزودين المعتمدين في السعودية.'
+                            : 'Publish a worksite supply request to reach approved providers across Saudi Arabia.'),
                     textAlign: TextAlign.center,
                     style: AppTypography.bodySecondary(
                       color: AppColors.textSecondary,

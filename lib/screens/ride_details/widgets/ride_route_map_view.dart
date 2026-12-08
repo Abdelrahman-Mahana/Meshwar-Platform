@@ -142,7 +142,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
     }).catchError((_) {});
   }
 
-  // Route metrics dynamically derived via Google Maps & Qatar Expressway calculations
+  // Route metrics dynamically derived via Google Maps & Saudi Expressway calculations
   String _distanceKm(bool isAr) {
     final km = _routeDetails.distanceKm.round();
     return isAr ? '$km كم' : '$km km';
@@ -1063,22 +1063,22 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
         _buildMilestoneItem(
           time: isAr ? '+15 دقيقة' : '+15 mins',
           title: isAr
-              ? 'محور لوسيل / بوابة الشمال'
-              : 'Lusail Expressway / North Gate',
+              ? 'محور طريق الملك فهد / الدرعية'
+              : 'King Fahd Rd / Diriyah Axis',
           location: isAr
-              ? 'مخرج لوسيل واستاد البيت السريع'
-              : 'Lusail & Al Bayt Express Exit',
+              ? 'مخرج كافد والدرعية السريع'
+              : 'KAFD & Diriyah Express Exit',
           icon: Icons.alt_route_rounded,
           iconColor: const Color(0xFF64748B),
         ),
         _buildMilestoneItem(
           time: isAr ? '+30 دقيقة' : '+30 mins',
           title: isAr
-              ? 'طريق الخور الساحلي السريع'
-              : 'Al Khor Coastal Highway',
+              ? 'طريق الرياض — الدمام السريع'
+              : 'Riyadh — Dammam Expressway',
           location: isAr
-              ? 'تقاطع سميسمة - مخرج الخور الجنوبي'
-              : 'Simaisma Interchange - South Al Khor Exit',
+              ? 'مخرج الجبيل والخبر السريع'
+              : 'Jubail & Khobar Express Exit',
           icon: Icons.toll_rounded,
           iconColor: const Color(0xFF64748B),
         ),
@@ -1233,7 +1233,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
   }
 }
 
-/// Accurate Vector Qatar Route Painter with animated cruising vehicle & bay coastline
+/// Accurate Vector Saudi Route Painter with animated cruising vehicle & corridor
 class _AccurateRouteMapPainter extends CustomPainter {
   final RoutePerspective perspective;
   final bool isSatellite;
@@ -1284,7 +1284,7 @@ class _AccurateRouteMapPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(w, y), gridPaint);
     }
 
-    // Lush Qatar urban greenery & park patches
+    // Lush Saudi urban greenery & park patches
     final parkPaint = Paint()
       ..color = isSatellite
           ? AppColors.teal.withValues(alpha: 0.14)
@@ -1298,7 +1298,7 @@ class _AccurateRouteMapPainter extends CustomPainter {
       parkPaint,
     );
 
-    // 2. Arabian Gulf Coastline & Doha Corniche Bay Filled Polygon
+    // 2. Arabian Gulf / Red Sea Coastline Filled Polygon
     final gulfWater = Path()
       ..moveTo(w * 0.56, 0)
       ..lineTo(w, 0)
@@ -1323,7 +1323,7 @@ class _AccurateRouteMapPainter extends CustomPainter {
         ..strokeWidth = 1.4,
     );
 
-    // 3. Secondary Qatari Road Connectors (Dual casing)
+    // 3. Secondary Saudi Road Connectors (Dual casing)
     final secPath1 = Path()
       ..moveTo(0, h * 0.42)
       ..cubicTo(w * 0.28, h * 0.36, w * 0.68, h * 0.66, w, h * 0.62);
@@ -1344,10 +1344,10 @@ class _AccurateRouteMapPainter extends CustomPainter {
         ..style = PaintingStyle.stroke,
     );
 
-    // 4. Main Highway Route Polyline (Qatar Coastal & Expressway corridor)
-    final startOffset = Offset(w * 0.16, h * 0.28);  // e.g. Doha / Msheireb
+    // 4. Main Highway Route Polyline (Saudi Highway & Expressway corridor)
+    final startOffset = Offset(w * 0.16, h * 0.28);  // e.g. Riyadh / KAFD
     final pickupOffset = Offset(w * 0.32, h * 0.39); // Passenger pickup spot
-    final waypoint1 = Offset(w * 0.51, h * 0.52);    // Lusail junction
+    final waypoint1 = Offset(w * 0.51, h * 0.52);    // Diriyah / Khobar junction
     final waypoint2 = Offset(w * 0.69, h * 0.65);    // Simaisma corridor
     final dropoffOffset = Offset(w * 0.84, h * 0.78); // Destination entrance / Dropoff
 
@@ -1476,7 +1476,7 @@ class _AccurateRouteMapPainter extends CustomPainter {
       );
       canvas.drawCircle(pickupOffset, 4.2, Paint()..color = AppColors.teal);
 
-      // Waypoint 1 (Lusail stop)
+      // Waypoint 1 (Midway stop)
       canvas.drawCircle(waypoint1, 5.5, Paint()..color = const Color(0xFF64748B));
       canvas.drawCircle(waypoint1, 2.2, Paint()..color = Colors.white);
 
@@ -1488,7 +1488,7 @@ class _AccurateRouteMapPainter extends CustomPainter {
 
     // 6. Clean Pill-Framed City Geographic Labels on Canvas
     _drawCityLabel(canvas, fromCity, Offset(startOffset.dx, startOffset.dy - 19), isSatellite, isOrigin: true);
-    _drawCityLabel(canvas, isAr ? 'لوسيل' : 'Lusail', Offset(waypoint1.dx + 12, waypoint1.dy - 14), isSatellite);
+    _drawCityLabel(canvas, isAr ? 'الدرعية' : 'Diriyah', Offset(waypoint1.dx + 12, waypoint1.dy - 14), isSatellite);
     _drawCityLabel(canvas, toCity, Offset(dropoffOffset.dx - 16, dropoffOffset.dy - 20), isSatellite, isDest: true);
   }
 

@@ -102,8 +102,8 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
     final override = EmergencySosSheet.debugUrlLauncher;
     if (override != null) {
       final messenger = ScaffoldMessenger.maybeOf(context);
-      final origin = '${ad.fromCity.trim()}, Qatar';
-      final dest = '${ad.toCity.trim()}, Qatar';
+      final origin = '${ad.fromCity.trim()}, Saudi Arabia';
+      final dest = '${ad.toCity.trim()}, Saudi Arabia';
       final buffer = StringBuffer(
         'https://www.google.com/maps/dir/?api=1'
         '&origin=${Uri.encodeComponent(origin)}'
@@ -111,7 +111,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
       );
       if (ad.stopoverCity != null && ad.stopoverCity!.trim().isNotEmpty) {
         buffer.write(
-          '&waypoints=${Uri.encodeComponent('${ad.stopoverCity!.trim()}, Qatar')}',
+          '&waypoints=${Uri.encodeComponent('${ad.stopoverCity!.trim()}, Saudi Arabia')}',
         );
       }
       buffer.write('&travelmode=driving');
@@ -273,15 +273,15 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                             child: Text(
                               currentAd.status == BoardAdStatus.completed
                                   ? (isAr
-                                      ? 'تم تنفيذ هذا الاتفاق بنجاح (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.ق).'
-                                      : 'This agreement has been completed (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} QAR).')
+                                      ? 'تم تنفيذ هذا الاتفاق بنجاح (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.س).'
+                                      : 'This agreement has been completed (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} SAR).')
                                   : isAuthor
                                       ? (isAr
-                                          ? 'تم التطابق مع ${currentAd.acceptedOffererName ?? "مقدم العرض"} (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.ق).'
-                                          : 'Matched with ${currentAd.acceptedOffererName ?? "provider"} (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} QAR).')
+                                          ? 'تم التطابق مع ${currentAd.acceptedOffererName ?? "مقدم العرض"} (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.س).'
+                                          : 'Matched with ${currentAd.acceptedOffererName ?? "provider"} (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} SAR).')
                                       : (isAr
-                                          ? 'تم قبول عرضك! (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.ق) من ${currentAd.authorName}.'
-                                          : 'Your offer was accepted! (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} QAR) by ${currentAd.authorName}.'),
+                                          ? 'تم قبول عرضك! (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.س) من ${currentAd.authorName}.'
+                                          : 'Your offer was accepted! (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} SAR) by ${currentAd.authorName}.'),
                               style: AppTypography.body(color: AppColors.navy)
                                   .copyWith(fontWeight: FontWeight.w700),
                             ),
@@ -528,8 +528,8 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           Expanded(
                             child: Text(
                               isAr
-                                  ? 'تم إرسال عرضك (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.ق) إلى ${currentAd.authorName} وبانتظار الموافقة.'
-                                  : 'Your offer (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} QAR) was sent to ${currentAd.authorName} and is awaiting approval.',
+                                  ? 'تم إرسال عرضك (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} ر.س) إلى ${currentAd.authorName} وبانتظار الموافقة.'
+                                  : 'Your offer (${currentAd.myOfferPrice ?? currentAd.priceOrBudget} SAR) was sent to ${currentAd.authorName} and is awaiting approval.',
                               style: AppTypography.body(color: AppColors.navy)
                                   .copyWith(fontWeight: FontWeight.w700),
                             ),
@@ -616,11 +616,11 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                       controller: _priceController,
                       label: currentAd.type == BoardAdType.parcelRequest
                           ? (isAr
-                              ? 'مكافأة التوصيل المقترحة (ر.ق)'
-                              : 'Proposed Delivery Fee (QAR)')
+                              ? 'مكافأة التوصيل المقترحة (ر.س)'
+                              : 'Proposed Delivery Fee (SAR)')
                           : (isAr
-                              ? 'سعرك المقترح (ر.ق)'
-                              : 'Your Proposed Price (QAR)'),
+                              ? 'سعرك المقترح (ر.س)'
+                              : 'Your Proposed Price (SAR)'),
                       hint: '${currentAd.priceOrBudget}',
                       errorText: _priceError,
                       keyboardType: TextInputType.number,
@@ -639,25 +639,25 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                         children: [
                           if (currentAd.priceOrBudget > 15) ...[
                             _buildQuickPriceChip(
-                              '-10 ${isAr ? "ر.ق" : "QAR"}',
+                              '-10 ${isAr ? "ر.س" : "SAR"}',
                               currentAd.priceOrBudget - 10,
                             ),
                             const SizedBox(width: 8),
                           ],
                           _buildQuickPriceChip(
                             isAr
-                                ? 'المعروض (${currentAd.priceOrBudget} ر.ق)'
+                                ? 'المعروض (${currentAd.priceOrBudget} ر.س)'
                                 : 'Listed (${currentAd.priceOrBudget})',
                             currentAd.priceOrBudget,
                           ),
                           const SizedBox(width: 8),
                           _buildQuickPriceChip(
-                            '+10 ${isAr ? "ر.ق" : "QAR"}',
+                            '+10 ${isAr ? "ر.س" : "SAR"}',
                             currentAd.priceOrBudget + 10,
                           ),
                           const SizedBox(width: 8),
                           _buildQuickPriceChip(
-                            '+20 ${isAr ? "ر.ق" : "QAR"}',
+                            '+20 ${isAr ? "ر.س" : "SAR"}',
                             currentAd.priceOrBudget + 20,
                           ),
                         ],
@@ -689,8 +689,8 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           Flexible(
                             child: Text(
                               isAr
-                                  ? 'نطاق مشاركة التكلفة العادل لهذا المسار: $minFair - $maxFair ر.ق'
-                                  : 'Fair cost-sharing range for this route: $minFair - $maxFair QAR',
+                                  ? 'نطاق مشاركة التكلفة العادل لهذا المسار: $minFair - $maxFair ر.س'
+                                  : 'Fair cost-sharing range for this route: $minFair - $maxFair SAR',
                               style: AppTypography.label(color: AppColors.teal)
                                   .copyWith(
                                 fontSize: 11,
@@ -778,8 +778,8 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                         if (price == null || price <= 0 || price > 50000) {
                           setState(() {
                             _priceError = isAr
-                                ? 'أدخل سعراً صحيحاً بين 1 و 50,000 ر.ق'
-                                : 'Please enter a valid price (1 - 50,000 QAR)';
+                                ? 'أدخل سعراً صحيحاً بين 1 و 50,000 ر.س'
+                                : 'Please enter a valid price (1 - 50,000 SAR)';
                           });
                           return;
                         }
@@ -813,8 +813,8 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                             SnackBar(
                               content: Text(
                                 isAr
-                                    ? 'تم إرسال عرضك ($price ر.ق) إلى ${currentAd.authorName} بنجاح'
-                                    : 'Offer ($price QAR) sent to ${currentAd.authorName}',
+                                    ? 'تم إرسال عرضك ($price ر.س) إلى ${currentAd.authorName} بنجاح'
+                                    : 'Offer ($price SAR) sent to ${currentAd.authorName}',
                               ),
                               backgroundColor: AppColors.teal,
                               behavior: SnackBarBehavior.floating,
@@ -1040,7 +1040,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
               ),
               const SizedBox(width: 8),
               Text(
-                '${ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
+                '${ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
                 style: AppTypography.title(color: AppColors.navy),
               ),
             ],
@@ -1062,7 +1062,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${ad.estimatedItemCost} ${isAr ? "ر.ق" : "QAR"}',
+                  '${ad.estimatedItemCost} ${isAr ? "ر.س" : "SAR"}',
                   style: AppTypography.body(color: AppColors.teal)
                       .copyWith(fontWeight: FontWeight.w700),
                 ),

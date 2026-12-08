@@ -160,12 +160,12 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
     final confirmPassword = _confirmPasswordController.text;
 
     if (rawPhone.isNotEmpty) {
-      final phoneErr = AuthProvider.validateQatarPhone(normalizedPhone);
-      if (phoneErr != null) {
+      final isValidSaudi = RegExp(r'^5[0-9]{8}$').hasMatch(normalizedPhone);
+      if (!isValidSaudi) {
         setState(() {
           _validationError = isAr
-              ? phoneErr
-              : 'Phone must be 8 digits starting with 3, 5, 6, or 7.';
+              ? 'يرجى إدخال رقم جوال سعودي صحيح (9 أرقام يبدأ بـ 5).'
+              : 'Phone must be 9 digits starting with 5 (e.g. 55 234 5678).';
         });
         return;
       }
@@ -523,7 +523,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         ],
                         style: AppTypography.body(),
                         decoration: _buildFieldDecoration(
-                          hintText: isAr ? 'م. فهد المري' : 'Alex Morgan',
+                          hintText: isAr ? 'م. فهد العتيبي' : 'Fahad Al-Otaibi',
                           prefixIcon: Icons.person_outline_rounded,
                         ),
                         onChanged: (_) {
@@ -552,7 +552,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           ],
                           style: AppTypography.body(),
                           decoration: _buildFieldDecoration(
-                            hintText: '55123456',
+                            hintText: '55 234 5678',
                             prefixIcon: Icons.phone_iphone_rounded,
                           ),
                           onChanged: (_) {
@@ -581,7 +581,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         ],
                         style: AppTypography.body(),
                         decoration: _buildFieldDecoration(
-                          hintText: 'name@mashwar.qa',
+                          hintText: 'name@mashwar.sa',
                           prefixIcon: Icons.mail_outline_rounded,
                         ),
                         onChanged: (_) {
@@ -687,7 +687,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         key: const ValueKey('email_dev_autofill_btn'),
                         onPressed: () {
                           setState(() {
-                            _emailController.text = 'engineer@mashwar.qa';
+                            _emailController.text = 'engineer@mashwar.sa';
                             _passwordController.text = 'pilot1234';
                             if (_isRegister) {
                               _fullNameController.text = 'م. فهد المري';

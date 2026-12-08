@@ -18,8 +18,8 @@ class MyAlertsScreen extends StatelessWidget {
   static const String _otherKey = '__other_custom_city__';
 
   void _showAddAlertSheet(BuildContext parentContext, bool isAr) {
-    String selectedFrom = 'الدوحة';
-    String selectedTo = 'الخور';
+    String selectedFrom = 'الرياض';
+    String selectedTo = 'الدمام';
     String dateRange = 'الأحد القادم · صباحاً';
     String category = 'ركاب';
     String? validationError;
@@ -28,14 +28,14 @@ class MyAlertsScreen extends StatelessWidget {
     final customToController = TextEditingController();
 
     final cities = [
-      'الدوحة',
-      'الريان',
-      'الوكرة',
-      'الخور',
-      'لوسيل',
-      'دخان',
-      'مسيعيد',
-      'أم صلال',
+      'الرياض',
+      'مكة المكرمة',
+      'الخبر',
+      'الدمام',
+      'جدة',
+      'الطائف',
+      'الجبيل',
+      'المدينة المنورة',
     ];
     final dates = [
       'غداً · صباحاً',
@@ -129,8 +129,8 @@ class MyAlertsScreen extends StatelessWidget {
                         },
                         decoration: InputDecoration(
                           hintText: isAr
-                              ? 'اكتب مدينة أو منطقة الانطلاق (مثال: رأس لفان)'
-                              : 'Enter custom departure city or hub (e.g. Ras Laffan)',
+                              ? 'اكتب مدينة أو منطقة الانطلاق (مثال: ينبع)'
+                              : 'Enter custom departure city or hub (e.g. Yanbu)',
                           filled: true,
                           fillColor: Colors.white,
                           contentPadding: const EdgeInsets.symmetric(
@@ -199,8 +199,8 @@ class MyAlertsScreen extends StatelessWidget {
                         },
                         decoration: InputDecoration(
                           hintText: isAr
-                              ? 'اكتب مدينة أو منطقة الوصول (مثال: مطار حمد الدولي)'
-                              : 'Enter custom destination city or hub (e.g. Hamad Airport)',
+                              ? 'اكتب مدينة أو منطقة الوصول (مثال: مطار الملك خالد الدولي)'
+                              : 'Enter custom destination city or hub (e.g. King Khalid Airport)',
                           filled: true,
                           fillColor: Colors.white,
                           contentPadding: const EdgeInsets.symmetric(

@@ -133,8 +133,8 @@ class DriverOnboardingScreen extends StatelessWidget {
                                   _buildStepRow(
                                     '1',
                                     isAr
-                                        ? 'وثّق بطاقتك القطرية QID ورخصتك'
-                                        : 'Verify Qatar ID & Driver License',
+                                        ? 'وثّق هويتك الوطنية / الإقامة National ID ورخصتك'
+                                        : 'Verify National ID / Iqama & Driver License',
                                   ),
                                   const Divider(
                                     height: 24,
@@ -456,7 +456,7 @@ class _DriverVerificationStepsScreenState
       final rawGov = auth?.user.governorate?.trim() ?? '';
       final governorate = rawGov.isNotEmpty
           ? rawGov.substring(0, rawGov.length > 50 ? 50 : rawGov.length)
-          : 'الدوحة';
+          : 'الرياض';
       final nationalId = auth?.user.nationalId?.trim() ?? '';
 
       // Single canonical document driver_verifications/{uid} (no duplicate docs)
@@ -532,7 +532,7 @@ class _DriverVerificationStepsScreenState
     String nextStepLabel;
     if (!qidDone) {
       nextStepLabel =
-          isAr ? 'ابدأ: توثيق البطاقة القطرية (QID)' : 'Next: Verify Qatar ID (QID)';
+          isAr ? 'ابدأ: توثيق الهوية الوطنية / الإقامة' : 'Next: Verify National ID / Iqama';
       nextStepAction = () async {
         await Navigator.of(context).push(
           MaterialPageRoute(
@@ -659,8 +659,8 @@ class _DriverVerificationStepsScreenState
                                 children: [
                                   _buildStepTile(
                                     isAr
-                                        ? 'البطاقة الشخصية القطرية (QID)'
-                                        : 'Qatar ID (QID)',
+                                        ? 'الهوية الوطنية / الإقامة'
+                                        : 'National ID / Iqama',
                                     isDone: qidDone,
                                     isAr: isAr,
                                     onTap: () async {
@@ -876,7 +876,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
   final TextEditingController _colorController =
       TextEditingController(text: 'أبيض لؤلؤي');
   final TextEditingController _plateController =
-      TextEditingController(text: 'قطر 482910');
+      TextEditingController(text: 'السعودية 482910');
 
   String _selectedModelPreset = 'تويوتا كامري 2024';
   String _selectedColorPreset = 'أبيض لؤلؤي';
@@ -1320,15 +1320,15 @@ class DriverStatusScreen extends StatelessWidget {
         primaryBtnText = isAr ? 'تواصل مع الدعم' : 'Contact Support';
         onPrimary = () async {
           final messenger = ScaffoldMessenger.maybeOf(context);
-          final uri = Uri(scheme: 'tel', path: '+97444009999');
+          final uri = Uri(scheme: 'tel', path: '+96644009999');
           final ok = await launchMashwarExternalUri(uri);
           if (!ok) {
             messenger?.showSnackBar(
               SnackBar(
                 content: Text(
                   isAr
-                      ? 'تواصل مع دعم مشوار على +974 4400 9999'
-                      : 'Contact MASHWAR support at +974 4400 9999',
+                      ? 'تواصل مع دعم مشوار على +966 4400 9999'
+                      : 'Contact MASHWAR support at +966 4400 9999',
                 ),
                 backgroundColor: AppColors.navy,
               ),

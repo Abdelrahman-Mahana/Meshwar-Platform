@@ -536,7 +536,7 @@ class ServiceUnavailableScreen extends StatelessWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: AppColors.qatarMaroon.withValues(alpha: 0.22),
+                    color: const Color(0xFF006C35).withValues(alpha: 0.24),
                   ),
                   boxShadow: [
                     BoxShadow(

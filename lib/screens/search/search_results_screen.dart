@@ -444,7 +444,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                       ),
                       const SizedBox(width: 3),
                       Text(
-                        isAr ? 'ر.ق' : 'QAR',
+                        isAr ? 'ر.س' : 'SAR',
                         style: AppTypography.label(color: AppColors.navy),
                       ),
                     ],
@@ -632,8 +632,8 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           Flexible(
                             child: Text(
                               isAr
-                                  ? 'يقبل توصيل طرود (${ride.parcelPrice} ر.ق)'
-                                  : 'Parcels OK (${ride.parcelPrice} QAR)',
+                                  ? 'يقبل توصيل طرود (${ride.parcelPrice} ر.س)'
+                                  : 'Parcels OK (${ride.parcelPrice} SAR)',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.label(color: AppColors.navy)
@@ -705,8 +705,8 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 onPressed: () {
                   alerts.addAlert(
                     fromCity:
-                        rides.fromCity.isNotEmpty ? rides.fromCity : 'الدوحة',
-                    toCity: rides.toCity.isNotEmpty ? rides.toCity : 'لوسيل',
+                        rides.fromCity.isNotEmpty ? rides.fromCity : 'الرياض',
+                    toCity: rides.toCity.isNotEmpty ? rides.toCity : 'جدة',
                     dateRange: rides.date,
                     category: rides.rideMode == RideMode.seats
                         ? (isAr ? 'مقاعد' : 'Seats')

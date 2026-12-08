@@ -78,7 +78,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
           ? corridor.municipalityAr.trim()
           : (corridor.municipalityEn.trim().isNotEmpty
               ? corridor.municipalityEn.trim()
-              : 'قطر');
+              : 'السعودية');
       for (final city in [corridor.fromCityAr.trim(), corridor.toCityAr.trim()]) {
         if (city.isEmpty) continue;
         if (!existingNames.contains(city.toLowerCase())) {
@@ -107,7 +107,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
       final entry = GoogleMapsService.resolveHubEntry(loc.name);
       if (entry != null) {
         _geoMetaByName[loc.name] = LocationSearchResult(
-          placeId: 'qa_${entry.id}',
+          placeId: 'sa_${entry.id}',
           mainText: loc.name,
           secondaryText: entry.govAr,
           latitude: entry.lat,
@@ -487,13 +487,13 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     const SizedBox(width: 8),
                     _buildLandmarkChip(
                       isAr
-                          ? 'محطة مترو الدوحة (الريل)'
-                          : 'Doha Metro (Qatar Rail)',
+                          ? 'محطة مترو الرياض'
+                          : 'Riyadh Metro Station',
                       Icons.directions_subway_outlined,
                     ),
                     const SizedBox(width: 8),
                     _buildLandmarkChip(
-                      isAr ? 'مطار حمد الدولي' : 'Hamad Int\'l Airport',
+                      isAr ? 'مطار الملك خالد الدولي' : 'Hamad Int\'l Airport',
                       Icons.flight_takeoff_rounded,
                     ),
                     const SizedBox(width: 8),
@@ -698,7 +698,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        isAr ? 'دليل قطر والخليج' : 'Qatar & GCC Directory',
+                        isAr ? 'دليل السعودية والخليج' : 'Saudi Arabia & GCC Directory',
                         style: AppTypography.label(color: AppColors.teal)
                             .copyWith(
                           fontSize: 10.5,

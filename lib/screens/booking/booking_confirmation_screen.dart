@@ -67,12 +67,12 @@ class BookingConfirmationScreen extends StatelessWidget {
     final trimmed = rawPhone.trim();
     final digits = trimmed.replaceAll(RegExp(r'[^0-9+]'), '');
     if (digits.startsWith('+')) return digits;
-    if (digits.length == 8) return '+974$digits';
-    return digits.isNotEmpty ? digits : '+97444009999';
+    if (digits.length == 8) return '+966$digits';
+    return digits.isNotEmpty ? digits : '+96644009999';
   }
 
   static Uri buildPickupDirectionsUri(RideModel ride) {
-    final pickupQuery = '${ride.pickupPoint}, ${ride.fromCity}, Qatar';
+    final pickupQuery = '${ride.pickupPoint}, ${ride.fromCity}, Saudi Arabia';
     return Uri.parse(
       'https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeComponent(pickupQuery)}&travelmode=driving',
     );
@@ -462,7 +462,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                           ),
                           _buildRow(
                             isAr ? 'الإجمالي' : 'Total Price',
-                            '$effectiveTotal ${isAr ? "ر.ق" : "QAR"}',
+                            '$effectiveTotal ${isAr ? "ر.س" : "SAR"}',
                             isBold: true,
                           ),
                         ],
@@ -661,7 +661,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                     const Divider(height: 20, color: AppColors.slateBorder),
                     _buildRow(
                       isAr ? 'الإجمالي' : 'Total Price',
-                      '$effectiveTotal ${isAr ? "ر.ق" : "QAR"}',
+                      '$effectiveTotal ${isAr ? "ر.س" : "SAR"}',
                       isBold: true,
                     ),
                     const SizedBox(height: AppDimens.space20),

@@ -23,7 +23,7 @@ class RateTripScreen extends StatefulWidget {
     super.key,
     this.rideId,
     this.driverName = 'جاسم الكواري',
-    this.route = 'الدوحة ← الخور',
+    this.route = 'الرياض ← الدمام',
     this.isParcel = false,
     this.isVerified = false,
   });
@@ -349,7 +349,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                                   child: Text(
                                     tip == 0
                                         ? (isAr ? 'بدون' : 'None')
-                                        : '$tip ${isAr ? "ر.ق" : "QAR"}',
+                                        : '$tip ${isAr ? "ر.س" : "SAR"}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.label(

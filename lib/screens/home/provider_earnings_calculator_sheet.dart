@@ -103,7 +103,7 @@ class _DriverEarningsCalculatorCardState
   String _formatQar(double value, bool isAr) {
     final isWhole = (value - value.roundToDouble()).abs() < 0.01;
     final formatted = isWhole ? value.round().toString() : value.toStringAsFixed(2);
-    return isAr ? '$formatted ر.ق' : '$formatted QAR';
+    return isAr ? '$formatted ر.س' : '$formatted SAR';
   }
 
   @override
@@ -122,7 +122,7 @@ class _DriverEarningsCalculatorCardState
     final corridorText = (widget.corridorLabel != null &&
             widget.corridorLabel!.trim().isNotEmpty)
         ? widget.corridorLabel!.trim()
-        : (isAr ? 'الدوحة ← لوسيل / الخور' : 'Doha → Lusail / Al Khor');
+        : (isAr ? 'الرياض ← جدة / الدمام' : 'Riyadh → Jeddah / Dammam');
 
     return Container(
       key: const ValueKey('driver_earnings_calculator_card'),
@@ -189,7 +189,7 @@ class _DriverEarningsCalculatorCardState
                     Text(
                       isAr
                           ? 'احسب صافي دخلك المتوقع من دمج الركاب والطرود والتوريد · $corridorText'
-                          : 'Estimate net QAR earnings combining seats, parcels & supply · $corridorText',
+                          : 'Estimate net SAR earnings combining seats, parcels & supply · $corridorText',
                       style: AppTypography.bodySmall(color: AppTheme.gulfSlate)
                           .copyWith(fontSize: 12),
                     ),
@@ -207,8 +207,8 @@ class _DriverEarningsCalculatorCardState
             accentSurface: AppTheme.gulfNavySurface,
             title: isAr ? 'الركاب (مقاعد مشتركة)' : 'Passengers (Shared Seats)',
             subtitle: isAr
-                ? '${widget.passengerPrice.round()} ر.ق / مقعد · رسوم المنصة 11%'
-                : '${widget.passengerPrice.round()} QAR / seat · 11% platform fee',
+                ? '${widget.passengerPrice.round()} ر.س / مقعد · رسوم المنصة 11%'
+                : '${widget.passengerPrice.round()} SAR / seat · 11% platform fee',
             valueLabel: '$_passengers',
             minusKey: const ValueKey('calc_passengers_minus'),
             plusKey: const ValueKey('calc_passengers_plus'),
@@ -224,8 +224,8 @@ class _DriverEarningsCalculatorCardState
             accentSurface: AppTheme.gulfTealSurface,
             title: isAr ? 'طرود على الطريق' : 'Route Parcels',
             subtitle: isAr
-                ? '${widget.parcelPrice.round()} ر.ق / طرد · رسوم المنصة 18%'
-                : '${widget.parcelPrice.round()} QAR / parcel · 18% platform fee',
+                ? '${widget.parcelPrice.round()} ر.س / طرد · رسوم المنصة 18%'
+                : '${widget.parcelPrice.round()} SAR / parcel · 18% platform fee',
             valueLabel: '$_parcels',
             minusKey: const ValueKey('calc_parcels_minus'),
             plusKey: const ValueKey('calc_parcels_plus'),
@@ -241,8 +241,8 @@ class _DriverEarningsCalculatorCardState
             accentSurface: AppTheme.gulfAmberSurface,
             title: isAr ? 'طلبات توريد ومشتريات' : 'Supply Orders',
             subtitle: isAr
-                ? '${widget.supplyPrice.round()} ر.ق / طلب · رسوم المنصة 18%'
-                : '${widget.supplyPrice.round()} QAR / order · 18% platform fee',
+                ? '${widget.supplyPrice.round()} ر.س / طلب · رسوم المنصة 18%'
+                : '${widget.supplyPrice.round()} SAR / order · 18% platform fee',
             valueLabel: '$_supplyOrders',
             minusKey: const ValueKey('calc_supply_minus'),
             plusKey: const ValueKey('calc_supply_plus'),
@@ -259,8 +259,8 @@ class _DriverEarningsCalculatorCardState
             title: isAr ? 'مصاريف إضافية (وقود / توقف)' : 'Extra Expenses (Fuel / Stops)',
             subtitle: isAr ? 'تُخصم لتقدير الصافي الواقعي' : 'Deducted for realistic net estimate',
             valueLabel: isAr
-                ? '${_extraExpenses.round()} ر.ق'
-                : '${_extraExpenses.round()} QAR',
+                ? '${_extraExpenses.round()} ر.س'
+                : '${_extraExpenses.round()} SAR',
             minusKey: const ValueKey('calc_expenses_minus'),
             plusKey: const ValueKey('calc_expenses_plus'),
             canDecrement: _extraExpenses >= 5,

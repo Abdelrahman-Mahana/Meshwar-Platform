@@ -142,8 +142,8 @@ class NotificationPermissionScreen extends StatelessWidget {
                                       iconBg: AppColors.cobaltSurface,
                                       iconColor: AppColors.navy,
                                       title: isAr
-                                          ? 'تم تأكيد مقعدك على مسار الدوحة ← لوسيل'
-                                          : 'Seat confirmed on Doha → Lusail trip',
+                                          ? 'تم تأكيد مقعدك على مسار الرياض ← جدة'
+                                          : 'Seat confirmed on Riyadh → Jeddah trip',
                                       subtitle: isAr
                                           ? 'بطاقة الصعود ورمز QR جاهزان للعرض'
                                           : 'Boarding pass & QR code ready',
@@ -155,7 +155,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                                       iconBg: AppColors.slateBg,
                                       iconColor: AppColors.navy,
                                       title: isAr
-                                          ? 'تم إرفاق فاتورة الشراء لموقع لوسيل'
+                                          ? 'تم إرفاق فاتورة الشراء لموقع جدة'
                                           : 'Store purchase receipt attached',
                                       subtitle: isAr
                                           ? 'راجع الفاتورة قبل التحرك للتسليم'
