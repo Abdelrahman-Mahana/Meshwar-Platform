@@ -7,6 +7,7 @@ import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
+import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
@@ -245,9 +246,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                CustomPaint(
-                  size: Size(isCompact ? 46 : 54, isCompact ? 54 : 64),
-                  painter: _WelcomePinLogoPainter(isDark: isDark),
+                MashwarPinIcon(
+                  size: isCompact ? 50 : 60,
+                  isLight: isDark,
                 ),
                 SizedBox(width: isCompact ? 10 : 14),
                 Column(
@@ -941,59 +942,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       textAlign: TextAlign.center,
     );
   }
-}
-
-/// Background-free MASHWAR pin logo matching the Saudi executive brand mark:
-/// deep navy circular ring, center dot, and warm Saudi gold teardrop tail.
-class _WelcomePinLogoPainter extends CustomPainter {
-  const _WelcomePinLogoPainter({required this.isDark});
-
-  final bool isDark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final center = Offset(w * 0.5, h * 0.37);
-    final outerRadius = w * 0.44;
-    final innerRadius = w * 0.21;
-
-    // Outer deep navy ring (white in dark mode)
-    final ringPaint = Paint()
-      ..color = isDark ? Colors.white : const Color(0xFF0D2440)
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-
-    final ringPath = Path()
-      ..addOval(Rect.fromCircle(center: center, radius: outerRadius))
-      ..addOval(Rect.fromCircle(center: center, radius: innerRadius))
-      ..fillType = PathFillType.evenOdd;
-    canvas.drawPath(ringPath, ringPaint);
-
-    // Subtle center dot inside ring
-    final dotPaint = Paint()
-      ..color = isDark ? Colors.white : const Color(0xFF0D2440)
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-    canvas.drawCircle(center, w * 0.052, dotPaint);
-
-    // Warm Saudi gold teardrop tail curving down-left
-    final goldPaint = Paint()
-      ..color = const Color(0xFFF5A524)
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-
-    final tail = Path()
-      ..moveTo(w * 0.41, h * 0.52)
-      ..quadraticBezierTo(w * 0.46, h * 0.80, w * 0.33, h * 0.96)
-      ..quadraticBezierTo(w * 0.62, h * 0.84, w * 0.59, h * 0.52)
-      ..close();
-    canvas.drawPath(tail, goldPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _WelcomePinLogoPainter oldDelegate) =>
-      oldDelegate.isDark != isDark;
 }
 
 /// Paints the full Saudi executive backdrop:
