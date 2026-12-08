@@ -1021,6 +1021,72 @@
         return fallback;
       }
 
+      var LEGACY_QATAR_CITY_MAP = [
+        {
+          patterns: ['الدوحة', 'الدوحه', 'doha'],
+          ar: 'الرياض',
+          en: 'Riyadh',
+          lat: 24.7136,
+          lng: 46.6753
+        },
+        {
+          patterns: ['لوسيل', 'lusail'],
+          ar: 'كافد',
+          en: 'KAFD',
+          lat: 24.7648,
+          lng: 46.6406
+        },
+        {
+          patterns: ['الخور', 'al khor', 'al-khor', 'alkhor'],
+          ar: 'الدمام',
+          en: 'Dammam',
+          lat: 26.4207,
+          lng: 50.0888
+        },
+        {
+          patterns: ['الوكرة', 'الوكره', 'al wakrah', 'al-wakrah', 'al wakra', 'wakrah'],
+          ar: 'الخبر',
+          en: 'Al Khobar',
+          lat: 26.2172,
+          lng: 50.1971
+        },
+        {
+          patterns: ['الريان', 'al rayyan', 'al-rayyan'],
+          ar: 'جدة',
+          en: 'Jeddah',
+          lat: 21.4858,
+          lng: 39.1925
+        }
+      ];
+
+      function matchLegacyQatarCity(rawName) {
+        if (typeof rawName !== 'string') return null;
+        var normalized = rawName.trim().toLowerCase();
+        if (!normalized) return null;
+        for (var i = 0; i < LEGACY_QATAR_CITY_MAP.length; i++) {
+          var entry = LEGACY_QATAR_CITY_MAP[i];
+          for (var j = 0; j < entry.patterns.length; j++) {
+            if (normalized.indexOf(entry.patterns[j]) >= 0) {
+              return entry;
+            }
+          }
+        }
+        return null;
+      }
+
+      function normalizeLegacyQatarPoint(name, lat, lng) {
+        var matched = matchLegacyQatarCity(name);
+        if (!matched) {
+          return { name: name, lat: lat, lng: lng, normalized: false };
+        }
+        return {
+          name: isAr ? matched.ar : matched.en,
+          lat: matched.lat,
+          lng: matched.lng,
+          normalized: true
+        };
+      }
+
       var olat = parseNumAny(['fromLat', 'olat'], 24.7136);
       var olng = parseNumAny(['fromLng', 'olng'], 46.6753);
       var dlat = parseNumAny(['toLat', 'dlat'], 26.4207);
@@ -1032,15 +1098,43 @@
       var slngRaw = parseNumAny(['stopLng', 'slng'], NaN);
       var hasStopover = Number.isFinite(slatRaw) && Number.isFinite(slngRaw);
 
-      var oname = parseStrAny(['fromName', 'oname'], isAr ? 'الرياض' : 'Riyadh');
-      var dname = parseStrAny(['toName', 'dname'], isAr ? 'الدمام' : 'Dammam');
+      var oname = parseStrAny(['fromName', 'oname', 'origin'], isAr ? 'الرياض' : 'Riyadh');
+      var dname = parseStrAny(['toName', 'dname', 'destination'], isAr ? 'الدمام' : 'Dammam');
       var sname = parseStrAny(['stopName', 'sname'], isAr ? 'نقطة توقف' : 'Stopover');
-      var pname = parseStrAny(['placeName', 'pname', 'fromName', 'oname'], oname || (isAr ? 'الرياض' : 'Riyadh'));
+      var pname = parseStrAny(['placeName', 'pname', 'fromName', 'oname', 'origin'], oname || (isAr ? 'الرياض' : 'Riyadh'));
 
       var distParam = parseNumAny(['dist', 'distanceKm'], NaN);
       var etaRaw = parseNumAny(['eta', 'durationMinutes'], NaN);
       var etaParam = Number.isFinite(etaRaw) ? Math.round(etaRaw) : NaN;
       var hwyParam = parseStrAny(['hwy', 'highway'], '');
+
+      var normOrigin = normalizeLegacyQatarPoint(oname, olat, olng);
+      oname = normOrigin.name;
+      olat = normOrigin.lat;
+      olng = normOrigin.lng;
+
+      var normDest = normalizeLegacyQatarPoint(dname, dlat, dlng);
+      dname = normDest.name;
+      dlat = normDest.lat;
+      dlng = normDest.lng;
+
+      var normPlace = normalizeLegacyQatarPoint(pname, plat, plng);
+      pname = normPlace.name;
+      plat = normPlace.lat;
+      plng = normPlace.lng;
+
+      if (hasStopover) {
+        var normStop = normalizeLegacyQatarPoint(sname, slatRaw, slngRaw);
+        sname = normStop.name;
+        slatRaw = normStop.lat;
+        slngRaw = normStop.lng;
+      }
+
+      if (normOrigin.normalized || normDest.normalized) {
+        distParam = NaN;
+        etaParam = NaN;
+        hwyParam = '';
+      }
 
       var isSameCoord = Math.abs(olat - dlat) < 0.00025 && Math.abs(olng - dlng) < 0.00025;
       if (isSameCoord && mode !== 'place') {
@@ -1184,6 +1278,12 @@
         return (prevDeg + delta * alpha + 360) % 360;
       }
 
+      function isWithinSaudiBounds(lat, lng) {
+        return Number.isFinite(lat) && Number.isFinite(lng) &&
+          lat >= 16.0 && lat <= 33.0 &&
+          lng >= 34.0 && lng <= 56.0;
+      }
+
       function resolveNearestSaudiHub(lat, lng) {
         var best = SAUDI_HUBS[0];
         var bestDist = Infinity;
@@ -1240,10 +1340,12 @@
       // Track manual panning so auto-fit or GPS follow never fights user drag
       var userManuallyMoved = false;
       var gpsState = 'idle'; // 'idle' | 'following' | 'manual'
+      var gpsUserInitiated = false;
       map.on('dragstart', function () {
         userManuallyMoved = true;
         if (gpsState === 'following') {
           gpsState = 'manual';
+          gpsUserInitiated = false;
           updateGpsButtonUI();
         }
       });
@@ -1501,6 +1603,7 @@
 
       function checkOffRouteAndReroute(lat, lng) {
         if (!navMode || !isRouteMode || !activeRouteCoords || activeRouteCoords.length < 2) return;
+        if (!isWithinSaudiBounds(lat, lng)) return;
         var now = Date.now();
         if (now - lastRerouteTs < 10000) return;
         var distM = minDistanceToPolylineMeters(lat, lng, activeRouteCoords);
@@ -1549,12 +1652,21 @@
           speedMps: speedMps
         };
 
+        var inSaudiBounds = isWithinSaudiBounds(lat, lng);
         ensureGpsLayers(lat, lng, accuracyM);
 
         if (gpsState === 'following') {
-          map.setView([lat, lng], Math.max(map.getZoom(), 14.5), { animate: true, duration: 0.45 });
-        }
-        if (notifyToast) {
+          if (inSaudiBounds || gpsUserInitiated) {
+            map.setView([lat, lng], Math.max(map.getZoom(), 14.5), { animate: true, duration: 0.45 });
+            if (notifyToast) {
+              showToast(TEXT.gpsLocatedToast);
+            }
+          } else {
+            // Keep Saudi route corridor cleanly visible when auto-GPS fix is outside Saudi Arabia
+            gpsState = 'manual';
+            updateGpsButtonUI();
+          }
+        } else if (notifyToast && (inSaudiBounds || gpsUserInitiated)) {
           showToast(TEXT.gpsLocatedToast);
         }
 
@@ -1565,6 +1677,7 @@
           accuracyM: accuracyM,
           headingDeg: Number.isFinite(smoothedHeadingDeg) ? Math.round(smoothedHeadingDeg) : null,
           speedMps: speedMps,
+          inSaudiBounds: inSaudiBounds,
           status: 'tracking'
         });
 
@@ -1574,6 +1687,7 @@
       function onGpsFailure(err, userInitiated) {
         var status = (err && err.code === 1) ? 'denied' : 'unavailable';
         gpsState = 'idle';
+        gpsUserInitiated = false;
         updateGpsButtonUI();
         if (userInitiated) {
           showToast(TEXT.gpsDeniedToast);
@@ -1601,13 +1715,19 @@
           onGpsFailure({ code: 2 }, userInitiated);
           return;
         }
+        gpsUserInitiated = !!userInitiated;
         gpsState = 'following';
         updateGpsButtonUI();
 
         if (lastGpsFix) {
-          map.setView([lastGpsFix.lat, lastGpsFix.lng], Math.max(map.getZoom(), 15), { animate: true, duration: 0.45 });
-          if (userInitiated) {
-            showToast(TEXT.gpsLocatedToast);
+          if (gpsUserInitiated || isWithinSaudiBounds(lastGpsFix.lat, lastGpsFix.lng)) {
+            map.setView([lastGpsFix.lat, lastGpsFix.lng], Math.max(map.getZoom(), 15), { animate: true, duration: 0.45 });
+            if (userInitiated) {
+              showToast(TEXT.gpsLocatedToast);
+            }
+          } else {
+            gpsState = 'manual';
+            updateGpsButtonUI();
           }
         }
 
@@ -2531,6 +2651,7 @@
       document.getElementById('btnLocate').addEventListener('click', function () {
         if (gpsState === 'following') {
           gpsState = 'manual';
+          gpsUserInitiated = false;
           updateGpsButtonUI();
         } else {
           startGpsTracking(true);
@@ -2539,6 +2660,11 @@
 
       document.getElementById('btnRecenter').addEventListener('click', function () {
         userManuallyMoved = false;
+        if (gpsState === 'following') {
+          gpsState = 'manual';
+          gpsUserInitiated = false;
+          updateGpsButtonUI();
+        }
         fitFullRoute(true);
       });
 
@@ -2591,6 +2717,11 @@
           }
         } else if (cmd === 'fit_route') {
           userManuallyMoved = false;
+          if (gpsState === 'following') {
+            gpsState = 'manual';
+            gpsUserInitiated = false;
+            updateGpsButtonUI();
+          }
           fitFullRoute(true);
         } else if (cmd === 'set_route') {
           if (typeof p.mode === 'string' && validModes.indexOf(p.mode) >= 0) {
@@ -2602,8 +2733,16 @@
           if (typeof p.toLng === 'number' && Number.isFinite(p.toLng)) dlng = p.toLng;
           if (typeof p.placeLat === 'number' && Number.isFinite(p.placeLat)) plat = p.placeLat;
           if (typeof p.placeLng === 'number' && Number.isFinite(p.placeLng)) plng = p.placeLng;
-          if (typeof p.fromName === 'string' && p.fromName.trim()) oname = p.fromName.trim();
-          if (typeof p.toName === 'string' && p.toName.trim()) dname = p.toName.trim();
+          if (typeof p.fromName === 'string' && p.fromName.trim()) {
+            oname = p.fromName.trim();
+          } else if (typeof p.origin === 'string' && p.origin.trim()) {
+            oname = p.origin.trim();
+          }
+          if (typeof p.toName === 'string' && p.toName.trim()) {
+            dname = p.toName.trim();
+          } else if (typeof p.destination === 'string' && p.destination.trim()) {
+            dname = p.destination.trim();
+          }
           if (typeof p.placeName === 'string' && p.placeName.trim()) pname = p.placeName.trim();
           if (typeof p.stopLat === 'number' && typeof p.stopLng === 'number') {
             slatRaw = p.stopLat;
@@ -2618,6 +2757,34 @@
           distParam = typeof p.dist === 'number' && Number.isFinite(p.dist) ? p.dist : NaN;
           etaParam = typeof p.eta === 'number' && Number.isFinite(p.eta) ? Math.round(p.eta) : NaN;
           hwyParam = typeof p.hwy === 'string' ? p.hwy.trim() : '';
+
+          var msgOrigin = normalizeLegacyQatarPoint(oname, olat, olng);
+          oname = msgOrigin.name;
+          olat = msgOrigin.lat;
+          olng = msgOrigin.lng;
+
+          var msgDest = normalizeLegacyQatarPoint(dname, dlat, dlng);
+          dname = msgDest.name;
+          dlat = msgDest.lat;
+          dlng = msgDest.lng;
+
+          var msgPlace = normalizeLegacyQatarPoint(pname, plat, plng);
+          pname = msgPlace.name;
+          plat = msgPlace.lat;
+          plng = msgPlace.lng;
+
+          if (hasStopover) {
+            var msgStop = normalizeLegacyQatarPoint(sname, slatRaw, slngRaw);
+            sname = msgStop.name;
+            slatRaw = msgStop.lat;
+            slngRaw = msgStop.lng;
+          }
+
+          if (msgOrigin.normalized || msgDest.normalized) {
+            distParam = NaN;
+            etaParam = NaN;
+            hwyParam = '';
+          }
 
           var same = Math.abs(olat - dlat) < 0.00025 && Math.abs(olng - dlng) < 0.00025;
           if (same && mode !== 'place') {
