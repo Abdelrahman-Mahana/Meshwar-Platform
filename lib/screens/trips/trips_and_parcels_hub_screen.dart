@@ -506,30 +506,60 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           ]);
                         },
                         child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
+                          duration: const Duration(milliseconds: 260),
                           switchInCurve: Curves.easeOutCubic,
                           switchOutCurve: Curves.easeInCubic,
                           child: _tabIndex == 0
-                              ? _buildTripsFeed(
-                                  key: const ValueKey('hub_trips_feed_view'),
-                                  trips: availableTrips,
+                              ? (rides.isLoading && availableTrips.isEmpty
+                                  ? MashwarListSkeleton(
+                                      key: const ValueKey(
+                                        'hub_trips_loading_skeleton',
+                                      ),
+                                      count: 4,
+                                      padding: EdgeInsets.fromLTRB(
+                                        hPad,
+                                        14,
+                                        hPad,
+                                        88,
+                                      ),
+                                    )
+                                  : _buildTripsFeed(
+                                      key: const ValueKey(
+                                        'hub_trips_feed_view',
+                                      ),
+                                      trips: availableTrips,
+                                      rides: rides,
+                                      board: board,
+                                      hasRoute: hasRoute,
+                                      isAr: isAr,
+                                      isWide: isWide,
+                                      hPad: hPad,
+                                    ))
+                              : (board.isLoading && routeRequests.isEmpty
+                                  ? MashwarListSkeleton(
+                                      key: const ValueKey(
+                                        'hub_requests_loading_skeleton',
+                                      ),
+                                      count: 4,
+                                      padding: EdgeInsets.fromLTRB(
+                                        hPad,
+                                        14,
+                                        hPad,
+                                        88,
+                                      ),
+                                    )
+                                  : _buildRequestsFeed(
+                                      key: const ValueKey(
+                                        'hub_requests_feed_view',
+                                      ),
+                                      requests: routeRequests,
                                   rides: rides,
                                   board: board,
                                   hasRoute: hasRoute,
                                   isAr: isAr,
-                                  isWide: isWide,
-                                  hPad: hPad,
-                                )
-                              : _buildRequestsFeed(
-                                  key: const ValueKey('hub_requests_feed_view'),
-                                  requests: routeRequests,
-                                  rides: rides,
-                                  board: board,
-                                  hasRoute: hasRoute,
-                                  isAr: isAr,
-                                  isWide: isWide,
-                                  hPad: hPad,
-                                ),
+                                      isWide: isWide,
+                                      hPad: hPad,
+                                    )),
                         ),
                       ),
                     ),

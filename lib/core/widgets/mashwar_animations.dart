@@ -3,6 +3,8 @@ import '../../data/models/worksite_models.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_typography.dart';
 
+export 'mashwar_skeleton.dart';
+
 /// Returns `true` during live runtime (Web, Android, iOS, Desktop) and `false`
 /// inside widget tests (`TestWidgetsFlutterBinding`) unless [forceAnimate] is `true`,
 /// allowing smooth 60fps continuous map animations without stalling `pumpAndSettle()`.
@@ -1306,105 +1308,6 @@ class _FamilyCommutePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _FamilyCommutePainter oldDelegate) => false;
-}
-
-/// Deterministic test-safe shimmer skeleton placeholder.
-///
-/// Sweeps a smooth highlight gradient during live runtime and renders a static
-/// container during widget tests (`mashwarShouldAnimateContinuous() == false`)
-/// or when platform reduced-motion is active so `pumpAndSettle()` never hangs.
-class MashwarShimmerBox extends StatefulWidget {
-  const MashwarShimmerBox({
-    super.key,
-    this.width,
-    required this.height,
-    this.borderRadius = 10,
-    this.baseColor,
-    this.highlightColor,
-  });
-
-  final double? width;
-  final double height;
-  final double borderRadius;
-  final Color? baseColor;
-  final Color? highlightColor;
-
-  @override
-  State<MashwarShimmerBox> createState() => _MashwarShimmerBoxState();
-}
-
-class _MashwarShimmerBoxState extends State<MashwarShimmerBox>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1300),
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final disableAnimations =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final shouldRun = mashwarShouldAnimateContinuous() && !disableAnimations;
-    if (shouldRun && !_controller.isAnimating) {
-      _controller.repeat();
-    } else if (!shouldRun && _controller.isAnimating) {
-      _controller.stop();
-      _controller.value = 0.0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final base = widget.baseColor ?? const Color(0xFFECEFF4);
-    final highlight = widget.highlightColor ?? const Color(0xFFF8FAFC);
-    final radius = BorderRadius.circular(widget.borderRadius);
-    final disableAnimations =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-
-    if (!mashwarShouldAnimateContinuous() || disableAnimations) {
-      return Container(
-        width: widget.width,
-        height: widget.height,
-        decoration: BoxDecoration(
-          color: base,
-          borderRadius: radius,
-        ),
-      );
-    }
-
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final slide = (_controller.value * 3.0) - 1.0;
-        return Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment(slide - 1.0, -0.2),
-              end: Alignment(slide + 1.0, 0.2),
-              colors: [base, highlight, base],
-              stops: const [0.1, 0.5, 0.9],
-            ),
-          ),
-        );
-      },
-    );
-  }
 }
 
 /// Interactive hover + pressable card with zero layout shift across mouse/touch.

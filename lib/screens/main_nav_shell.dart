@@ -1860,36 +1860,48 @@ class _MainNavShellState extends State<MainNavShell> {
                 const Divider(height: 1, color: _navTopBorder),
                 Expanded(
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
+                    duration: const Duration(milliseconds: 260),
                     switchInCurve: Curves.easeOutCubic,
-                    child: KeyedSubtree(
-                      key: ValueKey(
-                        '${_isActiveOrders}_$_activityServiceFilter',
-                      ),
-                      child: RefreshIndicator(
-                        color: _navActiveTeal,
-                        onRefresh: () async {
-                          await _refreshMyActivityData(
-                            worksite: worksite,
-                            rides: rides,
-                            parcels: parcels,
-                            board: board,
-                            uid: uid,
-                          );
-                        },
-                        child: shownCards.isEmpty
-                            ? _buildEmptyActivityState(context, auth, isAr)
-                            : ListView.separated(
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                padding:
-                                    const EdgeInsets.all(AppDimens.space16),
-                                itemCount: shownCards.length,
-                                separatorBuilder: (_, __) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (_, idx) => shownCards[idx],
-                              ),
-                      ),
-                    ),
+                    child: (shownCards.isEmpty &&
+                            (worksite.isLoading ||
+                                rides.isLoading ||
+                                parcels.isLoading ||
+                                board.isLoading))
+                        ? const MashwarListSkeleton(
+                            key: ValueKey('activity_loading_skeleton'),
+                            count: 4,
+                            padding: EdgeInsets.all(AppDimens.space16),
+                          )
+                        : KeyedSubtree(
+                            key: ValueKey(
+                              '${_isActiveOrders}_$_activityServiceFilter',
+                            ),
+                            child: RefreshIndicator(
+                              color: _navActiveTeal,
+                              onRefresh: () async {
+                                await _refreshMyActivityData(
+                                  worksite: worksite,
+                                  rides: rides,
+                                  parcels: parcels,
+                                  board: board,
+                                  uid: uid,
+                                );
+                              },
+                              child: shownCards.isEmpty
+                                  ? _buildEmptyActivityState(context, auth, isAr)
+                                  : ListView.separated(
+                                      physics:
+                                          const AlwaysScrollableScrollPhysics(),
+                                      padding: const EdgeInsets.all(
+                                        AppDimens.space16,
+                                      ),
+                                      itemCount: shownCards.length,
+                                      separatorBuilder: (_, __) =>
+                                          const SizedBox(height: 12),
+                                      itemBuilder: (_, idx) => shownCards[idx],
+                                    ),
+                            ),
+                          ),
                   ),
                 ),
               ],

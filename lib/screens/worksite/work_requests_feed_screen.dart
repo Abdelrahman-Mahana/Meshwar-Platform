@@ -277,12 +277,16 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 _buildFiltersBar(context, provider, isAr, hasAnyFilter),
                 const Divider(height: 1, color: Color(0xFFE6EDF2)),
                 Expanded(
-                  child: _buildFeedBody(
-                    context,
-                    provider,
-                    displayed,
-                    isAr,
-                    hasAnyFilter,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 260),
+                    switchInCurve: Curves.easeOutCubic,
+                    child: _buildFeedBody(
+                      context,
+                      provider,
+                      displayed,
+                      isAr,
+                      hasAnyFilter,
+                    ),
                   ),
                 ),
               ],

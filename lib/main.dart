@@ -13,6 +13,7 @@ import 'core/constants/app_typography.dart';
 import 'core/localization/app_strings.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/brand_logo.dart';
+import 'core/widgets/mashwar_skeleton.dart';
 import 'data/repositories/app_repositories.dart';
 import 'data/services/mashwar_error_reporter.dart';
 import 'firebase_options.dart';
@@ -194,6 +195,7 @@ class _MashwarAppState extends State<MashwarApp> {
   late final AdminProvider _adminProvider;
   String? _startupError;
   bool _isRetrying = false;
+  bool _isRestoringSession = false;
 
   AuthProvider get _effectiveAuth => widget.authProvider ?? _ownedAuthProvider!;
   WorksiteProvider get _effectiveWorksite =>
@@ -268,9 +270,18 @@ class _MashwarAppState extends State<MashwarApp> {
     _effectiveParcels.addListener(_syncLinkedBoardCatalogs);
 
     if (_startupError == null && widget.authProvider == null) {
+      if (!_shouldBootAdminPortal()) {
+        _isRestoringSession = true;
+      }
       Future.microtask(() async {
-        if (mounted) {
-          await _ownedAuthProvider!.restoreSession();
+        try {
+          if (mounted) {
+            await _ownedAuthProvider!.restoreSession();
+          }
+        } finally {
+          if (mounted && _isRestoringSession) {
+            setState(() => _isRestoringSession = false);
+          }
         }
       });
     }
@@ -451,6 +462,8 @@ class _MashwarAppState extends State<MashwarApp> {
             );
           } else if (openAdminAtBoot) {
             homeWidget = const AdminShell();
+          } else if (_isRestoringSession) {
+            homeWidget = const MashwarBootSplashView();
           } else if (isMaintenanceGate) {
             homeWidget = buildMaintenance();
           } else if (isSuspendedGate) {
@@ -496,7 +509,11 @@ class _MashwarAppState extends State<MashwarApp> {
                 routeName: settings.name,
               ),
             ),
-            home: homeWidget,
+            home: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              child: homeWidget,
+            ),
           );
         },
       ),

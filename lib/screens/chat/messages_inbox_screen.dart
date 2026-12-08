@@ -277,16 +277,22 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 700),
-            child: (chat?.isLoading == true && allConversations.isEmpty)
-                ? const Center(
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: _accentTeal,
-                    ),
-                  )
-                : allConversations.isEmpty
-                    ? _buildEmptyState(isAr)
-                    : Column(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              child: (chat?.isLoading == true && allConversations.isEmpty)
+                  ? const MashwarListSkeleton(
+                      key: ValueKey('inbox_loading_skeleton'),
+                      count: 5,
+                      lines: 2,
+                    )
+                  : allConversations.isEmpty
+                      ? KeyedSubtree(
+                          key: const ValueKey('inbox_empty_state'),
+                          child: _buildEmptyState(isAr),
+                        )
+                      : Column(
+                          key: const ValueKey('inbox_list_content'),
                         children: [
                           // Crisp Search + Unread Filter Header
                           Padding(
@@ -653,6 +659,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                           ),
                         ],
                       ),
+            ),
           ),
         ),
       ),

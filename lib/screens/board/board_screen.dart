@@ -621,9 +621,24 @@ class _BoardScreenState extends State<BoardScreen> {
                     const SizedBox(height: 8),
 
                     Expanded(
-                      child: ads.isEmpty
-                          ? Center(
-                              child: SingleChildScrollView(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 260),
+                        switchInCurve: Curves.easeOutCubic,
+                        child: board.isLoading && ads.isEmpty
+                            ? MashwarListSkeleton(
+                                key: const ValueKey('board_loading_skeleton'),
+                                count: 4,
+                                padding: EdgeInsets.fromLTRB(
+                                  horizontalPad,
+                                  4,
+                                  horizontalPad,
+                                  96,
+                                ),
+                              )
+                            : ads.isEmpty
+                                ? Center(
+                                    key: const ValueKey('board_empty_state'),
+                                    child: SingleChildScrollView(
                                 padding:
                                     const EdgeInsets.all(AppDimens.space24),
                                 child: Column(
@@ -671,62 +686,67 @@ class _BoardScreenState extends State<BoardScreen> {
                                 ),
                               ),
                             )
-                          : isWide
-                              ? ListView.builder(
-                                  padding: EdgeInsets.fromLTRB(
-                                    horizontalPad,
-                                    4,
-                                    horizontalPad,
-                                    96,
-                                  ),
-                                  itemCount: (ads.length / 2).ceil(),
-                                  itemBuilder: (context, rowIndex) {
-                                    final firstIdx = rowIndex * 2;
-                                    final secondIdx = firstIdx + 1;
-                                    return Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Expanded(
-                                          child: _buildAdCard(
-                                            context,
-                                            ads[firstIdx],
-                                            isAr,
-                                            firstIdx,
-                                          ),
+                                : isWide
+                                    ? ListView.builder(
+                                        key: const ValueKey('board_wide_list'),
+                                        padding: EdgeInsets.fromLTRB(
+                                          horizontalPad,
+                                          4,
+                                          horizontalPad,
+                                          96,
                                         ),
-                                        const SizedBox(width: AppDimens.space16),
-                                        Expanded(
-                                          child: secondIdx < ads.length
-                                              ? _buildAdCard(
+                                        itemCount: (ads.length / 2).ceil(),
+                                        itemBuilder: (context, rowIndex) {
+                                          final firstIdx = rowIndex * 2;
+                                          final secondIdx = firstIdx + 1;
+                                          return Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                child: _buildAdCard(
                                                   context,
-                                                  ads[secondIdx],
+                                                  ads[firstIdx],
                                                   isAr,
-                                                  secondIdx,
-                                                )
-                                              : const SizedBox.shrink(),
+                                                  firstIdx,
+                                                ),
+                                              ),
+                                              const SizedBox(
+                                                  width: AppDimens.space16),
+                                              Expanded(
+                                                child: secondIdx < ads.length
+                                                    ? _buildAdCard(
+                                                        context,
+                                                        ads[secondIdx],
+                                                        isAr,
+                                                        secondIdx,
+                                                      )
+                                                    : const SizedBox.shrink(),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      )
+                                    : ListView.builder(
+                                        key: const ValueKey(
+                                            'board_compact_list'),
+                                        padding: EdgeInsets.fromLTRB(
+                                          horizontalPad,
+                                          4,
+                                          horizontalPad,
+                                          96,
                                         ),
-                                      ],
-                                    );
-                                  },
-                                )
-                              : ListView.builder(
-                                  padding: EdgeInsets.fromLTRB(
-                                    horizontalPad,
-                                    4,
-                                    horizontalPad,
-                                    96,
-                                  ),
-                                  itemCount: ads.length,
-                                  itemBuilder: (context, index) {
-                                    return _buildAdCard(
-                                      context,
-                                      ads[index],
-                                      isAr,
-                                      index,
-                                    );
-                                  },
-                                ),
+                                        itemCount: ads.length,
+                                        itemBuilder: (context, index) {
+                                          return _buildAdCard(
+                                            context,
+                                            ads[index],
+                                            isAr,
+                                            index,
+                                          );
+                                        },
+                                      ),
+                      ),
                     ),
                   ],
                 ),

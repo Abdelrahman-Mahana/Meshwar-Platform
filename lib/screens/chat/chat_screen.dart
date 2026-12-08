@@ -1440,19 +1440,18 @@ class _ChatScreenState extends State<ChatScreen> {
 
                 // Messages List
                 Expanded(
-                  child: _isLoading && _messages.isEmpty
-                      ? const Center(
-                          child: SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: _accentTeal,
-                            ),
-                          ),
-                        )
-                      : _messages.isEmpty
-                          ? Center(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 260),
+                    switchInCurve: Curves.easeOutCubic,
+                    child: _isLoading && _messages.isEmpty
+                        ? const MashwarListSkeleton(
+                            key: ValueKey('chat_loading_skeleton'),
+                            count: 4,
+                            lines: 2,
+                          )
+                        : _messages.isEmpty
+                            ? Center(
+                                key: const ValueKey('chat_empty_state'),
                               child: Padding(
                                 padding: const EdgeInsets.all(24),
                                 child: Column(
@@ -1762,6 +1761,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 );
                               },
                             ),
+                  ),
                 ),
 
                 // Pending Attachment Preview Strip (shown before send)

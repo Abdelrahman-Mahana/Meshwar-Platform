@@ -2464,31 +2464,51 @@ class _HomeScreenState extends State<HomeScreen> {
           onActionTap: () => _openExploreDestination(context),
         ),
         const SizedBox(height: 8),
-        if (rides.isLoading && topTrips.isEmpty)
-          const MashwarShimmerBox(height: 108, borderRadius: 16)
-        else if (topTrips.isEmpty)
-          _buildMinimalEmptyDiscoveryCard(
-            icon: Icons.directions_car_outlined,
-            title: isAr
-                ? 'لا توجد رحلات مطابقة على هذا المسار حالياً'
-                : 'No matching trips on this route right now',
-            subtitle: isAr
-                ? 'استكشف جميع المسارات المفتوحة أو اطلب مقعداً على طريقك'
-                : 'Explore all open corridors or post a seat request',
-            actionLabel: isAr ? 'استكشف المسارات' : 'Explore Routes',
-            onAction: () => _openExploreDestination(context),
-          )
-        else
-          for (var i = 0; i < topTrips.length; i++) ...[
-            _buildCleanRideDiscoveryCard(
-              context: context,
-              ride: topTrips[i],
-              isParcelMode: false,
-              isAr: isAr,
-              isUltraCompact: isUltraCompact,
-            ),
-            if (i < topTrips.length - 1) const SizedBox(height: 10),
-          ],
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 260),
+          switchInCurve: Curves.easeOutCubic,
+          child: rides.isLoading && topTrips.isEmpty
+              ? const MashwarListSkeleton(
+                  key: ValueKey('home_trips_loading_skeleton'),
+                  count: 2,
+                  lines: 2,
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                )
+              : topTrips.isEmpty
+                  ? KeyedSubtree(
+                      key: const ValueKey('home_trips_empty_state'),
+                      child: _buildMinimalEmptyDiscoveryCard(
+                        icon: Icons.directions_car_outlined,
+                        title: isAr
+                            ? 'لا توجد رحلات مطابقة على هذا المسار حالياً'
+                            : 'No matching trips on this route right now',
+                        subtitle: isAr
+                            ? 'استكشف جميع المسارات المفتوحة أو اطلب مقعداً على طريقك'
+                            : 'Explore all open corridors or post a seat request',
+                        actionLabel: isAr ? 'استكشف المسارات' : 'Explore Routes',
+                        onAction: () => _openExploreDestination(context),
+                      ),
+                    )
+                  : Column(
+                      key: const ValueKey('home_trips_list_content'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < topTrips.length; i++) ...[
+                          _buildCleanRideDiscoveryCard(
+                            context: context,
+                            ride: topTrips[i],
+                            isParcelMode: false,
+                            isAr: isAr,
+                            isUltraCompact: isUltraCompact,
+                          ),
+                          if (i < topTrips.length - 1)
+                            const SizedBox(height: 10),
+                        ],
+                      ],
+                    ),
+        ),
       ],
     );
   }
@@ -2513,42 +2533,63 @@ class _HomeScreenState extends State<HomeScreen> {
           onActionTap: () => _openExploreDestination(context),
         ),
         const SizedBox(height: 8),
-        if (rides.isLoading && parcelRides.isEmpty)
-          const MashwarShimmerBox(height: 108, borderRadius: 16)
-        else if (parcelRides.isEmpty)
-          _buildMinimalEmptyDiscoveryCard(
-            icon: Icons.inventory_2_outlined,
-            title: isAr
-                ? 'لا يوجد مسافرون يقبلون الطرود على هذا المسار حالياً'
-                : 'No travelers accepting parcels on this route yet',
-            subtitle: isAr
-                ? 'أنشئ طلب إرسال طرد ليستقبله المسافرون المتجهون لوجهتك'
-                : 'Create an open parcel request for travelers heading your way',
-            actionLabel: isAr ? 'إرسال طلب طرد' : 'Post Parcel Request',
-            onAction: () {
-              final from = rides.fromCity.trim();
-              final to = rides.toCity.trim();
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => SendParcelScreen(
-                    initialFromCity: from.isNotEmpty ? from : null,
-                    initialToCity: to.isNotEmpty ? to : null,
-                  ),
-                ),
-              );
-            },
-          )
-        else
-          for (var i = 0; i < parcelRides.length; i++) ...[
-            _buildCleanRideDiscoveryCard(
-              context: context,
-              ride: parcelRides[i],
-              isParcelMode: true,
-              isAr: isAr,
-              isUltraCompact: isUltraCompact,
-            ),
-            if (i < parcelRides.length - 1) const SizedBox(height: 10),
-          ],
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 260),
+          switchInCurve: Curves.easeOutCubic,
+          child: rides.isLoading && parcelRides.isEmpty
+              ? const MashwarListSkeleton(
+                  key: ValueKey('home_parcels_loading_skeleton'),
+                  count: 2,
+                  lines: 2,
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                )
+              : parcelRides.isEmpty
+                  ? KeyedSubtree(
+                      key: const ValueKey('home_parcels_empty_state'),
+                      child: _buildMinimalEmptyDiscoveryCard(
+                        icon: Icons.inventory_2_outlined,
+                        title: isAr
+                            ? 'لا يوجد مسافرون يقبلون الطرود على هذا المسار حالياً'
+                            : 'No travelers accepting parcels on this route yet',
+                        subtitle: isAr
+                            ? 'أنشئ طلب إرسال طرد ليستقبله المسافرون المتجهون لوجهتك'
+                            : 'Create an open parcel request for travelers heading your way',
+                        actionLabel:
+                            isAr ? 'إرسال طلب طرد' : 'Post Parcel Request',
+                        onAction: () {
+                          final from = rides.fromCity.trim();
+                          final to = rides.toCity.trim();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => SendParcelScreen(
+                                initialFromCity: from.isNotEmpty ? from : null,
+                                initialToCity: to.isNotEmpty ? to : null,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    )
+                  : Column(
+                      key: const ValueKey('home_parcels_list_content'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < parcelRides.length; i++) ...[
+                          _buildCleanRideDiscoveryCard(
+                            context: context,
+                            ride: parcelRides[i],
+                            isParcelMode: true,
+                            isAr: isAr,
+                            isUltraCompact: isUltraCompact,
+                          ),
+                          if (i < parcelRides.length - 1)
+                            const SizedBox(height: 10),
+                        ],
+                      ],
+                    ),
+        ),
       ],
     );
   }

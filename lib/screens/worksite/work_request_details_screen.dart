@@ -196,7 +196,11 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 880),
-            child: _buildBody(context, provider, req, currentUid, isAr),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              child: _buildBody(context, provider, req, currentUid, isAr),
+            ),
           ),
         ),
       ),
@@ -211,8 +215,9 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     bool isAr,
   ) {
     if (provider.isLoading && req == null) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.navy),
+      return const MashwarListSkeleton(
+        key: ValueKey('work_request_details_loading_skeleton'),
+        count: 3,
       );
     }
 

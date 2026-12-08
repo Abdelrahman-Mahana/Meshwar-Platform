@@ -1861,11 +1861,12 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                           ConnectionState.waiting &&
                                       (snapshot.data == null ||
                                           snapshot.data!.isEmpty)) {
-                                    return const Center(
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: AppColors.navy,
+                                    return const MashwarListSkeleton(
+                                      key: ValueKey(
+                                        'board_offers_loading_skeleton',
                                       ),
+                                      count: 3,
+                                      lines: 2,
                                     );
                                   }
                                   final liveOffers =
