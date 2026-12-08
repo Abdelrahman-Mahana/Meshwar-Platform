@@ -19,7 +19,7 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#061320">
+  <meta name="theme-color" content="#0D2440">
   <meta name="description" content="مشوار (MASHWAR) — منصة السفر التشاركي بين مدن المملكة، إرسال الطرود على الطريق، والشراء والتوريد الذكي لمواقع العمل.">
 
   <!-- Open Graph / Social Sharing -->
@@ -31,7 +31,7 @@
   <!-- iOS / PWA meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="مشوار">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 
@@ -53,7 +53,7 @@
     }
 
     html, body {
-      background-color: #061320;
+      background-color: #F4F7FB;
       margin: 0;
       padding: 0;
       width: 100%;
@@ -74,8 +74,8 @@
       justify-content: center;
       padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(28px + env(safe-area-inset-bottom, 0px));
       overflow: hidden;
-      background-color: #061320;
-      color: #FFFFFF;
+      background-color: #F4F7FB;
+      color: #0D2440;
       opacity: 1;
       transition: opacity 280ms ease-out;
       will-change: opacity;
@@ -99,8 +99,8 @@
     }
 
     .mw-pin-svg {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       display: block;
       user-select: none;
     }
@@ -118,7 +118,7 @@
       font-size: 24px;
       font-weight: 800;
       line-height: 1.2;
-      color: #FFFFFF;
+      color: #0D2440;
       letter-spacing: 0.01em;
     }
 
@@ -129,7 +129,7 @@
       font-weight: 700;
       letter-spacing: 0.30em;
       padding-left: 0.30em;
-      color: rgba(245, 165, 36, 0.78);
+      color: rgba(178, 106, 0, 0.82);
       text-transform: uppercase;
     }
 
@@ -164,8 +164,8 @@
       animation-delay: 0.22s;
     }
 
-    .mw-dot--white {
-      background-color: #FFFFFF;
+    .mw-dot--navy {
+      background-color: #0D2440;
       animation-delay: 0.44s;
     }
 
@@ -192,18 +192,10 @@
     <div class="mw-stage">
       <!-- Exact MASHWAR Pin Emblem SVG matching lib/core/widgets/brand_logo.dart -->
       <svg class="mw-pin-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <defs>
-          <linearGradient id="mwPinGold" x1="48" y1="55" x2="48" y2="98" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FBBF24"/>
-            <stop offset="100%" stop-color="#F59E0B"/>
-          </linearGradient>
-        </defs>
-        <!-- Deep navy inner dot -->
-        <circle cx="50" cy="38" r="13.5" fill="#061320"/>
-        <!-- White top loop ring -->
-        <circle cx="50" cy="38" r="24" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"/>
+        <!-- Navy top loop ring (transparent center) -->
+        <circle cx="50" cy="38" r="24" stroke="#0D2440" stroke-width="22" stroke-linecap="round"/>
         <!-- Golden-amber curved teardrop pin tail -->
-        <path d="M 44 55 Q 48 88 36 98 Q 60 90 58 55 Z" fill="url(#mwPinGold)"/>
+        <path d="M 44 55 Q 48 88 36 98 Q 60 90 58 55 Z" fill="#F5A524"/>
       </svg>
 
       <div class="mw-brand">
@@ -216,7 +208,7 @@
     <div class="mw-pulse-dots" aria-hidden="true">
       <span class="mw-dot mw-dot--emerald"></span>
       <span class="mw-dot mw-dot--gold"></span>
-      <span class="mw-dot mw-dot--white"></span>
+      <span class="mw-dot mw-dot--navy"></span>
     </div>
   </div>
 

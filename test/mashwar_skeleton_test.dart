@@ -64,7 +64,7 @@ void main() {
     );
 
     testWidgets(
-      'MashwarBootSplashView renders #061320 background, BrandLogo, and zero CircularProgressIndicator',
+      'MashwarBootSplashView renders #F4F7FB background, BrandLogo, and zero CircularProgressIndicator',
       (tester) async {
         await tester.pumpWidget(
           const MaterialApp(
@@ -82,7 +82,7 @@ void main() {
         final scaffold = tester.widget<Scaffold>(
           find.byKey(const ValueKey('mashwar_boot_splash_view')),
         );
-        expect(scaffold.backgroundColor, const Color(0xFF061320));
+        expect(scaffold.backgroundColor, const Color(0xFFF4F7FB));
       },
     );
   });

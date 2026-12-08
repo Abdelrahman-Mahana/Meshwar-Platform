@@ -274,13 +274,14 @@ class MashwarListSkeleton extends StatelessWidget {
 /// Ultra-clean minimal branded boot hold displayed during the brief Firebase
 /// Auth session hydration frame in `main.dart`.
 ///
-/// Matches the clean `#061320` background and compact background-free emblem of
-/// the HTML launch splash (`web/index.html`) with zero container box, zero
-/// scale/pulse animation, and zero shimmer bar for a motionless handoff.
+/// Matches the clean `#F4F7FB` light canvas and compact background-free
+/// navy+gold emblem of the HTML launch splash (`web/index.html`) with zero
+/// container box, zero scale/pulse animation, and zero shimmer bar for a
+/// motionless handoff.
 class MashwarBootSplashView extends StatelessWidget {
   const MashwarBootSplashView({super.key});
 
-  static const Color bootBackground = Color(0xFF061320);
+  static const Color bootBackground = Color(0xFFF4F7FB);
 
   @override
   Widget build(BuildContext context) {
@@ -290,8 +291,8 @@ class MashwarBootSplashView extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: SizedBox(
-            height: 56,
-            child: BrandLogo(fontSize: 24, isLight: true),
+            height: 54,
+            child: BrandLogo(fontSize: 24, isLight: false),
           ),
         ),
       ),
