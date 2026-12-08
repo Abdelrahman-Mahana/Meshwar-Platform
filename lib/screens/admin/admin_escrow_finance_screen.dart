@@ -179,7 +179,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                 ),
                 _kv(
                   isAr ? 'الأتعاب + المشتريات' : 'Settlement Total',
-                  '${item.totalProtectedQar.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+                  '${item.totalProtectedQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                 ),
                 _kv(isAr ? 'كود الاستلام OTP' : 'Handover OTP', item.otpCode),
                 _kv(
@@ -422,7 +422,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                           ? 'التسويات قيد التحقق'
                           : 'Pending Settlements',
                       value:
-                          '${admin.kpiActiveEscrowHoldQar.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+                          '${admin.kpiActiveEscrowHoldQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                       deltaText: isAr
                           ? 'محمي بـ OTP والفاتورة'
                           : 'OTP & Receipt Gated',
@@ -435,7 +435,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                     child: AdminKpiCard(
                       title: isAr ? 'المبالغ المسوّاة اليوم' : 'Settled Today',
                       value:
-                          '${admin.kpiReleasedTodayQar.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+                          '${admin.kpiReleasedTodayQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                       deltaText: isAr
                           ? 'تسوية مباشرة وموثقة'
                           : 'Direct Verified Settlement',
@@ -450,7 +450,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                           ? 'الطلبات المعلّقة للمراجعة'
                           : 'Held for Review',
                       value:
-                          '${admin.kpiFrozenEscrowQar.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+                          '${admin.kpiFrozenEscrowQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                       deltaText: isAr
                           ? 'بانتظار حسم المشرف'
                           : 'Requires Dispute Verdict',
@@ -464,7 +464,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                       title:
                           isAr ? 'صافي عمولات المنصة' : 'Net Platform Take',
                       value:
-                          '${admin.kpiNetPlatformCommissionQar.toStringAsFixed(1)} ${isAr ? "ر.ق" : "QAR"}',
+                          '${admin.kpiNetPlatformCommissionQar.toStringAsFixed(1)} ${isAr ? "ر.س" : "SAR"}',
                       deltaText: isAr
                           ? 'الرسوم التشغيلية المعتمدة'
                           : 'Settled Platform Revenue',
@@ -615,7 +615,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                         ),
                         DataCell(
                           Text(
-                            '${item.totalProtectedQar.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+                            '${item.totalProtectedQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
                               color: t.textPrimary,
@@ -761,7 +761,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '$reqLabel -> $provLabel · ${item.paymentRail} · ${item.totalProtectedQar.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+                            '$reqLabel -> $provLabel · ${item.paymentRail} · ${item.totalProtectedQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                             style: TextStyle(
                               color: t.textSecondary,
                               fontSize: 11,
@@ -830,15 +830,15 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Qatari Payment Gateways Switchboard
+          // Saudi Payment Gateways Switchboard
           AdminSectionCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   isAr
-                      ? 'قنوات التسوية والدفع القطرية المرجعية (COD / تحويل بنكي)'
-                      : 'Qatar Reference Settlement Channels (COD / Direct Transfer)',
+                      ? 'قنوات التسوية والدفع السعودية (مدى Mada · STC Pay · Apple Pay · تحويل بنكي · نقداً)'
+                      : 'Saudi Settlement Channels (Mada · STC Pay · Apple Pay · Bank Transfer · Cash)',
                   style: TextStyle(
                     color: t.textPrimary,
                     fontWeight: FontWeight.w800,

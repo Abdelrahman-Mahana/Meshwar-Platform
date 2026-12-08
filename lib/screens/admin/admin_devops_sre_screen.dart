@@ -39,7 +39,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                   TextField(
                     controller: keyCtrl,
                     decoration: InputDecoration(
-                      labelText: isAr ? 'المفتاح (مثل: qatar_national_day_promo)' : 'Flag Key',
+                      labelText: isAr ? 'المفتاح (مثل: saudi_national_day_promo)' : 'Flag Key (e.g. saudi_national_day_promo)',
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                   ),

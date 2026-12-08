@@ -10,7 +10,13 @@ import 'widgets/admin_ui_kit.dart';
 
 bool _isUserVerified(AdminUserItem user) {
   final q = user.qidStatus.trim();
-  if (q == 'QID موثق' || q == 'QID + حساب أعمال') return true;
+  if (q == 'الهوية موثقة' ||
+      q == 'هوية + حساب أعمال' ||
+      q == 'موثق' ||
+      q == 'QID موثق' ||
+      q == 'QID + حساب أعمال') {
+    return true;
+  }
   if (q.toLowerCase().contains('verified') &&
       !q.toLowerCase().contains('unverified')) {
     return true;
@@ -52,13 +58,20 @@ String _localizeUserRole(String role, bool isAr) {
   }
 }
 
-String _localizeQidStatus(String qidStatus, bool isAr) {
-  if (isAr) return qidStatus;
-  switch (qidStatus.trim()) {
+String _localizeQidStatus(String idStatus, bool isAr) {
+  final trimmed = idStatus.trim();
+  if (isAr) {
+    if (trimmed == 'QID موثق') return 'الهوية موثقة';
+    if (trimmed == 'QID + حساب أعمال') return 'هوية + حساب أعمال';
+    return trimmed;
+  }
+  switch (trimmed) {
+    case 'الهوية موثقة':
     case 'QID موثق':
-      return 'QID Verified';
+      return 'Saudi ID / Iqama Verified';
+    case 'هوية + حساب أعمال':
     case 'QID + حساب أعمال':
-      return 'QID + Business';
+      return 'Saudi ID + Business';
     case 'قيد المراجعة':
       return 'Pending Review';
     case 'مرفوض':
@@ -66,7 +79,7 @@ String _localizeQidStatus(String qidStatus, bool isAr) {
     case 'غير موثق':
       return 'Unverified';
     default:
-      return qidStatus;
+      return trimmed;
   }
 }
 
@@ -418,7 +431,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                   items: filteredUsers,
                   minTableWidth: 920,
                   columns: [
-                    DataColumn(label: Text(isAr ? 'الاسم والـ QID' : 'User & QID')),
+                    DataColumn(label: Text(isAr ? 'الاسم والهوية الوطنية / الإقامة' : 'User & Saudi ID / Iqama')),
                     DataColumn(label: Text(isAr ? 'الجوال' : 'Phone')),
                     DataColumn(label: Text(isAr ? 'الدور' : 'Role')),
                     DataColumn(label: Text(isAr ? 'المحفظة' : 'Wallet')),
@@ -496,7 +509,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                         ),
                         DataCell(
                           Text(
-                            '${user.walletBalanceQar.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+                            '${user.walletBalanceQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                             style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),
@@ -577,7 +590,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            '${_localizeUserRole(user.role, isAr)} · ${_localizeQidStatus(user.qidStatus, isAr)} · ${user.maskedPhone} · ${user.walletBalanceQar.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+                            '${_localizeUserRole(user.role, isAr)} · ${_localizeQidStatus(user.qidStatus, isAr)} · ${user.maskedPhone} · ${user.walletBalanceQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                             style: TextStyle(color: t.textSecondary, fontSize: 12),
                           ),
                           const SizedBox(height: 8),
@@ -630,8 +643,8 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                       Expanded(
                         child: Text(
                           isAr
-                              ? 'الأرقام مخفية جزئياً لحماية الخصوصية بموجب القانون القطري رقم 13 لسنة 2016.'
-                              : 'Phone numbers partially masked under Qatar Data Privacy Law No. 13/2016.',
+                              ? 'الأرقام مخفية جزئياً لحماية الخصوصية بموجب نظام حماية البيانات الشخصية السعودي (PDPL).'
+                              : 'Phone numbers partially masked under Saudi Personal Data Protection Law (PDPL).',
                           style: TextStyle(color: t.textSecondary, fontSize: 11),
                         ),
                       ),
@@ -703,10 +716,10 @@ class _UserDetailModalState extends State<_UserDetailModal> {
                 verify
                     ? (isAr
                         ? 'سيتم اعتماد هوية "${widget.user.fullName}" وتفعيل شارة التوثيق الرسمية في التطبيق فوراً.'
-                        : 'This marks "${widget.user.fullName}" as QID-verified across the platform.')
+                        : 'This marks "${widget.user.fullName}" as Saudi ID / Iqama verified across the platform.')
                     : (isAr
                         ? 'سيتم إلغاء شارة التوثيق لحساب "${widget.user.fullName}" وإشعار المستخدم فوراً.'
-                        : 'This revokes QID verification for "${widget.user.fullName}" and notifies them immediately.'),
+                        : 'This revokes Saudi ID / Iqama verification for "${widget.user.fullName}" and notifies them immediately.'),
                 style: TextStyle(color: t.textSecondary, fontSize: 12.5),
               ),
               const SizedBox(height: 12),
@@ -875,7 +888,7 @@ class _UserDetailModalState extends State<_UserDetailModal> {
               _row(
                 t,
                 isAr ? 'رصيد المحفظة' : 'Wallet',
-                '${widget.user.walletBalanceQar.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+                '${widget.user.walletBalanceQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
               ),
               _row(t, isAr ? 'الرحلات' : 'Trips', '${widget.user.rideCount}'),
               _row(t, isAr ? 'البلاغات' : 'Strikes', '${widget.user.strikesCount}'),
@@ -888,7 +901,7 @@ class _UserDetailModalState extends State<_UserDetailModal> {
                 ),
 
               const SizedBox(height: 14),
-              // Inline QID / Identity Document Preview + Verification Action
+              // Inline Saudi National ID / Iqama Document Preview + Verification Action
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -907,8 +920,8 @@ class _UserDetailModalState extends State<_UserDetailModal> {
                       children: [
                         Text(
                           isAr
-                              ? 'مستندات الهوية القطرية (QID) والتحقق'
-                              : 'QID / Identity Documents & Verification',
+                              ? 'مستندات الهوية الوطنية / الإقامة (10 أرقام) والتحقق'
+                              : 'Saudi National ID / Iqama (10-digit) & Verification',
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 12.5,
@@ -971,7 +984,7 @@ class _UserDetailModalState extends State<_UserDetailModal> {
                       runSpacing: 10,
                       children: [
                         AdminDocumentThumbnailCard(
-                          label: isAr ? 'الهوية - أمام' : 'QID Front',
+                          label: isAr ? 'الهوية - أمام' : 'Saudi ID / Iqama Front',
                           imageUrl: widget.user.idFrontImage,
                           fallbackIcon: Icons.badge_outlined,
                           isAr: isAr,
@@ -980,7 +993,7 @@ class _UserDetailModalState extends State<_UserDetailModal> {
                           subtitle: widget.user.fullName,
                         ),
                         AdminDocumentThumbnailCard(
-                          label: isAr ? 'الهوية - خلف' : 'QID Back',
+                          label: isAr ? 'الهوية - خلف' : 'Saudi ID / Iqama Back',
                           imageUrl: widget.user.idBackImage,
                           fallbackIcon: Icons.qr_code_scanner_outlined,
                           isAr: isAr,
@@ -1038,7 +1051,7 @@ class _UserDetailModalState extends State<_UserDetailModal> {
                             ),
                             decoration: InputDecoration(
                               isDense: true,
-                              labelText: isAr ? 'المبلغ ر.ق' : 'QAR (+/-)',
+                              labelText: isAr ? 'المبلغ ر.س' : 'SAR (+/-)',
                               hintText: '-25 / 50',
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),

@@ -117,7 +117,7 @@ class _AdminServicesCatalogScreenState
                             controller: minFeeCtrl,
                             keyboardType: TextInputType.number,
                             decoration: InputDecoration(
-                              labelText: isAr ? 'الحد الأدنى (ر.ق)' : 'Min Fee (QAR)',
+                              labelText: isAr ? 'الحد الأدنى (ر.س)' : 'Min Fee (SAR)',
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                           ),
@@ -128,7 +128,7 @@ class _AdminServicesCatalogScreenState
                             controller: maxFeeCtrl,
                             keyboardType: TextInputType.number,
                             decoration: InputDecoration(
-                              labelText: isAr ? 'الحد الأقصى (ر.ق)' : 'Max Fee (QAR)',
+                              labelText: isAr ? 'الحد الأقصى (ر.س)' : 'Max Fee (SAR)',
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                           ),
@@ -140,7 +140,7 @@ class _AdminServicesCatalogScreenState
                       controller: receiptCapCtrl,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        labelText: isAr ? 'سقف الفاتورة المعتمد (ر.ق)' : 'Max Receipt Cap (QAR)',
+                        labelText: isAr ? 'سقف الفاتورة المعتمد (ر.س)' : 'Max Receipt Cap (SAR)',
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
@@ -329,7 +329,7 @@ class _AdminServicesCatalogScreenState
                           controller: minCtrl,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            labelText: isAr ? 'أدنى سعر' : 'Min QAR',
+                            labelText: isAr ? 'أدنى سعر (ر.س)' : 'Min SAR',
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           ),
                         ),
@@ -340,7 +340,7 @@ class _AdminServicesCatalogScreenState
                           controller: maxCtrl,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            labelText: isAr ? 'أقصى سعر' : 'Max QAR',
+                            labelText: isAr ? 'أقصى سعر (ر.س)' : 'Max SAR',
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           ),
                         ),
@@ -380,7 +380,7 @@ class _AdminServicesCatalogScreenState
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.qatarMaroon,
+                backgroundColor: AdminThemeTokens.saudiEmerald,
                 foregroundColor: Colors.white,
               ),
               onPressed: () async {
@@ -525,7 +525,7 @@ class _AdminServicesCatalogScreenState
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.qatarMaroon,
+                    backgroundColor: AdminThemeTokens.saudiEmerald,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -576,7 +576,7 @@ class _AdminServicesCatalogScreenState
                       value:
                           '${admin.servicesCatalog.fold<int>(0, (s, e) => s + e.activeOrdersCount)}',
                       deltaText: isAr ? 'توثيق مباشر بـ OTP والفاتورة' : 'Direct Settlement + OTP',
-                      accentColor: AppColors.qatarMaroon,
+                      accentColor: AdminThemeTokens.saudiEmerald,
                       icon: Icons.verified_user_rounded,
                     ),
                   ),
@@ -697,13 +697,13 @@ class _AdminServicesCatalogScreenState
                             runSpacing: 6,
                             children: [
                               _pill('${isAr ? "عمولة" : "Fee"} ${svc.commissionPct.toStringAsFixed(1)}%', accent, t),
-                              _pill('${svc.minFeeQar}-${svc.maxFeeQar} QAR', t.accentPrimary, t),
+                              _pill('${svc.minFeeQar}-${svc.maxFeeQar} ${isAr ? "ر.س" : "SAR"}', t.accentPrimary, t),
                               if (svc.maxReceiptCapQar > 0)
                                 _pill('${isAr ? "فاتورة حتى" : "Receipt"} ${svc.maxReceiptCapQar}', AppColors.gold, t),
                               if (svc.requiresEscrow)
                                 _pill(isAr ? 'تسوية موثّقة' : 'Direct Settlement', t.accentTeal, t),
                               if (svc.requiresFourDigitOtp)
-                                _pill('OTP', AppColors.qatarMaroon, t),
+                                _pill('OTP', AdminThemeTokens.saudiEmerald, t),
                               if (svc.isMaintenance)
                                 _pill(isAr ? 'صيانة' : 'Maint.', AppColors.coral, t),
                             ],

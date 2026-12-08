@@ -86,7 +86,7 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
 
     const statusFilters = [
       ('all', 'الكل', 'All'),
-      ('sos', 'SOS 999', 'SOS 999'),
+      ('sos', 'SOS 911', 'SOS 911'),
       ('open', 'مفتوح', 'Open'),
       ('under_review', 'قيد المراجعة', 'Under Review'),
       ('resolved', 'محلول', 'Resolved'),
@@ -165,7 +165,7 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: const Text(
-                                'SOS 999',
+                                'SOS 911',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 10,

@@ -113,7 +113,7 @@ class _AdminDriverVerificationsScreenState
                     minTableWidth: 860,
                     columns: [
                       DataColumn(label: Text(isAr ? 'السائق' : 'Driver')),
-                      DataColumn(label: Text(isAr ? 'QID' : 'QID')),
+                      DataColumn(label: Text(isAr ? 'الهوية / الإقامة' : 'Saudi ID / Iqama')),
                       DataColumn(label: Text(isAr ? 'البلدية' : 'Municipality')),
                       DataColumn(label: Text(isAr ? 'المركبة' : 'Vehicle')),
                       DataColumn(label: Text(isAr ? 'المدة' : 'Wait')),
@@ -251,7 +251,7 @@ class _AdminDriverVerificationsScreenState
                                         ),
                                       ),
                                       Text(
-                                        '${req.governorate} · QID ${req.qidMasked}',
+                                        '${req.governorate} · ${isAr ? 'الهوية' : 'ID'} ${req.qidMasked}',
                                         style: TextStyle(
                                           color: t.textSecondary,
                                           fontSize: 11,
@@ -563,24 +563,24 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                 runSpacing: 10,
                 children: [
                   AdminDocumentThumbnailCard(
-                    label: isAr ? 'الهوية - أمام' : 'QID Front',
+                    label: isAr ? 'الهوية - أمام' : 'Saudi ID / Iqama Front',
                     imageUrl: r.idFrontImage,
                     fallbackIcon: Icons.badge_outlined,
                     isAr: isAr,
                     width: 158,
                     height: 120,
                     showCopyButton: true,
-                    subtitle: '${r.driverName} · QID ${r.qidMasked}',
+                    subtitle: '${r.driverName} · ${isAr ? 'الهوية' : 'ID'} ${r.qidMasked}',
                   ),
                   AdminDocumentThumbnailCard(
-                    label: isAr ? 'الهوية - خلف' : 'QID Back',
+                    label: isAr ? 'الهوية - خلف' : 'Saudi ID / Iqama Back',
                     imageUrl: r.idBackImage,
                     fallbackIcon: Icons.qr_code_scanner_outlined,
                     isAr: isAr,
                     width: 158,
                     height: 120,
                     showCopyButton: true,
-                    subtitle: '${r.driverName} · QID ${r.qidMasked}',
+                    subtitle: '${r.driverName} · ${isAr ? 'الهوية' : 'ID'} ${r.qidMasked}',
                   ),
                   AdminDocumentThumbnailCard(
                     label: isAr ? 'سيلفي التحقق' : 'Live Selfie',
@@ -636,7 +636,7 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                   children: [
                     _detail(t, isAr ? 'الاسم' : 'Driver Name', r.driverName),
                     const Divider(height: 14),
-                    _detail(t, 'QID', r.qidMasked),
+                    _detail(t, isAr ? 'الهوية الوطنية / الإقامة (10 أرقام)' : 'Saudi National ID / Iqama (10-digit)', r.qidMasked),
                     const Divider(height: 14),
                     _detail(t, isAr ? 'البلدية' : 'Municipality', r.governorate),
                     const Divider(height: 14),

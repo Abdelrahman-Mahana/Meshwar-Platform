@@ -92,7 +92,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     final nameArCtrl = TextEditingController();
     final nameEnCtrl = TextEditingController();
     final valCtrl = TextEditingController();
-    final unitCtrl = TextEditingController(text: 'QAR');
+    final unitCtrl = TextEditingController(text: 'SAR');
 
     showDialog(
       context: context,
@@ -107,7 +107,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
               children: [
                 TextField(
                   controller: keyCtrl,
-                  decoration: InputDecoration(labelText: isAr ? 'المفتاح البرمجي (مثل: max_escrow_qar)' : 'Key', border: OutlineInputBorder(borderRadius: BorderRadius.circular(8))),
+                  decoration: InputDecoration(labelText: isAr ? 'المفتاح البرمجي (مثل: max_escrow_sar)' : 'Key (e.g. max_escrow_sar)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(8))),
                 ),
                 const SizedBox(height: 10),
                 TextField(
@@ -252,14 +252,14 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                           style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
                         ),
                         Text(
-                          isAr ? 'يظهر فوراً أعلى الشاشة الرئيسية لكل المستخدمين في قطر' : 'Displays instantly at the top of the MASHWAR Home screen',
+                          isAr ? 'يظهر فوراً أعلى الشاشة الرئيسية لكل المستخدمين في المملكة' : 'Displays instantly at the top of the MASHWAR KSA Home screen',
                           style: TextStyle(color: t.textSecondary, fontSize: 12),
                         ),
                       ],
                     ),
                     Switch(
                       value: banner.isEnabled,
-                      activeThumbColor: AppColors.qatarMaroon,
+                      activeThumbColor: AdminThemeTokens.saudiEmerald,
                       onChanged: (v) => admin.updateBroadcastBanner(
                         banner.copyWith(
                           isEnabled: v,

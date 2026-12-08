@@ -129,7 +129,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   void _fillDemoRole(AdminRole role) {
     if (!AppEnvironment.useDevMocks) return;
     setState(() {
-      _emailController.text = 'dev-staff@mashwar.qa';
+      _emailController.text = 'dev-staff@mashwar.sa';
       _passwordController.text = 'dev-mock-only';
       _validationError = null;
       _hasError = false;
@@ -187,7 +187,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                               const SizedBox(width: 12),
                               Flexible(
                                 child: Text(
-                                  isAr ? 'لوحة إدارة مشوار' : 'MASHWAR Operations Portal',
+                                  isAr ? 'مشوار السعودية · قيادة العمليات' : 'MASHWAR KSA · Operations Command',
                                   style: AppTypography.title(color: Colors.white)
                                       .copyWith(fontSize: 18, fontWeight: FontWeight.w800),
                                 ),
@@ -196,16 +196,16 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: AppColors.gold.withValues(alpha: 0.16),
+                                  color: AdminThemeTokens.saudiEmerald.withValues(alpha: 0.28),
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: AppColors.gold.withValues(alpha: 0.45),
+                                    color: AdminThemeTokens.saudiEmeraldBright.withValues(alpha: 0.65),
                                   ),
                                 ),
-                                child: const Text(
-                                  'v2.5.0',
-                                  style: TextStyle(
-                                    color: AppColors.gold,
+                                child: Text(
+                                  isAr ? 'السعودية · v2.5.0' : 'KSA · v2.5.0',
+                                  style: const TextStyle(
+                                    color: AdminThemeTokens.saudiEmeraldBright,
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.3,
@@ -217,8 +217,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           const SizedBox(height: 16),
                           Text(
                             isAr
-                                ? 'تابع عمليات اليوم في مكان واحد: الرحلات التشاركية، الطرود على الطريق، التوريد الميداني، مراجعة هويات QID، ورسائل الموقع.'
-                                : 'Follow daily operations from one workspace: shared trips, route parcels, worksite supply, QID verification, and site inquiries.',
+                                ? 'تابع عمليات المملكة في مكان واحد: الرحلات التشاركية، الطرود بين المدن، التوريد الميداني، مراجعة الهوية الوطنية / الإقامة، ورسائل admin.mashwar.sa.'
+                                : 'Command KSA daily operations from one workspace: shared trips, intercity parcels, worksite supply, Saudi National ID / Iqama KYC, and admin.mashwar.sa inquiries.',
                             style: AppTypography.body(color: const Color(0xFFCBD5E1))
                                 .copyWith(fontSize: 14, height: 1.55),
                           ),
@@ -230,8 +230,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                 builder: (context, mapBox) {
                                   return MashwarEmbeddedGoogleMap(
                                     key: const ValueKey('admin_login_live_map'),
-                                    origin: 'المنطقة الصناعية',
-                                    destination: 'لوسيل',
+                                    origin: 'الرياض',
+                                    destination: 'جدة',
                                     vehicleMode: MashwarMapVehicleMode.supply,
                                     stylePreset: MashwarMapStylePreset.night,
                                     showTraffic: true,
@@ -247,7 +247,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                             spacing: 10,
                             runSpacing: 8,
                             children: [
-                              _securityChip(Icons.verified_user_rounded, isAr ? 'توثيق QID صارم (11 رقماً)' : 'Strict 11-Digit QID KYC'),
+                              _securityChip(Icons.verified_user_rounded, isAr ? 'الهوية الوطنية / الإقامة (10 أرقام)' : 'Saudi National ID / Iqama (10-digit)'),
                               _securityChip(Icons.spatial_audio_off_rounded, isAr ? 'WebRTC وتتبع الضيوف /track/' : 'WebRTC Voice & /track/ Sync'),
                               _securityChip(Icons.cloud_done_rounded, isAr ? 'صلاحيات 5 أدوار · عزل الأسرار' : '5-Role RBAC · Secrets Isolation'),
                             ],
@@ -444,7 +444,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                             _roleChip(
                               AdminRole.reviewAdmin,
                               Icons.verified_user_rounded,
-                              isAr ? 'مراجعة QID' : 'Reviewer',
+                              isAr ? 'مراجعة الهوية' : 'KYC Reviewer',
                               AppColors.teal,
                             ),
                             _roleChip(
@@ -457,7 +457,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                               AdminRole.financeAdmin,
                               Icons.account_balance_wallet_rounded,
                               isAr ? 'مالية وضمان' : 'Escrow',
-                              AppColors.qatarMaroon,
+                              AdminThemeTokens.saudiEmerald,
                             ),
                             _roleChip(
                               AdminRole.devopsAdmin,
@@ -522,7 +522,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   onSubmitted: (_) => _passwordFocusNode.requestFocus(),
                   style: AppTypography.body(color: t.textPrimary),
                   decoration: InputDecoration(
-                    hintText: 'staff@mashwar.qa',
+                    hintText: 'staff@mashwar.sa',
                     hintStyle: AppTypography.bodySecondary(
                       color: t.textSecondary.withValues(alpha: 0.72),
                     ),

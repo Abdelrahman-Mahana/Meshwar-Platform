@@ -30,13 +30,13 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
     final fromEn = TextEditingController();
     final toAr = TextEditingController();
     final toEn = TextEditingController();
-    final munAr = TextEditingController(text: 'بلدية الدوحة');
+    final munAr = TextEditingController(text: 'منطقة الرياض');
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(isAr ? 'إضافة محور أو منطقة جديدة' : 'Add New Qatar Corridor'),
+        title: Text(isAr ? 'إضافة محور أو منطقة جديدة' : 'Add New KSA Corridor'),
         content: SizedBox(
           width: 460,
           child: SingleChildScrollView(
@@ -78,7 +78,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                 TextField(
                   controller: munAr,
                   decoration: InputDecoration(
-                    labelText: isAr ? 'البلدية القطرية' : 'Municipality',
+                    labelText: isAr ? 'المنطقة / الأمانة (مثل: منطقة الرياض، مكة المكرمة، الشرقية)' : 'Saudi Region / Province',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                 ),
@@ -119,8 +119,8 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                   toCityAr: toAr.text.trim(),
                   toCityEn: toEn.text.trim().isEmpty ? toAr.text.trim() : toEn.text.trim(),
                   municipalityAr: munAr.text.trim(),
-                  municipalityEn: munAr.text.trim() == 'بلدية الدوحة'
-                      ? 'Doha Municipality'
+                  municipalityEn: munAr.text.trim() == 'منطقة الرياض'
+                      ? 'Riyadh Region'
                       : munAr.text.trim(),
                   status: 'active',
                   activeProviders: 0,
@@ -224,8 +224,8 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                   children: [
                     Text(
                       isAr
-                          ? 'خريطة المحاور والبلديات النشطة (${admin.corridors.length} محور في قطر)'
-                          : 'Active Qatar Corridors & Municipalities (${admin.corridors.length} Routes)',
+                          ? 'خريطة المحاور والمناطق النشطة (${admin.corridors.length} محور في السعودية)'
+                          : 'Active KSA Corridors & Regions (${admin.corridors.length} Routes)',
                       style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 16),
                     ),
                     const SizedBox(height: 4),

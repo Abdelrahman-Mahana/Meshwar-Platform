@@ -443,7 +443,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                         controller: phoneCtrl,
                         decoration: InputDecoration(
                           labelText: isAr ? 'الهاتف' : 'Phone',
-                          hintText: '+974 44XX XXXX',
+                          hintText: '+966 5X XXX XXXX',
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -457,7 +457,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           labelText:
-                              isAr ? 'الحد الائتماني ر.ق' : 'Credit Limit (QAR)',
+                              isAr ? 'الحد الائتماني ر.س' : 'Credit Limit (SAR)',
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -506,8 +506,8 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                       : nameEnCtrl.text.trim(),
                   sectorAr: sector,
                   sectorEn: sector,
-                  municipalityAr: 'الدوحة ↔ لوسيل',
-                  municipalityEn: 'Doha ↔ Lusail',
+                  municipalityAr: 'الرياض ← جدة',
+                  municipalityEn: 'Riyadh ↔ Jeddah',
                   monthlyRuns: 20,
                   creditLimitQar: int.tryParse(creditCtrl.text.trim()) ?? 10000,
                   contactPhone: phoneCtrl.text.trim(),
@@ -601,7 +601,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                 if (_selectedSubTab == 4)
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.qatarMaroon,
+                      backgroundColor: AdminThemeTokens.saudiEmerald,
                       foregroundColor: Colors.white,
                     ),
                     icon: const Icon(Icons.add_business_rounded, size: 17),
@@ -614,23 +614,21 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                     runSpacing: 8,
                     children: [
                       _dropdownFilter(
-                        label: isAr ? 'البلدية' : 'Gov',
+                        label: isAr ? 'المنطقة' : 'Region',
                         value: _selectedGov,
                         items: const [
                           ('all', 'الكل', 'All'),
-                          ('بلدية الدوحة', 'بلدية الدوحة', 'Doha Municipality'),
-                          ('بلدية الوكرة', 'بلدية الوكرة', 'Al Wakrah'),
-                          ('بلدية الريان', 'بلدية الريان', 'Al Rayyan'),
-                          (
-                            'بلدية الخور والذخيرة',
-                            'بلدية الخور والذخيرة',
-                            'Al Khor & Al Thakhira',
-                          ),
-                          (
-                            'بلدية الشيحانية',
-                            'بلدية الشيحانية',
-                            'Al Shahaniya',
-                          ),
+                          ('الرياض', 'الرياض', 'Riyadh'),
+                          ('جدة', 'جدة', 'Jeddah'),
+                          ('الدمام', 'الدمام', 'Dammam'),
+                          ('الخبر', 'الخبر', 'Al Khobar'),
+                          ('مكة المكرمة', 'مكة المكرمة', 'Makkah'),
+                          ('المدينة المنورة', 'المدينة المنورة', 'Madinah'),
+                          ('الجبيل', 'الجبيل', 'Jubail'),
+                          ('القصيم', 'القصيم', 'Qassim'),
+                          ('الطائف', 'الطائف', 'Taif'),
+                          ('أبها', 'أبها', 'Abha'),
+                          ('نيوم / تبوك', 'نيوم / تبوك', 'NEOM / Tabuk'),
                         ],
                         isAr: isAr,
                         t: t,
@@ -851,7 +849,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
             DataCell(Text(b.route)),
             DataCell(
               Text(
-                '${b.fare.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+                '${b.fare.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -908,7 +906,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
           id: b.id,
           title: b.route,
           subtitle:
-              '${b.passenger} -> ${b.driver} · ${b.fare.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+              '${b.passenger} -> ${b.driver} · ${b.fare.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
           status: _localizeOrderStatus(b.status, isAr),
           secondaryDangerLabel:
               isCancelled ? null : (isAr ? 'إلغاء الحجز' : 'Cancel Booking'),
@@ -976,7 +974,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
             DataCell(Text(p.route)),
             DataCell(
               Text(
-                '${p.fee.toStringAsFixed(0)} ${isAr ? "ر.ق" : "QAR"}',
+                '${p.fee.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -1253,7 +1251,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
           DataCell(Text(ad.route)),
           DataCell(
             Text(
-              '${ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
+              '${ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -1351,7 +1349,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
             id: ad.typeTitle(isAr),
             title: ad.route,
             subtitle:
-                '${ad.authorName} · ${ad.priceOrBudget} ${isAr ? "ر.ق" : "QAR"}',
+                '${ad.authorName} · ${ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
             status: _localizeBoardStatus(ad.status, isAr),
             actionLabel: ad.status == BoardAdStatus.active
                 ? (isAr ? 'إيقاف' : 'Pause')
@@ -1455,7 +1453,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
           DataCell(Text('${b.monthlyRuns}')),
           DataCell(
             Text(
-              '${b.creditLimitQar} ${isAr ? "ر.ق" : "QAR"}',
+              '${b.creditLimitQar} ${isAr ? "ر.س" : "SAR"}',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -1473,7 +1471,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         id: b.id,
         title: isAr ? b.companyAr : b.companyEn,
         subtitle:
-            '${isAr ? b.sectorAr : b.sectorEn} · ${b.creditLimitQar} ${isAr ? "ر.ق" : "QAR"}',
+            '${isAr ? b.sectorAr : b.sectorEn} · ${b.creditLimitQar} ${isAr ? "ر.س" : "SAR"}',
         status: _localizeOrderStatus(b.status, isAr),
         actionLabel: b.status == 'active'
             ? (isAr ? 'تعليق' : 'Suspend')

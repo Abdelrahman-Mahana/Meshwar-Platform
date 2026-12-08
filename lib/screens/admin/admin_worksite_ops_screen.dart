@@ -10,6 +10,8 @@ import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
 import 'widgets/admin_ui_kit.dart';
 
+final RegExp _saudiIdRegex = RegExp(r'^[12]\d{9}$');
+
 class AdminWorksiteOpsScreen extends StatefulWidget {
   const AdminWorksiteOpsScreen({super.key});
 
@@ -143,8 +145,8 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     children: [
                       Text(
                         isAr
-                            ? 'عمليات التوريد الميداني ومزودو المواقع (قطر)'
-                            : 'Qatar Worksite Supply Ops & Provider KYC',
+                            ? 'عمليات التوريد الميداني ومزودو المواقع (السعودية)'
+                            : 'KSA Worksite Supply Ops & Provider KYC',
                         style: TextStyle(
                           color: t.textPrimary,
                           fontWeight: FontWeight.w800,
@@ -154,8 +156,8 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                       const SizedBox(height: 4),
                       Text(
                         isAr
-                            ? '${Firebase.apps.isNotEmpty ? 'متصل بالسجلات الحية' : (admin.isDevMockMode ? 'وضع المعاينة المحلية' : 'بانتظار الجلسة السحابية')} · المراجعة بالـ QID والتحقق من التحويلات'
-                            : '${Firebase.apps.isNotEmpty ? 'Live Cloud Connected' : (admin.isDevMockMode ? 'Local Preview Queue' : 'Cloud Session Required')} · QID 11-digit & Payment Settlement Ops',
+                            ? '${Firebase.apps.isNotEmpty ? 'متصل بالسجلات الحية' : (admin.isDevMockMode ? 'وضع المعاينة المحلية' : 'بانتظار الجلسة السحابية')} · مراجعة الهوية الوطنية / الإقامة (10 أرقام) والتحويلات'
+                            : '${Firebase.apps.isNotEmpty ? 'Live Cloud Connected' : (admin.isDevMockMode ? 'Local Preview Queue' : 'Cloud Session Required')} · Saudi National ID / Iqama (10-digit) & Settlement Ops',
                         style: TextStyle(color: t.textSecondary, fontSize: 12),
                       ),
                       if (admin.worksiteSyncStatus != null) ...[
@@ -213,7 +215,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   SizedBox(
                     width: cardW,
                     child: AdminKpiCard(
-                      title: isAr ? 'توثيقات QID معلقة' : 'Pending QID Reviews',
+                      title: isAr ? 'توثيقات الهوية المعلقة' : 'Pending Saudi ID / Iqama Reviews',
                       value: '$pendingProviders',
                       deltaText: isAr
                           ? 'من أصل ${admin.worksiteProviders.length} مزود'
@@ -398,8 +400,8 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     isDense: true,
                     prefixIcon: const Icon(Icons.search_rounded, size: 18),
                     hintText: isAr
-                        ? 'ابحث بالاسم أو QID أو اللوحة'
-                        : 'Search name, QID, phone, plate',
+                        ? 'ابحث بالاسم أو الهوية / الإقامة أو اللوحة (أ ب ج 4829)'
+                        : 'Search name, Saudi ID / Iqama, phone, plate',
                     filled: true,
                     fillColor: t.surfaceAlt,
                     border: OutlineInputBorder(
@@ -436,7 +438,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
             minTableWidth: 800,
             columns: [
               DataColumn(label: Text(isAr ? 'المزود' : 'Provider')),
-              DataColumn(label: Text(isAr ? 'QID' : 'QID')),
+              DataColumn(label: Text(isAr ? 'الهوية / الإقامة' : 'Saudi ID / Iqama')),
               DataColumn(label: Text(isAr ? 'المركبة والمناطق' : 'Vehicle & Areas')),
               DataColumn(label: Text(isAr ? 'المستندات' : 'Docs')),
               DataColumn(label: Text(isAr ? 'الحالة' : 'Status')),
@@ -445,7 +447,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
             buildRow: (rec) {
               final p = rec.profile;
               final qidValid =
-                  AdminProvider.qatarQidRegex.hasMatch((p.qidNumber ?? '').trim());
+                  _saudiIdRegex.hasMatch((p.qidNumber ?? '').trim());
               final docCount = [
                 p.qidFrontUrl,
                 p.qidBackUrl,
@@ -570,7 +572,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
             buildMobileCard: (ctx, rec) {
               final p = rec.profile;
               final qidValid =
-                  AdminProvider.qatarQidRegex.hasMatch((p.qidNumber ?? '').trim());
+                  _saudiIdRegex.hasMatch((p.qidNumber ?? '').trim());
               return Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -603,7 +605,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'QID: ${p.qidNumber ?? '—'} ${qidValid ? '✓' : '(!)'} · ${p.phone}',
+                      '${isAr ? 'الهوية / الإقامة' : 'ID / Iqama'}: ${p.qidNumber ?? '—'} ${qidValid ? '✓' : '(!)'} · ${p.phone}',
                       style: TextStyle(
                         color: qidValid ? t.textSecondary : AppColors.coral,
                         fontSize: 12,
@@ -638,7 +640,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                         onPressed: () =>
                             _openProviderReviewModal(context, rec, isAr),
                         child: Text(
-                          isAr ? 'مراجعة QID والمستندات' : 'Inspect QID & Decide',
+                          isAr ? 'مراجعة الهوية والمستندات' : 'Inspect Saudi ID & Decide',
                           style: const TextStyle(fontSize: 12),
                         ),
                       ),
@@ -1248,16 +1250,16 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
     final p = widget.record.profile;
     final isAr = widget.isAr;
     final qidValid =
-        AdminProvider.qatarQidRegex.hasMatch((p.qidNumber ?? '').trim());
+        _saudiIdRegex.hasMatch((p.qidNumber ?? '').trim());
 
     final docs = <({String label, String? url, IconData icon})>[
       (
-        label: isAr ? 'QID الوجه الأمامي' : 'QID Front',
+        label: isAr ? 'الهوية / الإقامة — أمام' : 'Saudi ID / Iqama Front',
         url: p.qidFrontUrl,
         icon: Icons.badge_outlined,
       ),
       (
-        label: isAr ? 'QID الوجه الخلفي' : 'QID Back',
+        label: isAr ? 'الهوية / الإقامة — خلف' : 'Saudi ID / Iqama Back',
         url: p.qidBackUrl,
         icon: Icons.qr_code_scanner_outlined,
       ),
@@ -1288,15 +1290,15 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
                 _detailRow(isAr ? 'معرف المزود' : 'Provider UID', p.userId),
                 _detailRow(isAr ? 'الهاتف' : 'Phone', p.phone),
                 _detailRow(
-                  isAr ? 'البطاقة القطرية QID' : 'QID (11 digits)',
-                  '${p.qidNumber ?? '—'} (${qidValid ? (isAr ? 'صالح 11 خانة' : 'Valid 11-digit') : (isAr ? 'غير مكتمل' : 'Invalid format')})',
+                  isAr ? 'الهوية الوطنية / الإقامة (10 أرقام)' : 'Saudi National ID / Iqama (10-digit)',
+                  '${p.qidNumber ?? '—'} (${qidValid ? (isAr ? 'صالح 10 أرقام' : 'Valid 10-digit') : (isAr ? 'غير مكتمل' : 'Invalid format')})',
                 ),
                 _detailRow(
                   isAr ? 'المركبة واللوحة' : 'Vehicle & Plate',
                   '${p.vehicleType ?? '—'} · ${p.vehiclePlate ?? '—'}',
                 ),
                 _detailRow(
-                  isAr ? 'نطاق البلديات' : 'Municipalities',
+                  isAr ? 'نطاق المناطق والمدن' : 'Saudi Regions & Cities',
                   p.serviceMunicipalities.isEmpty
                       ? '—'
                       : p.serviceMunicipalities.join('، '),

@@ -26,8 +26,13 @@ class AdminThemeTokens {
   Color get textPrimary => isDark ? const Color(0xFFF8FAFC) : AppColors.navy;
   Color get textSecondary => isDark ? const Color(0xFF94A3B8) : const Color(0xFF5B6470);
   Color get headerBg => isDark ? const Color(0xFF0D1B2C) : Colors.white;
+  static const Color saudiEmerald = Color(0xFF006C35);
+  static const Color saudiEmeraldBright = Color(0xFF10B981);
+  static const Color saudiEmeraldDark = Color(0xFF004D26);
+
   Color get accentPrimary => isDark ? AppColors.gold : AppColors.navy;
-  Color get accentMaroon => AppColors.qatarMaroon;
+  Color get accentSaudiEmerald => isDark ? saudiEmeraldBright : saudiEmerald;
+  Color get accentMaroon => saudiEmerald;
   Color get accentTeal => isDark ? const Color(0xFF2DD4BF) : AppColors.teal;
   Color get accentCoral => isDark ? const Color(0xFFF87171) : AppColors.coral;
   Color get tableHeaderBg => isDark ? const Color(0xFF14273D) : const Color(0xFFF8FAFC);

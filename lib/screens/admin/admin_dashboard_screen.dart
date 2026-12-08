@@ -41,16 +41,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Executive Live Banner
+          // Executive KSA Live Banner
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF0F2A43), Color(0xFF155E63)],
+                colors: [Color(0xFF091624), Color(0xFF0F2A43), AdminThemeTokens.saudiEmerald],
                 begin: AlignmentDirectional.centerStart,
                 end: AlignmentDirectional.centerEnd,
               ),
               borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AdminThemeTokens.saudiEmeraldBright.withValues(alpha: 0.35),
+              ),
             ),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
@@ -61,13 +64,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const MashwarLivePulseDot(color: Color(0xFF10B981), size: 9),
+                    const MashwarLivePulseDot(color: AdminThemeTokens.saudiEmeraldBright, size: 9),
                     const SizedBox(width: 10),
                     Flexible(
                       child: Text(
                         isAr
-                            ? 'متابعة عمليات مشوار اليومية · 3 خدمات رئيسية · $worksiteTotal طلب توريد · ${admin.corridors.length} محور نشط'
-                            : 'MASHWAR Daily Operations · 3 Core Pillars · $worksiteTotal Supply Orders · ${admin.corridors.length} Corridors',
+                            ? 'مشوار السعودية · قيادة العمليات · 3 خدمات رئيسية · $worksiteTotal طلب توريد · ${admin.corridors.length} محور بالمملكة'
+                            : 'MASHWAR KSA · Operations Command · 3 Core Pillars · $worksiteTotal Supply Orders · ${admin.corridors.length} KSA Corridors',
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5),
                       ),
                     ),
@@ -77,6 +80,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   spacing: 8,
                   runSpacing: 6,
                   children: [
+                    _bannerTag(
+                      isAr ? 'السعودية 🇸🇦' : 'KSA 🇸🇦',
+                      AdminThemeTokens.saudiEmeraldBright,
+                    ),
                     _bannerTag(
                       'v2.5.0',
                       const Color(0xFFFDE68A),
@@ -117,13 +124,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: AppColors.navy,
+                            color: AdminThemeTokens.saudiEmerald,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Text(
-                            'v2.5.0',
+                            'KSA · v2.5.0',
                             style: TextStyle(
-                              color: AppColors.gold,
+                              color: Colors.white,
                               fontSize: 10.5,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0.3,
@@ -201,8 +208,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 ? 'توثيق KYC صارم (بلا تفعيل تلقائي)'
                                 : 'Strict Zero-Auto-Verify KYC',
                             subtitle: isAr
-                                ? 'مراجعة يدوية لهوية QID ورخص القيادة والتوريد'
-                                : 'Manual admin review · Tap to open KYC queue',
+                                ? 'مراجعة يدوية للهوية الوطنية / الإقامة (10 أرقام) ورخص القيادة'
+                                : 'Manual Saudi ID / Iqama (10-digit) & license review',
                             badgeText: isAr
                                 ? '$totalPendingKyc معلّق'
                                 : '$totalPendingKyc Pending',
@@ -237,8 +244,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 ? 'تتبع الضيوف /track/ والمزامنة الحية'
                                 : 'Guest Tracking /track/ & Live Sync',
                             subtitle: isAr
-                                ? 'platform_config/global + 14 محوراً في قطر'
-                                : 'platform_config/global + 14 Qatar Corridors',
+                                ? 'platform_config/global + ${admin.corridors.length} محوراً في المملكة'
+                                : 'platform_config/global + ${admin.corridors.length} KSA Corridors',
                             badgeText: isAr ? 'متزامن' : 'Live Sync',
                             onTap: () => widget.onJumpToModule?.call(9),
                           ),
@@ -249,7 +256,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             key: const ValueKey('dash_cap_security'),
                             t: t,
                             icon: Icons.admin_panel_settings_rounded,
-                            accentColor: t.isDark ? AppColors.gold : AppColors.qatarMaroon,
+                            accentColor: t.isDark ? AppColors.gold : AdminThemeTokens.saudiEmerald,
                             title: isAr
                                 ? 'الأمان وصلاحيات 5 أدوار RBAC'
                                 : 'Security & 5-Role RBAC',
@@ -408,12 +415,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            isAr ? 'حركة الطلبات والتسويات الأسبوعية (ر.ق)' : 'Weekly Order Volume & Settlements (QAR)',
+                            isAr ? 'حركة الطلبات والتسويات الأسبوعية (ر.س)' : 'Weekly Order Volume & Settlements (SAR)',
                             style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
                           ),
                         ),
                         Text(
-                          '${admin.kpiNetPlatformCommissionQar.toStringAsFixed(1)} ${isAr ? "ر.ق صافي" : "QAR Net"}',
+                          '${admin.kpiNetPlatformCommissionQar.toStringAsFixed(1)} ${isAr ? "ر.س صافي" : "SAR Net"}',
                           style: TextStyle(color: t.accentTeal, fontWeight: FontWeight.w800, fontSize: 12),
                         ),
                       ],
@@ -441,7 +448,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       runSpacing: 6,
                       children: [
                         Text(
-                          isAr ? 'خريطة حركة المحاور الحية (قطر)' : 'Live Qatar Corridor Traffic Map',
+                          isAr ? 'خريطة حركة المحاور الحية (السعودية)' : 'Live KSA Corridor Traffic Map',
                           style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
                         ),
                         Wrap(
@@ -529,10 +536,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             label: Text(isAr ? 'تكبير' : 'Expand', style: const TextStyle(fontSize: 11)),
                             onPressed: () => openMashwarInAppMap(
                               context,
-                              titleAr: 'محور المنطقة الصناعية — لوسيل',
-                              titleEn: 'Industrial Area — Lusail',
-                              origin: 'المنطقة الصناعية',
-                              destination: 'لوسيل',
+                              titleAr: 'محور الرياض ← جدة',
+                              titleEn: 'Riyadh — Jeddah Corridor',
+                              origin: 'الرياض',
+                              destination: 'جدة',
                               vehicleMode: _previewMode,
                               showTraffic: _showTraffic,
                               stylePreset: t.isDark
@@ -552,8 +559,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         child: _useLiveMap
                             ? MashwarEmbeddedGoogleMap(
                                 key: ValueKey('admin_dash_map_${_previewMode.name}_$_showTraffic'),
-                                origin: 'المنطقة الصناعية',
-                                destination: 'لوسيل',
+                                origin: 'الرياض',
+                                destination: 'جدة',
                                 vehicleMode: _previewMode,
                                 showTraffic: _showTraffic,
                                 stylePreset: t.isDark
@@ -564,8 +571,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               )
                             : QatarLiveMapCanvas(
                                 style: t.isDark ? QatarMapStyle.darkExecutive : QatarMapStyle.light,
-                                activeFromCity: 'المنطقة الصناعية',
-                                activeToCity: 'لوسيل',
+                                activeFromCity: 'الرياض',
+                                activeToCity: 'جدة',
                                 showHubLabels: true,
                                 showCarTrails: true,
                               ),

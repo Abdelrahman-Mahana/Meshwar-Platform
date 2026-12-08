@@ -79,7 +79,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                   },
                   decoration: InputDecoration(
                     labelText: isAr ? 'البريد الإلكتروني' : 'Email Address',
-                    hintText: 'staff@mashwar.qa',
+                    hintText: 'staff@mashwar.sa',
                     errorText: emailError,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -140,8 +140,8 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                     emailError = validEmail
                         ? null
                         : (isAr
-                            ? 'يرجى إدخال بريد إلكتروني صحيح (مثال: name@mashwar.qa)'
-                            : 'Enter a valid email address (e.g. name@mashwar.qa)');
+                            ? 'يرجى إدخال بريد إلكتروني صحيح (مثال: name@mashwar.sa)'
+                            : 'Enter a valid email address (e.g. name@mashwar.sa)');
                   });
                   return;
                 }

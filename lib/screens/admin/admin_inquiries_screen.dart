@@ -310,7 +310,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                         onPressed: () => _launchExternal(
                           context,
                           Uri.parse(
-                            'mailto:${item.email}?subject=${Uri.encodeComponent('MASHWAR Qatar — Follow-up (#${item.shortRef})')}',
+                            'mailto:${item.email}?subject=${Uri.encodeComponent('MASHWAR KSA — Follow-up (#${item.shortRef})')}',
                           ),
                           fallbackMessage: isAr
                               ? 'لا يوجد تطبيق بريد افتراضي. راسل ${item.email} مباشرة.'
@@ -329,7 +329,9 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                             );
                             final dialTarget = digits.startsWith('+')
                                 ? digits
-                                : (digits.length == 8 ? '+974$digits' : digits);
+                                : (digits.startsWith('0') && digits.length == 10
+                                    ? '+966${digits.substring(1)}'
+                                    : (digits.length == 9 ? '+966$digits' : digits));
                             _launchExternal(
                               context,
                               Uri(scheme: 'tel', path: dialTarget),
@@ -516,8 +518,8 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                       const SizedBox(height: 4),
                       Text(
                         isAr
-                            ? 'سجل الطلبات المباشر · تنبيه فوري إلى: ops@mashwar.qa · +974 4400 9999'
-                            : 'Live Operational Records · Ops Alert: ops@mashwar.qa · +974 4400 9999',
+                            ? 'سجل الطلبات المباشر · تنبيه فوري إلى: info@mashwar.sa · +966 11 400 9999'
+                            : 'Live Operational Records · Ops Alert: info@mashwar.sa · +966 11 400 9999',
                         style: TextStyle(color: t.textSecondary, fontSize: 12),
                       ),
                       if (admin.inquiriesSyncStatus != null) ...[
@@ -648,7 +650,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                     child: AdminKpiCard(
                       title: isAr ? 'بريد العمليات' : 'Operations Inbox',
                       value: isAr ? 'نشط' : 'Active',
-                      deltaText: 'ops@mashwar.qa · +974 4400 9999',
+                      deltaText: 'info@mashwar.sa · +966 11 400 9999',
                       accentColor: AppColors.gold,
                       icon: Icons.alternate_email_rounded,
                     ),

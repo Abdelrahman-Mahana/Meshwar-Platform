@@ -131,7 +131,7 @@ class _AdminShellState extends State<AdminShell> {
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
               subtitle: Text(
-                isAr ? 'بحاجة لمراجعة QID ورخص القيادة' : 'Requires QID & license checks',
+                isAr ? 'بحاجة لمراجعة الهوية الوطنية / الإقامة ورخص القيادة' : 'Requires Saudi ID / Iqama & license checks',
                 style: const TextStyle(fontSize: 11),
               ),
               trailing: const Icon(Icons.chevron_right_rounded),
@@ -327,7 +327,7 @@ class _AdminShellState extends State<AdminShell> {
   Color _getRoleColor(AdminRole role, {bool onDark = false}) {
     switch (role) {
       case AdminRole.superAdmin:
-        return onDark ? AppColors.gold : AppColors.qatarMaroon;
+        return onDark ? AppColors.gold : AdminThemeTokens.saudiEmerald;
       case AdminRole.reviewAdmin:
         return onDark ? const Color(0xFF2DD4BF) : AppColors.teal;
       case AdminRole.supportAdmin:
@@ -362,7 +362,7 @@ class _AdminShellState extends State<AdminShell> {
       case AdminRole.superAdmin:
         desc = isAr ? 'كامل الصلاحيات + DevOps والمالية' : 'Full Command Center access';
       case AdminRole.reviewAdmin:
-        desc = isAr ? 'توثيق السائقين والـ QID فقط' : 'Driver & QID KYC only';
+        desc = isAr ? 'توثيق السائقين والهوية الوطنية / الإقامة' : 'Driver & Saudi ID / Iqama KYC only';
       case AdminRole.supportAdmin:
         desc = isAr ? 'المستخدمون، الطلبات والنزاعات' : 'Users, Orders & Disputes';
       case AdminRole.financeAdmin:
@@ -472,7 +472,7 @@ class _AdminShellState extends State<AdminShell> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isAr ? 'مشوار · الإدارة' : 'MASHWAR · Admin',
+                              isAr ? 'مشوار السعودية' : 'MASHWAR KSA',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
@@ -485,7 +485,7 @@ class _AdminShellState extends State<AdminShell> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    isAr ? 'لوحة تحكم النظام' : 'Control Panel',
+                                    isAr ? 'قيادة العمليات' : 'Operations Command',
                                     style: const TextStyle(color: Color(0xFF8FA3B8), fontSize: 11),
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -494,17 +494,17 @@ class _AdminShellState extends State<AdminShell> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                                   decoration: BoxDecoration(
-                                    color: AppColors.gold.withValues(alpha: 0.16),
+                                    color: AdminThemeTokens.saudiEmerald.withValues(alpha: 0.28),
                                     borderRadius: BorderRadius.circular(6),
                                     border: Border.all(
-                                      color: AppColors.gold.withValues(alpha: 0.4),
+                                      color: AdminThemeTokens.saudiEmeraldBright.withValues(alpha: 0.55),
                                       width: 0.7,
                                     ),
                                   ),
                                   child: const Text(
-                                    'v2.5.0',
+                                    'KSA',
                                     style: TextStyle(
-                                      color: AppColors.gold,
+                                      color: AdminThemeTokens.saudiEmeraldBright,
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 0.2,
@@ -825,7 +825,7 @@ class _AdminShellState extends State<AdminShell> {
                         IconButton(
                           tooltip: isAr ? 'تبديل اللغة' : 'Switch Language',
                           icon: const Icon(Icons.language_rounded, color: AppColors.teal, size: 20),
-                          onPressed: () => settings.setLocale(isAr ? const Locale('en', 'US') : const Locale('ar', 'QA')),
+                          onPressed: () => settings.setLocale(isAr ? const Locale('en', 'US') : const Locale('ar', 'SA')),
                         ),
                         IconButton(
                           tooltip: isAr ? 'الوضع الداكن/الفاتح' : 'Toggle Theme',
@@ -874,10 +874,10 @@ class _AdminShellState extends State<AdminShell> {
                           visualDensity: const VisualDensity(vertical: -2),
                           leading: const Icon(Icons.language_rounded, color: AppColors.teal, size: 19),
                           title: Text(
-                            isAr ? 'English (US)' : 'العربية (قطر)',
+                            isAr ? 'English (US)' : 'العربية (السعودية)',
                             style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                           ),
-                          onTap: () => settings.setLocale(isAr ? const Locale('en', 'US') : const Locale('ar', 'QA')),
+                          onTap: () => settings.setLocale(isAr ? const Locale('en', 'US') : const Locale('ar', 'SA')),
                         ),
                         ListTile(
                           dense: true,
@@ -891,8 +891,8 @@ class _AdminShellState extends State<AdminShell> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          isAr ? 'عمليات مشوار · v2.5.0 · قطر 🇶🇦' : 'MASHWAR Ops · v2.5.0 · Qatar 🇶🇦',
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.52), fontSize: 10, fontWeight: FontWeight.w600),
+                          isAr ? 'مشوار السعودية · قيادة العمليات · v2.5.0 🇸🇦' : 'MASHWAR KSA Ops · v2.5.0 🇸🇦',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.62), fontSize: 10, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),

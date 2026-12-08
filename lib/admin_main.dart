@@ -152,8 +152,8 @@ class _MashwarAdminWebAppState extends State<MashwarAdminWebApp> {
 
           return MaterialApp(
             title: settings.isArabic
-                ? 'مشوار · لوحة إدارة العمليات'
-                : 'MASHWAR · Operations & Admin Portal',
+                ? 'مشوار السعودية · قيادة العمليات'
+                : 'MASHWAR KSA · Operations Command',
             debugShowCheckedModeBanner: false,
             themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
             theme: baseTheme.copyWith(
