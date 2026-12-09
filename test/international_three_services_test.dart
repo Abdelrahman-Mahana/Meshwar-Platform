@@ -621,13 +621,20 @@ void main() {
                 tester.widget<NavigationRail>(find.byType(NavigationRail));
             expect(rail.destinations.length, 5);
           } else {
-            final bar = tester
-                .widget<BottomNavigationBar>(find.byType(BottomNavigationBar));
-            expect(bar.items.length, 5);
+            expect(
+              find.byKey(const ValueKey('main_mobile_bottom_nav')),
+              findsOneWidget,
+            );
+            for (var i = 0; i < 5; i++) {
+              expect(
+                find.byKey(ValueKey('bottom_nav_tab_$i')),
+                findsOneWidget,
+              );
+            }
           }
 
-          // Tab 2: استكشف (Trips & Parcels + Supply & Tasks)
-          await tester.tap(find.text('استكشف').first);
+          // Tab 2: اكتشف (Trips & Parcels + Supply & Tasks)
+          await tester.tap(find.text('اكتشف').first);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 

@@ -247,8 +247,8 @@ void main() {
           findsNothing,
         );
 
-        // Switch to Tab 2: استكشف (Trips & Parcels + Supply & Tasks)
-        await tester.tap(find.text('استكشف'));
+        // Switch to Tab 2: اكتشف (Trips & Parcels + Supply & Tasks)
+        await tester.tap(find.text('اكتشف'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
