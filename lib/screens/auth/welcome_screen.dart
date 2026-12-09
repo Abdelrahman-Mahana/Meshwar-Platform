@@ -68,7 +68,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       return;
     }
     final code = auth.lastAuthException?.code ?? '';
-    if (code == 'popup-closed-by-user' || code == 'cancelled-popup-request') {
+    if (code == 'popup-closed-by-user' ||
+        code == 'cancelled-popup-request' ||
+        code == 'redirect-in-progress') {
       return;
     }
     final err = auth.localizedError(isArabic: isAr);

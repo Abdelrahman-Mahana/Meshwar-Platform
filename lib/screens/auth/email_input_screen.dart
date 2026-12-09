@@ -12,6 +12,7 @@ import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../state/auth_provider.dart';
 import '../main_nav_shell.dart';
+import 'email_verification_screen.dart';
 import 'phone_input_screen.dart';
 import 'profile_setup_screen.dart';
 
@@ -197,6 +198,19 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
     );
     if (!context.mounted) return;
     if (ok && auth.isAuthenticated) {
+      if (AppEnvironment.isFirebaseRuntimeActive &&
+          !auth.isDevMockAuthEnabled) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => EmailVerificationScreen(
+              email: email,
+              isNewRegistration: true,
+            ),
+          ),
+        );
+        return;
+      }
+
       final needsProfileOnboarding = auth.user.governorate == null ||
           auth.user.governorate!.trim().isEmpty;
       final isWidgetTestHarness =
@@ -228,28 +242,23 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
     if (auth.isLoading) return;
 
     auth.clearError();
-    final email = _emailController.text.trim();
-    final emailErr = AuthProvider.validateEmail(email);
-    if (emailErr != null) {
-      setState(() {
-        _validationError = isAr
-            ? 'أدخل بريدك الإلكتروني أولاً لإرسال رابط استعادة كلمة المرور.'
-            : 'Enter a valid email address first to reset your password.';
-        _infoBanner = null;
-      });
-      return;
-    }
+    setState(() {
+      _validationError = null;
+      _infoBanner = null;
+    });
 
-    setState(() => _validationError = null);
-    final ok = await auth.sendPasswordReset(email);
-    if (!mounted) return;
-    if (ok) {
-      setState(() {
-        _infoBanner = isAr
-            ? 'تم إرسال رابط إعادة تعيين كلمة المرور إلى $email.'
-            : 'Password reset link sent to $email.';
-      });
-    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => _ForgotPasswordBottomSheet(
+        initialEmail: _emailController.text.trim(),
+        isAr: isAr,
+      ),
+    );
   }
 
   @override
@@ -775,5 +784,300 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
       result = result.replaceAll(easternDigits[i], '$i');
     }
     return result.replaceAll(RegExp(r'[^0-9]'), '');
+  }
+}
+
+class _ForgotPasswordBottomSheet extends StatefulWidget {
+  final String initialEmail;
+  final bool isAr;
+
+  const _ForgotPasswordBottomSheet({
+    required this.initialEmail,
+    required this.isAr,
+  });
+
+  @override
+  State<_ForgotPasswordBottomSheet> createState() =>
+      _ForgotPasswordBottomSheetState();
+}
+
+class _ForgotPasswordBottomSheetState
+    extends State<_ForgotPasswordBottomSheet> {
+  late final TextEditingController _emailController;
+  bool _isSubmitting = false;
+  String? _errorText;
+  String? _sentEmail;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController(text: widget.initialEmail);
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isSubmitting) return;
+    final auth = context.read<AuthProvider>();
+    final email = _emailController.text.trim();
+    final emailErr = AuthProvider.validateEmail(email);
+    if (emailErr != null) {
+      setState(() {
+        _errorText = widget.isAr
+            ? emailErr
+            : 'Please enter a valid email address.';
+      });
+      return;
+    }
+
+    auth.clearError();
+    setState(() {
+      _isSubmitting = true;
+      _errorText = null;
+    });
+
+    try {
+      final ok = await auth.sendPasswordReset(email);
+      if (!mounted) return;
+      if (ok) {
+        setState(() => _sentEmail = email);
+      } else {
+        setState(() {
+          _errorText = auth.localizedError(isArabic: widget.isAr) ??
+              (widget.isAr
+                  ? 'تعذر إرسال رابط الاستعادة حالياً. حاول مرة أخرى.'
+                  : 'Could not send reset link right now. Please try again.');
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isAr = widget.isAr;
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
+        child: SingleChildScrollView(
+          key: const ValueKey('forgot_password_sheet'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.slateBorder,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.cobaltSurface,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.lock_reset_rounded,
+                      color: AppColors.navy,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      isAr ? 'استعادة كلمة المرور' : 'Reset Password',
+                      style: AppTypography.title(color: AppColors.navy)
+                          .copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.textSecondary,
+                      size: 20,
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              if (_sentEmail != null) ...[
+                Container(
+                  key: const ValueKey('forgot_password_success_state'),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.tealSurface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppColors.teal.withValues(alpha: 0.35),
+                      width: AppDimens.borderWidth,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.teal,
+                        size: 36,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        isAr
+                            ? 'تم إرسال رابط إعادة تعيين كلمة المرور إلى $_sentEmail — راجع البريد الوارد أو الرسائل غير المرغوب فيها (Spam)'
+                            : 'Password reset link sent to $_sentEmail — check your Inbox or Spam folder.',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.body(color: AppColors.navy)
+                            .copyWith(fontWeight: FontWeight.w600, height: 1.5),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                MashwarButton(
+                  key: const ValueKey('forgot_password_done_btn'),
+                  text: isAr ? 'حسناً' : 'OK',
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ] else ...[
+                Text(
+                  isAr
+                      ? 'أدخل بريدك الإلكتروني وسنرسل لك رابطاً فورياً لإعادة تعيين كلمة المرور.'
+                      : 'Enter your email address and we will send you a password reset link.',
+                  style: AppTypography.bodySecondary(),
+                ),
+                const SizedBox(height: 14),
+
+                if (_errorText != null) ...[
+                  Container(
+                    key: const ValueKey('forgot_password_error_banner'),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.dangerBg,
+                      borderRadius:
+                          BorderRadius.circular(AppDimens.radiusAlert),
+                      border: Border.all(
+                        color: AppColors.danger.withValues(alpha: 0.4),
+                        width: AppDimens.borderWidth,
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: AppColors.danger,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _errorText!,
+                            style: AppTypography.label(color: AppColors.navy),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+
+                Text(
+                  isAr ? 'البريد الإلكتروني' : 'Email Address',
+                  style: AppTypography.label(color: AppColors.navy),
+                ),
+                const SizedBox(height: 6),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: TextField(
+                    key: const ValueKey('forgot_password_email_input'),
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _submit(),
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(100),
+                    ],
+                    style: AppTypography.body(),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: Colors.white,
+                      hintText: 'name@mashwar.sa',
+                      hintStyle: AppTypography.bodySecondary(
+                        color: AppColors.textSecondary.withValues(alpha: 0.65),
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.mail_outline_rounded,
+                        color: AppColors.navy,
+                        size: 20,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppDimens.radiusField),
+                        borderSide: const BorderSide(
+                          color: AppColors.slateBorder,
+                          width: AppDimens.borderWidth,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppDimens.radiusField),
+                        borderSide: const BorderSide(
+                          color: AppColors.slateBorder,
+                          width: AppDimens.borderWidth,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppDimens.radiusField),
+                        borderSide: const BorderSide(
+                          color: AppColors.navy,
+                          width: AppDimens.borderWidthFocused,
+                        ),
+                      ),
+                    ),
+                    onChanged: (_) {
+                      if (_errorText != null) {
+                        setState(() => _errorText = null);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(height: 16),
+                MashwarButton(
+                  key: const ValueKey('forgot_password_submit_btn'),
+                  text: isAr ? 'إرسال رابط الاستعادة' : 'Send Reset Link',
+                  isLoading: _isSubmitting,
+                  onPressed: _submit,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
