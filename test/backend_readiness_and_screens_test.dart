@@ -311,7 +311,7 @@ void main() {
 
       await tester.pumpWidget(wrapWithProviders(const MainNavShell(), settings: settings));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('اكتشف').first);
+      await tester.tap(find.text('استكشف').first);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.tap(find.byKey(const ValueKey('explore_tab_supply_tasks')));
@@ -439,14 +439,14 @@ void main() {
 
         if (size.width >= 840) {
           expect(find.byType(NavigationRail), findsOneWidget);
-          expect(find.byKey(const ValueKey('main_mobile_bottom_nav')), findsNothing);
+          expect(find.byType(BottomNavigationBar), findsNothing);
         } else {
-          expect(find.byKey(const ValueKey('main_mobile_bottom_nav')), findsOneWidget);
+          expect(find.byType(BottomNavigationBar), findsOneWidget);
           expect(find.byType(NavigationRail), findsNothing);
         }
 
         for (final tabLabel in [
-          'اكتشف',
+          'استكشف',
           'نشاطي',
           'الرسائل',
           'حسابي',

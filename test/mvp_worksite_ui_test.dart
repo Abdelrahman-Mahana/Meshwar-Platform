@@ -325,16 +325,9 @@ void main() {
                 tester.widget<NavigationRail>(find.byType(NavigationRail));
             expect(rail.destinations.length, 5);
           } else {
-            expect(
-              find.byKey(const ValueKey('main_mobile_bottom_nav')),
-              findsOneWidget,
-            );
-            for (var i = 0; i < 5; i++) {
-              expect(
-                find.byKey(ValueKey('bottom_nav_tab_$i')),
-                findsOneWidget,
-              );
-            }
+            final bar = tester
+                .widget<BottomNavigationBar>(find.byType(BottomNavigationBar));
+            expect(bar.items.length, 5);
           }
 
           expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
@@ -344,7 +337,7 @@ void main() {
 
           // Navigate across all 5 tabs cleanly in Arabic
           for (final label in [
-            'اكتشف',
+            'استكشف',
             'نشاطي',
             'الرسائل',
             'حسابي',
@@ -370,7 +363,7 @@ void main() {
 
           for (final label in [
             'Explore',
-            'Activity',
+            'My Activity',
             'Messages',
             'Account',
             'Home',

@@ -341,298 +341,27 @@ class _MainNavShellState extends State<MainNavShell> {
     );
   }
 
-  Widget _buildBottomNavIcon({
-    required IconData icon,
-    required Color color,
-    required double size,
-    required Color badgeBorderColor,
+  Widget _buildNavIconPill(
+    IconData icon, {
+    bool active = false,
     int badgeCount = 0,
   }) {
-    final iconWidget = Icon(icon, size: size, color: color);
-    if (badgeCount <= 0) return iconWidget;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        iconWidget,
-        PositionedDirectional(
-          top: -5,
-          end: -8,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEF4444),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: badgeBorderColor, width: 1.4),
-            ),
-            constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-            alignment: Alignment.center,
-            child: Text(
-              badgeCount > 9 ? '9+' : '$badgeCount',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 9,
-                fontWeight: FontWeight.w800,
-                height: 1.0,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBottomAccountIcon({
-    required UserModel user,
-    required bool active,
-    required bool isDark,
-    required Color iconColor,
-    required double iconSize,
-    required Color badgeBorderColor,
-    required int badgeCount,
-  }) {
-    final hasCustomAvatar =
-        user.avatarUrl != null && user.avatarUrl!.trim().isNotEmpty;
-    if (!hasCustomAvatar) {
-      return _buildBottomNavIcon(
-        icon: active ? Icons.person_rounded : Icons.person_outline_rounded,
-        color: iconColor,
-        size: iconSize,
-        badgeBorderColor: badgeBorderColor,
-        badgeCount: badgeCount,
-      );
-    }
-    final avatar = MashwarUserAvatar(
-      avatarUrl: user.avatarUrl,
-      fullName: user.fullName.isNotEmpty ? user.fullName : 'م',
-      size: 24,
-      borderWidth: active ? 2.0 : 1.3,
-      borderColor: active
-          ? (isDark ? const Color(0xFFF5A524) : const Color(0xFF0A2240))
-          : (isDark
-              ? Colors.white.withValues(alpha: 0.4)
-              : AppColors.slateBorder),
-    );
-    if (badgeCount <= 0) return avatar;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        avatar,
-        PositionedDirectional(
-          top: -4,
-          end: -7,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEF4444),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: badgeBorderColor, width: 1.4),
-            ),
-            constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-            alignment: Alignment.center,
-            child: Text(
-              badgeCount > 9 ? '9+' : '$badgeCount',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 9,
-                fontWeight: FontWeight.w800,
-                height: 1.0,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMobileBottomNavBar({
-    required BuildContext context,
-    required int currentIndex,
-    required bool isAr,
-    required UserModel user,
-    required int activityBadgeCount,
-    required int unreadMessagesCount,
-    required int accountTotalBadgeCount,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final barBg = isDark ? const Color(0xFF0F1F33) : const Color(0xFFFFFFFF);
-    final activePillBg = isDark
-        ? const Color(0xFFF5A524).withValues(alpha: 0.22)
-        : const Color(0xFFFEF3C7);
-    final activeFg = isDark ? Colors.white : const Color(0xFF0A2240);
-    final inactiveIconFg =
-        isDark ? Colors.white.withValues(alpha: 0.72) : const Color(0xFF1E293B);
-    final inactiveLabelFg =
-        isDark ? Colors.white.withValues(alpha: 0.72) : const Color(0xFF334155);
-
-    final tabs = <({
-      int index,
-      String label,
-      IconData icon,
-      IconData activeIcon,
-      int badgeCount,
-      bool isAccount,
-    })>[
-      (
-        index: 0,
-        label: isAr ? 'الرئيسية' : 'Home',
-        icon: Icons.home_outlined,
-        activeIcon: Icons.home_rounded,
-        badgeCount: 0,
-        isAccount: false,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      margin: const EdgeInsets.only(bottom: 2),
+      padding: EdgeInsets.symmetric(
+        horizontal: active ? 14 : 8,
+        vertical: 4,
       ),
-      (
-        index: 1,
-        label: isAr ? 'اكتشف' : 'Explore',
-        icon: Icons.explore_outlined,
-        activeIcon: Icons.explore_rounded,
-        badgeCount: 0,
-        isAccount: false,
-      ),
-      (
-        index: 2,
-        label: isAr ? 'نشاطي' : 'Activity',
-        icon: Icons.assignment_outlined,
-        activeIcon: Icons.assignment_rounded,
-        badgeCount: activityBadgeCount,
-        isAccount: false,
-      ),
-      (
-        index: 3,
-        label: isAr ? 'الرسائل' : 'Messages',
-        icon: Icons.chat_bubble_outline_rounded,
-        activeIcon: Icons.chat_bubble_rounded,
-        badgeCount: unreadMessagesCount,
-        isAccount: false,
-      ),
-      (
-        index: 4,
-        label: isAr ? 'حسابي' : 'Account',
-        icon: Icons.person_outline_rounded,
-        activeIcon: Icons.person_rounded,
-        badgeCount: accountTotalBadgeCount,
-        isAccount: true,
-      ),
-    ];
-
-    return Container(
-      key: const ValueKey('main_mobile_bottom_nav'),
       decoration: BoxDecoration(
-        color: barBg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0A2240)
-                .withValues(alpha: isDark ? 0.28 : 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, -6),
-          ),
-        ],
+        color: active ? _navActivePillBg : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            child: Row(
-              children: [
-                for (final tab in tabs)
-                  Expanded(
-                    child: Builder(
-                      builder: (_) {
-                        final isActive = currentIndex == tab.index;
-                        final iconColor = isActive ? activeFg : inactiveIconFg;
-                        final labelColor =
-                            isActive ? activeFg : inactiveLabelFg;
-                        final iconSize = isActive ? 24.0 : 23.0;
-                        final badgeBorderColor = isActive
-                            ? (isDark ? barBg : activePillBg)
-                            : barBg;
-
-                        final Widget iconWidget = tab.isAccount
-                            ? _buildBottomAccountIcon(
-                                user: user,
-                                active: isActive,
-                                isDark: isDark,
-                                iconColor: iconColor,
-                                iconSize: iconSize,
-                                badgeBorderColor: badgeBorderColor,
-                                badgeCount: tab.badgeCount,
-                              )
-                            : _buildBottomNavIcon(
-                                icon: isActive ? tab.activeIcon : tab.icon,
-                                color: iconColor,
-                                size: iconSize,
-                                badgeBorderColor: badgeBorderColor,
-                                badgeCount: tab.badgeCount,
-                              );
-
-                        return Semantics(
-                          selected: isActive,
-                          button: true,
-                          label: tab.label,
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              key: ValueKey('bottom_nav_tab_${tab.index}'),
-                              onTap: () => setTab(tab.index),
-                              borderRadius: BorderRadius.circular(16),
-                              splashColor: const Color(0xFFF5A524)
-                                  .withValues(alpha: 0.16),
-                              highlightColor: const Color(0xFFF5A524)
-                                  .withValues(alpha: 0.10),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                curve: Curves.easeOutCubic,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                  vertical: 7,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isActive
-                                      ? activePillBg
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    SizedBox(
-                                      height: 24,
-                                      child: Center(child: iconWidget),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      tab.label,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      textAlign: TextAlign.center,
-                                      style: AppTypography.label(
-                                        color: labelColor,
-                                      ).copyWith(
-                                        fontSize: 11.5,
-                                        fontWeight: isActive
-                                            ? FontWeight.w800
-                                            : FontWeight.w600,
-                                        height: 1.15,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
+      child: _buildIconWithBadge(
+        icon,
+        color: active ? _navActiveTeal : _navInactiveSlate,
+        badgeCount: badgeCount,
       ),
     );
   }
@@ -900,7 +629,7 @@ class _MainNavShellState extends State<MainNavShell> {
       NavigationRailDestination(
         icon: const Icon(Icons.explore_outlined),
         selectedIcon: const Icon(Icons.explore_rounded),
-        label: Text(isAr ? 'اكتشف' : 'Explore'),
+        label: Text(isAr ? 'استكشف' : 'Explore'),
       ),
       NavigationRailDestination(
         icon: _buildIconWithBadge(
@@ -913,7 +642,7 @@ class _MainNavShellState extends State<MainNavShell> {
           color: _navActiveTeal,
           badgeCount: activityBadgeCount,
         ),
-        label: Text(isAr ? 'نشاطي' : 'Activity'),
+        label: Text(isAr ? 'نشاطي' : 'My Activity'),
       ),
       NavigationRailDestination(
         icon: _buildIconWithBadge(
@@ -943,7 +672,57 @@ class _MainNavShellState extends State<MainNavShell> {
       ),
     ];
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bottomItems = <BottomNavigationBarItem>[
+      BottomNavigationBarItem(
+        icon: _buildNavIconPill(Icons.home_outlined),
+        activeIcon: _buildNavIconPill(Icons.home_rounded, active: true),
+        label: isAr ? 'الرئيسية' : 'Home',
+      ),
+      BottomNavigationBarItem(
+        icon: _buildNavIconPill(Icons.explore_outlined),
+        activeIcon: _buildNavIconPill(Icons.explore_rounded, active: true),
+        label: isAr ? 'استكشف' : 'Explore',
+      ),
+      BottomNavigationBarItem(
+        icon: _buildNavIconPill(
+          Icons.assignment_outlined,
+          badgeCount: activityBadgeCount,
+        ),
+        activeIcon: _buildNavIconPill(
+          Icons.assignment_rounded,
+          active: true,
+          badgeCount: activityBadgeCount,
+        ),
+        label: isAr ? 'نشاطي' : 'My Activity',
+      ),
+      BottomNavigationBarItem(
+        icon: _buildNavIconPill(
+          Icons.chat_bubble_outline_rounded,
+          badgeCount: unreadMessagesCount,
+        ),
+        activeIcon: _buildNavIconPill(
+          Icons.chat_bubble_rounded,
+          active: true,
+          badgeCount: unreadMessagesCount,
+        ),
+        label: isAr ? 'الرسائل' : 'Messages',
+      ),
+      BottomNavigationBarItem(
+        icon: _buildAccountNavIcon(
+          user: auth.user,
+          active: false,
+          badgeCount: accountTotalBadgeCount,
+          pillStyle: true,
+        ),
+        activeIcon: _buildAccountNavIcon(
+          user: auth.user,
+          active: true,
+          badgeCount: accountTotalBadgeCount,
+          pillStyle: true,
+        ),
+        label: isAr ? 'حسابي' : 'Account',
+      ),
+    ];
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1044,20 +823,38 @@ class _MainNavShellState extends State<MainNavShell> {
         }
 
         return Scaffold(
-          backgroundColor:
-              isDark ? const Color(0xFF0A1626) : const Color(0xFFF5F7FB),
           body: IndexedStack(
             index: safeIndex,
             children: pages,
           ),
-          bottomNavigationBar: _buildMobileBottomNavBar(
-            context: context,
-            currentIndex: safeIndex,
-            isAr: isAr,
-            user: auth.user,
-            activityBadgeCount: activityBadgeCount,
-            unreadMessagesCount: unreadMessagesCount,
-            accountTotalBadgeCount: accountTotalBadgeCount,
+          bottomNavigationBar: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: const Border(
+                top: BorderSide(color: _navTopBorder, width: 1.0),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF071A26).withValues(alpha: 0.05),
+                  blurRadius: 16,
+                  offset: const Offset(0, -3),
+                ),
+              ],
+            ),
+            child: BottomNavigationBar(
+              currentIndex: safeIndex,
+              onTap: setTab,
+              selectedLabelStyle: AppTypography.label(color: _navActiveTeal)
+                  .copyWith(fontWeight: FontWeight.w700, fontSize: 11),
+              unselectedLabelStyle: AppTypography.label(color: _navInactiveSlate)
+                  .copyWith(fontWeight: FontWeight.w500, fontSize: 11),
+              selectedItemColor: _navActiveTeal,
+              unselectedItemColor: _navInactiveSlate,
+              backgroundColor: Colors.white,
+              elevation: 0,
+              type: BottomNavigationBarType.fixed,
+              items: bottomItems,
+            ),
           ),
         );
       },
