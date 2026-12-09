@@ -588,38 +588,40 @@ class AuthProvider extends ChangeNotifier {
     return verifyOtp(code);
   }
 
-  Future<bool> signInWithGoogle({
-    required String email,
-    required String displayName,
-    String? avatarUrl,
-  }) async {
+  /// Sign in with Google OAuth via the configured [IAuthRepository] (or dev mock).
+  Future<bool> signInWithGoogle() async {
     _isLoading = true;
     _lastError = null;
     _lastAuthException = null;
     _safeNotify();
 
-    if (!isDevMockAuthEnabled) {
-      _lastError = 'Google Sign-In requires configured OAuth credentials.';
+    try {
+      final previousUid = _user.id.trim();
+      final googleUser = await _repo.signInWithGoogle();
+      _user = googleUser;
+      _email = googleUser.email;
+      _phoneNumber = googleUser.phone;
+      _authMethod = 'google';
+      _justRegistered = false;
+      if (previousUid != googleUser.id.trim()) {
+        _resetDriverVehicleState();
+        if (!_hasSeededTestingTransactions) {
+          _walletTransactions.clear();
+        }
+      }
+      await _hydrateSavedAvatarForCurrentUser();
+      _status = AuthStatus.authenticated;
+      _isLoading = false;
+      _startUserProfileStream(googleUser.id);
+      _safeNotify();
+      unawaited(syncWalletFromRepository());
+      return true;
+    } catch (e) {
+      _recordException(e);
       _isLoading = false;
       _safeNotify();
       return false;
     }
-
-    await Future.delayed(const Duration(milliseconds: 50));
-    _email = email.trim();
-    _authMethod = 'google';
-    _user = _user.copyWith(
-      id: _user.id.isNotEmpty
-          ? _user.id
-          : 'dev_google_${email.trim().hashCode.abs()}',
-      fullName: displayName.trim(),
-      email: email.trim(),
-      avatarUrl: avatarUrl,
-    );
-    _status = AuthStatus.otpVerified;
-    _isLoading = false;
-    _safeNotify();
-    return true;
   }
 
   void _startCountdown() {

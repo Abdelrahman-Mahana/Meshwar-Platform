@@ -383,7 +383,7 @@ class _LiveStreamWorksiteRepo implements IWorksiteRepository {
   }
 }
 
-class _DriverAuthStub implements IAuthRepository {
+class _DriverAuthStub extends IAuthRepository {
   UserModel? _current;
   _DriverAuthStub(this._current);
 

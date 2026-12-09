@@ -45,6 +45,12 @@ abstract class IAuthRepository {
 
   Future<void> sendPasswordReset(String email);
 
+  Future<UserModel> signInWithGoogle() async => throw const AuthException(
+        code: 'operation-not-allowed',
+        messageAr: 'تسجيل الدخول عبر جوجل غير متاح حالياً.',
+        messageEn: 'Google Sign-In is currently unavailable.',
+      );
+
   Future<bool> isSignedIn();
 
   Future<String?> currentUid();

@@ -256,10 +256,11 @@ class FirebaseAuthRepository implements IAuthRepository {
   }
 
   /// Maps [fb_auth.FirebaseAuthException] codes into clear bilingual [AuthException]s
-  /// for both Email+Password (`isEmailFlow: true`) and `+966` Phone OTP flows.
+  /// for Email+Password (`isEmailFlow: true`), Google (`isGoogleFlow: true`), and `+966` Phone OTP flows.
   static AuthException mapFirebaseAuthException(
     fb_auth.FirebaseAuthException e, {
     bool isEmailFlow = false,
+    bool isGoogleFlow = false,
   }) {
     final code = e.code.trim().toLowerCase();
     final rawMessageUpper = (e.message ?? '').toUpperCase();
@@ -352,6 +353,16 @@ class FirebaseAuthRepository implements IAuthRepository {
               'SMS OTP (+966) requires SMS billing (Blaze plan) enabled in Firebase Console. Please sign in with Email & Password instead.',
         );
       case 'operation-not-allowed':
+        if (isGoogleFlow) {
+          return const AuthException(
+            code: 'operation-not-allowed',
+            suggestEmailFallback: true,
+            messageAr:
+                'مزود الدخول عبر جوجل غير مفعّل حالياً في Firebase Console. يمكنك المتابعة بالبريد الإلكتروني وكلمة المرور.',
+            messageEn:
+                'Google Sign-In is not enabled in Firebase Console. Please sign in with Email & Password instead.',
+          );
+        }
         if (isEmailFlow) {
           return const AuthException(
             code: 'operation-not-allowed',
@@ -369,6 +380,42 @@ class FirebaseAuthRepository implements IAuthRepository {
               'مزود الدخول برقم الجوال غير مفعّل حالياً في Firebase Console. يرجى تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.',
           messageEn:
               'Phone authentication is not enabled in Firebase Console. Please sign in with Email & Password instead.',
+        );
+      case 'popup-closed-by-user':
+        return const AuthException(
+          code: 'popup-closed-by-user',
+          suggestEmailFallback: false,
+          messageAr:
+              'تم إغلاق نافذة تسجيل الدخول عبر جوجل قبل الإتمام. يمكنك المحاولة مرة أخرى.',
+          messageEn:
+              'Google Sign-In popup was closed before completion. Please try again.',
+        );
+      case 'cancelled-popup-request':
+        return const AuthException(
+          code: 'cancelled-popup-request',
+          suggestEmailFallback: false,
+          messageAr:
+              'تم إلغاء طلب تسجيل الدخول السابق عبر جوجل. يرجى المحاولة مرة أخرى.',
+          messageEn:
+              'Previous Google Sign-In request was cancelled. Please try again.',
+        );
+      case 'popup-blocked':
+        return const AuthException(
+          code: 'popup-blocked',
+          suggestEmailFallback: false,
+          messageAr:
+              'حظر المتصفح نافذة تسجيل الدخول عبر جوجل. يرجى السماح بالنوافذ المنبثقة أو المحاولة مرة أخرى.',
+          messageEn:
+              'The browser blocked the Google Sign-In popup. Please allow popups or try again.',
+        );
+      case 'account-exists-with-different-credential':
+        return const AuthException(
+          code: 'account-exists-with-different-credential',
+          suggestEmailFallback: true,
+          messageAr:
+              'يوجد حساب مسجل مسبقاً بنفس البريد الإلكتروني بطريقة دخول مختلفة. يرجى تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.',
+          messageEn:
+              'An account already exists with this email using a different sign-in method. Please sign in with Email & Password.',
         );
       case 'quota-exceeded':
         return const AuthException(
@@ -447,6 +494,17 @@ class FirebaseAuthRepository implements IAuthRepository {
               'This domain is not listed in Firebase Authentication Authorized Domains.',
         );
       default:
+        if (isGoogleFlow) {
+          return AuthException(
+            code: code.isEmpty ? 'auth-error' : code,
+            suggestEmailFallback: true,
+            messageAr:
+                'تعذّر إتمام تسجيل الدخول عبر جوجل (${e.code}). يمكنك المحاولة مرة أخرى أو المتابعة بالبريد الإلكتروني.',
+            messageEn: e.message?.trim().isNotEmpty == true
+                ? '${e.message!.trim()} (${e.code})'
+                : 'Google Sign-In failed (${e.code}). Please try again or use Email & Password.',
+          );
+        }
         if (isEmailFlow) {
           return AuthException(
             code: code.isEmpty ? 'auth-error' : code,
@@ -726,6 +784,217 @@ class FirebaseAuthRepository implements IAuthRepository {
   }
 
   @override
+  Future<UserModel> signInWithGoogle() async {
+    final provider = fb_auth.GoogleAuthProvider()
+      ..addScope('email')
+      ..addScope('profile')
+      ..setCustomParameters({'prompt': 'select_account'});
+
+    try {
+      late final fb_auth.UserCredential credential;
+      if (_isWeb) {
+        try {
+          credential = await _firebaseAuth.signInWithPopup(provider);
+        } on fb_auth.FirebaseAuthException catch (e) {
+          final code = e.code.trim().toLowerCase();
+          if (code == 'popup-blocked' ||
+              code == 'operation-not-supported-in-this-environment') {
+            await _firebaseAuth.signInWithRedirect(provider);
+            throw const AuthException(
+              code: 'redirect-in-progress',
+              messageAr: 'جارٍ تحويلك إلى جوجل لإتمام تسجيل الدخول...',
+              messageEn: 'Redirecting to Google to complete sign-in...',
+            );
+          }
+          rethrow;
+        }
+      } else {
+        credential = await _firebaseAuth.signInWithProvider(provider);
+      }
+
+      final fbUser = credential.user;
+      if (fbUser == null) {
+        throw const AuthException(
+          code: 'no-user',
+          messageAr: 'لم يُرجع نظام المصادقة عبر جوجل بيانات المستخدم.',
+          messageEn: 'Google Sign-In returned no user.',
+        );
+      }
+
+      return await _syncGoogleUserProfile(
+        fbUser,
+        additionalProfile: credential.additionalUserInfo?.profile,
+      );
+    } on fb_auth.FirebaseAuthException catch (e) {
+      throw mapFirebaseAuthException(e, isGoogleFlow: true);
+    } on AuthException {
+      rethrow;
+    }
+  }
+
+  static bool _isPlaceholderName(String name) {
+    final trimmed = name.trim();
+    if (trimmed.length < 2) return true;
+    const placeholders = {
+      'مستخدم مشوار',
+      'MASHWAR User',
+      'MASHWAR Provider',
+      'User',
+    };
+    return placeholders.contains(trimmed);
+  }
+
+  static String? _sanitizeFirestoreAvatarUrl(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty || trimmed.length > 500) return null;
+    if (trimmed.startsWith('https://') ||
+        trimmed.startsWith('http://') ||
+        trimmed.startsWith('gs://') ||
+        trimmed.startsWith('assets/')) {
+      return trimmed;
+    }
+    return null;
+  }
+
+  static String _sanitizeFirestorePhone(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return '';
+    // Matches `isValidPhone` in firestore.rules: 10-20 chars or 8-digit Qatar format.
+    if (trimmed.length >= 10 && trimmed.length <= 20) {
+      return trimmed;
+    }
+    if (RegExp(r'^(?:\+?974)?[3567][0-9]{7}$').hasMatch(trimmed)) {
+      return trimmed;
+    }
+    return '';
+  }
+
+  Future<UserModel> _syncGoogleUserProfile(
+    fb_auth.User fbUser, {
+    Map<String, dynamic>? additionalProfile,
+  }) async {
+    final profileEmail = additionalProfile?['email']?.toString().trim();
+    final googleEmailRaw = (fbUser.email?.trim().isNotEmpty == true)
+        ? fbUser.email!.trim()
+        : (profileEmail?.isNotEmpty == true ? profileEmail : null);
+    final googleEmail =
+        (googleEmailRaw != null && googleEmailRaw.length <= 100)
+            ? googleEmailRaw
+            : null;
+
+    final profileName = additionalProfile?['name']?.toString().trim() ?? '';
+    var googleName = (fbUser.displayName?.trim().isNotEmpty == true)
+        ? fbUser.displayName!.trim()
+        : profileName;
+    if (googleName.isEmpty &&
+        googleEmail != null &&
+        googleEmail.contains('@')) {
+      final emailPrefix =
+          googleEmail.substring(0, googleEmail.indexOf('@')).trim();
+      if (emailPrefix.length >= 2) {
+        googleName = emailPrefix;
+      }
+    }
+    if (googleName.length > 100) {
+      googleName = googleName.substring(0, 100);
+    }
+    if (googleName.length < 2) {
+      googleName = '';
+    }
+
+    final profilePicture = additionalProfile?['picture']?.toString().trim();
+    final rawPhoto = (fbUser.photoURL?.trim().isNotEmpty == true)
+        ? fbUser.photoURL!.trim()
+        : profilePicture;
+    final googlePhoto = _sanitizeFirestoreAvatarUrl(rawPhoto);
+
+    final googlePhone = _sanitizeFirestorePhone(fbUser.phoneNumber);
+
+    try {
+      final existing = await _userStore.getUserDoc(fbUser.uid);
+      if (existing != null) {
+        final data = Map<String, dynamic>.from(existing);
+        data['id'] = fbUser.uid;
+
+        final patch = <String, dynamic>{};
+        final existingEmail = data['email']?.toString().trim() ?? '';
+        if (existingEmail.isEmpty && googleEmail != null) {
+          patch['email'] = googleEmail;
+          data['email'] = googleEmail;
+        }
+        final existingAvatar = data['avatarUrl']?.toString().trim() ?? '';
+        if (existingAvatar.isEmpty && googlePhoto != null) {
+          patch['avatarUrl'] = googlePhoto;
+          data['avatarUrl'] = googlePhoto;
+        }
+        final existingName = data['fullName']?.toString().trim() ?? '';
+        if (_isPlaceholderName(existingName) && googleName.length >= 2) {
+          patch['fullName'] = googleName;
+          data['fullName'] = googleName;
+        }
+        final existingPhone = data['phone']?.toString().trim() ?? '';
+        if (existingPhone.isEmpty && googlePhone.isNotEmpty) {
+          patch['phone'] = googlePhone;
+          data['phone'] = googlePhone;
+        }
+
+        if (patch.isNotEmpty) {
+          patch['updatedAt'] = FieldValue.serverTimestamp();
+          try {
+            await _userStore.setUserDoc(fbUser.uid, patch, merge: true);
+          } on FirebaseException catch (e) {
+            debugPrint(
+              'Firestore users/${fbUser.uid} Google profile merge skipped (${e.code}): ${e.message}',
+            );
+          }
+        }
+
+        final status = (data['accountStatus'] ?? 'active').toString().trim();
+        _lastAccountStatus = status.isNotEmpty ? status : 'active';
+        _lastSuspensionReason = data['suspensionReason']?.toString();
+        return UserModel.fromJson(data);
+      }
+    } on FirebaseException catch (e) {
+      debugPrint(
+        'Firestore users/${fbUser.uid} read skipped (${e.code}): ${e.message}',
+      );
+    }
+
+    // New user: strictly satisfies `users/{userId}` create rule in firestore.rules
+    // (rating == 0.0, walletBalance == 0.0, isVerified == false, completedRides/Parcels == 0).
+    final newUser = UserModel(
+      id: fbUser.uid,
+      fullName: googleName,
+      phone: googlePhone,
+      email: googleEmail,
+      avatarUrl: googlePhoto ?? '',
+      gender: UserGender.preferNotToSay,
+      isVerified: false,
+      idVerificationStatus: IdVerificationStatus.unverified,
+      nationalId: null,
+      walletBalance: 0.0,
+      rating: 0.0,
+      completedRides: 0,
+      completedParcels: 0,
+    );
+
+    final payload = Map<String, dynamic>.from(newUser.toJson())
+      ..['accountStatus'] = 'active'
+      ..['createdAt'] = FieldValue.serverTimestamp()
+      ..['updatedAt'] = FieldValue.serverTimestamp();
+    try {
+      await _userStore.setUserDoc(fbUser.uid, payload, merge: true);
+    } on FirebaseException catch (e) {
+      debugPrint(
+        'Firestore users/${fbUser.uid} Google create skipped (${e.code}): ${e.message}',
+      );
+    }
+    _lastAccountStatus = 'active';
+    _lastSuspensionReason = null;
+    return newUser;
+  }
+
+  @override
   Future<bool> isSignedIn() async {
     return _firebaseAuth.currentUser != null;
   }
@@ -737,6 +1006,20 @@ class FirebaseAuthRepository implements IAuthRepository {
 
   @override
   Future<UserModel?> getCurrentUser() async {
+    if (_isWeb) {
+      try {
+        final redirectResult = await _firebaseAuth.getRedirectResult();
+        final redirectUser = redirectResult.user;
+        if (redirectUser != null) {
+          return await _syncGoogleUserProfile(
+            redirectUser,
+            additionalProfile: redirectResult.additionalUserInfo?.profile,
+          );
+        }
+      } catch (e) {
+        debugPrint('Web getRedirectResult skipped: $e');
+      }
+    }
     final fbUser = _firebaseAuth.currentUser;
     if (fbUser == null) return null;
     return _hydrateOrCreateUserDoc(fbUser);

@@ -23,7 +23,7 @@ import 'package:mashwar/state/rides_provider.dart';
 import 'package:mashwar/state/settings_provider.dart';
 import 'package:mashwar/state/worksite_provider.dart';
 
-class _InMemoryMultiAccountAuthRepo implements IAuthRepository {
+class _InMemoryMultiAccountAuthRepo extends IAuthRepository {
   final Map<String, UserModel> _usersByEmail;
   UserModel? _current;
 

@@ -182,6 +182,30 @@ class DevMockAuthRepository implements IAuthRepository {
   }
 
   @override
+  Future<UserModel> signInWithGoogle() async {
+    _ensureDevMockEnabled('signInWithGoogle');
+    const mockEmail = 'abdulrahman.google@mashwar.sa';
+    final existing = _currentUser;
+    if (existing != null &&
+        existing.email == mockEmail &&
+        existing.id.isNotEmpty) {
+      _signedIn = true;
+      return existing;
+    }
+    _currentUser = const UserModel(
+      id: 'dev_usr_google_sa',
+      fullName: 'عبدالرحمن العتيبي',
+      phone: '',
+      email: mockEmail,
+      avatarUrl: '',
+      governorate: 'الرياض',
+      gender: UserGender.preferNotToSay,
+    );
+    _signedIn = true;
+    return _currentUser!;
+  }
+
+  @override
   Future<bool> isSignedIn() async {
     return _signedIn && _currentUser != null && _currentUser!.id.isNotEmpty;
   }

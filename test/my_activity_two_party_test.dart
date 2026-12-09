@@ -36,7 +36,7 @@ import 'package:mashwar/state/worksite_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _TestAuthRepo implements IAuthRepository {
+class _TestAuthRepo extends IAuthRepository {
   UserModel? _user;
   _TestAuthRepo(this._user);
 

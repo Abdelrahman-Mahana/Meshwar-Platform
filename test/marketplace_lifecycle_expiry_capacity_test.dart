@@ -37,7 +37,7 @@ import 'package:mashwar/state/rides_provider.dart';
 import 'package:mashwar/state/settings_provider.dart';
 import 'package:mashwar/state/worksite_provider.dart';
 
-class _TestAuthRepo implements IAuthRepository {
+class _TestAuthRepo extends IAuthRepository {
   UserModel? _user;
   _TestAuthRepo(this._user);
 
