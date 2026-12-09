@@ -114,7 +114,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     final auth = context.read<AuthProvider>();
     final user = auth.user;
 
-    _selectedAvatarUrl = user.avatarUrl;
+    final hydratedAvatar = user.avatarUrl?.trim();
+    _selectedAvatarUrl =
+        (hydratedAvatar != null && hydratedAvatar.isNotEmpty)
+            ? hydratedAvatar
+            : null;
     _selectedGender = user.gender;
 
     final hydratedEmail = (user.email != null && user.email!.trim().isNotEmpty)
@@ -266,19 +270,30 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
     final auth = context.read<AuthProvider>();
     auth.clearError();
-    if (normalizedPhone.isNotEmpty) {
-      auth.setPhoneNumber(normalizedPhone);
-    }
+    final resolvedEmail = email.isNotEmpty
+        ? email
+        : (auth.user.email?.trim().isNotEmpty == true
+            ? auth.user.email!.trim()
+            : auth.email?.trim());
+    final resolvedAvatar = (_selectedAvatarUrl != null &&
+            _selectedAvatarUrl!.trim().isNotEmpty)
+        ? _selectedAvatarUrl!.trim()
+        : (auth.user.avatarUrl?.trim().isNotEmpty == true
+            ? auth.user.avatarUrl!.trim()
+            : null);
     auth.saveProfile(
       fullName: fullName,
       gender: _selectedGender,
+      phone: normalizedPhone.isNotEmpty ? normalizedPhone : null,
       governorate: resolvedGov,
-      email: email.isNotEmpty ? email : null,
+      email: (resolvedEmail != null && resolvedEmail.isNotEmpty)
+          ? resolvedEmail
+          : null,
       emergencyContactName: emergencyName.isNotEmpty ? emergencyName : null,
       emergencyContactPhone: normalizedEmergencyPhone.isNotEmpty
           ? normalizedEmergencyPhone
           : null,
-      avatarUrl: _selectedAvatarUrl,
+      avatarUrl: resolvedAvatar,
     );
 
     setState(() => _isSaving = false);
@@ -501,9 +516,24 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
-                                      isAr
-                                          ? 'اضغط لإضافة صورتك الشخصية (اختياري)'
-                                          : 'Tap to add your profile photo (optional)',
+                                      (_selectedAvatarUrl != null &&
+                                              _selectedAvatarUrl!
+                                                  .trim()
+                                                  .isNotEmpty)
+                                          ? (auth.authMethod == 'google' &&
+                                                  _selectedAvatarUrl!.trim() ==
+                                                      auth.user.avatarUrl
+                                                          ?.trim()
+                                              ? (isAr
+                                                  ? 'تم استيراد صورتك من حساب جوجل · اضغط للتغيير'
+                                                  : 'Imported from your Google account · Tap to change')
+                                              : (isAr
+                                                  ? 'اضغط لتغيير صورتك الشخصية'
+                                                  : 'Tap to change your profile photo'))
+                                          : (isAr
+                                              ? 'اضغط لإضافة صورتك الشخصية (اختياري)'
+                                              : 'Tap to add your profile photo (optional)'),
+                                      textAlign: TextAlign.center,
                                       style: AppTypography.label(
                                         color: AppColors.textSecondary,
                                       ),
