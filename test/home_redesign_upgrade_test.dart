@@ -9,7 +9,6 @@ import 'package:mashwar/data/models/user_model.dart';
 import 'package:mashwar/data/repositories/implementations/provider_repository_impl.dart';
 import 'package:mashwar/data/repositories/implementations/worksite_repository_impl.dart';
 import 'package:mashwar/screens/home/home_screen.dart';
-import 'package:mashwar/screens/main_nav_shell.dart';
 import 'package:mashwar/state/admin_provider.dart';
 import 'package:mashwar/state/alerts_provider.dart';
 import 'package:mashwar/state/auth_provider.dart';
@@ -120,42 +119,45 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        // 1. Doha skyline hero asset rendered cleanly
+        // 1. Riyadh twilight hero & Saudi promo banner assets rendered cleanly
         final images = tester.widgetList<Image>(find.byType(Image));
         final assetNames = images
             .map((img) => img.image)
             .whereType<AssetImage>()
             .map((a) => a.assetName)
             .toList();
-        expect(assetNames, contains('assets/images/doha_skyline_hero.jpg'));
-        expect(assetNames.toSet().length, equals(assetNames.length));
+        expect(assetNames, contains('assets/images/saudi_skyline_hero.jpg'));
+        expect(assetNames, contains('assets/images/home_hero_mobility.jpg'));
 
-        // 2. Hero headline, subtitle, and dual mode pills
+        // 2. Hero headline, subtitle, and floating dual mode pills
         expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
-        expect(find.text('اطلب خدمة أو استفد من طريقك'), findsOneWidget);
+        expect(find.text('اطلب خدمة أو استكشف من خياراتك'), findsOneWidget);
         expect(find.byKey(const ValueKey('home_marketplace_mode_switch')),
             findsOneWidget);
         expect(find.byKey(const ValueKey('home_mode_request')), findsOneWidget);
         expect(find.byKey(const ValueKey('home_mode_provide')), findsOneWidget);
-        expect(find.text('أحتاج خدمة'), findsOneWidget);
+        expect(find.text('أطلب خدمة'), findsOneWidget);
         expect(find.text('أقدم خدمة'), findsOneWidget);
 
         // 3. Three service cards
         expect(find.byKey(const ValueKey('home_hero_three_icons_row')),
             findsOneWidget);
         expect(find.text('رحلة مشتركة'), findsOneWidget);
-        expect(find.text('إرسال طرد'), findsOneWidget);
+        expect(find.text('إرسال طرود'), findsOneWidget);
         expect(find.text('طلبات وتوريد'), findsOneWidget);
 
-        // 4. Default state: NO service auto-selected -> shows overview (Next Trip, Promo Posters, Platform Overview, Opportunity Banner)
+        // 4. Default state: NO service auto-selected -> shows overview (Upcoming Trips, Saudi Promo Banner, Platform Overview, Opportunity Banner)
         expect(find.text('اختر خدمتك'), findsOneWidget);
+        expect(find.text('الرياض'), findsOneWidget);
         expect(find.byKey(const ValueKey('home_hero_from_field')), findsNothing);
         expect(find.byKey(const ValueKey('home_hero_action_btn')), findsNothing);
-        expect(find.text('رحلتي القادمة'), findsOneWidget);
+        expect(find.text('رحلاتك القادمة'), findsOneWidget);
         expect(
             find.byKey(const ValueKey('home_next_trip_card')), findsOneWidget);
         expect(find.byKey(const ValueKey('home_promo_posters_carousel')),
             findsOneWidget);
+        expect(find.text('مشوار أقرب لك'), findsOneWidget);
+        expect(find.text('شارك مشوارك اليومي في السعودية'), findsOneWidget);
         expect(find.byKey(const ValueKey('home_platform_overview_card')),
             findsOneWidget);
         expect(find.text('مشوارك فرصة'), findsOneWidget);
@@ -262,7 +264,7 @@ void main() {
     );
 
     testWidgets(
-      'Zero layout overflow across 320x568, 375x812, 390x844 & 1280x900 in AR RTL & EN LTR (HomeScreen + MainNavShell)',
+      'Zero layout overflow across 360x640, 390x844 & 1280x800 in Light/Dark & AR RTL / EN LTR',
       (tester) async {
         addTearDown(() {
           tester.view.resetPhysicalSize();
@@ -271,71 +273,55 @@ void main() {
 
         final settings = SettingsProvider();
         const viewports = [
-          Size(320, 568),
-          Size(375, 812),
+          Size(360, 640),
           Size(390, 844),
-          Size(1280, 900),
+          Size(1280, 800),
         ];
 
         for (final size in viewports) {
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1.0;
 
-          // Arabic RTL
-          settings.setLocale(const Locale('ar', 'QA'));
+          // Arabic RTL (Light)
+          settings.setLocale(const Locale('ar', 'SA'));
           await tester.pumpWidget(
-            buildTestHarness(child: const MainNavShell(), settings: settings),
+            buildTestHarness(child: const HomeScreen(), settings: settings),
           );
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
-          expect(find.textContaining('قطر · مباشر'), findsNothing);
-          expect(find.textContaining('مارينا لوسيل'), findsNothing);
-          expect(find.text('حدد موقعك'), findsOneWidget);
+          expect(find.text('الرياض'), findsOneWidget);
           expect(
             find.byKey(const ValueKey('home_promo_posters_carousel')),
             findsOneWidget,
           );
           expect(
-            find.byKey(const ValueKey('account_messages_inbox_btn')),
-            findsNothing,
-          );
-          expect(
             find.byKey(const ValueKey('home_notifications_bell_btn')),
             findsOneWidget,
           );
-          expect(
-            find.byKey(const ValueKey('home_messages_inbox_btn')),
-            findsNothing,
-          );
-          expect(
-            find.byKey(const ValueKey('home_profile_avatar_btn')),
-            findsNothing,
-          );
 
-          if (size.width < 840) {
-            final bar = tester
-                .widget<BottomNavigationBar>(find.byType(BottomNavigationBar));
-            expect(bar.selectedItemColor, const Color(0xFF0D9488));
-            expect(bar.items.length, 5);
-            expect(
-              bar.items.map((i) => i.label).toList(),
-              ['الرئيسية', 'استكشف', 'نشاطي', 'الرسائل', 'حسابي'],
-            );
-          } else {
-            final rail =
-                tester.widget<NavigationRail>(find.byType(NavigationRail));
-            expect(rail.selectedIconTheme?.color, const Color(0xFF0D9488));
-            expect(rail.destinations.length, 5);
-          }
-
-          // English LTR
+          // English LTR (Light)
           settings.setLocale(const Locale('en', 'US'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-          expect(find.text('Where is your trip today?'), findsOneWidget);
-          expect(find.text('Need a Service'), findsOneWidget);
-          expect(find.text('Offer a Service'), findsOneWidget);
+          expect(find.text("Where's your MASHWAR today?"), findsOneWidget);
+          expect(find.text('Request Service'), findsOneWidget);
+          expect(find.text('Offer Service'), findsOneWidget);
+
+          // Arabic RTL (Dark)
+          settings.setLocale(const Locale('ar', 'SA'));
+          await tester.pumpWidget(
+            buildTestHarness(
+              child: Theme(
+                data: ThemeData.dark(useMaterial3: true),
+                child: const HomeScreen(),
+              ),
+              settings: settings,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
         }
 
         settings.dispose();

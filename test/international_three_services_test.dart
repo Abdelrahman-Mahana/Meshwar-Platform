@@ -191,7 +191,7 @@ void main() {
             TextDirection.ltr,
           );
           expect(
-            find.text('Where is your trip today?'),
+            find.text("Where's your MASHWAR today?"),
             findsOneWidget,
           );
           expect(
@@ -766,7 +766,7 @@ void main() {
           );
           expect(
             assetPaths,
-            contains('assets/images/doha_skyline_hero.jpg'),
+            contains('assets/images/saudi_skyline_hero.jpg'),
           );
           expect(
             assetPaths,
