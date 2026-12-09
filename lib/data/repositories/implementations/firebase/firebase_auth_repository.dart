@@ -835,16 +835,29 @@ class FirebaseAuthRepository implements IAuthRepository {
       ..setCustomParameters({'prompt': 'select_account'});
 
     try {
+      fb_auth.UserCredential credential;
       if (_isWeb) {
-        await _firebaseAuth.signInWithRedirect(provider);
-        throw const AuthException(
-          code: 'redirect-in-progress',
-          messageAr: 'جاري تحويلك لاختيار حساب جوجل...',
-          messageEn: 'Redirecting to choose your Google account...',
-        );
+        try {
+          // Use signInWithPopup as primary on Web so cross-origin Vercel <->
+          // firebaseapp.com third-party storage partitioning never drops the
+          // OAuth credential (unlike signInWithRedirect).
+          credential = await _firebaseAuth.signInWithPopup(provider);
+        } on fb_auth.FirebaseAuthException catch (e) {
+          final code = e.code.toLowerCase();
+          if (code == 'popup-blocked' ||
+              code == 'operation-not-supported-in-this-environment') {
+            await _firebaseAuth.signInWithRedirect(provider);
+            throw const AuthException(
+              code: 'redirect-in-progress',
+              messageAr: 'جاري تحويلك لاختيار حساب جوجل...',
+              messageEn: 'Redirecting to choose your Google account...',
+            );
+          }
+          rethrow;
+        }
+      } else {
+        credential = await _firebaseAuth.signInWithProvider(provider);
       }
-
-      final credential = await _firebaseAuth.signInWithProvider(provider);
 
       final fbUser = credential.user;
       if (fbUser == null) {

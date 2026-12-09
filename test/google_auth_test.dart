@@ -421,10 +421,10 @@ void main() {
   });
 
   group('FirebaseAuthRepository Google Sign-In & Profile Sync', () {
-    test('uses same-window signInWithRedirect on Web and syncs Firestore user doc on getCurrentUser()', () async {
+    test('uses signInWithPopup primary on Web and syncs Firestore user doc immediately', () async {
       final store = _InMemoryUserStore();
       final fbAuth = _FakeFirebaseAuth()
-        ..redirectResult = _FakeUserCredential(
+        ..popupResult = _FakeUserCredential(
           user: _FakeFbUser(
             uid: 'uid_google_new',
             displayName: 'خالد الدوسري',
@@ -440,24 +440,10 @@ void main() {
         isWebOverride: true,
       );
 
-      await expectLater(
-        repo.signInWithGoogle(),
-        throwsA(
-          isA<AuthException>()
-              .having((e) => e.code, 'code', 'redirect-in-progress')
-              .having(
-                (e) => e.messageAr,
-                'messageAr',
-                'جاري تحويلك لاختيار حساب جوجل...',
-              ),
-        ),
-      );
-      expect(fbAuth.signInWithPopupCalls, 0);
-      expect(fbAuth.signInWithRedirectCalls, 1);
-
-      final user = await repo.getCurrentUser();
-      expect(user, isNotNull);
-      expect(user!.id, 'uid_google_new');
+      final user = await repo.signInWithGoogle();
+      expect(fbAuth.signInWithPopupCalls, 1);
+      expect(fbAuth.signInWithRedirectCalls, 0);
+      expect(user.id, 'uid_google_new');
       expect(user.fullName, 'خالد الدوسري');
       expect(user.email, 'khalid@gmail.com');
       expect(user.avatarUrl, 'https://lh3.googleusercontent.com/a/khalid');

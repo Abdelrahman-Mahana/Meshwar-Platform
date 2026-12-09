@@ -102,6 +102,8 @@
     }
   ],
   "rewrites": [
+    { "source": "/__/auth/:path*", "destination": "https://mashwar-qatar-2026-ec99d.firebaseapp.com/__/auth/:path*" },
+    { "source": "/__/firebase/init.json", "destination": "https://mashwar-qatar-2026-ec99d.firebaseapp.com/__/firebase/init.json" },
     { "source": "/health", "destination": "/health.json" },
     { "source": "/landing", "destination": "/landing/index.html" },
     { "source": "/landing/", "destination": "/landing/index.html" },
@@ -110,6 +112,6 @@
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/admin/", "destination": "/admin/index.html" },
     { "source": "/admin/((?!.*\\.[a-zA-Z0-9]+$).*)$", "destination": "/admin/index.html" },
-    { "source": "/((?!admin/|landing/|track/|maps/|js/|assets/|canvaskit/|icons/|.*\\.[a-zA-Z0-9]+$).*)$", "destination": "/index.html" }
+    { "source": "/((?!__/|admin/|landing/|track/|maps/|js/|assets/|canvaskit/|icons/|.*\\.[a-zA-Z0-9]+$).*)$", "destination": "/index.html" }
   ]
 }
