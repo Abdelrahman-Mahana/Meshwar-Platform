@@ -15,6 +15,8 @@ import '../account/legal_and_backend_screens.dart';
 import '../main_nav_shell.dart';
 import 'email_input_screen.dart';
 import 'phone_input_screen.dart';
+import 'profile_setup_screen.dart';
+import 'widgets/google_sign_in_button.dart';
 
 /// Executive Saudi Welcome & Auth Entry screen for MASHWAR (مشوار).
 /// Features sweeping navy & gold ribbons, Riyadh skyline silhouette,
@@ -48,6 +50,36 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     Navigator.of(context).push(
       MashwarPageRoute(builder: (_) => const PhoneInputScreen()),
     );
+  }
+
+  Future<void> _handleGoogleSignIn(AuthProvider auth, {required bool isAr}) async {
+    if (auth.isLoading) return;
+    auth.clearError();
+    final ok = await auth.signInWithGoogle();
+    if (!mounted) return;
+    if (ok) {
+      final Widget destination = auth.needsProfileSetup
+          ? const ProfileSetupScreen()
+          : const MainNavShell();
+      Navigator.of(context).pushAndRemoveUntil(
+        MashwarPageRoute(builder: (_) => destination),
+        (_) => false,
+      );
+      return;
+    }
+    final code = auth.lastAuthException?.code ?? '';
+    if (code == 'popup-closed-by-user' || code == 'cancelled-popup-request') {
+      return;
+    }
+    final err = auth.localizedError(isArabic: isAr);
+    if (err != null && err.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   void _openLegal(int tabIndex) {
@@ -586,6 +618,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           isCompact: isCompact,
           onTap: () => _openEmailAuth(auth, isRegister: false),
         ),
+        SizedBox(height: isCompact ? 10 : 12),
+        GoogleSignInButton(
+          key: const ValueKey('welcome_google_login_btn'),
+          label: isAr ? 'المتابعة بحساب جوجل' : 'Continue with Google',
+          isLoading: auth.isLoading,
+          isDark: isDark,
+          isCompact: isCompact,
+          onTap: () => _handleGoogleSignIn(auth, isAr: isAr),
+        ),
       ],
     );
   }
@@ -611,6 +652,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           isDark: isDark,
           isCompact: isCompact,
           onTap: () => _openEmailAuth(auth, isRegister: true),
+        ),
+        SizedBox(height: isCompact ? 10 : 12),
+        GoogleSignInButton(
+          key: const ValueKey('welcome_google_signup_btn'),
+          label: isAr ? 'التسجيل بحساب جوجل' : 'Sign up with Google',
+          isLoading: auth.isLoading,
+          isDark: isDark,
+          isCompact: isCompact,
+          onTap: () => _handleGoogleSignIn(auth, isAr: isAr),
         ),
         SizedBox(height: isCompact ? 12 : 16),
         _buildOrDivider(isAr: isAr, isDark: isDark),
