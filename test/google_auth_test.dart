@@ -167,6 +167,13 @@ class _FakeFbUser implements fb_auth.User {
   final String? photoURL;
   @override
   final String? phoneNumber;
+  @override
+  bool emailVerified;
+
+  int sendEmailVerificationCalls = 0;
+  int reloadCalls = 0;
+  bool emailVerifiedAfterReload;
+  Object? sendEmailVerificationError;
 
   _FakeFbUser({
     required this.uid,
@@ -174,7 +181,28 @@ class _FakeFbUser implements fb_auth.User {
     this.email,
     this.photoURL,
     this.phoneNumber,
+    this.emailVerified = false,
+    this.emailVerifiedAfterReload = true,
   });
+
+  @override
+  Future<void> sendEmailVerification([
+    fb_auth.ActionCodeSettings? actionCodeSettings,
+  ]) async {
+    sendEmailVerificationCalls++;
+    if (sendEmailVerificationError != null) {
+      throw sendEmailVerificationError!;
+    }
+  }
+
+  @override
+  Future<void> reload() async {
+    reloadCalls++;
+    emailVerified = emailVerifiedAfterReload;
+  }
+
+  @override
+  Future<void> updateDisplayName(String? displayName) async {}
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -207,14 +235,39 @@ class _FakeFirebaseAuth implements fb_auth.FirebaseAuth {
   fb_auth.UserCredential? popupResult;
   fb_auth.UserCredential? providerResult;
   fb_auth.UserCredential? redirectResult;
+  fb_auth.UserCredential? createUserResult;
   Object? popupError;
   Object? providerError;
   int signInWithPopupCalls = 0;
   int signInWithRedirectCalls = 0;
   int signInWithProviderCalls = 0;
+  int sendPasswordResetEmailCalls = 0;
+  final List<String?> languageCodes = [];
 
   @override
   fb_auth.User? get currentUser => _currentUser;
+
+  @override
+  Future<void> setLanguageCode(String? languageCode) async {
+    languageCodes.add(languageCode);
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail({
+    required String email,
+    fb_auth.ActionCodeSettings? actionCodeSettings,
+  }) async {
+    sendPasswordResetEmailCalls++;
+  }
+
+  @override
+  Future<fb_auth.UserCredential> createUserWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {
+    _currentUser = createUserResult?.user;
+    return createUserResult!;
+  }
 
   @override
   Future<fb_auth.UserCredential> signInWithPopup(
@@ -368,10 +421,10 @@ void main() {
   });
 
   group('FirebaseAuthRepository Google Sign-In & Profile Sync', () {
-    test('creates Firestore user doc on Web popup with firestore.rules-compliant defaults', () async {
+    test('uses same-window signInWithRedirect on Web and syncs Firestore user doc on getCurrentUser()', () async {
       final store = _InMemoryUserStore();
       final fbAuth = _FakeFirebaseAuth()
-        ..popupResult = _FakeUserCredential(
+        ..redirectResult = _FakeUserCredential(
           user: _FakeFbUser(
             uid: 'uid_google_new',
             displayName: 'خالد الدوسري',
@@ -387,10 +440,24 @@ void main() {
         isWebOverride: true,
       );
 
-      final user = await repo.signInWithGoogle();
+      await expectLater(
+        repo.signInWithGoogle(),
+        throwsA(
+          isA<AuthException>()
+              .having((e) => e.code, 'code', 'redirect-in-progress')
+              .having(
+                (e) => e.messageAr,
+                'messageAr',
+                'جاري تحويلك لاختيار حساب جوجل...',
+              ),
+        ),
+      );
+      expect(fbAuth.signInWithPopupCalls, 0);
+      expect(fbAuth.signInWithRedirectCalls, 1);
 
-      expect(fbAuth.signInWithPopupCalls, 1);
-      expect(user.id, 'uid_google_new');
+      final user = await repo.getCurrentUser();
+      expect(user, isNotNull);
+      expect(user!.id, 'uid_google_new');
       expect(user.fullName, 'خالد الدوسري');
       expect(user.email, 'khalid@gmail.com');
       expect(user.avatarUrl, 'https://lh3.googleusercontent.com/a/khalid');
@@ -471,10 +538,9 @@ void main() {
       expect(patch.containsKey('rating'), isFalse);
     });
 
-    test('Web popup-blocked falls back to signInWithRedirect and getCurrentUser syncs redirect result', () async {
+    test('Web redirect completion restores session via AuthProvider.restoreSession() using additionalUserInfo fallback', () async {
       final store = _InMemoryUserStore();
       final fbAuth = _FakeFirebaseAuth()
-        ..popupError = fb_auth.FirebaseAuthException(code: 'popup-blocked')
         ..redirectResult = _FakeUserCredential(
           user: _FakeFbUser(
             uid: 'uid_redirect',
@@ -496,24 +562,21 @@ void main() {
         isWebOverride: true,
       );
 
-      await expectLater(
-        repo.signInWithGoogle(),
-        throwsA(
-          isA<AuthException>().having(
-            (e) => e.code,
-            'code',
-            'redirect-in-progress',
-          ),
-        ),
+      final provider = AuthProvider.forTesting(
+        authRepository: repo,
+        status: AuthStatus.unauthenticated,
+        useDevMockAuth: false,
       );
-      expect(fbAuth.signInWithRedirectCalls, 1);
 
-      final synced = await repo.getCurrentUser();
-      expect(synced, isNotNull);
-      expect(synced!.id, 'uid_redirect');
-      expect(synced.fullName, 'نورة السبيعي');
-      expect(synced.email, 'noura.redirect@gmail.com');
-      expect(synced.avatarUrl, 'https://lh3.googleusercontent.com/a/noura');
+      final restored = await provider.restoreSession();
+      expect(restored, isTrue);
+      expect(provider.isAuthenticated, isTrue);
+      expect(provider.user.id, 'uid_redirect');
+      expect(provider.user.fullName, 'نورة السبيعي');
+      expect(provider.user.email, 'noura.redirect@gmail.com');
+      expect(provider.user.avatarUrl, 'https://lh3.googleusercontent.com/a/noura');
+
+      provider.dispose();
     });
 
     test('maps Google FirebaseAuthException codes to bilingual AuthExceptions', () {
@@ -534,6 +597,111 @@ void main() {
         expect(mapped.messageAr.trim(), isNotEmpty);
         expect(mapped.messageEn.trim(), isNotEmpty);
       }
+    });
+  });
+
+  group('Email Verification, Arabic Emails & Saudi +966 Phone OTP', () {
+    test('sendPasswordReset & sendEmailVerification set Arabic language code and checkEmailVerified reloads user', () async {
+      final store = _InMemoryUserStore();
+      final fakeUser = _FakeFbUser(
+        uid: 'uid_verify_01',
+        email: 'fahad@mashwar.sa',
+        emailVerified: false,
+        emailVerifiedAfterReload: true,
+      );
+      final fbAuth = _FakeFirebaseAuth().._currentUser = fakeUser;
+      final repo = FirebaseAuthRepository.withUserStore(
+        firebaseAuth: fbAuth,
+        userStore: store,
+        isWebOverride: true,
+      );
+
+      await repo.sendPasswordReset('fahad@mashwar.sa');
+      expect(fbAuth.sendPasswordResetEmailCalls, 1);
+      expect(fbAuth.languageCodes, ['ar']);
+
+      await repo.sendEmailVerification();
+      expect(fakeUser.sendEmailVerificationCalls, 1);
+      expect(fbAuth.languageCodes, ['ar', 'ar']);
+
+      final verified = await repo.checkEmailVerified();
+      expect(fakeUser.reloadCalls, 1);
+      expect(verified, isTrue);
+    });
+
+    test('registerWithEmail sends verification email in Arabic without blocking if rate-limited', () async {
+      final store = _InMemoryUserStore();
+      final fakeUser = _FakeFbUser(
+        uid: 'uid_reg_01',
+        email: 'newuser@mashwar.sa',
+      )..sendEmailVerificationError = fb_auth.FirebaseAuthException(
+          code: 'too-many-requests',
+        );
+      final fbAuth = _FakeFirebaseAuth()
+        ..createUserResult = _FakeUserCredential(user: fakeUser);
+
+      final repo = FirebaseAuthRepository.withUserStore(
+        firebaseAuth: fbAuth,
+        userStore: store,
+        isWebOverride: true,
+      );
+
+      final user = await repo.registerWithEmail(
+        email: 'newuser@mashwar.sa',
+        password: 'Password123!',
+        fullName: 'تركي العتيبي',
+      );
+      expect(user.id, 'uid_reg_01');
+      expect(fakeUser.sendEmailVerificationCalls, 1);
+      expect(fbAuth.languageCodes, ['ar']);
+    });
+
+    test('AuthProvider exposes sendEmailVerification & checkEmailVerified cleanly', () async {
+      final devProvider = AuthProvider.forTesting(
+        authRepository: AuthRepositoryImpl(allowDevMocks: true),
+        useDevMockAuth: true,
+      );
+      expect(await devProvider.sendEmailVerification(), isTrue);
+      expect(await devProvider.checkEmailVerified(), isTrue);
+      devProvider.dispose();
+
+      final store = _InMemoryUserStore();
+      final fakeUser = _FakeFbUser(
+        uid: 'uid_prov_verify',
+        email: 'verify@mashwar.sa',
+        emailVerified: false,
+        emailVerifiedAfterReload: true,
+      );
+      final fbAuth = _FakeFirebaseAuth().._currentUser = fakeUser;
+      final repo = FirebaseAuthRepository.withUserStore(
+        firebaseAuth: fbAuth,
+        userStore: store,
+        isWebOverride: true,
+      );
+      final liveProvider = AuthProvider.forTesting(
+        authRepository: repo,
+        useDevMockAuth: false,
+      );
+      expect(await liveProvider.sendEmailVerification(), isTrue);
+      expect(fakeUser.sendEmailVerificationCalls, 1);
+      expect(await liveProvider.checkEmailVerified(), isTrue);
+      expect(fakeUser.reloadCalls, 1);
+      liveProvider.dispose();
+    });
+
+    test('normalizeQatarE164 formats 9-digit Saudi mobile numbers to +966', () {
+      expect(
+        FirebaseAuthRepository.normalizeQatarE164('512345678'),
+        '+966512345678',
+      );
+      expect(
+        FirebaseAuthRepository.normalizeQatarE164('0512345678'),
+        '+966512345678',
+      );
+      expect(
+        FirebaseAuthRepository.normalizeQatarE164('+966 51 234 5678'),
+        '+966512345678',
+      );
     });
   });
 }

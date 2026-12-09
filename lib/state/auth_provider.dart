@@ -119,7 +119,7 @@ class AuthProvider extends ChangeNotifier {
         useFirebase: AppEnvironment.isFirebaseRuntimeActive,
       );
 
-  /// Whether Phone SMS OTP (+974) can be initiated via Firebase Auth or explicit dev-mock mode.
+  /// Whether Phone SMS OTP (+966) can be initiated via Firebase Auth or explicit dev-mock mode.
   bool get isPhoneAuthAvailable =>
       isDevMockAuthEnabled || _repo.isPhoneOtpSupported;
 
@@ -295,16 +295,9 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       final signedIn = await _repo.isSignedIn();
-      if (!signedIn) {
-        _cancelUserProfileStream(resetStatus: true);
-        _user = UserModel.empty;
-        _status = AuthStatus.unauthenticated;
-        _isLoading = false;
-        _safeNotify();
-        return false;
-      }
-
-      final currentUser = await _repo.getCurrentUser();
+      final currentUser = (signedIn || _repo is FirebaseAuthRepository)
+          ? await _repo.getCurrentUser()
+          : null;
       if (currentUser != null && currentUser.id.isNotEmpty) {
         final previousUid = _user.id.trim();
         _user = currentUser;
@@ -477,6 +470,52 @@ class AuthProvider extends ChangeNotifier {
       _isLoading = false;
       _safeNotify();
       return true;
+    } catch (e) {
+      _recordException(e);
+      _isLoading = false;
+      _safeNotify();
+      return false;
+    }
+  }
+
+  Future<bool> sendEmailVerification() async {
+    _lastError = null;
+    _lastAuthException = null;
+    if (isDevMockAuthEnabled) {
+      return true;
+    }
+
+    _isLoading = true;
+    _safeNotify();
+
+    try {
+      await _repo.sendEmailVerification();
+      _isLoading = false;
+      _safeNotify();
+      return true;
+    } catch (e) {
+      _recordException(e);
+      _isLoading = false;
+      _safeNotify();
+      return false;
+    }
+  }
+
+  Future<bool> checkEmailVerified() async {
+    _lastError = null;
+    _lastAuthException = null;
+    if (isDevMockAuthEnabled) {
+      return true;
+    }
+
+    _isLoading = true;
+    _safeNotify();
+
+    try {
+      final verified = await _repo.checkEmailVerified();
+      _isLoading = false;
+      _safeNotify();
+      return verified;
     } catch (e) {
       _recordException(e);
       _isLoading = false;

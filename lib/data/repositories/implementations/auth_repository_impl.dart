@@ -206,6 +206,12 @@ class DevMockAuthRepository implements IAuthRepository {
   }
 
   @override
+  Future<void> sendEmailVerification() async {}
+
+  @override
+  Future<bool> checkEmailVerified() async => true;
+
+  @override
   Future<bool> isSignedIn() async {
     return _signedIn && _currentUser != null && _currentUser!.id.isNotEmpty;
   }

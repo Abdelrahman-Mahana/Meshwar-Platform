@@ -224,12 +224,6 @@ class FirebaseAuthRepository implements IAuthRepository {
       localDigits = localDigits.substring(3);
     } else if (localDigits.length == 10 && localDigits.startsWith('05')) {
       localDigits = localDigits.substring(1);
-    } else if (localDigits.startsWith('+966')) {
-      localDigits = localDigits.substring(4);
-    } else if (localDigits.startsWith('00974')) {
-      localDigits = localDigits.substring(5);
-    } else if (localDigits.length == 11 && localDigits.startsWith('974')) {
-      localDigits = localDigits.substring(3);
     }
 
     if (!qatarLocalPhoneRegex.hasMatch(localDigits)) {
@@ -246,10 +240,8 @@ class FirebaseAuthRepository implements IAuthRepository {
 
   static String extractQatarLocalDigits(String phoneOrE164) {
     final trimmed = phoneOrE164.trim();
-    if (trimmed.startsWith('+966') && (trimmed.length == 13 || trimmed.length == 12)) {
-      return trimmed.substring(4);
-    }
-    if (trimmed.startsWith('+966') && trimmed.length == 12) {
+    if (trimmed.startsWith('+966') &&
+        (trimmed.length == 13 || trimmed.length == 12)) {
       return trimmed.substring(4);
     }
     return trimmed;
@@ -759,12 +751,25 @@ class FirebaseAuthRepository implements IAuthRepository {
         }
       }
 
-      return await _hydrateOrCreateUserDoc(
+      final registeredUser = await _hydrateOrCreateUserDoc(
         fbUser,
         fallbackEmail: trimmedEmail,
         fallbackName: cleanName,
         fallbackPhone: phone?.trim(),
       );
+
+      try {
+        try {
+          await _firebaseAuth.setLanguageCode('ar');
+        } catch (_) {
+          // Non-fatal: continue even if language code is unsupported in stubs.
+        }
+        await fbUser.sendEmailVerification();
+      } catch (e) {
+        debugPrint('Non-fatal: initial sendEmailVerification skipped: $e');
+      }
+
+      return registeredUser;
     } on fb_auth.FirebaseAuthException catch (e) {
       throw mapFirebaseAuthException(e, isEmailFlow: true);
     }
@@ -777,7 +782,46 @@ class FirebaseAuthRepository implements IAuthRepository {
       throw ArgumentError.value(email, 'email', 'Email is required');
     }
     try {
+      try {
+        await _firebaseAuth.setLanguageCode('ar');
+      } catch (_) {
+        // Non-fatal: continue sending reset email even if language code fails.
+      }
       await _firebaseAuth.sendPasswordResetEmail(email: trimmedEmail);
+    } on fb_auth.FirebaseAuthException catch (e) {
+      throw mapFirebaseAuthException(e, isEmailFlow: true);
+    }
+  }
+
+  @override
+  Future<void> sendEmailVerification() async {
+    final fbUser = _firebaseAuth.currentUser;
+    if (fbUser == null) {
+      throw const AuthException(
+        code: 'unauthenticated',
+        messageAr: 'يرجى تسجيل الدخول أولاً لإرسال رابط تأكيد البريد الإلكتروني.',
+        messageEn: 'Please sign in first to send a verification email.',
+      );
+    }
+    try {
+      try {
+        await _firebaseAuth.setLanguageCode('ar');
+      } catch (_) {
+        // Non-fatal: continue sending verification email even if language code fails.
+      }
+      await fbUser.sendEmailVerification();
+    } on fb_auth.FirebaseAuthException catch (e) {
+      throw mapFirebaseAuthException(e, isEmailFlow: true);
+    }
+  }
+
+  @override
+  Future<bool> checkEmailVerified() async {
+    final fbUser = _firebaseAuth.currentUser;
+    if (fbUser == null) return false;
+    try {
+      await fbUser.reload();
+      return _firebaseAuth.currentUser?.emailVerified ?? false;
     } on fb_auth.FirebaseAuthException catch (e) {
       throw mapFirebaseAuthException(e, isEmailFlow: true);
     }
@@ -791,26 +835,16 @@ class FirebaseAuthRepository implements IAuthRepository {
       ..setCustomParameters({'prompt': 'select_account'});
 
     try {
-      late final fb_auth.UserCredential credential;
       if (_isWeb) {
-        try {
-          credential = await _firebaseAuth.signInWithPopup(provider);
-        } on fb_auth.FirebaseAuthException catch (e) {
-          final code = e.code.trim().toLowerCase();
-          if (code == 'popup-blocked' ||
-              code == 'operation-not-supported-in-this-environment') {
-            await _firebaseAuth.signInWithRedirect(provider);
-            throw const AuthException(
-              code: 'redirect-in-progress',
-              messageAr: 'جارٍ تحويلك إلى جوجل لإتمام تسجيل الدخول...',
-              messageEn: 'Redirecting to Google to complete sign-in...',
-            );
-          }
-          rethrow;
-        }
-      } else {
-        credential = await _firebaseAuth.signInWithProvider(provider);
+        await _firebaseAuth.signInWithRedirect(provider);
+        throw const AuthException(
+          code: 'redirect-in-progress',
+          messageAr: 'جاري تحويلك لاختيار حساب جوجل...',
+          messageEn: 'Redirecting to choose your Google account...',
+        );
       }
+
+      final credential = await _firebaseAuth.signInWithProvider(provider);
 
       final fbUser = credential.user;
       if (fbUser == null) {
@@ -859,11 +893,11 @@ class FirebaseAuthRepository implements IAuthRepository {
   static String _sanitizeFirestorePhone(String? raw) {
     final trimmed = raw?.trim() ?? '';
     if (trimmed.isEmpty) return '';
-    // Matches `isValidPhone` in firestore.rules: 10-20 chars or 8-digit Qatar format.
+    // Matches `isValidPhone` in firestore.rules: 10-20 chars or Saudi 9-digit mobile.
     if (trimmed.length >= 10 && trimmed.length <= 20) {
       return trimmed;
     }
-    if (RegExp(r'^(?:\+?974)?[3567][0-9]{7}$').hasMatch(trimmed)) {
+    if (RegExp(r'^(?:\+?966)?5[0-9]{8}$').hasMatch(trimmed)) {
       return trimmed;
     }
     return '';
