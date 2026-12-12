@@ -128,11 +128,7 @@ class SettingsScreen extends StatelessWidget {
                         child: Center(
                           child: Text(
                             'AR',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
-                              color: (!settings.isFollowingSystem && isAr) ? Colors.white : AppColors.navy,
-                            ),
+                            style: AppTypography.cardMeta(color: (!settings.isFollowingSystem && isAr) ? Colors.white : AppColors.navy),
                           ),
                         ),
                       ),
@@ -175,11 +171,7 @@ class SettingsScreen extends StatelessWidget {
                         child: Center(
                           child: Text(
                             'EN',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
-                              color: (!settings.isFollowingSystem && !isAr) ? Colors.white : AppColors.navy,
-                            ),
+                            style: AppTypography.cardMeta(color: (!settings.isFollowingSystem && !isAr) ? Colors.white : AppColors.navy),
                           ),
                         ),
                       ),
