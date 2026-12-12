@@ -12,6 +12,7 @@ import '../core/constants/app_dimens.dart';
 import '../core/constants/app_typography.dart';
 import '../core/localization/app_strings.dart';
 import '../core/utils/trip_time_label.dart';
+import '../core/utils/date_label.dart';
 import '../core/widgets/brand_logo.dart';
 import '../core/widgets/mashwar_animations.dart';
 import '../core/widgets/mashwar_badge.dart';
@@ -2929,7 +2930,9 @@ class _MainNavShellState extends State<MainNavShell> {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      '${ride.driverName} · ${ride.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
+                      isAr
+                          ? '${ride.driverName} · ${ride.pricePerSeat} ر.س للمقعد'
+                          : '${ride.driverName} · ${ride.pricePerSeat} SAR per seat',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.body(color: AppColors.navy)
@@ -3211,6 +3214,12 @@ class _MainNavShellState extends State<MainNavShell> {
       );
     }
 
+    final endpoints = _parcelEndpoints(parcel);
+    final requestedDate = shortDateLabel(parcel.createdAt, isArabic: isAr);
+    final requestedLabel = requestedDate == null
+        ? null
+        : (isAr ? 'طُلب $requestedDate' : 'Requested $requestedDate');
+
     return MashwarHoverCard(
       key: ValueKey('activity_parcel_${parcel.id}'),
       borderRadius: BorderRadius.circular(16),
@@ -3252,18 +3261,20 @@ class _MainNavShellState extends State<MainNavShell> {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            parcel.description,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.title(color: AppColors.navy).copyWith(
-              fontSize: 15.5,
-              fontWeight: FontWeight.w800,
-            ),
+          // Same anatomy as a trip card: the route is the headline and the
+          // detail sits under it, so a parcel row scans like every other row
+          // in this list.
+          MashwarRouteTimeline(
+            from: context.trCity(endpoints.from),
+            to: context.trCity(endpoints.to),
+            trailingTop: requestedLabel,
+            compact: true,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
-            '${context.trRoute(parcel.route)}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
+            '${parcel.description}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
           ),
           if (showSenderLockedOtpHint) ...[
@@ -3740,7 +3751,15 @@ class _MainNavShellState extends State<MainNavShell> {
                       children: [
                         statusBadge,
                         Text(
-                          '${(!isAuthor ? ad.myOfferPrice : null) ?? ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
+                          _moneyWithCaption(
+                            amount: ((!isAuthor ? ad.myOfferPrice : null) ??
+                                    ad.priceOrBudget)
+                                .toString(),
+                            caption: isAuthor
+                                ? (isAr ? 'الميزانية' : 'Budget')
+                                : (isAr ? 'عرضي' : 'My offer'),
+                            isArabic: isAr,
+                          ),
                           style: AppTypography.body(color: AppColors.navy)
                               .copyWith(
                             fontWeight: FontWeight.w800,
@@ -5044,4 +5063,41 @@ class _MainNavShellState extends State<MainNavShell> {
       },
     );
   }
+}
+
+/// Origin and destination for a parcel card.
+///
+/// Rows written before parcels stored the two cities separately only carry a
+/// combined route string ("الرياض ← الدمام"), so fall back to splitting it
+/// rather than showing an empty rail.
+({String from, String to}) _parcelEndpoints(ParcelModel parcel) {
+  final fromRaw = parcel.fromCity?.trim() ?? '';
+  final toRaw = parcel.toCity?.trim() ?? '';
+  if (fromRaw.isNotEmpty && toRaw.isNotEmpty) {
+    return (from: fromRaw, to: toRaw);
+  }
+  final parts = parcel.route
+      .split(RegExp(r'←|→|↔|-'))
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toList();
+  if (parts.length >= 2) {
+    return (from: parts.first, to: parts.last);
+  }
+  return (
+    from: fromRaw.isNotEmpty ? fromRaw : (toRaw.isNotEmpty ? toRaw : ''),
+    to: toRaw.isNotEmpty ? toRaw : fromRaw,
+  );
+}
+
+/// "Budget 150 SAR" / "عرضي 150 ر.س": a card header should say what a number
+/// is, not leave a bare figure next to a status badge.
+String _moneyWithCaption({
+  required String amount,
+  required String caption,
+  required bool isArabic,
+}) {
+  final clean = amount.trim();
+  if (clean.isEmpty) return '';
+  return '$caption $clean ${isArabic ? "ر.س" : "SAR"}';
 }
