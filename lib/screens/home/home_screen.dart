@@ -929,12 +929,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                         'MASHWAR',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.label(
+                                        style: AppTypography.tileCaption(
                                           color: Colors.white
                                               .withValues(alpha: 0.88),
+                                          density: isUltraCompact
+                                              ? TypeDensity.ultraCompact
+                                              : TypeDensity.compact,
                                         ).copyWith(
-                                          fontSize: isUltraCompact ? 9.5 : 10.5,
-                                          fontWeight: FontWeight.w700,
                                           letterSpacing: 1.9,
                                           height: 1.15,
                                         ),
@@ -1003,11 +1004,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                     isAr
                                         ? 'رؤية 2030 · مشوار السعودية'
                                         : 'Vision 2030 · MASHWAR Saudi Arabia',
-                                    style: AppTypography.label(
+                                    style: AppTypography.tileCaption(
                                       color: Colors.white,
+                                      density: isUltraCompact
+                                          ? TypeDensity.ultraCompact
+                                          : TypeDensity.compact,
                                     ).copyWith(
-                                      fontSize: isUltraCompact ? 9.5 : 10.5,
-                                      fontWeight: FontWeight.w700,
                                       letterSpacing: isAr ? 0 : 0.4,
                                     ),
                                   ),
@@ -1701,10 +1703,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ctaLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.button(color: _inkDark).copyWith(
-                  fontSize: isUltraCompact ? 14.5 : 15.5,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: AppTypography.button(color: _inkDark),
               ),
             ),
           ),
@@ -1977,11 +1976,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       value,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: _inkDark).copyWith(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        height: 1.22,
-                      ),
+                      style: AppTypography.cardTitle(color: _inkDark)
+                          .copyWith(height: 1.22),
                     ),
                   ],
                 ),
@@ -2091,11 +2087,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: Text(
                   label,
-                  style: AppTypography.label(
+                  style: AppTypography.tileCaption(
                     color: isSelected ? _tealDeepText : _mutedSlate,
-                  ).copyWith(
-                    fontSize: 11.5,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   ),
                 ),
               ),
@@ -2334,12 +2327,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             routeTitle,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySmall(color: _mutedSlate)
-                                .copyWith(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              height: 1.35,
-                            ),
+                            style: AppTypography.label(color: _mutedSlate)
+                                .copyWith(height: 1.35),
                           )
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2847,20 +2836,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(color: _inkDark).copyWith(
-                    fontSize: isUltraCompact ? 12.5 : 13.5,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: AppTypography.rowTitle(color: _inkDark),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   item.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label(color: _mutedSlate).copyWith(
-                    fontSize: isUltraCompact ? 10.5 : 11.5,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTypography.tileCaption(color: _mutedSlate),
                 ),
               ],
             ),
@@ -3214,26 +3197,19 @@ class _HomeScreenState extends State<HomeScreen> {
                                       poster.title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.title(
+                                      style: AppTypography.sectionTitle(
                                         color: Colors.white,
-                                      ).copyWith(
-                                        fontSize: isUltraCompact ? 15 : 17.5,
-                                        fontWeight: FontWeight.w800,
-                                        height: 1.2,
-                                      ),
+                                      ).copyWith(height: 1.2),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       poster.subtitle,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.bodySecondary(
+                                      style: AppTypography.bodySmall(
                                         color:
                                             Colors.white.withValues(alpha: 0.86),
-                                      ).copyWith(
-                                        fontSize: isUltraCompact ? 11.5 : 12.5,
-                                        height: 1.3,
-                                      ),
+                                      ).copyWith(height: 1.3),
                                     ),
                                     const SizedBox(height: 10),
                                     Row(
@@ -3375,18 +3351,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(color: _inkDark).copyWith(
-                    fontSize: isUltraCompact ? 13 : 14,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: AppTypography.rowTitle(color: _inkDark),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   item.subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySecondary(color: _mutedSlate)
-                      .copyWith(fontSize: 12, height: 1.35),
+                  style: AppTypography.bodySmall(color: _mutedSlate)
+                      .copyWith(height: 1.35),
                 ),
               ],
             ),
@@ -3530,10 +3503,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       routeTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.body(color: _inkDark).copyWith(
-                        fontSize: isUltraCompact ? 13 : 14,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: AppTypography.rowTitle(color: _inkDark),
                     ),
                     const SizedBox(height: 1),
                     Text(
@@ -3631,10 +3601,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       isAr ? 'مشوارك فرصة' : 'Your Trip Is an Opportunity',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: _inkDark).copyWith(
-                        fontSize: isUltraCompact ? 14 : 15,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: AppTypography.cardTitle(color: _inkDark),
                     ),
                     const SizedBox(height: 1),
                     Text(
@@ -4214,10 +4181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title(color: _inkDark).copyWith(
-                          fontSize: isUltraCompact ? 15 : 16,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: AppTypography.cardTitle(color: _inkDark),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -4622,10 +4586,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           routeLine,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.body(color: _inkDark).copyWith(
-                            fontSize: isUltraCompact ? 13.5 : 14.5,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: AppTypography.rowTitle(color: _inkDark),
                         ),
                         Text(
                           item.title,
@@ -4639,10 +4600,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 8),
                   Text(
                     payoutLabel,
-                    style: AppTypography.title(color: _tealDeepText).copyWith(
-                      fontSize: isUltraCompact ? 14 : 15,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: AppTypography.cardTitle(color: _tealDeepText),
                   ),
                 ],
               ),
