@@ -350,7 +350,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                         children: [
                           Text(
                             isAr ? 'ما المشكلة التي حدثت؟' : 'What issue occurred?',
-                            style: AppTypography.title().copyWith(fontSize: 17),
+                            style: AppTypography.title(),
                           ),
                           const SizedBox(height: 12),
 
@@ -674,7 +674,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
             value,
             textAlign: TextAlign.end,
             style: isBold
-                ? AppTypography.body().copyWith(fontWeight: FontWeight.w700)
+                ? AppTypography.body()
                 : AppTypography.body(),
           ),
         ),
