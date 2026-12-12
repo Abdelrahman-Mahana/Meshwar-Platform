@@ -81,10 +81,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'تفاصيل الرحلة والطرود' : 'Trip & Parcel Details',
-          style: AppTypography.title().copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTypography.cardPrice(),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -206,19 +203,11 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                               children: [
                                 Text(
                                   isAr ? 'مساهمة المقعد' : 'Seat Contribution',
-                                  style: AppTypography.title().copyWith(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: AppTypography.cardTitle(),
                                 ),
                                 Text(
                                   '${liveRide.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
-                                  style: AppTypography.title(
-                                    color: AppColors.navy,
-                                  ).copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 22,
-                                  ),
+                                  style: AppTypography.largeTitle(color: AppColors.navy),
                                 ),
                               ],
                             ),
@@ -227,12 +216,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                               isAr
                                   ? 'المتبقي ${liveRide.remainingSeats} مقاعد متاحة${liveRide.acceptsParcels ? " · توصيل الطرود: ${liveRide.parcelPrice} ر.س" : ""}'
                                   : '${liveRide.remainingSeats} seats left${liveRide.acceptsParcels ? " · Parcels: ${liveRide.parcelPrice} SAR" : ""}',
-                              style: AppTypography.bodySmall(
-                                color: AppColors.textSecondary,
-                              ).copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
+                              style: AppTypography.bodySmall(color: AppColors.textSecondary),
                             ),
                             const SizedBox(height: 16),
                             _buildDualActionButtons(
@@ -248,12 +232,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                               isAr
                                   ? 'الدفع نقداً أو بتحويل مباشر مع المسافر · إلغاء مجاني قبل الموعد'
                                   : 'Cash or direct transfer on handover · Free cancellation prior to departure',
-                              style: AppTypography.bodySmall(
-                                color: AppColors.textSecondary,
-                              ).copyWith(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w500,
-                              ),
+                              style: AppTypography.tileCaption(color: AppColors.textSecondary),
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -459,10 +438,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                               liveRide.driverName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.title().copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.cardTitle(),
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -487,12 +463,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                                 const SizedBox(width: 2),
                                 Text(
                                   '${liveRide.driverRating}',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.navy,
-                                    fontFamily: 'Cairo',
-                                  ),
+                                  style: AppTypography.tileCaption(color: AppColors.navy),
                                 ),
                               ],
                             ),
@@ -504,9 +475,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                         liveRide.driverCar,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySmall(
-                          color: AppColors.textSecondary,
-                        ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                        style: AppTypography.bodySmall(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -642,11 +611,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                             isAr
                                 ? 'يقبل توصيل طرود أو أغراض على طريقه'
                                 : 'Accepts Parcels & Items Along Route',
-                            style: AppTypography.body().copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.navy,
-                              fontSize: 13.5,
-                            ),
+                            style: AppTypography.cardMeta(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                           ),
                           Text(
                             isAr
@@ -741,12 +706,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   : 'Send a Parcel / Item with Traveler (${liveRide.parcelPrice} SAR)',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppColors.navy,
-                fontFamily: 'Cairo',
-              ),
+              style: AppTypography.cardMeta(color: AppColors.navy),
             ),
           )
         : null;
@@ -874,16 +834,12 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
       children: [
         Text(
           label,
-          style: AppTypography.label(color: AppColors.navy).copyWith(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTypography.label(color: AppColors.navy),
         ),
         const SizedBox(height: 2),
         Text(
           value,
-          style: AppTypography.bodySecondary(color: AppColors.textPrimary)
-              .copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+          style: AppTypography.rowTitle(color: AppColors.textPrimary),
         ),
       ],
     );
@@ -913,10 +869,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   isAr
                       ? 'من يسافر معك في نفس الرحلة؟'
                       : 'Who is traveling with you?',
-                  style: AppTypography.title().copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.cardTitle(),
                 ),
               ),
               Container(
@@ -929,8 +882,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   isAr
                       ? '$bookedSeats محجوز · $openSeats متاح'
                       : '$bookedSeats Booked · $openSeats Open',
-                  style: AppTypography.label(color: AppColors.teal)
-                      .copyWith(fontSize: 11, fontWeight: FontWeight.w700),
+                  style: AppTypography.tileCaption(color: AppColors.teal),
                 ),
               ),
             ],
@@ -1042,25 +994,13 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12.5,
-                    color: AppColors.navy,
-                    fontFamily: 'Cairo',
-                  ),
+                  style: AppTypography.label(color: AppColors.navy),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color:
-                        isOccupied ? AppColors.textSecondary : AppColors.teal,
-                    fontWeight:
-                        isOccupied ? FontWeight.w500 : FontWeight.w700,
-                    fontFamily: 'Cairo',
-                  ),
+                  style: AppTypography.tileCaption(color: isOccupied ? AppColors.textSecondary : AppColors.teal),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1098,10 +1038,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               Expanded(
                 child: Text(
                   isAr ? 'الأمان وضمان السفر' : 'Safety & Ride Guarantee',
-                  style: AppTypography.title().copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.cardTitle(),
                 ),
               ),
             ],
@@ -1115,12 +1052,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                 : (isAr
                     ? 'هوية المسافر غير موثقة بعد من الإدارة. تحقق من تفاصيل الرحلة واستخدم كود الاستلام والتسليم OTP عند إرسال الطرود.'
                     : 'Traveler identity is not yet verified by Mashwar Ops. Review trip details carefully and use OTP handover codes for route parcels.'),
-            style: AppTypography.bodySmall(color: AppColors.textSecondary)
-                .copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              height: 1.4,
-            ),
+            style: AppTypography.bodySmall(color: AppColors.textSecondary).copyWith(height: 1.4),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -1142,12 +1074,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               isAr
                   ? 'مشاركة تفاصيل الرحلة مع عائلتك'
                   : 'Share Trip Details with Family',
-              style: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: AppColors.navy,
-                fontFamily: 'Cairo',
-              ),
+              style: AppTypography.label(color: AppColors.navy),
             ),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(

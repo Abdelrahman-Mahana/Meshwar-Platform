@@ -117,9 +117,7 @@ class LocationPermissionScreen extends StatelessWidget {
                                               isAr
                                                   ? 'معاينة توضيحية · نقطة الالتقاء المقترحة'
                                                   : 'Example Preview · Calibrated pickup spot',
-                                              style: AppTypography.label(
-                                                color: AppColors.navy,
-                                              ).copyWith(fontSize: 11),
+                                              style: AppTypography.tileCaption(color: AppColors.navy),
                                             ),
                                           ],
                                         ),
@@ -134,9 +132,7 @@ class LocationPermissionScreen extends StatelessWidget {
                                     ? 'اكتشف خدمات ومشاوير قريبة منك'
                                     : 'Find Nearby Services & Rides',
                                 textAlign: TextAlign.center,
-                                style: AppTypography.largeTitle().copyWith(
-                                  fontSize: 23,
-                                ),
+                                style: AppTypography.largeTitle(),
                               ),
                               const SizedBox(height: 8),
                               Text(
@@ -238,10 +234,7 @@ class LocationPermissionScreen extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.cardMeta(color: AppColors.navy),
                 ),
                 const SizedBox(height: 2),
                 Text(

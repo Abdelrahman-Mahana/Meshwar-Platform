@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 import '../localization/app_strings.dart';
 import 'mashwar_animations.dart';
+import '../constants/app_typography.dart';
 
 /// Visual themes supported by [QatarLiveMapCanvas].
 enum QatarMapStyle {
@@ -588,15 +589,9 @@ class _QatarLiveMapPainter extends CustomPainter {
       final gulfTp = TextPainter(
         text: TextSpan(
           text: isAr ? 'الخليج العربي' : 'ARABIAN GULF',
-          style: TextStyle(
-            color: isDark
+          style: AppTypography.tileCaption(color: isDark
                 ? Colors.white.withValues(alpha: 0.22)
-                : const Color(0xFF4B84A3).withValues(alpha: 0.55),
-            fontSize: 9.5,
-            letterSpacing: isAr ? 0 : 1.4,
-            fontWeight: FontWeight.w800,
-            fontFamily: 'Cairo',
-          ),
+                : const Color(0xFF4B84A3).withValues(alpha: 0.55)).copyWith(letterSpacing: isAr ? 0 : 1.4),
         ),
         textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
       )..layout();

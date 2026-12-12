@@ -567,12 +567,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                             const SizedBox(width: 5),
                             Text(
                               meta.title(isArabic: isAr),
-                              style: TextStyle(
-                                color: selected ? Colors.white : AppColors.navy,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: 'Cairo',
-                              ),
+                              style: AppTypography.label(color: selected ? Colors.white : AppColors.navy),
                             ),
                           ],
                         ),
@@ -610,12 +605,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                           ? const Color(0xFF0D9488)
                           : const Color(0xFFE6EDF2),
                     ),
-                    labelStyle: TextStyle(
-                      color: selected ? Colors.white : AppColors.navy,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 11.5,
-                      fontFamily: 'Cairo',
-                    ),
+                    labelStyle: AppTypography.label(color: selected ? Colors.white : AppColors.navy),
                     onSelected: (_) {
                       if (area.isEmpty) {
                         provider.applyFilters(clearArea: true);
@@ -732,12 +722,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   const SizedBox(width: 8),
                   Text(
                     _sortLabel(option, isAr),
-                    style: AppTypography.label(color: AppColors.navy).copyWith(
-                      fontSize: 12.5,
-                      fontWeight: activeSort == option
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                    ),
+                    style: AppTypography.label(color: AppColors.navy),
                   ),
                 ],
               ),
@@ -766,12 +751,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
             const SizedBox(width: 4),
             Text(
               _sortLabel(activeSort, isAr),
-              style: AppTypography.label(
-                color: isSorted ? const Color(0xFF0D9488) : AppColors.navy,
-              ).copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 11.5,
-              ),
+              style: AppTypography.label(color: isSorted ? const Color(0xFF0D9488) : AppColors.navy),
             ),
           ],
         ),
@@ -803,12 +783,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
         ),
         child: Text(
           label,
-          style: TextStyle(
-            color: selected ? Colors.white : AppColors.navy,
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Cairo',
-          ),
+          style: AppTypography.label(color: selected ? Colors.white : AppColors.navy),
         ),
       ),
     );
@@ -938,12 +913,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       onPressed: () => _resetAllFilters(provider),
                       child: Text(
                         isAr ? 'مسح الفلاتر' : 'Clear Filters',
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.navy,
-                          fontFamily: 'Cairo',
-                        ),
+                        style: AppTypography.bodySecondary(color: AppColors.navy),
                       ),
                     )
                   else
@@ -1072,12 +1042,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       req.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        height: 1.25,
-                      ),
+                      style: AppTypography.cardTitle(color: AppColors.navy).copyWith(height: 1.25),
                     ),
                     const SizedBox(height: 4),
                     Wrap(
@@ -1204,12 +1169,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                           : '${req.offerCount} offers',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(
-                        color: const Color(0xFF0D9488),
-                      ).copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: const Color(0xFF0D9488)),
                     ),
                   ),
                 ],

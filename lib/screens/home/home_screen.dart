@@ -1124,12 +1124,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Text(
                       badgeCount > 9 ? '9+' : '$badgeCount',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w700,
-                        height: 1.1,
-                      ),
+                      style: AppTypography.tileCaption(color: Colors.white).copyWith(height: 1.1),
                     ),
                   ),
                 ),

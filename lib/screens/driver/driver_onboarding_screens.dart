@@ -219,8 +219,7 @@ class DriverOnboardingScreen extends StatelessWidget {
           child: Center(
             child: Text(
               number,
-              style: AppTypography.label(color: AppColors.navy)
-                  .copyWith(fontWeight: FontWeight.w800, fontSize: 13),
+              style: AppTypography.cardMeta(color: AppColors.navy),
             ),
           ),
         ),
@@ -609,8 +608,7 @@ class _DriverVerificationStepsScreenState
                                     isAr
                                         ? '$completedSteps من 5 خطوات'
                                         : '$completedSteps of 5 steps completed',
-                                    style: AppTypography.title()
-                                        .copyWith(fontSize: 16),
+                                    style: AppTypography.cardTitle(),
                                   ),
                                 ),
                                 const SizedBox(width: 8),

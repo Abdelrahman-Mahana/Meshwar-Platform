@@ -292,7 +292,7 @@ class MashwarHandoverQrCard extends StatelessWidget {
                       isAr
                           ? 'رمز QR وكود التسليم السريع'
                           : 'Full-Size Handover QR & Code',
-                      style: AppTypography.title().copyWith(fontSize: 16),
+                      style: AppTypography.cardTitle(),
                     ),
                   ),
                   IconButton(
@@ -320,8 +320,7 @@ class MashwarHandoverQrCard extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   child: Text(
                     code,
-                    style: AppTypography.largeTitle(color: accentColor)
-                        .copyWith(letterSpacing: 6, fontSize: 24),
+                    style: AppTypography.largeTitle(color: accentColor).copyWith(letterSpacing: 6),
                   ),
                 ),
               ),
@@ -381,8 +380,7 @@ class MashwarHandoverQrCard extends StatelessWidget {
                     const SizedBox(width: 3),
                     Text(
                       isAr ? 'يعمل أوفلاين' : 'Offline Ready',
-                      style: AppTypography.label(color: AppColors.teal)
-                          .copyWith(fontSize: 10.5, fontWeight: FontWeight.w800),
+                      style: AppTypography.tileCaption(color: AppColors.teal),
                     ),
                   ],
                 ),
@@ -408,8 +406,7 @@ class MashwarHandoverQrCard extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       isAr ? 'اضغط لتكبير QR' : 'Tap to zoom QR',
-                      style: AppTypography.label(color: AppColors.textSecondary)
-                          .copyWith(fontSize: 10.5, fontWeight: FontWeight.w700),
+                      style: AppTypography.tileCaption(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -422,8 +419,7 @@ class MashwarHandoverQrCard extends StatelessWidget {
                 children: [
                   Text(
                     isAr ? 'الكود اليدوي البديل:' : 'Manual Backup Code:',
-                    style: AppTypography.label(color: AppColors.textSecondary)
-                        .copyWith(fontWeight: FontWeight.w700, fontSize: 11.5),
+                    style: AppTypography.label(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 6),
                   Container(
@@ -447,11 +443,7 @@ class MashwarHandoverQrCard extends StatelessWidget {
                         child: Text(
                           code,
                           key: codeValueKey,
-                          style: AppTypography.largeTitle(color: accentColor)
-                              .copyWith(
-                            letterSpacing: 5,
-                            fontSize: 22,
-                          ),
+                          style: AppTypography.largeTitle(color: accentColor).copyWith(letterSpacing: 5),
                         ),
                       ),
                     ),
@@ -572,8 +564,7 @@ class MashwarHandoverQrCard extends StatelessWidget {
                       isAr
                           ? 'الموبايل فصل شحن أو الكاميرا معطّلة؟ عرض الحلول البديلة'
                           : 'Dead battery or broken camera? View fallback solutions',
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w800, fontSize: 11.5),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                   ),
                   const Icon(
@@ -670,7 +661,7 @@ Future<String?> showMashwarQrScanSheet(
                               isAr
                                   ? 'مسح رمز QR لتأكيد الاستلام'
                                   : 'Scan Handover QR Code',
-                              style: AppTypography.title().copyWith(fontSize: 16.5),
+                              style: AppTypography.cardPrice(),
                             ),
                             Text(
                               isAr
@@ -734,12 +725,7 @@ Future<String?> showMashwarQrScanSheet(
                               isAr
                                   ? 'المسح الفوري جاهز · يدعم الأكواد المكونة من $expectedLength خانات'
                                   : 'Scanner ready · Supports $expectedLength-char handover codes',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                fontFamily: 'Cairo',
-                              ),
+                              style: AppTypography.tileCaption(color: Colors.white),
                             ),
                           ),
                         ),
@@ -940,7 +926,7 @@ Future<void> showMashwarHandoverContingencySheet(
                               isAr
                                   ? 'حلول الطوارئ والبدائل عند التسليم'
                                   : 'Handover Emergency & Fallback Solutions',
-                              style: AppTypography.title().copyWith(fontSize: 16.5),
+                              style: AppTypography.cardPrice(),
                             ),
                             Text(
                               isAr
@@ -1308,8 +1294,7 @@ class _ContingencyScenarioCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: AppTypography.body(color: AppColors.navy)
-                      .copyWith(fontWeight: FontWeight.w800, fontSize: 13.5),
+                  style: AppTypography.cardMeta(color: AppColors.navy),
                 ),
               ),
             ],

@@ -104,12 +104,7 @@ class _MashwarChipState extends State<MashwarChip> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: AppTypography.bodySecondary(color: contentColor)
-                      .copyWith(
-                    fontSize: 13,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    height: 1.25,
-                  ),
+                  style: AppTypography.cardBody(color: contentColor).copyWith(height: 1.25),
                 ),
               ),
             ],

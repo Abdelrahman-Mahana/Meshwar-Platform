@@ -124,10 +124,7 @@ class MashwarOnboardingShell extends StatelessWidget {
                                                     showcaseBadge ?? (isAr ? 'شبكة المسارات الحية' : 'Live Route Network'),
                                                     maxLines: 1,
                                                     overflow: TextOverflow.ellipsis,
-                                                    style: AppTypography.label(color: Colors.white).copyWith(
-                                                      fontSize: 11,
-                                                      fontWeight: FontWeight.w700,
-                                                    ),
+                                                    style: AppTypography.tileCaption(color: Colors.white),
                                                   ),
                                                 ),
                                               ],
@@ -160,10 +157,7 @@ class MashwarOnboardingShell extends StatelessWidget {
                                           (isAr
                                               ? 'رحلات مشتركة وطرود على الطريق وتوريد ذكي في منصة واحدة'
                                               : 'Shared trips, route parcels & smart supply on one platform'),
-                                      style: AppTypography.title(color: Colors.white).copyWith(
-                                        fontSize: 19,
-                                        fontWeight: FontWeight.w800,
-                                      ),
+                                      style: AppTypography.sectionTitle(color: Colors.white),
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
@@ -171,9 +165,7 @@ class MashwarOnboardingShell extends StatelessWidget {
                                           (isAr
                                               ? 'شارك المقاعد الشاغرة، أرسل الطرود مع مسافرين على نفس الخط، وأنجز طلبات التوريد والمشتريات بكود التحقق الرقمي OTP.'
                                               : 'Share empty seats, send parcels along active routes, and coordinate verified supply & errands with OTP handover.'),
-                                      style: AppTypography.bodySecondary(
-                                        color: Colors.white.withValues(alpha: 0.8),
-                                      ).copyWith(fontSize: 13),
+                                      style: AppTypography.cardBody(color: Colors.white.withValues(alpha: 0.8)),
                                     ),
                                     const SizedBox(height: 12),
                                     Wrap(
@@ -246,12 +238,7 @@ class MashwarOnboardingShell extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-              fontFamily: 'Cairo',
-            ),
+            style: AppTypography.tileCaption(color: Colors.white),
           ),
         ],
       ),

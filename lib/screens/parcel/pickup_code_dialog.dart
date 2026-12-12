@@ -291,9 +291,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                                 child: Center(
                                   child: Text(
                                     digit,
-                                    style: AppTypography.largeTitle(
-                                      color: AppColors.gold,
-                                    ).copyWith(fontSize: 26),
+                                    style: AppTypography.largeTitle(color: AppColors.gold),
                                   ),
                                 ),
                               );

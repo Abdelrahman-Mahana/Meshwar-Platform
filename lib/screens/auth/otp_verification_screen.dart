@@ -410,7 +410,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               maxLength: 6,
               cursorColor: Colors.transparent,
               showCursor: false,
-              style: const TextStyle(color: Colors.transparent, fontSize: 16),
+              style: AppTypography.body(color: Colors.transparent),
               enableInteractiveSelection: true,
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹]')),
@@ -512,9 +512,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       child: Text(
         char,
         textAlign: TextAlign.center,
-        style: AppTypography.title(
-          color: hasError ? AppColors.danger : AppColors.navy,
-        ).copyWith(fontSize: 21),
+        style: AppTypography.title(color: hasError ? AppColors.danger : AppColors.navy),
       ),
     );
   }

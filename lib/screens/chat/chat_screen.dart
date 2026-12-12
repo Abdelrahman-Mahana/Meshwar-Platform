@@ -620,11 +620,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           fileName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTypography.rowTitle(color: Colors.white),
                         ),
                       ),
                       IconButton(
@@ -1301,11 +1297,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           widget.driverName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.title().copyWith(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.navy,
-                          ),
+                          style: AppTypography.cardTitle().copyWith(color: AppColors.navy),
                         ),
                       ),
                       if (widget.isPeerVerified) ...[
@@ -1595,11 +1587,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                           ? 'ابدأ المحادثة مع ${widget.driverName}'
                                           : 'Start chatting with ${widget.driverName}',
                                       textAlign: TextAlign.center,
-                                      style: AppTypography.title().copyWith(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.navy,
-                                      ),
+                                      style: AppTypography.cardMoney().copyWith(color: AppColors.navy),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
@@ -1941,10 +1929,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                     LengthLimitingTextInputFormatter(2000),
                                   ],
                                   textInputAction: TextInputAction.send,
-                                  style: AppTypography.body().copyWith(
-                                    fontSize: 14,
-                                    color: AppColors.navy,
-                                  ),
+                                  style: AppTypography.bodySecondary(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                                   decoration: InputDecoration(
                                     hintText: isAr
                                         ? 'اكتب رسالتك هنا...'

@@ -826,12 +826,7 @@ Future<String?> showMashwarAvatarPickerSheet(
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       textAlign: TextAlign.center,
-                                      style: AppTypography.label(
-                                        color: AppColors.navy,
-                                      ).copyWith(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                      style: AppTypography.tileCaption(color: AppColors.navy),
                                     ),
                                   ],
                                 ),

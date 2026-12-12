@@ -128,11 +128,7 @@ class SettingsScreen extends StatelessWidget {
                         child: Center(
                           child: Text(
                             'AR',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
-                              color: (!settings.isFollowingSystem && isAr) ? Colors.white : AppColors.navy,
-                            ),
+                            style: AppTypography.cardMeta(color: (!settings.isFollowingSystem && isAr) ? Colors.white : AppColors.navy),
                           ),
                         ),
                       ),
@@ -175,11 +171,7 @@ class SettingsScreen extends StatelessWidget {
                         child: Center(
                           child: Text(
                             'EN',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
-                              color: (!settings.isFollowingSystem && !isAr) ? Colors.white : AppColors.navy,
-                            ),
+                            style: AppTypography.cardMeta(color: (!settings.isFollowingSystem && !isAr) ? Colors.white : AppColors.navy),
                           ),
                         ),
                       ),
@@ -417,11 +409,7 @@ class SettingsScreen extends StatelessWidget {
                           ),
                           child: Text(
                             '${user.walletBalance.toStringAsFixed(0)} ${isAr ? 'ر.س' : 'SAR'}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.teal,
-                            ),
+                            style: AppTypography.label(color: AppColors.teal),
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -576,11 +564,7 @@ class SettingsScreen extends StatelessWidget {
                             ),
                             child: Text(
                               '${alerts.alerts.where((a) => a.isActive).length} ${isAr ? 'نشط' : 'active'}',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.teal,
-                              ),
+                              style: AppTypography.tileCaption(color: AppColors.teal),
                             ),
                           ),
                         const SizedBox(width: 4),
@@ -800,7 +784,7 @@ class SettingsScreen extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               isAr ? 'المملكة العربية السعودية · جميع الحقوق محفوظة' : 'Kingdom of Saudi Arabia · All Rights Reserved',
-                              style: AppTypography.label(color: const Color(0xFF94A3B8)).copyWith(fontSize: 10.5),
+                              style: AppTypography.tileCaption(color: const Color(0xFF94A3B8)),
                             ),
                           ],
                         ),
@@ -899,8 +883,7 @@ class SettingsScreen extends StatelessWidget {
                     trimmedCity.isNotEmpty
                         ? '$trimmedGovernorate · $trimmedCity'
                         : trimmedGovernorate,
-                    style: AppTypography.label(color: const Color(0xFF64748B))
-                        .copyWith(fontSize: 11.5, fontWeight: FontWeight.w500),
+                    style: AppTypography.tileCaption(color: const Color(0xFF64748B)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -940,10 +923,7 @@ class SettingsScreen extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8, right: 4, left: 4),
       child: Text(
         title,
-        style: AppTypography.label(color: const Color(0xFF64748B)).copyWith(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
-        ),
+        style: AppTypography.label(color: const Color(0xFF64748B)),
       ),
     );
   }

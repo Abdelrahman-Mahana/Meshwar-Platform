@@ -165,12 +165,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                       textDirection: TextDirection.ltr,
                       child: SelectableText(
                         shareUrl,
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(
-                          fontFamily: 'monospace',
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: AppTypography.label(color: AppColors.navy).copyWith(fontFamily: 'monospace'),
                       ),
                     ),
                   ),
@@ -367,8 +362,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         textAlign: TextAlign.center,
-                        style: AppTypography.largeTitle(color: AppColors.navy)
-                            .copyWith(letterSpacing: 10, fontSize: 24),
+                        style: AppTypography.largeTitle(color: AppColors.navy).copyWith(letterSpacing: 10),
                         decoration: InputDecoration(
                           counterText: '',
                           hintText: '• • • •',
@@ -1948,12 +1942,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                 ),
                 child: Text(
                   isAr ? 'رابط مباشر' : 'Web Link',
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.navy,
-                    fontFamily: 'Cairo',
-                  ),
+                  style: AppTypography.tileCaption(color: AppColors.navy),
                 ),
               ),
             ],
@@ -1963,12 +1952,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
             isAr
                 ? 'شارك رابط التتبع مع المستلم لمتابعة حالة الطرد وموعد الوصول لحظياً.'
                 : 'Share a live tracking link with the recipient to follow real-time ETA.',
-            style: AppTypography.bodySmall(color: AppColors.textSecondary)
-                .copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              height: 1.4,
-            ),
+            style: AppTypography.bodySmall(color: AppColors.textSecondary).copyWith(height: 1.4),
           ),
           if (showSenderShareLinkButton) ...[
             const SizedBox(height: 12),
@@ -2037,12 +2021,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                 isAr
                     ? 'إرسال رابط التتبع عبر واتساب'
                     : 'Send Tracking Link via WhatsApp',
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.navy,
-                  fontFamily: 'Cairo',
-                ),
+                style: AppTypography.label(color: AppColors.navy),
               ),
               onPressed: () => _shareRecipientTrackingLink(
                 context,

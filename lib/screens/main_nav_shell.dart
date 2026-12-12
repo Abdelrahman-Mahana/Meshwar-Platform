@@ -331,12 +331,7 @@ class _MainNavShellState extends State<MainNavShell> {
             child: Text(
               badgeCount > 9 ? '9+' : '$badgeCount',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
-                height: 1.1,
-              ),
+              style: AppTypography.tileCaption(color: Colors.white).copyWith(height: 1.1),
             ),
           ),
         ),
@@ -405,12 +400,7 @@ class _MainNavShellState extends State<MainNavShell> {
                 child: Text(
                   badgeCount > 9 ? '9+' : '$badgeCount',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                    height: 1.1,
-                  ),
+                  style: AppTypography.tileCaption(color: Colors.white).copyWith(height: 1.1),
                 ),
               ),
             ),
@@ -752,11 +742,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       const IconThemeData(color: _navActiveTeal, size: 22),
                   unselectedIconTheme: const IconThemeData(
                       color: _navInactiveSlate, size: 21),
-                  selectedLabelTextStyle: AppTypography.body().copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: _navActiveTeal,
-                    fontSize: 12.5,
-                  ),
+                  selectedLabelTextStyle: AppTypography.label(color: AppColors.textPrimary).copyWith(color: _navActiveTeal),
                   unselectedLabelTextStyle: AppTypography.bodySmall(color: _navInactiveSlate),
                   leading: Padding(
                     padding: EdgeInsets.symmetric(
@@ -999,12 +985,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label(
-                    color: selected ? AppColors.navy : _navInactiveSlate,
-                  ).copyWith(
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                    fontSize: 12.5,
-                  ),
+                  style: AppTypography.label(color: selected ? AppColors.navy : _navInactiveSlate),
                 ),
               ),
             ],
@@ -1744,16 +1725,9 @@ class _MainNavShellState extends State<MainNavShell> {
                                           : 'Active ($displayedActiveCount)',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.bodySecondary(
-                                        color: _isActiveOrders
+                                      style: AppTypography.bodySmall(color: _isActiveOrders
                                             ? _navActiveTeal
-                                            : _navInactiveSlate,
-                                      ).copyWith(
-                                        fontWeight: _isActiveOrders
-                                            ? FontWeight.w800
-                                            : FontWeight.w600,
-                                        fontSize: 12.5,
-                                      ),
+                                            : _navInactiveSlate),
                                     ),
                                   ),
                                 ),
@@ -1793,16 +1767,9 @@ class _MainNavShellState extends State<MainNavShell> {
                                           : 'Completed ($displayedCompletedCount)',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.bodySecondary(
-                                        color: !_isActiveOrders
+                                      style: AppTypography.bodySmall(color: !_isActiveOrders
                                             ? _navActiveTeal
-                                            : _navInactiveSlate,
-                                      ).copyWith(
-                                        fontWeight: !_isActiveOrders
-                                            ? FontWeight.w800
-                                            : FontWeight.w600,
-                                        fontSize: 12.5,
-                                      ),
+                                            : _navInactiveSlate),
                                     ),
                                   ),
                                 ),
@@ -2003,8 +1970,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 ? 'ستظهر هنا جميع رحلاتك وطرودك وطلبات التوريد المكتملة مع فواتيرها وسجلها فور إتمامها.'
                                 : 'Your completed trips, delivered parcels, and fulfilled supply requests will appear here automatically.'),
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySecondary()
-                            .copyWith(fontSize: 13, height: 1.45),
+                        style: AppTypography.cardBody().copyWith(height: 1.45),
                       ),
                       const SizedBox(height: 16),
                       Wrap(
@@ -2996,12 +2962,7 @@ class _MainNavShellState extends State<MainNavShell> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          textStyle: AppTypography.label(
-                            color: const Color(0xFFB91C1C),
-                          ).copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12.5,
-                          ),
+                          textStyle: AppTypography.label(color: const Color(0xFFB91C1C)),
                         ),
                         onPressed: () => _confirmCancelPublishedRide(
                           context: context,
@@ -3414,12 +3375,7 @@ class _MainNavShellState extends State<MainNavShell> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          textStyle: AppTypography.label(
-                            color: const Color(0xFFB91C1C),
-                          ).copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12.5,
-                          ),
+                          textStyle: AppTypography.label(color: const Color(0xFFB91C1C)),
                         ),
                         onPressed: () async {
                           final messenger = ScaffoldMessenger.maybeOf(context);
@@ -3841,12 +3797,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      textStyle: AppTypography.label(
-                        color: const Color(0xFFB91C1C),
-                      ).copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12.5,
-                      ),
+                      textStyle: AppTypography.label(color: const Color(0xFFB91C1C)),
                     ),
                     onPressed: () => _confirmCancelBoardAd(
                       context: context,
@@ -4598,11 +4549,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 ),
                                 child: Text(
                                   '${context.watch<ChatProvider?>()?.totalUnreadCount ?? 0}',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: AppTypography.tileCaption(color: Colors.white),
                                 ),
                               )
                             : null,
@@ -4630,11 +4577,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 ),
                                 child: Text(
                                   '$unreadCount',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: AppTypography.tileCaption(color: Colors.white),
                                 ),
                               )
                             : null,
@@ -4782,9 +4725,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                     isArabic: isAr),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.bodySmall(
-                                  color: const Color(0xFF64748B),
-                                ).copyWith(fontSize: 11, height: 1.35),
+                                style: AppTypography.tileCaption(color: const Color(0xFF64748B)).copyWith(height: 1.35),
                               ),
                             ),
                           ],
@@ -4807,10 +4748,7 @@ class _MainNavShellState extends State<MainNavShell> {
       padding: const EdgeInsetsDirectional.only(start: 4, end: 4, bottom: 8),
       child: Text(
         text,
-        style: AppTypography.label(color: const Color(0xFF64748B)).copyWith(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
-        ),
+        style: AppTypography.label(color: const Color(0xFF64748B)),
       ),
     );
   }

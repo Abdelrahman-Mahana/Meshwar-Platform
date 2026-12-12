@@ -250,9 +250,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                                 textDirection: TextDirection.ltr,
                                 child: Text(
                                   _formattedTime,
-                                  style: AppTypography.title(
-                                    color: AppColors.navy,
-                                  ).copyWith(fontSize: 22),
+                                  style: AppTypography.largeTitle(color: AppColors.navy),
                                 ),
                               ),
                             ),
@@ -263,9 +261,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                                 ? 'بانتظار رد $driverFirstName'
                                 : "Waiting for $driverFirstName's response",
                             textAlign: TextAlign.center,
-                            style: AppTypography.largeTitle().copyWith(
-                              fontSize: 22,
-                            ),
+                            style: AppTypography.largeTitle(),
                           ),
                           const SizedBox(height: 6),
                           Text(

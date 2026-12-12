@@ -852,9 +852,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                             isAr
                                 ? 'أكمل توثيق الهوية الوطنية / الإقامة الآن حتى تتمكن من نشر رحلتك فوراً بعد إكمال الخطوات.'
                                 : 'Verify your National ID / Iqama first so your trip can be published without interruption.',
-                            style: AppTypography.bodySmall(
-                              color: AppColors.textSecondary,
-                            ).copyWith(fontSize: 12, height: 1.4),
+                            style: AppTypography.bodySmall(color: AppColors.textSecondary).copyWith(height: 1.4),
                           ),
                         ],
                       ),
@@ -916,11 +914,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 Expanded(
                   child: Text(
                     _step1Error!,
-                    style: const TextStyle(
-                      color: AppColors.danger,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.label(color: AppColors.danger),
                   ),
                 ),
               ],
@@ -1034,12 +1028,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                                 : '+ Optional Stopover'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12.5,
-                          color: AppColors.navy,
-                          fontFamily: 'Cairo',
-                        ),
+                        style: AppTypography.label(color: AppColors.navy),
                       ),
                     ),
                   ),
@@ -1097,11 +1086,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                       Expanded(
                         child: Text(
                           _date,
-                          style: AppTypography.body().copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14.5,
-                            color: AppColors.navy,
-                          ),
+                          style: AppTypography.cardMoney(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                         ),
                       ),
                       Text(
@@ -1120,12 +1105,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   final sel = _date == preset;
                   return ActionChip(
                     label: Text(preset),
-                    labelStyle: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: sel ? FontWeight.w700 : FontWeight.w600,
-                      color: sel ? Colors.white : AppColors.navy,
-                      fontFamily: 'Cairo',
-                    ),
+                    labelStyle: AppTypography.tileCaption(color: sel ? Colors.white : AppColors.navy),
                     backgroundColor: sel ? AppColors.navy : Colors.white,
                     side: BorderSide(
                       color: sel ? AppColors.navy : AppColors.slateBorder,
@@ -1270,12 +1250,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                           alignment: Alignment.center,
                           child: Text(
                             '$seatVal',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: sel ? Colors.white : AppColors.navy,
-                              fontFamily: 'Cairo',
-                            ),
+                            style: AppTypography.cardMeta(color: sel ? Colors.white : AppColors.navy),
                           ),
                         ),
                       ),
@@ -1302,12 +1277,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   final sel = _priceController.text.trim() == val;
                   return ActionChip(
                     label: Text('$val ${isAr ? "ر.س" : "SAR"}'),
-                    labelStyle: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: sel ? FontWeight.w700 : FontWeight.w600,
-                      color: sel ? Colors.white : AppColors.navy,
-                      fontFamily: 'Cairo',
-                    ),
+                    labelStyle: AppTypography.tileCaption(color: sel ? Colors.white : AppColors.navy),
                     backgroundColor: sel ? AppColors.navy : Colors.white,
                     side: BorderSide(
                       color: sel ? AppColors.navy : AppColors.slateBorder,
@@ -1419,13 +1389,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                             const SizedBox(width: 6),
                             Text(
                               item.label,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight:
-                                    sel ? FontWeight.w700 : FontWeight.w600,
-                                color: sel ? Colors.white : AppColors.navy,
-                                fontFamily: 'Cairo',
-                              ),
+                              style: AppTypography.bodySmall(color: sel ? Colors.white : AppColors.navy),
                             ),
                           ],
                         ),
@@ -1466,12 +1430,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                     final sel = _parcelFeeController.text.trim() == fee;
                     return ActionChip(
                       label: Text('$fee ${isAr ? "ر.س" : "SAR"}'),
-                      labelStyle: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: sel ? FontWeight.w700 : FontWeight.w600,
-                        color: sel ? Colors.white : AppColors.navy,
-                        fontFamily: 'Cairo',
-                      ),
+                      labelStyle: AppTypography.tileCaption(color: sel ? Colors.white : AppColors.navy),
                       backgroundColor: sel ? AppColors.navy : Colors.white,
                       side: BorderSide(
                         color: sel ? AppColors.navy : AppColors.slateBorder,
@@ -1576,11 +1535,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                             isAr
                                 ? 'موافقة الكابتن مطلوبة لكل طلب'
                                 : 'Driver approval required for every request',
-                            style: AppTypography.body().copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                              color: AppColors.navy,
-                            ),
+                            style: AppTypography.cardMeta(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -1627,11 +1582,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   onChanged: (val) => setState(() => _ladiesOnly = val),
                   title: Text(
                     isAr ? 'مخصص للسيدات فقط' : 'Ladies Only',
-                    style: AppTypography.body().copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
-                      color: AppColors.navy,
-                    ),
+                    style: AppTypography.cardMoney(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                   ),
                   subtitle: Text(
                     isAr

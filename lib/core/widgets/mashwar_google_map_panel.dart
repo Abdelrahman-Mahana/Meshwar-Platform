@@ -489,21 +489,14 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
               titleText,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.label(color: AppColors.navy).copyWith(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w800,
-              ),
+              style: AppTypography.cardMoney(color: AppColors.navy),
             ),
             const SizedBox(height: 2),
             Text(
               subtitleText,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.label(color: AppColors.textSecondary)
-                  .copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTypography.tileCaption(color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -542,13 +535,8 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
                       const SizedBox(width: 3),
                       Text(
                         isAr ? 'ملاحة' : 'Nav',
-                        style: AppTypography.label(
-                          color:
-                              _navigationMode ? Colors.white : AppColors.navy,
-                        ).copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.tileCaption(color:
+                              _navigationMode ? Colors.white : AppColors.navy),
                       ),
                     ],
                   ),
@@ -585,13 +573,8 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
                     const SizedBox(width: 4),
                     Text(
                       isAr ? 'الزحمة' : 'Traffic',
-                      style: AppTypography.label(
-                        color:
-                            _showTraffic ? AppColors.tealDark : AppColors.navy,
-                      ).copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.tileCaption(color:
+                            _showTraffic ? AppColors.tealDark : AppColors.navy),
                     ),
                   ],
                 ),
@@ -631,13 +614,8 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
                     const SizedBox(width: 4),
                     Text(
                       _mapStyleLabel(_stylePreset, isAr),
-                      style: AppTypography.label(
-                        color:
-                            styleActive ? AppColors.tealDark : AppColors.navy,
-                      ).copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.tileCaption(color:
+                            styleActive ? AppColors.tealDark : AppColors.navy),
                     ),
                   ],
                 ),
@@ -771,14 +749,9 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
                             const SizedBox(width: 6),
                             Text(
                               isAr ? 'موقعي الآن' : 'Locate Me',
-                              style: AppTypography.label(
-                                color: _gpsPosition?.isTracking == true
+                              style: AppTypography.label(color: _gpsPosition?.isTracking == true
                                     ? Colors.white
-                                    : AppColors.navy,
-                              ).copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                              ),
+                                    : AppColors.navy),
                             ),
                           ],
                         ),
@@ -831,12 +804,7 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
                                       .localizedLabel(isArabic: isAr),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.body(
-                                    color: AppColors.navy,
-                                  ).copyWith(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                                  style: AppTypography.cardMeta(color: AppColors.navy),
                                 ),
                                 Text(
                                   _pickedLocation!.municipality.isNotEmpty
@@ -846,9 +814,7 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
                                           : 'Tap map or drag pin to adjust point'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.label(
-                                    color: AppColors.textSecondary,
-                                  ).copyWith(fontSize: 11),
+                                  style: AppTypography.tileCaption(color: AppColors.textSecondary),
                                 ),
                               ],
                             ),
@@ -877,10 +843,7 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
                         label: Text(
                           isAr ? 'تأكيد هذا الموقع' : 'Confirm This Location',
                           style:
-                              AppTypography.label(color: Colors.white).copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                          ),
+                              AppTypography.cardMoney(color: Colors.white),
                         ),
                       ),
                     ),
@@ -922,10 +885,7 @@ class _MapMetricPill extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.label(color: AppColors.navy).copyWith(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppTypography.label(color: AppColors.navy),
             ),
           ),
         ],
@@ -1108,12 +1068,7 @@ class _MashwarGoogleMapPanelState extends State<MashwarGoogleMapPanel> {
                     const SizedBox(width: 5),
                     Text(
                       isAr ? 'خريطة مشوار المباشرة' : 'MASHWAR Live Map',
-                      style: AppTypography.label(
-                        color: AppColors.tealDark,
-                      ).copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.tileCaption(color: AppColors.tealDark),
                     ),
                   ],
                 ),
@@ -1138,10 +1093,7 @@ class _MashwarGoogleMapPanelState extends State<MashwarGoogleMapPanel> {
                     const SizedBox(width: 5),
                     Text(
                       '$distanceLabel · $etaLabel',
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                   ],
                 ),
@@ -1235,14 +1187,9 @@ class _MashwarGoogleMapPanelState extends State<MashwarGoogleMapPanel> {
                           const SizedBox(width: 4),
                           Text(
                             isAr ? 'الزحمة' : 'Traffic',
-                            style: AppTypography.label(
-                              color: trafficHighlighted
+                            style: AppTypography.tileCaption(color: trafficHighlighted
                                   ? AppColors.tealDark
-                                  : AppColors.navy,
-                            ).copyWith(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                                  : AppColors.navy),
                           ),
                         ],
                       ),
@@ -1339,11 +1286,7 @@ class _MashwarGoogleMapPanelState extends State<MashwarGoogleMapPanel> {
                     highway,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.label(color: AppColors.textSecondary)
-                        .copyWith(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppTypography.label(color: AppColors.textSecondary),
                   ),
                 ),
               ],
@@ -1386,10 +1329,7 @@ class _MashwarGoogleMapPanelState extends State<MashwarGoogleMapPanel> {
               buttonText,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.label(color: AppColors.navy).copyWith(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppTypography.label(color: AppColors.navy),
             ),
           ),
         ],
@@ -1440,12 +1380,7 @@ class _PanelModePill extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.label(
-                color: selected ? AppColors.navy : AppColors.textSecondary,
-              ).copyWith(
-                fontSize: 10.5,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-              ),
+              style: AppTypography.tileCaption(color: selected ? AppColors.navy : AppColors.textSecondary),
             ),
           ),
         ],

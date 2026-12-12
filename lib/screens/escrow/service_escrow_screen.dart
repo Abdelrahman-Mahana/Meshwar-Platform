@@ -169,7 +169,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                 isAr
                     ? 'تجميد الضمان وفتح نزاع محايد'
                     : 'Freeze Escrow & Dispute Arbitration',
-                style: AppTypography.title().copyWith(fontSize: 16),
+                style: AppTypography.cardTitle(),
               ),
             ),
           ],
@@ -253,7 +253,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                     : 'Direct Settlement & Handover Protection',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(fontSize: 17),
+                style: AppTypography.cardPrice(),
               ),
             ),
           ],
@@ -374,7 +374,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
           isAr
               ? 'التسوية المباشرة وتوثيق التسليم'
               : 'Direct Settlement & Handover',
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.cardPrice(),
         ),
       ),
       body: SafeArea(
@@ -407,7 +407,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                               isAr
                                   ? 'نموذج التسوية المباشرة المعتمد في السعودية'
                                   : 'Saudi Arabia Direct Settlement & Verified Handover',
-                              style: AppTypography.title().copyWith(fontSize: 16),
+                              style: AppTypography.cardTitle(),
                             ),
                           ),
                         ],
@@ -506,11 +506,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                                 : 'MASHWAR Smart Escrow',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.label(color: Colors.white)
-                                .copyWith(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.tileCaption(color: Colors.white),
                           ),
                         ),
                       ],
@@ -521,8 +517,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                     isAr
                         ? 'حق الطالب وحق المنفّذ محفوظ 100% قبل التحرك'
                         : '100% Bilateral Protection Before Execution',
-                    style: AppTypography.title(color: Colors.white)
-                        .copyWith(fontSize: 18, fontWeight: FontWeight.w800),
+                    style: AppTypography.sectionTitle(color: Colors.white),
                   ),
                   const SizedBox(height: 5),
                   Text(
@@ -667,7 +662,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
             isAr
                 ? 'كيف نضمن حق الطرفين ومنع النصب؟'
                 : 'How Both Parties Are Protected',
-            style: AppTypography.title().copyWith(fontSize: 15.5),
+            style: AppTypography.cardTitle(),
           ),
           const SizedBox(height: 10),
           Container(
@@ -727,11 +722,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                       children: [
                         Text(
                           pt.$2,
-                          style: AppTypography.body(color: AppColors.navy)
-                              .copyWith(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppTypography.cardMeta(color: AppColors.navy),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -813,8 +804,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                       : 'Escrow Vault Breakdown',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(color: AppColors.navy)
-                      .copyWith(fontWeight: FontWeight.w700, fontSize: 14),
+                  style: AppTypography.cardMeta(color: AppColors.navy),
                 ),
               ),
             ],
@@ -879,9 +869,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                   ),
                   child: Text(
                     ch.$2,
-                    style: AppTypography.label(
-                      color: sel ? Colors.white : AppColors.navy,
-                    ).copyWith(fontSize: 11, fontWeight: FontWeight.w700),
+                    style: AppTypography.tileCaption(color: sel ? Colors.white : AppColors.navy),
                   ),
                 ),
               );
@@ -924,8 +912,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                                 : 'Awaiting Escrow Lock')),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.label(color: AppColors.navy)
-                        .copyWith(fontSize: 11.5, fontWeight: FontWeight.w700),
+                    style: AppTypography.label(color: AppColors.navy),
                   ),
                 ),
               ],
@@ -950,8 +937,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: isHighlight
-                ? AppTypography.body(color: AppColors.navy)
-                    .copyWith(fontSize: 13, fontWeight: FontWeight.w700)
+                ? AppTypography.cardMeta(color: AppColors.navy)
                 : AppTypography.label(color: AppColors.textSecondary),
           ),
         ),
@@ -995,7 +981,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                   isAr
                       ? 'مراحل التنفيذ الموثّقة خطوة بخطوة'
                       : '5-Stage Anti-Fraud Execution',
-                  style: AppTypography.title().copyWith(fontSize: 15.5),
+                  style: AppTypography.cardTitle(),
                 ),
               ),
             ],
@@ -1229,11 +1215,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                         ),
                         child: Text(
                           isAr ? 'الوصول المتوقع ~22 د' : 'ETA ~22 min',
-                          style: AppTypography.label(color: AppColors.navy)
-                              .copyWith(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppTypography.tileCaption(color: AppColors.navy),
                         ),
                       ),
                       Material(
@@ -1271,12 +1253,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                                 const SizedBox(width: 4),
                                 Text(
                                   isAr ? 'محادثة' : 'Chat',
-                                  style: AppTypography.label(
-                                    color: Colors.white,
-                                  ).copyWith(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: AppTypography.tileCaption(color: Colors.white),
                                 ),
                               ],
                             ),
@@ -1386,12 +1363,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                               isAr
                                   ? 'تم التسليم وتحرير مبلغ الضمان بنجاح! شكراً لاستخدامك حماية مشوار.'
                                   : 'Handover complete & Escrow released! Protected by MASHWAR.',
-                              style: AppTypography.label(
-                                color: AppColors.escrowGreen,
-                              ).copyWith(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.label(color: AppColors.escrowGreen),
                             ),
                           ),
                         ],
@@ -1438,12 +1410,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                                     isAr
                                         ? 'قيّم تجربتك مع الطرف الآخر:'
                                         : 'Rate your experience:',
-                                    style: AppTypography.label(
-                                      color: AppColors.navy,
-                                    ).copyWith(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    style: AppTypography.tileCaption(color: AppColors.navy),
                                   ),
                                   Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -1512,12 +1479,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                                     isAr
                                         ? 'امسح QR أو أدخل الكود 4829'
                                         : 'Scan QR or Enter OTP 4829',
-                                    style: AppTypography.label(
-                                      color: AppColors.navy,
-                                    ).copyWith(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    style: AppTypography.label(color: AppColors.navy),
                                   ),
                                   const SizedBox(height: 4),
                                   Wrap(
@@ -1563,12 +1525,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                                         ),
                                         label: Text(
                                           isAr ? 'مسح QR' : 'Scan QR',
-                                          style: AppTypography.label(
-                                            color: AppColors.teal,
-                                          ).copyWith(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                          ),
+                                          style: AppTypography.tileCaption(color: AppColors.teal),
                                         ),
                                       ),
                                       OutlinedButton.icon(
@@ -1602,12 +1559,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                                         ),
                                         label: Text(
                                           isAr ? 'حلول بديلة' : 'Fallbacks',
-                                          style: AppTypography.label(
-                                            color: AppColors.warning,
-                                          ).copyWith(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                          ),
+                                          style: AppTypography.tileCaption(color: AppColors.warning),
                                         ),
                                       ),
                                     ],
@@ -1727,8 +1679,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                     )
                   : Text(
                       number,
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(fontSize: 11.5, fontWeight: FontWeight.w800),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
             ),
           ),
@@ -1739,8 +1690,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
               children: [
                 Text(
                   title,
-                  style: AppTypography.label(color: AppColors.navy)
-                      .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                  style: AppTypography.label(color: AppColors.navy),
                 ),
                 Text(
                   subtitle,
@@ -1765,8 +1715,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
       ),
       child: Text(
         label,
-        style: AppTypography.label(color: AppColors.navy)
-            .copyWith(fontSize: 10, fontWeight: FontWeight.w700),
+        style: AppTypography.tileCaption(color: AppColors.navy),
       ),
     );
   }

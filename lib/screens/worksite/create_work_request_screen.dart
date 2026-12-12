@@ -1100,14 +1100,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style:
-                                      AppTypography.label(color: AppColors.navy)
-                                          .copyWith(
-                                    fontWeight: selected
-                                        ? FontWeight.w700
-                                        : FontWeight.w600,
-                                    fontSize: 11.5,
-                                    height: 1.2,
-                                  ),
+                                      AppTypography.label(color: AppColors.navy).copyWith(height: 1.2),
                                 ),
                               ),
                               if (selected) ...[
@@ -1588,12 +1581,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                         color:
                             isSelected ? AppColors.navy : AppColors.slateBorder,
                       ),
-                      labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.navy,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                        fontFamily: 'Cairo',
-                      ),
+                      labelStyle: AppTypography.label(color: isSelected ? Colors.white : AppColors.navy),
                       onSelected: (_) => _applySavedWorksite(site),
                     );
                   }).toList(),
@@ -1825,12 +1813,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                         color:
                             selected ? AppColors.navy : AppColors.slateBorder,
                       ),
-                      labelStyle: TextStyle(
-                        color: selected ? Colors.white : AppColors.navy,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                        fontFamily: 'Cairo',
-                      ),
+                      labelStyle: AppTypography.label(color: selected ? Colors.white : AppColors.navy),
                       onSelected: (_) =>
                           setState(() => _deadlinePresetIndex = idx),
                     );
@@ -1857,14 +1840,9 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                           ? AppColors.navy
                           : AppColors.slateBorder,
                     ),
-                    labelStyle: TextStyle(
-                      color: _deadlinePresetIndex == 4
+                    labelStyle: AppTypography.label(color: _deadlinePresetIndex == 4
                           ? Colors.white
-                          : AppColors.navy,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                      fontFamily: 'Cairo',
-                    ),
+                          : AppColors.navy),
                     onSelected: (_) => _pickCustomDeadline(context, isAr),
                   ),
                 ],

@@ -228,11 +228,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                 isAr ? 'المحادثات' : 'Messages',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(
-                  fontSize: 18.5,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
-                ),
+                style: AppTypography.sectionTitle().copyWith(color: AppColors.navy),
               ),
             ),
             if (totalUnread > 0) ...[
@@ -245,11 +241,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                 ),
                 child: Text(
                   totalUnread > 99 ? '99+' : '$totalUnread',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.tileCaption(color: Colors.white),
                 ),
               ),
             ],
@@ -301,10 +293,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                     controller: _searchController,
                                     onChanged: (val) =>
                                         setState(() => _searchQuery = val),
-                                    style: AppTypography.body().copyWith(
-                                      fontSize: 13.5,
-                                      color: AppColors.navy,
-                                    ),
+                                    style: AppTypography.bodySecondary(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                                     decoration: InputDecoration(
                                       hintText: isAr
                                           ? 'ابحث بالاسم أو المسار أو الرسالة...'
@@ -616,14 +605,8 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                                                   ? '99+'
                                                                   : '$unread',
                                                               style:
-                                                                  const TextStyle(
-                                                                color: Colors
-                                                                    .white,
-                                                                fontSize: 10.5,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w700,
-                                                              ),
+                                                                  AppTypography.tileCaption(color: Colors
+                                                                    .white),
                                                             ),
                                                           ),
                                                         ],
@@ -679,11 +662,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
               Text(
                 isAr ? 'لا توجد محادثات بعد' : 'No conversations yet',
                 textAlign: TextAlign.center,
-                style: AppTypography.title().copyWith(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
-                ),
+                style: AppTypography.cardPrice().copyWith(color: AppColors.navy),
               ),
               const SizedBox(height: 6),
               Text(
@@ -691,10 +670,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                     ? 'تُفتح المحادثة هنا بعد تأكيد مقعد أو الاتفاق على مهمة.'
                     : 'A chat opens here once a seat or a job is agreed.',
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary().copyWith(
-                  fontSize: 13,
-                  height: 1.5,
-                ),
+                style: AppTypography.cardBody().copyWith(height: 1.5),
               ),
             ],
           ),

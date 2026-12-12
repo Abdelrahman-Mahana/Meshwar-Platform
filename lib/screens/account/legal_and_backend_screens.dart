@@ -44,10 +44,7 @@ class LegalComplianceScreen extends StatelessWidget {
               isAr
                   ? 'الشروط القانونية والامتثال التنظيمي'
                   : 'Legal Terms & Regulatory Compliance',
-              style: AppTypography.title().copyWith(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppTypography.cardPrice(),
             ),
             backgroundColor: Colors.white,
             elevation: 0,
@@ -224,8 +221,7 @@ class LegalComplianceScreen extends StatelessWidget {
                       isAr
                           ? 'الإفصاح التنظيمي وحدود المرحلة التجريبية'
                           : 'Regulatory Disclosure & Pilot Scope Boundaries',
-                      style: AppTypography.title(color: AppColors.teal)
-                          .copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+                      style: AppTypography.cardTitle(color: AppColors.teal),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -315,10 +311,7 @@ class LegalComplianceScreen extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: AppTypography.title().copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -562,10 +555,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
             isAr
                 ? 'جاهزية الباك إند وواجهات API'
                 : 'Backend API & JSON Contracts',
-            style: AppTypography.title().copyWith(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppTypography.cardPrice(),
           ),
           backgroundColor: Colors.white,
           elevation: 0,
@@ -611,11 +601,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                               isAr
                                   ? 'التطبيق جاهز للربط المباشر مع الباك إند (Firebase / REST / Google Maps)'
                                   : 'Production-Ready Backend, Firebase & Google Maps Layer',
-                              style: AppTypography.title(color: AppColors.teal)
-                                  .copyWith(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.cardTitle(color: AppColors.teal),
                             ),
                           ),
                           const MashwarBadge(
@@ -650,10 +636,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'عنوان الخادم الأساسي (API Base URL)'
                             : 'Primary REST API Base URL',
-                        style: AppTypography.title().copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                       const SizedBox(height: AppDimens.space8),
                       Directionality(
@@ -720,10 +703,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                               isAr
                                   ? 'معاينة عقود البيانات (JSON Schema)'
                                   : 'Data Contract Inspector (JSON Schema)',
-                              style: AppTypography.title().copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.cardTitle(),
                             ),
                           ),
                           IconButton(
@@ -815,10 +795,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'نقاط الاتصال الجاهزة (REST Endpoints)'
                             : 'Ready REST Endpoints',
-                        style: AppTypography.title().copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                       const SizedBox(height: AppDimens.space12),
                       _buildEndpointRow(
@@ -906,10 +883,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'سجل طلبات الشبكة الحية (${logs.length})'
                             : 'Live Network Request Log (${logs.length})',
-                        style: AppTypography.title().copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                       const SizedBox(height: AppDimens.space8),
                       MashwarButton(
@@ -963,11 +937,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                                           ),
                                           child: Text(
                                             log.method,
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.bold,
-                                            ),
+                                            style: AppTypography.tileCaption(color: Colors.white),
                                           ),
                                         ),
                                         const SizedBox(width: 8),
@@ -982,11 +952,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                                         ),
                                         Text(
                                           '${log.statusCode}',
-                                          style: const TextStyle(
-                                            color: AppColors.success,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 12,
-                                          ),
+                                          style: AppTypography.label(color: AppColors.success),
                                         ),
                                       ],
                                     ),
@@ -1011,10 +977,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'معاينة شاشات وحالات النظام (System States)'
                             : 'System State Screens Preview',
-                        style: AppTypography.title().copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -1173,16 +1136,11 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                           isAr
                               ? 'إعدادات Google Maps Platform واختبار المسارات'
                               : 'Google Maps Platform Config & Live Route Tester',
-                          style: AppTypography.title().copyWith(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppTypography.cardTitle(),
                         ),
                         Text(
                           'Places API (New) v1 · Routes API v2 · Maps URLs',
-                          style: AppTypography.label(
-                            color: AppColors.textSecondary,
-                          ).copyWith(fontSize: 11),
+                          style: AppTypography.tileCaption(color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -1310,8 +1268,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
             isAr
                 ? 'تنبيه أمان وتكلفة: قيّد مفتاح الإنتاج بنطاق HTTP Referrer أو حزمة qa.mashwar.app وواجهات Places API (New) و Routes API. قد يترتب على الاستخدام الفعلي رسوم فوترة على حساب Google Cloud.'
                 : 'Security & Billing Notice: Restrict production keys by HTTP referrer / qa.mashwar.app bundle ID and limit to Places API (New) & Routes API. Google Maps Platform usage may incur Google Cloud billing costs.',
-            style: AppTypography.label(color: AppColors.textSecondary)
-                .copyWith(fontSize: 10.5, height: 1.4),
+            style: AppTypography.tileCaption(color: AppColors.textSecondary).copyWith(height: 1.4),
           ),
 
           const Padding(
@@ -1324,8 +1281,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
             isAr
                 ? 'اختبار حساب المسار والمحور السريع المباشر'
                 : 'Live Corridor & Highway Route Tester',
-            style: AppTypography.body(color: AppColors.navy)
-                .copyWith(fontWeight: FontWeight.w700, fontSize: 13.5),
+            style: AppTypography.cardMeta(color: AppColors.navy),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -1339,11 +1295,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                 label: Text(isAr ? item.labelAr : item.labelEn),
                 selected: selected,
                 selectedColor: AppColors.tealSurface,
-                labelStyle: TextStyle(
-                  fontSize: 11.5,
-                  color: selected ? AppColors.tealDark : AppColors.navy,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                ),
+                labelStyle: AppTypography.tileCaption(color: selected ? AppColors.tealDark : AppColors.navy),
                 onSelected: (_) {
                   setState(() {
                     _selectedCorridorIndex = idx;
@@ -1377,23 +1329,20 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                       isAr
                           ? 'المسافة: ${route.distanceKm.round()} كم'
                           : 'Distance: ${route.distanceKm.round()} km',
-                      style: AppTypography.body(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w800, fontSize: 13),
+                      style: AppTypography.cardMeta(color: AppColors.navy),
                     ),
                     Text(
                       isAr
                           ? 'الزمن التقديري: ${route.durationMinutes} دقيقة'
                           : 'Est. Time: ${route.durationMinutes} min',
-                      style: AppTypography.body(color: AppColors.teal)
-                          .copyWith(fontWeight: FontWeight.w800, fontSize: 13),
+                      style: AppTypography.cardMeta(color: AppColors.teal),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
                   route.corridorHighway(isArabic: isAr),
-                  style: AppTypography.label(color: AppColors.navy)
-                      .copyWith(fontWeight: FontWeight.w700, fontSize: 12),
+                  style: AppTypography.label(color: AppColors.navy),
                 ),
                 if (route.originLat != null && route.destLat != null) ...[
                   const SizedBox(height: 3),

@@ -4,6 +4,7 @@ import '../models/voice_call_model.dart';
 import '../providers/call_provider.dart';
 import '../state/settings_provider.dart';
 import '../screens/call/voice_call_screen.dart';
+import '../core/constants/app_typography.dart';
 
 /// Global call overlay host mounted in `MaterialApp.builder`.
 ///
@@ -83,11 +84,7 @@ class MashwarCallOverlayHost extends StatelessWidget {
                                       : 'Calling ${active.calleeName}...'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.cardMeta(color: Colors.white),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -211,11 +208,7 @@ class _IncomingCallCard extends StatelessWidget {
                       alignment: Alignment.center,
                       child: Text(
                         initials,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                        ),
+                        style: AppTypography.sectionTitle(color: Colors.white),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -238,11 +231,7 @@ class _IncomingCallCard extends StatelessWidget {
                                       : 'Incoming MASHWAR Voice Call',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Color(0xFF6EE7B7),
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: AppTypography.label(color: Color(0xFF6EE7B7)),
                                 ),
                               ),
                             ],
@@ -252,11 +241,7 @@ class _IncomingCallCard extends StatelessWidget {
                             call.callerName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: AppTypography.cardPrice(color: Colors.white),
                           ),
                           if (call.tripRoute.isNotEmpty) ...[
                             const SizedBox(height: 2),
@@ -264,11 +249,7 @@ class _IncomingCallCard extends StatelessWidget {
                               call.tripRoute,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.72),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: AppTypography.label(color: Colors.white.withValues(alpha: 0.72)),
                             ),
                           ],
                         ],

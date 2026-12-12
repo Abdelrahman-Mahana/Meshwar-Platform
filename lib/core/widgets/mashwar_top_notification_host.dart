@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import '../constants/app_typography.dart';
 
 /// Semantic category for in-app top slide-down notification banners.
 enum MashwarBannerType {
@@ -486,12 +487,7 @@ class _MashwarTopNotificationCard extends StatelessWidget {
                                     item.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: titleColor,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.25,
-                                    ),
+                                    style: AppTypography.cardMoney(color: titleColor).copyWith(height: 1.25),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -506,12 +502,7 @@ class _MashwarTopNotificationCard extends StatelessWidget {
                                   ),
                                   child: Text(
                                     'الآن',
-                                    style: TextStyle(
-                                      color: nowTextColor,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.2,
-                                    ),
+                                    style: AppTypography.tileCaption(color: nowTextColor).copyWith(height: 1.2),
                                   ),
                                 ),
                               ],
@@ -522,12 +513,7 @@ class _MashwarTopNotificationCard extends StatelessWidget {
                                 item.body,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: bodyColor,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w500,
-                                  height: 1.35,
-                                ),
+                                style: AppTypography.bodySmall(color: bodyColor).copyWith(height: 1.35),
                               ),
                             ],
                           ],

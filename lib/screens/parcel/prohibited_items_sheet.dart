@@ -94,7 +94,7 @@ class ProhibitedItemsSheet extends StatelessWidget {
                           ),
                           title: Text(
                             items[index],
-                            style: AppTypography.body().copyWith(fontSize: 14),
+                            style: AppTypography.bodySecondary(color: AppColors.textPrimary),
                           ),
                         );
                       },

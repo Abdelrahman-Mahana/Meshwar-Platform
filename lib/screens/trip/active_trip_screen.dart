@@ -357,7 +357,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                               ? 'التتبع المباشر مغلق حتى موافقة الكابتن'
                               : 'Live Tracking Locked Until Approved'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.title().copyWith(fontSize: 18),
+                      style: AppTypography.title(),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -468,11 +468,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                           const SizedBox(width: 2),
                           Text(
                             ride.driverRating.toStringAsFixed(1),
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11,
-                            ),
+                            style: AppTypography.tileCaption(color: AppColors.navy),
                           ),
                         ],
                       ),
@@ -519,10 +515,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
         icon: const Icon(Icons.map_outlined, size: 18, color: AppColors.teal),
         label: Text(
           isAr ? 'تكبير خريطة الملاحة داخل التطبيق' : 'Open Live Map In-App',
-          style: AppTypography.button(color: AppColors.navy).copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTypography.cardMeta(color: AppColors.navy),
         ),
       ),
     );
@@ -556,8 +549,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                   setState(() => _phase = TripTrackingPhase.inTransit),
               child: Text(
                 isAr ? 'التتبع المباشر' : 'Live Map',
-                style: AppTypography.label(color: AppColors.teal)
-                    .copyWith(fontWeight: FontWeight.w800, fontSize: 13),
+                style: AppTypography.cardMeta(color: AppColors.teal),
               ),
             ),
           ),
@@ -622,9 +614,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                                 const SizedBox(height: 4),
                                 Text(
                                   isAr ? '3 ساعات' : '3 Hours',
-                                  style: AppTypography.largeTitle(
-                                    color: Colors.white,
-                                  ).copyWith(fontSize: 26),
+                                  style: AppTypography.largeTitle(color: Colors.white),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
@@ -799,8 +789,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                         },
                         child: Text(
                           isAr ? 'إلغاء الحجز' : 'Cancel Booking',
-                          style: AppTypography.button(color: AppColors.danger)
-                              .copyWith(fontSize: 14),
+                          style: AppTypography.cardMeta(color: AppColors.danger),
                         ),
                       ),
                     ),

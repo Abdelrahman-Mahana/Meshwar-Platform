@@ -482,10 +482,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                                           '${alt.departureTime} · ${alt.driverName}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: AppTypography.body().copyWith(
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 14,
-                                          ),
+                                          style: AppTypography.rowTitle(color: AppColors.textPrimary),
                                         ),
                                       ),
                                       Text(

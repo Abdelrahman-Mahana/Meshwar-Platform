@@ -690,15 +690,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     ],
                     Text(
                       isAr ? corridor.ar : corridor.en,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w600,
-                        color: isSelected
+                      style: AppTypography.bodySmall(color: isSelected
                             ? const Color(0xFF0D9488)
-                            : AppColors.navy,
-                        fontFamily: 'Cairo',
-                      ),
+                            : AppColors.navy),
                     ),
                   ],
                 ),
@@ -768,15 +762,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                 : (isAr ? 'كل نقاط الانطلاق' : 'Any origin'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.body().copyWith(
-                              fontSize: 13.5,
-                              fontWeight: activeFrom.isNotEmpty
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: activeFrom.isNotEmpty
+                            style: AppTypography.bodySecondary(color: AppColors.textPrimary).copyWith(color: activeFrom.isNotEmpty
                                   ? AppColors.navy
-                                  : AppColors.textSecondary,
-                            ),
+                                  : AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -849,15 +837,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                 : (isAr ? 'أي مدينة' : 'Any city'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.body().copyWith(
-                              fontSize: 13.5,
-                              fontWeight: activeTo.isNotEmpty
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: activeTo.isNotEmpty
+                            style: AppTypography.bodySecondary(color: AppColors.textPrimary).copyWith(color: activeTo.isNotEmpty
                                   ? AppColors.navy
-                                  : AppColors.textSecondary,
-                            ),
+                                  : AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -919,12 +901,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
             const SizedBox(width: 6),
             Text(
               isAr ? 'يقبل طرود في طريقه' : 'Accepts Parcels on Route',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: selected ? Colors.white : AppColors.navy,
-                fontFamily: 'Cairo',
-              ),
+              style: AppTypography.label(color: selected ? Colors.white : AppColors.navy),
             ),
           ],
         ),
@@ -1190,12 +1167,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           '${ride.departureTime} · ${context.trDate(ride.departureDate)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.navy,
-                            fontFamily: 'Cairo',
-                          ),
+                          style: AppTypography.label(color: AppColors.navy),
                         ),
                       ),
                     ],
@@ -1230,14 +1202,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               : (isAr ? 'مكتمل' : 'Full'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: ride.remainingSeats > 0
+                          style: AppTypography.label(color: ride.remainingSeats > 0
                                 ? const Color(0xFF0D9488)
-                                : AppColors.danger,
-                            fontFamily: 'Cairo',
-                          ),
+                                : AppColors.danger),
                         ),
                       ),
                     ],
@@ -1268,12 +1235,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                 : 'Parcels · ${ride.parcelPrice} SAR',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.navy,
-                              fontFamily: 'Cairo',
-                            ),
+                            style: AppTypography.label(color: AppColors.navy),
                           ),
                         ),
                       ],
@@ -1464,12 +1426,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     isAr ? 'أرسل طرد' : 'Send Parcel',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.navy,
-                      fontFamily: 'Cairo',
-                    ),
+                    style: AppTypography.cardBody(color: AppColors.navy),
                   ),
                 );
 
@@ -1671,14 +1628,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             ),
                             child: Text(
                               ad.displaySubTag(isAr),
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: isParcelOrErrand
+                              style: AppTypography.label(color: isParcelOrErrand
                                     ? const Color(0xFF0D9488)
-                                    : AppColors.navy,
-                                fontFamily: 'Cairo',
-                              ),
+                                    : AppColors.navy),
                             ),
                           ),
                           Row(
@@ -1731,7 +1683,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                 ad.description,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySecondary(color: AppColors.textSecondary,).copyWith(fontSize: 13, height: 1.4),
+                style: AppTypography.cardBody(color: AppColors.textSecondary).copyWith(height: 1.4),
               ),
             ],
             const SizedBox(height: 12),
@@ -1931,12 +1883,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
               onPressed: onSecondary,
               child: Text(
                 secondaryLabel,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.navy,
-                  fontFamily: 'Cairo',
-                ),
+                style: AppTypography.cardBody(color: AppColors.navy),
               ),
             ),
           ],
@@ -1999,12 +1946,7 @@ class _SegmentTabButton extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? AppColors.navy : AppColors.textSecondary,
-                  fontFamily: 'Cairo',
-                ),
+                style: AppTypography.bodySmall(color: isSelected ? AppColors.navy : AppColors.textSecondary),
               ),
             ),
             const SizedBox(width: 6),
@@ -2018,14 +1960,9 @@ class _SegmentTabButton extends StatelessWidget {
               ),
               child: Text(
                 '$count',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: isSelected
+                style: AppTypography.label(color: isSelected
                       ? AppColors.tealDark
-                      : AppColors.textSecondary,
-                  fontFamily: 'Cairo',
-                ),
+                      : AppColors.textSecondary),
               ),
             ),
           ],
@@ -2089,7 +2026,7 @@ class _ComposerOptionTile extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: AppTypography.bodySecondary(color: AppColors.textSecondary,).copyWith(fontSize: 13, height: 1.35),
+                  style: AppTypography.cardBody(color: AppColors.textSecondary).copyWith(height: 1.35),
                 ),
               ],
             ),

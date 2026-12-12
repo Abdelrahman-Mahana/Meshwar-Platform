@@ -605,11 +605,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 Expanded(
                   child: Text(
                     _step1Error!,
-                    style: const TextStyle(
-                      color: AppColors.danger,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12.5,
-                    ),
+                    style: AppTypography.label(color: AppColors.danger),
                   ),
                 ),
               ],
@@ -698,12 +694,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                         isAr
                             ? 'تغيير المسافر أو إرسال كطلب مفتوح'
                             : 'Change Traveler or Send Open Request',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.navy,
-                          fontSize: 12.5,
-                          fontFamily: 'Cairo',
-                        ),
+                        style: AppTypography.label(color: AppColors.navy),
                       ),
                     ),
                   ),
@@ -833,11 +824,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                         isAr
                             ? 'نشر كطلب مفتوح للمسافرين في هذا الاتجاه'
                             : 'Post as Open Route Request',
-                        style: AppTypography.body().copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                          color: AppColors.navy,
-                        ),
+                        style: AppTypography.cardMeta(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                       ),
                       Text(
                         isAr
@@ -924,12 +911,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           isAr
                               ? 'اختر (${traveler.parcelPrice} ر.س)'
                               : 'Select (${traveler.parcelPrice} SAR)',
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.navy,
-                            fontFamily: 'Cairo',
-                          ),
+                          style: AppTypography.label(color: AppColors.navy),
                         ),
                       ),
                     ],
@@ -1065,11 +1047,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                                     opt.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.body().copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13,
-                                      color: AppColors.navy,
-                                    ),
+                                    style: AppTypography.cardMeta(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                                   ),
                                   Text(
                                     opt.hint,
@@ -1127,11 +1105,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                                         isAr
                                             ? 'أخرى (مقاس أو شكل مخصص)'
                                             : 'Other (Custom Size / Shape)',
-                                        style: AppTypography.body().copyWith(
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 13,
-                                          color: AppColors.navy,
-                                        ),
+                                        style: AppTypography.cardMeta(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                                       ),
                                       Text(
                                         isAr
@@ -1195,12 +1169,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                     final sel = _descController.text.trim() == preset;
                     return ActionChip(
                       label: Text(preset),
-                      labelStyle: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: sel ? FontWeight.w700 : FontWeight.w600,
-                        color: sel ? Colors.white : AppColors.navy,
-                        fontFamily: 'Cairo',
-                      ),
+                      labelStyle: AppTypography.tileCaption(color: sel ? Colors.white : AppColors.navy),
                       backgroundColor: sel ? AppColors.navy : Colors.white,
                       side: BorderSide(
                         color: sel ? AppColors.navy : AppColors.slateBorder,
@@ -1219,12 +1188,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       color: AppColors.navy,
                     ),
                     label: Text(isAr ? 'أخرى (وصف مخصص)' : 'Other (Custom)'),
-                    labelStyle: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.navy,
-                      fontFamily: 'Cairo',
-                    ),
+                    labelStyle: AppTypography.label(color: AppColors.navy),
                     backgroundColor: AppColors.cobaltSurface,
                     side: const BorderSide(color: AppColors.slateBorder),
                     onPressed: () => setState(() {
@@ -1352,24 +1316,14 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       isAr
                           ? 'تأمين مزدوج بكود الاستلام والتسليم (OTP)'
                           : 'Dual-OTP Handover Protection',
-                      style: AppTypography.body().copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14.5,
-                        color: AppColors.navy,
-                      ),
+                      style: AppTypography.cardMoney(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       isAr
                           ? 'تتفعّل أكواد الأمان للاستلام والتسليم (OTP) تلقائياً فور موافقة المسافر على طلب الطرد.'
                           : 'Pickup & Delivery OTP handover codes unlock automatically once the carrier approves your parcel request.',
-                      style: AppTypography.bodySmall(
-                        color: AppColors.textSecondary,
-                      ).copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        height: 1.4,
-                      ),
+                      style: AppTypography.bodySmall(color: AppColors.textSecondary).copyWith(height: 1.4),
                     ),
                   ],
                 ),
@@ -1408,11 +1362,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                                 : 'Parcel Safety Declaration',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.body().copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                              color: AppColors.navy,
-                            ),
+                            style: AppTypography.cardMeta(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                           ),
                         ),
                       ],
@@ -1478,11 +1428,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                   children: [
                     Text(
                       context.trRoute('$effFrom ← $effTo'),
-                      style: AppTypography.body().copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
-                        color: AppColors.navy,
-                      ),
+                      style: AppTypography.cardMoney(color: AppColors.textPrimary).copyWith(color: AppColors.navy),
                     ),
                     Text(
                       _selectedRide != null

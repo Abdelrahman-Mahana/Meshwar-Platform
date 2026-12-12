@@ -73,7 +73,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
               routeTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.title().copyWith(fontSize: 17),
+              style: AppTypography.cardPrice(),
             ),
             Text(
               '${context.trDate(rides.date)} · ${rides.rideMode == RideMode.seats ? (isAr ? "${rides.seatsCount} ${rides.seatsCount == 1 ? "مقعد" : "مقاعد"}" : "${rides.seatsCount} ${rides.seatsCount == 1 ? "Seat" : "Seats"}") : (isAr ? "توصيل طرد" : "Parcel on Route")}',
@@ -259,9 +259,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                                           const SizedBox(width: 5),
                                           Text(
                                             '$distLabel · ~$timeStr',
-                                            style: AppTypography.label(
-                                              color: AppColors.navy,
-                                            ).copyWith(fontSize: 11),
+                                            style: AppTypography.tileCaption(color: AppColors.navy),
                                           ),
                                         ],
                                       ),
@@ -401,8 +399,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                         ),
                         child: Text(
                           ride.departureTime,
-                          style: AppTypography.label(color: Colors.white)
-                              .copyWith(fontSize: 12),
+                          style: AppTypography.label(color: Colors.white),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -439,8 +436,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     children: [
                       Text(
                         '${ride.pricePerSeat}',
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(fontSize: 17),
+                        style: AppTypography.cardPrice(color: AppColors.navy),
                       ),
                       const SizedBox(width: 3),
                       Text(
@@ -636,8 +632,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                                   : 'Parcels OK (${ride.parcelPrice} SAR)',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.label(color: AppColors.navy)
-                                  .copyWith(fontSize: 11),
+                              style: AppTypography.tileCaption(color: AppColors.navy),
                             ),
                           ),
                         ],

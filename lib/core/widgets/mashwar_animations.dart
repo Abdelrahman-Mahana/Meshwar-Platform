@@ -171,18 +171,12 @@ class MashwarOnboardingStepBar extends StatelessWidget {
                   stepTitle!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label(color: AppColors.teal).copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 11,
-                  ),
+                  style: AppTypography.tileCaption(color: AppColors.teal),
                 ),
               ),
               Text(
                 isAr ? '$currentStep/$totalSteps' : '$currentStep/$totalSteps',
-                style: AppTypography.label(color: AppColors.textSecondary).copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.tileCaption(color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -387,9 +381,7 @@ class MashwarRouteTimeline extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.end,
-                        style: AppTypography.label(color: AppColors.textSecondary).copyWith(
-                          fontSize: 11,
-                        ),
+                        style: AppTypography.tileCaption(color: AppColors.textSecondary),
                       ),
                     ),
                   ],
@@ -599,7 +591,7 @@ class MashwarSheetHeader extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.title().copyWith(fontSize: 17),
+                    style: AppTypography.cardPrice(),
                   ),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
                     const SizedBox(height: 2),
@@ -607,7 +599,7 @@ class MashwarSheetHeader extends StatelessWidget {
                       subtitle!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySecondary().copyWith(fontSize: 12),
+                      style: AppTypography.bodySmall(),
                     ),
                   ],
                 ],
@@ -727,12 +719,7 @@ class _ActionPill extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: fgColor,
-                  fontFamily: 'Cairo',
-                ),
+                style: AppTypography.label(color: fgColor),
               ),
             ),
           ],
@@ -848,12 +835,7 @@ class MashwarThreeStepsBanner extends StatelessWidget {
                             alignment: Alignment.center,
                             child: Text(
                               steps[i].numLabel,
-                              style: AppTypography.label(
-                                color: steps[i].accent,
-                              ).copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                              ),
+                              style: AppTypography.label(color: steps[i].accent),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -862,13 +844,7 @@ class MashwarThreeStepsBanner extends StatelessWidget {
                               steps[i].title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.label(
-                                color: AppColors.navy,
-                              ).copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                height: 1.25,
-                              ),
+                              style: AppTypography.label(color: AppColors.navy).copyWith(height: 1.25),
                             ),
                           ),
                         ],
@@ -912,12 +888,7 @@ class MashwarThreeStepsBanner extends StatelessWidget {
                         alignment: Alignment.center,
                         child: Text(
                           steps[i].numLabel,
-                          style: AppTypography.label(
-                            color: steps[i].accent,
-                          ).copyWith(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: AppTypography.label(color: steps[i].accent),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -926,13 +897,7 @@ class MashwarThreeStepsBanner extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.label(
-                          color: AppColors.navy,
-                        ).copyWith(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          height: 1.22,
-                        ),
+                        style: AppTypography.tileCaption(color: AppColors.navy).copyWith(height: 1.22),
                       ),
                     ],
                   ),
@@ -1026,9 +991,7 @@ class MashwarWizardStepHeader extends StatelessWidget {
               subtitle!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.bodySmall(
-                color: AppColors.textSecondary,
-              ).copyWith(fontSize: 11.5),
+              style: AppTypography.tileCaption(color: AppColors.textSecondary),
             ),
           ],
         ],
@@ -1085,13 +1048,7 @@ class MashwarWizardStepHeader extends StatelessWidget {
                 ? const Icon(Icons.check_rounded, size: 12, color: Colors.white)
                 : Text(
                     '$stepNumber',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                      color: badgeFg,
-                      fontFamily: 'Cairo',
-                      height: 1.0,
-                    ),
+                    style: AppTypography.tileCaption(color: badgeFg).copyWith(height: 1.0),
                   ),
           ),
           const SizedBox(width: 5),
@@ -1100,10 +1057,7 @@ class MashwarWizardStepHeader extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.label(color: textColor).copyWith(
-                fontSize: 10.5,
-                fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
-              ),
+              style: AppTypography.tileCaption(color: textColor),
             ),
           ),
         ],
@@ -1535,9 +1489,7 @@ class MashwarWorksiteStatusStepper extends StatelessWidget {
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall(
-                        color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 11),
+                      style: AppTypography.tileCaption(color: AppColors.textSecondary),
                     ),
                   ],
                 ],
@@ -1803,10 +1755,7 @@ class MashwarAttachmentThumbnail extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.tileCaption(color: AppColors.navy),
                     ),
                   ),
                 ],
@@ -1869,8 +1818,7 @@ class MashwarImagePreviewDialog extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: Colors.white)
-                          .copyWith(fontSize: 15.5),
+                      style: AppTypography.cardTitle(color: Colors.white),
                     ),
                   ),
                   IconButton(

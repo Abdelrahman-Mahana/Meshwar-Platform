@@ -115,11 +115,7 @@ class MashwarBadge extends StatelessWidget {
         displayLabel,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTypography.label(color: textColor).copyWith(
-          fontWeight: FontWeight.w600,
-          fontSize: 11.5,
-          height: 1.2,
-        ),
+        style: AppTypography.label(color: textColor).copyWith(height: 1.2),
       ),
     );
   }

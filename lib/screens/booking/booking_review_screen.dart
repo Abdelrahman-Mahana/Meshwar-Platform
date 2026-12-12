@@ -314,8 +314,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                             context.trRoute(
                                               '${widget.ride.fromCity} ← ${widget.ride.toCity}',
                                             ),
-                                            style: AppTypography.title()
-                                                .copyWith(fontSize: 16),
+                                            style: AppTypography.cardTitle(),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
@@ -342,9 +341,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                         isAr
                                             ? 'يتطلب موافقة الكابتن'
                                             : 'Approval Required',
-                                        style: AppTypography.label(
-                                          color: AppColors.goldDark,
-                                        ).copyWith(fontSize: 11),
+                                        style: AppTypography.tileCaption(color: AppColors.goldDark),
                                       ),
                                     ),
                                   ],
@@ -654,10 +651,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                 children: [
                   Text(
                     title,
-                    style: AppTypography.body(color: AppColors.navy).copyWith(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.cardMeta(color: AppColors.navy),
                   ),
                   Text(
                     subtitle,
@@ -690,8 +684,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
             value,
             textAlign: TextAlign.end,
             style: isBold
-                ? AppTypography.title(color: AppColors.navy)
-                    .copyWith(fontSize: 16.5)
+                ? AppTypography.cardPrice(color: AppColors.navy)
                 : AppTypography.body(),
           ),
         ),

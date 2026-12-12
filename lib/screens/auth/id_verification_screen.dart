@@ -441,7 +441,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
           isAr
               ? 'توثيق الهوية الوطنية / الإقامة'
               : 'National ID / Iqama Verification',
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.cardPrice(),
         ),
         leading: widget.isOnboarding
             ? null
@@ -500,9 +500,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                               children: [
                                 Text(
                                   statusTitle,
-                                  style: AppTypography.title().copyWith(
-                                    fontSize: 15.5,
-                                  ),
+                                  style: AppTypography.cardTitle(),
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
@@ -650,7 +648,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                             isAr
                                 ? 'صور الهوية الوطنية / الإقامة'
                                 : 'National ID / Iqama Card Photos',
-                            style: AppTypography.title().copyWith(fontSize: 16),
+                            style: AppTypography.cardTitle(),
                           ),
                         ),
                         TextButton.icon(
@@ -996,10 +994,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                         Expanded(
                           child: Text(
                             title,
-                            style: AppTypography.body().copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                            ),
+                            style: AppTypography.cardMeta(color: AppColors.textPrimary),
                           ),
                         ),
                         if (hasPhoto)

@@ -118,12 +118,7 @@ class _BoardScreenState extends State<BoardScreen> {
                         ),
                         title: Text(
                           label,
-                          style: AppTypography.body(color: AppColors.navy)
-                              .copyWith(
-                            fontSize: 14.5,
-                            fontWeight:
-                                isSelected ? FontWeight.w700 : FontWeight.w500,
-                          ),
+                          style: AppTypography.body(color: AppColors.navy),
                         ),
                         trailing: isSelected
                             ? const Icon(
@@ -281,12 +276,7 @@ class _BoardScreenState extends State<BoardScreen> {
                         ),
                         child: Text(
                           isAr ? 'مباشر' : 'LIVE',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.tealDark,
-                            fontFamily: 'Cairo',
-                          ),
+                          style: AppTypography.tileCaption(color: AppColors.tealDark),
                         ),
                       ),
                     ],
@@ -368,11 +358,7 @@ class _BoardScreenState extends State<BoardScreen> {
                           ),
                           child: Text(
                             '${activeMyAdsCount + sentOffersCount}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.tileCaption(color: Colors.white),
                           ),
                         ),
                       ],
@@ -768,12 +754,7 @@ class _BoardScreenState extends State<BoardScreen> {
             const SizedBox(width: 6),
             Text(
               opt.label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                color: isSelected ? Colors.white : AppColors.navy,
-                fontFamily: 'Cairo',
-              ),
+              style: AppTypography.bodySmall(color: isSelected ? Colors.white : AppColors.navy),
             ),
           ],
         ),
@@ -817,12 +798,7 @@ class _BoardScreenState extends State<BoardScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? AppColors.navy : AppColors.textSecondary,
-                  fontFamily: 'Cairo',
-                ),
+                style: AppTypography.bodySmall(color: isSelected ? AppColors.navy : AppColors.textSecondary),
               ),
             ),
           );
@@ -859,12 +835,7 @@ class _BoardScreenState extends State<BoardScreen> {
             const SizedBox(width: 4),
             Text(
               isAr ? 'مضمون بـ OTP' : 'OTP Verified',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: _escrowOnly ? Colors.white : AppColors.navy,
-                fontFamily: 'Cairo',
-              ),
+              style: AppTypography.label(color: _escrowOnly ? Colors.white : AppColors.navy),
             ),
           ],
         ),

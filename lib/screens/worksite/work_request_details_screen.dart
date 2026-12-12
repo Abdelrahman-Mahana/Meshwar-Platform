@@ -938,11 +938,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   isAr
                       ? 'وصل المزود بالمواد — بانتظار تأكيد الاستلام'
                       : 'Provider Arrived — Awaiting Your Receipt Confirmation',
-                  style: AppTypography.title().copyWith(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.navy,
-                  ),
+                  style: AppTypography.cardTitle().copyWith(color: AppColors.navy),
                 ),
               ),
             ],
@@ -952,8 +948,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             isAr
                 ? 'بعد فحص المواد ومطابقة فاتورة الشراء في موقع العمل، اضغط أدناه لتأكيد الاستلام وإتمام الطلب رسمياً.'
                 : 'After inspecting the delivered items and store receipt on-site, tap below to confirm receipt and complete the request.',
-            style: AppTypography.bodySmall(color: AppColors.textSecondary)
-                .copyWith(fontSize: 12.5, height: 1.4),
+            style: AppTypography.bodySmall(color: AppColors.textSecondary).copyWith(height: 1.4),
           ),
           const SizedBox(height: 12),
           MashwarButton(
@@ -1704,9 +1699,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                         isAr
                             ? 'طلبك معروض على الموردين القريبين من موقعك. أول ما يوصل عرض بنبلغك، وتشوف السعر ومدة التوصيل قبل ما توافق.'
                             : 'Your request is visible to suppliers near your worksite. When an offer arrives we will tell you, and you can check the price and delivery time before you agree.',
-                        style: AppTypography.bodySmall(
-                          color: AppColors.textSecondary,
-                        ).copyWith(fontSize: 12.5, height: 1.45),
+                        style: AppTypography.bodySmall(color: AppColors.textSecondary).copyWith(height: 1.45),
                       ),
                     ],
                   ),
@@ -2638,8 +2631,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                         maxLength: 6,
                         textCapitalization: TextCapitalization.characters,
                         textAlign: TextAlign.center,
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(letterSpacing: 6, fontSize: 22),
+                        style: AppTypography.largeTitle(color: AppColors.navy).copyWith(letterSpacing: 6),
                         decoration: InputDecoration(
                           hintText: 'A2B3C4',
                           labelText: isAr

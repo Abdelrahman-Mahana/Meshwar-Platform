@@ -273,7 +273,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     Text(
                       isAr ? 'تأكيد البريد الإلكتروني' : 'Verify Your Email',
                       textAlign: TextAlign.center,
-                      style: AppTypography.largeTitle().copyWith(fontSize: 22),
+                      style: AppTypography.largeTitle(),
                     ),
                     const SizedBox(height: 10),
                     Text(

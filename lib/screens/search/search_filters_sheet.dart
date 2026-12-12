@@ -120,10 +120,7 @@ class SearchFiltersSheet extends StatelessWidget {
                       Expanded(
                         child: Text(
                           isAr ? 'المقاعد المطلوبة' : 'Seats Needed',
-                          style: AppTypography.body().copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                          ),
+                          style: AppTypography.cardMeta(color: AppColors.textPrimary),
                         ),
                       ),
                       Row(
@@ -141,9 +138,7 @@ class SearchFiltersSheet extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
                               '${rides.seatsCount}',
-                              style: AppTypography.title().copyWith(
-                                fontSize: 16,
-                              ),
+                              style: AppTypography.cardTitle(),
                             ),
                           ),
                           IconButton(
@@ -234,10 +229,7 @@ class SearchFiltersSheet extends StatelessWidget {
       onChanged: onChanged,
       title: Text(
         title,
-        style: AppTypography.body().copyWith(
-          fontWeight: FontWeight.w700,
-          fontSize: 14,
-        ),
+        style: AppTypography.cardMeta(color: AppColors.textPrimary),
       ),
       subtitle: subtitle != null
           ? Text(

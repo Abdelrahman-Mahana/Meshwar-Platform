@@ -267,9 +267,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
           child: Text(
             label,
             maxLines: 1,
-            style: AppTypography.label(
-              color: isSelected ? Colors.white : AppColors.navy,
-            ).copyWith(fontWeight: FontWeight.w700, fontSize: 13),
+            style: AppTypography.cardMeta(color: isSelected ? Colors.white : AppColors.navy),
           ),
         ),
       ),
@@ -565,11 +563,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                         badgeLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.label(color: badgeColor).copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11.5,
-                          height: 1.2,
-                        ),
+                        style: AppTypography.label(color: badgeColor).copyWith(height: 1.2),
                       ),
                     ),
                   ],
@@ -1898,8 +1892,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                                   ? 'لا توجد عروض واردة بعد'
                                                   : 'No offers received yet',
                                               textAlign: TextAlign.center,
-                                              style: AppTypography.title()
-                                                  .copyWith(fontSize: 16),
+                                              style: AppTypography.cardTitle(),
                                             ),
                                             const SizedBox(height: 6),
                                             Text(
@@ -2601,8 +2594,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
                       isAr
                           ? 'سيتم إشعار جميع الركاب المحجوزين فوراً بالموعد الجديد مع إمكانية الإلغاء المجاني.'
                           : 'All booked passengers will be notified immediately and may confirm or cancel penalty-free.',
-                      style: AppTypography.body(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: AppTypography.cardBody(color: AppColors.navy),
                     ),
                   ),
                 ],
@@ -2642,7 +2634,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
                 children: [
                   Text(
                     isAr ? 'اختر الموعد الجديد للانطلاق' : 'Pick New Departure Schedule',
-                    style: AppTypography.title().copyWith(fontSize: 16),
+                    style: AppTypography.cardTitle(),
                   ),
                   const SizedBox(height: 12),
                   InkWell(

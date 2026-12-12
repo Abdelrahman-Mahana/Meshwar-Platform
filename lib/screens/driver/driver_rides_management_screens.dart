@@ -308,12 +308,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                       ),
                       child: Text(
                         '${stop.order}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: stop.isTerminal ? Colors.white : accent,
-                          fontFamily: 'Cairo',
-                        ),
+                        style: AppTypography.tileCaption(color: stop.isTerminal ? Colors.white : accent),
                       ),
                     ),
                     if (!isLast)
@@ -4227,10 +4222,7 @@ Future<bool?> _showParcelOtpSheet(
                       setSheetState(() => isError = false);
                     }
                   },
-                  style: AppTypography.largeTitle().copyWith(
-                    letterSpacing: 8,
-                    fontSize: 24,
-                  ),
+                  style: AppTypography.largeTitle().copyWith(letterSpacing: 8),
                   decoration: InputDecoration(
                     hintText: '••••',
                     counterText: '',

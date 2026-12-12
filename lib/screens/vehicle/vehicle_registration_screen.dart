@@ -655,10 +655,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                   controller: _plateNumbersController,
                                   textAlign: TextAlign.center,
                                   keyboardType: TextInputType.number,
-                                  style: AppTypography.largeTitle().copyWith(
-                                    fontSize: 22,
-                                    letterSpacing: 3,
-                                  ),
+                                  style: AppTypography.largeTitle().copyWith(letterSpacing: 3),
                                   decoration: const InputDecoration(
                                     hintText: '482910',
                                     border: InputBorder.none,

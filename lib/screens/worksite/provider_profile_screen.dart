@@ -653,12 +653,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     side: BorderSide(
                       color: sel ? AppColors.navy : AppColors.slateBorder,
                     ),
-                    labelStyle: TextStyle(
-                      color: AppColors.navy,
-                      fontWeight: sel ? FontWeight.w700 : FontWeight.w600,
-                      fontSize: 12,
-                      fontFamily: 'Cairo',
-                    ),
+                    labelStyle: AppTypography.bodySmall(color: AppColors.navy),
                     onSelected: (v) {
                       setState(() {
                         if (v) {
@@ -678,12 +673,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                         selected: true,
                         selectedColor: AppColors.cobaltSurface,
                         side: const BorderSide(color: AppColors.navy),
-                        labelStyle: const TextStyle(
-                          color: AppColors.navy,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                          fontFamily: 'Cairo',
-                        ),
+                        labelStyle: AppTypography.label(color: AppColors.navy),
                         onDeleted: _selectedMunicipalities.length > 1
                             ? () => setState(
                                   () => _selectedMunicipalities
@@ -701,12 +691,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                   ),
                   label: Text(
                     isAr ? 'أخرى (إضافة منطقة)' : 'Other (Add Area)',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                      color: AppColors.navy,
-                      fontFamily: 'Cairo',
-                    ),
+                    style: AppTypography.label(color: AppColors.navy),
                   ),
                   backgroundColor: AppColors.slateBg,
                   side: const BorderSide(color: AppColors.slateBorder),
@@ -774,12 +759,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     side: BorderSide(
                       color: sel ? AppColors.navy : AppColors.slateBorder,
                     ),
-                    labelStyle: TextStyle(
-                      color: AppColors.navy,
-                      fontWeight: sel ? FontWeight.w700 : FontWeight.w600,
-                      fontSize: 12,
-                      fontFamily: 'Cairo',
-                    ),
+                    labelStyle: AppTypography.bodySmall(color: AppColors.navy),
                     onSelected: (v) {
                       setState(() {
                         if (v) {
@@ -799,12 +779,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                         selected: true,
                         selectedColor: AppColors.cobaltSurface,
                         side: const BorderSide(color: AppColors.navy),
-                        labelStyle: const TextStyle(
-                          color: AppColors.navy,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                          fontFamily: 'Cairo',
-                        ),
+                        labelStyle: AppTypography.label(color: AppColors.navy),
                         onDeleted: _selectedSpecialties.length > 1
                             ? () => setState(
                                   () => _selectedSpecialties.remove(customSp),
@@ -821,12 +796,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                   ),
                   label: Text(
                     isAr ? 'أخرى (تخصص مخصص)' : 'Other (Add Specialty)',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                      color: AppColors.navy,
-                      fontFamily: 'Cairo',
-                    ),
+                    style: AppTypography.label(color: AppColors.navy),
                   ),
                   backgroundColor: AppColors.slateBg,
                   side: const BorderSide(color: AppColors.slateBorder),

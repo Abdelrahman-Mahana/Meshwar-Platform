@@ -421,11 +421,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           isAr
                               ? 'فتح كود الأمان OTP وتوثيق التسليم'
                               : 'Open OTP Handover Verification',
-                          style: AppTypography.label(color: AppColors.teal)
-                              .copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12.5,
-                          ),
+                          style: AppTypography.label(color: AppColors.teal),
                         ),
                         onPressed: () {
                           final nav = Navigator.of(context);
@@ -691,11 +687,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                               isAr
                                   ? 'نطاق مشاركة التكلفة العادل لهذا المسار: $minFair - $maxFair ر.س'
                                   : 'Fair cost-sharing range for this route: $minFair - $maxFair SAR',
-                              style: AppTypography.label(color: AppColors.teal)
-                                  .copyWith(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.tileCaption(color: AppColors.teal),
                             ),
                           ),
                         ],
@@ -742,12 +734,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                             ),
                             child: Text(
                               ch.$2,
-                              style: AppTypography.label(
-                                color: sel ? Colors.white : AppColors.navy,
-                              ).copyWith(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.label(color: sel ? Colors.white : AppColors.navy),
                             ),
                           ),
                         );
@@ -978,8 +965,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                 ),
                 label: Text(
                   isAr ? 'الخريطة' : 'Maps',
-                  style: AppTypography.label(color: AppColors.navy)
-                      .copyWith(fontWeight: FontWeight.w700, fontSize: 11.5),
+                  style: AppTypography.label(color: AppColors.navy),
                 ),
               ),
             ],
@@ -1007,8 +993,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
               Expanded(
                 child: Text(
                   ad.timeText,
-                  style: AppTypography.body()
-                      .copyWith(fontWeight: FontWeight.w600, fontSize: 13),
+                  style: AppTypography.cardBody(color: AppColors.textPrimary),
                 ),
               ),
             ],

@@ -178,8 +178,7 @@ class _SplashScreenState extends State<SplashScreen> {
                               ? 'رحلات تشاركية · طرود على الطريق · توريد ومهام'
                               : 'Shared Trips · Route Parcels · Smart Supply',
                           textAlign: TextAlign.center,
-                          style: AppTypography.title(color: Colors.white)
-                              .copyWith(fontSize: 16.5),
+                          style: AppTypography.cardPrice(color: Colors.white),
                         ),
                         const SizedBox(height: AppDimens.space14),
                         const Wrap(
@@ -232,9 +231,7 @@ class _SplashScreenState extends State<SplashScreen> {
                                       : 'OTP & QR Verified Handover · Direct Connection',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.label(
-                                    color: Colors.white,
-                                  ).copyWith(fontSize: 11),
+                                  style: AppTypography.tileCaption(color: Colors.white),
                                 ),
                               ),
                             ],

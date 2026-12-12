@@ -147,12 +147,7 @@ class _MashwarTextFieldState extends State<MashwarTextField> {
         if (widget.label != null) ...[
           Text(
             widget.label!,
-            style: AppTypography.label(
-              color: widget.enabled ? AppColors.navy : AppColors.textSecondary,
-            ).copyWith(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTypography.label(color: widget.enabled ? AppColors.navy : AppColors.textSecondary),
           ),
           const SizedBox(height: AppDimens.space6),
         ],

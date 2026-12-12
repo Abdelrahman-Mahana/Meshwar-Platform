@@ -7,6 +7,7 @@ import '../../core/constants/app_colors.dart';
 import '../../models/voice_call_model.dart';
 import '../../providers/call_provider.dart';
 import '../../state/settings_provider.dart';
+import '../../core/constants/app_typography.dart';
 
 /// Full-screen Obsidian-Navy in-app WebRTC voice call interface for MASHWAR.
 class VoiceCallScreen extends StatefulWidget {
@@ -224,11 +225,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                                             : 'MASHWAR HD Voice',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                        style: AppTypography.label(color: Colors.white),
                                       ),
                                     ),
                                   ],
@@ -376,11 +373,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                                       call.tripRoute,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Color(0xFFDBEAFE),
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: AppTypography.label(color: Color(0xFFDBEAFE)),
                                     ),
                                   ),
                                 ],
@@ -421,11 +414,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                                     _statusLabel(callProvider, call, isAr),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    style: AppTypography.cardMeta(color: Colors.white),
                                   ),
                                 ),
                               ],
@@ -453,11 +442,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                                     ? 'تنبيه: يرجى السماح بصلاحية الميكروفون في المتصفح للتحدث بصوتك.'
                                     : 'Note: Allow microphone access in your browser to speak.',
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Color(0xFFFDE68A),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: AppTypography.label(color: Color(0xFFFDE68A)),
                               ),
                             ),
                           ],
@@ -568,11 +553,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
         const SizedBox(height: 8),
         Text(
           isAr ? 'إنهاء المكالمة' : 'End Call',
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.78),
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTypography.label(color: Colors.white.withValues(alpha: 0.78)),
         ),
       ],
     );
@@ -716,11 +697,7 @@ class _CallControlCircle extends StatelessWidget {
         const SizedBox(height: 7),
         Text(
           label,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.84),
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTypography.label(color: Colors.white.withValues(alpha: 0.84)),
         ),
       ],
     );

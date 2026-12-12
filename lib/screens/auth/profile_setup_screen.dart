@@ -420,25 +420,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                                 : (isAr
                                                     ? 'أهلاً بك في مشوار!'
                                                     : 'Welcome to MASHWAR!'),
-                                            style: AppTypography.title(
-                                              color: AppColors.navy,
-                                            ).copyWith(
-                                              fontSize: 15.5,
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                            style: AppTypography.cardTitle(color: AppColors.navy),
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
                                             isAr
                                                 ? 'أكمل بياناتك الأساسية الآن لحفظ ملفك الشخصي بأمان، وتسهيل مطابقة الرحلات والطرود والتوريد وحماية رحلاتك.'
                                                 : 'Complete your essential details now to save your profile securely, match trips, parcels & supply faster, and protect your journeys.',
-                                            style: AppTypography.bodySecondary(
-                                              color: AppColors.navy
-                                                  .withValues(alpha: 0.8),
-                                            ).copyWith(
-                                              fontSize: 12.5,
-                                              height: 1.4,
-                                            ),
+                                            style: AppTypography.bodySmall(color: AppColors.navy
+                                                  .withValues(alpha: 0.8)).copyWith(height: 1.4),
                                           ),
                                         ],
                                       ),
@@ -834,13 +824,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                                     isAr
                                                         ? 'جهة اتصال الطوارئ (موصى به للأمان)'
                                                         : 'Emergency Contact (Recommended for Safety SOS)',
-                                                    style: AppTypography.label(
-                                                      color: AppColors.navy,
-                                                    ).copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                      fontSize: 13,
-                                                    ),
+                                                    style: AppTypography.cardMeta(color: AppColors.navy),
                                                   ),
                                                   Text(
                                                     isAr
@@ -980,12 +964,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                   isAr
                                       ? 'تخطي الآن والدخول للتطبيق'
                                       : 'Skip for now & enter app',
-                                  style: AppTypography.label(
-                                    color: AppColors.textSecondary,
-                                  ).copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13,
-                                  ),
+                                  style: AppTypography.cardBody(color: AppColors.textSecondary),
                                 ),
                               ),
                             ],
@@ -1063,11 +1042,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 ),
                 child: Text(
                   '+966',
-                  style: AppTypography.label(color: const Color(0xFF006C35))
-                      .copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
+                  style: AppTypography.cardMeta(color: const Color(0xFF006C35)),
                 ),
               ),
               prefixIconConstraints:
@@ -1241,9 +1216,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: AppTypography.label(
-                color: isSelected ? Colors.white : AppColors.navy,
-              ).copyWith(fontSize: 13),
+              style: AppTypography.cardBody(color: isSelected ? Colors.white : AppColors.navy),
             ),
           ),
         ),

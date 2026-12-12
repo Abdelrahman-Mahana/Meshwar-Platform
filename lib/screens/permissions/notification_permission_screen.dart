@@ -125,12 +125,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                                               isAr
                                                   ? 'معاينة توضيحية · مثال لما سيصلك فور بدء استخدامك للتطبيق'
                                                   : 'Example Preview · Sample alerts once you start using MASHWAR',
-                                              style: AppTypography.label(
-                                                color: AppColors.tealDark,
-                                              ).copyWith(
-                                                fontSize: 11.5,
-                                                fontWeight: FontWeight.w700,
-                                              ),
+                                              style: AppTypography.label(color: AppColors.tealDark),
                                             ),
                                           ),
                                         ],
@@ -184,9 +179,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                                     ? 'لا تفوّت أي تحديث'
                                     : "Don't miss any update",
                                 textAlign: TextAlign.center,
-                                style: AppTypography.largeTitle().copyWith(
-                                  fontSize: 24,
-                                ),
+                                style: AppTypography.largeTitle(),
                               ),
                               const SizedBox(height: 8),
                               Text(
@@ -275,10 +268,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.cardMeta(color: AppColors.navy),
                 ),
                 Text(
                   subtitle,
@@ -292,8 +282,7 @@ class NotificationPermissionScreen extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             time,
-            style: AppTypography.label(color: AppColors.textSecondary)
-                .copyWith(fontSize: 11),
+            style: AppTypography.tileCaption(color: AppColors.textSecondary),
           ),
         ],
       ),
