@@ -1020,12 +1020,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             isAr
                                 ? 'وين مشوارك اليوم؟'
                                 : 'Where is your trip today?',
-                            style: AppTypography.largeTitle(color: Colors.white)
-                                .copyWith(
-                              fontSize:
-                                  isUltraCompact ? 23 : (isWide ? 34 : 28),
-                              fontWeight: FontWeight.w900,
-                              height: 1.18,
+                            style: AppTypography.heroTitle(
+                              color: Colors.white,
+                              density: isUltraCompact
+                                  ? TypeDensity.ultraCompact
+                                  : (isWide
+                                      ? TypeDensity.wide
+                                      : TypeDensity.regular),
+                            ).copyWith(
                               shadows: const [
                                 Shadow(
                                   color: Color(0x88000000),
@@ -1042,11 +1044,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                 : 'Request a service or monetize your route',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySecondary(
+                            style: AppTypography.heroSubtitle(
                               color: Colors.white.withValues(alpha: 0.92),
+                              density: isUltraCompact
+                                  ? TypeDensity.ultraCompact
+                                  : TypeDensity.regular,
                             ).copyWith(
-                              fontSize: isUltraCompact ? 13 : 15,
-                              fontWeight: FontWeight.w500,
                               shadows: const [
                                 Shadow(
                                   color: Color(0x66000000),
@@ -1244,11 +1247,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(
+                  style: AppTypography.segmentLabel(
+                    selected: selected,
                     color: selected ? Colors.white : _inkDark,
-                  ).copyWith(
-                    fontSize: isUltraCompact ? 12.5 : 14,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    density: isUltraCompact
+                        ? TypeDensity.ultraCompact
+                        : TypeDensity.regular,
                   ),
                 ),
               ),
@@ -1333,10 +1337,7 @@ class _HomeScreenState extends State<HomeScreen> {
             sectionTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.title(color: _inkDark).copyWith(
-              fontSize: 17.5,
-              fontWeight: FontWeight.w800,
-            ),
+            style: AppTypography.sectionTitle(color: _inkDark),
           ),
         ),
         const SizedBox(width: 8),

@@ -214,6 +214,72 @@ class AppTypography {
         height: 1.2,
       ).copyWith(fontWeight: FontWeight.w500);
 
+  /// Hero headline on the home banner — 28px / w900, 23 on a small phone and
+  /// 34 on a wide layout.
+  static TextStyle heroTitle({
+    Color color = AppColors.navy,
+    TypeDensity density = TypeDensity.regular,
+  }) =>
+      _cairo(
+        fontSize: _sizeForDensity(
+          density,
+          ultraCompact: 23,
+          compact: 28,
+          regular: 28,
+          wide: 34,
+        ),
+        fontWeight: FontWeight.w900,
+        color: color,
+        height: 1.18,
+      );
+
+  /// The line under a hero headline — 15px / w500, 13 on a small phone.
+  static TextStyle heroSubtitle({
+    Color color = AppColors.textSecondary,
+    TypeDensity density = TypeDensity.regular,
+  }) =>
+      _cairo(
+        fontSize: _sizeForDensity(
+          density,
+          ultraCompact: 13,
+          compact: 15,
+          regular: 15,
+          wide: 15,
+        ),
+        fontWeight: FontWeight.w500,
+        color: color,
+        height: 1.45,
+      );
+
+  /// The label inside a segmented control — 14px, 12.5 on a small phone. The
+  /// selected side is heavier, and the role loads that weight rather than
+  /// asking for it after the fact.
+  static TextStyle segmentLabel({
+    required bool selected,
+    Color color = AppColors.navy,
+    TypeDensity density = TypeDensity.regular,
+  }) =>
+      _cairo(
+        fontSize: _sizeForDensity(
+          density,
+          ultraCompact: 12.5,
+          compact: 14,
+          regular: 14,
+          wide: 14,
+        ),
+        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+        color: color,
+        height: 1.3,
+      );
+
+  /// Section heading on a screen — 17.5px / w800.
+  static TextStyle sectionTitle({Color color = AppColors.navy}) => _cairo(
+        fontSize: 17.5,
+        fontWeight: FontWeight.w800,
+        color: color,
+        height: 1.3,
+      );
+
   /// Primary CTA button text — 15px / w700
   static TextStyle button({Color color = Colors.white}) => _cairo(
         fontSize: 15,
