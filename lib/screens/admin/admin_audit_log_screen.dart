@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
 import 'widgets/admin_ui_kit.dart';
@@ -49,6 +50,8 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
     final isAr = context.watch<SettingsProvider>().isArabic;
     final admin = context.watch<AdminProvider>();
     final t = AdminThemeTokens.of(context);
+    final theme = Theme.of(context);
+    final usesDarkMaterial = theme.brightness == Brightness.dark;
 
     const targetOptions = [
       ('all', 'الكل', 'All', <String>[]),
@@ -101,12 +104,12 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                   width: 300,
                   child: TextField(
                     controller: _searchController,
-                    style: TextStyle(color: t.textPrimary, fontSize: 13),
+                    style: AppTypography.bodySecondary(color: t.textPrimary),
                     onChanged: (v) => setState(() => _searchText = v.trim()),
                     decoration: InputDecoration(
                       isDense: true,
                       hintText: isAr ? 'بحث في الأحداث، الفاعل، أو القيمة...' : 'Search audit events, actor, or diff...',
-                      hintStyle: TextStyle(color: t.textSecondary, fontSize: 12),
+                      hintStyle: AppTypography.bodySmall(color: t.textSecondary),
                       prefixIcon: Icon(Icons.search_rounded, size: 18, color: t.accentPrimary),
                       filled: true,
                       fillColor: t.surfaceAlt,
@@ -122,6 +125,16 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                     for (final opt in targetOptions)
                       ChoiceChip(
                         label: Text(isAr ? opt.$2 : opt.$3),
+                        labelStyle: AppTypography.label(
+                          color: usesDarkMaterial
+                              ? (_selectedTarget == opt.$1
+                                  ? theme.colorScheme.onSecondaryContainer
+                                  : theme.colorScheme.onSurfaceVariant)
+                              : (_selectedTarget == opt.$1
+                                  ? Colors.white
+                                  : AppColors.navy),
+                        ),
+                        checkmarkColor: usesDarkMaterial ? null : Colors.white,
                         selected: _selectedTarget == opt.$1,
                         onSelected: (_) => setState(() => _selectedTarget = opt.$1),
                       ),
@@ -129,7 +142,8 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                       TextButton(onPressed: _resetFilters, child: Text(isAr ? 'إعادة ضبط' : 'Reset')),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.copy_all_rounded, size: 16),
-                      label: Text(isAr ? 'نسخ JSON' : 'Export JSON', style: const TextStyle(fontSize: 12)),
+                      label: Text(isAr ? 'نسخ JSON' : 'Export JSON'),
+                      style: OutlinedButton.styleFrom(textStyle: AppTypography.label()),
                       onPressed: () => _copyAuditJson(context, filteredLogs, isAr),
                     ),
                   ],
@@ -155,7 +169,7 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                   ],
                   buildRow: (log) => DataRow(
                     cells: [
-                      DataCell(Text(log.time, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12))),
+                      DataCell(Text(log.time, style: AppTypography.label(color: t.textPrimary))),
                       DataCell(Text(log.actor, style: TextStyle(fontWeight: FontWeight.w600, color: t.textPrimary))),
                       DataCell(
                         Container(
@@ -165,11 +179,11 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: t.border),
                           ),
-                          child: Text(log.action, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: t.textPrimary)),
+                          child: Text(log.action, style: AppTypography.label(color: t.textPrimary)),
                         ),
                       ),
                       DataCell(Text(log.target, style: const TextStyle(fontFamily: 'monospace', fontSize: 12))),
-                      DataCell(Text(log.beforeAfter, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
+                      DataCell(Text(log.beforeAfter, style: AppTypography.label(color: t.textPrimary))),
                     ],
                   ),
                   buildMobileCard: (ctx, log) => Container(
@@ -184,14 +198,14 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                       children: [
                         Row(
                           children: [
-                            Expanded(child: Text(log.action, style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 13))),
-                            Text(log.time, style: TextStyle(color: t.textSecondary, fontSize: 11)),
+                            Expanded(child: Text(log.action, style: AppTypography.tileTitle(color: t.textPrimary))),
+                            Text(log.time, style: AppTypography.bodySmall(color: t.textSecondary)),
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text('${log.actor} · ${log.target}', style: TextStyle(color: t.textSecondary, fontSize: 11)),
+                        Text('${log.actor} · ${log.target}', style: AppTypography.bodySmall(color: t.textSecondary)),
                         const SizedBox(height: 4),
-                        Text(log.beforeAfter, style: TextStyle(color: t.accentTeal, fontWeight: FontWeight.w700, fontSize: 12)),
+                        Text(log.beforeAfter, style: AppTypography.label(color: t.accentTeal)),
                       ],
                     ),
                   ),
@@ -215,7 +229,7 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                               ? 'السجل للقراءة فقط ومحمي بالتشفير وغير قابل للتعديل أو الحذف (Append-Only).'
                               : 'Audit trail is append-only, tamper-proof and immutable by regulation.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: t.textSecondary, fontSize: 11),
+                          style: AppTypography.bodySmall(color: t.textSecondary),
                         ),
                       ),
                     ],
