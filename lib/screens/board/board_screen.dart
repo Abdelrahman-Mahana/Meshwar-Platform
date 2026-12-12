@@ -79,22 +79,14 @@ class _BoardScreenState extends State<BoardScreen> {
               children: [
                 Text(
                   isAr ? 'نطاق عرض الإعلانات' : 'Display Radius',
-                  style: AppTypography.title(color: AppColors.navy).copyWith(
-                    fontSize: 17.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.title(color: AppColors.navy),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   isAr
                       ? 'اختر المسافة لعرض رحلات وطلبات المسافرين القريبين من مسارك'
                       : 'Choose the radius to view trips and requests near your route',
-                  style: AppTypography.bodySecondary(
-                    color: AppColors.textSecondary,
-                  ).copyWith(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTypography.cardBody(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 16),
                 ...options.map((km) {
@@ -274,11 +266,7 @@ class _BoardScreenState extends State<BoardScreen> {
                           isAr ? 'لوحة المسارات والطلبات' : 'Route & Service Board',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.title(color: AppColors.navy)
-                              .copyWith(
-                            fontSize: 17.5,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppTypography.title(color: AppColors.navy),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -309,12 +297,7 @@ class _BoardScreenState extends State<BoardScreen> {
                         : 'Shared trips, route parcels & supply',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodySecondary(
-                      color: AppColors.textSecondary,
-                    ).copyWith(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: AppTypography.bodySmall(color: AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -370,11 +353,7 @@ class _BoardScreenState extends State<BoardScreen> {
                       const SizedBox(width: 4),
                       Text(
                         isAr ? 'إعلاناتي' : 'My Ads',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: AppTypography.label(color: AppColors.navy),
                       ),
                       if (activeMyAdsCount + sentOffersCount > 0) ...[
                         const SizedBox(width: 5),
@@ -418,10 +397,7 @@ class _BoardScreenState extends State<BoardScreen> {
         icon: const Icon(Icons.add_rounded, color: Colors.white),
         label: Text(
           isAr ? 'انشر إعلان' : 'Post Ad',
-          style: AppTypography.button(color: Colors.white).copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTypography.rowTitle(color: Colors.white),
         ),
       ),
       body: SafeArea(
@@ -924,11 +900,7 @@ class _BoardScreenState extends State<BoardScreen> {
                         : 'Within ${board.radiusKm} km'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.label(color: AppColors.textSecondary)
-                    .copyWith(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTypography.label(color: AppColors.textSecondary),
               ),
             ),
             const SizedBox(width: 2),
@@ -963,10 +935,7 @@ class _BoardScreenState extends State<BoardScreen> {
           isAr
               ? 'عروضي المرسلة ($sentOffersCount)'
               : 'Sent Offers ($sentOffersCount)',
-          style: AppTypography.label(color: AppColors.navy).copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTypography.label(color: AppColors.navy),
         ),
       ),
     );
@@ -1082,12 +1051,7 @@ class _BoardScreenState extends State<BoardScreen> {
                                   ad.authorName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.body(
-                                    color: AppColors.navy,
-                                  ).copyWith(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: AppTypography.body(color: AppColors.navy),
                                 ),
                               ),
                               if (ad.isVerified) ...[
@@ -1110,12 +1074,7 @@ class _BoardScreenState extends State<BoardScreen> {
                               ),
                               Text(
                                 '${ad.authorRating}',
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
-                                ).copyWith(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: AppTypography.label(color: AppColors.navy),
                               ),
                               ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 110),
@@ -1123,12 +1082,7 @@ class _BoardScreenState extends State<BoardScreen> {
                                   ' · ${context.trDate(ad.timeAgo)}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.label(
-                                    color: AppColors.textSecondary,
-                                  ).copyWith(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                                  style: AppTypography.bodySmall(color: AppColors.textSecondary),
                                 ),
                               ),
                             ],
@@ -1159,11 +1113,7 @@ class _BoardScreenState extends State<BoardScreen> {
                         ),
                         child: Text(
                           ad.displaySubTag(isAr),
-                          style: AppTypography.label(color: AppColors.navy)
-                              .copyWith(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTypography.tileCaption(color: AppColors.navy),
                         ),
                       ),
                     ],
@@ -1206,11 +1156,7 @@ class _BoardScreenState extends State<BoardScreen> {
                             ad.timeText,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.label(color: AppColors.navy),
                           ),
                         ),
                       ],
@@ -1224,12 +1170,7 @@ class _BoardScreenState extends State<BoardScreen> {
                 ad.description,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySecondary(
-                  color: AppColors.textSecondary,
-                ).copyWith(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTypography.cardBody(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 14),
 
@@ -1241,12 +1182,7 @@ class _BoardScreenState extends State<BoardScreen> {
                     children: [
                       Text(
                         ad.priceTagLabel(isAr),
-                        style: AppTypography.label(
-                          color: AppColors.textSecondary,
-                        ).copyWith(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: AppTypography.tileCaption(color: AppColors.textSecondary),
                       ),
                       Row(
                         mainAxisSize: MainAxisSize.min,
@@ -1255,20 +1191,12 @@ class _BoardScreenState extends State<BoardScreen> {
                         children: [
                           Text(
                             '${ad.suggestedPrice}',
-                            style: AppTypography.title(color: AppColors.navy)
-                                .copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.title(color: AppColors.navy),
                           ),
                           const SizedBox(width: 3),
                           Text(
                             isAr ? 'ر.س' : 'SAR',
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.tileCaption(color: AppColors.navy),
                           ),
                         ],
                       ),
@@ -1333,11 +1261,7 @@ class _BoardScreenState extends State<BoardScreen> {
                             buttonText,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.button(color: Colors.white)
-                                .copyWith(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.cardMeta(color: Colors.white),
                           ),
                         ),
                       ),
