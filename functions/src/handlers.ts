@@ -2042,6 +2042,16 @@ export async function deleteUserAccount(
       await tx.set('request_events', cancelEvt.id, cancelEvt);
     }
 
+    // Record the deletion first: the rules consult this tombstone in isActiveUser(), so a
+    // session that outlives the profile document cannot keep writing.
+    await tx.set('deleted_accounts', uid, {
+      id: uid,
+      deletedAtUtc: nowIso,
+      deletedBy: 'self_service_user',
+      auditLogId,
+      reason: reason ?? 'User requested permanent account deletion.',
+    });
+
     for (const target of identityDeletions) {
       await tx.delete(target.collection, target.id);
     }

@@ -500,12 +500,24 @@ service cloud.firestore {
       );
     }
 
-    // Check if the authenticated caller is an active (non-suspended, non-banned) user or an admin
+    // Check if the authenticated caller is an active (non-suspended, non-banned) user or an admin.
+    // A deleted account is recorded in deleted_accounts/{uid} by the deleteUserAccount callable
+    // before its profile document is removed, so a session that outlives the deletion (or an
+    // Auth deletion that failed) cannot keep writing with no profile behind it.
+    function isAccountDeleted() {
+      return exists(/databases/$(database)/documents/deleted_accounts/$(request.auth.uid));
+    }
+
     function isActiveUser() {
       return isAuthenticated() && (
-        !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
-        !(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountStatus', 'active') in ['suspended', 'banned']) ||
-        isAdmin()
+        isAdmin() ||
+        (
+          !isAccountDeleted() &&
+          (
+            !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+            !(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountStatus', 'active') in ['suspended', 'banned'])
+          )
+        )
       );
     }
 
@@ -2945,6 +2957,15 @@ service cloud.firestore {
     // ==========================================================================
     // 11. Admin Audit Logs: admin_audit_logs/{logId}
     // ==========================================================================
+    // ==========================================================================
+    // Deleted-account tombstones: deleted_accounts/{uid}
+    // ==========================================================================
+    // Written only by the deleteUserAccount callable through the Admin SDK. Clients can
+    // neither read nor write it: the rules consult it through isActiveUser().
+    match /deleted_accounts/{uid} {
+      allow read, write: if false;
+    }
+
     match /admin_audit_logs/{logId} {
       // Read restricted strictly to administrator custom claims
       allow read: if isAdmin();
