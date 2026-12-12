@@ -216,6 +216,9 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
   bool _requiresPurchaseReceipt = true;
 
   String? _stepValidationError;
+  // True once this wizard has asked to publish. A background read that fails
+  // while the form is open must not sit in the error slot above the fields.
+  bool _publishAttempted = false;
   bool _isUploadingReferencePhoto = false;
   MediaUploadResult? _uploadedReferencePhoto;
   String? _referenceUploadError;
@@ -615,6 +618,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
     WorksiteProvider provider,
     bool isAr,
   ) async {
+    setState(() => _publishAttempted = true);
     for (var s = 0; s <= 2; s++) {
       final err = _validateStep(s, isAr);
       if (err != null) {
@@ -832,7 +836,9 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                         if (_stepValidationError != null) ...[
                           _buildErrorBanner(_stepValidationError!),
                           const SizedBox(height: 12),
-                        ] else if (provider.hasError && providerErr != null) ...[
+                        ] else if (_publishAttempted &&
+                            provider.hasError &&
+                            providerErr != null) ...[
                           _buildErrorBanner(providerErr),
                           const SizedBox(height: 12),
                         ],

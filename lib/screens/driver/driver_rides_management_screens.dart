@@ -8,6 +8,7 @@ import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/utils/trip_stop_planner.dart';
+import '../../core/utils/trip_time_label.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_button.dart';
@@ -1127,8 +1128,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                     toCity: context.trCity(ride.toCity),
                                     rawOrigin: ride.fromCity,
                                     rawDest: ride.toCity,
-                                    date:
-                                        '${context.trDate(ride.departureDate)} · ${ride.departureTime}',
+                                    date: tripDateLabel(ride, isArabic: isAr),
                                     stats: isAr
                                         ? '${ride.remainingSeats} مقاعد متاحة · ${ride.pricePerSeat} ر.س/مقعد'
                                         : '${ride.remainingSeats} seats left · ${ride.pricePerSeat} SAR/seat',
@@ -1224,8 +1224,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                     toCity: context.trCity(ride.toCity),
                                     rawOrigin: ride.fromCity,
                                     rawDest: ride.toCity,
-                                    date:
-                                        '${context.trDate(ride.departureDate)} · ${ride.departureTime}',
+                                    date: tripDateLabel(ride, isArabic: isAr),
                                     stats: isCancelled
                                         ? (isAr ? 'تم إلغاء الرحلة' : 'Cancelled')
                                         : isExpired

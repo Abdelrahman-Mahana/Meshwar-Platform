@@ -853,6 +853,10 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     ] else if (!isDisputed &&
                         currentStatus.index >=
                             ParcelStatusStep.accepted.index &&
+                        // Codes are single-use. Once the parcel is delivered
+                        // they are spent, and showing them again invites the
+                        // sender to read them out to somebody.
+                        currentStatus != ParcelStatusStep.delivered &&
                         (currentStatus == ParcelStatusStep.accepted ||
                             deliveryDigits != null)) ...[
                       MashwarSectionCard(

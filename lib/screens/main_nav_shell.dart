@@ -11,6 +11,7 @@ import '../core/constants/app_colors.dart';
 import '../core/constants/app_dimens.dart';
 import '../core/constants/app_typography.dart';
 import '../core/localization/app_strings.dart';
+import '../core/utils/trip_time_label.dart';
 import '../core/widgets/brand_logo.dart';
 import '../core/widgets/mashwar_animations.dart';
 import '../core/widgets/mashwar_badge.dart';
@@ -2166,6 +2167,8 @@ class _MainNavShellState extends State<MainNavShell> {
   bool _isPassengerCancelledReason(String? rawReason) {
     final r = (rawReason ?? '').trim().toLowerCase();
     if (r.isEmpty) return false;
+    // Reasons written by the cancellation sheet are tagged at the source.
+    if (r.startsWith('passenger_cancelled:')) return true;
     if (r.contains('reject') ||
         r.contains('decline') ||
         r == 'no_show' ||
@@ -2857,7 +2860,7 @@ class _MainNavShellState extends State<MainNavShell> {
           MashwarRouteTimeline(
             from: context.trCity(ride.fromCity),
             to: context.trCity(ride.toCity),
-            trailingTop: '${ride.departureDate} · ${ride.departureTime}',
+            trailingTop: tripDateLabel(ride, isArabic: isAr),
             compact: true,
           ),
           if (isPublished && (pendingCount > 0 || confirmedCount > 0)) ...[
