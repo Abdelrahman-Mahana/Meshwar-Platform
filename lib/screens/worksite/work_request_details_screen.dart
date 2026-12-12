@@ -1726,12 +1726,40 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
           ),
           const SizedBox(height: 10),
           if (offers.isEmpty)
-            Text(
-              isAr
-                  ? 'لم يتم استلام عروض على هذا الطلب حتى الآن.'
-                  : 'No offers submitted for this request yet.',
-              style: AppTypography.bodySmall(color: AppColors.textSecondary)
-                  .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.hourglass_top_rounded,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isAr ? 'لم يصل عرض بعد' : 'No offer yet',
+                        style: AppTypography.body(color: AppColors.navy)
+                            .copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        isAr
+                            ? 'طلبك معروض على الموردين القريبين من موقعك. أول ما يوصل عرض بنبلغك، وتشوف السعر ومدة التوصيل قبل ما توافق.'
+                            : 'Your request is visible to suppliers near your worksite. When an offer arrives we will tell you, and you can check the price and delivery time before you agree.',
+                        style: AppTypography.bodySmall(
+                          color: AppColors.textSecondary,
+                        ).copyWith(fontSize: 12.5, height: 1.45),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             )
           else
             ...offers.map((offer) {
