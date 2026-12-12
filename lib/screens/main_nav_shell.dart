@@ -4168,13 +4168,18 @@ class _MainNavShellState extends State<MainNavShell> {
                                   ? 'Handover ready — open details to share 6-char code'
                                   : 'Handover ready — enter 6-char code to complete'))
                           : (isAr
-                              ? 'رمز التسليم السري نشط في تفاصيل الطلب'
-                              : '6-char handover code active in request details'),
+                              ? 'جاهز للتسليم — افتح الطلب وشارك رمز التسليم'
+                              : 'Ready for handover — open the request to share the code'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label(color: AppColors.navy)
                           .copyWith(fontWeight: FontWeight.w700),
                     ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: _navActiveTeal,
                   ),
                 ],
               ),
