@@ -163,9 +163,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         ),
         child: Text(
           label,
-          style: AppTypography.label(
-            color: selected ? Colors.white : AppColors.navy,
-          ).copyWith(fontWeight: FontWeight.w700),
+          style: AppTypography.label(color: selected ? Colors.white : AppColors.navy),
         ),
       ),
     );
@@ -311,8 +309,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                       hintText: isAr
                                           ? 'ابحث بالاسم أو المسار أو الرسالة...'
                                           : 'Search by name, route, or message...',
-                                      hintStyle: AppTypography.bodySecondary()
-                                          .copyWith(fontSize: 13),
+                                      hintStyle: AppTypography.cardBody(),
                                       prefixIcon: const Icon(
                                         Icons.search_rounded,
                                         color: AppColors.textSecondary,
@@ -398,11 +395,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                                 : (isAr
                                                     ? 'لا توجد نتائج مطابقة للبحث'
                                                     : 'No matching conversations'),
-                                            style: AppTypography.body(
-                                              color: AppColors.navy,
-                                            ).copyWith(
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                            style: AppTypography.body(color: AppColors.navy),
                                           ),
                                         ],
                                       ),
