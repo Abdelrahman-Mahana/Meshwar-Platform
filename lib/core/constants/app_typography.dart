@@ -81,6 +81,40 @@ class AppTypography {
         height: 1.32,
       );
 
+  /// Card headline — 15.5px / w800. The one line that names a card: the
+  /// route, the item, or the person it is about.
+  static TextStyle cardTitle({Color color = AppColors.navy}) => _cairo(
+        fontSize: 15.5,
+        fontWeight: FontWeight.w800,
+        color: color,
+        height: 1.3,
+      );
+
+  /// Card supporting line — 13px / w500. Sits directly under a card headline
+  /// and is allowed two lines.
+  static TextStyle cardBody({Color color = AppColors.textSecondary}) => _cairo(
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        color: color,
+        height: 1.45,
+      );
+
+  /// Card footer line — 13.5px / w700 for who and what the card is about.
+  static TextStyle cardMeta({Color color = AppColors.navy}) => _cairo(
+        fontSize: 13.5,
+        fontWeight: FontWeight.w700,
+        color: color,
+        height: 1.3,
+      );
+
+  /// Money on a card — 14.5px / w800, the figure a person compares first.
+  static TextStyle cardMoney({Color color = AppColors.navy}) => _cairo(
+        fontSize: 14.5,
+        fontWeight: FontWeight.w800,
+        color: color,
+        height: 1.25,
+      );
+
   /// Primary CTA button text — 15px / w700
   static TextStyle button({Color color = Colors.white}) => _cairo(
         fontSize: 15,

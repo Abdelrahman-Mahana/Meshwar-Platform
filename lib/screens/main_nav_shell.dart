@@ -2902,7 +2902,6 @@ class _MainNavShellState extends State<MainNavShell> {
                     : 'New requests: $pendingCount · Confirmed: $confirmedCount',
                 style: AppTypography.label(color: AppColors.navy).copyWith(
                   fontWeight: FontWeight.w700,
-                  fontSize: 12,
                 ),
               ),
             ),
@@ -2935,8 +2934,7 @@ class _MainNavShellState extends State<MainNavShell> {
                           : '${ride.driverName} · ${ride.pricePerSeat} SAR per seat',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.body(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700, fontSize: 13.5),
+                      style: AppTypography.cardMeta(),
                     ),
                   ),
                 ],
@@ -3275,7 +3273,7 @@ class _MainNavShellState extends State<MainNavShell> {
             '${parcel.description}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+            style: AppTypography.cardBody(),
           ),
           if (showSenderLockedOtpHint) ...[
             const SizedBox(height: 10),
@@ -3420,8 +3418,7 @@ class _MainNavShellState extends State<MainNavShell> {
             children: [
               Text(
                 '${parcel.fee} ${isAr ? "ر.س" : "SAR"}',
-                style: AppTypography.body(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
+                style: AppTypography.cardMoney(),
               ),
               if (isDisputedParcel || isDelivered)
                 OutlinedButton(
@@ -3760,11 +3757,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 : (isAr ? 'عرضي' : 'My offer'),
                             isArabic: isAr,
                           ),
-                          style: AppTypography.body(color: AppColors.navy)
-                              .copyWith(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14.5,
-                          ),
+                          style: AppTypography.cardMoney(),
                         ),
                       ],
                     ),
@@ -3785,7 +3778,7 @@ class _MainNavShellState extends State<MainNavShell> {
             ad.description,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+            style: AppTypography.cardBody(),
           ),
           if (isMatchedDeal) ...[
             const SizedBox(height: 12),
@@ -4139,10 +4132,7 @@ class _MainNavShellState extends State<MainNavShell> {
             // stepper and the buttons off the card.
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.title(color: AppColors.navy).copyWith(
-              fontSize: 15.5,
-              fontWeight: FontWeight.w800,
-            ),
+            style: AppTypography.cardTitle(),
           ),
           const SizedBox(height: 8),
           MashwarRouteTimeline(
