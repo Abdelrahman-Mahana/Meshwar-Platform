@@ -376,8 +376,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       avatar: Icon(Icons.language_rounded, size: 16, color: t.textPrimary),
                       label: Text(
                         isAr ? 'English' : 'العربية',
-                        style: AppTypography.label(color: t.textPrimary)
-                            .copyWith(fontWeight: FontWeight.w700, fontSize: 11),
+                        style: AppTypography.label(color: t.textPrimary),
                       ),
                       onPressed: settings.toggleLanguage,
                     ),
@@ -386,7 +385,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 const SizedBox(height: 18),
                 Text(
                   isAr ? 'تسجيل دخول فريق الإدارة' : 'Operations Team Sign In',
-                  style: AppTypography.title(color: t.textPrimary).copyWith(fontSize: 20, fontWeight: FontWeight.w800),
+                  style: AppTypography.sectionTitle(color: t.textPrimary),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -608,8 +607,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     icon: Icon(Icons.public_rounded, size: 16, color: t.accentPrimary),
                     label: Text(
                       isAr ? 'صفحة مشوار التعريفية' : 'Public Landing Page',
-                      style: AppTypography.bodySecondary(color: t.accentPrimary)
-                          .copyWith(fontWeight: FontWeight.w600, fontSize: 12.5),
+                      style: AppTypography.label(color: t.accentPrimary),
                     ),
                   ),
                 ),
@@ -634,10 +632,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       ? 'بوابة مشوار التنفيذية · v2.5.0 · مصادقة Firebase محمية بـ 5 أدوار'
                       : 'MASHWAR Command Portal · v2.5.0 · 5-Role RBAC & Firebase Auth',
                   textAlign: TextAlign.center,
-                  style: AppTypography.label(color: t.textSecondary).copyWith(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTypography.tileCaption(color: t.textSecondary),
                 ),
               ],
             ),
