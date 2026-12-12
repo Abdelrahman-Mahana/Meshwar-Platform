@@ -491,13 +491,7 @@ describe('Cross-user access: another user cannot read or change my data', () => 
     );
   });
 
-  // KNOWN DEFECT, not a passing case: the work_requests update rule still exceeds
-  // Firestore's 1000-expression cap on a fully populated document, so a requester
-  // cannot cancel their own request. The same class of defect was fixed for users
-  // and parcels; work_requests needs a structural change (the writes belong in the
-  // acceptWorkOffer/transitionWorkRequestStatus callables, not in the rules). Kept
-  // here, skipped, so the reproduction is not lost.
-  test('a fully populated work request can still be cancelled by its requester', { skip: 'known defect: rules exceed the expression cap on work_requests updates' }, async () => {
+  test('a fully populated work request can still be cancelled by its requester', {}, async () => {
     const richRequest = {
       id: 'req_1',
       requesterId: OWNER,

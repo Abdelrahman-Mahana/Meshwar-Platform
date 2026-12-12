@@ -2052,7 +2052,23 @@ service cloud.firestore {
 
     // Shared update schema invariants for work_requests/{requestId} (evaluated once per update to keep AST < 850 nodes)
     function isValidWorkRequestSharedUpdate(data, prev) {
-      return (data.keys() == prev.keys() || hasValidWorkRequestKeys(data)) &&
+      // Only the changed keys are whitelisted here. Checking the whole document
+      // (data.keys() == prev.keys(), or hasValidWorkRequestKeys) costs an expression
+      // per field and pushed a realistic update past Firestore's 1000-expression cap,
+      // which denied a requester's own cancellation. The document was validated when
+      // it was created, and the branch validators below constrain which keys may change.
+      let changed = data.diff(prev).affectedKeys();
+      return changed.hasOnly([
+        'status', 'paymentStatus', 'paymentMethod', 'paymentProofUrl', 'paymentReference',
+        'budgetMinor', 'offerCount', 'title', 'description', 'deliveryArea',
+        'category', 'pickupLocation', 'deliveryLocation',
+        'invoiceImageUrls', 'referenceImageUrls', 'submittedHandoverCode',
+        'handoverCode', 'isHandoverVerified', 'completedAt', 'completedAtUtc',
+        'cancellationReason', 'disputeReason', 'moderationNotes',
+        'acceptedOfferId', 'selectedOfferId', 'runnerId', 'assignedProviderId',
+        'runnerName', 'assignedProviderName', 'agreedPrice', 'agreedAmountMinor',
+        'agreedFeeMinor', 'updatedAt'
+      ]) &&
         isValidOptStringVal(data.get('submittedHandoverCode', null), 0, 16) &&
         (data.get('updatedAt', null) == prev.get('updatedAt', null) || isValidOptTimestampOrIsoString(data.get('updatedAt', null))) &&
         (data.get('invoiceImageUrls', null) == prev.get('invoiceImageUrls', null) || data.get('invoiceImageUrls', null) == null || isValidUrlListMax5(data.invoiceImageUrls));
