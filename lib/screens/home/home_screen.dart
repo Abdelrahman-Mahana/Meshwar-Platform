@@ -1473,7 +1473,7 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: Icons.shopping_bag_outlined,
         selectedIcon: Icons.shopping_bag_rounded,
         iconColor: _tealAccent,
-        title: isAr ? 'طلبات وتوريد' : 'Supply & Errands',
+        title: isAr ? 'طلبات وتوريد' : 'Supply',
         subtitle: _isProvideMode
             ? (isAr ? 'نفّذ طلبات' : 'Fulfill orders')
             : (isAr ? 'شراء وتوصيل' : 'Buy & deliver'),
@@ -1590,7 +1590,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     mode.title,
                     textAlign: TextAlign.center,
-                    maxLines: 1,
+                    // Two lines: "Supply & Errands" was being cut to
+                    // "Supply & Erra..." on a 390-wide phone.
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.body(color: _inkDark).copyWith(
                       fontSize: isUltraCompact ? 11.5 : (isWide ? 14 : 13),
