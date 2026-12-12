@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 import '../../data/models/admin_platform_models.dart';
 import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
@@ -17,23 +18,23 @@ class AdminEscrowFinanceScreen extends StatefulWidget {
 class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
   String _statusFilter = 'all';
 
-  Color _escrowColor(String st) {
+  Color _escrowColor(String st, AdminThemeTokens t) {
     switch (st) {
       case 'released':
-        return AppColors.teal;
+        return t.accentTeal;
       case 'frozen':
       case 'disputed':
       case 'refunded':
       case 'cancelled':
-        return AppColors.coral;
+        return t.accentCoral;
       case 'pending':
       case 'receipt_pending':
       case 'locked':
-        return AppColors.gold;
+        return t.isDark ? AppColors.gold : AppColors.goldDark;
       case 'held':
       case 'in_transit':
       default:
-        return AppColors.info;
+        return t.isDark ? const Color(0xFF93C5FD) : AppColors.info;
     }
   }
 
@@ -126,6 +127,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
   ) {
     final admin = context.read<AdminProvider>();
     final noteCtrl = TextEditingController();
+    final t = AdminThemeTokens.of(context);
     final requesterLabel = _resolveParticipant(
       admin,
       item.requesterId,
@@ -154,6 +156,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _kv(
+                  t,
                   isAr ? 'طالب الخدمة' : 'Requester',
                   item.requesterId != null &&
                           item.requesterId!.isNotEmpty &&
@@ -162,6 +165,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                       : requesterLabel,
                 ),
                 _kv(
+                  t,
                   isAr ? 'المنفذ' : 'Provider',
                   item.providerId != null &&
                           item.providerId!.isNotEmpty &&
@@ -170,24 +174,29 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                       : providerLabel,
                 ),
                 _kv(
+                  t,
                   isAr ? 'المسار' : 'Corridor',
                   isAr ? item.corridorAr : item.corridorEn,
                 ),
                 _kv(
+                  t,
                   isAr ? 'قناة التسوية' : 'Settlement Channel',
                   item.paymentRail,
                 ),
                 _kv(
+                  t,
                   isAr ? 'الأتعاب + المشتريات' : 'Settlement Total',
                   '${item.totalProtectedQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                 ),
-                _kv(isAr ? 'كود الاستلام OTP' : 'Handover OTP', item.otpCode),
+                _kv(t, isAr ? 'كود الاستلام OTP' : 'Handover OTP', item.otpCode),
                 _kv(
+                  t,
                   isAr ? 'الحالة الحالية' : 'Current Status',
                   _escrowLabel(item.status, isAr),
                 ),
                 if (item.notes != null && item.notes!.trim().isNotEmpty)
                   _kv(
+                    t,
                     isAr ? 'ملاحظات السجل' : 'Hold Notes',
                     item.notes!,
                   ),
@@ -199,10 +208,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                     isAr
                         ? 'إيصال الشراء / التحويل المرفق:'
                         : 'Attached Receipt / Transfer Proof:',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                    ),
+                    style: AppTypography.label(color: t.textPrimary),
                   ),
                   const SizedBox(height: 6),
                   AdminDocumentThumbnailCard(
@@ -322,7 +328,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
     });
   }
 
-  Widget _kv(String k, String v) {
+  Widget _kv(AdminThemeTokens t, String k, String v) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -331,14 +337,14 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
         children: [
           Text(
             k,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            style: AppTypography.bodySmall(color: t.textSecondary),
           ),
           const SizedBox(width: 12),
           Flexible(
             child: Text(
               v,
               textAlign: TextAlign.end,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+              style: AppTypography.label(color: t.textPrimary),
             ),
           ),
         ],
@@ -387,18 +393,14 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                   isAr
                       ? 'التسوية المباشرة والمالية'
                       : 'Direct Settlement & Finance',
-                  style: TextStyle(
-                    color: t.textPrimary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                  ),
+                  style: AppTypography.cardTitle(color: t.textPrimary),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   isAr
                       ? 'متابعة التسويات المباشرة (نقداً عند التسليم والتحويل البنكي الموثّق) وإيصالات الشراء ورموز التسليم OTP.'
                       : 'Track direct settlements (Cash on Delivery & Verified Bank Transfer), store receipts, and handover OTPs.',
-                  style: TextStyle(color: t.textSecondary, fontSize: 12),
+                  style: AppTypography.bodySmall(color: t.textSecondary),
                 ),
               ],
             ),
@@ -493,11 +495,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                       isAr
                           ? 'سجل التسويات المباشرة وإيصالات التحويل (#SA)'
                           : 'Direct Settlement & Receipt Audit Ledger (#SA)',
-                      style: TextStyle(
-                        color: t.textPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
-                      ),
+                      style: AppTypography.cardTitle(color: t.textPrimary),
                     ),
                     Wrap(
                       spacing: 6,
@@ -536,7 +534,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                     DataColumn(label: Text(isAr ? 'تحكم' : 'Control')),
                   ],
                   buildRow: (item) {
-                    final col = _escrowColor(item.status);
+                    final col = _escrowColor(item.status, t);
                     final reqLabel = _resolveParticipant(
                       admin,
                       item.requesterId,
@@ -575,19 +573,13 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                                       : item.serviceTitleEn,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12,
-                                  ),
+                                  style: AppTypography.label(color: t.textPrimary),
                                 ),
                                 Text(
                                   '$reqLabel -> $provLabel',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: t.textSecondary,
-                                  ),
+                                  style: AppTypography.tileCaption(color: t.textSecondary),
                                 ),
                                 if (item.notes != null &&
                                     item.notes!.trim().isNotEmpty)
@@ -595,10 +587,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                                     item.notes!,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: t.accentTeal,
-                                    ),
+                                    style: AppTypography.tileCaption(color: t.accentTeal, density: TypeDensity.ultraCompact),
                                   ),
                               ],
                             ),
@@ -607,10 +596,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                         DataCell(
                           Text(
                             item.paymentRail,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
+                            style: AppTypography.label(color: t.textPrimary),
                           ),
                         ),
                         DataCell(
@@ -646,11 +632,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                             ),
                             child: Text(
                               _escrowLabel(item.status, isAr),
-                              style: TextStyle(
-                                color: col,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: AppTypography.label(color: col),
                             ),
                           ),
                         ),
@@ -693,7 +675,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                     );
                   },
                   buildMobileCard: (ctx, item) {
-                    final col = _escrowColor(item.status);
+                    final col = _escrowColor(item.status, t);
                     final reqLabel = _resolveParticipant(
                       admin,
                       item.requesterId,
@@ -741,11 +723,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                                 ),
                                 child: Text(
                                   _escrowLabel(item.status, isAr),
-                                  style: TextStyle(
-                                    color: col,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: AppTypography.label(color: col),
                                 ),
                               ),
                             ],
@@ -753,19 +731,12 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                           const SizedBox(height: 6),
                           Text(
                             isAr ? item.serviceTitleAr : item.serviceTitleEn,
-                            style: TextStyle(
-                              color: t.textPrimary,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                            ),
+                            style: AppTypography.cardMeta(color: t.textPrimary),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             '$reqLabel -> $provLabel · ${item.paymentRail} · ${item.totalProtectedQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
-                            style: TextStyle(
-                              color: t.textSecondary,
-                              fontSize: 11,
-                            ),
+                            style: AppTypography.tileCaption(color: t.textSecondary),
                           ),
                           if (item.notes != null &&
                               item.notes!.trim().isNotEmpty) ...[
@@ -774,10 +745,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                               item.notes!,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: t.accentTeal,
-                                fontSize: 11,
-                              ),
+                              style: AppTypography.tileCaption(color: t.accentTeal),
                             ),
                           ],
                           const SizedBox(height: 8),
@@ -839,11 +807,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                   isAr
                       ? 'قنوات التسوية والدفع السعودية (مدى Mada · STC Pay · Apple Pay · تحويل بنكي · نقداً)'
                       : 'Saudi Settlement Channels (Mada · STC Pay · Apple Pay · Bank Transfer · Cash)',
-                  style: TextStyle(
-                    color: t.textPrimary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                  ),
+                  style: AppTypography.cardTitle(color: t.textPrimary),
                 ),
                 const SizedBox(height: 12),
                 LayoutBuilder(
@@ -872,11 +836,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                                     Expanded(
                                       child: Text(
                                         isAr ? gw.nameAr : gw.nameEn,
-                                        style: TextStyle(
-                                          color: t.textPrimary,
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 13,
-                                        ),
+                                        style: AppTypography.tileTitle(color: t.textPrimary),
                                       ),
                                     ),
                                     Switch(
@@ -890,10 +850,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                                 const SizedBox(height: 6),
                                 Text(
                                   '${isAr ? gw.settlementAr : gw.settlementEn} · Fee ${gw.feePct}% · ${gw.latencyMs}ms (${gw.uptimePct}%)',
-                                  style: TextStyle(
-                                    color: t.textSecondary,
-                                    fontSize: 11,
-                                  ),
+                                  style: AppTypography.tileCaption(color: t.textSecondary),
                                 ),
                               ],
                             ),
