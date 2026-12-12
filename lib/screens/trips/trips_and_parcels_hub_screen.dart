@@ -1123,24 +1123,14 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         isAr ? '$fromCity ← $toCity' : '$fromCity → $toCity',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          height: 1.25,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         '${ride.pickupPoint} · ${ride.dropoffPoint}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySecondary(
-                          color: AppColors.textSecondary,
-                        ).copyWith(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: AppTypography.cardBody(),
                       ),
                     ],
                   ),
@@ -1151,17 +1141,13 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   children: [
                     Text(
                       '${ride.pricePerSeat} ${isAr ? 'ر.س' : 'SAR'}',
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: AppTypography.cardMoney(),
                     ),
                     Text(
                       isAr ? 'للمقعد' : 'per seat',
                       style: AppTypography.label(
                         color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 11, fontWeight: FontWeight.w500),
+                      ),
                     ),
                   ],
                 ),
@@ -1187,7 +1173,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label(
                         color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ),
                 ],
