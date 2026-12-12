@@ -103,11 +103,7 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
             children: [
               Text(
                 isAr ? 'تصفية البلاغات والـ SOS:' : 'Filter Disputes & SOS:',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                  color: t.textPrimary,
-                ),
+                style: AppTypography.cardMeta(color: t.textPrimary),
               ),
               for (final s in statusFilters)
                 ChoiceChip(
@@ -185,11 +181,7 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
                               ),
                               child: Text(
                                 d.linkedEscrowId!,
-                                style: TextStyle(
-                                  color: t.accentTeal,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: AppTypography.tileCaption(color: t.accentTeal, density: TypeDensity.ultraCompact),
                               ),
                             ),
                           if (!d.isSosPriority && d.linkedEscrowId == null)
@@ -278,18 +270,14 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
                       const SizedBox(height: 6),
                       Text(
                         '${d.complainantName} -> ${d.againstName}',
-                        style: TextStyle(color: t.textSecondary, fontSize: 12),
+                        style: AppTypography.bodySmall(color: t.textSecondary),
                       ),
                       if (d.linkedEscrowId != null)
                         Text(
                           isAr
                               ? 'مرجع التسوية: ${d.linkedEscrowId}'
                               : 'Settlement Ref: ${d.linkedEscrowId}',
-                          style: TextStyle(
-                            color: t.accentTeal,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: AppTypography.label(color: t.accentTeal),
                         ),
                       const SizedBox(height: 8),
                       Align(
@@ -373,11 +361,7 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
               isAr
                   ? 'تعيين البلاغ لموظف مختص'
                   : 'Assign Dispute to Staff Member',
-              style: TextStyle(
-                color: t.textPrimary,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-              ),
+              style: AppTypography.cardTitle(color: t.textPrimary),
             ),
             content: SizedBox(
               width: 420,
@@ -404,18 +388,11 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
                                 value: member.name,
                                 title: Text(
                                   member.name,
-                                  style: TextStyle(
-                                    color: t.textPrimary,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
-                                  ),
+                                  style: AppTypography.cardMeta(color: t.textPrimary),
                                 ),
                                 subtitle: Text(
                                   '${isAr ? member.roleTitleAr : member.roleTitleEn} · ${member.email}',
-                                  style: TextStyle(
-                                    color: t.textSecondary,
-                                    fontSize: 11,
-                                  ),
+                                  style: AppTypography.tileCaption(color: t.textSecondary),
                                 ),
                               ),
                           ],
@@ -522,8 +499,7 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
                   Expanded(
                     child: Text(
                       '${widget.dispute.id}: ${widget.dispute.category}',
-                      style: AppTypography.title(color: t.textPrimary)
-                          .copyWith(fontSize: 18),
+                      style: AppTypography.title(color: t.textPrimary),
                     ),
                   ),
                   IconButton(
@@ -576,7 +552,7 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
                           padding: const EdgeInsets.symmetric(vertical: 3),
                           child: Text(
                             '• $step',
-                            style: TextStyle(fontSize: 12, color: t.textPrimary),
+                            style: AppTypography.bodySmall(color: t.textPrimary),
                           ),
                         ),
                       )
@@ -666,16 +642,12 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: t.textSecondary, fontSize: 13)),
+          Text(label, style: AppTypography.cardBody(color: t.textSecondary)),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-                color: t.textPrimary,
-              ),
+              style: AppTypography.cardMeta(color: t.textPrimary),
             ),
           ),
         ],
