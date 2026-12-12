@@ -816,10 +816,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
             isAr ? 'أو' : 'or',
-            style: AppTypography.label(color: labelColor).copyWith(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTypography.label(color: labelColor),
           ),
         ),
         Expanded(child: Divider(color: lineColor, thickness: 1, height: 1)),
@@ -919,10 +916,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             isAr ? 'بياناتك آمنة ومحمية' : 'Your data is safe & protected',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.label(color: textColor).copyWith(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTypography.label(color: textColor),
           ),
         ),
       ],
@@ -934,17 +928,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         isDark ? Colors.white.withValues(alpha: 0.70) : const Color(0xFF5B6470);
     final linkColor = isDark ? Colors.white : _deepNavy;
 
-    final linkStyle = AppTypography.bodySmall(color: linkColor).copyWith(
-      fontSize: 11.5,
-      fontWeight: FontWeight.w700,
-      decoration: TextDecoration.underline,
-      decorationColor: linkColor.withValues(alpha: 0.65),
-    );
+    final linkStyle = AppTypography.label(color: linkColor).copyWith(decoration: TextDecoration.underline, decorationColor: linkColor.withValues(alpha: 0.65));
 
     return Text.rich(
       TextSpan(
-        style: AppTypography.bodySmall(color: mutedColor)
-            .copyWith(fontSize: 11.5),
+        style: AppTypography.tileCaption(color: mutedColor),
         children: isAr
             ? [
                 const TextSpan(text: 'بالمتابعة أنت توافق على '),
