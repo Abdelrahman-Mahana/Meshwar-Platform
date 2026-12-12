@@ -433,11 +433,29 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           ),
                           const SizedBox(height: 10),
 
-                          // Quick Contextual Filter Chips
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
+                          // Quick Contextual Filter Chips. The row is wider
+                          // than a phone, so the trailing edge fades out
+                          // instead of ending a chip mid-word.
+                          ShaderMask(
+                            shaderCallback: (rect) => LinearGradient(
+                              begin: isAr
+                                  ? Alignment.centerRight
+                                  : Alignment.centerLeft,
+                              end: isAr
+                                  ? Alignment.centerLeft
+                                  : Alignment.centerRight,
+                              colors: const [
+                                Colors.white,
+                                Colors.white,
+                                Colors.transparent,
+                              ],
+                              stops: const [0.0, 0.94, 1.0],
+                            ).createShader(rect),
+                            blendMode: BlendMode.dstIn,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
                                 _buildParcelsFilterChip(rides, isAr),
                                 const SizedBox(width: 8),
                                 if (_tabIndex == 0) ...[
@@ -487,8 +505,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                     onTap: () =>
                                         setState(() => _requestFilter = 2),
                                   ),
+                                  ],
+                                  const SizedBox(width: 20),
                                 ],
-                              ],
+                              ),
                             ),
                           ),
                         ],
