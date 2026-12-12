@@ -399,4 +399,135 @@ class AppTheme {
       ),
     );
   }
+
+  /// Dark variant of [lightTheme]. Built from the same tokens so the two stay
+  /// one system; only the surface, border and text values differ.
+  static ThemeData get darkTheme {
+    final base = lightTheme;
+    final darkTextTheme = GoogleFonts.cairoTextTheme().copyWith(
+      headlineLarge: AppTypography.largeTitle(color: MashwarDarkPalette.textPrimary),
+      headlineMedium: AppTypography.largeTitle(color: MashwarDarkPalette.textPrimary),
+      titleLarge: AppTypography.title(color: MashwarDarkPalette.textPrimary),
+      titleMedium: AppTypography.body(color: MashwarDarkPalette.textPrimary)
+          .copyWith(fontWeight: FontWeight.w700),
+      titleSmall: AppTypography.bodySecondary(color: MashwarDarkPalette.textPrimary)
+          .copyWith(fontWeight: FontWeight.w600),
+      bodyLarge: AppTypography.body(color: MashwarDarkPalette.textPrimary),
+      bodyMedium: AppTypography.bodySecondary(color: MashwarDarkPalette.textPrimary),
+      bodySmall: AppTypography.bodySmall(color: MashwarDarkPalette.textSecondary),
+      labelLarge: AppTypography.button(color: MashwarDarkPalette.textPrimary),
+      labelMedium: AppTypography.label(color: MashwarDarkPalette.textSecondary),
+      labelSmall: AppTypography.bodySmall(color: MashwarDarkPalette.textSecondary),
+    );
+
+    return base.copyWith(
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: MashwarDarkPalette.page,
+      canvasColor: MashwarDarkPalette.surface,
+      primaryColor: gulfAmber,
+      dividerColor: MashwarDarkPalette.border,
+      colorScheme: const ColorScheme.dark(
+        primary: gulfAmber,
+        onPrimary: GulfPalette.navy,
+        secondary: gulfTeal,
+        onSecondary: Colors.white,
+        tertiary: gulfAmber,
+        onTertiary: GulfPalette.navy,
+        surface: MashwarDarkPalette.surface,
+        onSurface: MashwarDarkPalette.textPrimary,
+        surfaceContainerLowest: MashwarDarkPalette.page,
+        surfaceContainerLow: MashwarDarkPalette.surfaceAlt,
+        surfaceTint: Colors.transparent,
+        outline: MashwarDarkPalette.border,
+        outlineVariant: MashwarDarkPalette.border,
+        error: Color(0xFFF87171),
+        onError: GulfPalette.navy,
+      ),
+      textTheme: darkTextTheme,
+      primaryTextTheme: darkTextTheme,
+      appBarTheme: base.appBarTheme.copyWith(
+        backgroundColor: MashwarDarkPalette.surface,
+        foregroundColor: MashwarDarkPalette.textPrimary,
+        iconTheme: const IconThemeData(color: MashwarDarkPalette.textPrimary, size: 22),
+        actionsIconTheme:
+            const IconThemeData(color: MashwarDarkPalette.textPrimary, size: 22),
+        titleTextStyle: GoogleFonts.cairo(
+          fontSize: 17.5,
+          fontWeight: FontWeight.w700,
+          color: MashwarDarkPalette.textPrimary,
+          height: 1.28,
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: MashwarDarkPalette.border,
+        thickness: 1,
+        space: 1,
+      ),
+      cardTheme: base.cardTheme.copyWith(
+        color: MashwarDarkPalette.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(gulfCardRadius),
+          side: const BorderSide(
+            color: MashwarDarkPalette.border,
+            width: AppDimens.borderWidth,
+          ),
+        ),
+      ),
+      dialogTheme: base.dialogTheme.copyWith(
+        backgroundColor: MashwarDarkPalette.surface,
+        titleTextStyle: AppTypography.title(color: MashwarDarkPalette.textPrimary),
+        contentTextStyle:
+            AppTypography.bodySecondary(color: MashwarDarkPalette.textSecondary),
+      ),
+      popupMenuTheme: base.popupMenuTheme.copyWith(
+        color: MashwarDarkPalette.surface,
+        textStyle: AppTypography.bodySecondary(color: MashwarDarkPalette.textPrimary),
+      ),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(
+        backgroundColor: MashwarDarkPalette.surface,
+      ),
+      bottomNavigationBarTheme: base.bottomNavigationBarTheme.copyWith(
+        backgroundColor: MashwarDarkPalette.surface,
+        selectedItemColor: gulfAmber,
+        unselectedItemColor: MashwarDarkPalette.textMuted,
+      ),
+      navigationRailTheme: base.navigationRailTheme.copyWith(
+        backgroundColor: MashwarDarkPalette.surface,
+        indicatorColor: MashwarDarkPalette.surfaceAlt,
+        selectedIconTheme: const IconThemeData(color: gulfAmber, size: 22),
+        unselectedIconTheme:
+            const IconThemeData(color: MashwarDarkPalette.textMuted, size: 22),
+      ),
+    );
+  }
+}
+
+/// Dark variant of the same Gulf system. Every value is derived from the navy,
+/// teal and amber already in [AppColors] / [GulfPalette]; no light value moves
+/// and no new brand colour is introduced.
+class MashwarDarkPalette {
+  MashwarDarkPalette._();
+
+  static const Color page = Color(0xFF08192A);
+  static const Color surface = Color(0xFF102A42);
+  static const Color surfaceAlt = Color(0xFF17354F);
+  static const Color border = Color(0xFF25445F);
+  static const Color textPrimary = Color(0xFFF2F6FA);
+  static const Color textSecondary = Color(0xFFAFC2D4);
+  static const Color textMuted = Color(0xFF8AA1B6);
+}
+
+/// Theme-aware surface tokens for customer screens. Light resolves to the
+/// existing palette values unchanged; dark resolves to [MashwarDarkPalette].
+extension MashwarThemeX on BuildContext {
+  bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
+  Color get mwPage => isDarkMode ? MashwarDarkPalette.page : AppColors.sand;
+  Color get mwCard => isDarkMode ? MashwarDarkPalette.surface : Colors.white;
+  Color get mwCardAlt =>
+      isDarkMode ? MashwarDarkPalette.surfaceAlt : AppColors.slateBg;
+  Color get mwBorder =>
+      isDarkMode ? MashwarDarkPalette.border : AppColors.slateBorder;
+  Color get mwText => isDarkMode ? MashwarDarkPalette.textPrimary : AppColors.navy;
+  Color get mwTextSecondary =>
+      isDarkMode ? MashwarDarkPalette.textSecondary : AppColors.textSecondary;
 }

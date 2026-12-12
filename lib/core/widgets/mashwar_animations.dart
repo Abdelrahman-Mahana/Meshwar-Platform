@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/models/worksite_models.dart';
 import '../constants/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../constants/app_typography.dart';
 
 export 'mashwar_skeleton.dart';
@@ -491,7 +492,7 @@ class MashwarSectionCard extends StatelessWidget {
     this.margin,
     this.borderRadius = 18.0,
     this.borderColor,
-    this.backgroundColor = Colors.white,
+    this.backgroundColor,
     this.onTap,
   });
 
@@ -500,7 +501,7 @@ class MashwarSectionCard extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
   final double borderRadius;
   final Color? borderColor;
-  final Color backgroundColor;
+  final Color? backgroundColor;
   final VoidCallback? onTap;
 
   @override
@@ -519,11 +520,11 @@ class MashwarSectionCard extends StatelessWidget {
         ],
       ),
       child: Material(
-        color: backgroundColor,
+        color: backgroundColor ?? context.mwCard,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(
-            color: borderColor ?? const Color(0xFFE5E7EB),
+            color: borderColor ?? context.mwBorder,
             width: 0.9,
           ),
         ),
@@ -784,7 +785,7 @@ class MashwarThreeStepsBanner extends StatelessWidget {
         title: isAr ? 'حدّد وجهتك أو طلبك' : 'Post Your Route or Request',
         icon: Icons.route_rounded,
         accent: AppColors.navy,
-        surface: AppColors.sand,
+        surface: context.mwCardAlt,
       ),
       (
         numLabel: '2',
@@ -808,7 +809,7 @@ class MashwarThreeStepsBanner extends StatelessWidget {
         vertical: compact ? 10 : 12,
       ),
       decoration: BoxDecoration(
-        color: AppColors.sand,
+        color: context.mwCardAlt,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.gold.withValues(alpha: 0.32)),
       ),
@@ -983,9 +984,9 @@ class MashwarWizardStepHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
+        color: context.mwCardAlt,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.slateBorder),
+        border: Border.all(color: context.mwBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1182,7 +1183,7 @@ class MashwarFamilyCommuteArt extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        color: AppColors.sand,
+        color: context.mwCardAlt,
         child: CustomPaint(
           painter: _FamilyCommutePainter(),
         ),
@@ -1317,8 +1318,8 @@ class MashwarHoverCard extends StatefulWidget {
     required this.child,
     this.onTap,
     this.borderRadius = const BorderRadius.all(Radius.circular(18)),
-    this.backgroundColor = Colors.white,
-    this.borderColor = AppColors.borderDisabled,
+    this.backgroundColor,
+    this.borderColor,
     this.hoverBorderColor = AppColors.navy,
     this.padding = EdgeInsets.zero,
   });
@@ -1326,9 +1327,9 @@ class MashwarHoverCard extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
   final BorderRadius borderRadius;
-  final Color backgroundColor;
-  final Color borderColor;
-  final Color hoverBorderColor;
+  final Color? backgroundColor;
+  final Color? borderColor;
+  final Color? hoverBorderColor;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -1353,8 +1354,8 @@ class _MashwarHoverCardState extends State<MashwarHoverCard> {
   Widget build(BuildContext context) {
     final activeHover = _isHovered && widget.onTap != null;
     final resolvedBorder = activeHover
-        ? widget.hoverBorderColor.withValues(alpha: 0.65)
-        : widget.borderColor;
+        ? (widget.hoverBorderColor ?? AppColors.teal).withValues(alpha: 0.65)
+        : (widget.borderColor ?? context.mwBorder);
 
     return MouseRegion(
       cursor:
@@ -1369,7 +1370,7 @@ class _MashwarHoverCardState extends State<MashwarHoverCard> {
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
-            color: widget.backgroundColor,
+            color: widget.backgroundColor ?? context.mwCard,
             borderRadius: widget.borderRadius,
             border: Border.all(color: resolvedBorder, width: 1.1),
             boxShadow: [
@@ -1455,9 +1456,9 @@ class MashwarWorksiteStatusStepper extends StatelessWidget {
           vertical: compact ? 8 : 10,
         ),
         decoration: BoxDecoration(
-          color: AppColors.slateBg,
+          color: context.mwCardAlt,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.slateBorder),
+          border: Border.all(color: context.mwBorder),
         ),
         child: Row(
           children: [
@@ -1577,9 +1578,9 @@ class MashwarWorksiteStatusStepper extends StatelessWidget {
         vertical: compact ? 8 : 11,
       ),
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
+        color: context.mwCardAlt,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.slateBorder),
+        border: Border.all(color: context.mwBorder),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -1079,8 +1080,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
   }) {
     return MashwarSectionCard(
       borderRadius: 16,
-      backgroundColor: Colors.white,
-      borderColor: AppColors.slateBorder,
+      backgroundColor: context.mwCard,
+      borderColor: context.mwBorder,
       padding: const EdgeInsets.all(AppDimens.space16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../core/config/app_environment.dart';
 import '../core/constants/app_colors.dart';
+import '../core/theme/app_theme.dart';
 import '../core/constants/app_dimens.dart';
 import '../core/constants/app_typography.dart';
 import '../core/localization/app_strings.dart';
@@ -384,7 +385,7 @@ class _MainNavShellState extends State<MainNavShell> {
         fullName: user.fullName.isNotEmpty ? user.fullName : 'م',
         size: 24,
         borderWidth: active ? 1.8 : 1.2,
-        borderColor: active ? _navActiveTeal : AppColors.slateBorder,
+        borderColor: active ? _navActiveTeal : context.mwBorder,
       );
       if (badgeCount > 0) {
         coreIcon = Stack(
@@ -734,7 +735,7 @@ class _MainNavShellState extends State<MainNavShell> {
 
         if (isWide) {
           return Scaffold(
-            backgroundColor: AppColors.slateBg,
+            backgroundColor: context.mwCardAlt,
             body: Row(
               children: [
                 NavigationRail(
@@ -743,7 +744,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   extended: isExtended,
                   minWidth: 84,
                   minExtendedWidth: 236,
-                  backgroundColor: Colors.white,
+                  backgroundColor: context.mwCard,
                   indicatorColor: _navActivePillBg,
                   indicatorShape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -777,9 +778,9 @@ class _MainNavShellState extends State<MainNavShell> {
                             ? OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppColors.navy,
-                                  backgroundColor: Colors.white,
-                                  side: const BorderSide(
-                                      color: AppColors.slateBorder),
+                                  backgroundColor: context.mwCard,
+                                  side: BorderSide(
+                                      color: context.mwBorder),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 14, vertical: 10),
                                   shape: RoundedRectangleBorder(
@@ -807,10 +808,10 @@ class _MainNavShellState extends State<MainNavShell> {
                   ),
                   destinations: railDestinations,
                 ),
-                const VerticalDivider(
+                VerticalDivider(
                   width: 1,
                   thickness: 1,
-                  color: AppColors.slateBorder,
+                  color: context.mwBorder,
                 ),
                 Expanded(
                   child: IndexedStack(
@@ -849,7 +850,7 @@ class _MainNavShellState extends State<MainNavShell> {
               unselectedLabelStyle: AppTypography.tileCaption(color: _navInactiveSlate),
               selectedItemColor: _navActiveTeal,
               unselectedItemColor: _navInactiveSlate,
-              backgroundColor: Colors.white,
+              backgroundColor: context.mwCard,
               elevation: 0,
               type: BottomNavigationBarType.fixed,
               items: bottomItems,
@@ -1627,9 +1628,9 @@ class _MainNavShellState extends State<MainNavShell> {
         : completedCards;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwCardAlt,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Row(
@@ -1969,7 +1970,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   key: const ValueKey('activity_empty_state_card'),
                   padding: const EdgeInsets.all(AppDimens.space24),
                   borderRadius: 16,
-                  borderColor: AppColors.slateBorder,
+                  borderColor: context.mwBorder,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -2043,10 +2044,10 @@ class _MainNavShellState extends State<MainNavShell> {
                               'activity_empty_send_parcel_btn',
                             ),
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.white,
+                              backgroundColor: context.mwCard,
                               foregroundColor: AppColors.navy,
-                              side: const BorderSide(
-                                  color: AppColors.slateBorder),
+                              side: BorderSide(
+                                  color: context.mwBorder),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 14, vertical: 10),
                               shape: RoundedRectangleBorder(
@@ -2069,10 +2070,10 @@ class _MainNavShellState extends State<MainNavShell> {
                           OutlinedButton.icon(
                             key: const ValueKey('activity_empty_supply_btn'),
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.white,
+                              backgroundColor: context.mwCard,
                               foregroundColor: AppColors.navy,
-                              side: const BorderSide(
-                                  color: AppColors.slateBorder),
+                              side: BorderSide(
+                                  color: context.mwBorder),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 14, vertical: 10),
                               shape: RoundedRectangleBorder(
@@ -2115,7 +2116,7 @@ class _MainNavShellState extends State<MainNavShell> {
       );
 
   ButtonStyle get _activitySecondaryBtnStyle => OutlinedButton.styleFrom(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         foregroundColor: AppColors.navy,
         side: const BorderSide(color: _navTopBorder),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
@@ -2367,7 +2368,7 @@ class _MainNavShellState extends State<MainNavShell> {
                 OutlinedButton(
                   key: ValueKey('activity_booking_cancel_${booking.id}'),
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: context.mwCard,
                     foregroundColor: const Color(0xFFB91C1C),
                     side: const BorderSide(color: Color(0xFFFECACA)),
                     padding: const EdgeInsets.symmetric(
@@ -2441,7 +2442,7 @@ class _MainNavShellState extends State<MainNavShell> {
         key: key,
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.navy,
-          backgroundColor: Colors.white,
+          backgroundColor: context.mwCard,
           side: BorderSide(color: AppColors.gold.withValues(alpha: 0.55)),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
           minimumSize: Size.zero,
@@ -2885,7 +2886,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     fullName: ride.driverName,
                     size: 28,
                     borderWidth: 1.2,
-                    borderColor: AppColors.slateBorder,
+                    borderColor: context.mwBorder,
                     autoCommunityPortrait: true,
                   ),
                   const SizedBox(width: 8),
@@ -2986,7 +2987,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       OutlinedButton(
                         key: ValueKey('activity_trip_cancel_${ride.id}'),
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: Colors.white,
+                          backgroundColor: context.mwCard,
                           foregroundColor: const Color(0xFFB91C1C),
                           side: const BorderSide(color: Color(0xFFFECACA)),
                           padding: const EdgeInsets.symmetric(
@@ -3244,7 +3245,7 @@ class _MainNavShellState extends State<MainNavShell> {
               decoration: BoxDecoration(
                 color: AppColors.slateBg,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.slateBorder),
+                border: Border.all(color: context.mwBorder),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -3295,7 +3296,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     decoration: BoxDecoration(
                       color: AppColors.slateBg,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.slateBorder),
+                      border: Border.all(color: context.mwBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -3366,7 +3367,7 @@ class _MainNavShellState extends State<MainNavShell> {
             ),
           ],
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.slateBorder),
+          Divider(height: 1, color: context.mwBorder),
           const SizedBox(height: 10),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -3404,7 +3405,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       OutlinedButton(
                         key: ValueKey('activity_parcel_decline_${parcel.id}'),
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: Colors.white,
+                          backgroundColor: context.mwCard,
                           foregroundColor: const Color(0xFFB91C1C),
                           side: const BorderSide(color: Color(0xFFFECACA)),
                           padding: const EdgeInsets.symmetric(
@@ -3820,7 +3821,7 @@ class _MainNavShellState extends State<MainNavShell> {
             ),
           ] else if (isAuthor && !isTerminalAuthorAd) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: AppColors.slateBorder),
+            Divider(height: 1, color: context.mwBorder),
             const SizedBox(height: 10),
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -3831,7 +3832,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   OutlinedButton(
                     key: ValueKey('activity_ad_cancel_${ad.id}'),
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white,
+                      backgroundColor: context.mwCard,
                       foregroundColor: const Color(0xFFB91C1C),
                       side: const BorderSide(color: Color(0xFFFECACA)),
                       padding: const EdgeInsets.symmetric(
@@ -3867,7 +3868,7 @@ class _MainNavShellState extends State<MainNavShell> {
             ),
           ] else if (!isAuthor && !isClosedOffererAd) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: AppColors.slateBorder),
+            Divider(height: 1, color: context.mwBorder),
             const SizedBox(height: 10),
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -4262,14 +4263,14 @@ class _MainNavShellState extends State<MainNavShell> {
     final parcelsCount = parcels.parcels.length;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwCardAlt,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
+        bottom: PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+          child: Divider(height: 1, color: context.mwBorder),
         ),
         title: Text(
           isAr ? 'حسابي' : 'Account',
@@ -4323,7 +4324,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     MashwarSectionCard(
                       padding: const EdgeInsets.all(20),
                       borderRadius: 16,
-                      borderColor: AppColors.slateBorder,
+                      borderColor: context.mwBorder,
                       child: Column(
                         children: [
                           Row(
@@ -4335,7 +4336,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 fullName: displayName,
                                 size: 60,
                                 borderWidth: 1.5,
-                                borderColor: AppColors.slateBorder,
+                                borderColor: context.mwBorder,
                                 showCameraBadge: true,
                                 onTap: () =>
                                     pickAndSaveCurrentUserAvatar(context),
@@ -4389,7 +4390,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                           color: isVerifiedIdentity
                                               ? AppColors.teal
                                                   .withValues(alpha: 0.25)
-                                              : AppColors.slateBorder,
+                                              : context.mwBorder,
                                         ),
                                       ),
                                       child: Text(
@@ -4408,9 +4409,9 @@ class _MainNavShellState extends State<MainNavShell> {
                               OutlinedButton(
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppColors.navy,
-                                  backgroundColor: AppColors.slateBg,
-                                  side: const BorderSide(
-                                    color: AppColors.slateBorder,
+                                  backgroundColor: context.mwCardAlt,
+                                  side: BorderSide(
+                                    color: context.mwBorder,
                                   ),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 12,
@@ -4439,7 +4440,7 @@ class _MainNavShellState extends State<MainNavShell> {
                             ],
                           ),
                           const SizedBox(height: 16),
-                          const Divider(height: 1, color: AppColors.slateBorder),
+                          Divider(height: 1, color: context.mwBorder),
                           const SizedBox(height: 14),
                           Row(
                             children: [
@@ -4704,7 +4705,7 @@ class _MainNavShellState extends State<MainNavShell> {
                         key: const ValueKey('mvp_logout_btn'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.danger,
-                          backgroundColor: Colors.white,
+                          backgroundColor: context.mwCard,
                           side: BorderSide(
                             color: AppColors.danger.withValues(alpha: 0.28),
                             width: 1.0,
@@ -4817,10 +4818,10 @@ class _MainNavShellState extends State<MainNavShell> {
 
   Widget _buildAccountGroupCard(List<Widget> children) {
     return Material(
-      color: Colors.white,
+      color: context.mwCard,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+        side: BorderSide(color: context.mwBorder, width: 1.0),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(children: children),
@@ -4828,12 +4829,12 @@ class _MainNavShellState extends State<MainNavShell> {
   }
 
   Widget _buildMenuDivider() {
-    return const Divider(
+    return Divider(
       height: 1,
       thickness: 1,
       indent: 64,
       endIndent: 16,
-      color: AppColors.slateBorder,
+      color: context.mwBorder,
     );
   }
 
@@ -4858,7 +4859,7 @@ class _MainNavShellState extends State<MainNavShell> {
   }
 
   Widget _buildStatDivider() {
-    return Container(width: 1, height: 26, color: AppColors.slateBorder);
+    return Container(width: 1, height: 26, color: context.mwBorder);
   }
 
   Widget _buildMenuItem({
@@ -4881,7 +4882,7 @@ class _MainNavShellState extends State<MainNavShell> {
           color: AppColors.slateBg,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: AppColors.slateBorder.withValues(alpha: 0.75),
+            color: context.mwBorder.withValues(alpha: 0.75),
           ),
         ),
         child: Icon(icon, color: iconColor, size: 19),
@@ -4903,7 +4904,7 @@ class _MainNavShellState extends State<MainNavShell> {
               decoration: BoxDecoration(
                 color: AppColors.slateBg,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.slateBorder),
+                border: Border.all(color: context.mwBorder),
               ),
               child: Text(
                 trailingText,
@@ -4927,7 +4928,7 @@ class _MainNavShellState extends State<MainNavShell> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       builder: (sheetCtx) {
         return SafeArea(
           child: Padding(
@@ -4952,7 +4953,7 @@ class _MainNavShellState extends State<MainNavShell> {
                         decoration: BoxDecoration(
                           color: AppColors.slateBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.slateBorder),
+                          border: Border.all(color: context.mwBorder),
                         ),
                         child: Text(
                           n,

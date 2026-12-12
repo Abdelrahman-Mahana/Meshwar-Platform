@@ -627,6 +627,8 @@ class _MashwarAppState extends State<MashwarApp> {
                 : 'MASHWAR | Shared Trips, Parcels & Smart Supply',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: settings.themeMode,
             locale: settings.locale,
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: const [

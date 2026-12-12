@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/mashwar_animations.dart';
@@ -500,6 +501,41 @@ class SettingsScreen extends StatelessWidget {
               ],
             );
 
+            final appearanceGroup = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSectionHeader(isAr ? 'المظهر' : 'Appearance'),
+                _buildCardGroup([
+                  _buildThemeOptionTile(
+                    context,
+                    settings,
+                    ThemeMode.system,
+                    Icons.brightness_auto_rounded,
+                    isAr ? 'حسب إعداد الهاتف' : 'Follow device',
+                    isAr ? 'يتغير مع الوضع الليلي في الهاتف' : 'Matches your phone setting',
+                  ),
+                  _buildIndentedDivider(),
+                  _buildThemeOptionTile(
+                    context,
+                    settings,
+                    ThemeMode.light,
+                    Icons.light_mode_rounded,
+                    isAr ? 'فاتح' : 'Light',
+                    isAr ? 'خلفيات فاتحة دائمًا' : 'Always light',
+                  ),
+                  _buildIndentedDivider(),
+                  _buildThemeOptionTile(
+                    context,
+                    settings,
+                    ThemeMode.dark,
+                    Icons.dark_mode_rounded,
+                    isAr ? 'غامق' : 'Dark',
+                    isAr ? 'خلفيات غامقة دائمًا' : 'Always dark',
+                  ),
+                ]),
+              ],
+            );
+
             final notificationsGroup = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -744,6 +780,8 @@ class SettingsScreen extends StatelessWidget {
                                   accountGroup,
                                   const SizedBox(height: AppDimens.space20),
                                   preferencesGroup,
+                                  const SizedBox(height: AppDimens.space20),
+                                  appearanceGroup,
                                 ],
                               ),
                             ),
@@ -764,6 +802,8 @@ class SettingsScreen extends StatelessWidget {
                         accountGroup,
                         const SizedBox(height: AppDimens.space20),
                         preferencesGroup,
+                        const SizedBox(height: AppDimens.space20),
+                        appearanceGroup,
                         const SizedBox(height: AppDimens.space20),
                         notificationsGroup,
                         const SizedBox(height: AppDimens.space20),
@@ -981,6 +1021,47 @@ class SettingsScreen extends StatelessWidget {
       ),
       trailing: trailing,
       onTap: onTap,
+    );
+  }
+
+  Widget _buildThemeOptionTile(
+    BuildContext context,
+    SettingsProvider settings,
+    ThemeMode mode,
+    IconData icon,
+    String title,
+    String hint,
+  ) {
+    final selected = settings.themeMode == mode;
+    return ListTile(
+      key: ValueKey<String>('theme_mode_${mode.name}'),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: context.mwCardAlt,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: context.mwBorder.withValues(alpha: 0.75)),
+        ),
+        child: Icon(icon, color: AppColors.teal, size: 19),
+      ),
+      title: Text(
+        title,
+        style: AppTypography.rowTitle(color: Theme.of(context).colorScheme.onSurface),
+      ),
+      subtitle: Text(
+        hint,
+        style: AppTypography.label(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
+      trailing: Icon(
+        selected
+            ? Icons.radio_button_checked_rounded
+            : Icons.radio_button_unchecked_rounded,
+        color: selected ? AppColors.teal : context.mwTextSecondary,
+        size: 20,
+      ),
+      onTap: () => settings.setThemeMode(mode),
     );
   }
 

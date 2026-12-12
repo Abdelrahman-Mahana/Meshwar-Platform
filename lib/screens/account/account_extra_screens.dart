@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -1272,8 +1273,8 @@ class HelpSupportScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     MashwarSectionCard(
-                      backgroundColor: Colors.white,
-                      borderColor: AppColors.slateBorder,
+                      backgroundColor: context.mwCard,
+                      borderColor: context.mwBorder,
                       padding: const EdgeInsets.all(16),
                       borderRadius: 14,
                       child: Row(

@@ -8,6 +8,7 @@ class SettingsProvider extends ChangeNotifier with WidgetsBindingObserver {
   static const String _prefLanguageCode = 'mashwar_locale_language_code';
   static const String _prefCountryCode = 'mashwar_locale_country_code';
   static const String _prefDarkMode = 'mashwar_is_dark_mode';
+  static const String _prefThemeMode = 'mashwar_theme_mode';
   static const String _prefRidesNotifications = 'mashwar_notif_rides';
   static const String _prefParcelsNotifications = 'mashwar_notif_parcels';
   static const String _prefBoardNotifications = 'mashwar_notif_board';
@@ -16,6 +17,7 @@ class SettingsProvider extends ChangeNotifier with WidgetsBindingObserver {
   late Locale _locale;
   bool _isFollowingSystem = true;
   bool _isDarkMode = false;
+  ThemeMode _themeMode = ThemeMode.system;
   bool _isInitialized = false;
   bool _hasExplicitUserSelection = false;
   Future<void>? _initFuture;
@@ -85,6 +87,9 @@ class SettingsProvider extends ChangeNotifier with WidgetsBindingObserver {
   bool get isArabic => _locale.languageCode == 'ar';
   bool get isFollowingSystem => _isFollowingSystem;
   bool get isDarkMode => _isDarkMode;
+
+  /// Light, dark or follow the device. Defaults to following the device.
+  ThemeMode get themeMode => _themeMode;
   bool get isInitialized => _isInitialized;
 
   bool get ridesNotifications => _ridesNotifications;
@@ -115,6 +120,16 @@ class SettingsProvider extends ChangeNotifier with WidgetsBindingObserver {
       }
 
       _isDarkMode = prefs.getBool(_prefDarkMode) ?? false;
+      final storedThemeMode = prefs.getString(_prefThemeMode);
+      if (storedThemeMode == 'light') {
+        _themeMode = ThemeMode.light;
+      } else if (storedThemeMode == 'dark') {
+        _themeMode = ThemeMode.dark;
+      } else if (storedThemeMode == 'system') {
+        _themeMode = ThemeMode.system;
+      } else {
+        _themeMode = _isDarkMode ? ThemeMode.dark : ThemeMode.system;
+      }
       _ridesNotifications = prefs.getBool(_prefRidesNotifications) ?? true;
       _parcelsNotifications = prefs.getBool(_prefParcelsNotifications) ?? true;
       _boardNotifications = prefs.getBool(_prefBoardNotifications) ?? true;
@@ -176,9 +191,22 @@ class SettingsProvider extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void toggleDarkMode(bool enabled) {
-    _isDarkMode = enabled;
+    setThemeMode(enabled ? ThemeMode.dark : ThemeMode.light);
+  }
+
+  void setThemeMode(ThemeMode mode) {
+    _themeMode = mode;
+    _isDarkMode = mode == ThemeMode.dark;
     notifyListeners();
-    _saveDarkMode(enabled);
+    _saveThemeMode(mode);
+    _saveDarkMode(_isDarkMode);
+  }
+
+  Future<void> _saveThemeMode(ThemeMode mode) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefThemeMode, mode.name);
+    } catch (_) {}
   }
 
   Future<void> _saveDarkMode(bool enabled) async {
