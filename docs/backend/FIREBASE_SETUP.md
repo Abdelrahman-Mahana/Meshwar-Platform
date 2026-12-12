@@ -7,9 +7,9 @@ The MASHWAR Qatar Worksite Supply MVP uses Firebase (`europe-west1`) as its back
 - **Project ID:** `mashwar-qatar-2026-ec99d`
 - **Primary Region:** `europe-west1`
 - **Firebase Authentication:** Email + Password sign-in, registration, and password reset (`FirebaseAuthRepository`), plus staff authentication verified against Firestore `admin_staff/{uid}`. *(Note: `+974` Phone SMS OTP is intentionally disabled in code until an SMS provider / Firebase Phone Auth quota is configured.)*
-- **Cloud Firestore:** 2,475-line [`firestore.rules`](../../firestore.rules) (Collections `1–19` preserved + Worksite Supply MVP Collections `20–29`) and 14 composite indexes in [`firestore.indexes.json`](../../firestore.indexes.json).
-- **Cloud Functions v2 (`functions/`):** Node.js 20 TypeScript HTTPS `onCall` handlers for Worksite Supply lifecycle, salted SHA-256 handover verification, ratings, payment settlement tracking, and admin moderation.
-- **Cloud Storage:** [`storage.rules`](../../storage.rules) enforcing `<= 10 MB` `image/*` ACLs for private 11-digit QID KYC media, reference photos, store invoices, and manual bank transfer proofs.
+- **Cloud Firestore:** 3,793-line [`firestore.rules`](../../firestore.rules) (Collections `1–19` preserved + Worksite Supply MVP Collections `20–29`) and 41 composite indexes in [`firestore.indexes.json`](../../firestore.indexes.json).
+- **Cloud Functions v2 (`functions/`):** Node.js 22 TypeScript HTTPS `onCall` handlers for Worksite Supply lifecycle, salted SHA-256 handover verification, ratings, payment settlement tracking, and admin moderation.
+- **Cloud Storage:** [`storage.rules`](../../storage.rules) enforcing a `<= 10 MB` raster-image allowlist (`jpeg`, `png`, `webp`, `gif`, `heic`, `heif`) for private 11-digit QID KYC media, reference photos, store invoices, and manual bank transfer proofs.
 
 ---
 

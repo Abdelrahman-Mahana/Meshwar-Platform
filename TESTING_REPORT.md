@@ -1,6 +1,9 @@
 # MASHWAR Platform — Principal Engineering Testing & Verification Report
 
 **Verified Commit:** `851d22d` (`851d22d7045dc59363512534b044d27f82f75e9c`, branch `main`)  
+
+> **Update 2026-12-13, branch `fix/backend-hardening`:** the back-end suites have grown since this report was written. `npm test` in `functions/` now runs 48 unit tests, and `npm run test:rules` runs 32 emulator tests across three suites (10 rules, 7 account-tombstone, 15 cross-user). The Flutter counts above were not re-run on that branch. The Cloud Functions are still not deployed - this report's gate is a local build and a local emulator, not a live project.
+
 **Environment:** Windows workstation (`d:\My_Projects\Meshwar-v1\Meshwar`), Node.js 20, Flutter Stable, Firebase Local Emulator Suite (Firestore + Storage), Microsoft Edge Headless CDP (`1440x900 @ 2x`).
 
 ---

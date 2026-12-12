@@ -59,7 +59,7 @@
 │   ├── features/ & screens/       # شاشات الرئيسية، الرحلات والطرود، التوريد، المحادثة، الحساب، ولوحة الإدارة
 │   └── state/                     # AuthProvider, WorksiteProvider, RidesProvider, ParcelsProvider, BoardProvider, AdminProvider
 ├── web/maps/                      # محرك خريطة أوبر الحية + Leaflet 1.9.4 المضمّنة محلياً
-├── functions/                     # Firebase Cloud Functions v2 (TypeScript / Node 20 / europe-west1)
+├── functions/                     # Firebase Cloud Functions v2 (TypeScript / Node 22 / europe-west1)
 ├── landing_page/                  # صفحة التعريف والمستثمرين ثنائية اللغة (مع خريطة محاور حية ونموذج Firebase)
 ├── scripts/                       # سكريبتات البناء والتشغيل، تجهيز Firebase Auth، وزرع بيانات الـ 5 حسابات
 ├── test/                          # 200 اختبار آلي لـ Flutter (نماذج، مستودعات، شاشات، خرائط، وإدارة)
@@ -74,7 +74,7 @@
 
 ### المتطلبات
 - **Flutter SDK** `3.x` (تم الاختبار على `Flutter 3.47.9`)
-- **Node.js** `20+` (لبناء واختبار `functions/` وتشغيل سكريبتات الديمو)
+- **Node.js** `22+` (لبناء واختبار `functions/` وتشغيل سكريبتات الديمو)
 - **OpenJDK 21 LTS** و**Firebase CLI** (لتشغيل اختبارات قواعد الأمان على Emulators)
 
 ### 1) تثبيت الحزم وتشغيل التطبيق
@@ -119,7 +119,7 @@ powershell -ExecutionPolicy Bypass -File scripts/seed_multi_account_demo.ps1
 | :--- | :--- | :--- |
 | التحليل الساكن (Flutter) | `flutter analyze --no-pub` | **0 أخطاء / 0 تحذيرات** |
 | اختبارات Flutter (الوحدة والواجهات والخرائط والإدارة) | `flutter test --no-pub` | **200 / 200 ناجح** |
-| اختبارات أمان Cloud Functions v2 | `Push-Location functions; npm run build; npm test; Pop-Location` | **11 / 11 ناجح** |
+| اختبارات أمان Cloud Functions v2 | `Push-Location functions; npm run build; npm test; Pop-Location` | **48 / 48 ناجح** (unit) + **32 / 32** (rules emulator) |
 | اختبارات قواعد Firestore & Storage على Emulator | `powershell -File scripts/run_emulators_tests.ps1` | **10 / 10 ناجح** |
 
 ---
