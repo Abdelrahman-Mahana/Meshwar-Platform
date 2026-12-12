@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mashwar/data/models/parcel_model.dart';
+import 'package:mashwar/data/repositories/implementations/firebase/firebase_parcels_repository.dart';
 import 'package:mashwar/state/parcels_provider.dart';
 
 ParcelModel _parcel({
@@ -82,6 +83,62 @@ void main() {
       expect(after.deliveryOtp, before.deliveryOtp);
       expect(after.senderId, before.senderId);
       expect(after.fee, before.fee);
+    });
+  });
+
+  group('the sender is told what happened', () {
+    // The fields firestore.rules allows on a client-created notification.
+    const allowed = <String>{
+      'id', 'userId', 'senderId', 'senderName', 'type', 'category',
+      'title', 'titleAr', 'titleEn', 'body', 'bodyAr', 'bodyEn',
+      'isRead', 'createdAt', 'updatedAt', 'readAt',
+      'requestId', 'adId', 'offerId', 'conversationId',
+      'rideId', 'bookingId', 'parcelId',
+      'targetRoute', 'actionUrl', 'data',
+    };
+
+    test('the notification is addressed to the sender, from the driver', () {
+      final n = FirebaseParcelsRepository.buildParcelReleasedNotification(
+        parcelId: 'p1',
+        senderId: 'sender-1',
+        driverId: 'driver-1',
+        driverName: 'Fahad',
+        route: 'Riyadh → Dammam',
+      );
+      expect(n['userId'], 'sender-1');
+      expect(n['senderId'], 'driver-1');
+      expect(n['parcelId'], 'p1');
+      expect(n['isRead'], false);
+      expect(n['readAt'], isNull);
+      expect(n['type'], 'parcel');
+    });
+
+    test('every field it carries is one the rules allow', () {
+      final n = FirebaseParcelsRepository.buildParcelReleasedNotification(
+        parcelId: 'p1',
+        senderId: 'sender-1',
+        driverId: 'driver-1',
+        driverName: 'Fahad',
+      );
+      expect(n.keys.toSet().difference(allowed), isEmpty);
+      expect((n['title'] as String).length, lessThanOrEqualTo(200));
+      expect((n['body'] as String).length, lessThanOrEqualTo(1000));
+    });
+
+    test('it says the trip was cancelled, the parcel is back, and it can be '
+        'cancelled', () {
+      final n = FirebaseParcelsRepository.buildParcelReleasedNotification(
+        parcelId: 'p1',
+        senderId: 'sender-1',
+        driverId: 'driver-1',
+        driverName: 'Fahad',
+        route: 'Riyadh → Dammam',
+      );
+      final body = n['body'] as String;
+      expect(body, contains('cancelled the trip'));
+      expect(body, contains('back in the open pool'));
+      expect(body, contains('cancel the request'));
+      expect(body, contains('Riyadh → Dammam'));
     });
   });
 }
