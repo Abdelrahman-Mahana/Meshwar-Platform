@@ -318,7 +318,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               isAr ? 'الرحلات والطرود' : 'Trips & Parcels',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.title(color: AppColors.navy).copyWith(fontSize: 17.5),
+                              style: AppTypography.sectionTitle(),
                             ),
                             if (showSubtitle)
                               Text(
@@ -327,7 +327,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                     : 'Shared seats & parcels on active routes',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.bodySecondary(color: AppColors.textSecondary,).copyWith(fontSize: 12.5),
+                                style: AppTypography.cardBody(),
                               ),
                           ],
                         ),
@@ -1648,12 +1648,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         isAr ? '$fromCity ← $toCity' : '$fromCity → $toCity',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          height: 1.25,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                       const SizedBox(height: 5),
                       Wrap(
@@ -1722,17 +1717,13 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   children: [
                     Text(
                       '${ad.priceOrBudget} ${isAr ? 'ر.س' : 'SAR'}',
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: AppTypography.cardPrice(),
                     ),
                     Text(
                       ad.priceTagLabel(isAr),
                       style: AppTypography.label(
                         color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 11, fontWeight: FontWeight.w500),
+                      ),
                     ),
                   ],
                 ),
