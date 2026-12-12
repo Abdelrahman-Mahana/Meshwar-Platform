@@ -83,9 +83,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         isAr ? 'ابدأ المحادثة...' : 'Start conversation...',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTypography.bodySecondary(
-          color: AppColors.textSecondary,
-        ).copyWith(fontSize: 13),
+        style: AppTypography.cardBody(),
       );
     }
 
@@ -120,10 +118,9 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
               displayLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.bodySecondary(
+              style: AppTypography.cardBody(
                 color: isUnread ? AppColors.navy : AppColors.textSecondary,
               ).copyWith(
-                fontSize: 13,
                 fontWeight: isUnread ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
@@ -136,10 +133,9 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
       raw,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: AppTypography.bodySecondary(
+      style: AppTypography.cardBody(
         color: isUnread ? AppColors.navy : AppColors.textSecondary,
       ).copyWith(
-        fontSize: 13,
         fontWeight: isUnread ? FontWeight.w600 : FontWeight.w400,
       ),
     );
@@ -169,10 +165,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
           label,
           style: AppTypography.label(
             color: selected ? Colors.white : AppColors.navy,
-          ).copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
+          ).copyWith(fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -590,10 +583,6 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                                         style:
                                                             AppTypography.label(
                                                           color: _accentTeal,
-                                                        ).copyWith(
-                                                          fontSize: 11.5,
-                                                          fontWeight:
-                                                              FontWeight.w600,
                                                         ),
                                                       ),
                                                     ],
