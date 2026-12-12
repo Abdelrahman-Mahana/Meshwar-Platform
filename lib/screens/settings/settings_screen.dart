@@ -236,7 +236,7 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               isAr ? 'تسجيل الخروج' : 'Log Out',
-              style: AppTypography.title().copyWith(fontSize: 18),
+              style: AppTypography.title(),
             ),
           ],
         ),
@@ -306,7 +306,7 @@ class SettingsScreen extends StatelessWidget {
         ),
         title: Text(
           isAr ? 'الإعدادات' : 'Settings',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.navy),
@@ -523,11 +523,11 @@ class SettingsScreen extends StatelessWidget {
                     secondary: _buildSwitchIconBox(Icons.notifications_active_outlined),
                     title: Text(
                       isAr ? 'تنبيهات الرحلات' : 'Ride Alerts',
-                      style: AppTypography.body(color: AppColors.navy).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: AppTypography.rowTitle(),
                     ),
                     subtitle: Text(
                       isAr ? 'إشعارات مواعيد الرحلات وتأكيد الحجز وتذكير السفر' : 'Departure reminders & booking confirmations',
-                      style: AppTypography.label(color: AppColors.textSecondary).copyWith(fontSize: 11.5),
+                      style: AppTypography.label(color: AppColors.textSecondary),
                     ),
                   ),
                   _buildIndentedDivider(),
@@ -538,11 +538,11 @@ class SettingsScreen extends StatelessWidget {
                     secondary: _buildSwitchIconBox(Icons.inventory_2_outlined),
                     title: Text(
                       isAr ? 'تحديثات الشحن والطرود' : 'Parcel Shipping Updates',
-                      style: AppTypography.body(color: AppColors.navy).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: AppTypography.rowTitle(),
                     ),
                     subtitle: Text(
                       isAr ? 'إشعارات كود الاستلام ولحظات حركة الطرد حتى التسليم' : 'Pickup OTP & parcel transit milestones',
-                      style: AppTypography.label(color: AppColors.textSecondary).copyWith(fontSize: 11.5),
+                      style: AppTypography.label(color: AppColors.textSecondary),
                     ),
                   ),
                   _buildIndentedDivider(),
@@ -553,11 +553,11 @@ class SettingsScreen extends StatelessWidget {
                     secondary: _buildSwitchIconBox(Icons.radar_rounded),
                     title: Text(
                       isAr ? 'عروض اللوحة المجتمعية القريبة' : 'Community Board Near Me',
-                      style: AppTypography.body(color: AppColors.navy).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: AppTypography.rowTitle(),
                     ),
                     subtitle: Text(
                       isAr ? 'تنبيه فوري عند نشر طلب مشوار أو طرد في نطاق 50 كم' : 'Alerts when a request is posted within 50 km',
-                      style: AppTypography.label(color: AppColors.textSecondary).copyWith(fontSize: 11.5),
+                      style: AppTypography.label(color: AppColors.textSecondary),
                     ),
                   ),
                   _buildIndentedDivider(),
@@ -991,7 +991,7 @@ class SettingsScreen extends StatelessWidget {
       ),
       subtitle: Text(
         subtitle,
-        style: AppTypography.label(color: AppColors.textSecondary).copyWith(fontSize: 11.5),
+        style: AppTypography.label(color: AppColors.textSecondary),
       ),
       trailing: trailing,
       onTap: onTap,

@@ -280,6 +280,25 @@ class AppTypography {
         height: 1.3,
       );
 
+  /// The title of a row in a settings or account list — 14px / w600, 13 on a
+  /// small phone.
+  static TextStyle rowTitle({
+    Color color = AppColors.navy,
+    TypeDensity density = TypeDensity.regular,
+  }) =>
+      _cairo(
+        fontSize: _sizeForDensity(
+          density,
+          ultraCompact: 13,
+          compact: 14,
+          regular: 14,
+          wide: 14,
+        ),
+        fontWeight: FontWeight.w600,
+        color: color,
+        height: 1.35,
+      );
+
   /// Primary CTA button text — 15px / w700
   static TextStyle button({Color color = Colors.white}) => _cairo(
         fontSize: 15,
