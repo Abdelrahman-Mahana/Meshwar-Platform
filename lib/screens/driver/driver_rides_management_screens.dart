@@ -996,11 +996,8 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                         : 'Computed Earnings: $formattedMonthly SAR',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.body(color: AppColors.navy)
-                                        .copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14.5,
-                                    ),
+                                    style: AppTypography.cardMoney(
+                                        color: AppColors.navy),
                                   ),
                                   Text(
                                     isAr
@@ -1053,12 +1050,10 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                     : 'Upcoming (${upcomingRides.length})',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.label(
-                                  color:
-                                      _isUpcoming ? Colors.white : AppColors.navy,
-                                ).copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
+                                style: AppTypography.cardMeta(
+                                  color: _isUpcoming
+                                      ? Colors.white
+                                      : AppColors.navy,
                                 ),
                               ),
                             ),
