@@ -189,7 +189,7 @@ class _DateTimePickerSheetState extends State<DateTimePickerSheet> {
                   const SizedBox(height: AppDimens.space24),
 
                   // Time Slots Selection
-                  Text(isAr ? 'الوقت المفضل للتحرك' : 'Preferred Departure Time', style: AppTypography.title().copyWith(fontSize: 18)),
+                  Text(isAr ? 'الوقت المفضل للتحرك' : 'Preferred Departure Time', style: AppTypography.title()),
                   const SizedBox(height: AppDimens.space12),
                   Wrap(
                     spacing: 8,
