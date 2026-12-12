@@ -827,11 +827,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
       avatar: Icon(icon, size: 14, color: AppColors.cobalt),
       label: Text(
         label,
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-          color: AppColors.navy,
-        ),
+        style: AppTypography.tileCaption(color: AppColors.navy),
       ),
       backgroundColor: AppColors.slateBg,
       side: const BorderSide(color: AppColors.slateBorder, width: 0.9),
