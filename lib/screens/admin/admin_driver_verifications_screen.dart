@@ -252,10 +252,7 @@ class _AdminDriverVerificationsScreenState
                                       ),
                                       Text(
                                         '${req.governorate} · ${isAr ? 'الهوية' : 'ID'} ${req.qidMasked}',
-                                        style: TextStyle(
-                                          color: t.textSecondary,
-                                          fontSize: 11,
-                                        ),
+                                        style: AppTypography.tileCaption(color: t.textSecondary),
                                       ),
                                     ],
                                   ),
@@ -269,10 +266,7 @@ class _AdminDriverVerificationsScreenState
                             const SizedBox(height: 8),
                             Text(
                               '${req.carModel} · ${req.carPlate}',
-                              style: TextStyle(
-                                color: t.textSecondary,
-                                fontSize: 12,
-                              ),
+                              style: AppTypography.bodySmall(color: t.textSecondary),
                             ),
                             const SizedBox(height: 8),
                             Align(
@@ -318,10 +312,10 @@ class _AdminDriverVerificationsScreenState
         ),
         child: Text(
           label,
-          style: TextStyle(
+          style: AppTypography.segmentLabel(
+            selected: isSelected,
+            density: TypeDensity.ultraCompact,
             color: isSelected ? Colors.white : t.textPrimary,
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-            fontSize: 13,
           ),
         ),
       ),
@@ -346,18 +340,14 @@ class _AdminDriverVerificationsScreenState
           const SizedBox(height: 14),
           Text(
             isAr ? 'لا توجد طلبات بانتظار المراجعة' : 'No Pending Requests',
-            style: TextStyle(
-              color: t.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-            ),
+            style: AppTypography.cardTitle(color: t.textPrimary),
           ),
           const SizedBox(height: 6),
           Text(
             isAr
                 ? 'تمت مراجعة جميع الطلبات وهي جاهزة.'
                 : 'All driver requests have been processed.',
-            style: TextStyle(color: t.textSecondary, fontSize: 12),
+            style: AppTypography.bodySmall(color: t.textSecondary),
           ),
         ],
       ),
@@ -508,11 +498,7 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                           isAr
                               ? 'تم قبول السائق. وصله إشعار'
                               : 'Driver approved. Notification sent.',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.teal,
-                            fontSize: 13,
-                          ),
+                          style: AppTypography.cardMeta(color: t.accentTeal),
                         ),
                       ),
                     ],
@@ -523,8 +509,7 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                   Expanded(
                     child: Text(
                       isAr ? 'مراجعة: ${r.driverName}' : 'Review: ${r.driverName}',
-                      style: AppTypography.title(color: t.textPrimary)
-                          .copyWith(fontSize: 18),
+                      style: AppTypography.title(color: t.textPrimary),
                     ),
                   ),
                   IconButton(
@@ -549,11 +534,7 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                   ),
                   Text(
                     isAr ? '$uploadedCount / 6 مرفوعة' : '$uploadedCount / 6 uploaded',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: uploadedCount > 0 ? t.accentTeal : AppColors.coral,
-                    ),
+                    style: AppTypography.label(color: uploadedCount > 0 ? t.accentTeal : t.accentCoral),
                   ),
                 ],
               ),
@@ -663,11 +644,7 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                   ),
                   child: Text(
                     _submitError!,
-                    style: const TextStyle(
-                      color: AppColors.coral,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                    ),
+                    style: AppTypography.label(color: t.accentCoral),
                   ),
                 ),
               ],
@@ -780,16 +757,12 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(color: t.textSecondary, fontSize: 13)),
+        Text(label, style: AppTypography.cardBody(color: t.textSecondary)),
         Flexible(
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-              color: t.textPrimary,
-            ),
+            style: AppTypography.cardMeta(color: t.textPrimary),
           ),
         ),
       ],
