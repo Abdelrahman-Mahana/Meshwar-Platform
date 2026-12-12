@@ -2361,8 +2361,8 @@ class _MainNavShellState extends State<MainNavShell> {
                 booking.status == BookingStatus.confirmed ||
                         booking.status == BookingStatus.active ||
                         booking.status == BookingStatus.completed
-                    ? (isAr ? 'مقعد محجوز' : 'Booked Seat')
-                    : (isAr ? 'طلب حجز مقعد' : 'Seat Booking Request'),
+                    ? (isAr ? 'حجز مقعد' : 'Seat booking')
+                    : (isAr ? 'طلب مقعد' : 'Seat request'),
               ),
               MashwarBadge(
                 type: badgeType,
@@ -2846,9 +2846,9 @@ class _MainNavShellState extends State<MainNavShell> {
                     _buildActivityCategoryTag(
                       isPublished
                           ? (isAr
-                              ? 'رحلتي المنشورة (كابتن)'
-                              : 'My Published Trip')
-                          : (isAr ? 'مقعد محجوز' : 'Booked Seat'),
+                              ? 'رحلة منشورة (كابتن)'
+                              : 'Published trip')
+                          : (isAr ? 'حجز مقعد' : 'Seat booking'),
                     ),
                     statusBadge,
                   ],
@@ -3139,22 +3139,22 @@ class _MainNavShellState extends State<MainNavShell> {
     if (isCarrier) {
       if (isDisputedParcel) {
         roleCategoryLabel =
-            isAr ? 'شحنة قيد المراجعة (ناقل)' : 'Parcel Under Review';
+            isAr ? 'شحنة قيد المراجعة' : 'Parcel under review';
       } else if (isDeclinedOrCancelledOrExpired) {
         roleCategoryLabel =
-            isAr ? 'طلب طرد (بصفتك ناقلاً)' : 'Parcel Request (Carrier)';
+            isAr ? 'طلب طرد (ناقل)' : 'Parcel request';
       } else if (isDelivered) {
         roleCategoryLabel =
-            isAr ? 'طرد تم توصيله (ناقل)' : 'Delivered Parcel';
+            isAr ? 'طرد تم توصيله' : 'Delivered parcel';
       } else if (parcel.status == ParcelStatusStep.requested) {
         roleCategoryLabel =
-            isAr ? 'طلب طرد وارد لك (ناقل)' : 'Incoming Parcel Request';
+            isAr ? 'طلب طرد وارد (ناقل)' : 'Incoming parcel request';
       } else {
         roleCategoryLabel =
-            isAr ? 'طرد قيد النقل (بصفتك ناقلاً)' : 'Carrying Parcel';
+            isAr ? 'طرد قيد النقل (ناقل)' : 'Carrying parcel';
       }
     } else {
-      roleCategoryLabel = isAr ? 'طرد أرسلته' : 'Sent Parcel';
+      roleCategoryLabel = isAr ? 'طرد مرسل' : 'Sent parcel';
     }
 
     String parcelStatusLabel;
@@ -3713,8 +3713,8 @@ class _MainNavShellState extends State<MainNavShell> {
                   children: [
                     _buildActivityCategoryTag(
                       isAuthor
-                          ? (isAr ? 'إعلاني المنشور' : 'My Posted Ad')
-                          : (isAr ? 'عرض مرسل مني' : 'My Sent Offer'),
+                          ? (isAr ? 'إعلان منشور' : 'Posted ad')
+                          : (isAr ? 'عرض مرسل' : 'Sent offer'),
                     ),
                     Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,
@@ -3987,10 +3987,10 @@ class _MainNavShellState extends State<MainNavShell> {
                     req.status == WorkRequestStatus.inTransit)));
 
     final roleCategoryLabel = isMyReq
-        ? (isAr ? 'طلب توريد خاص بي' : 'My Supply Request')
+        ? (isAr ? 'طلب توريد' : 'Supply request')
         : (isAssignedRunner
-            ? (isAr ? 'مهمة توريد مسندة إليك' : 'Assigned Supply Job')
-            : (isAr ? 'عرض توريد مرسل مني' : 'My Supply Offer'));
+            ? (isAr ? 'مهمة توريد مسندة' : 'مهمة توريد مسندة')
+            : (isAr ? 'عرض توريد مرسل' : 'Supply offer'));
 
     Widget statusBadge;
     if (isExpiredUnassigned &&
