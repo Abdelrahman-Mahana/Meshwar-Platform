@@ -86,10 +86,7 @@ class MyAlertsScreen extends StatelessWidget {
                     // From City
                     Text(
                       isAr ? 'من مدينة' : 'From City',
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -156,10 +153,7 @@ class MyAlertsScreen extends StatelessWidget {
                     // To City
                     Text(
                       isAr ? 'إلى مدينة' : 'To City',
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -226,10 +220,7 @@ class MyAlertsScreen extends StatelessWidget {
                     // Preferred Time
                     Text(
                       isAr ? 'الموعد المفضل' : 'Preferred Time',
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -248,10 +239,7 @@ class MyAlertsScreen extends StatelessWidget {
                     // Alert Category
                     Text(
                       isAr ? 'نوع التنبيه' : 'Alert Type',
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -481,11 +469,9 @@ class MyAlertsScreen extends StatelessWidget {
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
-                                                  style: AppTypography.bodySecondary(
-                                                    color: alert.isExpiredAt()
+                                                  style: AppTypography.cardBody(color: alert.isExpiredAt()
                                                         ? AppColors.textSecondary
-                                                        : AppColors.navy,
-                                                  ).copyWith(fontSize: 13),
+                                                        : AppColors.navy),
                                                 ),
                                               ],
                                             ),
@@ -594,16 +580,10 @@ class MyAlertsScreen extends StatelessWidget {
                                                             : (isAr
                                                                 ? 'بانتظار رحلة مطابقة'
                                                                 : 'Watching route'),
-                                                        style: AppTypography.label(
-                                                          color: matchCount > 0
+                                                        style: AppTypography.tileCaption(color: matchCount > 0
                                                               ? AppColors.teal
                                                               : AppColors
-                                                                  .textSecondary,
-                                                        ).copyWith(
-                                                          fontSize: 11,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                        ),
+                                                                  .textSecondary),
                                                       ),
                                                     ),
                                                   ),
