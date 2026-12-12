@@ -1445,6 +1445,43 @@ class MashwarWorksiteStatusStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A request nobody has offered on yet has no progress to draw: six dots
+    // with the first one filled reads as one step of six done, when in fact
+    // nothing has happened. Say what is happening instead.
+    if (status == WorkRequestStatus.open) {
+      return Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 10 : 12,
+          vertical: compact ? 8 : 10,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.slateBg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.slateBorder),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.hourglass_top_rounded,
+              size: compact ? 15 : 17,
+              color: AppColors.textSecondary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                isAr
+                    ? 'بانتظار أول عرض من الموردين القريبين من موقعك'
+                    : 'Waiting for the first offer from suppliers near your worksite',
+                style: AppTypography.label(
+                  color: AppColors.textSecondary,
+                ).copyWith(fontWeight: FontWeight.w600, height: 1.35),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     if (status == WorkRequestStatus.cancelled ||
         status == WorkRequestStatus.disputed) {
       final isCancelled = status == WorkRequestStatus.cancelled;

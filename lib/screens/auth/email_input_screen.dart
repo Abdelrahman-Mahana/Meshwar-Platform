@@ -346,7 +346,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           : (isAr
                               ? 'تسجيل الدخول بالبريد الإلكتروني'
                               : 'Sign In with Email'),
-                      style: AppTypography.largeTitle().copyWith(fontSize: 22),
+                      style: AppTypography.largeTitle(),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -398,11 +398,9 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                                 child: Center(
                                   child: Text(
                                     isAr ? 'تسجيل الدخول' : 'Sign In',
-                                    style: AppTypography.label(
-                                      color: !_isRegister
+                                    style: AppTypography.cardBody(color: !_isRegister
                                           ? Colors.white
-                                          : AppColors.textSecondary,
-                                    ).copyWith(fontSize: 13),
+                                          : AppColors.textSecondary),
                                   ),
                                 ),
                               ),
@@ -431,11 +429,9 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                                 child: Center(
                                   child: Text(
                                     isAr ? 'إنشاء حساب' : 'Create Account',
-                                    style: AppTypography.label(
-                                      color: _isRegister
+                                    style: AppTypography.cardBody(color: _isRegister
                                           ? Colors.white
-                                          : AppColors.textSecondary,
-                                    ).copyWith(fontSize: 13),
+                                          : AppColors.textSecondary),
                                   ),
                                 ),
                               ),
@@ -905,8 +901,7 @@ class _ForgotPasswordBottomSheetState
                   Expanded(
                     child: Text(
                       isAr ? 'استعادة كلمة المرور' : 'Reset Password',
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+                      style: AppTypography.title(color: AppColors.navy),
                     ),
                   ),
                   IconButton(

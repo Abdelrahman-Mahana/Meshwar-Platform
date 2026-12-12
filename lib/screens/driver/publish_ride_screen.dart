@@ -413,7 +413,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
             Expanded(
               child: Text(
                 isAr ? 'مطلوب توثيق الهوية والمركبة' : 'Verification Required',
-                style: AppTypography.title().copyWith(fontSize: 16),
+                style: AppTypography.title(),
               ),
             ),
           ],
@@ -688,10 +688,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 isAr ? 'انشر رحلتك للمسافرين والطرود' : 'Publish Traveler Trip',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.title(),
               ),
             ),
           ],
@@ -848,11 +845,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                             isAr
                                 ? 'مطلوب توثيق الهوية (National ID) قبل نشر الرحلة'
                                 : 'Driver KYC Verification Required',
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: AppTypography.cardMeta(color: AppColors.navy),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -895,8 +888,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                     icon: const Icon(Icons.badge_outlined, size: 16),
                     label: Text(
                       isAr ? 'توثيق الهوية الآن' : 'Verify National ID Now',
-                      style: AppTypography.label(color: Colors.white)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.label(color: Colors.white),
                     ),
                   ),
                 ),
@@ -945,10 +937,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
             children: [
               Text(
                 isAr ? 'خط سير الرحلة' : 'Trip Corridor',
-                style: AppTypography.title().copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.title(),
               ),
               const SizedBox(height: 12),
               Container(
@@ -1081,10 +1070,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
             children: [
               Text(
                 isAr ? 'موعد التحرك والمرونة' : 'Departure Schedule',
-                style: AppTypography.title().copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.title(),
               ),
               const SizedBox(height: 10),
               InkWell(
@@ -1120,8 +1106,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                       ),
                       Text(
                         isAr ? 'تغيير' : 'Edit',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w700),
+                        style: AppTypography.label(color: AppColors.navy),
                       ),
                     ],
                   ),
@@ -1152,10 +1137,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
               const SizedBox(height: 14),
               Text(
                 isAr ? 'مرونة وقت الانطلاق' : 'Departure Flexibility',
-                style: AppTypography.label(color: AppColors.navy).copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.cardMeta(color: AppColors.navy),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -1254,10 +1236,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                       isAr
                           ? 'المقاعد الشاغرة ومساهمة المقعد'
                           : 'Empty Seats & Seat Contribution',
-                      style: AppTypography.title().copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.title(),
                     ),
                   ),
                 ],
@@ -1265,10 +1244,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
               const SizedBox(height: 14),
               Text(
                 isAr ? 'عدد المقاعد المتاحة (1 إلى 6)' : 'Available Seats (1–6)',
-                style: AppTypography.label(color: AppColors.navy).copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.cardMeta(color: AppColors.navy),
               ),
               const SizedBox(height: 8),
               Row(
@@ -1379,21 +1355,13 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                           isAr
                               ? 'وصّل طرداً أو طلباً خفيفاً في طريقك'
                               : 'Carry Parcels / Items Along Your Route',
-                          style: AppTypography.title().copyWith(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppTypography.cardTitle(),
                         ),
                         Text(
                           isAr
                               ? 'استفد من مساحة سيارتك بتوصيل أمانة مفحوصة ومؤمّنة بكود OTP'
                               : 'Earn extra along your drive with OTP-verified light parcels',
-                          style: AppTypography.bodySmall(
-                            color: AppColors.textSecondary,
-                          ).copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: AppTypography.bodySmall(color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -1415,10 +1383,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   isAr
                       ? 'أقصى حجم طرد يمكنك استيعابه'
                       : 'Maximum Package Size Accepted',
-                  style: AppTypography.label(color: AppColors.navy).copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.cardMeta(color: AppColors.navy),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -1521,10 +1486,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 const SizedBox(height: 14),
                 Text(
                   isAr ? 'سعة الأمتعة والطرود' : 'Cargo Weight Capacity',
-                  style: AppTypography.label(color: AppColors.navy).copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.cardMeta(color: AppColors.navy),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -1582,10 +1544,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
             children: [
               Text(
                 isAr ? 'تفضيلات الحجز وملاحظات المسار' : 'Booking Preferences',
-                style: AppTypography.title().copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.title(),
               ),
               const SizedBox(height: 8),
               Container(
@@ -1628,9 +1587,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                             isAr
                                 ? 'تصل طلبات المقاعد والطرود قيد الانتظار حتى توافق عليها يدوياً'
                                 : 'All seat and parcel requests stay pending until you explicitly approve them',
-                            style: AppTypography.bodySmall(
-                              color: AppColors.textSecondary,
-                            ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                            style: AppTypography.bodySmall(color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -1641,10 +1598,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
               const SizedBox(height: 14),
               Text(
                 isAr ? 'أقصى انحراف مقبول' : 'Maximum Detour Tolerance',
-                style: AppTypography.label(color: AppColors.navy).copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.cardMeta(color: AppColors.navy),
               ),
               const SizedBox(height: 6),
               Wrap(
@@ -1683,9 +1637,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                     isAr
                         ? 'حصر حجز المقاعد على المسافرات الموثقات'
                         : 'Restrict passenger seat bookings to verified women',
-                    style: AppTypography.bodySmall(
-                      color: AppColors.textSecondary,
-                    ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                    style: AppTypography.bodySmall(color: AppColors.textSecondary),
                   ),
                 ),
               ],
@@ -1727,10 +1679,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   const SizedBox(width: 8),
                   Text(
                     isAr ? 'ملخص رحلتك الجاهزة للنشر' : 'Live Trip Summary',
-                    style: AppTypography.title().copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.title(),
                   ),
                 ],
               ),
@@ -1804,10 +1753,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                           isAr
                               ? 'تقدير الأرباح المجمّعة للرحلة'
                               : 'Combined Trip Earnings Preview',
-                          style: AppTypography.title().copyWith(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppTypography.cardTitle(),
                         ),
                         Text(
                           _acceptParcels
@@ -1817,9 +1763,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                               : (isAr
                                   ? '$_seatsCount مقاعد × ${_formatQarValue(parsedSeatPrice)} ر.س (بدون طرود)'
                                   : '$_seatsCount seats × ${_formatQarValue(parsedSeatPrice)} SAR (seats only)'),
-                          style: AppTypography.bodySecondary().copyWith(
-                            fontSize: 12,
-                          ),
+                          style: AppTypography.bodySmall(),
                         ),
                       ],
                     ),
@@ -1845,20 +1789,14 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                         children: [
                           Text(
                             isAr ? 'إجمالي العائد' : 'Gross Earnings',
-                            style: AppTypography.label(
-                              color: AppColors.textSecondary,
-                            ).copyWith(fontSize: 11.5),
+                            style: AppTypography.tileCaption(color: AppColors.textSecondary),
                           ),
                           const SizedBox(height: 3),
                           Text(
                             isAr
                                 ? '${_formatQarValue(earningsPreview.grossEarningsQar)} ر.س'
                                 : '${_formatQarValue(earningsPreview.grossEarningsQar)} SAR',
-                            style: AppTypography.title(color: AppColors.navy)
-                                .copyWith(
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: AppTypography.sectionTitle(color: AppColors.navy),
                           ),
                         ],
                       ),
@@ -1883,22 +1821,14 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                         children: [
                           Text(
                             isAr ? 'صافي ربحك المتوقع' : 'Net After Fees',
-                            style: AppTypography.label(color: AppColors.teal)
-                                .copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.tileCaption(color: AppColors.teal),
                           ),
                           const SizedBox(height: 3),
                           Text(
                             isAr
                                 ? '${_formatQarValue(earningsPreview.netEarningsQar)} ر.س'
                                 : '${_formatQarValue(earningsPreview.netEarningsQar)} SAR',
-                            style: AppTypography.title(color: AppColors.teal)
-                                .copyWith(
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: AppTypography.sectionTitle(color: AppColors.teal),
                           ),
                         ],
                       ),
@@ -1911,8 +1841,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 isAr
                     ? 'بعد رسوم المنصة (${_acceptParcels ? "11% مقاعد · 18% طرود" : "11% مقاعد"} = ${_formatQarValue(earningsPreview.platformFeeQar)} ر.س)'
                     : 'After platform fees (${_acceptParcels ? "11% seats · 18% parcels" : "11% seats"} = ${_formatQarValue(earningsPreview.platformFeeQar)} SAR)',
-                style: AppTypography.label(color: AppColors.textSecondary)
-                    .copyWith(fontSize: 11),
+                style: AppTypography.tileCaption(color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -1957,7 +1886,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                       const SizedBox(height: 18),
                       Text(
                         isAr ? 'تم نشر رحلتك بنجاح!' : 'Trip Published Live!',
-                        style: AppTypography.largeTitle().copyWith(fontSize: 22),
+                        style: AppTypography.largeTitle(),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
@@ -2036,15 +1965,11 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 children: [
                   Text(
                     label,
-                    style: AppTypography.label(color: AppColors.textSecondary)
-                        .copyWith(fontSize: 10.5),
+                    style: AppTypography.tileCaption(color: AppColors.textSecondary),
                   ),
                   Text(
                     city,
-                    style: AppTypography.body().copyWith(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14.5,
-                    ),
+                    style: AppTypography.cardMoney(),
                   ),
                 ],
               ),

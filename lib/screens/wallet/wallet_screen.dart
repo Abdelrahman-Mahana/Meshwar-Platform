@@ -82,10 +82,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     const SizedBox(height: AppDimens.space16),
                     Text(
                       isAr ? 'قناة التحويل' : 'Transfer Channel',
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -113,12 +110,7 @@ class _WalletScreenState extends State<WalletScreen> {
                             ),
                             child: Text(
                               ch.$2,
-                              style: AppTypography.label(
-                                color: isSel ? Colors.white : AppColors.navy,
-                              ).copyWith(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12,
-                              ),
+                              style: AppTypography.label(color: isSel ? Colors.white : AppColors.navy),
                             ),
                           ),
                         );
@@ -195,9 +187,7 @@ class _WalletScreenState extends State<WalletScreen> {
                         ),
                         child: Text(
                           errorText!,
-                          style: AppTypography.label(color: AppColors.danger).copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTypography.label(color: AppColors.danger),
                         ),
                       ),
                     ],
@@ -386,12 +376,7 @@ class _WalletScreenState extends State<WalletScreen> {
                                   fit: BoxFit.scaleDown,
                                   child: Text(
                                     '$amount ${isAr ? 'ر.س' : 'SAR'}',
-                                    style: AppTypography.label(
-                                      color: isSel ? Colors.white : AppColors.navy,
-                                    ).copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13,
-                                    ),
+                                    style: AppTypography.cardMeta(color: isSel ? Colors.white : AppColors.navy),
                                   ),
                                 ),
                               ),
@@ -439,10 +424,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     // Interactive Payment Method selector inside sheet
                     Text(
                       isAr ? 'طريقة الدفع' : 'Payment Method',
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
+                      style: AppTypography.cardMeta(color: AppColors.navy),
                     ),
                     const SizedBox(height: 8),
                     ...channels.map((ch) {
@@ -478,12 +460,8 @@ class _WalletScreenState extends State<WalletScreen> {
                                 Expanded(
                                   child: Text(
                                     ch.$3,
-                                    style: AppTypography.body(color: AppColors.navy)
-                                        .copyWith(
-                                      fontWeight: isSel
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      fontSize: 13.5,
+                                    style: AppTypography.cardBody(
+                                      color: AppColors.navy,
                                     ),
                                   ),
                                 ),
@@ -602,7 +580,7 @@ class _WalletScreenState extends State<WalletScreen> {
         ),
         title: Text(
           isAr ? 'محفظة مشوار' : 'MASHWAR Wallet',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.navy),
@@ -640,9 +618,7 @@ class _WalletScreenState extends State<WalletScreen> {
                                   isAr ? 'الرصيد المتاح' : 'Available Balance',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.bodySecondary(
-                                    color: Colors.white70,
-                                  ).copyWith(fontSize: 13),
+                                  style: AppTypography.cardBody(color: Colors.white70),
                                 ),
                               ),
                             ],
@@ -672,10 +648,7 @@ class _WalletScreenState extends State<WalletScreen> {
                               const SizedBox(width: 4),
                               Text(
                                 isAr ? 'آمن ومشفر' : 'Encrypted',
-                                style: AppTypography.label(color: Colors.white).copyWith(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: AppTypography.tileCaption(color: Colors.white),
                               ),
                             ],
                           ),
@@ -694,18 +667,12 @@ class _WalletScreenState extends State<WalletScreen> {
                           Text(
                             user.walletBalance.toStringAsFixed(2),
                             key: const ValueKey('wallet_balance_value'),
-                            style: AppTypography.largeTitle(color: Colors.white).copyWith(
-                              fontSize: 30,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: AppTypography.heroTitle(color: Colors.white),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             isAr ? 'ريال سعودي' : 'SAR',
-                            style: AppTypography.body(color: Colors.white70).copyWith(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.body(color: Colors.white70),
                           ),
                         ],
                       ),
@@ -728,10 +695,7 @@ class _WalletScreenState extends State<WalletScreen> {
                             icon: const Icon(Icons.add_rounded, size: 19),
                             label: Text(
                               isAr ? 'شحن رصيد' : 'Deposit',
-                              style: AppTypography.label(color: AppColors.navy).copyWith(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13.5,
-                              ),
+                              style: AppTypography.cardMeta(color: AppColors.navy),
                             ),
                             onPressed: () => _showAddFundsSheet(context),
                           ),
@@ -754,10 +718,7 @@ class _WalletScreenState extends State<WalletScreen> {
                             icon: const Icon(Icons.arrow_downward_rounded, size: 18),
                             label: Text(
                               isAr ? 'سحب رصيد' : 'Withdraw',
-                              style: AppTypography.label(color: Colors.white).copyWith(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13.5,
-                              ),
+                              style: AppTypography.cardMeta(color: Colors.white),
                             ),
                             onPressed: () => _showWithdrawSheet(context),
                           ),
@@ -809,19 +770,13 @@ class _WalletScreenState extends State<WalletScreen> {
                               isAr
                                   ? 'التسوية المباشرة والشفافة'
                                   : 'Direct & Transparent Settlement',
-                              style: AppTypography.body(color: AppColors.navy).copyWith(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.rowTitle(color: AppColors.navy),
                             ),
                             Text(
                               isAr
                                   ? 'بدون أرصدة محجوزة'
                                   : 'ZERO FROZEN BALANCES',
-                              style: AppTypography.label(color: AppColors.teal).copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.tileCaption(color: AppColors.teal),
                             ),
                           ],
                         ),
@@ -833,7 +788,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     isAr
                         ? 'تتم التسويات مباشرة بين الأعضاء نقداً عند التسليم أو عبر التحويل البنكي المباشر، مع توثيق الفاتورة ورمز الأمان OTP — دون احتجاز أي أرصدة مجمّدة.'
                         : 'Payments settle directly between members via cash on handover or direct bank transfer, backed by purchase receipts and handover OTP — with zero frozen balances.',
-                    style: AppTypography.bodySecondary().copyWith(fontSize: 12),
+                    style: AppTypography.bodySmall(),
                   ),
                   const SizedBox(height: 10),
                   Wrap(
@@ -852,10 +807,7 @@ class _WalletScreenState extends State<WalletScreen> {
                         ),
                         child: Text(
                           isAr ? 'نقداً عند التسليم' : 'Cash on Handover',
-                          style: AppTypography.label(color: AppColors.navy).copyWith(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTypography.tileCaption(color: AppColors.navy),
                         ),
                       ),
                       Container(
@@ -870,10 +822,7 @@ class _WalletScreenState extends State<WalletScreen> {
                         ),
                         child: Text(
                           isAr ? 'تحويل بنكي مباشر' : 'Direct Bank Transfer',
-                          style: AppTypography.label(color: AppColors.navy).copyWith(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTypography.tileCaption(color: AppColors.navy),
                         ),
                       ),
                       Container(
@@ -890,10 +839,7 @@ class _WalletScreenState extends State<WalletScreen> {
                         ),
                         child: Text(
                           isAr ? 'توثيق بـ OTP والفاتورة' : 'OTP & Receipt Verified',
-                          style: AppTypography.label(color: AppColors.teal).copyWith(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTypography.tileCaption(color: AppColors.teal),
                         ),
                       ),
                     ],
@@ -909,10 +855,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
                   child: Text(
                     isAr ? 'طرق الدفع المدعومة' : 'Supported Payment Methods',
-                    style: AppTypography.label(color: AppColors.textSecondary).copyWith(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.label(color: AppColors.textSecondary),
                   ),
                 ),
                 Material(
@@ -1001,10 +944,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
                   child: Text(
                     isAr ? 'سجل العمليات الأخير' : 'Recent Transactions',
-                    style: AppTypography.label(color: AppColors.textSecondary).copyWith(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.label(color: AppColors.textSecondary),
                   ),
                 ),
                 Material(
@@ -1105,24 +1045,17 @@ class _WalletScreenState extends State<WalletScreen> {
                               ),
                               title: Text(
                                 title,
-                                style: AppTypography.body(color: AppColors.navy).copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13.5,
-                                ),
+                                style: AppTypography.cardMeta(color: AppColors.navy),
                               ),
                               subtitle: Text(
                                 date,
-                                style: AppTypography.label(color: AppColors.textSecondary)
-                                    .copyWith(fontSize: 11.5),
+                                style: AppTypography.tileCaption(
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                               trailing: Text(
                                 amountLabel,
-                                style: AppTypography.body(
-                                  color: isPositive ? AppColors.teal : AppColors.navy,
-                                ).copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14,
-                                ),
+                                style: AppTypography.rowTitle(color: isPositive ? AppColors.teal : AppColors.navy),
                               ),
                             );
                           },
@@ -1217,16 +1150,11 @@ class _WalletScreenState extends State<WalletScreen> {
       ),
       title: Text(
         title,
-        style: AppTypography.body(color: AppColors.navy).copyWith(
-          fontWeight: FontWeight.w600,
-          fontSize: 13.5,
-        ),
+        style: AppTypography.cardMeta(color: AppColors.navy),
       ),
       subtitle: Text(
         subtitle,
-        style: AppTypography.label(color: AppColors.textSecondary).copyWith(
-          fontSize: 11.5,
-        ),
+        style: AppTypography.tileCaption(color: AppColors.textSecondary),
       ),
       trailing: isDefault
           ? Container(
@@ -1238,10 +1166,7 @@ class _WalletScreenState extends State<WalletScreen> {
               ),
               child: Text(
                 isAr ? 'أساسي' : 'Default',
-                style: AppTypography.label(color: AppColors.teal).copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.tileCaption(color: AppColors.teal),
               ),
             )
           : const Icon(

@@ -83,9 +83,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         isAr ? 'ابدأ المحادثة...' : 'Start conversation...',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTypography.bodySecondary(
-          color: AppColors.textSecondary,
-        ).copyWith(fontSize: 13),
+        style: AppTypography.cardBody(),
       );
     }
 
@@ -120,10 +118,9 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
               displayLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.bodySecondary(
+              style: AppTypography.cardBody(
                 color: isUnread ? AppColors.navy : AppColors.textSecondary,
               ).copyWith(
-                fontSize: 13,
                 fontWeight: isUnread ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
@@ -136,10 +133,9 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
       raw,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: AppTypography.bodySecondary(
+      style: AppTypography.cardBody(
         color: isUnread ? AppColors.navy : AppColors.textSecondary,
       ).copyWith(
-        fontSize: 13,
         fontWeight: isUnread ? FontWeight.w600 : FontWeight.w400,
       ),
     );
@@ -167,12 +163,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         ),
         child: Text(
           label,
-          style: AppTypography.label(
-            color: selected ? Colors.white : AppColors.navy,
-          ).copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTypography.label(color: selected ? Colors.white : AppColors.navy),
         ),
       ),
     );
@@ -318,8 +309,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                       hintText: isAr
                                           ? 'ابحث بالاسم أو المسار أو الرسالة...'
                                           : 'Search by name, route, or message...',
-                                      hintStyle: AppTypography.bodySecondary()
-                                          .copyWith(fontSize: 13),
+                                      hintStyle: AppTypography.cardBody(),
                                       prefixIcon: const Icon(
                                         Icons.search_rounded,
                                         color: AppColors.textSecondary,
@@ -405,11 +395,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                                 : (isAr
                                                     ? 'لا توجد نتائج مطابقة للبحث'
                                                     : 'No matching conversations'),
-                                            style: AppTypography.body(
-                                              color: AppColors.navy,
-                                            ).copyWith(
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                            style: AppTypography.body(color: AppColors.navy),
                                           ),
                                         ],
                                       ),
@@ -590,10 +576,6 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                                         style:
                                                             AppTypography.label(
                                                           color: _accentTeal,
-                                                        ).copyWith(
-                                                          fontSize: 11.5,
-                                                          fontWeight:
-                                                              FontWeight.w600,
                                                         ),
                                                       ),
                                                     ],
@@ -706,8 +688,8 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
               const SizedBox(height: 6),
               Text(
                 isAr
-                    ? 'ستظهر هنا رسائلك المباشرة مع السائقين وأصحاب الطلبات والمزودين بشكل فوري.'
-                    : 'Your direct chats with travelers, requesters, and providers appear here in real time.',
+                    ? 'تُفتح المحادثة هنا بعد تأكيد مقعد أو الاتفاق على مهمة.'
+                    : 'A chat opens here once a seat or a job is agreed.',
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySecondary().copyWith(
                   fontSize: 13,

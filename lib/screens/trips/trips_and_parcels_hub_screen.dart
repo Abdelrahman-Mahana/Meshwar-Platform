@@ -318,11 +318,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               isAr ? 'الرحلات والطرود' : 'Trips & Parcels',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.title(color: AppColors.navy)
-                                  .copyWith(
-                                fontSize: 17.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.sectionTitle(),
                             ),
                             if (showSubtitle)
                               Text(
@@ -331,12 +327,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                     : 'Shared seats & parcels on active routes',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.bodySecondary(
-                                  color: AppColors.textSecondary,
-                                ).copyWith(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: AppTypography.cardBody(),
                               ),
                           ],
                         ),
@@ -433,11 +424,29 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           ),
                           const SizedBox(height: 10),
 
-                          // Quick Contextual Filter Chips
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
+                          // Quick Contextual Filter Chips. The row is wider
+                          // than a phone, so the trailing edge fades out
+                          // instead of ending a chip mid-word.
+                          ShaderMask(
+                            shaderCallback: (rect) => LinearGradient(
+                              begin: isAr
+                                  ? Alignment.centerRight
+                                  : Alignment.centerLeft,
+                              end: isAr
+                                  ? Alignment.centerLeft
+                                  : Alignment.centerRight,
+                              colors: const [
+                                Colors.white,
+                                Colors.white,
+                                Colors.transparent,
+                              ],
+                              stops: const [0.0, 0.94, 1.0],
+                            ).createShader(rect),
+                            blendMode: BlendMode.dstIn,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
                                 _buildParcelsFilterChip(rides, isAr),
                                 const SizedBox(width: 8),
                                 if (_tabIndex == 0) ...[
@@ -487,8 +496,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                     onTap: () =>
                                         setState(() => _requestFilter = 2),
                                   ),
+                                  ],
+                                  const SizedBox(width: 20),
                                 ],
-                              ],
+                              ),
                             ),
                           ),
                         ],
@@ -749,12 +760,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         children: [
                           Text(
                             isAr ? 'من أين' : 'From',
-                            style: AppTypography.label(
-                              color: AppColors.textSecondary,
-                            ).copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.tileCaption(color: AppColors.textSecondary),
                           ),
                           Text(
                             activeFrom.isNotEmpty
@@ -835,17 +841,12 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         children: [
                           Text(
                             isAr ? 'إلى أين' : 'To',
-                            style: AppTypography.label(
-                              color: AppColors.textSecondary,
-                            ).copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.tileCaption(color: AppColors.textSecondary),
                           ),
                           Text(
                             activeTo.isNotEmpty
                                 ? context.trCity(activeTo)
-                                : (isAr ? 'كل الوجهات' : 'Any destination'),
+                                : (isAr ? 'أي مدينة' : 'Any city'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.body().copyWith(
@@ -962,7 +963,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
               isSelected: _tabIndex == 1,
               accentColor: const Color(0xFF0D9488),
               icon: Icons.alt_route_rounded,
-              label: isAr ? 'طلبات وطرق' : 'Requests & Routes',
+              label: isAr ? 'الطلبات' : 'Requests',
               count: requestsCount,
               onTap: () => setState(() => _tabIndex = 1),
             ),
@@ -1103,24 +1104,14 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         isAr ? '$fromCity ← $toCity' : '$fromCity → $toCity',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          height: 1.25,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         '${ride.pickupPoint} · ${ride.dropoffPoint}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySecondary(
-                          color: AppColors.textSecondary,
-                        ).copyWith(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: AppTypography.cardBody(),
                       ),
                     ],
                   ),
@@ -1131,17 +1122,13 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   children: [
                     Text(
                       '${ride.pricePerSeat} ${isAr ? 'ر.س' : 'SAR'}',
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: AppTypography.cardPrice(),
                     ),
                     Text(
                       isAr ? 'للمقعد' : 'per seat',
                       style: AppTypography.label(
                         color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 11, fontWeight: FontWeight.w500),
+                      ),
                     ),
                   ],
                 ),
@@ -1167,7 +1154,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label(
                         color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ),
                 ],
@@ -1323,11 +1310,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               ride.driverName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.body(color: AppColors.navy)
-                                  .copyWith(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.rowTitle(color: AppColors.navy),
                             ),
                           ),
                           if (ride.isVerified) ...[
@@ -1350,11 +1333,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           const SizedBox(width: 2),
                           Text(
                             '${ride.driverRating}',
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.label(color: AppColors.navy),
                           ),
                           const SizedBox(width: 5),
                           Flexible(
@@ -1362,12 +1341,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               '· ${ride.driverCar}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.bodySecondary(
-                                color: AppColors.textSecondary,
-                              ).copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
+                              style: AppTypography.bodySmall(color: AppColors.textSecondary),
                             ),
                           ),
                         ],
@@ -1670,12 +1644,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         isAr ? '$fromCity ← $toCity' : '$fromCity → $toCity',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          height: 1.25,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                       const SizedBox(height: 5),
                       Wrap(
@@ -1726,12 +1695,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                   ad.timeText,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.label(
-                                    color: AppColors.textSecondary,
-                                  ).copyWith(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: AppTypography.label(color: AppColors.textSecondary,),
                                 ),
                               ),
                             ],
@@ -1749,17 +1713,13 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   children: [
                     Text(
                       '${ad.priceOrBudget} ${isAr ? 'ر.س' : 'SAR'}',
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: AppTypography.cardPrice(),
                     ),
                     Text(
                       ad.priceTagLabel(isAr),
                       style: AppTypography.label(
                         color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 11, fontWeight: FontWeight.w500),
+                      ),
                     ),
                   ],
                 ),
@@ -1771,13 +1731,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                 ad.description,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySecondary(
-                  color: AppColors.textSecondary,
-                ).copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  height: 1.4,
-                ),
+                style: AppTypography.bodySecondary(color: AppColors.textSecondary,).copyWith(fontSize: 13, height: 1.4),
               ),
             ],
             const SizedBox(height: 12),
@@ -1807,11 +1761,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               ad.authorName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.body(color: AppColors.navy)
-                                  .copyWith(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.cardMeta(color: AppColors.navy),
                             ),
                           ),
                           if (ad.isVerified) ...[
@@ -1828,12 +1778,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         '${context.trDate(ad.timeAgo)} · ★ ${ad.authorRating}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.label(
-                          color: AppColors.textSecondary,
-                        ).copyWith(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: AppTypography.tileCaption(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -1942,21 +1887,13 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: AppTypography.title(color: AppColors.navy).copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppTypography.title(color: AppColors.navy),
           ),
           const SizedBox(height: 6),
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: AppTypography.bodySecondary(
-              color: AppColors.textSecondary,
-            ).copyWith(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTypography.bodySecondary(color: AppColors.textSecondary,),
           ),
           const SizedBox(height: 18),
           FilledButton(
@@ -2147,21 +2084,12 @@ class _ComposerOptionTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                  ),
+                  style: AppTypography.body(color: AppColors.navy),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: AppTypography.bodySecondary(
-                    color: AppColors.textSecondary,
-                  ).copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    height: 1.35,
-                  ),
+                  style: AppTypography.bodySecondary(color: AppColors.textSecondary,).copyWith(fontSize: 13, height: 1.35),
                 ),
               ],
             ),

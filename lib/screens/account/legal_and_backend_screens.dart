@@ -44,10 +44,7 @@ class LegalComplianceScreen extends StatelessWidget {
               isAr
                   ? 'الشروط القانونية والامتثال التنظيمي'
                   : 'Legal Terms & Regulatory Compliance',
-              style: AppTypography.title().copyWith(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppTypography.cardPrice(),
             ),
             backgroundColor: Colors.white,
             elevation: 0,
@@ -224,8 +221,7 @@ class LegalComplianceScreen extends StatelessWidget {
                       isAr
                           ? 'الإفصاح التنظيمي وحدود المرحلة التجريبية'
                           : 'Regulatory Disclosure & Pilot Scope Boundaries',
-                      style: AppTypography.title(color: AppColors.teal)
-                          .copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+                      style: AppTypography.cardTitle(color: AppColors.teal),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -315,10 +311,7 @@ class LegalComplianceScreen extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: AppTypography.title().copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                       const SizedBox(height: 2),
                       Text(

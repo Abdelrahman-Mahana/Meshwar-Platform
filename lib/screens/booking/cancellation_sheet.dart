@@ -66,8 +66,12 @@ class _CancellationSheetState extends State<CancellationSheet> {
     final resolvedReason = _selectedReason == _otherReasonAr
         ? _customReasonController.text.trim()
         : _selectedReason;
+    // Tag the reason so the history card can tell "the passenger withdrew"
+    // apart from "the driver refused". The chip text alone carries no
+    // machine-readable signal, so every self-cancellation used to be
+    // labelled as a decline in My Activity.
     Provider.of<RidesProvider?>(context, listen: false)
-        ?.cancelBooking(reason: resolvedReason);
+        ?.cancelBooking(reason: 'passenger_cancelled:$resolvedReason');
     setState(() {
       _customReasonError = null;
       _isCancelled = true;

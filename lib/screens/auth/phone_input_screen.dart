@@ -314,8 +314,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
                   const SizedBox(width: 6),
                   Text(
                     '+966',
-                    style: AppTypography.body(color: AppColors.navy)
-                        .copyWith(fontWeight: FontWeight.w700, fontSize: 14),
+                    style: AppTypography.cardMeta(color: AppColors.navy),
                   ),
                 ],
               ),
@@ -336,11 +335,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
                 textInputAction: TextInputAction.done,
                 maxLength: 9,
                 onSubmitted: (_) => _handleSubmit(isAr),
-                style: AppTypography.body(color: AppColors.navy).copyWith(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                ),
+                style: AppTypography.cardPrice(color: AppColors.navy).copyWith(letterSpacing: 1.2),
                 decoration: InputDecoration(
                   counterText: '',
                   hintText: '55 234 5678',

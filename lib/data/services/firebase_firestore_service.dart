@@ -168,13 +168,21 @@ class WorksiteRepositoryException implements Exception {
           details: details,
         );
       case 'permission-denied':
+        // The platform message here is "Missing or insufficient permissions.",
+        // which reads like a crash to whoever is holding the phone. Keep the
+        // technical text in details for support, and show a sentence a person
+        // can act on.
         return WorksiteRepositoryException(
           code: 'permission-denied',
-          messageAr: 'ليس لديك صلاحية لتنفيذ هذا الإجراء.',
-          messageEn: detailMsg?.isNotEmpty == true
-              ? detailMsg!
-              : 'Permission denied for this operation.',
-          details: details,
+          messageAr:
+              'تعذّر تحميل هذه البيانات من حسابك الحالي. حدّث الصفحة، وإن تكرر الأمر تواصل مع الدعم.',
+          messageEn:
+              'We could not load this data for your account. Refresh the page, and contact support if it keeps happening.',
+          details: {
+            ...?details,
+            if (detailMsg != null && detailMsg.isNotEmpty)
+              'rawMessage': detailMsg,
+          },
         );
       case 'invalid-argument':
         return WorksiteRepositoryException(
