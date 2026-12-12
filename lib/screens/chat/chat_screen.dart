@@ -941,12 +941,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         const SizedBox(width: 4),
                         Text(
                           isAr ? 'معاودة الاتصال' : 'Call Back',
-                          style: AppTypography.label(
-                            color: accentColor,
-                          ).copyWith(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppTypography.tileCaption(color: accentColor),
                         ),
                       ],
                     ),
@@ -1155,21 +1150,14 @@ class _ChatScreenState extends State<ChatScreen> {
                     fileName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.label(
-                      color: isMe ? Colors.white : AppColors.navy,
-                    ).copyWith(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.label(color: isMe ? Colors.white : AppColors.navy),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     sizeText.isNotEmpty
                         ? '${meta.extLabel} · $sizeText'
                         : meta.extLabel,
-                    style: AppTypography.label(
-                      color: isMe ? Colors.white70 : AppColors.textSecondary,
-                    ).copyWith(fontSize: 11),
+                    style: AppTypography.tileCaption(color: isMe ? Colors.white70 : AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -1232,18 +1220,14 @@ class _ChatScreenState extends State<ChatScreen> {
                   pending.fileName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label(color: AppColors.navy).copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.cardMeta(color: AppColors.navy),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   pending.isImage
                       ? '${isAr ? 'صورة جاهزة للإرسال' : 'Photo ready to send'} · ${pending.formattedSize}'
                       : '${meta.extLabel} · ${pending.formattedSize}',
-                  style: AppTypography.label(color: AppColors.textSecondary)
-                      .copyWith(fontSize: 11.5),
+                  style: AppTypography.tileCaption(color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -1338,11 +1322,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     widget.driverCar,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.label(color: AppColors.textSecondary)
-                        .copyWith(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: AppTypography.tileCaption(color: AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -1419,11 +1399,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               widget.tripRoute,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.label(color: AppColors.navy)
-                                  .copyWith(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.label(color: AppColors.navy),
                             ),
                           ),
                         ],
@@ -1465,11 +1441,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   Text(
                                     isAr ? 'التسوية و OTP' : 'Handover OTP',
                                     style:
-                                        AppTypography.label(color: _accentTeal)
-                                            .copyWith(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                        AppTypography.tileCaption(color: _accentTeal),
                                   ),
                                 ],
                               ),
@@ -1500,12 +1472,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   const SizedBox(width: 4),
                                   Text(
                                     isAr ? 'مشاركة الموقع' : 'Share Location',
-                                    style: AppTypography.label(
-                                      color: AppColors.navy,
-                                    ).copyWith(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    style: AppTypography.tileCaption(color: AppColors.navy),
                                   ),
                                 ],
                               ),
@@ -1542,12 +1509,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           isAr
                               ? 'أمان مشوار: لا تشارك بياناتك البنكية أو رمز التسليم OTP داخل المحادثة.'
                               : 'Safety notice: Never share bank cards or handover OTP codes in chat.',
-                          style: AppTypography.label(
-                            color: AppColors.textSecondary,
-                          ).copyWith(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: AppTypography.tileCaption(color: AppColors.textSecondary),
                         ),
                       ),
                     ],
@@ -1586,8 +1548,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           },
                           child: Text(
                             isAr ? 'إعادة المحاولة' : 'Retry',
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(fontWeight: FontWeight.w700),
+                            style: AppTypography.label(color: AppColors.navy),
                           ),
                         ),
                       ],
@@ -1646,8 +1607,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                           ? 'نسّق موعد الالتقاء أو شارك الموقع والملفات بسهولة'
                                           : 'Coordinate meetup details, location, or files seamlessly',
                                       textAlign: TextAlign.center,
-                                      style: AppTypography.bodySecondary()
-                                          .copyWith(fontSize: 12.5),
+                                      style: AppTypography.bodySmall(),
                                     ),
                                   ],
                                 ),
@@ -1885,14 +1845,10 @@ class _ChatScreenState extends State<ChatScreen> {
                                                     Text(
                                                       displayTime,
                                                       style:
-                                                          AppTypography.label(
-                                                        color: isMe
+                                                          AppTypography.tileCaption(color: isMe
                                                             ? Colors.white70
                                                             : AppColors
-                                                                .textSecondary,
-                                                      ).copyWith(
-                                                        fontSize: 10.5,
-                                                      ),
+                                                                .textSecondary),
                                                     ),
                                                     if (isMe) ...[
                                                       const SizedBox(width: 4),
@@ -1993,8 +1949,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                     hintText: isAr
                                         ? 'اكتب رسالتك هنا...'
                                         : 'Type your message...',
-                                    hintStyle: AppTypography.bodySecondary()
-                                        .copyWith(fontSize: 13.5),
+                                    hintStyle: AppTypography.cardBody(),
                                     border: InputBorder.none,
                                     enabledBorder: InputBorder.none,
                                     focusedBorder: InputBorder.none,
@@ -2099,10 +2054,7 @@ class _AttachmentOptionTile extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.label(color: AppColors.navy).copyWith(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppTypography.label(color: AppColors.navy),
             ),
           ],
         ),
