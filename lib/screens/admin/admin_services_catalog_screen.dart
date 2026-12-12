@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 import '../../data/models/admin_platform_models.dart';
 import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
@@ -508,18 +509,14 @@ class _AdminServicesCatalogScreenState
                       isAr
                           ? 'محرك إدارة الخدمات الـ ${admin.servicesCatalog.length} والتسعير الديناميكي'
                           : 'Extensible Service Catalog (${admin.servicesCatalog.length} Lines) & Pricing Engine',
-                      style: TextStyle(
-                        color: t.textPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                      ),
+                      style: AppTypography.cardTitle(color: t.textPrimary),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       isAr
                           ? 'تشغيل وإيقاف أي خدمة لحظياً، تعديل نسب العمولات، سقوف الفواتير، وقواعد التسوية المباشرة.'
                           : 'Enable/pause lines live, tune platform commissions, receipt caps, OTP & direct settlement rules.',
-                      style: TextStyle(color: t.textSecondary, fontSize: 12),
+                      style: AppTypography.bodySmall(color: t.textSecondary),
                     ),
                   ],
                 ),
@@ -598,11 +595,11 @@ class _AdminServicesCatalogScreenState
                   width: 300,
                   child: TextField(
                     onChanged: (v) => setState(() => _searchQuery = v),
-                    style: TextStyle(color: t.textPrimary, fontSize: 13),
+                    style: AppTypography.cardBody(color: t.textPrimary),
                     decoration: InputDecoration(
                       isDense: true,
                       hintText: isAr ? 'ابحث باسم الخدمة أو الكود...' : 'Filter service or code...',
-                      hintStyle: TextStyle(color: t.textSecondary, fontSize: 12),
+                      hintStyle: AppTypography.bodySmall(color: t.textSecondary),
                       prefixIcon: Icon(Icons.search_rounded, size: 18, color: t.accentPrimary),
                       filled: true,
                       fillColor: t.surfaceAlt,
@@ -660,11 +657,7 @@ class _AdminServicesCatalogScreenState
                                       isAr ? svc.nameAr : svc.nameEn,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: t.textPrimary,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 14,
-                                      ),
+                                      style: AppTypography.cardTitle(color: t.textPrimary, density: TypeDensity.ultraCompact),
                                     ),
                                     Text(
                                       svc.code,
@@ -716,11 +709,7 @@ class _AdminServicesCatalogScreenState
                             children: [
                               Text(
                                 'SLA: ${svc.slaMinutes} ${isAr ? "د" : "m"} · ${svc.activeOrdersCount} ${isAr ? "نشط" : "active"}',
-                                style: TextStyle(
-                                  color: t.textSecondary,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                style: AppTypography.label(color: t.textSecondary),
                               ),
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
@@ -757,7 +746,7 @@ class _AdminServicesCatalogScreenState
       ),
       child: Text(
         label,
-        style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
+        style: AppTypography.label(color: color),
       ),
     );
   }
