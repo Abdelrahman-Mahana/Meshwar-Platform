@@ -712,16 +712,14 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                     Text(
                       isAr ? '$formattedEarnings ر.س' : '$formattedEarnings SAR',
                       key: const ValueKey('driver_analytics_earnings_value'),
-                      style: AppTypography.largeTitle(color: AppColors.navy).copyWith(
-                        fontSize: 27,
-                      ),
+                      style: AppTypography.largeTitle(),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       isAr
                           ? 'وفّرت نحو ${stats.fuelSavedPercent}% من تكاليف الوقود والتشغيل عبر مشاركة المقاعد والطرود.'
                           : 'Offset ~${stats.fuelSavedPercent}% of fuel & trip costs via shared seats and route parcels.',
-                      style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+                      style: AppTypography.cardBody(),
                     ),
                   ],
                 ),
@@ -782,7 +780,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: AppTypography.title().copyWith(fontSize: 16),
+              style: AppTypography.cardTitle(),
             ),
           ),
           const SizedBox(height: 2),
