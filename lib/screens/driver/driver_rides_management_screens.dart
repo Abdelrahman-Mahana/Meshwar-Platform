@@ -835,6 +835,19 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                   Navigator.of(ctx).pop();
                   final ok =
                       await ridesProvider?.cancelRide(ride.id) ?? true;
+                  // A cancelled trip cannot carry the parcels already booked
+                  // on it: they go back to the open pool instead of sitting in
+                  // Accepted against a trip that no longer exists.
+                  if (ok) {
+                    final parcelsProvider = Provider.of<ParcelsProvider?>(
+                      this.context,
+                      listen: false,
+                    );
+                    await parcelsProvider?.releaseParcelsForRide(
+                      ride.id,
+                      reason: 'trip_cancelled',
+                    );
+                  }
                   if (!mounted) return;
                   if (ok) {
                     setState(() {

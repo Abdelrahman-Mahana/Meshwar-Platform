@@ -993,6 +993,55 @@ class ParcelsProvider extends ChangeNotifier {
     return token;
   }
 
+  /// Parcels a cancelled trip has to release: still attached to [rideId], not
+  /// yet handed to a carrier, not finished and not already cancelled.
+  static List<ParcelModel> parcelsToReleaseForRide(
+    Iterable<ParcelModel> parcels,
+    String rideId,
+  ) {
+    final cleanRide = rideId.trim();
+    if (cleanRide.isEmpty) return const <ParcelModel>[];
+    return parcels
+        .where(
+          (p) =>
+              (p.rideId ?? '').trim() == cleanRide &&
+              !p.isCancelled &&
+              p.status.index < ParcelStatusStep.handedOver.index,
+        )
+        .toList(growable: false);
+  }
+
+  /// Returns every parcel attached to a cancelled trip to the open pool so
+  /// another traveller can carry it. Returns how many moved.
+  Future<int> releaseParcelsForRide(String rideId, {String? reason}) async {
+    final toRelease = parcelsToReleaseForRide(_parcels, rideId);
+    if (toRelease.isEmpty) return 0;
+    for (final parcel in toRelease) {
+      final index = _parcels.indexWhere((p) => p.id == parcel.id);
+      if (index == -1) continue;
+      _parcels[index] = _parcels[index].releasedToPool();
+    }
+    notifyListeners();
+    final repo = AppRepositories.instance.parcels;
+    if (repo is IParcelsReleaseRepository) {
+      final releaser = repo as IParcelsReleaseRepository;
+      for (final parcel in toRelease) {
+        final ok = await releaser.releaseParcelForCancelledRide(
+          parcelId: parcel.id,
+          reason: reason,
+        );
+        if (!ok) {
+          _lastError = (repo is FirebaseParcelsRepository &&
+                  repo.lastError != null)
+              ? repo.lastError
+              : 'Failed to return a parcel to the pool.';
+        }
+      }
+      notifyListeners();
+    }
+    return toRelease.length;
+  }
+
   Future<bool> cancelParcel(String id) async {
     _lastError = null;
     // Keep the parcel (flagged cancelled) so it moves to Past/History for the

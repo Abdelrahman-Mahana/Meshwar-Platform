@@ -14,7 +14,8 @@ class FirebaseParcelsRepository
     implements
         IParcelsRepository,
         IParcelsLiveRepository,
-        IParcelsRideLinkRepository {
+        IParcelsRideLinkRepository,
+        IParcelsReleaseRepository {
   static const String publicTrackingCollection = 'parcel_tracking_public';
 
   final FirebaseFirestore? _injectedFirestore;
@@ -1183,6 +1184,118 @@ class FirebaseParcelsRepository
 
   /// Persists a real `cancelled` status transition on `parcels/{parcelId}` and
   /// notifies the counterparty.
+  /// The notification a sender gets when the trip carrying their parcel is
+  /// cancelled and the parcel goes back to the pool. Kept as a pure builder so
+  /// the wording and the allowed field set can be tested without Firestore.
+  static Map<String, dynamic> buildParcelReleasedNotification({
+    required String parcelId,
+    required String senderId,
+    required String driverId,
+    required String driverName,
+    String? route,
+    DateTime? now,
+  }) {
+    final cleanRoute = (route ?? '').trim();
+    final who = driverName.trim().isEmpty ? 'The traveller' : driverName.trim();
+    return <String, dynamic>{
+      'userId': senderId,
+      'senderId': driverId,
+      'senderName': who,
+      'type': 'parcel',
+      'category': 'parcel',
+      'title': 'Trip cancelled - your parcel is back in the pool',
+      'body': cleanRoute.isEmpty
+          ? '$who cancelled the trip carrying your parcel. It is back in the '
+              'open pool and another traveller can carry it. If you would '
+              'rather not re-send it, you can cancel the request from the '
+              'parcel screen.'
+          : '$who cancelled the trip carrying your parcel ($cleanRoute). It is '
+              'back in the open pool and another traveller can carry it. If you '
+              'would rather not re-send it, you can cancel the request from the '
+              'parcel screen.',
+      'parcelId': parcelId,
+      'isRead': false,
+      'readAt': null,
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+  }
+
+  Future<void> _notifySenderOfRelease({
+    required Map<String, dynamic> data,
+    required String parcelId,
+  }) async {
+    try {
+      final senderId = data['senderId']?.toString().trim() ?? '';
+      final driverId = _currentUser?.uid.trim() ?? '';
+      if (senderId.isEmpty || driverId.isEmpty || senderId == driverId) return;
+      final payload = buildParcelReleasedNotification(
+        parcelId: parcelId,
+        senderId: senderId,
+        driverId: driverId,
+        driverName: data['driverName']?.toString() ?? '',
+        route: data['route']?.toString(),
+      );
+      final notificationId =
+          'pcl_release_${parcelId}_${DateTime.now().millisecondsSinceEpoch}';
+      await _firestore
+          .collection(FirestoreCollections.notifications)
+          .doc(notificationId)
+          .set(payload);
+    } catch (_) {
+      // A notification that fails must never undo a parcel release.
+    }
+  }
+
+  @override
+  Future<bool> releaseParcelForCancelledRide({
+    required String parcelId,
+    String? reason,
+  }) async {
+    _lastError = null;
+    final cleanId = parcelId.trim();
+    if (cleanId.isEmpty) {
+      _lastError = 'Invalid parcelId';
+      return false;
+    }
+    final uid = _currentUser?.uid.trim() ?? '';
+    try {
+      final ref =
+          _firestore.collection(FirestoreCollections.parcels).doc(cleanId);
+      final snap = await ref.get();
+      if (!snap.exists || snap.data() == null) {
+        _lastError = 'Parcel not found';
+        return false;
+      }
+      final data = snap.data()!;
+      final assignedDriverId = data['driverId']?.toString().trim() ?? '';
+      final status = data['status']?.toString().trim() ?? '';
+      if (uid.isEmpty || assignedDriverId != uid) {
+        _lastError =
+            'Only the carrier holding this parcel can return it to the pool.';
+        return false;
+      }
+      if (status == 'delivered' || status == 'cancelled') {
+        _lastError = 'A finished parcel cannot be returned to the pool.';
+        return false;
+      }
+      await ref.update(<String, dynamic>{
+        'driverId': null,
+        'driverName': '',
+        'rideId': null,
+        'status': 'requested',
+        'rawStatus': 'open',
+        'expiresAt': null,
+        'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      });
+      await _notifySenderOfRelease(data: data, parcelId: cleanId);
+      return true;
+    } catch (e) {
+      _lastError = e.toString();
+      return false;
+    }
+  }
+
   Future<bool> cancelParcel(String parcelId) async {
     _lastError = null;
     try {
