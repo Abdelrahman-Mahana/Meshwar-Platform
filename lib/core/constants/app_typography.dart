@@ -4,6 +4,14 @@ import 'app_colors.dart';
 
 /// Enterprise typography scale for MASHWAR (Cairo font family).
 /// Tuned for calm visual rhythm, scannability, and native Arabic/Latin legibility.
+
+/// How much room a role has on screen.
+///
+/// A card on a small phone is not the same size as the same card on a tablet.
+/// The role carries the numbers for each tier, so a call site asks for the
+/// role and the density instead of inventing a font size inline.
+enum TypeDensity { ultraCompact, compact, regular, wide }
+
 class AppTypography {
   AppTypography._();
 
@@ -30,6 +38,25 @@ class AppTypography {
     ).copyWith(
       fontFamilyFallback: arabicFontFallback,
     );
+  }
+
+  static double _sizeForDensity(
+    TypeDensity density, {
+    required double ultraCompact,
+    required double compact,
+    required double regular,
+    required double wide,
+  }) {
+    switch (density) {
+      case TypeDensity.ultraCompact:
+        return ultraCompact;
+      case TypeDensity.compact:
+        return compact;
+      case TypeDensity.regular:
+        return regular;
+      case TypeDensity.wide:
+        return wide;
+    }
   }
 
   /// Display / Hero heading — 25px / w800
@@ -123,6 +150,50 @@ class AppTypography {
         color: color,
         height: 1.2,
       );
+
+  /// Service tile title — 13px / w800, 11.5 on a small phone, 14 on a wide
+  /// layout. A tile is not a card headline: it has to survive three columns
+  /// on a 320-wide screen without clipping.
+  static TextStyle tileTitle({
+    Color color = AppColors.navy,
+    TypeDensity density = TypeDensity.compact,
+  }) =>
+      _cairo(
+        fontSize: _sizeForDensity(
+          density,
+          ultraCompact: 11.5,
+          compact: 13,
+          regular: 13,
+          wide: 14,
+        ),
+        // Cairo is loaded per weight by google_fonts, and a weight applied
+        // afterwards through copyWith does not swap the loaded file. The tile
+        // has always rendered from the w500 file, so keep loading that one and
+        // ask for w800 on top, exactly as the call sites used to.
+        fontWeight: FontWeight.w500,
+        color: color,
+        height: 1.2,
+      ).copyWith(fontWeight: FontWeight.w800);
+
+  /// Service tile caption — 11px / w500, 10 on a small phone.
+  static TextStyle tileCaption({
+    Color color = AppColors.textSecondary,
+    TypeDensity density = TypeDensity.compact,
+  }) =>
+      _cairo(
+        fontSize: _sizeForDensity(
+          density,
+          ultraCompact: 10,
+          compact: 11,
+          regular: 11,
+          wide: 11,
+        ),
+        // Same reason as tileTitle: the caption has always come from the w600
+        // file with the weight adjusted on top.
+        fontWeight: FontWeight.w600,
+        color: color,
+        height: 1.2,
+      ).copyWith(fontWeight: FontWeight.w500);
 
   /// Primary CTA button text — 15px / w700
   static TextStyle button({Color color = Colors.white}) => _cairo(

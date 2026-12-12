@@ -1594,10 +1594,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     // "Supply & Erra..." on a 390-wide phone.
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.body(color: _inkDark).copyWith(
-                      fontSize: isUltraCompact ? 11.5 : (isWide ? 14 : 13),
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
+                    style: AppTypography.tileTitle(
+                      color: _inkDark,
+                      density: isUltraCompact
+                          ? TypeDensity.ultraCompact
+                          : (isWide ? TypeDensity.wide : TypeDensity.compact),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1615,13 +1616,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(
+                      style: AppTypography.tileCaption(
                         color: showSelected ? _tealDeepText : _mutedSlate,
+                        density: isUltraCompact
+                            ? TypeDensity.ultraCompact
+                            : TypeDensity.compact,
                       ).copyWith(
-                        fontSize: isUltraCompact ? 10 : 11,
                         fontWeight:
                             showSelected ? FontWeight.w600 : FontWeight.w500,
-                        height: 1.2,
                       ),
                     ),
                 ],
