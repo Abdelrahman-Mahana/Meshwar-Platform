@@ -776,10 +776,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
         ),
         title: Text(
           isAr ? 'إنشاء طلب توريد موقع' : 'Create Supply Request',
-          style: AppTypography.title().copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTypography.title(),
         ),
       ),
       body: SafeArea(
@@ -960,8 +957,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
           Expanded(
             child: Text(
               message,
-              style: AppTypography.label(color: AppColors.navy)
-                  .copyWith(fontWeight: FontWeight.w700),
+              style: AppTypography.label(color: AppColors.navy),
             ),
           ),
         ],
@@ -994,8 +990,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                       isAr
                           ? 'قوالب تعبئة فورية لمواقع العمل (ضغطة واحدة)'
                           : '1-Tap Worksite Supply Templates',
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700, fontSize: 12.5),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                   ),
                 ],
@@ -1035,23 +1030,13 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                               children: [
                                 Text(
                                   isAr ? tpl.shortLabelAr : tpl.shortLabelEn,
-                                  style: AppTypography.label(
-                                          color: AppColors.navy)
-                                      .copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 11.5,
-                                  ),
+                                  style: AppTypography.tileCaption(color: AppColors.navy),
                                 ),
                                 Text(
                                   isAr
                                       ? '${tpl.estimatedItemsQar}+${tpl.deliveryFeeQar} ر.س'
                                       : '${tpl.estimatedItemsQar}+${tpl.deliveryFeeQar} SAR',
-                                  style: AppTypography.label(
-                                          color: AppColors.teal)
-                                      .copyWith(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: AppTypography.tileCaption(color: AppColors.teal),
                                 ),
                               ],
                             ),
@@ -1336,8 +1321,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                             : (isAr
                                 ? 'رفع صورة مرجعية'
                                 : 'Upload Reference Photo'),
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w700),
+                        style: AppTypography.label(color: AppColors.navy),
                       ),
                     ),
                   ),
@@ -1400,14 +1384,11 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                               _uploadedReferencePhoto!.fileName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.label(color: AppColors.navy)
-                                  .copyWith(fontWeight: FontWeight.w700),
+                              style: AppTypography.label(color: AppColors.navy),
                             ),
                             Text(
                               '${_uploadedReferencePhoto!.formattedSize} · ${_uploadedReferencePhoto!.mimeType}',
-                              style: AppTypography.label(
-                                      color: AppColors.textSecondary)
-                                  .copyWith(fontSize: 11),
+                              style: AppTypography.tileCaption(color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -1440,8 +1421,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                   ),
                   child: Text(
                     _referenceUploadError!,
-                    style: AppTypography.label(color: AppColors.danger)
-                        .copyWith(fontWeight: FontWeight.w700),
+                    style: AppTypography.label(color: AppColors.danger),
                   ),
                 ),
               ],
@@ -1554,10 +1534,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                       const SizedBox(width: 6),
                       Text(
                         isAr ? 'مواقع العمل المحفوظة' : 'Saved Worksites',
-                        style: AppTypography.title().copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15.5,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                     ],
                   ),
@@ -1580,8 +1557,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                         size: 15, color: AppColors.navy),
                     label: Text(
                       isAr ? 'إدارة المواقع' : 'Manage Sites',
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                   ),
                 ],
@@ -1592,9 +1568,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                   isAr
                       ? 'لا توجد مواقع محفوظة بعد. يمكنك إدخال العنوان أدناه أو حفظ مواقعك المتكررة من ملفك.'
                       : 'No saved worksites yet. Enter the delivery address below or save frequent sites in your profile.',
-                  style: AppTypography.bodySmall(
-                    color: AppColors.textSecondary,
-                  ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                  style: AppTypography.bodySmall(color: AppColors.textSecondary),
                 )
               else
                 Wrap(
@@ -1669,11 +1643,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                           ),
                           child: Text(
                             preset,
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.tileCaption(color: AppColors.navy),
                           ),
                         ),
                       ),
@@ -2006,11 +1976,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                             isAr
                                 ? 'ملخص التكلفة وسقف الفاتورة المباشر'
                                 : 'Live SAR Cost & Receipt Cap Breakdown',
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                            ),
+                            style: AppTypography.cardMeta(color: AppColors.navy),
                           ),
                         ),
                       ],
@@ -2066,8 +2032,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                   isAr
                       ? 'إلزام المنفّذ بإرفاق صورة فاتورة الشراء الأصلية'
                       : 'Require original store purchase receipt photo',
-                  style: AppTypography.bodySecondary(color: AppColors.navy)
-                      .copyWith(fontWeight: FontWeight.w700, fontSize: 13.5),
+                  style: AppTypography.cardMeta(color: AppColors.navy),
                 ),
                 value: _requiresPurchaseReceipt,
                 onChanged: (v) => setState(() => _requiresPurchaseReceipt = v),
@@ -2112,9 +2077,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 ),
                 child: Text(
                   AppEnvironment.paymentsEscrowNotice(isArabic: isAr),
-                  style: AppTypography.bodySmall(
-                    color: AppColors.textSecondary,
-                  ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                  style: AppTypography.bodySmall(color: AppColors.textSecondary),
                 ),
               ),
               const SizedBox(height: 14),
@@ -2161,10 +2124,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                       isAr
                           ? 'ملخص المراجعة قبل النشر'
                           : 'Review Before Publishing',
-                      style: AppTypography.title().copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.title(),
                     ),
                   ),
                 ],
@@ -2199,14 +2159,11 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                     isAr
                         ? 'الإجمالي التقديري (مشتريات + توصيل)'
                         : 'Estimated Total (Items + Delivery)',
-                    style: AppTypography.bodySmall(
-                      color: AppColors.textSecondary,
-                    ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                    style: AppTypography.bodySmall(color: AppColors.textSecondary),
                   ),
                   Text(
                     totalPreview.format(isArabic: isAr),
-                    style: AppTypography.title(color: AppColors.teal)
-                        .copyWith(fontSize: 16, fontWeight: FontWeight.w800),
+                    style: AppTypography.sectionTitle(color: AppColors.teal),
                   ),
                 ],
               ),
@@ -2249,17 +2206,12 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 children: [
                   Text(
                     title,
-                    style: AppTypography.body(color: AppColors.navy).copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
+                    style: AppTypography.rowTitle(color: AppColors.navy),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: AppTypography.bodySmall(
-                      color: AppColors.textSecondary,
-                    ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                    style: AppTypography.bodySmall(color: AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -2315,16 +2267,14 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
           width: 96,
           child: Text(
             label,
-            style: AppTypography.bodySmall(color: AppColors.textSecondary)
-                .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+            style: AppTypography.bodySmall(color: AppColors.textSecondary),
           ),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             value,
-            style: AppTypography.bodySecondary(color: AppColors.navy)
-                .copyWith(fontWeight: FontWeight.w700),
+            style: AppTypography.bodySecondary(color: AppColors.navy),
           ),
         ),
       ],
@@ -2346,10 +2296,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
       fillColor: AppColors.slateBg,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      labelStyle: AppTypography.label(color: AppColors.navy).copyWith(
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-      ),
+      labelStyle: AppTypography.cardMeta(color: AppColors.navy),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppDimens.radiusField),
         borderSide: const BorderSide(color: AppColors.slateBorder, width: 1.0),
@@ -2383,8 +2330,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
   Widget _buildFieldLabel(String text) {
     return Text(
       text,
-      style: AppTypography.label(color: AppColors.navy)
-          .copyWith(fontWeight: FontWeight.w700, fontSize: 13),
+      style: AppTypography.cardMeta(color: AppColors.navy),
     );
   }
 }
