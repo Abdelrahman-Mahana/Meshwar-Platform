@@ -313,9 +313,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     textInputAction: TextInputAction.done,
                     onChanged: _filterList,
                     onSubmitted: (_) => _confirmTypedDestination(),
-                    style: AppTypography.body(color: AppColors.navy).copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.body(color: AppColors.navy),
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: AppColors.slateBg,
@@ -411,20 +409,13 @@ class _CitySearchModalState extends State<CitySearchModal> {
                                           : 'Use "$typedQuery" directly',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.body(
-                                        color: AppColors.navy,
-                                      ).copyWith(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 13.5,
-                                      ),
+                                      style: AppTypography.cardMeta(color: AppColors.navy),
                                     ),
                                     Text(
                                       isAr
                                           ? 'تأكيد فوري لأي مدينة أو نقطة التقاء بنقرة واحدة'
                                           : '1-tap confirm custom city or destination',
-                                      style: AppTypography.label(
-                                        color: AppColors.cobalt,
-                                      ).copyWith(fontSize: 11),
+                                      style: AppTypography.tileCaption(color: AppColors.cobalt),
                                     ),
                                   ],
                                 ),
@@ -518,8 +509,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                       ),
                       label: Text(
                         isAr ? 'أخرى (مكان مخصص)' : 'Other (Custom)',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w800),
+                        style: AppTypography.label(color: AppColors.navy),
                       ),
                       backgroundColor: AppColors.tealSurface,
                       side: BorderSide(
@@ -555,8 +545,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     ),
                     title: Text(
                       isAr ? 'استخدم موقعي الحالي' : 'Use Current Location',
-                      style: AppTypography.body()
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.body(),
                     ),
                     subtitle: Text(
                       isAr
@@ -603,8 +592,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     ),
                     title: Text(
                       isAr ? 'اختر على الخريطة' : 'Pick on Map',
-                      style: AppTypography.body()
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.body(),
                     ),
                     subtitle: Text(
                       isAr
@@ -650,8 +638,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     ),
                     title: Text(
                       isAr ? 'نقطة التقاء مخصصة' : 'Custom Meeting Point',
-                      style: AppTypography.body()
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.body(),
                     ),
                     subtitle: Text(
                       isAr
@@ -685,8 +672,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                           : (isAr
                               ? 'نتائج البحث الجغرافي (${_filtered.length})'
                               : 'Matching Locations (${_filtered.length})'),
-                      style: AppTypography.label(color: AppColors.textSecondary)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.label(color: AppColors.textSecondary),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -701,11 +687,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                       const SizedBox(width: 4),
                       Text(
                         isAr ? 'دليل السعودية والخليج' : 'Saudi Arabia & GCC Directory',
-                        style: AppTypography.label(color: AppColors.teal)
-                            .copyWith(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.tileCaption(color: AppColors.teal),
                       ),
                     ],
                   ),
@@ -733,8 +715,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                                   ? 'اضغط لتأكيد "$typedQuery" كوجهة مخصصة'
                                   : 'Tap below to confirm "$typedQuery"',
                               textAlign: TextAlign.center,
-                              style: AppTypography.body(color: AppColors.navy)
-                                  .copyWith(fontWeight: FontWeight.w700),
+                              style: AppTypography.body(color: AppColors.navy),
                             ),
                             const SizedBox(height: 12),
                             MashwarButton(
@@ -790,8 +771,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                             ),
                             title: Text(
                               localizedName,
-                              style: AppTypography.body()
-                                  .copyWith(fontWeight: FontWeight.w700),
+                              style: AppTypography.body(),
                             ),
                             subtitle: Text(
                               '$localizedRegion · $localizedType',
