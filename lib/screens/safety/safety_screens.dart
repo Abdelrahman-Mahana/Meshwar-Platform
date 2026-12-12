@@ -71,7 +71,7 @@ Future<void> _confirmAndCallOperationsSupport(
               isAr
                   ? 'الاتصال بغرفة عمليات وأمان مشوار'
                   : 'Call MASHWAR Safety Operations',
-              style: AppTypography.title().copyWith(fontSize: 16),
+              style: AppTypography.title(),
             ),
           ),
         ],
@@ -298,8 +298,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                       isAr
                           ? 'تكبير خريطة المسار المباشر داخل التطبيق'
                           : 'Open Live Route Map In-App',
-                      style: AppTypography.button(color: AppColors.navy)
-                          .copyWith(fontSize: 14),
+                      style: AppTypography.bodySecondary(color: AppColors.navy),
                     ),
                   ),
 
@@ -330,9 +329,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                                         : (isAr
                                             ? 'الوصول المتوقع 9:40 ص'
                                             : 'ETA around 9:40 AM'),
-                                    style: AppTypography.body(
-                                      color: AppColors.navy,
-                                    ).copyWith(fontWeight: FontWeight.w700),
+                                    style: AppTypography.body(color: AppColors.navy),
                                   ),
                                   Text(
                                     isAr
@@ -373,9 +370,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                                 children: [
                                   Text(
                                     activeRide.driverName,
-                                    style: AppTypography.body(
-                                      color: AppColors.navy,
-                                    ).copyWith(fontWeight: FontWeight.w700),
+                                    style: AppTypography.body(color: AppColors.navy),
                                   ),
                                   Text(
                                     activeRide.driverCar,
@@ -454,8 +449,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                                 isAr
                                     ? 'دعم العمليات والأمان 24/7'
                                     : '24/7 Safety Operations Desk',
-                                style: AppTypography.body(color: AppColors.navy)
-                                    .copyWith(fontWeight: FontWeight.w700),
+                                style: AppTypography.body(color: AppColors.navy),
                               ),
                               Text(
                                 isAr
@@ -812,8 +806,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                     children: [
                       Text(
                         context.trRoute('$_fromCity ← $_toCity'),
-                        style: AppTypography.body(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w700, fontSize: 13.5),
+                        style: AppTypography.cardMeta(color: AppColors.navy),
                       ),
                       Text(
                         _gmapsRouteUrl,
@@ -870,11 +863,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                           isAr
                               ? _contacts[i]['nameAr']!
                               : _contacts[i]['nameEn']!,
-                          style: AppTypography.body(color: AppColors.navy)
-                              .copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                          ),
+                          style: AppTypography.rowTitle(color: AppColors.navy),
                         ),
                         Text(
                           _contacts[i]['phone'] ?? '',
@@ -1015,8 +1004,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                   isAr
                       ? 'إضافة جهة اتصال طوارئ مخصصة'
                       : 'Add Custom Emergency Contact',
-                  style: AppTypography.label(color: AppColors.teal)
-                      .copyWith(fontWeight: FontWeight.w700),
+                  style: AppTypography.label(color: AppColors.teal),
                 ),
               ),
             ),
@@ -1191,8 +1179,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
                 ),
                 child: Text(
                   _dialerFallbackNotice!,
-                  style: AppTypography.label(color: AppColors.danger)
-                      .copyWith(fontWeight: FontWeight.w700),
+                  style: AppTypography.label(color: AppColors.danger),
                 ),
               ),
             ],
@@ -1274,8 +1261,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
               ),
               child: Text(
                 _dialerFallbackNotice!,
-                style: AppTypography.label(color: AppColors.danger)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.label(color: AppColors.danger),
               ),
             ),
           ],
@@ -1371,8 +1357,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
               isAr
                   ? 'عمليات وأمان مشوار · 9200 09911'
                   : 'MASHWAR Safety Ops · 9200 09911',
-              style: AppTypography.button(color: AppColors.navy)
-                  .copyWith(fontSize: 14),
+              style: AppTypography.bodySecondary(color: AppColors.navy),
             ),
           ),
           const SizedBox(height: 8),
@@ -1612,8 +1597,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                             children: [
                               Text(
                                 isAr ? 'ما طبيعة المشكلة؟' : 'What went wrong?',
-                                style: AppTypography.title()
-                                    .copyWith(fontSize: 16),
+                                style: AppTypography.title(),
                               ),
                               const SizedBox(height: 10),
                               for (var i = 0; i < categories.length; i++) ...[
@@ -1661,9 +1645,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                                 isAr
                                     ? 'اشرح ما حدث:'
                                     : 'Describe what happened:',
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
-                                ).copyWith(fontWeight: FontWeight.w700),
+                                style: AppTypography.label(color: AppColors.navy),
                               ),
                               const SizedBox(height: 6),
                               TextField(
@@ -1725,8 +1707,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                             isAr
                                 ? 'اتصال عاجل بعمليات الأمان'
                                 : 'Call Safety Operations Now',
-                            style: AppTypography.button(color: AppColors.navy)
-                                .copyWith(fontSize: 14),
+                            style: AppTypography.bodySecondary(color: AppColors.navy),
                           ),
                         ),
                       ],
@@ -1819,8 +1800,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             children: [
               Text(
                 isAr ? 'الاسم أو صلة القرابة' : 'Name or Relationship',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.label(color: AppColors.navy),
               ),
               const SizedBox(height: 6),
               TextField(
@@ -1846,8 +1826,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
               const SizedBox(height: 12),
               Text(
                 isAr ? 'رقم الهاتف المحمول' : 'Mobile Phone Number',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.label(color: AppColors.navy),
               ),
               const SizedBox(height: 6),
               TextField(
@@ -2041,7 +2020,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                         ? 'لا توجد جهات طوارئ محفوظة بعد'
                                         : 'No emergency contacts saved yet',
                                     textAlign: TextAlign.center,
-                                    style: AppTypography.title().copyWith(fontSize: 16),
+                                    style: AppTypography.title(),
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
@@ -2092,9 +2071,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                         children: [
                                           Text(
                                             c['name']!,
-                                            style: AppTypography.body(
-                                              color: AppColors.navy,
-                                            ).copyWith(fontWeight: FontWeight.w700),
+                                            style: AppTypography.body(color: AppColors.navy),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
