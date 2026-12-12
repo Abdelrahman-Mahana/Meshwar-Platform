@@ -14,7 +14,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
-const PROJECT_ID = 'demo-mashwar-tombstone';
+const PROJECT_ID = 'demo-mashwar-qatar';
 const FIXED_DATE = new Date('2026-12-12T20:00:00.000Z');
 
 const firestoreRules = fs.readFileSync(path.join(REPO_ROOT, 'firestore.rules'), 'utf8');
