@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_typography.dart';
 import '../../../state/admin_provider.dart';
 
 /// Semantic theme tokens supporting both Crisp Enterprise Light & NOC Dark War-Room modes.
@@ -147,11 +148,7 @@ class AdminKpiCard extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: t.textSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: AppTypography.label(color: t.textSecondary),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -176,12 +173,8 @@ class AdminKpiCard extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
                         value,
-                        style: TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w900,
-                          color: t.textPrimary,
-                          letterSpacing: -0.5,
-                        ),
+                        style: AppTypography.heroTitle(color: t.textPrimary)
+                            .copyWith(letterSpacing: -0.5),
                       ),
                     ),
                   ),
@@ -211,11 +204,7 @@ class AdminKpiCard extends StatelessWidget {
                   deltaText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: accentColor,
-                  ),
+                  style: AppTypography.label(color: accentColor),
                 ),
               ),
             ],
@@ -353,15 +342,8 @@ class AdminAdaptiveDataView<T> extends StatelessWidget {
             constraints: BoxConstraints(minWidth: targetW),
             child: DataTable(
               headingRowColor: WidgetStateProperty.all(t.tableHeaderBg),
-              headingTextStyle: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 12,
-                color: t.textPrimary,
-              ),
-              dataTextStyle: TextStyle(
-                fontSize: 13,
-                color: t.textPrimary,
-              ),
+              headingTextStyle: AppTypography.label(color: t.textPrimary),
+              dataTextStyle: AppTypography.cardBody(color: t.textPrimary),
               dataRowMinHeight: 62,
               dataRowMaxHeight: 70,
               columnSpacing: 20,
@@ -424,11 +406,7 @@ class AdminTelemetryLineChart extends StatelessWidget {
                   child: Text(
                     lbl,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: t.textSecondary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppTypography.tileCaption(color: t.textSecondary, density: TypeDensity.ultraCompact),
                   ),
                 ),
               )
@@ -599,13 +577,13 @@ class _AdminCommandPaletteDialogState extends State<AdminCommandPaletteDialog> {
                 child: TextField(
                   controller: _queryController,
                   autofocus: true,
-                  style: TextStyle(color: t.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                  style: AppTypography.rowTitle(color: t.textPrimary),
                   onChanged: (v) => setState(() => _query = v),
                   decoration: InputDecoration(
                     hintText: isAr
                         ? 'ابحث عن شاشة، تسوية #SA، خدمة، محور، أو Flag...'
                         : 'Jump to module, #SA settlement, user, corridor, or flag...',
-                    hintStyle: TextStyle(color: t.textSecondary, fontSize: 13),
+                    hintStyle: AppTypography.cardBody(color: t.textSecondary),
                     prefixIcon: Icon(Icons.search_rounded, color: t.accentPrimary),
                     suffixIcon: IconButton(
                       icon: Icon(Icons.close_rounded, color: t.textSecondary),
@@ -650,24 +628,16 @@ class _AdminCommandPaletteDialogState extends State<AdminCommandPaletteDialog> {
                               ),
                               child: Text(
                                 r.categoryTag,
-                                style: TextStyle(
-                                  color: t.accentTeal,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                                style: AppTypography.tileCaption(color: t.accentTeal, density: TypeDensity.ultraCompact),
                               ),
                             ),
                             title: Text(
                               r.title,
-                              style: TextStyle(
-                                color: t.textPrimary,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                              ),
+                              style: AppTypography.cardMeta(color: t.textPrimary),
                             ),
                             subtitle: Text(
                               r.subtitle,
-                              style: TextStyle(color: t.textSecondary, fontSize: 11),
+                              style: AppTypography.tileCaption(color: t.textSecondary),
                             ),
                             trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: t.textSecondary),
                             onTap: () {
