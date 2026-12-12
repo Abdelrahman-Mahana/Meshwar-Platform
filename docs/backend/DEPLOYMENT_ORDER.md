@@ -84,7 +84,7 @@ There is no provisioning callable in the repository yet. Until there is, run it 
 
 ## Step 5 - Remove the client fallbacks (item 3)
 
-Only after step 3 verifies. The fallback is `SparkWorksiteWriteGateway` in `lib/data/repositories/implementations/firebase/firebase_worksite_repository.dart`: a client-permitted direct write path used when a callable returns `not-found` or `unavailable`. It has about ten call sites in that file (`createRequestAndEvent`, offer submit/withdraw, accept, transition, handover, rating, payment, admin review, moderation).
+Only after step 3 verifies. The fallback is `SparkWorksiteWriteGateway` in `lib/data/repositories/implementations/firebase/firebase_worksite_repository.dart`: a client-permitted direct write path used when a callable returns `not-found` or `unavailable`. Its interface has six methods - `createRequestAndEvent`, `createWorkOffer`, `withdrawWorkOffer`, `updateWorkRequestAndAppendEvent`, `createRating`, `markNotificationReadDoc` - and the repository reaches for it at six places, each one a worksite action that would otherwise be refused.
 
 Remove it, then delete the `failed-precondition` re-query fallbacks in `getOffersForRequest` and `notifications` (they hide a missing index as "working, unsorted"), and turn each callable failure into a visible error in the UI instead of a silent local write.
 
