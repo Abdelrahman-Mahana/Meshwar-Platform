@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 import '../../core/widgets/mashwar_embedded_google_map.dart';
 import '../../core/widgets/mashwar_google_map_panel.dart';
 import '../../core/widgets/qatar_live_map_canvas.dart';
@@ -179,10 +180,10 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
     return isAr ? 'نشط' : 'Active';
   }
 
-  Color _statusColor(String st) {
-    if (st == 'peak') return AppColors.gold;
-    if (st == 'paused') return AppColors.coral;
-    return AppColors.teal;
+  Color _statusColor(String st, AdminThemeTokens t) {
+    if (st == 'peak') return t.isDark ? AppColors.gold : AppColors.goldDark;
+    if (st == 'paused') return t.accentCoral;
+    return t.accentTeal;
   }
 
   @override
@@ -226,14 +227,14 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                       isAr
                           ? 'خريطة المحاور والمناطق النشطة (${admin.corridors.length} محور في السعودية)'
                           : 'Active KSA Corridors & Regions (${admin.corridors.length} Routes)',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 16),
+                      style: AppTypography.cardTitle(color: t.textPrimary),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       isAr
                           ? 'اختر أي محور من الجدول لعرض المسار كاملًا مع الزحمة الحية وتعديل حالة المحور أو معامل التحفيز.'
                           : 'Pick any corridor from the table to inspect its full live traffic route and tune status or boost rules.',
-                      style: TextStyle(color: t.textSecondary, fontSize: 12),
+                      style: AppTypography.bodySmall(color: t.textSecondary),
                     ),
                   ],
                 ),
@@ -268,11 +269,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                           ? 'لا توجد محاور مسجلة بعد — اضغط "إضافة محور جديد" للبدء'
                           : 'No corridors configured yet — click "Add Corridor" to begin',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: t.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
-                      ),
+                      style: AppTypography.rowTitle(color: t.textPrimary),
                     ),
                   ],
                 ),
@@ -293,23 +290,19 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                         Expanded(
                           child: Text(
                             selectedCorridor.routeLabel(isAr),
-                            style: TextStyle(
-                              color: t.textPrimary,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15,
-                            ),
+                            style: AppTypography.cardTitle(color: t.textPrimary),
                           ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: _statusColor(selectedCorridor.status).withValues(alpha: 0.14),
+                            color: _statusColor(selectedCorridor.status, t).withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             _statusLabel(selectedCorridor.status, isAr),
                             style: TextStyle(
-                              color: _statusColor(selectedCorridor.status),
+                              color: _statusColor(selectedCorridor.status, t),
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                             ),
@@ -452,11 +445,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                           isAr
                               ? 'تحفيز المنفذين: ${selectedCorridor.incentiveMultiplier.toStringAsFixed(2)}x'
                               : 'Provider Boost: ${selectedCorridor.incentiveMultiplier.toStringAsFixed(2)}x',
-                          style: TextStyle(
-                            color: t.textPrimary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
+                          style: AppTypography.label(color: t.textPrimary),
                         ),
                         SizedBox(
                           width: 180,
@@ -517,7 +506,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                         DataColumn(label: Text(isAr ? 'معاينة' : 'Inspect')),
                       ],
                       buildRow: (c) {
-                        final col = _statusColor(c.status);
+                        final col = _statusColor(c.status, t);
                         return DataRow(
                           selected: c.id == selectedCorridor.id,
                           cells: [
@@ -529,7 +518,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                                   Text(c.routeLabel(isAr), style: const TextStyle(fontWeight: FontWeight.w700)),
                                   Text(
                                     isAr ? c.municipalityAr : c.municipalityEn,
-                                    style: TextStyle(fontSize: 11, color: t.textSecondary),
+                                    style: AppTypography.tileCaption(color: t.textSecondary),
                                   ),
                                 ],
                               ),
@@ -540,7 +529,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(color: col.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
-                                child: Text(_statusLabel(c.status, isAr), style: TextStyle(color: col, fontSize: 11, fontWeight: FontWeight.bold)),
+                                child: Text(_statusLabel(c.status, isAr), style: AppTypography.label(color: col)),
                               ),
                             ),
                             DataCell(
@@ -553,7 +542,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                         );
                       },
                       buildMobileCard: (ctx, c) {
-                        final col = _statusColor(c.status);
+                        final col = _statusColor(c.status, t);
                         final isSel = c.id == selectedCorridor.id;
                         return InkWell(
                           onTap: () => admin.selectCorridor(c.id),
@@ -578,14 +567,14 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                                     ),
                                     Text(
                                       _statusLabel(c.status, isAr),
-                                      style: TextStyle(color: col, fontSize: 11, fontWeight: FontWeight.bold),
+                                      style: AppTypography.label(color: col),
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
                                   '${isAr ? c.municipalityAr : c.municipalityEn} · ${c.activeProviders} ${isAr ? "منفذ" : "providers"} · ${c.incentiveMultiplier.toStringAsFixed(2)}x',
-                                  style: TextStyle(color: t.textSecondary, fontSize: 11),
+                                  style: AppTypography.tileCaption(color: t.textSecondary),
                                 ),
                               ],
                             ),
