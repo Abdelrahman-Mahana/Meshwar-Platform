@@ -24,6 +24,11 @@ class AppTypography {
     'sans-serif',
   ];
 
+  // Cairo is loaded per weight by google_fonts, and a weight added afterwards
+  // with copyWith does not swap the loaded file: the text renders at the weight
+  // the role loaded, whatever copyWith asked for. A role that wants a heavier
+  // weight has to load it here. Do not add a role that leans on copyWith to
+  // change weight.
   static TextStyle _cairo({
     required double fontSize,
     required FontWeight fontWeight,
@@ -108,7 +113,11 @@ class AppTypography {
         height: 1.32,
       );
 
-  /// Card headline — 15.5px / w800. The one line that names a card: the
+  /// Card headline — 15.5px / w800.
+  ///
+  /// Loads w800 directly, unlike the old call sites, which loaded the w700 file
+  /// and asked for w800 through copyWith and so rendered at w700. Cards are
+  /// heavier on screen now; that is the weight the design asked for. The one line that names a card: the
   /// route, the item, or the person it is about.
   static TextStyle cardTitle({Color color = AppColors.navy}) => _cairo(
         fontSize: 15.5,
