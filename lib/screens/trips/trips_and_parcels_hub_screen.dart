@@ -845,7 +845,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           Text(
                             activeTo.isNotEmpty
                                 ? context.trCity(activeTo)
-                                : (isAr ? 'كل الوجهات' : 'Any destination'),
+                                : (isAr ? 'أي مدينة' : 'Any city'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.body().copyWith(
@@ -962,7 +962,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
               isSelected: _tabIndex == 1,
               accentColor: const Color(0xFF0D9488),
               icon: Icons.alt_route_rounded,
-              label: isAr ? 'طلبات وطرق' : 'Requests & Routes',
+              label: isAr ? 'الطلبات' : 'Requests',
               count: requestsCount,
               onTap: () => setState(() => _tabIndex = 1),
             ),

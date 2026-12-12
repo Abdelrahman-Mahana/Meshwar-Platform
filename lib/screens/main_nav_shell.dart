@@ -4134,6 +4134,11 @@ class _MainNavShellState extends State<MainNavShell> {
           const SizedBox(height: 12),
           Text(
             req.title,
+            // Same headline treatment as the other activity cards: two lines,
+            // then ellipsis, so one long item name cannot push the status
+            // stepper and the buttons off the card.
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: AppTypography.title(color: AppColors.navy).copyWith(
               fontSize: 15.5,
               fontWeight: FontWeight.w800,
