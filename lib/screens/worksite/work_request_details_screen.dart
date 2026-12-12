@@ -1235,14 +1235,6 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             ? req.requesterName
             : (isAr ? 'صاحب الطلب' : 'Requester'));
 
-    final calmSecondaryStyle = OutlinedButton.styleFrom(
-      foregroundColor: AppColors.navy,
-      backgroundColor: Colors.white,
-      side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    );
-
     final calmDangerStyle = OutlinedButton.styleFrom(
       foregroundColor: AppColors.danger,
       backgroundColor: Colors.white,
@@ -1250,6 +1242,32 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     );
+
+    // One primary action per card. The other actions read as links, so the
+    // eye lands on the thing the person came here to do instead of five
+    // buttons of equal weight.
+    final primaryActionStyle = OutlinedButton.styleFrom(
+      foregroundColor: Colors.white,
+      backgroundColor: AppColors.navy,
+      side: const BorderSide(color: AppColors.navy, width: 1.0),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    );
+
+    final quietLinkStyle = TextButton.styleFrom(
+      foregroundColor: AppColors.navy,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      minimumSize: Size.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+
+    final quietDangerStyle = TextButton.styleFrom(
+      foregroundColor: AppColors.danger,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      minimumSize: Size.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -1266,7 +1284,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             // Contextual ChatScreen button (only for requester & assigned runner)
             OutlinedButton.icon(
               key: const ValueKey('details_open_chat_btn'),
-              style: calmSecondaryStyle,
+              style: primaryActionStyle,
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -1297,9 +1315,9 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             // Real OS Phone Call button (tel:) when siteContactPhone is provided
             if (req.siteContactPhone != null &&
                 req.siteContactPhone!.trim().isNotEmpty)
-              OutlinedButton.icon(
+              TextButton.icon(
                 key: const ValueKey('details_call_contact_btn'),
-                style: calmSecondaryStyle,
+                style: quietLinkStyle,
                 onPressed: () => _launchSitePhoneCall(
                   context,
                   req.siteContactPhone!.trim(),
@@ -1316,9 +1334,9 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
           ],
 
           // Real OS Email Support Escalation (mailto:)
-          OutlinedButton.icon(
+          TextButton.icon(
             key: const ValueKey('details_email_support_btn'),
-            style: calmSecondaryStyle,
+            style: quietLinkStyle,
             onPressed: () => _launchSupportEmail(context, req, isAr),
             icon: const Icon(Icons.mail_outline_rounded,
                 size: 16, color: AppColors.navy),
@@ -1331,9 +1349,9 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
 
           // 1-Tap Quick Reorder
           if (isRequester)
-            OutlinedButton.icon(
+            TextButton.icon(
               key: const ValueKey('details_quick_reorder_btn'),
-              style: calmSecondaryStyle,
+              style: quietLinkStyle,
               onPressed: () {
                 final draft = provider.buildReorderDraft(req);
                 Navigator.of(context).push(
@@ -1359,9 +1377,9 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   req.status == WorkRequestStatus.offerReceived ||
                   req.status == WorkRequestStatus.offerSelected ||
                   req.status == WorkRequestStatus.accepted))
-            OutlinedButton.icon(
+            TextButton.icon(
               key: const ValueKey('details_cancel_request_btn'),
-              style: calmDangerStyle,
+              style: quietDangerStyle,
               onPressed: provider.isSubmitting
                   ? null
                   : () => _showCancelRequestSheet(context, provider, req, isAr),

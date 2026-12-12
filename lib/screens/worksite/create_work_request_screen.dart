@@ -2090,8 +2090,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 icon: Icons.payments_outlined,
                 title: PaymentMethod.cashOnDelivery.label(isArabic: isAr),
                 subtitle: isAr
-                    ? 'تسوية نقدية مباشرة عند التسليم والتحقق من الفاتورة بالموقع.'
-                    : 'Settle in SAR cash upon delivery and receipt check at worksite.',
+                    ? 'تدفع للمندوب عند التسليم، بعد ما تراجع الفاتورة.'
+                    : 'You pay on delivery, after you check the receipt.',
               ),
               const SizedBox(height: 8),
               _buildPaymentOptionTile(
@@ -2099,8 +2099,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 icon: Icons.receipt_long_outlined,
                 title: PaymentMethod.bankTransferManual.label(isArabic: isAr),
                 subtitle: isAr
-                    ? 'تحويل بنكي يدوي / سريع مع إرفاق إيصال التحويل للتوثيق.'
-                    : 'Manual bank transfer / mada / Sarie with uploaded transfer proof.',
+                    ? 'تحوّل من بنكك وترفع صورة الإيصال، ونراجعها قبل إغلاق الطلب.'
+                    : 'Transfer from your bank and upload the receipt; we check it before the request closes.',
               ),
               const SizedBox(height: 8),
               Container(
