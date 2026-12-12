@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 import '../../data/api/mashwar_api_client.dart';
 import '../../data/models/admin_platform_models.dart';
 import '../../state/admin_provider.dart';
@@ -270,14 +271,14 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                       isAr
                           ? 'غرفة عمليات DevOps و SRE ومراقبة البنية التحتية'
                           : 'DevOps, SRE Health & Runtime Configuration Cockpit',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 16),
+                      style: AppTypography.cardTitle(color: t.textPrimary),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       isAr
                           ? 'البيئة النشطة: ${admin.activeEnvironment.toUpperCase()} · تبديل الأعلام البرمجية وتصدير الإعدادات مباشرةً'
                           : 'Active Env: ${admin.activeEnvironment.toUpperCase()} · Feature Flags, Telemetry & Disaster Recovery',
-                      style: TextStyle(color: t.textSecondary, fontSize: 12),
+                      style: AppTypography.bodySmall(color: t.textSecondary),
                     ),
                   ],
                 ),
@@ -332,7 +333,9 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                 runSpacing: 14,
                 children: admin.infraServices.map((srv) {
                   final ok = srv.status == 'operational';
-                  final col = ok ? t.accentTeal : AppColors.gold;
+                  final col = ok
+                      ? t.accentTeal
+                      : (t.isDark ? AppColors.gold : AppColors.goldDark);
                   return SizedBox(
                     width: cardW,
                     child: AdminSectionCard(
@@ -353,12 +356,12 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                                   isAr ? srv.nameAr : srv.nameEn,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 13),
+                                  style: AppTypography.tileTitle(color: t.textPrimary),
                                 ),
                               ),
                               Text(
                                 '${srv.uptimePct.toStringAsFixed(2)}%',
-                                style: TextStyle(color: col, fontWeight: FontWeight.w800, fontSize: 12),
+                                style: AppTypography.label(color: col),
                               ),
                             ],
                           ),
@@ -378,7 +381,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                           const SizedBox(height: 6),
                           Text(
                             '${isAr ? "آخر فحص:" : "Checked:"} ${srv.lastChecked}',
-                            style: TextStyle(color: t.textSecondary, fontSize: 10),
+                            style: AppTypography.tileCaption(color: t.textSecondary, density: TypeDensity.ultraCompact),
                           ),
                         ],
                       ),
@@ -400,7 +403,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                   children: [
                     Text(
                       isAr ? 'مؤشر زمن الاستجابة p95 وسرعة الطلبات (API Latency)' : 'API Latency (ms) & Throughput Trend',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 14),
+                      style: AppTypography.cardTitle(color: t.textPrimary, density: TypeDensity.ultraCompact),
                     ),
                     const SizedBox(height: 14),
                     AdminTelemetryLineChart(
@@ -420,7 +423,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                   children: [
                     Text(
                       isAr ? 'سجل طلبات الشبكة والـ REST API الحي' : 'Live REST / Gateway Request Stream',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 14),
+                      style: AppTypography.cardTitle(color: t.textPrimary, density: TypeDensity.ultraCompact),
                     ),
                     const SizedBox(height: 10),
                     for (final log in apiLogs.take(5))
@@ -442,7 +445,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                               ),
                               child: Text(
                                 '${log.statusCode}',
-                                style: TextStyle(color: t.accentTeal, fontSize: 10, fontWeight: FontWeight.bold),
+                                style: AppTypography.label(color: t.accentTeal),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -499,7 +502,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                   children: [
                     Text(
                       isAr ? 'أعلام التشغيل والمفاتيح الفورية (Feature Flags & Kill-Switches)' : 'Runtime Feature Flags & Kill-Switches',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
+                      style: AppTypography.cardTitle(color: t.textPrimary),
                     ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.flag_rounded, size: 16),
@@ -533,7 +536,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                                 children: [
                                   Text(
                                     isAr ? flag.nameAr : flag.nameEn,
-                                    style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 13),
+                                    style: AppTypography.tileTitle(color: t.textPrimary),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
@@ -553,12 +556,12 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                         const SizedBox(height: 4),
                         Text(
                           isAr ? flag.descriptionAr : flag.descriptionEn,
-                          style: TextStyle(color: t.textSecondary, fontSize: 12),
+                          style: AppTypography.bodySmall(color: t.textSecondary),
                         ),
                         if (!flag.isKillSwitch)
                           Row(
                             children: [
-                              Text('${isAr ? "نطاق الإطلاق:" : "Rollout:"} ${flag.rolloutPct}%', style: TextStyle(color: t.textSecondary, fontSize: 11)),
+                              Text('${isAr ? "نطاق الإطلاق:" : "Rollout:"} ${flag.rolloutPct}%', style: AppTypography.tileCaption(color: t.textSecondary)),
                               Expanded(
                                 child: Slider(
                                   value: flag.rolloutPct.toDouble(),
@@ -592,14 +595,14 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                   children: [
                     Text(
                       isAr ? 'تصدير واستيراد تكوين المنصة الكامل (Infrastructure-as-JSON)' : 'Platform Configuration Portability & Recovery',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 14),
+                      style: AppTypography.cardTitle(color: t.textPrimary, density: TypeDensity.ultraCompact),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       isAr
                           ? 'احتفظ بنسخة JSON كاملة لجميع الخدمات والمحاور والأعلام البرمجية والإعدادات لاستعادتها في أي بيئة.'
                           : 'Export, import, or safely reset all services, corridors, flags, and thresholds.',
-                      style: TextStyle(color: t.textSecondary, fontSize: 12),
+                      style: AppTypography.bodySmall(color: t.textSecondary),
                     ),
                   ],
                 ),
@@ -722,7 +725,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: t.border),
       ),
-      child: Text('$label: $val', style: TextStyle(color: t.textPrimary, fontSize: 10, fontWeight: FontWeight.w700)),
+      child: Text('$label: $val', style: AppTypography.label(color: t.textPrimary)),
     );
   }
 }
