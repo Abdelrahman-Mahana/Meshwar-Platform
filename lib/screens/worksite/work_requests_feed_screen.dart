@@ -244,10 +244,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       isAr ? 'طلبات التوريد والمهام' : 'Supply & Task Requests',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: AppColors.navy).copyWith(
-                        fontSize: 17.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.title(color: AppColors.navy),
                     ),
                   ),
                 ],
@@ -325,10 +322,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
         isUltraCompact
             ? (isAr ? 'طلب' : 'New')
             : (isAr ? 'طلب توريد' : 'New Request'),
-        style: AppTypography.label(color: Colors.white).copyWith(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
-        ),
+        style: AppTypography.label(color: Colors.white),
       ),
     );
   }
@@ -367,10 +361,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   key: const ValueKey('feed_search_input'),
                   controller: _searchController,
                   textInputAction: TextInputAction.search,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTypography.cardBody(color: AppColors.navy),
                   decoration: InputDecoration(
                     isDense: true,
                     filled: true,
@@ -380,9 +371,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                     hintText: isAr
                         ? 'ابحث بالعنوان أو المواد أو المنطقة...'
                         : 'Search title, materials, or area...',
-                    hintStyle: AppTypography.bodySecondary(
-                            color: AppColors.textSecondary)
-                        .copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
+                    hintStyle: AppTypography.bodySmall(color: AppColors.textSecondary),
                     prefixIcon: const Icon(
                       Icons.search_rounded,
                       size: 19,
@@ -701,11 +690,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                     onPressed: () => _resetAllFilters(provider),
                     child: Text(
                       isAr ? 'مسح الفلاتر' : 'Clear Filters',
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                   ),
               ],
@@ -876,21 +861,13 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   Text(
                     isAr ? 'تعذّر تحميل الطلبات' : 'Failed to Load Requests',
                     textAlign: TextAlign.center,
-                    style: AppTypography.title(color: AppColors.navy).copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.title(color: AppColors.navy),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     errText,
                     textAlign: TextAlign.center,
-                    style: AppTypography.bodySecondary(
-                      color: AppColors.textSecondary,
-                    ).copyWith(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: AppTypography.cardBody(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 16),
                   MashwarButton(
@@ -932,10 +909,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                         ? 'لا توجد طلبات توريد مطابقة'
                         : 'No Matching Supply Requests',
                     textAlign: TextAlign.center,
-                    style: AppTypography.title(color: AppColors.navy).copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.title(color: AppColors.navy),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -947,12 +921,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                             ? 'انشر أول طلب توريد لموقع عملك وسيظهر للمزودين المعتمدين في السعودية.'
                             : 'Publish a worksite supply request to reach approved providers across Saudi Arabia.'),
                     textAlign: TextAlign.center,
-                    style: AppTypography.bodySecondary(
-                      color: AppColors.textSecondary,
-                    ).copyWith(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: AppTypography.cardBody(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 16),
                   if (hasAnyFilter)
@@ -1118,12 +1087,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       children: [
                         Text(
                           '${catMeta.title(isArabic: isAr)} · $areaLabel',
-                          style: AppTypography.label(
-                            color: AppColors.textSecondary,
-                          ).copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTypography.label(color: AppColors.textSecondary),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -1136,10 +1100,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                           ),
                           child: Text(
                             req.status.label(isArabic: isAr),
-                            style: AppTypography.label(color: sColor).copyWith(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.tileCaption(color: sColor),
                           ),
                         ),
                         if (urgent)
@@ -1162,12 +1123,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                                 const SizedBox(width: 4),
                                 Text(
                                   isAr ? 'عاجل' : 'Urgent',
-                                  style: AppTypography.label(
-                                    color: AppColors.goldDark,
-                                  ).copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 11,
-                                  ),
+                                  style: AppTypography.tileCaption(color: AppColors.goldDark),
                                 ),
                               ],
                             ),
@@ -1180,10 +1136,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               const SizedBox(width: 10),
               Text(
                 req.effectiveTotalMinor.format(isArabic: isAr),
-                style: AppTypography.title(color: AppColors.navy).copyWith(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: AppTypography.cardTitle(color: AppColors.navy),
               ),
             ],
           ),
@@ -1205,10 +1158,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       : '${req.pickupLocation} → ${req.dropoffWorksite}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTypography.cardMeta(color: AppColors.navy),
                 ),
               ),
             ],
@@ -1233,12 +1183,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       _formatDeadline(req, isAr),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(
-                        color: AppColors.textSecondary,
-                      ).copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: AppTypography.bodySmall(color: AppColors.textSecondary),
                     ),
                   ),
                 ],
@@ -1310,10 +1255,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       : (isAr ? 'طالب الخدمة' : 'Requester'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label(color: AppColors.navy).copyWith(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTypography.label(color: AppColors.navy),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1370,10 +1312,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
           const SizedBox(width: 3),
           Text(
             label,
-            style: AppTypography.label(color: color).copyWith(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTypography.tileCaption(color: color),
           ),
         ],
       ),
