@@ -757,9 +757,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     color: _navActiveTeal,
                     fontSize: 12.5,
                   ),
-                  unselectedLabelTextStyle: AppTypography.bodySecondary(
-                    color: _navInactiveSlate,
-                  ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
+                  unselectedLabelTextStyle: AppTypography.bodySecondary(color: _navInactiveSlate,).copyWith(fontSize: 12.5),
                   leading: Padding(
                     padding: EdgeInsets.symmetric(
                       vertical: 20,
@@ -1947,12 +1945,7 @@ class _MainNavShellState extends State<MainNavShell> {
             const SizedBox(width: 6),
             Text(
               label,
-              style: AppTypography.label(
-                color: selected ? Colors.white : AppColors.navy,
-              ).copyWith(
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                fontSize: 12,
-              ),
+              style: AppTypography.label(color: selected ? Colors.white : AppColors.navy,).copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w600),
             ),
           ],
         ),
@@ -2007,10 +2000,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 ? 'لا يوجد سجل مكتمل بعد'
                                 : 'No Completed History Yet'),
                         textAlign: TextAlign.center,
-                        style: AppTypography.title().copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.title().copyWith(fontSize: 16),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -2482,10 +2472,7 @@ class _MainNavShellState extends State<MainNavShell> {
         icon: Icon(icon, size: 15, color: AppColors.navy),
         label: Text(
           label,
-          style: AppTypography.label(color: AppColors.navy).copyWith(
-            fontWeight: FontWeight.w700,
-            fontSize: 12,
-          ),
+          style: AppTypography.label(color: AppColors.navy).copyWith(fontWeight: FontWeight.w700),
         ),
       );
     }
@@ -3298,9 +3285,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       isAr
                           ? 'رموز الاستلام والتسليم مقفلة حتى موافقة الناقل'
                           : 'OTP codes locked until carrier accepts',
-                      style: AppTypography.label(
-                        color: AppColors.textSecondary,
-                      ).copyWith(fontWeight: FontWeight.w600),
+                      style: AppTypography.label(color: AppColors.textSecondary,),
                     ),
                   ),
                 ],
@@ -4317,7 +4302,7 @@ class _MainNavShellState extends State<MainNavShell> {
         ),
         title: Text(
           isAr ? 'حسابي' : 'Account',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(),
         ),
         actions: [
           IconButton(
@@ -4396,11 +4381,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                             displayName,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.title()
-                                                .copyWith(
-                                              fontSize: 17.5,
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                            style: AppTypography.title().copyWith(fontSize: 17.5),
                                           ),
                                         ),
                                         if (isVerifiedIdentity) ...[
@@ -4487,11 +4468,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 child: Text(
                                   isAr ? 'عرض الملف' : 'Profile',
                                   style:
-                                      AppTypography.label(color: AppColors.navy)
-                                          .copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12,
-                                  ),
+                                      AppTypography.label(color: AppColors.navy).copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ),
                             ],
@@ -4906,10 +4883,7 @@ class _MainNavShellState extends State<MainNavShell> {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.title(color: AppColors.navy).copyWith(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTypography.title(color: AppColors.navy).copyWith(fontSize: 16),
         ),
         const SizedBox(height: 2),
         Text(
@@ -5015,7 +4989,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     isAr
                         ? 'الشروط القانونية والإفصاحات التنظيمية'
                         : 'Platform Scope & Legal Disclosures',
-                    style: AppTypography.title().copyWith(fontSize: 18),
+                    style: AppTypography.title(),
                   ),
                   const SizedBox(height: 12),
                   ...notices.map(

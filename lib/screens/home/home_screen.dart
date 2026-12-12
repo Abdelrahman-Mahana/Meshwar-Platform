@@ -1981,10 +1981,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(color: _mutedSlate).copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: AppTypography.label(color: _mutedSlate).copyWith(fontSize: 11),
                     ),
                     Text(
                       value,
@@ -2682,10 +2679,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       Text(
                         '/ $priceUnit',
-                        style: AppTypography.label(color: _mutedSlate).copyWith(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: AppTypography.label(color: _mutedSlate).copyWith(fontSize: 10.5),
                       ),
                     ],
                   ),
@@ -2733,11 +2727,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(width: 6),
                           Text(
                             '${ride.driverRating.toStringAsFixed(1)} ★',
-                            style: AppTypography.label(color: _mutedSlate)
-                                .copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.label(color: _mutedSlate).copyWith(fontSize: 11.5),
                           ),
                         ],
                       ],
@@ -2985,9 +2975,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySmall(color: _mutedSlate).copyWith(
-                    fontSize: 12,
-                  ),
+                  style: AppTypography.bodySmall(color: _mutedSlate),
                 ),
               ],
             ),
@@ -3160,10 +3148,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 8),
             Text(
               '${_activePromoPage + 1} / ${posters.length}',
-              style: AppTypography.label(color: _mutedSlate).copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTypography.label(color: _mutedSlate),
             ),
           ],
         ),
@@ -3630,10 +3615,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 label: Text(
                   isAr ? 'الخريطة' : 'Live Map',
-                  style: AppTypography.label(color: _inkDark).copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.label(color: _inkDark).copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -3704,11 +3686,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           : 'Earn from empty space in your car',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall(color: _tealDeepText)
-                          .copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: AppTypography.bodySmall(color: _tealDeepText).copyWith(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -3851,10 +3829,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: onCompleteStep,
                 child: Text(
                   isAr ? 'إكمال' : 'Complete',
-                  style: AppTypography.label(color: _tealAccent).copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: AppTypography.label(color: _tealAccent).copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
               IconButton(
@@ -4095,8 +4070,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall(color: _mutedSlate)
-                          .copyWith(fontSize: 12),
+                      style: AppTypography.bodySmall(color: _mutedSlate),
                     ),
                   ],
                 ),
@@ -4132,10 +4106,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
                 child: Text(
                   isAr ? 'توثيق الحساب' : 'Verify Account',
-                  style: AppTypography.label(color: Colors.white).copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.label(color: Colors.white).copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               OutlinedButton(
@@ -4161,10 +4132,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
                 child: Text(
                   isAr ? 'بيانات المركبة' : 'Driver Setup',
-                  style: AppTypography.label(color: _inkDark).copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.label(color: _inkDark).copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -4245,8 +4213,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             : 'Publish your route to receive seat & parcel requests',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySmall(color: _mutedSlate)
-                            .copyWith(fontSize: 12),
+                        style: AppTypography.bodySmall(color: _mutedSlate),
                       ),
                     ],
                   ),
@@ -4271,10 +4238,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: onPublishTrip,
                   child: Text(
                     isAr ? 'انشر رحلتك' : 'Publish Your Trip',
-                    style: AppTypography.label(color: Colors.white).copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.label(color: Colors.white).copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -4350,10 +4314,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       : '${nextRide.departureDate} · ${nextRide.departureTime} · ${nextRide.remainingSeats} seats left · ${nextRide.pricePerSeat} SAR/seat',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySmall(color: _mutedSlate).copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTypography.bodySmall(color: _mutedSlate),
                 ),
                 const SizedBox(height: 12),
                 Align(
@@ -4592,10 +4553,7 @@ class _HomeScreenState extends State<HomeScreen> {
           corridorText,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.label(color: _mutedSlate).copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTypography.label(color: _mutedSlate),
         ),
         const SizedBox(height: 10),
         if (opportunities.isEmpty)
@@ -4736,8 +4694,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           item.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodySmall(color: _mutedSlate)
-                              .copyWith(fontSize: 12),
+                          style: AppTypography.bodySmall(color: _mutedSlate),
                         ),
                       ],
                     ),
@@ -4762,10 +4719,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           : detourInfo,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(color: _mutedSlate).copyWith(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: AppTypography.label(color: _mutedSlate).copyWith(fontSize: 11.5),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -4787,10 +4741,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onPressed: handleTap,
                     child: Text(
                       ctaText,
-                      style: AppTypography.label(color: Colors.white).copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: Colors.white).copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                 ],

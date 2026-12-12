@@ -318,11 +318,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               isAr ? 'الرحلات والطرود' : 'Trips & Parcels',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.title(color: AppColors.navy)
-                                  .copyWith(
-                                fontSize: 17.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.title(color: AppColors.navy).copyWith(fontSize: 17.5),
                             ),
                             if (showSubtitle)
                               Text(
@@ -331,12 +327,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                     : 'Shared seats & parcels on active routes',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.bodySecondary(
-                                  color: AppColors.textSecondary,
-                                ).copyWith(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: AppTypography.bodySecondary(color: AppColors.textSecondary,).copyWith(fontSize: 12.5),
                               ),
                           ],
                         ),
@@ -769,12 +760,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         children: [
                           Text(
                             isAr ? 'من أين' : 'From',
-                            style: AppTypography.label(
-                              color: AppColors.textSecondary,
-                            ).copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.label(color: AppColors.textSecondary,).copyWith(fontSize: 11.5),
                           ),
                           Text(
                             activeFrom.isNotEmpty
@@ -855,12 +841,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         children: [
                           Text(
                             isAr ? 'إلى أين' : 'To',
-                            style: AppTypography.label(
-                              color: AppColors.textSecondary,
-                            ).copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.label(color: AppColors.textSecondary,).copyWith(fontSize: 11.5),
                           ),
                           Text(
                             activeTo.isNotEmpty
@@ -1356,11 +1337,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           const SizedBox(width: 2),
                           Text(
                             '${ride.driverRating}',
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.label(color: AppColors.navy).copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(width: 5),
                           Flexible(
@@ -1368,12 +1345,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               '· ${ride.driverCar}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.bodySecondary(
-                                color: AppColors.textSecondary,
-                              ).copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
+                              style: AppTypography.bodySecondary(color: AppColors.textSecondary,).copyWith(fontSize: 12),
                             ),
                           ),
                         ],
@@ -1732,12 +1704,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                   ad.timeText,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.label(
-                                    color: AppColors.textSecondary,
-                                  ).copyWith(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: AppTypography.label(color: AppColors.textSecondary,),
                                 ),
                               ),
                             ],
@@ -1777,13 +1744,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                 ad.description,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySecondary(
-                  color: AppColors.textSecondary,
-                ).copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  height: 1.4,
-                ),
+                style: AppTypography.bodySecondary(color: AppColors.textSecondary,).copyWith(fontSize: 13, height: 1.4),
               ),
             ],
             const SizedBox(height: 12),
@@ -1948,21 +1909,13 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: AppTypography.title(color: AppColors.navy).copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppTypography.title(color: AppColors.navy).copyWith(fontSize: 16),
           ),
           const SizedBox(height: 6),
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: AppTypography.bodySecondary(
-              color: AppColors.textSecondary,
-            ).copyWith(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTypography.bodySecondary(color: AppColors.textSecondary,),
           ),
           const SizedBox(height: 18),
           FilledButton(
@@ -2153,21 +2106,12 @@ class _ComposerOptionTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                  ),
+                  style: AppTypography.body(color: AppColors.navy).copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: AppTypography.bodySecondary(
-                    color: AppColors.textSecondary,
-                  ).copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    height: 1.35,
-                  ),
+                  style: AppTypography.bodySecondary(color: AppColors.textSecondary,).copyWith(fontSize: 13, height: 1.35),
                 ),
               ],
             ),
