@@ -38,7 +38,7 @@ import {
   WithdrawWorkOfferInput,
 } from './types';
 
-const FUNCTION_REGION = 'europe-west1';
+import { CALLABLE_RUNTIME } from './runtime';
 
 function ensureAdminApp(): void {
   if (getApps().length === 0) {
@@ -63,7 +63,7 @@ function wrapCallable<TInput, TResult>(
   fn: (store: FirestoreStore, context: AuthContext, input: TInput) => Promise<TResult>,
 ) {
   return onCall<TInput, Promise<TResult>>(
-    { region: FUNCTION_REGION },
+    { ...CALLABLE_RUNTIME },
     async (request) => {
       const uid = request.auth?.uid ?? null;
       try {
