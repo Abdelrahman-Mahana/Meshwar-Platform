@@ -2488,8 +2488,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                   passengerName,
                                                   maxLines: 1,
                                                   overflow: TextOverflow.ellipsis,
-                                                  style: AppTypography.title()
-                                                      .copyWith(fontSize: 15.5),
+                                                  style: AppTypography.cardTitle(),
                                                 ),
                                               ),
                                               MashwarBadge(
@@ -2532,9 +2531,9 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                             children: [
                                               Text(
                                                 '${r['price']} ${isAr ? "ر.س" : "SAR"}',
-                                                style: AppTypography.title(
+                                                style: AppTypography.cardPrice(
                                                   color: AppColors.teal,
-                                                ).copyWith(fontSize: 17),
+                                                ),
                                               ),
                                               Flexible(
                                                 child: Wrap(
@@ -2801,8 +2800,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                 Expanded(
                                                   child: Text(
                                                     senderName,
-                                                    style: AppTypography.title()
-                                                        .copyWith(fontSize: 15.5),
+                                                    style: AppTypography.cardTitle(),
                                                   ),
                                                 ),
                                               ],
@@ -2831,9 +2829,9 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                               children: [
                                                 Text(
                                                   '${p['fee']} ${isAr ? "ر.س" : "SAR"}',
-                                                  style: AppTypography.title(
-                                                    color: AppColors.teal,
-                                                  ).copyWith(fontSize: 17),
+                                                  style: AppTypography.cardPrice(
+                                                  color: AppColors.teal,
+                                                ),
                                                 ),
                                                 const SizedBox(width: 8),
                                                 Flexible(
