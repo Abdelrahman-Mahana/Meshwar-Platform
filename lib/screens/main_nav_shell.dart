@@ -757,7 +757,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     color: _navActiveTeal,
                     fontSize: 12.5,
                   ),
-                  unselectedLabelTextStyle: AppTypography.bodySecondary(color: _navInactiveSlate,).copyWith(fontSize: 12.5),
+                  unselectedLabelTextStyle: AppTypography.bodySmall(color: _navInactiveSlate),
                   leading: Padding(
                     padding: EdgeInsets.symmetric(
                       vertical: 20,
@@ -845,10 +845,8 @@ class _MainNavShellState extends State<MainNavShell> {
             child: BottomNavigationBar(
               currentIndex: safeIndex,
               onTap: setTab,
-              selectedLabelStyle: AppTypography.label(color: _navActiveTeal)
-                  .copyWith(fontWeight: FontWeight.w700, fontSize: 11),
-              unselectedLabelStyle: AppTypography.label(color: _navInactiveSlate)
-                  .copyWith(fontWeight: FontWeight.w500, fontSize: 11),
+              selectedLabelStyle: AppTypography.tileCaption(color: _navActiveTeal),
+              unselectedLabelStyle: AppTypography.tileCaption(color: _navInactiveSlate),
               selectedItemColor: _navActiveTeal,
               unselectedItemColor: _navInactiveSlate,
               backgroundColor: Colors.white,
@@ -895,11 +893,7 @@ class _MainNavShellState extends State<MainNavShell> {
                               isAr ? 'استكشف' : 'Explore',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.title(color: AppColors.navy)
-                                  .copyWith(
-                                fontSize: 19.5,
-                                fontWeight: FontWeight.w800,
-                              ),
+                              style: AppTypography.largeTitle(color: AppColors.navy),
                             ),
                           ),
                         ],
@@ -1648,10 +1642,7 @@ class _MainNavShellState extends State<MainNavShell> {
                 isAr ? 'نشاطي' : 'My Activity',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title(color: AppColors.navy).copyWith(
-                  fontSize: 19.5,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: AppTypography.largeTitle(color: AppColors.navy),
               ),
             ),
           ],
@@ -2000,7 +1991,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 ? 'لا يوجد سجل مكتمل بعد'
                                 : 'No Completed History Yet'),
                         textAlign: TextAlign.center,
-                        style: AppTypography.title().copyWith(fontSize: 16),
+                        style: AppTypography.title(),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -2120,10 +2111,7 @@ class _MainNavShellState extends State<MainNavShell> {
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-        textStyle: AppTypography.label(color: Colors.white).copyWith(
-          fontWeight: FontWeight.w700,
-          fontSize: 12.5,
-        ),
+        textStyle: AppTypography.label(color: Colors.white),
       );
 
   ButtonStyle get _activitySecondaryBtnStyle => OutlinedButton.styleFrom(
@@ -2132,10 +2120,7 @@ class _MainNavShellState extends State<MainNavShell> {
         side: const BorderSide(color: _navTopBorder),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-        textStyle: AppTypography.label(color: AppColors.navy).copyWith(
-          fontWeight: FontWeight.w700,
-          fontSize: 12.5,
-        ),
+        textStyle: AppTypography.label(color: AppColors.navy),
       );
 
   Widget _buildActivityCategoryTag(String label) {
@@ -2148,10 +2133,7 @@ class _MainNavShellState extends State<MainNavShell> {
       ),
       child: Text(
         label,
-        style: AppTypography.label(color: AppColors.textSecondary).copyWith(
-          fontWeight: FontWeight.w700,
-          fontSize: 11.5,
-        ),
+        style: AppTypography.tileCaption(color: AppColors.textSecondary),
       ),
     );
   }
@@ -2379,7 +2361,7 @@ class _MainNavShellState extends State<MainNavShell> {
                 isAr
                     ? '${booking.seats} مقاعد · ${booking.totalPrice} ر.س'
                     : '${booking.seats} seats · ${booking.totalPrice} SAR',
-                style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+                style: AppTypography.bodySmall(),
               ),
               if (canCancelBooking)
                 OutlinedButton(
@@ -2472,7 +2454,7 @@ class _MainNavShellState extends State<MainNavShell> {
         icon: Icon(icon, size: 15, color: AppColors.navy),
         label: Text(
           label,
-          style: AppTypography.label(color: AppColors.navy).copyWith(fontWeight: FontWeight.w700),
+          style: AppTypography.label(color: AppColors.navy),
         ),
       );
     }
@@ -2512,19 +2494,14 @@ class _MainNavShellState extends State<MainNavShell> {
                       isAr
                           ? 'تحتاج إجراءك الآن ($total)'
                           : 'Needs Your Action ($total)',
-                      style: AppTypography.body(color: AppColors.navy).copyWith(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13.5,
-                      ),
+                      style: AppTypography.cardMeta(color: AppColors.navy),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       isAr
                           ? 'لديك طلبات أو عروض واردة بانتظار قبولك أو رفضك لفتح الخطوة التالية.'
                           : 'Incoming requests or offers are waiting for your explicit approval.',
-                      style: AppTypography.bodySecondary().copyWith(
-                        fontSize: 12,
-                      ),
+                      style: AppTypography.bodySmall(),
                     ),
                   ],
                 ),
@@ -2887,9 +2864,7 @@ class _MainNavShellState extends State<MainNavShell> {
                 isAr
                     ? 'طلبات جديدة: $pendingCount · ركاب مؤكدون: $confirmedCount'
                     : 'New requests: $pendingCount · Confirmed: $confirmedCount',
-                style: AppTypography.label(color: AppColors.navy).copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.label(color: AppColors.navy),
               ),
             ),
           ],
@@ -3335,8 +3310,7 @@ class _MainNavShellState extends State<MainNavShell> {
                           isAr
                               ? 'كود الاستلام: ${parcel.pickupOtp}'
                               : 'Pickup OTP: ${parcel.pickupOtp}',
-                          style: AppTypography.label(color: AppColors.navy)
-                              .copyWith(fontWeight: FontWeight.w700),
+                          style: AppTypography.label(color: AppColors.navy),
                         ),
                       ],
                     ),
@@ -3382,8 +3356,7 @@ class _MainNavShellState extends State<MainNavShell> {
                             isAr
                                 ? 'كود التسليم: $deliveryOtp'
                                 : 'Delivery OTP: $deliveryOtp',
-                            style: AppTypography.label(color: AppColors.teal)
-                                .copyWith(fontWeight: FontWeight.w700),
+                            style: AppTypography.label(color: AppColors.teal),
                           ),
                         ],
                       ),
@@ -4171,8 +4144,7 @@ class _MainNavShellState extends State<MainNavShell> {
                               : 'Ready for handover — open the request to share the code'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                   ),
                   const Icon(
@@ -4198,8 +4170,7 @@ class _MainNavShellState extends State<MainNavShell> {
                         ? myOffer.proposedFeeMinor
                         : req.effectiveTotalMinor)
                     .format(isArabic: isAr),
-                style: AppTypography.body(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
+                style: AppTypography.rowTitle(color: AppColors.navy),
               ),
               if (!isClosedRunnerOffer)
                 Wrap(
@@ -4381,7 +4352,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                             displayName,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.title().copyWith(fontSize: 17.5),
+                                            style: AppTypography.title(),
                                           ),
                                         ),
                                         if (isVerifiedIdentity) ...[
@@ -4400,8 +4371,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                         contactSubtitle,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.bodySecondary()
-                                            .copyWith(fontSize: 12.5),
+                                        style: AppTypography.bodySmall(),
                                       ),
                                     ],
                                     const SizedBox(height: 6),
@@ -4426,14 +4396,9 @@ class _MainNavShellState extends State<MainNavShell> {
                                         statusLabel,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.label(
-                                          color: isVerifiedIdentity
+                                        style: AppTypography.tileCaption(color: isVerifiedIdentity
                                               ? AppColors.teal
-                                              : AppColors.textSecondary,
-                                        ).copyWith(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                              : AppColors.textSecondary),
                                       ),
                                     ),
                                   ],
@@ -4468,7 +4433,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 child: Text(
                                   isAr ? 'عرض الملف' : 'Profile',
                                   style:
-                                      AppTypography.label(color: AppColors.navy).copyWith(fontWeight: FontWeight.w700),
+                                      AppTypography.label(color: AppColors.navy),
                                 ),
                               ),
                             ],
@@ -4783,11 +4748,7 @@ class _MainNavShellState extends State<MainNavShell> {
                               ),
                         label: Text(
                           isAr ? 'تسجيل الخروج' : 'Log Out',
-                          style: AppTypography.body(color: AppColors.danger)
-                              .copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppTypography.rowTitle(color: AppColors.danger),
                         ),
                       ),
                     ),
@@ -4883,17 +4844,14 @@ class _MainNavShellState extends State<MainNavShell> {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.title(color: AppColors.navy).copyWith(fontSize: 16),
+          style: AppTypography.title(color: AppColors.navy),
         ),
         const SizedBox(height: 2),
         Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.label(color: AppColors.textSecondary).copyWith(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTypography.tileCaption(color: AppColors.textSecondary),
         ),
       ],
     );
@@ -4930,10 +4888,7 @@ class _MainNavShellState extends State<MainNavShell> {
       ),
       title: Text(
         title,
-        style: AppTypography.body(color: AppColors.navy).copyWith(
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-        ),
+        style: AppTypography.rowTitle(color: AppColors.navy),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -4952,10 +4907,7 @@ class _MainNavShellState extends State<MainNavShell> {
               ),
               child: Text(
                 trailingText,
-                style: AppTypography.label(color: AppColors.navy).copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11.5,
-                ),
+                style: AppTypography.tileCaption(color: AppColors.navy),
               ),
             ),
             const SizedBox(width: 6),
