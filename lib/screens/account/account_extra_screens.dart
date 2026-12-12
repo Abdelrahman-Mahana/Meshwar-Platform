@@ -131,8 +131,7 @@ class UserProfileScreen extends StatelessWidget {
                   size: 17, color: AppColors.navy),
               label: Text(
                 isAr ? 'تعديل' : 'Edit',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.label(color: AppColors.navy),
               ),
             ),
           ),
@@ -204,10 +203,7 @@ class UserProfileScreen extends StatelessWidget {
                                 : (isAr ? 'عضو مشوار' : 'MASHWAR Member'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.title().copyWith(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.largeTitle(),
                           ),
                         ),
                         if (isIdVerified ||
@@ -280,9 +276,7 @@ class UserProfileScreen extends StatelessWidget {
                                   : (isAr
                                       ? 'تم رفض مستندات الهوية. يرجى إعادة التقديم بصور واضحة.'
                                       : 'Identity documents were rejected. Please resubmit clear photos.'),
-                              style: AppTypography.bodySmall(
-                                color: AppColors.danger,
-                              ).copyWith(fontWeight: FontWeight.w600),
+                              style: AppTypography.bodySmall(color: AppColors.danger),
                             ),
                             const SizedBox(height: 8),
                             SizedBox(
@@ -370,8 +364,7 @@ class UserProfileScreen extends StatelessWidget {
                     isAr
                         ? 'حالة التوثيق والمواقع المحفوظة'
                         : 'National ID Verification & Worksites',
-                    style: AppTypography.label(color: const Color(0xFF64748B))
-                        .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                    style: AppTypography.label(color: const Color(0xFF64748B)),
                   ),
                 ),
                 MashwarSectionCard(
@@ -477,8 +470,7 @@ class UserProfileScreen extends StatelessWidget {
                             },
                             child: Text(
                               isAr ? 'إدارة' : 'Manage',
-                              style: AppTypography.label(color: AppColors.navy)
-                                  .copyWith(fontWeight: FontWeight.w700),
+                              style: AppTypography.label(color: AppColors.navy),
                             ),
                           ),
                         ],
@@ -509,11 +501,7 @@ class UserProfileScreen extends StatelessWidget {
                                 '${site.label} · ${AppStrings.translateCity(site.municipality, isArabic: isAr)}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.label(color: AppColors.navy)
-                                    .copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 11.5,
-                                ),
+                                style: AppTypography.tileCaption(color: AppColors.navy),
                               ),
                             );
                           }).toList(),
@@ -527,8 +515,7 @@ class UserProfileScreen extends StatelessWidget {
                       start: 4, end: 4, bottom: 8),
                   child: Text(
                     isAr ? 'إدارة الحساب والخدمات' : 'Account & Services',
-                    style: AppTypography.label(color: const Color(0xFF64748B))
-                        .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                    style: AppTypography.label(color: const Color(0xFF64748B)),
                   ),
                 ),
                 Material(
@@ -708,20 +695,14 @@ class UserProfileScreen extends StatelessWidget {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.title(color: AppColors.navy).copyWith(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTypography.title(color: AppColors.navy),
         ),
         const SizedBox(height: 2),
         Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.label(color: AppColors.textSecondary).copyWith(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTypography.tileCaption(color: AppColors.textSecondary),
         ),
       ],
     );
@@ -749,8 +730,7 @@ class UserProfileScreen extends StatelessWidget {
       ),
       title: Text(
         title,
-        style: AppTypography.body(color: AppColors.navy)
-            .copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+        style: AppTypography.rowTitle(color: AppColors.navy),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -765,10 +745,7 @@ class UserProfileScreen extends StatelessWidget {
               ),
               child: Text(
                 trailingText,
-                style: AppTypography.label(color: AppColors.navy).copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11.5,
-                ),
+                style: AppTypography.tileCaption(color: AppColors.navy),
               ),
             ),
             const SizedBox(width: 6),
@@ -1077,11 +1054,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               isAr
                                   ? 'رفع أو تغيير الصورة الشخصية'
                                   : 'Upload or Change Profile Photo',
-                              style: AppTypography.label(color: AppColors.navy)
-                                  .copyWith(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12,
-                              ),
+                              style: AppTypography.label(color: AppColors.navy),
                             ),
                           ),
                         ],
@@ -1090,8 +1063,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(height: AppDimens.space20),
                     Text(
                       isAr ? 'الاسم الكامل' : 'Full Name',
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700, fontSize: 12.5),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 6),
                     TextField(
@@ -1101,8 +1073,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(height: AppDimens.space16),
                     Text(
                       isAr ? 'رقم الجوال (+966)' : 'Mobile Number (+966)',
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700, fontSize: 12.5),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 6),
                     Directionality(
@@ -1133,8 +1104,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           : (isAr
                               ? 'يتطلب تغيير رقم الجوال رمز تأكيد جديد.'
                               : 'Changing mobile number requires SMS OTP verification.'),
-                      style: AppTypography.label(color: AppColors.textSecondary)
-                          .copyWith(fontSize: 11.5, fontWeight: FontWeight.w500),
+                      style: AppTypography.tileCaption(color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: AppDimens.space16),
                     Row(
@@ -1148,11 +1118,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     ? 'المنطقة / البلدية'
                                     : 'Region / Municipality',
                                 style:
-                                    AppTypography.label(color: AppColors.navy)
-                                        .copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12.5,
-                                ),
+                                    AppTypography.label(color: AppColors.navy),
                               ),
                               const SizedBox(height: 6),
                               TextField(
@@ -1174,11 +1140,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               Text(
                                 isAr ? 'المدينة' : 'City',
                                 style:
-                                    AppTypography.label(color: AppColors.navy)
-                                        .copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12.5,
-                                ),
+                                    AppTypography.label(color: AppColors.navy),
                               ),
                               const SizedBox(height: 6),
                               TextField(
@@ -1195,8 +1157,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(height: AppDimens.space16),
                     Text(
                       isAr ? 'المهنة / التخصص' : 'Occupation',
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700, fontSize: 12.5),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 6),
                     TextField(
@@ -1342,19 +1303,12 @@ class HelpSupportScreen extends StatelessWidget {
                                   isAr
                                       ? 'مكتب عمليات ودعم مشوار (الرحلات · الطرود · التوريد)'
                                       : 'Saudi Arabia Worksite Operations Desk',
-                                  style: AppTypography.body(
-                                          color: AppColors.navy)
-                                      .copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13.5,
-                                  ),
+                                  style: AppTypography.cardMeta(color: AppColors.navy),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   'ops@mashwar.sa · 9200 04400',
-                                  style: AppTypography.bodySmall(
-                                          color: AppColors.textSecondary)
-                                      .copyWith(fontWeight: FontWeight.w600),
+                                  style: AppTypography.bodySmall(color: AppColors.textSecondary),
                                 ),
                               ],
                             ),
@@ -1369,11 +1323,7 @@ class HelpSupportScreen extends StatelessWidget {
                       child: Text(
                         isAr ? 'أسئلة شائعة' : 'Frequently Asked Questions',
                         style:
-                            AppTypography.label(color: const Color(0xFF64748B))
-                                .copyWith(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
+                            AppTypography.label(color: const Color(0xFF64748B)),
                       ),
                     ),
                     Expanded(
@@ -1392,12 +1342,7 @@ class HelpSupportScreen extends StatelessWidget {
                                 collapsedIconColor: const Color(0xFF94A3B8),
                                 title: Text(
                                   f['q']!,
-                                  style: AppTypography.body(
-                                    color: AppColors.navy,
-                                  ).copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13.5,
-                                  ),
+                                  style: AppTypography.cardMeta(color: AppColors.navy),
                                 ),
                                 children: [
                                   Padding(
@@ -1405,8 +1350,7 @@ class HelpSupportScreen extends StatelessWidget {
                                         16, 0, 16, 14),
                                     child: Text(
                                       f['a']!,
-                                      style: AppTypography.bodySecondary()
-                                          .copyWith(fontSize: 12.5),
+                                      style: AppTypography.bodySmall(),
                                     ),
                                   ),
                                 ],
@@ -1487,11 +1431,7 @@ class HelpSupportScreen extends StatelessWidget {
                         isAr
                             ? 'الاتصال بالدعم المباشر (+966 9200 09911)'
                             : 'Call Saudi Arabia Support (+966 9200 09911)',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                        ),
+                        style: AppTypography.cardMeta(color: AppColors.navy),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -1536,11 +1476,7 @@ class HelpSupportScreen extends StatelessWidget {
                         isAr
                             ? 'مراسلة العمليات (ops@mashwar.sa)'
                             : 'Email Operations (ops@mashwar.sa)',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                        ),
+                        style: AppTypography.cardMeta(color: AppColors.navy),
                       ),
                     ),
                     const SizedBox(height: AppDimens.space12),
@@ -1733,10 +1669,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       (isAr
                           ? 'لا يمكن حذف الحساب حالياً لوجود طلبات نشطة مرتبطة بحسابك. يرجى إتمامها أو تسويتها أولاً.'
                           : 'Cannot delete account right now: You have active requests that must be completed or resolved first.'),
-                  style: const TextStyle(
-                    color: Color(0xFF92400E),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
+                  style: AppTypography.cardMeta(
+                    color: const Color(0xFF92400E),
                   ),
                 ),
               ),
@@ -1764,8 +1698,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   children: [
                     Text(
                       req.title,
-                      style: AppTypography.body(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w800),
+                      style: AppTypography.body(color: AppColors.navy),
                     ),
                     MashwarBadge(
                       type: req.status == WorkRequestStatus.disputed
@@ -1796,8 +1729,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                         size: 15, color: AppColors.cobalt),
                     label: Text(
                       isAr ? 'فتح تفاصيل الطلب' : 'Open Request Details',
-                      style: AppTypography.label(color: AppColors.cobalt)
-                          .copyWith(fontWeight: FontWeight.w800),
+                      style: AppTypography.label(color: AppColors.cobalt),
                     ),
                   ),
                 ),
@@ -1859,8 +1791,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   isAr
                       ? 'الحذف نهائي ولا يمكن استرجاع الحساب'
                       : 'Account deletion is permanent and irreversible',
-                  style: AppTypography.bodySecondary(color: AppColors.danger)
-                      .copyWith(fontWeight: FontWeight.bold, fontSize: 13),
+                  style: AppTypography.cardMeta(color: AppColors.danger),
                 ),
               ),
             ],
@@ -1871,7 +1802,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           isAr
               ? 'سيتم حذف ملفك الشخصي وملف المزود وبيانات التوثيق وحساب المصادقة نهائياً عبر الخادم، مع الاحتفاظ بسجلات التدقيق القانونية وفقاً لقوانين حماية خصوصية البيانات.'
               : 'Your user profile, provider/business records, verification record, and authentication account will be permanently deleted on the server. Mandatory audit records are retained per applicable data privacy laws.',
-          style: AppTypography.bodySecondary().copyWith(fontSize: 13),
+          style: AppTypography.cardBody(),
         ),
         if (_errorMessage != null) ...[
           const SizedBox(height: 14),
@@ -1886,15 +1817,14 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             ),
             child: Text(
               _errorMessage!,
-              style: AppTypography.label(color: AppColors.danger)
-                  .copyWith(fontWeight: FontWeight.w700),
+              style: AppTypography.label(color: AppColors.danger),
             ),
           ),
         ],
         const SizedBox(height: 24),
         Text(
           isAr ? 'اكتب كلمة «حذف» للتأكيد:' : 'Type "delete" to confirm:',
-          style: AppTypography.label().copyWith(fontWeight: FontWeight.bold),
+          style: AppTypography.label(),
         ),
         const SizedBox(height: 6),
         TextField(
@@ -2177,8 +2107,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                 ),
                 child: Text(
                   '$unreadCount',
-                  style: AppTypography.label(color: AppColors.navy)
-                      .copyWith(fontWeight: FontWeight.w700),
+                  style: AppTypography.label(color: AppColors.navy),
                 ),
               ),
             ],
@@ -2192,8 +2121,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                   : () => worksite.markAllNotificationsRead(),
               child: Text(
                 isAr ? 'تحديد الكل كمقروء' : 'Mark All Read',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.label(color: AppColors.navy),
               ),
             ),
         ],
@@ -2228,9 +2156,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                           isAr
                               ? 'الكل (${allItems.length})'
                               : 'All (${allItems.length})',
-                          style: AppTypography.label(
-                            color: !_unreadOnly ? Colors.white : AppColors.navy,
-                          ).copyWith(fontWeight: FontWeight.w700),
+                          style: AppTypography.label(color: !_unreadOnly ? Colors.white : AppColors.navy),
                         ),
                       ),
                       FilterChip(
@@ -2248,9 +2174,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                           isAr
                               ? 'غير مقروءة ($unreadCount)'
                               : 'Unread ($unreadCount)',
-                          style: AppTypography.label(
-                            color: _unreadOnly ? Colors.white : AppColors.navy,
-                          ).copyWith(fontWeight: FontWeight.w700),
+                          style: AppTypography.label(color: _unreadOnly ? Colors.white : AppColors.navy),
                         ),
                       ),
                     ],
@@ -2302,12 +2226,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                     isAr
                                         ? 'إشعارات الموبايل مفعّلة'
                                         : 'Mobile Notifications Enabled',
-                                    style: AppTypography.label(
-                                      color: AppColors.emerald,
-                                    ).copyWith(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    style: AppTypography.tileCaption(color: AppColors.emerald),
                                   ),
                                 ],
                               ),
@@ -2385,21 +2304,14 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                           isAr
                                               ? 'تفعيل إشعارات الموبايل'
                                               : 'Enable Mobile Notifications',
-                                          style: AppTypography.label(
-                                            color: AppColors.navy,
-                                          ).copyWith(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w800,
-                                          ),
+                                          style: AppTypography.cardMeta(color: AppColors.navy),
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
                                           isAr
                                               ? 'استقبل تنبيهات الرحلات والرسائل والمكالمات من أعلى الشاشة'
                                               : 'Receive instant trip, message, and call alerts at the top of your screen',
-                                          style: AppTypography.label(
-                                            color: AppColors.textSecondary,
-                                          ).copyWith(fontSize: 11.5),
+                                          style: AppTypography.tileCaption(color: AppColors.textSecondary),
                                         ),
                                       ],
                                     ),
@@ -2425,12 +2337,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                           )
                                         : Text(
                                             isAr ? 'تفعيل' : 'Enable',
-                                            style: AppTypography.label(
-                                              color: Colors.white,
-                                            ).copyWith(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                            style: AppTypography.label(color: Colors.white),
                                           ),
                                   ),
                                 ],
@@ -2506,11 +2413,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                       ? 'أهلاً بك في مشوار — لا توجد إشعارات بعد'
                                                       : "Welcome to MASHWAR — You're All Caught Up",
                                                   textAlign: TextAlign.center,
-                                                  style: AppTypography.title()
-                                                      .copyWith(
-                                                    fontSize: 16.5,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
+                                                  style: AppTypography.title(),
                                                 ),
                                                 const SizedBox(height: 8),
                                                 Text(
@@ -2518,12 +2421,8 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                       ? 'صندوق إشعاراتك نظيف تماماً. ستصلك التنبيهات الحقيقية فقط بمجرد حجز أو نشر رحلة، إرسال طرد على الطريق، أو إنشاء طلب توريد — بدون أي رسائل مزعجة أو إشعارات وهمية.'
                                                       : 'Your inbox is completely clean. Real notifications only appear once you book or publish a trip, send a parcel, or submit a supply request — zero spam and zero fake items.',
                                                   textAlign: TextAlign.center,
-                                                  style: AppTypography
-                                                      .bodySecondary()
-                                                      .copyWith(
-                                                    fontSize: 13,
-                                                    height: 1.45,
-                                                  ),
+                                                  style:
+                                                      AppTypography.cardBody(),
                                                 ),
                                                 const SizedBox(height: 16),
                                                 Wrap(
@@ -2578,11 +2477,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                       ? 'لا توجد تنبيهات غير مقروءة'
                                                       : 'No Unread Alerts',
                                                   textAlign: TextAlign.center,
-                                                  style: AppTypography.title()
-                                                      .copyWith(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
+                                                  style: AppTypography.title(),
                                                 ),
                                                 const SizedBox(height: 6),
                                                 Text(
@@ -3128,13 +3023,9 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                   child: Text(
                                                     n.localizedTitle(
                                                         isArabic: isAr),
-                                                    style: AppTypography.body(
+                                                    style:
+                                                        AppTypography.cardBody(
                                                       color: AppColors.navy,
-                                                    ).copyWith(
-                                                      fontWeight: isUnread
-                                                          ? FontWeight.w700
-                                                          : FontWeight.w600,
-                                                      fontSize: 13.5,
                                                     ),
                                                   ),
                                                 ),
@@ -3142,10 +3033,8 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                 Text(
                                                   _formatTimestamp(
                                                       n.createdAt, isAr),
-                                                  style: AppTypography.label(
-                                                    color:
-                                                        AppColors.textSecondary,
-                                                  ).copyWith(fontSize: 11),
+                                                  style: AppTypography.tileCaption(color:
+                                                        AppColors.textSecondary),
                                                 ),
                                                 if (isUnread) ...[
                                                   const SizedBox(width: 6),
@@ -3266,8 +3155,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                             Text(
                                               n.localizedBody(isArabic: isAr),
                                               style:
-                                                  AppTypography.bodySecondary()
-                                                      .copyWith(fontSize: 12.5),
+                                                  AppTypography.bodySmall(),
                                             ),
                                             const SizedBox(height: 10),
                                             Wrap(
@@ -3319,13 +3207,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                           ? 'تعيين كمقروء'
                                                           : 'Mark as read',
                                                       style:
-                                                          AppTypography.label(
-                                                        color: AppColors.navy,
-                                                      ).copyWith(
-                                                        fontSize: 11.5,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                      ),
+                                                          AppTypography.tileCaption(color: AppColors.navy),
                                                     ),
                                                   )
                                                 else
@@ -3366,13 +3248,9 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                               ? 'مقروء'
                                                               : 'Read',
                                                           style: AppTypography
-                                                              .label(
+                                                              .tileCaption(
                                                             color: AppColors
                                                                 .textSecondary,
-                                                          ).copyWith(
-                                                            fontSize: 11,
-                                                            fontWeight:
-                                                                FontWeight.w600,
                                                           ),
                                                         ),
                                                       ],
@@ -3417,10 +3295,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
           const SizedBox(width: 5),
           Text(
             label,
-            style: AppTypography.label(color: AppColors.navy).copyWith(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTypography.tileCaption(color: AppColors.navy),
           ),
         ],
       ),
