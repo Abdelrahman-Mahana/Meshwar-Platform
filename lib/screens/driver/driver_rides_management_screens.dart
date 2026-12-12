@@ -3443,8 +3443,8 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                         if (passengerCount == 0)
                           _buildEmptyCard(
                             isAr
-                                ? 'لا يوجد ركاب مؤكدون حالياً في القائمة'
-                                : 'No confirmed passengers in manifest',
+                                ? 'لم يحجز أي راكب بعد'
+                                : 'No passengers have booked yet',
                           )
                         else if (showMockPassengers)
                           ..._mockPassengers.map((p) {

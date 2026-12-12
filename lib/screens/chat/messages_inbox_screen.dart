@@ -706,8 +706,8 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
               const SizedBox(height: 6),
               Text(
                 isAr
-                    ? 'ستظهر هنا رسائلك المباشرة مع السائقين وأصحاب الطلبات والمزودين بشكل فوري.'
-                    : 'Your direct chats with travelers, requesters, and providers appear here in real time.',
+                    ? 'تُفتح المحادثة هنا بعد تأكيد مقعد أو الاتفاق على مهمة.'
+                    : 'A chat opens here once a seat or a job is agreed.',
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySecondary().copyWith(
                   fontSize: 13,
