@@ -4,7 +4,8 @@ export type DomainErrorCode =
   | 'invalid-argument'
   | 'not-found'
   | 'failed-precondition'
-  | 'already-exists';
+  | 'already-exists'
+  | 'resource-exhausted';
 
 export class DomainError extends Error {
   public readonly code: DomainErrorCode;

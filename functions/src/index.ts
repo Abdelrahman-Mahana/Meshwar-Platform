@@ -38,6 +38,10 @@ import {
   WithdrawWorkOfferInput,
 } from './types';
 
+import {
+  consumeRateLimit,
+  rateLimitExceededError,
+} from './rateLimit';
 import { CALLABLE_RUNTIME } from './runtime';
 
 function ensureAdminApp(): void {
@@ -69,6 +73,18 @@ function wrapCallable<TInput, TResult>(
       try {
         const store = getStore();
         const authContext = toAuthContext(request);
+
+        // Every callable is rate limited per caller before its handler runs, so a
+        // new callable cannot be added without a ceiling.
+        const rateLimit = await consumeRateLimit(
+          store,
+          operation,
+          uid ?? 'anonymous',
+        );
+        if (!rateLimit.allowed) {
+          throw rateLimitExceededError(rateLimit);
+        }
+
         const input = (request.data ?? {}) as TInput;
         return await fn(store, authContext, input);
       } catch (err) {

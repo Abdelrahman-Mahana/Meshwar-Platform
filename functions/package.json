@@ -10,7 +10,7 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "pretest": "npm run build",
-    "test": "node --test test/backend_security.test.mjs test/backend_observability.test.mjs test/backend_account_purge.test.mjs test/backend_runtime.test.mjs test/backend_indexes.test.mjs",
+    "test": "node --test test/backend_security.test.mjs test/backend_observability.test.mjs test/backend_account_purge.test.mjs test/backend_runtime.test.mjs test/backend_indexes.test.mjs test/backend_rate_limit.test.mjs",
     "test:rules": "node --test test/emulator_rules.test.mjs test/emulator_account_tombstone.test.mjs",
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions"
