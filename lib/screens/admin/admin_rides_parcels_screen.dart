@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../data/models/admin_platform_models.dart';
@@ -134,11 +135,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
             ),
             title: Text(
               title,
-              style: TextStyle(
-                color: t.textPrimary,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-              ),
+              style: AppTypography.cardTitle(color: t.textPrimary),
             ),
             content: SizedBox(
               width: 440,
@@ -148,7 +145,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                 children: [
                   Text(
                     subtitle,
-                    style: TextStyle(color: t.textSecondary, fontSize: 12.5),
+                    style: AppTypography.bodySmall(color: t.textSecondary),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -167,11 +164,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                     const SizedBox(height: 10),
                     Text(
                       errorMsg!,
-                      style: const TextStyle(
-                        color: AppColors.coral,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                      ),
+                      style: AppTypography.label(color: t.accentCoral),
                     ),
                   ],
                 ],
@@ -245,7 +238,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
           ),
           title: Text(
             '${item.id} · ${item.route}',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            style: AppTypography.cardTitle(color: AdminThemeTokens.of(context).textPrimary),
           ),
           content: SingleChildScrollView(
             child: Column(
@@ -863,7 +856,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
               isCancelled
                   ? Text(
                       isAr ? 'ملغى' : 'Cancelled',
-                      style: TextStyle(color: t.textSecondary, fontSize: 12),
+                      style: AppTypography.bodySmall(color: t.textSecondary),
                     )
                   : OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
@@ -1097,7 +1090,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
             children: [
               Text(
                 '${parcel.route} · ${parcel.sender} -> ${parcel.receiver}',
-                style: TextStyle(color: t.textSecondary, fontSize: 12),
+                style: AppTypography.bodySmall(color: t.textSecondary),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
@@ -1244,7 +1237,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
           DataCell(
             Text(
               ad.typeTitle(isAr),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+              style: AppTypography.label(color: t.textPrimary),
             ),
           ),
           DataCell(Text(ad.authorName)),
@@ -1441,13 +1434,13 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
           DataCell(
             Text(
               isAr ? b.sectorAr : b.sectorEn,
-              style: const TextStyle(fontSize: 12),
+              style: AppTypography.bodySmall(color: t.textPrimary),
             ),
           ),
           DataCell(
             Text(
               isAr ? b.municipalityAr : b.municipalityEn,
-              style: const TextStyle(fontSize: 12),
+              style: AppTypography.bodySmall(color: t.textPrimary),
             ),
           ),
           DataCell(Text('${b.monthlyRuns}')),
@@ -1507,36 +1500,24 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
               Expanded(
                 child: Text(
                   id,
-                  style: TextStyle(
-                    color: t.accentPrimary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                  ),
+                  style: AppTypography.label(color: t.accentPrimary),
                 ),
               ),
               Text(
                 status,
-                style: TextStyle(
-                  color: t.accentTeal,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 11,
-                ),
+                style: AppTypography.label(color: t.accentTeal),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
             title,
-            style: TextStyle(
-              color: t.textPrimary,
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-            ),
+            style: AppTypography.cardMeta(color: t.textPrimary),
           ),
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: TextStyle(color: t.textSecondary, fontSize: 11),
+            style: AppTypography.tileCaption(color: t.textSecondary),
           ),
           if ((actionLabel != null && onAction != null) ||
               (secondaryDangerLabel != null && onSecondaryDanger != null)) ...[
@@ -1595,11 +1576,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: safeValue,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            color: t.textPrimary,
-          ),
+          style: AppTypography.label(color: t.textPrimary),
           items: items
               .map(
                 (item) => DropdownMenuItem(
@@ -1628,9 +1605,9 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         ),
         child: Text(
           title,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+          style: AppTypography.segmentLabel(
+            selected: isSel,
+            density: TypeDensity.ultraCompact,
             color: isSel ? Colors.white : t.textPrimary,
           ),
         ),
