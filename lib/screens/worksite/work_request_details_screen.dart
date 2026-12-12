@@ -10,6 +10,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
+import '../../core/utils/reference_code.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_button.dart';
@@ -33,9 +34,14 @@ class WorkRequestDetailsScreen extends StatefulWidget {
 
   final String requestId;
 
+  /// True when this screen was opened straight from the create wizard, so the
+  /// person sees a confirmation before the detail page.
+  final bool justPublished;
+
   const WorkRequestDetailsScreen({
     super.key,
     required this.requestId,
+    this.justPublished = false,
   });
 
   @override
@@ -48,6 +54,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
   WorksiteProvider? _lastSyncedProvider;
   String? _lastLoadedRequestId;
   bool _hasSubmittedRating = false;
+  bool _publishedConfirmationShown = false;
 
   WorksiteProvider _resolveWorksite(BuildContext context) {
     final provided = context.watch<WorksiteProvider?>();
@@ -152,6 +159,110 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     }
   }
 
+  /// Shows the "your request is live" sheet once, on the detail page that
+  /// follows a successful publish. Publishing used to land on the same page
+  /// an existing request opens, with nothing to mark the moment.
+  void _schedulePublishedConfirmation(
+    BuildContext context,
+    WorkRequest? req,
+    bool isAr,
+  ) {
+    if (!widget.justPublished ||
+        _publishedConfirmationShown ||
+        req == null) {
+      return;
+    }
+    _publishedConfirmationShown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        ),
+        builder: (sheetCtx) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: AppColors.emerald.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: AppColors.emerald,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        isAr ? 'تم نشر الطلب' : 'Your request is live',
+                        style: AppTypography.title().copyWith(fontSize: 19),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  isAr
+                      ? 'وصل الطلب للموردين القريبين من موقعك. أول ما يجيك عرض بنبلغك، وتشوف السعر ومدة التوصيل قبل ما توافق على أي حاجة.'
+                      : 'Suppliers near your worksite can see it now. When an offer comes in we will tell you, and you see the price and the delivery time before you agree to anything.',
+                  style: AppTypography.body().copyWith(height: 1.5),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.slateBg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.slateBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        isAr ? 'رقم الطلب' : 'Request number',
+                        style: AppTypography.label(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '#${shortReferenceCode(req.id)}',
+                        style: AppTypography.label(color: AppColors.navy)
+                            .copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: MashwarButton(
+                    text: isAr ? 'تمام، شوف الطلب' : 'Got it, show the request',
+                    onPressed: () => Navigator.of(sheetCtx).pop(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
@@ -163,6 +274,8 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
         : null;
     final currentUid = provider.currentUserId ??
         ((auth != null && auth.user.id.isNotEmpty) ? auth.user.id : null);
+
+    _schedulePublishedConfirmation(context, req, isAr);
 
     return Scaffold(
       backgroundColor: AppColors.slateBg,
@@ -485,7 +598,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '#${req.id}',
+                    '#${shortReferenceCode(req.id)}',
                     style: AppTypography.label(color: AppColors.textSecondary),
                   ),
                   const SizedBox(width: 2),

@@ -715,7 +715,10 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
     if (created != null) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => WorkRequestDetailsScreen(requestId: created.id),
+          builder: (_) => WorkRequestDetailsScreen(
+            requestId: created.id,
+            justPublished: true,
+          ),
         ),
       );
     }
