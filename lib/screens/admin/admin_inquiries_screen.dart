@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 import '../../data/models/admin_platform_models.dart';
 import '../../data/services/firebase_firestore_service.dart';
 import '../../state/admin_provider.dart';
@@ -69,14 +70,14 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
     }
   }
 
-  Color _statusColor(String st) {
+  Color _statusColor(String st, AdminThemeTokens t) {
     switch (st) {
       case 'contacted':
-        return AppColors.teal;
+        return t.accentTeal;
       case 'archived':
-        return AppColors.textSecondary;
+        return t.textSecondary;
       default:
-        return AppColors.coral;
+        return t.accentCoral;
     }
   }
 
@@ -110,17 +111,13 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
             isAr
                 ? 'تأكيد حذف الرسالة #${item.shortRef}'
                 : 'Confirm Delete Inquiry #${item.shortRef}',
-            style: TextStyle(
-              color: t.textPrimary,
-              fontWeight: FontWeight.w800,
-              fontSize: 15,
-            ),
+            style: AppTypography.cardTitle(color: t.textPrimary),
           ),
           content: Text(
             isAr
                 ? 'سيتم حذف طلب "${item.fullName}" نهائياً من قاعدة البيانات وتسجيل العملية في سجل التدقيق.'
                 : 'Permanently deletes inquiry from "${item.fullName}" in Firestore and logs an audit entry.',
-            style: TextStyle(color: t.textSecondary, fontSize: 13),
+            style: AppTypography.cardBody(color: t.textSecondary),
           ),
           actions: [
             TextButton(
@@ -229,24 +226,28 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _kv(
+                    t,
                     isAr ? 'الجهة / الصندوق' : 'Organization',
                     item.organization,
                   ),
-                  _kv(isAr ? 'البريد الإلكتروني' : 'Email', item.email),
+                  _kv(t, isAr ? 'البريد الإلكتروني' : 'Email', item.email),
                   _kv(
+                    t,
                     isAr ? 'الهاتف / واتساب' : 'Phone',
                     item.phone.isEmpty ? '—' : item.phone,
                   ),
-                  _kv(isAr ? 'نوع الطلب' : 'Inquiry Type', item.inquiryType),
+                  _kv(t, isAr ? 'نوع الطلب' : 'Inquiry Type', item.inquiryType),
                   _kv(
+                    t,
                     isAr ? 'المصدر / اللغة' : 'Source / Lang',
                     '${item.source} (${item.lang.toUpperCase()})',
                   ),
                   _kv(
+                    t,
                     isAr ? 'رابط الصفحة' : 'Page URL',
                     item.pageUrl.trim().isEmpty ? '—' : item.pageUrl,
                   ),
-                  _kv(isAr ? 'وقت الإرسال' : 'Submitted', item.createdAtIso),
+                  _kv(t, isAr ? 'وقت الإرسال' : 'Submitted', item.createdAtIso),
                   const SizedBox(height: 8),
                   // Read-Only Visitor Original Message Box
                   Container(
@@ -272,11 +273,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                               isAr
                                   ? 'رسالة الزائر الأصلية (للقراءة فقط)'
                                   : 'Visitor Original Message (Read-Only)',
-                              style: TextStyle(
-                                color: t.textSecondary,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11.5,
-                              ),
+                              style: AppTypography.tileTitle(color: t.textSecondary),
                             ),
                           ],
                         ),
@@ -287,11 +284,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                                   ? 'لم يرفق الزائر رسالة نصية إضافية.'
                                   : 'No visitor message submitted.')
                               : item.notes,
-                          style: TextStyle(
-                            color: t.textPrimary,
-                            fontSize: 12.5,
-                            height: 1.45,
-                          ),
+                          style: AppTypography.bodySmall(color: t.textPrimary),
                         ),
                       ],
                     ),
@@ -347,6 +340,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                           label: Text(isAr ? 'اتصال هاتفي' : 'Call Phone'),
                         ),
                       OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(textStyle: AppTypography.label()),
                         onPressed: () => _copyText(
                           context,
                           item.email,
@@ -440,7 +434,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
     });
   }
 
-  Widget _kv(String label, String value) {
+  Widget _kv(AdminThemeTokens t, String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -450,16 +444,13 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
             width: 128,
             child: Text(
               label,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-              ),
+              style: AppTypography.bodySmall(color: t.textSecondary),
             ),
           ),
           Expanded(
             child: SelectableText(
               value,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+              style: AppTypography.label(color: t.textPrimary),
             ),
           ),
         ],
@@ -509,28 +500,20 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                         isAr
                             ? 'صندوق تواصل المستثمرين والشركاء — السجل السحابي المباشر'
                             : 'Investor & Partner Inquiries — Live Cloud Inbox',
-                        style: TextStyle(
-                          color: t.textPrimary,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                        ),
+                        style: AppTypography.cardTitle(color: t.textPrimary),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         isAr
                             ? 'سجل الطلبات المباشر · تنبيه فوري إلى: info@mashwar.sa · +966 11 400 9999'
                             : 'Live Operational Records · Ops Alert: info@mashwar.sa · +966 11 400 9999',
-                        style: TextStyle(color: t.textSecondary, fontSize: 12),
+                        style: AppTypography.bodySmall(color: t.textSecondary),
                       ),
                       if (admin.inquiriesSyncStatus != null) ...[
                         const SizedBox(height: 6),
                         Text(
                           admin.inquiriesSyncStatus!,
-                          style: TextStyle(
-                            color: t.accentTeal,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
+                          style: AppTypography.label(color: t.accentTeal),
                         ),
                       ],
                     ],
@@ -702,6 +685,16 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                         ])
                           ChoiceChip(
                             label: Text(isAr ? st['ar']! : st['en']!),
+                            labelStyle: AppTypography.label(
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? (_statusFilter == st['k']
+                                      ? Theme.of(context).colorScheme.onSecondaryContainer
+                                      : Theme.of(context).colorScheme.onSurfaceVariant)
+                                  : (_statusFilter == st['k'] ? Colors.white : AppColors.navy),
+                            ),
+                            checkmarkColor: Theme.of(context).brightness == Brightness.light
+                                ? Colors.white
+                                : null,
                             selected: _statusFilter == st['k'],
                             onSelected: (_) =>
                                 setState(() => _statusFilter = st['k']!),
@@ -729,7 +722,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                     DataColumn(label: Text(isAr ? 'إجراء' : 'Actions')),
                   ],
                   buildRow: (item) {
-                    final col = _statusColor(item.status);
+                    final col = _statusColor(item.status, t);
                     return DataRow(
                       cells: [
                         DataCell(
@@ -752,20 +745,13 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                                   item.fullName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12,
-                                  ),
+                                  style: AppTypography.label(color: t.textPrimary),
                                 ),
                                 Text(
                                   item.email,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: t.accentTeal,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: AppTypography.tileCaption(color: t.accentTeal),
                                 ),
                               ],
                             ),
@@ -778,7 +764,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                               item.organization,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12),
+                              style: AppTypography.bodySmall(color: t.textPrimary),
                             ),
                           ),
                         ),
@@ -793,31 +779,21 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                                   item.inquiryType,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: t.textPrimary,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 11.5,
-                                  ),
+                                  style: AppTypography.label(color: t.textPrimary),
                                 ),
                                 if (item.notes.trim().isNotEmpty)
                                   Text(
                                     item.notes,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: t.textSecondary,
-                                      fontSize: 11,
-                                    ),
+                                    style: AppTypography.tileCaption(color: t.textSecondary),
                                   )
                                 else if (item.pageUrl.trim().isNotEmpty)
                                   Text(
                                     item.pageUrl,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: t.textSecondary,
-                                      fontSize: 10.5,
-                                    ),
+                                    style: AppTypography.tileCaption(color: t.textSecondary),
                                   ),
                               ],
                             ),
@@ -835,11 +811,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                             ),
                             child: Text(
                               _statusLabel(item.status, isAr),
-                              style: TextStyle(
-                                color: col,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: AppTypography.label(color: col),
                             ),
                           ),
                         ),
@@ -859,11 +831,11 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                                 icon: const Icon(Icons.copy_rounded, size: 17),
                               ),
                               OutlinedButton(
+                                style: OutlinedButton.styleFrom(textStyle: AppTypography.label()),
                                 onPressed: () =>
                                     _openInquiryDialog(context, item, isAr),
                                 child: Text(
                                   isAr ? 'تفاصيل / رد' : 'View / Reply',
-                                  style: const TextStyle(fontSize: 12),
                                 ),
                               ),
                               IconButton(
@@ -884,7 +856,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                     );
                   },
                   buildMobileCard: (ctx, item) {
-                    final col = _statusColor(item.status);
+                    final col = _statusColor(item.status, t);
                     return Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -917,11 +889,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                                 ),
                                 child: Text(
                                   _statusLabel(item.status, isAr),
-                                  style: TextStyle(
-                                    color: col,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: AppTypography.label(color: col),
                                 ),
                               ),
                             ],
@@ -929,30 +897,18 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                           const SizedBox(height: 6),
                           Text(
                             '${item.fullName} · ${item.organization}',
-                            style: TextStyle(
-                              color: t.textPrimary,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                            ),
+                            style: AppTypography.cardMeta(color: t.textPrimary),
                           ),
                           const SizedBox(height: 3),
                           Text(
                             item.email +
                                 (item.phone.isEmpty ? '' : ' · ${item.phone}'),
-                            style: TextStyle(
-                              color: t.accentTeal,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12,
-                            ),
+                            style: AppTypography.label(color: t.accentTeal),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             item.inquiryType,
-                            style: TextStyle(
-                              color: t.textSecondary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.label(color: t.textSecondary),
                           ),
                           if (item.notes.trim().isNotEmpty) ...[
                             const SizedBox(height: 4),
@@ -960,10 +916,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                               item.notes,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: t.textPrimary,
-                                fontSize: 11.5,
-                              ),
+                              style: AppTypography.bodySmall(color: t.textPrimary),
                             ),
                           ],
                           if (item.pageUrl.trim().isNotEmpty) ...[
@@ -985,6 +938,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                             runSpacing: 6,
                             children: [
                               OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(textStyle: AppTypography.label()),
                                 onPressed: () => _copyText(
                                   context,
                                   item.email,
@@ -995,11 +949,11 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                                 icon: const Icon(Icons.copy_rounded, size: 15),
                                 label: Text(
                                   isAr ? 'نسخ البريد' : 'Copy Email',
-                                  style: const TextStyle(fontSize: 11),
                                 ),
                               ),
                               ElevatedButton(
                                 style: ElevatedButton.styleFrom(
+                                  textStyle: AppTypography.label(),
                                   backgroundColor: AppColors.navy,
                                   foregroundColor: Colors.white,
                                 ),
@@ -1007,14 +961,13 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                                     _openInquiryDialog(context, item, isAr),
                                 child: Text(
                                   isAr ? 'تفاصيل / حالة' : 'Manage',
-                                  style: const TextStyle(fontSize: 11),
                                 ),
                               ),
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.coral,
-                                  side:
-                                      const BorderSide(color: AppColors.coral),
+                                  textStyle: AppTypography.label(),
+                                  foregroundColor: t.accentCoral,
+                                  side: BorderSide(color: t.accentCoral),
                                 ),
                                 onPressed: () =>
                                     _confirmDeleteInquiry(context, item, isAr),
@@ -1024,7 +977,6 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                                 ),
                                 label: Text(
                                   isAr ? 'حذف' : 'Delete',
-                                  style: const TextStyle(fontSize: 11),
                                 ),
                               ),
                             ],
