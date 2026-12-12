@@ -1,7 +1,8 @@
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
-import { CallableRequest, HttpsError, onCall } from 'firebase-functions/v2/https';
+import { CallableRequest, onCall } from 'firebase-functions/v2/https';
+import { error as logError, warn as logWarn } from 'firebase-functions/logger';
 import {
   DeleteUserAccountInput,
   acceptWorkOffer as acceptWorkOfferHandler,
@@ -18,6 +19,7 @@ import {
   verifyParcelOtp as verifyParcelOtpHandler,
   withdrawWorkOffer as withdrawWorkOfferHandler,
 } from './handlers';
+import { toCallableError } from './observability';
 import { FirestoreStore } from './store';
 import {
   AcceptWorkOfferInput,
@@ -25,7 +27,6 @@ import {
   AdminReviewProviderInput,
   AuthContext,
   CreateWorkRequestInput,
-  DomainError,
   RecordPaymentStatusInput,
   SetUserAccountStatusInput,
   SubmitRequestRatingInput,
@@ -57,27 +58,27 @@ function toAuthContext(request: CallableRequest<unknown>): AuthContext {
 }
 
 function wrapCallable<TInput, TResult>(
+  operation: string,
   fn: (store: FirestoreStore, context: AuthContext, input: TInput) => Promise<TResult>,
 ) {
   return onCall<TInput, Promise<TResult>>(
     { region: FUNCTION_REGION },
     async (request) => {
+      const uid = request.auth?.uid ?? null;
       try {
         const store = getStore();
         const authContext = toAuthContext(request);
         const input = (request.data ?? {}) as TInput;
         return await fn(store, authContext, input);
       } catch (err) {
-        if (err instanceof DomainError) {
-          throw new HttpsError(err.code, err.message, err.details);
-        }
-        if (err instanceof HttpsError) {
-          throw err;
-        }
-        throw new HttpsError(
-          'internal',
-          err instanceof Error ? err.message : 'Unexpected server error.',
-        );
+        throw toCallableError(err, {
+          operation,
+          uid,
+          logger: {
+            warn: (message, fields) => logWarn(message, fields),
+            error: (message, fields) => logError(message, fields),
+          },
+        });
       }
     },
   );
@@ -86,57 +87,57 @@ function wrapCallable<TInput, TResult>(
 export const createWorkRequest = wrapCallable<
   CreateWorkRequestInput,
   Awaited<ReturnType<typeof createWorkRequestHandler>>
->(createWorkRequestHandler);
+>('createWorkRequest', createWorkRequestHandler);
 
 export const submitWorkOffer = wrapCallable<
   SubmitWorkOfferInput,
   Awaited<ReturnType<typeof submitWorkOfferHandler>>
->(submitWorkOfferHandler);
+>('submitWorkOffer', submitWorkOfferHandler);
 
 export const withdrawWorkOffer = wrapCallable<
   WithdrawWorkOfferInput,
   Awaited<ReturnType<typeof withdrawWorkOfferHandler>>
->(withdrawWorkOfferHandler);
+>('withdrawWorkOffer', withdrawWorkOfferHandler);
 
 export const acceptWorkOffer = wrapCallable<
   AcceptWorkOfferInput,
   Awaited<ReturnType<typeof acceptWorkOfferHandler>>
->(acceptWorkOfferHandler);
+>('acceptWorkOffer', acceptWorkOfferHandler);
 
 export const transitionWorkRequestStatus = wrapCallable<
   TransitionWorkRequestStatusInput,
   Awaited<ReturnType<typeof transitionWorkRequestStatusHandler>>
->(transitionWorkRequestStatusHandler);
+>('transitionWorkRequestStatus', transitionWorkRequestStatusHandler);
 
 export const verifyHandoverAndComplete = wrapCallable<
   VerifyHandoverAndCompleteInput,
   Awaited<ReturnType<typeof verifyHandoverAndCompleteHandler>>
->(verifyHandoverAndCompleteHandler);
+>('verifyHandoverAndComplete', verifyHandoverAndCompleteHandler);
 
 export const submitRequestRating = wrapCallable<
   SubmitRequestRatingInput,
   Awaited<ReturnType<typeof submitRequestRatingHandler>>
->(submitRequestRatingHandler);
+>('submitRequestRating', submitRequestRatingHandler);
 
 export const recordPaymentStatus = wrapCallable<
   RecordPaymentStatusInput,
   Awaited<ReturnType<typeof recordPaymentStatusHandler>>
->(recordPaymentStatusHandler);
+>('recordPaymentStatus', recordPaymentStatusHandler);
 
 export const adminReviewProvider = wrapCallable<
   AdminReviewProviderInput,
   Awaited<ReturnType<typeof adminReviewProviderHandler>>
->(adminReviewProviderHandler);
+>('adminReviewProvider', adminReviewProviderHandler);
 
 export const adminModerateWorkRequest = wrapCallable<
   AdminModerateWorkRequestInput,
   Awaited<ReturnType<typeof adminModerateWorkRequestHandler>>
->(adminModerateWorkRequestHandler);
+>('adminModerateWorkRequest', adminModerateWorkRequestHandler);
 
 export const deleteUserAccount = wrapCallable<
   DeleteUserAccountInput,
   Awaited<ReturnType<typeof deleteUserAccountHandler>>
->((store, context, input) =>
+>('deleteUserAccount', (store, context, input) =>
   deleteUserAccountHandler(store, context, input, {
     deleteAuthUser: async (uid: string) => {
       ensureAdminApp();
@@ -156,7 +157,7 @@ export const deleteUserAccount = wrapCallable<
 export const setUserAccountStatus = wrapCallable<
   SetUserAccountStatusInput,
   Awaited<ReturnType<typeof setUserAccountStatusHandler>>
->((store, context, input) =>
+>('setUserAccountStatus', (store, context, input) =>
   setUserAccountStatusHandler(store, context, input, {
     updateAuthUser: async (uid: string, props: { disabled: boolean }) => {
       ensureAdminApp();
@@ -188,4 +189,4 @@ export const setUserAccountStatus = wrapCallable<
 export const verifyParcelOtp = wrapCallable<
   VerifyParcelOtpInput,
   Awaited<ReturnType<typeof verifyParcelOtpHandler>>
->(verifyParcelOtpHandler);
+>('verifyParcelOtp', verifyParcelOtpHandler);
