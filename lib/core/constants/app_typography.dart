@@ -115,6 +115,15 @@ class AppTypography {
         height: 1.25,
       );
 
+  /// Price on a listing card — 17px / w800. Only where the money is what the
+  /// person is comparing across cards; a footer money detail stays cardMoney.
+  static TextStyle cardPrice({Color color = AppColors.navy}) => _cairo(
+        fontSize: 17,
+        fontWeight: FontWeight.w800,
+        color: color,
+        height: 1.2,
+      );
+
   /// Primary CTA button text — 15px / w700
   static TextStyle button({Color color = Colors.white}) => _cairo(
         fontSize: 15,

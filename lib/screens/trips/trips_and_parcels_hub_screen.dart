@@ -1141,7 +1141,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   children: [
                     Text(
                       '${ride.pricePerSeat} ${isAr ? 'ر.س' : 'SAR'}',
-                      style: AppTypography.cardMoney(),
+                      style: AppTypography.cardPrice(),
                     ),
                     Text(
                       isAr ? 'للمقعد' : 'per seat',
