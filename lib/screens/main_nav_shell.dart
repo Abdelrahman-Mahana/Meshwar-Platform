@@ -48,6 +48,7 @@ import 'parcel/parcel_tracking_screen.dart';
 import 'parcel/send_parcel_screen.dart';
 import 'settings/settings_screen.dart';
 import 'trip/active_trip_screen.dart';
+import 'trip/rate_trip_screen.dart';
 import 'trips/trips_and_parcels_hub_screen.dart';
 import 'worksite/create_work_request_screen.dart';
 import 'worksite/provider_profile_screen.dart';
@@ -2709,6 +2710,22 @@ class _MainNavShellState extends State<MainNavShell> {
         return;
       }
       if (isTerminalOrExpiredTrip) {
+        // A finished trip should end somewhere. The passenger rating is the
+        // one action left after the ride, and it is also the only path that
+        // collects the rating the profile already displays.
+        if (ride.isCompleted && !isDeclined) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => RateTripScreen(
+                rideId: ride.id,
+                driverName: ride.driverName,
+                route:
+                    '${context.trCity(ride.fromCity)} → ${context.trCity(ride.toCity)}',
+                isVerified: ride.isVerified,
+              ),
+            ),
+          );
+        }
         return;
       }
       if (isPending && booking != null) {
