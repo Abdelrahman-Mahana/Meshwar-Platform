@@ -464,18 +464,14 @@ class _ChatScreenState extends State<ChatScreen> {
                 const SizedBox(height: 14),
                 Text(
                   isAr ? 'إرفاق صورة أو ملف' : 'Attach Photo or File',
-                  style: AppTypography.title().copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.navy,
-                  ),
+                  style: AppTypography.cardTitle(),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   isAr
                       ? 'يمكنك مشاركة الصور أو الفواتير والمستندات (PDF، DOC، XLSX، TXT)'
                       : 'Share photos, receipts, or documents (PDF, DOC, XLSX, TXT)',
-                  style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+                  style: AppTypography.cardBody(),
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -905,11 +901,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(
+                      style: AppTypography.cardMeta(
                         color: isAnswered ? AppColors.navy : missedRed,
-                      ).copyWith(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -919,9 +912,6 @@ class _ChatScreenState extends State<ChatScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label(
                         color: AppColors.textSecondary,
-                      ).copyWith(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
