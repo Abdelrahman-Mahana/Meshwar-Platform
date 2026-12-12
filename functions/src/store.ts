@@ -21,6 +21,7 @@ export interface StoreTransaction {
   ): Promise<Array<QueryMatch<T>>>;
   set<T extends StoreDoc = StoreDoc>(collection: string, id: string, data: T): Promise<void>;
   update(collection: string, id: string, patch: Record<string, unknown>): Promise<void>;
+  delete(collection: string, id: string): Promise<void>;
 }
 
 export interface DataStore {
@@ -58,6 +59,10 @@ export class InMemoryStore implements DataStore {
       results.push({ id, data: cloneDoc(data) as T });
     }
     return results;
+  }
+
+  public async delete(collection: string, id: string): Promise<void> {
+    this.collections.get(collection)?.delete(id);
   }
 
   public async runTransaction<R>(fn: (tx: StoreTransaction) => Promise<R>): Promise<R> {
@@ -123,6 +128,10 @@ export class InMemoryStore implements DataStore {
           throw new Error(`Document '${collection}/${id}' does not exist for update.`);
         }
         col!.set(id, { ...existing, ...cloneDoc(patch) });
+      },
+      delete: async (collection: string, id: string): Promise<void> => {
+        hasWritten = true;
+        working.get(collection)?.delete(id);
       },
     };
 
@@ -194,8 +203,15 @@ export class FirestoreStore implements DataStore {
         ): Promise<void> => {
           fsTx.update(this.db.collection(collection).doc(id), patch);
         },
+        delete: async (collection: string, id: string): Promise<void> => {
+          fsTx.delete(this.db.collection(collection).doc(id));
+        },
       };
       return fn(tx);
     });
+  }
+
+  public async delete(collection: string, id: string): Promise<void> {
+    await this.db.collection(collection).doc(id).delete();
   }
 }

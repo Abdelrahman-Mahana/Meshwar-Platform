@@ -1,6 +1,7 @@
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { CallableRequest, onCall } from 'firebase-functions/v2/https';
 import { error as logError, warn as logWarn } from 'firebase-functions/logger';
 import {
@@ -134,6 +135,39 @@ export const adminModerateWorkRequest = wrapCallable<
   Awaited<ReturnType<typeof adminModerateWorkRequestHandler>>
 >('adminModerateWorkRequest', adminModerateWorkRequestHandler);
 
+/**
+ * Deletes every object under the given Storage prefixes and returns how many were removed.
+ * Throws if any object could not be deleted, so the caller's audit entry records the failure
+ * and a retry can finish the purge instead of reporting a deletion that did not happen.
+ */
+async function purgeStoragePrefixes(prefixes: string[]): Promise<number> {
+  ensureAdminApp();
+  const bucket = getStorage().bucket();
+  let deleted = 0;
+  const failures: string[] = [];
+
+  for (const prefix of prefixes) {
+    const [files] = await bucket.getFiles({ prefix });
+    for (const file of files) {
+      try {
+        await file.delete();
+        deleted += 1;
+      } catch (err) {
+        const code = (err as { code?: number } | null)?.code;
+        if (code === 404) continue;
+        failures.push(file.name);
+      }
+    }
+  }
+
+  if (failures.length > 0) {
+    throw new Error(
+      `Could not delete ${failures.length} Storage object(s) for the account (first: ${failures[0]}).`,
+    );
+  }
+  return deleted;
+}
+
 export const deleteUserAccount = wrapCallable<
   DeleteUserAccountInput,
   Awaited<ReturnType<typeof deleteUserAccountHandler>>
@@ -151,6 +185,7 @@ export const deleteUserAccount = wrapCallable<
         throw err;
       }
     },
+    purgeStoragePrefix: purgeStoragePrefixes,
   }),
 );
 
