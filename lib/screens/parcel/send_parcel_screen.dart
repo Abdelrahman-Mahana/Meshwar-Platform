@@ -476,10 +476,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 isAr ? 'أرسل طرداً على الطريق' : 'Send Parcel on Route',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.title(),
               ),
             ),
           ],
@@ -644,16 +641,11 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                             isAr
                                 ? 'شحن مباشر مع المسافر ${_selectedRide!.driverName}'
                                 : 'Direct Delivery with ${_selectedRide!.driverName}',
-                            style: AppTypography.title().copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.title(),
                           ),
                           Text(
                             '${_selectedRide!.driverCar} · ★ ${_selectedRide!.driverRating}',
-                            style: AppTypography.bodySmall(
-                              color: AppColors.textSecondary,
-                            ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                            style: AppTypography.bodySmall(color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -670,8 +662,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       ),
                       child: Text(
                         '${_selectedRide!.parcelPrice} ${isAr ? "ر.س" : "SAR"}',
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(fontSize: 15.5, fontWeight: FontWeight.w800),
+                        style: AppTypography.cardTitle(color: AppColors.navy),
                       ),
                     ),
                   ],
@@ -730,10 +721,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
               children: [
                 Text(
                   isAr ? 'حدّد مسار الطرد' : 'Select Parcel Route',
-                  style: AppTypography.title().copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.title(),
                 ),
                 const SizedBox(height: 12),
                 Container(
@@ -819,10 +807,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
             isAr
                 ? 'المسافرون المتاحون على هذا الطريق (${matchingRides.length})'
                 : 'Parcel-Friendly Travelers on Route (${matchingRides.length})',
-            style: AppTypography.title().copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppTypography.title(),
           ),
           const SizedBox(height: 8),
           MashwarHoverCard(
@@ -858,9 +843,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                         isAr
                             ? 'يظهر لكل مسافر متجه إلى ${context.trCity(_toCity)} ليستلم الطرد في طريقه'
                             : 'Visible to any verified traveler heading to ${context.trCity(_toCity)}',
-                        style: AppTypography.bodySmall(
-                          color: AppColors.textSecondary,
-                        ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                        style: AppTypography.bodySmall(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -905,8 +888,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           traveler.driverName.isNotEmpty
                               ? traveler.driverName[0]
                               : 'T',
-                          style: AppTypography.title(color: AppColors.navy)
-                              .copyWith(fontSize: 15),
+                          style: AppTypography.body(color: AppColors.navy),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -916,21 +898,13 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           children: [
                             Text(
                               traveler.driverName,
-                              style: AppTypography.body().copyWith(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14.5,
-                              ),
+                              style: AppTypography.rowTitle(),
                             ),
                             Text(
                               '${context.trRoute("${traveler.fromCity} ← ${traveler.toCity}")} · ${traveler.departureTime}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.bodySmall(
-                                color: AppColors.textSecondary,
-                              ).copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
+                              style: AppTypography.bodySmall(color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -1027,10 +1001,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
             children: [
               Text(
                 isAr ? 'اختر حجم الطرد أو الغرض' : 'Select Package Size',
-                style: AppTypography.title().copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.title(),
               ),
               const SizedBox(height: 10),
               LayoutBuilder(
@@ -1104,12 +1075,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                                     opt.hint,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.bodySmall(
-                                      color: AppColors.textSecondary,
-                                    ).copyWith(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                    style: AppTypography.tileCaption(color: AppColors.textSecondary),
                                   ),
                                 ],
                               ),
@@ -1171,12 +1137,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                                         isAr
                                             ? 'مثل: أنبوب طويل، لوحة فنية، طرد بتغليف خاص...'
                                             : 'e.g. Long tube, framed item, special packaging...',
-                                        style: AppTypography.bodySmall(
-                                          color: AppColors.textSecondary,
-                                        ).copyWith(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                        style: AppTypography.tileCaption(color: AppColors.textSecondary),
                                       ),
                                     ],
                                   ),
@@ -1223,10 +1184,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
             children: [
               Text(
                 isAr ? 'وصف المحتوى والوزن' : 'Contents & Weight',
-                style: AppTypography.title().copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.title(),
               ),
               const SizedBox(height: 10),
               Wrap(
@@ -1341,10 +1299,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
             children: [
               Text(
                 isAr ? 'بيانات مستلم الطرد' : 'Recipient Information',
-                style: AppTypography.title().copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.title(),
               ),
               const SizedBox(height: 12),
               MashwarTextField(
@@ -1477,8 +1432,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                     },
                     child: Text(
                       isAr ? 'قائمة الممنوعات' : 'Prohibited Items',
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                   ),
                 ],
@@ -1497,9 +1451,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       isAr
                           ? 'أقر بأن الطرد مكشوف للمسافر عند الاستلام ولا يحتوي على مواد ممنوعة أو خطرة'
                           : 'I confirm the parcel contains no prohibited or hazardous items',
-                      style: AppTypography.bodySmall(
-                        color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                      style: AppTypography.bodySmall(color: AppColors.textSecondary),
                     ),
                   ),
                 ],
@@ -1540,17 +1492,14 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           : (isAr
                               ? 'طلب طرد مفتوح على المسار'
                               : 'Open Route Parcel Request'),
-                      style: AppTypography.bodySmall(
-                        color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                      style: AppTypography.bodySmall(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
               ),
               Text(
                 '$resolvedFee ${isAr ? "ر.س" : "SAR"}',
-                style: AppTypography.title(color: AppColors.navy)
-                    .copyWith(fontSize: 18, fontWeight: FontWeight.w800),
+                style: AppTypography.sectionTitle(color: AppColors.navy),
               ),
             ],
           ),
@@ -1600,15 +1549,11 @@ class _RouteSelectorRow extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: AppTypography.label(color: AppColors.textSecondary)
-                        .copyWith(fontSize: 10.5),
+                    style: AppTypography.tileCaption(color: AppColors.textSecondary),
                   ),
                   Text(
                     value,
-                    style: AppTypography.body().copyWith(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14.5,
-                    ),
+                    style: AppTypography.cardMoney(),
                   ),
                 ],
               ),
