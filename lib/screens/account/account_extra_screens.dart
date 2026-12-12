@@ -112,7 +112,7 @@ class UserProfileScreen extends StatelessWidget {
         ),
         title: Text(
           isAr ? 'الملف الشخصي' : 'My Profile',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(),
         ),
         actions: [
           Padding(
@@ -190,11 +190,7 @@ class UserProfileScreen extends StatelessWidget {
                             : (isAr
                                 ? 'إضافة صورة شخصية'
                                 : 'Add Profile Photo'),
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
-                        ),
+                        style: AppTypography.label(color: AppColors.navy),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -229,8 +225,7 @@ class UserProfileScreen extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySecondary()
-                            .copyWith(fontSize: 12.5),
+                        style: AppTypography.bodySecondary(),
                       ),
                     ],
                     if (user.email != null && user.email!.isNotEmpty) ...[
@@ -241,7 +236,7 @@ class UserProfileScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.label(
                           color: AppColors.textSecondary,
-                        ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w500),
+                        ),
                       ),
                     ],
                     const SizedBox(height: 10),
@@ -423,12 +418,7 @@ class UserProfileScreen extends StatelessWidget {
                                     isAr
                                         ? 'توثيق الهوية الوطنية / الإقامة والمزود'
                                         : 'National ID & Provider Verification',
-                                    style: AppTypography.body(
-                                      color: AppColors.navy,
-                                    ).copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13.5,
-                                    ),
+                                    style: AppTypography.rowTitle(),
                                   ),
                                   Text(
                                     prov != null
@@ -443,9 +433,6 @@ class UserProfileScreen extends StatelessWidget {
                                                 : 'Active Member · Tap to verify National ID')),
                                     style: AppTypography.label(
                                       color: AppColors.textSecondary,
-                                    ).copyWith(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ],
@@ -468,11 +455,7 @@ class UserProfileScreen extends StatelessWidget {
                               isAr ? 'المواقع المحفوظة' : 'Saved Worksites',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.body(color: AppColors.navy)
-                                  .copyWith(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13.5,
-                              ),
+                              style: AppTypography.rowTitle(),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -1001,7 +984,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
         title: Text(
           isAr ? 'تعديل الملف الشخصي' : 'Edit Profile',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(),
         ),
       ),
       body: SafeArea(
@@ -1314,7 +1297,7 @@ class HelpSupportScreen extends StatelessWidget {
         ),
         title: Text(
           isAr ? 'المساعدة والدعم' : 'Help & Support',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(),
         ),
       ),
       body: SafeArea(
@@ -2180,7 +2163,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                 isAr ? 'الإشعارات' : 'Notifications',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(fontSize: 18),
+                style: AppTypography.title(),
               ),
             ),
             if (unreadCount > 0) ...[
