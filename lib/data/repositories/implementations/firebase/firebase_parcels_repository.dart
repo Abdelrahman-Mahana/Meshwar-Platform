@@ -14,7 +14,8 @@ class FirebaseParcelsRepository
     implements
         IParcelsRepository,
         IParcelsLiveRepository,
-        IParcelsRideLinkRepository {
+        IParcelsRideLinkRepository,
+        IParcelsReleaseRepository {
   static const String publicTrackingCollection = 'parcel_tracking_public';
 
   final FirebaseFirestore? _injectedFirestore;
@@ -1183,6 +1184,54 @@ class FirebaseParcelsRepository
 
   /// Persists a real `cancelled` status transition on `parcels/{parcelId}` and
   /// notifies the counterparty.
+  @override
+  Future<bool> releaseParcelForCancelledRide({
+    required String parcelId,
+    String? reason,
+  }) async {
+    _lastError = null;
+    final cleanId = parcelId.trim();
+    if (cleanId.isEmpty) {
+      _lastError = 'Invalid parcelId';
+      return false;
+    }
+    final uid = _currentUser?.uid.trim() ?? '';
+    try {
+      final ref =
+          _firestore.collection(FirestoreCollections.parcels).doc(cleanId);
+      final snap = await ref.get();
+      if (!snap.exists || snap.data() == null) {
+        _lastError = 'Parcel not found';
+        return false;
+      }
+      final data = snap.data()!;
+      final assignedDriverId = data['driverId']?.toString().trim() ?? '';
+      final status = data['status']?.toString().trim() ?? '';
+      if (uid.isEmpty || assignedDriverId != uid) {
+        _lastError =
+            'Only the carrier holding this parcel can return it to the pool.';
+        return false;
+      }
+      if (status == 'delivered' || status == 'cancelled') {
+        _lastError = 'A finished parcel cannot be returned to the pool.';
+        return false;
+      }
+      await ref.update(<String, dynamic>{
+        'driverId': null,
+        'driverName': '',
+        'rideId': null,
+        'status': 'requested',
+        'rawStatus': 'open',
+        'expiresAt': null,
+        'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      });
+      return true;
+    } catch (e) {
+      _lastError = e.toString();
+      return false;
+    }
+  }
+
   Future<bool> cancelParcel(String parcelId) async {
     _lastError = null;
     try {

@@ -9,7 +9,8 @@ class ParcelsRepositoryImpl
     implements
         IParcelsRepository,
         IParcelsLiveRepository,
-        IParcelsRideLinkRepository {
+        IParcelsRideLinkRepository,
+        IParcelsReleaseRepository {
   final List<ParcelModel> _parcels;
   final Map<String, Map<String, dynamic>> _publicTrackingDocs = {};
   final StreamController<void> _changeController =
@@ -235,6 +236,19 @@ class ParcelsRepositoryImpl
           (cleanReason != null && cleanReason.isNotEmpty) ? cleanReason : null,
       rawStatus: 'cancelled',
     );
+    _upsertPublicTracking(_parcels[index]);
+    _emitChanged();
+    return true;
+  }
+
+  @override
+  Future<bool> releaseParcelForCancelledRide({
+    required String parcelId,
+    String? reason,
+  }) async {
+    final index = _parcels.indexWhere((p) => p.id == parcelId.trim());
+    if (index == -1) return false;
+    _parcels[index] = _parcels[index].releasedToPool();
     _upsertPublicTracking(_parcels[index]);
     _emitChanged();
     return true;
