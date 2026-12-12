@@ -2363,12 +2363,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   statusCaption,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style:
-                                      AppTypography.label(color: _tealAccent)
-                                          .copyWith(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: AppTypography.label(
+                                    color: _tealAccent,
+                                  ).copyWith(fontWeight: FontWeight.w700),
                                 ),
                                 const SizedBox(height: 2),
                               ],
@@ -2376,10 +2373,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 routeTitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.title(color: _inkDark)
-                                    .copyWith(
-                                  fontSize: isUltraCompact ? 14 : 15,
-                                  fontWeight: FontWeight.w800,
+                                style: AppTypography.cardTitle(
+                                  color: _inkDark,
+                                  density: isUltraCompact
+                                      ? TypeDensity.ultraCompact
+                                      : TypeDensity.regular,
                                 ),
                               ),
                               if (subtitleText != null) ...[
@@ -2390,9 +2388,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.bodySmall(
                                     color: _mutedSlate,
-                                  ).copyWith(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ],
@@ -2660,9 +2655,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           routeText,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.title(color: _inkDark).copyWith(
-                            fontSize: isUltraCompact ? 14.5 : 15.5,
-                            fontWeight: FontWeight.w800,
+                          style: AppTypography.cardTitle(
+                            color: _inkDark,
+                            density: isUltraCompact
+                                ? TypeDensity.ultraCompact
+                                : TypeDensity.regular,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -2670,11 +2667,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           metaLine,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              AppTypography.bodySmall(color: _mutedSlate).copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: AppTypography.bodySmall(color: _mutedSlate),
                         ),
                       ],
                     ),
@@ -2685,10 +2678,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         isAr ? '$priceValue ر.س' : '$priceValue SAR',
-                        style: AppTypography.title(color: _inkDark).copyWith(
-                          fontSize: isUltraCompact ? 15 : 16,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: AppTypography.cardPrice(color: _inkDark),
                       ),
                       Text(
                         '/ $priceUnit',

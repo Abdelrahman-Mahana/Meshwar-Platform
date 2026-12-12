@@ -119,8 +119,18 @@ class AppTypography {
   /// and asked for w800 through copyWith and so rendered at w700. Cards are
   /// heavier on screen now; that is the weight the design asked for. The one line that names a card: the
   /// route, the item, or the person it is about.
-  static TextStyle cardTitle({Color color = AppColors.navy}) => _cairo(
-        fontSize: 15.5,
+  static TextStyle cardTitle({
+    Color color = AppColors.navy,
+    TypeDensity density = TypeDensity.regular,
+  }) =>
+      _cairo(
+        fontSize: _sizeForDensity(
+          density,
+          ultraCompact: 14.5,
+          compact: 15.5,
+          regular: 15.5,
+          wide: 15.5,
+        ),
         fontWeight: FontWeight.w800,
         color: color,
         height: 1.3,
