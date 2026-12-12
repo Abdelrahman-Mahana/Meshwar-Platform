@@ -2109,13 +2109,14 @@ service cloud.firestore {
 
     // Requester update validator (scalar status/role guards precede diff() to minimize AST evaluation cost)
     function isValidWorkRequestRequesterUpdate(prev, next) {
+      let changed = next.diff(prev).affectedKeys();
       return prev.requesterId == request.auth.uid && (
         // Cancel open/offer_received/offer_selected/accepted request
         (
           prev.status in ['open', 'offer_received', 'offer_selected', 'accepted'] &&
           next.status == 'cancelled' &&
           isValidOptStringVal(next.get('cancellationReason', null), 0, 500) &&
-          next.diff(prev).affectedKeys().hasOnly(['status', 'cancellationReason', 'updatedAt'])
+          changed.hasOnly(['status', 'cancellationReason', 'updatedAt'])
         ) ||
         // Reject individual pending offer: decrement offerCount and revert offer_received -> open when no offers remain
         (
@@ -2124,14 +2125,14 @@ service cloud.firestore {
           next.offerCount is int &&
           next.offerCount >= 0 &&
           next.offerCount <= prev.get('offerCount', 0) &&
-          next.diff(prev).affectedKeys().hasOnly(['offerCount', 'status', 'updatedAt'])
+          changed.hasOnly(['offerCount', 'status', 'updatedAt'])
         ) ||
         // Open dispute on active request
         (
           next.status == 'disputed' &&
           isActiveWorkRequestStatus(prev.status) &&
           isValidOptStringVal(next.get('disputeReason', null), 0, 500) &&
-          next.diff(prev).affectedKeys().hasOnly(['status', 'disputeReason', 'updatedAt'])
+          changed.hasOnly(['status', 'disputeReason', 'updatedAt'])
         ) ||
         // Submit manual bank transfer proof
         (
@@ -2143,7 +2144,7 @@ service cloud.firestore {
           'paymentProofUrl' in next &&
           isValidMvpUrl(next.paymentProofUrl) &&
           isValidOptStringVal(next.get('paymentReference', null), 0, 128) &&
-          next.diff(prev).affectedKeys().hasOnly(['paymentStatus', 'paymentProofUrl', 'paymentReference', 'updatedAt'])
+          changed.hasOnly(['paymentStatus', 'paymentProofUrl', 'paymentReference', 'updatedAt'])
         ) ||
         // Spark-mode offer acceptance (open|offer_received -> accepted)
         (
@@ -2163,7 +2164,7 @@ service cloud.firestore {
           isValidOptIntRange(next.get('agreedAmountMinor', null), 1, 50000000) &&
           isValidOptIntRange(next.get('agreedFeeMinor', null), 0, 50000000) &&
           isValidOptStringVal(next.get('handoverCode', null), 4, 12) &&
-          next.diff(prev).affectedKeys().hasOnly([
+          changed.hasOnly([
             'status', 'acceptedOfferId', 'selectedOfferId',
             'runnerId', 'assignedProviderId', 'runnerName', 'assignedProviderName',
             'agreedPrice', 'agreedAmountMinor', 'agreedFeeMinor',
@@ -2184,13 +2185,13 @@ service cloud.firestore {
             next.get('isHandoverVerified', null) == prev.get('isHandoverVerified', null) ||
             next.get('isHandoverVerified', false) == true
           ) &&
-          next.diff(prev).affectedKeys().hasOnly(['status', 'completedAt', 'completedAtUtc', 'isHandoverVerified', 'updatedAt'])
+          changed.hasOnly(['status', 'completedAt', 'completedAtUtc', 'isHandoverVerified', 'updatedAt'])
         )
       );
     }
 
-    // Approved assigned provider stage progression & Spark 6-char handover completion validator
     function isValidWorkRequestProviderUpdate(prev, next) {
+      let changed = next.diff(prev).affectedKeys();
       return (
           (prev.get('assignedProviderId', null) != null && prev.assignedProviderId == request.auth.uid) ||
           (prev.get('assignedProviderId', null) == null && prev.get('runnerId', '') == request.auth.uid)
@@ -2204,13 +2205,13 @@ service cloud.firestore {
               (prev.status == 'in_transit' && next.status == 'delivered_pending_confirmation') ||
               (isActiveWorkRequestStatus(prev.status) && next.status == prev.status)
             ) &&
-            next.diff(prev).affectedKeys().hasOnly(['status', 'invoiceImageUrls', 'updatedAt'])
+            changed.hasOnly(['status', 'invoiceImageUrls', 'updatedAt'])
           ) ||
           (
             next.status == 'disputed' &&
             isActiveWorkRequestStatus(prev.status) &&
             isValidOptStringVal(next.get('disputeReason', null), 0, 500) &&
-            next.diff(prev).affectedKeys().hasOnly(['status', 'invoiceImageUrls', 'disputeReason', 'updatedAt'])
+            changed.hasOnly(['status', 'invoiceImageUrls', 'disputeReason', 'updatedAt'])
           ) ||
           (
             next.status == 'completed' &&
@@ -2221,7 +2222,7 @@ service cloud.firestore {
             next.get('isHandoverVerified', false) == true &&
             isValidOptTimestampOrIsoString(next.get('completedAt', null)) &&
             isValidOptTimestampOrIsoString(next.get('completedAtUtc', null)) &&
-            next.diff(prev).affectedKeys().hasOnly([
+            changed.hasOnly([
               'status', 'submittedHandoverCode', 'isHandoverVerified',
               'completedAt', 'completedAtUtc', 'updatedAt'
             ])

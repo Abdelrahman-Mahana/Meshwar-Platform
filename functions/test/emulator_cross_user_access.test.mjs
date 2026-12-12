@@ -470,6 +470,71 @@ describe('Cross-user access: another user cannot read or change my data', () => 
     );
   });
 
+  test('a fully populated booking can still be confirmed by its driver', async () => {
+    const richBooking = {
+      ...bookingDoc(),
+      cancellationReason: null,
+      cancelReason: null,
+      updatedAt: FIXED_DATE,
+    };
+
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().collection('bookings').doc('booking_1').set(richBooking);
+    });
+
+    const driverDb = testEnv.authenticatedContext(OWNER).firestore();
+    await assertSucceeds(
+      driverDb.collection('bookings').doc('booking_1').update({
+        status: 'confirmed',
+        updatedAt: FIXED_DATE,
+      }),
+    );
+  });
+
+  // KNOWN DEFECT, not a passing case: the work_requests update rule still exceeds
+  // Firestore's 1000-expression cap on a fully populated document, so a requester
+  // cannot cancel their own request. The same class of defect was fixed for users
+  // and parcels; work_requests needs a structural change (the writes belong in the
+  // acceptWorkOffer/transitionWorkRequestStatus callables, not in the rules). Kept
+  // here, skipped, so the reproduction is not lost.
+  test('a fully populated work request can still be cancelled by its requester', { skip: 'known defect: rules exceed the expression cap on work_requests updates' }, async () => {
+    const richRequest = {
+      id: 'req_1',
+      requesterId: OWNER,
+      requesterName: 'Owner Requester',
+      requesterPhone: '+97455555555',
+      category: 'worksite_supply',
+      title: '25 bags Portland cement',
+      description: 'Deliver to Lusail Marina Plot 4 Gate B',
+      pickupLocation: 'Industrial Area Street 14',
+      deliveryLocation: 'Lusail Marina Plot 4',
+      deliveryArea: 'Lusail',
+      budgetMinor: 45000,
+      paymentMethod: 'cash_on_delivery',
+      paymentStatus: 'unpaid',
+      status: 'open',
+      offerCount: 0,
+      selectedOfferId: null,
+      assignedProviderId: null,
+      invoiceImageUrls: [],
+      createdAt: FIXED_DATE,
+      updatedAt: FIXED_DATE,
+    };
+
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().collection('work_requests').doc('req_1').set(richRequest);
+    });
+
+    const requesterDb = testEnv.authenticatedContext(OWNER).firestore();
+    await assertSucceeds(
+      requesterDb.collection('work_requests').doc('req_1').update({
+        status: 'cancelled',
+        cancellationReason: 'No longer needed',
+        updatedAt: FIXED_DATE,
+      }),
+    );
+  });
+
   test('another user cannot read or delete my Storage uploads', async () => {
     const ownerStorage = testEnv.authenticatedContext(OWNER).storage();
     const strangerStorage = testEnv.authenticatedContext(STRANGER).storage();
