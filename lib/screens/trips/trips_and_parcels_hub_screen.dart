@@ -675,9 +675,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           : context.mwCard,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected
-                        ? const Color(0xFF0D9488)
-                        : const Color(0xFFE6EDF2),
+                    color: isSelected ? AppColors.teal : context.mwBorder,
                   ),
                 ),
                 child: Row(
@@ -688,7 +686,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         Icons.near_me_outlined,
                         size: 13,
                         color: isSelected
-                            ? const Color(0xFF0D9488)
+                            ? context.mwTealInk
                             : context.mwTextSecondary,
                       ),
                       const SizedBox(width: 5),
@@ -700,8 +698,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         fontWeight:
                             isSelected ? FontWeight.w700 : FontWeight.w600,
                         color: isSelected
-                            ? const Color(0xFF0D9488)
-                            : AppColors.navy,
+                            ? context.mwTealInk
+                            : context.mwText,
                         fontFamily: 'Cairo',
                       ),
                     ),
@@ -726,12 +724,12 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
+        color: context.mwCardAlt,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: hasRoute
-              ? AppColors.navy.withValues(alpha: 0.25)
-              : AppColors.slateBorder,
+              ? AppColors.teal.withValues(alpha: 0.45)
+              : context.mwBorder,
         ),
       ),
       child: Row(
@@ -1184,10 +1182,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.schedule_rounded,
                         size: 13.5,
-                        color: AppColors.navy,
+                        color: context.mwTealInk,
                       ),
                       const SizedBox(width: 4),
                       Flexible(
@@ -1195,10 +1193,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           '${ride.departureTime} · ${context.trDate(ride.departureDate)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.navy,
+                            color: context.mwText,
                             fontFamily: 'Cairo',
                           ),
                         ),
@@ -1211,7 +1209,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
                     color: ride.remainingSeats > 0
-                        ? const Color(0xFFEBF7F5)
+                        ? (context.isDarkMode
+                            ? AppColors.teal.withValues(alpha: 0.18)
+                            : const Color(0xFFEBF7F5))
                         : AppColors.dangerBg,
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -1222,7 +1222,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         Icons.event_seat_outlined,
                         size: 13,
                         color: ride.remainingSeats > 0
-                            ? const Color(0xFF0D9488)
+                            ? context.mwTealInk
                             : AppColors.danger,
                       ),
                       const SizedBox(width: 4),
@@ -1239,7 +1239,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             color: ride.remainingSeats > 0
-                                ? const Color(0xFF0D9488)
+                                ? context.mwTealInk
                                 : AppColors.danger,
                             fontFamily: 'Cairo',
                           ),
@@ -1260,10 +1260,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.inventory_2_outlined,
                           size: 13,
-                          color: Color(0xFF0D9488),
+                          color: context.mwTealInk,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
@@ -1273,10 +1273,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                 : 'Parcels · ${ride.parcelPrice} SAR',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.navy,
+                              color: context.mwText,
                               fontFamily: 'Cairo',
                             ),
                           ),
@@ -1289,7 +1289,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            const Divider(height: 1, color: Color(0xFFE6EDF2)),
+            Divider(height: 1, color: context.mwBorder),
             const SizedBox(height: 12),
 
             // Row 3: Traveler Identity + Action CTA
@@ -1300,7 +1300,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   fullName: ride.driverName,
                   size: 36,
                   borderWidth: 1,
-                  borderColor: const Color(0xFFE6EDF2),
+                  borderColor: context.mwBorder,
                   autoCommunityPortrait: true,
                 ),
                 const SizedBox(width: 10),
@@ -1315,7 +1315,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               ride.driverName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.rowTitle(color: AppColors.navy),
+                              style: AppTypography.rowTitle(color: context.mwText),
                             ),
                           ),
                           if (ride.isVerified) ...[
@@ -1380,12 +1380,12 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       decoration: BoxDecoration(
                         color: context.mwCard,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFE6EDF2)),
+                        border: Border.all(color: context.mwBorder),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.chat_bubble_outline_rounded,
                         size: 16,
-                        color: AppColors.navy,
+                        color: context.mwTealInk,
                       ),
                     ),
                   ),
@@ -1443,9 +1443,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                 final parcelBtn = OutlinedButton.icon(
                   key: ValueKey('hub_send_parcel_${ride.id}'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.navy,
+                    foregroundColor: context.mwText,
                     backgroundColor: context.mwCard,
-                    side: const BorderSide(color: Color(0xFFE6EDF2)),
+                    side: BorderSide(color: context.mwBorder),
                     minimumSize: const Size(0, 42),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -1462,19 +1462,19 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       ),
                     );
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.inventory_2_outlined,
                     size: 16,
-                    color: AppColors.navy,
+                    color: context.mwTealInk,
                   ),
                   label: Text(
                     isAr ? 'أرسل طرد' : 'Send Parcel',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.navy,
+                      color: context.mwText,
                       fontFamily: 'Cairo',
                     ),
                   ),
