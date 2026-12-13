@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -277,9 +278,9 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     _schedulePublishedConfirmation(context, req, isAr);
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -3321,7 +3322,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                             preset,
                             style: AppTypography.tileCaption(color: AppColors.navy),
                           ),
-                          backgroundColor: AppColors.slateBg,
+                          backgroundColor: context.mwPage,
                           onPressed: () {
                             setModalState(() {
                               reasonCtrl.text = preset;

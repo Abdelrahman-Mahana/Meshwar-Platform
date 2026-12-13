@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_dimens.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../core/localization/app_strings.dart';
@@ -657,7 +658,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 key: const ValueKey('ride_map_open_gmaps_btn'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.navy,
-                  backgroundColor: AppColors.slateBg,
+                  backgroundColor: context.mwPage,
                   side: const BorderSide(color: AppColors.slateBorder),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -1640,7 +1641,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Column(

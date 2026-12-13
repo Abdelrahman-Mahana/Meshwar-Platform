@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -24,7 +25,7 @@ Widget _buildSystemStateScaffold({
   Widget? topBanner,
 }) {
   return Scaffold(
-    backgroundColor: AppColors.slateBg,
+    backgroundColor: context.mwPage,
     body: SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(

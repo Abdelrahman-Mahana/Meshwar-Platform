@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -374,9 +375,9 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
         .toList();
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -708,7 +709,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                       fontFamily: 'Cairo',
                     ),
                   ),
-                  backgroundColor: AppColors.slateBg,
+                  backgroundColor: context.mwPage,
                   side: const BorderSide(color: AppColors.slateBorder),
                   onPressed: () => setState(
                     () => _showCustomAreaInput = !_showCustomAreaInput,
@@ -828,7 +829,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                       fontFamily: 'Cairo',
                     ),
                   ),
-                  backgroundColor: AppColors.slateBg,
+                  backgroundColor: context.mwPage,
                   side: const BorderSide(color: AppColors.slateBorder),
                   onPressed: () => setState(
                     () =>

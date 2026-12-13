@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -141,9 +142,9 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
     final completedAds = boardProvider.myAds.where(isMyAdDone).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1260,7 +1261,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
 
     if (_accepted) {
       return Scaffold(
-        backgroundColor: AppColors.slateBg,
+        backgroundColor: context.mwPage,
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
@@ -1487,9 +1488,9 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
     final headerTo = headerParts.length > 1 ? headerParts.last : routeText;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -2397,7 +2398,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
               ? '${targetRide.departureDate} · ${targetRide.departureTime}'
               : (isAr ? 'الجمعة 9:00 ص' : 'Fri 9:00 AM'));
       return Scaffold(
-        backgroundColor: AppColors.slateBg,
+        backgroundColor: context.mwPage,
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
@@ -2455,7 +2456,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
 
     if (_state == 2) {
       return Scaffold(
-        backgroundColor: AppColors.slateBg,
+        backgroundColor: context.mwPage,
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
@@ -2506,9 +2507,9 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(

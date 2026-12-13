@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -306,9 +307,9 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
     final reasons = isAr ? _reasonsAr : _reasonsEn;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
@@ -552,9 +553,9 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
   // Phase 2: قيد المراجعة
   Widget _buildUnderReviewView(bool isAr) {
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(

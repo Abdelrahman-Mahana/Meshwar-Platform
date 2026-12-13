@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/mashwar_animations.dart';
@@ -38,7 +39,7 @@ class LegalComplianceScreen extends StatelessWidget {
         length: 3,
         initialIndex: initialTabIndex.clamp(0, 2),
         child: Scaffold(
-          backgroundColor: AppColors.slateBg,
+          backgroundColor: context.mwPage,
           appBar: AppBar(
             title: Text(
               isAr
@@ -549,7 +550,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
     return Directionality(
       textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: AppColors.slateBg,
+        backgroundColor: context.mwPage,
         appBar: AppBar(
           title: Text(
             isAr

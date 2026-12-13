@@ -957,7 +957,7 @@ class SettingsScreen extends StatelessWidget {
           OutlinedButton(
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.navy,
-              backgroundColor: AppColors.slateBg,
+              backgroundColor: context.mwPage,
               side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),

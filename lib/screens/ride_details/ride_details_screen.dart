@@ -75,9 +75,9 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
         currentUid.isNotEmpty && liveRide.driverId?.trim() == currentUid;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
@@ -819,9 +819,9 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
 
   Widget _buildErrorView(bool isAr) {
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(

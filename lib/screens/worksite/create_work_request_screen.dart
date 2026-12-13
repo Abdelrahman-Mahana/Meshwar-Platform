@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -755,9 +756,9 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1330,7 +1331,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                     key: const ValueKey('capture_reference_photo_btn'),
                     tooltip: isAr ? 'التقاط بالكاميرا' : 'Take Photo',
                     style: IconButton.styleFrom(
-                      backgroundColor: AppColors.slateBg,
+                      backgroundColor: context.mwPage,
                       side: const BorderSide(color: AppColors.slateBorder),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

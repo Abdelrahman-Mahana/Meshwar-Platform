@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -142,9 +143,9 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
     final activeRide = widget.ride ?? MockData.initialRides.first;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1504,7 +1505,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     if (_isSent) {
       final ticketLabel = _ticketId ?? '#${DateTime.now().millisecondsSinceEpoch % 100000}';
       return Scaffold(
-        backgroundColor: AppColors.slateBg,
+        backgroundColor: context.mwPage,
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
@@ -1553,9 +1554,9 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1917,9 +1918,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     final isAr = settings?.isArabic ?? context.isArabic;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(

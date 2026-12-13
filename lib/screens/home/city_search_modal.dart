@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -281,9 +282,9 @@ class _CitySearchModalState extends State<CitySearchModal> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(context.tr(widget.title), style: AppTypography.title()),
@@ -829,7 +830,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
         label,
         style: AppTypography.tileCaption(color: AppColors.navy),
       ),
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       side: const BorderSide(color: AppColors.slateBorder, width: 0.9),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       onPressed: () => Navigator.of(context).pop(label),
