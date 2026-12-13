@@ -1725,7 +1725,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                       const EdgeInsets.symmetric(vertical: 9),
                                   decoration: BoxDecoration(
                                     color: _isActiveOrders
-                                        ? Colors.white
+                                        ? context.mwCard
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(11),
                                     boxShadow: _isActiveOrders
@@ -2465,7 +2465,9 @@ class _MainNavShellState extends State<MainNavShell> {
       key: const ValueKey('activity_action_needed_banner'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: context.isDarkMode
+            ? AppColors.gold.withValues(alpha: 0.12)
+            : const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.gold.withValues(alpha: 0.55)),
       ),
@@ -2481,10 +2483,12 @@ class _MainNavShellState extends State<MainNavShell> {
                   color: AppColors.gold.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(9),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.notification_important_rounded,
                   size: 18,
-                  color: Color(0xFF92400E),
+                  color: context.isDarkMode
+                      ? AppColors.gold
+                      : const Color(0xFF92400E),
                 ),
               ),
               const SizedBox(width: 10),
@@ -2496,7 +2500,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       isAr
                           ? 'تحتاج إجراءك الآن ($total)'
                           : 'Needs Your Action ($total)',
-                      style: AppTypography.cardMeta(color: AppColors.navy),
+                      style: AppTypography.cardMeta(color: context.mwText),
                     ),
                     const SizedBox(height: 2),
                     Text(
