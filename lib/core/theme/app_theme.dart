@@ -539,4 +539,17 @@ extension MashwarThemeX on BuildContext {
   /// MashwarDarkPalette.surface.
   Color get mwTealInk =>
       isDarkMode ? const Color(0xFF5FD3C6) : AppColors.teal;
+
+  /// Shared gold treatment for attention chips: a tinted fill, a hairline
+  /// border and a bright gold ink. Dark holds the label at 7.0:1 on the tint
+  /// and 8.8:1 on the card; light keeps the existing cream fill with the
+  /// amber ink already used for these chips.
+  Color get mwGoldInk =>
+      isDarkMode ? const Color(0xFFF7C055) : const Color(0xFF92400E);
+  Color get mwGoldFill => isDarkMode
+      ? AppColors.gold.withValues(alpha: 0.13)
+      : const Color(0xFFFFFBEB);
+  Color get mwGoldBorder => isDarkMode
+      ? AppColors.gold.withValues(alpha: 0.30)
+      : AppColors.gold.withValues(alpha: 0.45);
 }

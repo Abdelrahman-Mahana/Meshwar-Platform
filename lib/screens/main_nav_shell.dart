@@ -2449,7 +2449,7 @@ class _MainNavShellState extends State<MainNavShell> {
         style: OutlinedButton.styleFrom(
           foregroundColor: context.mwText,
           backgroundColor: context.mwCard,
-          side: BorderSide(color: AppColors.gold.withValues(alpha: 0.55)),
+          side: BorderSide(color: context.mwGoldBorder),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -2470,11 +2470,9 @@ class _MainNavShellState extends State<MainNavShell> {
       key: const ValueKey('activity_action_needed_banner'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: context.isDarkMode
-            ? AppColors.gold.withValues(alpha: 0.06)
-            : const Color(0xFFFFFBEB),
+        color: context.mwGoldFill,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.gold.withValues(alpha: 0.55)),
+        border: Border.all(color: context.mwGoldBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2491,9 +2489,7 @@ class _MainNavShellState extends State<MainNavShell> {
                 child: Icon(
                   Icons.notification_important_rounded,
                   size: 18,
-                  color: context.isDarkMode
-                      ? AppColors.gold
-                      : const Color(0xFF92400E),
+                  color: context.mwGoldInk,
                 ),
               ),
               const SizedBox(width: 10),
@@ -2862,14 +2858,12 @@ class _MainNavShellState extends State<MainNavShell> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: pendingCount > 0
-                    ? (context.isDarkMode
-                        ? AppColors.gold.withValues(alpha: 0.10)
-                        : const Color(0xFFFFFBEB))
+                    ? context.mwGoldFill
                     : context.mwCardAlt,
                 borderRadius: BorderRadius.circular(9),
                 border: Border.all(
                   color: pendingCount > 0
-                      ? AppColors.gold.withValues(alpha: 0.45)
+                      ? context.mwGoldBorder
                       : _navTopBorder,
                 ),
               ),
