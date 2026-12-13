@@ -1675,10 +1675,10 @@ class _MainNavShellState extends State<MainNavShell> {
                           color: _navActiveTeal,
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         Icons.refresh_rounded,
                         size: 18,
-                        color: AppColors.navy,
+                        color: context.mwTextSecondary,
                       ),
               ),
               onPressed: worksite.isLoading
@@ -1753,7 +1753,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.bodySecondary(
                                         color: _isActiveOrders
-                                            ? _navActiveTeal
+                                            ? context.mwTealInk
                                             : _navInactiveSlate,
                                       ).copyWith(
                                         fontWeight: _isActiveOrders
@@ -2447,7 +2447,7 @@ class _MainNavShellState extends State<MainNavShell> {
       return OutlinedButton.icon(
         key: key,
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.navy,
+          foregroundColor: context.mwText,
           backgroundColor: context.mwCard,
           side: BorderSide(color: AppColors.gold.withValues(alpha: 0.55)),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
@@ -2877,7 +2877,7 @@ class _MainNavShellState extends State<MainNavShell> {
                 isAr
                     ? 'طلبات جديدة: $pendingCount · ركاب مؤكدون: $confirmedCount'
                     : 'New requests: $pendingCount · Confirmed: $confirmedCount',
-                style: AppTypography.label(color: AppColors.navy),
+                style: AppTypography.label(color: context.mwText),
               ),
             ),
           ],
