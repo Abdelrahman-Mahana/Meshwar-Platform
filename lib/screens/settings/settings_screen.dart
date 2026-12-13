@@ -489,7 +489,7 @@ class SettingsScreen extends StatelessWidget {
                             settings.isFollowingSystem
                                 ? (isAr ? 'لغة الهاتف' : 'System')
                                 : (isAr ? 'العربية' : 'English'),
-                            style: AppTypography.tileCaption(color: AppColors.navy),
+                            style: AppTypography.tileCaption(color: context.mwText),
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -971,7 +971,7 @@ class SettingsScreen extends StatelessWidget {
             },
             child: Text(
               isAr ? 'تعديل' : 'Edit',
-              style: AppTypography.label(color: AppColors.navy),
+              style: AppTypography.label(color: context.mwText),
             ),
           ),
         ],
