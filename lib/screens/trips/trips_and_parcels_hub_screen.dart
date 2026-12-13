@@ -1116,7 +1116,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         '${ride.pickupPoint} · ${ride.dropoffPoint}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.cardBody(),
+                        style: AppTypography.cardBody(
+                          color: context.mwTextSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -1340,7 +1342,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           const SizedBox(width: 2),
                           Text(
                             '${ride.driverRating}',
-                            style: AppTypography.label(color: AppColors.navy),
+                            style: AppTypography.label(color: context.mwText),
                           ),
                           const SizedBox(width: 5),
                           Flexible(
