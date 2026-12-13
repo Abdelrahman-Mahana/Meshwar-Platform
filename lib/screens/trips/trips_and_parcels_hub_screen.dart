@@ -668,7 +668,11 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color:
-                      isSelected ? const Color(0xFFEBF7F5) : Colors.white,
+                      isSelected
+                          ? (context.isDarkMode
+                              ? context.mwCardAlt
+                              : const Color(0xFFEBF7F5))
+                          : context.mwCard,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isSelected
@@ -903,10 +907,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? AppColors.navy : Colors.white,
+          color: selected ? AppColors.navy : context.mwCard,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? AppColors.navy : AppColors.slateBorder,
+            color: selected ? AppColors.navy : context.mwBorder,
           ),
         ),
         child: Row(
@@ -923,7 +927,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
-                color: selected ? Colors.white : AppColors.navy,
+                color: selected ? Colors.white : context.mwText,
                 fontFamily: 'Cairo',
               ),
             ),
