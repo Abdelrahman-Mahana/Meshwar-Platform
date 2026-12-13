@@ -364,7 +364,7 @@ class _MainNavShellState extends State<MainNavShell> {
       ),
       child: _buildIconWithBadge(
         icon,
-        color: active ? _navActiveTeal : _navInactiveSlate,
+        color: active ? AppColors.teal : context.mwTextSecondary,
         badgeCount: badgeCount,
       ),
     );
@@ -421,7 +421,7 @@ class _MainNavShellState extends State<MainNavShell> {
     } else {
       coreIcon = _buildIconWithBadge(
         active ? Icons.person_rounded : Icons.person_outline_rounded,
-        color: active ? _navActiveTeal : _navInactiveSlate,
+        color: active ? AppColors.teal : context.mwTextSecondary,
         badgeCount: badgeCount,
       );
     }
@@ -638,7 +638,7 @@ class _MainNavShellState extends State<MainNavShell> {
       NavigationRailDestination(
         icon: _buildIconWithBadge(
           Icons.assignment_outlined,
-          color: _navInactiveSlate,
+          color: context.mwTextSecondary,
           badgeCount: activityBadgeCount,
         ),
         selectedIcon: _buildIconWithBadge(
@@ -651,7 +651,7 @@ class _MainNavShellState extends State<MainNavShell> {
       NavigationRailDestination(
         icon: _buildIconWithBadge(
           Icons.chat_bubble_outline_rounded,
-          color: _navInactiveSlate,
+          color: context.mwTextSecondary,
           badgeCount: unreadMessagesCount,
         ),
         selectedIcon: _buildIconWithBadge(
@@ -904,7 +904,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: context.isDarkMode ? context.mwCardAlt : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(
@@ -993,7 +993,7 @@ class _MainNavShellState extends State<MainNavShell> {
               Icon(
                 icon,
                 size: 16,
-                color: selected ? _navActiveTeal : _navInactiveSlate,
+                color: selected ? AppColors.teal : context.mwTextSecondary,
               ),
               const SizedBox(width: 6),
               Flexible(
@@ -1709,7 +1709,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: context.isDarkMode ? context.mwCardAlt : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(

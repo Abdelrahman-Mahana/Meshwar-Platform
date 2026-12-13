@@ -231,8 +231,8 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               elevation: 0,
               surfaceTintColor: Colors.transparent,
               leading: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.navy, size: 20),
+                icon: Icon(Icons.arrow_back_ios_new_rounded,
+                    color: context.mwText, size: 20),
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
               title: Row(
@@ -245,7 +245,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       isAr ? 'طلبات التوريد والمهام' : 'Supply & Task Requests',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: AppColors.navy),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                   ),
                 ],
@@ -254,7 +254,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 IconButton(
                   key: const ValueKey('feed_refresh_btn'),
                   tooltip: isAr ? 'تحديث' : 'Refresh',
-                  icon: const Icon(Icons.refresh_rounded, color: AppColors.navy),
+                  icon: Icon(Icons.refresh_rounded, color: context.mwText),
                   onPressed:
                       provider.isLoading ? null : () => provider.loadRequests(),
                 ),
@@ -348,7 +348,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
         !provider.filterAssignedToMe;
 
     return Container(
-      color: Colors.white,
+      color: context.mwCard,
       padding: const EdgeInsets.fromLTRB(
           AppDimens.space16, 8, AppDimens.space16, 8),
       child: Column(
@@ -362,7 +362,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   key: const ValueKey('feed_search_input'),
                   controller: _searchController,
                   textInputAction: TextInputAction.search,
-                  style: AppTypography.cardBody(color: AppColors.navy),
+                  style: AppTypography.cardBody(color: context.mwText),
                   decoration: InputDecoration(
                     isDense: true,
                     filled: true,
@@ -372,11 +372,11 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                     hintText: isAr
                         ? 'ابحث بالعنوان أو المواد أو المنطقة...'
                         : 'Search title, materials, or area...',
-                    hintStyle: AppTypography.bodySmall(color: AppColors.textSecondary),
-                    prefixIcon: const Icon(
+                    hintStyle: AppTypography.bodySmall(color: context.mwTextSecondary),
+                    prefixIcon: Icon(
                       Icons.search_rounded,
                       size: 19,
-                      color: AppColors.navy,
+                      color: context.mwText,
                     ),
                     prefixIconConstraints:
                         const BoxConstraints(minWidth: 38, minHeight: 36),
@@ -446,10 +446,10 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       key: const ValueKey('feed_refresh_btn'),
                       padding: EdgeInsets.zero,
                       tooltip: isAr ? 'تحديث' : 'Refresh',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.refresh_rounded,
                         size: 18,
-                        color: AppColors.navy,
+                        color: context.mwText,
                       ),
                       onPressed: provider.isLoading
                           ? null
@@ -549,7 +549,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                         decoration: BoxDecoration(
                           color: selected
                               ? const Color(0xFF0D9488)
-                              : Colors.white,
+                              : context.mwCard,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: selected
@@ -569,7 +569,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                             Text(
                               meta.title(isArabic: isAr),
                               style: TextStyle(
-                                color: selected ? Colors.white : AppColors.navy,
+                                color: selected ? Colors.white : context.mwText,
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
                                 fontFamily: 'Cairo',
@@ -862,7 +862,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   Text(
                     isAr ? 'تعذّر تحميل الطلبات' : 'Failed to Load Requests',
                     textAlign: TextAlign.center,
-                    style: AppTypography.title(color: AppColors.navy),
+                    style: AppTypography.title(color: context.mwText),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -902,15 +902,15 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.inbox_outlined,
-                      color: AppColors.navy, size: 40),
+                  Icon(Icons.inbox_outlined,
+                      color: context.mwText, size: 40),
                   const SizedBox(height: 12),
                   Text(
                     isAr
                         ? 'لا توجد طلبات توريد مطابقة'
                         : 'No Matching Supply Requests',
                     textAlign: TextAlign.center,
-                    style: AppTypography.title(color: AppColors.navy),
+                    style: AppTypography.title(color: context.mwText),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -939,10 +939,10 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       onPressed: () => _resetAllFilters(provider),
                       child: Text(
                         isAr ? 'مسح الفلاتر' : 'Clear Filters',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.navy,
+                          color: context.mwText,
                           fontFamily: 'Cairo',
                         ),
                       ),
@@ -968,7 +968,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
 
     // 4. Populated responsive list with pull-to-refresh
     return RefreshIndicator(
-      color: AppColors.navy,
+      color: context.mwText,
       onRefresh: () => provider.loadRequests(),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -1073,7 +1073,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       req.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: AppColors.navy)
+                      style: AppTypography.title(color: context.mwText)
                           .copyWith(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w800,
@@ -1184,7 +1184,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       _formatDeadline(req, isAr),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall(color: AppColors.textSecondary),
+                      style: AppTypography.bodySmall(color: context.mwTextSecondary),
                     ),
                   ),
                 ],
@@ -1226,7 +1226,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 _buildAttachmentPill(
                   icon: Icons.attach_file_rounded,
                   label: isAr ? 'مرفقات' : 'Attachments',
-                  color: AppColors.navy,
+                  color: context.mwText,
                   bgColor: AppColors.slateBg,
                 ),
             ],
