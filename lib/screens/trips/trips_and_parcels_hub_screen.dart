@@ -328,7 +328,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                     : 'Shared seats & parcels on active routes',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.cardBody(),
+                                style: AppTypography.cardBody(
+                          color: context.mwTextSecondary,
+                        ),
                               ),
                           ],
                         ),
@@ -1107,7 +1109,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         isAr ? '$fromCity ← $toCity' : '$fromCity → $toCity',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.cardTitle(),
+                        style: AppTypography.cardTitle(color: context.mwText),
                       ),
                       const SizedBox(height: 3),
                       Text(

@@ -511,9 +511,12 @@ class MashwarDarkPalette {
   static const Color page = Color(0xFF08192A);
   static const Color surface = Color(0xFF102A42);
   static const Color surfaceAlt = Color(0xFF17354F);
-  static const Color border = Color(0xFF25445F);
+  /// Raised from #25445F so a hairline still reads on surfaceAlt.
+  static const Color border = Color(0xFF2E5474);
   static const Color textPrimary = Color(0xFFF2F6FA);
-  static const Color textSecondary = Color(0xFFAFC2D4);
+  /// Raised from #AFC2D4: the old value only just cleared 4.5:1 on the card
+  /// surface and read as disabled text on the route line of a trip card.
+  static const Color textSecondary = Color(0xFFC4D6E6);
   static const Color textMuted = Color(0xFF8AA1B6);
 }
 
