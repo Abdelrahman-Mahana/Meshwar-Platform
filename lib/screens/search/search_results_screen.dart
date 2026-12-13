@@ -720,7 +720,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                             ? 'تم تفعيل تنبيه المسار بنجاح'
                             : 'Route alert activated',
                       ),
-                      backgroundColor: AppColors.teal,
+                      backgroundColor: context.isDarkMode ? AppColors.tealDark : AppColors.teal,
                     ),
                   );
                 },

@@ -259,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<BoxShadow> get _softCardShadow => [
         BoxShadow(
-          color: _inkDark.withValues(alpha: 0.04),
+          color: context.isDarkMode ? context.mwText : _inkDark.withValues(alpha: 0.04),
           blurRadius: 12,
           offset: const Offset(0, 3),
         ),
@@ -1153,7 +1153,7 @@ class _HomeScreenState extends State<HomeScreen> {
         border: Border.all(color: _cardBorder),
         boxShadow: [
           BoxShadow(
-            color: _inkDark.withValues(alpha: 0.05),
+            color: context.isDarkMode ? context.mwText : _inkDark.withValues(alpha: 0.05),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -1334,7 +1334,7 @@ class _HomeScreenState extends State<HomeScreen> {
             sectionTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.sectionTitle(color: _inkDark),
+            style: AppTypography.sectionTitle(color: context.isDarkMode ? context.mwText : _inkDark),
           ),
         ),
         const SizedBox(width: 8),
@@ -1588,7 +1588,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.tileTitle(
-                      color: _inkDark,
+                      color: context.isDarkMode ? context.mwText : _inkDark,
                       density: isUltraCompact
                           ? TypeDensity.ultraCompact
                           : (isWide ? TypeDensity.wide : TypeDensity.compact),
@@ -1703,7 +1703,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ctaLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.button(color: _inkDark),
+                style: AppTypography.button(color: context.isDarkMode ? context.mwText : _inkDark),
               ),
             ),
           ),
@@ -1976,7 +1976,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       value,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.cardTitle(color: _inkDark)
+                      style: AppTypography.cardTitle(color: context.isDarkMode ? context.mwText : _inkDark)
                           .copyWith(height: 1.22),
                     ),
                   ],
@@ -2348,7 +2348,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.cardTitle(
-                                  color: _inkDark,
+                                  color: context.isDarkMode ? context.mwText : _inkDark,
                                   density: isUltraCompact
                                       ? TypeDensity.ultraCompact
                                       : TypeDensity.regular,
@@ -2630,7 +2630,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.cardTitle(
-                            color: _inkDark,
+                            color: context.isDarkMode ? context.mwText : _inkDark,
                             density: isUltraCompact
                                 ? TypeDensity.ultraCompact
                                 : TypeDensity.regular,
@@ -2652,7 +2652,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         isAr ? '$priceValue ر.س' : '$priceValue SAR',
-                        style: AppTypography.cardPrice(color: _inkDark),
+                        style: AppTypography.cardPrice(color: context.isDarkMode ? context.mwText : _inkDark),
                       ),
                       Text(
                         '/ $priceUnit',
@@ -2686,7 +2686,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ride.driverName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.cardMeta(color: _inkDark),
+                            style: AppTypography.cardMeta(color: context.isDarkMode ? context.mwText : _inkDark),
                           ),
                         ),
                         if (ride.isVerified) ...[
@@ -2836,7 +2836,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.rowTitle(color: _inkDark),
+                  style: AppTypography.rowTitle(color: context.isDarkMode ? context.mwText : _inkDark),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -2930,7 +2930,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.cardMeta(color: _inkDark),
+                  style: AppTypography.cardMeta(color: context.isDarkMode ? context.mwText : _inkDark),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -2957,7 +2957,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: onAction,
             child: Text(
               actionLabel,
-              style: AppTypography.tileCaption(color: _inkDark),
+              style: AppTypography.tileCaption(color: context.isDarkMode ? context.mwText : _inkDark),
             ),
           ),
         ],
@@ -3098,7 +3098,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 isAr ? 'اكتشف مشوار' : 'Discover MASHWAR',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.sectionTitle(color: _inkDark),
+                style: AppTypography.sectionTitle(color: context.isDarkMode ? context.mwText : _inkDark),
               ),
             ),
             const SizedBox(width: 8),
@@ -3351,7 +3351,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.rowTitle(color: _inkDark),
+                  style: AppTypography.rowTitle(color: context.isDarkMode ? context.mwText : _inkDark),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -3393,7 +3393,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   isAr ? 'لماذا مشوار السعودية؟' : 'Why MASHWAR Saudi Arabia?',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.sectionTitle(color: _inkDark),
+                  style: AppTypography.sectionTitle(color: context.isDarkMode ? context.mwText : _inkDark),
                 ),
               ),
             ],
@@ -3503,7 +3503,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       routeTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.rowTitle(color: _inkDark),
+                      style: AppTypography.rowTitle(color: context.isDarkMode ? context.mwText : _inkDark),
                     ),
                     const SizedBox(height: 1),
                     Text(
@@ -3542,7 +3542,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 label: Text(
                   isAr ? 'الخريطة' : 'Live Map',
-                  style: AppTypography.label(color: _inkDark),
+                  style: AppTypography.label(color: context.isDarkMode ? context.mwText : _inkDark),
                 ),
               ),
             ],
@@ -3601,7 +3601,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       isAr ? 'مشوارك فرصة' : 'Your Trip Is an Opportunity',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.cardTitle(color: _inkDark),
+                      style: AppTypography.cardTitle(color: context.isDarkMode ? context.mwText : _inkDark),
                     ),
                     const SizedBox(height: 1),
                     Text(
@@ -3723,7 +3723,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             : 'Complete account setup ($completedSteps/4)',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.cardMeta(color: _inkDark),
+                        style: AppTypography.cardMeta(color: context.isDarkMode ? context.mwText : _inkDark),
                       ),
                       Text(
                         nextStepText,
@@ -3978,7 +3978,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.cardMeta(color: _inkDark),
+                      style: AppTypography.cardMeta(color: context.isDarkMode ? context.mwText : _inkDark),
                     ),
                     const SizedBox(height: 1),
                     Text(
@@ -4047,7 +4047,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
                 child: Text(
                   isAr ? 'بيانات المركبة' : 'Driver Setup',
-                  style: AppTypography.label(color: _inkDark),
+                  style: AppTypography.label(color: context.isDarkMode ? context.mwText : _inkDark),
                 ),
               ),
             ],
@@ -4116,7 +4116,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             : 'No active published trip yet',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.cardMoney(color: _inkDark),
+                        style: AppTypography.cardMoney(color: context.isDarkMode ? context.mwText : _inkDark),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -4181,7 +4181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.cardTitle(color: _inkDark),
+                        style: AppTypography.cardTitle(color: context.isDarkMode ? context.mwText : _inkDark),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -4586,7 +4586,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           routeLine,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.rowTitle(color: _inkDark),
+                          style: AppTypography.rowTitle(color: context.isDarkMode ? context.mwText : _inkDark),
                         ),
                         Text(
                           item.title,
@@ -4667,7 +4667,7 @@ class _HomeScreenState extends State<HomeScreen> {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.sectionTitle(color: _inkDark),
+            style: AppTypography.sectionTitle(color: context.isDarkMode ? context.mwText : _inkDark),
           ),
         ),
         if (actionLabel != null && onActionTap != null) ...[
@@ -4683,7 +4683,11 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: onActionTap,
             child: Text(
               actionLabel,
-              style: AppTypography.label(color: _tealDeepText),
+              style: AppTypography.label(
+                color: context.isDarkMode
+                    ? Color.lerp(AppColors.teal, Colors.white, 0.55)!
+                    : _tealDeepText,
+              ),
             ),
           ),
         ],

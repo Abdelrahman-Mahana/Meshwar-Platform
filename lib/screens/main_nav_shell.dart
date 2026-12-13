@@ -751,14 +751,15 @@ class _MainNavShellState extends State<MainNavShell> {
                   ),
                   selectedIconTheme:
                       const IconThemeData(color: _navActiveTeal, size: 22),
-                  unselectedIconTheme: const IconThemeData(
-                      color: _navInactiveSlate, size: 21),
+                  unselectedIconTheme: IconThemeData(
+                      color: context.mwTextSecondary, size: 21),
                   selectedLabelTextStyle: AppTypography.body().copyWith(
                     fontWeight: FontWeight.w700,
                     color: _navActiveTeal,
                     fontSize: 12.5,
                   ),
-                  unselectedLabelTextStyle: AppTypography.bodySmall(color: _navInactiveSlate),
+                  unselectedLabelTextStyle:
+                      AppTypography.bodySmall(color: context.mwTextSecondary),
                   leading: Padding(
                     padding: EdgeInsets.symmetric(
                       vertical: 20,
@@ -777,7 +778,7 @@ class _MainNavShellState extends State<MainNavShell> {
                         child: isExtended
                             ? OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.navy,
+                                  foregroundColor: context.mwText,
                                   backgroundColor: context.mwCard,
                                   side: BorderSide(
                                       color: context.mwBorder),
@@ -799,8 +800,8 @@ class _MainNavShellState extends State<MainNavShell> {
                               )
                             : IconButton(
                                 tooltip: isAr ? 'English' : 'العربية',
-                                icon: const Icon(Icons.language_rounded,
-                                    color: AppColors.navy),
+                                icon: Icon(Icons.language_rounded,
+                                    color: context.mwText),
                                 onPressed: () => settings.toggleLanguage(),
                               ),
                       ),
@@ -3285,7 +3286,7 @@ class _MainNavShellState extends State<MainNavShell> {
                               ? 'تم نسخ كود الاستلام: ${parcel.pickupOtp}'
                               : 'Pickup OTP copied: ${parcel.pickupOtp}',
                         ),
-                        backgroundColor: AppColors.teal,
+                        backgroundColor: context.isDarkMode ? AppColors.tealDark : AppColors.teal,
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
@@ -3329,7 +3330,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 ? 'تم نسخ كود التسليم: $deliveryOtp'
                                 : 'Delivery OTP copied: $deliveryOtp',
                           ),
-                          backgroundColor: AppColors.teal,
+                          backgroundColor: context.isDarkMode ? AppColors.tealDark : AppColors.teal,
                           behavior: SnackBarBehavior.floating,
                         ),
                       );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../constants/app_typography.dart';
 
 class MashwarPinIcon extends StatelessWidget {
@@ -73,7 +74,9 @@ class BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color textColor = isLight ? Colors.white : AppColors.navy;
+    final Color textColor = isLight
+        ? Colors.white
+        : (context.isDarkMode ? context.mwText : AppColors.navy);
     final double iconSize = fontSize * 1.35;
 
     return FittedBox(
@@ -105,7 +108,11 @@ class BrandLogo extends StatelessWidget {
             Text(
               'M A S H W A R',
               style: AppTypography.label(
-                color: isLight ? Colors.white.withValues(alpha: 0.85) : AppColors.teal,
+                color: isLight
+                    ? Colors.white.withValues(alpha: 0.85)
+                    : (context.isDarkMode
+                        ? Color.lerp(AppColors.teal, Colors.white, 0.55)!
+                        : AppColors.teal),
               ).copyWith(
                 fontSize: (fontSize * 0.32).clamp(10.0, 16.0),
                 fontWeight: FontWeight.w700,
