@@ -100,6 +100,8 @@ class _HomeScreenState extends State<HomeScreen> {
   static const Color _subtleSurface = Color(0xFFF8FAFC);
 
   static const Color _tealAccent = Color(0xFF0D9488);
+  static Color _tealAccentFor(BuildContext context) =>
+      context.isDarkMode ? AppColors.tealDark : _tealAccent;
   static const Color _tealDeepText = Color(0xFF0F766E);
   static const Color _tealSoftBg = Color(0xFFEBF7F5);
   static const Color _tealSoftBorder = Color(0xFFCFECE7);
@@ -259,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<BoxShadow> get _softCardShadow => [
         BoxShadow(
-          color: context.isDarkMode ? context.mwText : _inkDark.withValues(alpha: 0.04),
+          color: Colors.black.withValues(alpha: context.isDarkMode ? 0.34 : 0.04),
           blurRadius: 12,
           offset: const Offset(0, 3),
         ),
@@ -580,7 +582,7 @@ class _HomeScreenState extends State<HomeScreen> {
           final maxContentWidth = isWide ? 1120.0 : 740.0;
 
           return RefreshIndicator(
-            color: _tealAccent,
+            color: _tealAccentFor(context),
             backgroundColor: context.mwCard,
             onRefresh: () async {
               await Future.wait([
@@ -912,7 +914,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.brandLogo(
                                           size: isUltraCompact ? 17 : 21,
-                                          color: context.mwCard,
+                                          color: Colors.white,
                                         ).copyWith(
                                           fontWeight: FontWeight.w800,
                                           height: 1.05,
@@ -1005,7 +1007,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? 'رؤية 2030 · مشوار السعودية'
                                         : 'Vision 2030 · MASHWAR Saudi Arabia',
                                     style: AppTypography.tileCaption(
-                                      color: context.mwCard,
+                                      color: Colors.white,
                                       density: isUltraCompact
                                           ? TypeDensity.ultraCompact
                                           : TypeDensity.compact,
@@ -1023,7 +1025,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ? 'وين مشوارك اليوم؟'
                                 : 'Where is your trip today?',
                             style: AppTypography.heroTitle(
-                              color: context.mwCard,
+                              color: Colors.white,
                               density: isUltraCompact
                                   ? TypeDensity.ultraCompact
                                   : (isWide
@@ -1153,7 +1155,7 @@ class _HomeScreenState extends State<HomeScreen> {
         border: Border.all(color: _cardBorder),
         boxShadow: [
           BoxShadow(
-            color: context.isDarkMode ? context.mwText : _inkDark.withValues(alpha: 0.05),
+            color: Colors.black.withValues(alpha: context.isDarkMode ? 0.34 : 0.05),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -1217,10 +1219,12 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: EdgeInsets.symmetric(horizontal: isUltraCompact ? 6 : 14),
           decoration: BoxDecoration(
             gradient: selected
-                ? const LinearGradient(
+                ? LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF0F8E82), Color(0xFF0B6D65)],
+                    colors: context.isDarkMode
+                        ? const [Color(0xFF0B6D65), Color(0xFF08514C)]
+                        : const [Color(0xFF0F8E82), Color(0xFF0B6D65)],
                   )
                 : null,
             color: selected ? null : Colors.transparent,
@@ -1228,7 +1232,7 @@ class _HomeScreenState extends State<HomeScreen> {
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: _tealAccent.withValues(alpha: 0.28),
+                      color: _tealAccentFor(context).withValues(alpha: 0.28),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),
@@ -1371,7 +1375,7 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: hasChosenLocation ? _tealAccent : _cardBorder,
+                  color: hasChosenLocation ? _tealAccentFor(context) : _cardBorder,
                 ),
               ),
               child: Row(
@@ -1382,7 +1386,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ? Icons.location_on_rounded
                         : Icons.my_location_rounded,
                     size: 14,
-                    color: _tealAccent,
+                    color: _tealAccentFor(context),
                   ),
                   const SizedBox(width: 5),
                   ConstrainedBox(
@@ -1445,7 +1449,7 @@ class _HomeScreenState extends State<HomeScreen> {
         key: const ValueKey('home_hero_mode_trips'),
         icon: Icons.directions_car_outlined,
         selectedIcon: Icons.directions_car_rounded,
-        iconColor: _tealAccent,
+        iconColor: _tealAccentFor(context),
         title: isAr ? 'رحلة مشتركة' : 'Shared Ride',
         subtitle: _isProvideMode
             ? (isAr ? 'اعرض مقاعدك' : 'Offer seats')
@@ -1469,7 +1473,7 @@ class _HomeScreenState extends State<HomeScreen> {
         key: const ValueKey('home_hero_mode_supply'),
         icon: Icons.shopping_bag_outlined,
         selectedIcon: Icons.shopping_bag_rounded,
-        iconColor: _tealAccent,
+        iconColor: _tealAccentFor(context),
         title: isAr ? 'طلبات وتوريد' : 'Supply',
         subtitle: _isProvideMode
             ? (isAr ? 'نفّذ طلبات' : 'Fulfill orders')
@@ -1552,13 +1556,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     : context.mwCard,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: showSelected ? _tealAccent : _cardBorder,
+                  color: showSelected ? _tealAccentFor(context) : _cardBorder,
                   width: showSelected ? 1.7 : 1.0,
                 ),
                 boxShadow: showSelected
                     ? [
                         BoxShadow(
-                          color: _tealAccent.withValues(alpha: 0.16),
+                          color: _tealAccentFor(context).withValues(alpha: 0.16),
                           blurRadius: 14,
                           offset: const Offset(0, 5),
                         ),
@@ -1575,7 +1579,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     height: isUltraCompact ? 38 : (isWide ? 44 : 42),
                     decoration: BoxDecoration(
                       color: showSelected
-                          ? _tealAccent.withValues(alpha: 0.14)
+                          ? _tealAccentFor(context).withValues(alpha: 0.14)
                           : const Color(0xFFF3F6F9),
                       shape: BoxShape.circle,
                     ),
@@ -1738,7 +1742,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     label: isAr ? 'من' : 'From',
                     value: fromDisplay,
                     pinIcon: Icons.radio_button_checked_rounded,
-                    pinColor: _tealAccent,
+                    pinColor: _tealAccentFor(context),
                     mapBgColor: _tealSoftBg,
                     mapPinKey: const ValueKey('home_hero_from_map_btn'),
                     mapPinTooltip: isAr ? 'اختر على الخريطة' : 'Pick on Map',
@@ -1815,7 +1819,7 @@ class _HomeScreenState extends State<HomeScreen> {
               label: isAr ? 'من' : 'From',
               value: fromDisplay,
               pinIcon: Icons.radio_button_checked_rounded,
-              pinColor: _tealAccent,
+              pinColor: _tealAccentFor(context),
               mapBgColor: _tealSoftBg,
               mapPinKey: const ValueKey('home_hero_from_map_btn'),
               mapPinTooltip: isAr ? 'اختر على الخريطة' : 'Pick on Map',
@@ -2036,10 +2040,10 @@ class _HomeScreenState extends State<HomeScreen> {
             turns: _swapTurns,
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
-            child: const Icon(
+            child: Icon(
               Icons.swap_vert_rounded,
               size: 18,
-              color: _tealAccent,
+              color: _tealAccentFor(context),
             ),
           ),
         ),
@@ -2088,7 +2092,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(
-                    color: isSelected ? _tealAccent : _cardBorder,
+                    color: isSelected ? _tealAccentFor(context) : _cardBorder,
                   ),
                 ),
                 child: Text(
@@ -2322,7 +2326,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Icon(
                       cardIcon,
-                      color: isEmptyPrompt ? _mutedSlate : _tealAccent,
+                      color: isEmptyPrompt ? _mutedSlate : _tealAccentFor(context),
                       size: isEmptyPrompt ? 19 : 22,
                     ),
                   ),
@@ -2345,7 +2349,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   statusCaption,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.label(color: _tealAccent),
+                                  style: AppTypography.label(color: _tealAccentFor(context)),
                                 ),
                                 const SizedBox(height: 2),
                               ],
@@ -2697,10 +2701,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         if (ride.isVerified) ...[
                           const SizedBox(width: 4),
-                          const Icon(
+                          Icon(
                             Icons.verified_rounded,
                             size: 15,
-                            color: _tealAccent,
+                            color: _tealAccentFor(context),
                           ),
                         ],
                         if (ride.driverRating > 0) ...[
@@ -3110,7 +3114,9 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 8),
             Text(
               '${_activePromoPage + 1} / ${posters.length}',
-              style: AppTypography.label(color: _mutedSlate),
+              style: AppTypography.label(
+                color: context.isDarkMode ? context.mwTextSecondary : _mutedSlate,
+              ),
             ),
           ],
         ),
@@ -3274,7 +3280,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 7,
                 decoration: BoxDecoration(
                   color: active
-                      ? _tealAccent
+                      ? _tealAccentFor(context)
                       : _mutedSlate.withValues(alpha: 0.28),
                   borderRadius: BorderRadius.circular(99),
                 ),
@@ -3493,9 +3499,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: _tealSoftBg,
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.map_outlined,
-                  color: _tealAccent,
+                  color: _tealAccentFor(context),
                   size: 20,
                 ),
               ),
@@ -3541,10 +3547,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 onPressed: launchLiveMap,
-                icon: const Icon(
+                icon: Icon(
                   Icons.my_location_rounded,
                   size: 14.5,
-                  color: _tealAccent,
+                  color: _tealAccentFor(context),
                 ),
                 label: Text(
                   isAr ? 'الخريطة' : 'Live Map',
@@ -3591,9 +3597,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: Colors.white.withValues(alpha: 0.78),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.route_rounded,
-                  color: _tealAccent,
+                  color: _tealAccentFor(context),
                   size: 21,
                 ),
               ),
@@ -3624,7 +3630,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 6),
               Icon(
                 _directionalChevron(isAr),
-                color: _tealAccent,
+                color: _tealAccentFor(context),
                 size: 20,
               ),
             ],
@@ -3708,10 +3714,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: _tealSoftBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.verified_user_outlined,
                   size: 18,
-                  color: _tealAccent,
+                  color: _tealAccentFor(context),
                 ),
               ),
               const SizedBox(width: 10),
@@ -3744,7 +3750,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 6),
               TextButton(
                 style: TextButton.styleFrom(
-                  foregroundColor: _tealAccent,
+                  foregroundColor: _tealAccentFor(context),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   minimumSize: Size.zero,
@@ -3753,7 +3759,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: onCompleteStep,
                 child: Text(
                   isAr ? 'إكمال' : 'Complete',
-                  style: AppTypography.label(color: _tealAccent),
+                  style: AppTypography.label(color: _tealAccentFor(context)),
                 ),
               ),
               IconButton(
@@ -3778,7 +3784,7 @@ class _HomeScreenState extends State<HomeScreen> {
               value: completedSteps / 4.0,
               minHeight: 4,
               backgroundColor: _subtleSurface,
-              valueColor: const AlwaysStoppedAnimation<Color>(_tealAccent),
+              valueColor: AlwaysStoppedAnimation<Color>(_tealAccentFor(context)),
             ),
           ),
         ],
@@ -4105,9 +4111,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: _tealSoftBg,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.add_road_rounded,
-                    color: _tealAccent,
+                    color: _tealAccentFor(context),
                     size: 21,
                   ),
                 ),
@@ -4503,7 +4509,7 @@ class _HomeScreenState extends State<HomeScreen> {
     switch (item.kind) {
       case RouteOpportunityKind.sharedRide:
         typeIcon = Icons.airline_seat_recline_normal_rounded;
-        typeColor = _tealAccent;
+        typeColor = _tealAccentFor(context);
         typeSurface = _tealSoftBg;
         break;
       case RouteOpportunityKind.parcel:
@@ -4513,7 +4519,7 @@ class _HomeScreenState extends State<HomeScreen> {
         break;
       case RouteOpportunityKind.worksiteSupply:
         typeIcon = Icons.shopping_bag_outlined;
-        typeColor = _tealAccent;
+        typeColor = _tealAccentFor(context);
         typeSurface = _tealSoftBg;
         break;
     }
