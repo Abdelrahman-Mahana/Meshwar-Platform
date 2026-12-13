@@ -912,7 +912,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.brandLogo(
                                           size: isUltraCompact ? 17 : 21,
-                                          color: Colors.white,
+                                          color: context.mwCard,
                                         ).copyWith(
                                           fontWeight: FontWeight.w800,
                                           height: 1.05,
@@ -1005,7 +1005,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? 'رؤية 2030 · مشوار السعودية'
                                         : 'Vision 2030 · MASHWAR Saudi Arabia',
                                     style: AppTypography.tileCaption(
-                                      color: Colors.white,
+                                      color: context.mwCard,
                                       density: isUltraCompact
                                           ? TypeDensity.ultraCompact
                                           : TypeDensity.compact,
@@ -1023,7 +1023,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ? 'وين مشوارك اليوم؟'
                                 : 'Where is your trip today?',
                             style: AppTypography.heroTitle(
-                              color: Colors.white,
+                              color: context.mwCard,
                               density: isUltraCompact
                                   ? TypeDensity.ultraCompact
                                   : (isWide
@@ -1278,7 +1278,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final isWarning = !isUrgent && banner.isWarning;
     final bgColor = isUrgent
         ? AppColors.dangerBg
-        : (isWarning ? AppColors.goldSurface : Colors.white);
+        : (isWarning
+            ? (context.isDarkMode ? context.mwCardAlt : AppColors.goldSurface)
+            : context.mwCard);
     final borderColor = isUrgent
         ? AppColors.danger.withValues(alpha: 0.4)
         : (isWarning ? AppColors.gold.withValues(alpha: 0.4) : _cardBorder);
@@ -1339,7 +1341,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(width: 8),
         Material(
-          color: hasChosenLocation ? _tealSoftBg : Colors.white,
+          color: hasChosenLocation
+              ? (context.isDarkMode ? context.mwCardAlt : _tealSoftBg)
+              : context.mwCard,
           borderRadius: BorderRadius.circular(20),
           child: InkWell(
             key: const ValueKey('home_saved_worksite_chip'),
@@ -1543,7 +1547,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 vertical: isUltraCompact ? 11 : 14,
               ),
               decoration: BoxDecoration(
-                color: showSelected ? _tealSoftBg : Colors.white,
+                color: showSelected
+                    ? (context.isDarkMode ? context.mwCardAlt : _tealSoftBg)
+                    : context.mwCard,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: showSelected ? _tealAccent : _cardBorder,
@@ -3198,7 +3204,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.sectionTitle(
-                                        color: Colors.white,
+                                        color: context.mwCard,
                                       ).copyWith(height: 1.2),
                                     ),
                                     const SizedBox(height: 4),
@@ -3463,7 +3469,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Material(
       key: const ValueKey('home_corridor_map_card'),
-      color: Colors.white,
+      color: context.mwCard,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
