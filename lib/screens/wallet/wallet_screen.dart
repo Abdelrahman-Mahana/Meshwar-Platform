@@ -49,7 +49,7 @@ class _WalletScreenState extends State<WalletScreen> {
     showModalBottomSheet<void>(
       context: parentContext,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -282,7 +282,7 @@ class _WalletScreenState extends State<WalletScreen> {
     showModalBottomSheet<void>(
       context: parentContext,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -685,7 +685,7 @@ class _WalletScreenState extends State<WalletScreen> {
                           child: ElevatedButton.icon(
                             key: const ValueKey('wallet_open_topup_btn'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
+                              backgroundColor: context.mwCard,
                               foregroundColor: AppColors.navy,
                               elevation: 0,
                               padding: const EdgeInsets.symmetric(vertical: 11),
@@ -707,7 +707,7 @@ class _WalletScreenState extends State<WalletScreen> {
                             key: const ValueKey('wallet_open_withdraw_btn'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.white,
-                              backgroundColor: Colors.white.withValues(alpha: 0.08),
+                              backgroundColor: context.mwCard.withValues(alpha: 0.08),
                               side: BorderSide(
                                 color: Colors.white.withValues(alpha: 0.35),
                               ),
@@ -736,7 +736,7 @@ class _WalletScreenState extends State<WalletScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(AppDimens.space16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.slateBorder),
               ),
@@ -860,7 +860,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   ),
                 ),
                 Material(
-                  color: Colors.white,
+                  color: context.mwCard,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                     side: const BorderSide(color: AppColors.slateBorder),
@@ -949,7 +949,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   ),
                 ),
                 Material(
-                  color: Colors.white,
+                  color: context.mwCard,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                     side: const BorderSide(color: AppColors.slateBorder),

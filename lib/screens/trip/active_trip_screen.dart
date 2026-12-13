@@ -318,7 +318,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                 key: const ValueKey('active_trip_approval_gate_card'),
                 padding: const EdgeInsets.all(AppDimens.space20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(
                     color: isDeclined ? AppColors.danger : AppColors.slateBorder,
@@ -416,7 +416,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -508,7 +508,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
         key: const ValueKey('active_trip_open_gmaps_btn'),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.navy,
-          backgroundColor: Colors.white,
+          backgroundColor: context.mwCard,
           side: const BorderSide(color: AppColors.slateBorder),
           minimumSize: const Size(double.infinity, AppDimens.secondaryButtonHeight),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -660,7 +660,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -698,7 +698,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -867,7 +867,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppDimens.space16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -972,7 +972,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                             showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
-                              backgroundColor: Colors.white,
+                              backgroundColor: context.mwCard,
                               shape: const RoundedRectangleBorder(
                                 borderRadius: BorderRadius.vertical(
                                   top: Radius.circular(
@@ -1123,7 +1123,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(AppDimens.space16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius: BorderRadius.circular(
                               AppDimens.radiusCard,
                             ),

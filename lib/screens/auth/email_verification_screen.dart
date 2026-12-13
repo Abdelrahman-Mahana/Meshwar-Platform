@@ -239,7 +239,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: AppColors.slateBorder,

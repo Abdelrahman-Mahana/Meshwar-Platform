@@ -333,7 +333,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius:
                             BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(
@@ -604,7 +604,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                 key: const ValueKey('booking_confirmation_approval_gate_card'),
                 padding: const EdgeInsets.all(AppDimens.space20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(
                     color: isDeclined ? AppColors.danger : AppColors.slateBorder,

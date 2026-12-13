@@ -179,7 +179,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
       showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         ),
@@ -529,7 +529,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1000,7 +1000,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -1122,7 +1122,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
       key: const ValueKey('bank_transfer_proof_card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1173,7 +1173,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
               key: const ValueKey('upload_transfer_proof_btn'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.navy,
-                backgroundColor: Colors.white,
+                backgroundColor: context.mwCard,
                 side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
                 minimumSize: const Size(double.infinity, 46),
                 shape: RoundedRectangleBorder(
@@ -1213,7 +1213,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
 
     final calmDangerStyle = OutlinedButton.styleFrom(
       foregroundColor: AppColors.danger,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -1248,7 +1248,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1433,7 +1433,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
       key: const ValueKey('provider_fulfillment_card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.teal.withValues(alpha: 0.35)),
       ),
@@ -1593,7 +1593,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                 key: const ValueKey('details_verify_provider_btn'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.navy,
-                  backgroundColor: Colors.white,
+                  backgroundColor: context.mwCard,
                   side:
                       const BorderSide(color: AppColors.slateBorder, width: 1.0),
                   minimumSize: const Size(double.infinity, 48),
@@ -1668,7 +1668,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1874,7 +1874,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                               key: ValueKey('reject_offer_btn_${offer.id}'),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.danger,
-                                backgroundColor: Colors.white,
+                                backgroundColor: context.mwCard,
                                 side: const BorderSide(color: AppColors.danger),
                                 minimumSize: const Size(0, 42),
                                 shape: RoundedRectangleBorder(
@@ -1979,7 +1979,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                         key: ValueKey('withdraw_offer_btn_${offer.id}'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.danger,
-                          backgroundColor: Colors.white,
+                          backgroundColor: context.mwCard,
                           side: const BorderSide(
                               color: AppColors.slateBorder, width: 1.0),
                           padding: const EdgeInsets.symmetric(
@@ -2046,7 +2046,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
       key: const ValueKey('request_events_timeline'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -2142,7 +2142,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -2299,7 +2299,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -2376,7 +2376,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                       key: const ValueKey('upload_stage_invoice_btn'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(
                             color: AppColors.slateBorder, width: 1.0),
                         padding: const EdgeInsets.symmetric(
@@ -2552,7 +2552,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -2586,7 +2586,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                       key: const ValueKey('handover_scan_qr_btn'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(
                             color: AppColors.slateBorder, width: 1.0),
                         padding: const EdgeInsets.symmetric(vertical: 11),
@@ -2855,7 +2855,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -2934,7 +2934,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                       key: const ValueKey('pick_transfer_proof_image_btn'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(
                             color: AppColors.slateBorder, width: 1.0),
                         padding: const EdgeInsets.symmetric(
@@ -3077,7 +3077,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -3183,7 +3183,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -3286,7 +3286,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {

@@ -520,7 +520,7 @@ class UserProfileScreen extends StatelessWidget {
                   ),
                 ),
                 Material(
-                  color: Colors.white,
+                  color: context.mwCard,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                     side: const BorderSide(
@@ -1398,7 +1398,7 @@ class HelpSupportScreen extends StatelessWidget {
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(
                             color: AppColors.slateBorder, width: 1.0),
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1439,7 +1439,7 @@ class HelpSupportScreen extends StatelessWidget {
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(
                             color: AppColors.slateBorder, width: 1.0),
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1602,7 +1602,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         activeBlockingRequests.isNotEmpty || _serverRejectedActiveRequests;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
         backgroundColor: context.mwCard,
         elevation: 0,
@@ -1685,7 +1685,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.mwCard,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.slateBorder, width: 0.9),
             ),
@@ -2135,7 +2135,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  color: Colors.white,
+                  color: context.mwCard,
                   padding: const EdgeInsets.symmetric(
                       horizontal: AppDimens.space16, vertical: 10),
                   child: Wrap(
@@ -2145,7 +2145,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                       FilterChip(
                         selected: !_unreadOnly,
                         selectedColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         checkmarkColor: Colors.white,
                         side: BorderSide(
                           color: !_unreadOnly
@@ -2163,7 +2163,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                       FilterChip(
                         selected: _unreadOnly,
                         selectedColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         checkmarkColor: Colors.white,
                         side: BorderSide(
                           color: _unreadOnly
@@ -2981,7 +2981,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                               return MashwarFadeSlideIn(
                                 offsetY: 8,
                                 child: MashwarHoverCard(
-                                  backgroundColor: Colors.white,
+                                  backgroundColor: context.mwCard,
                                   borderColor: AppColors.slateBorder,
                                   hoverBorderColor:
                                       AppColors.navy.withValues(alpha: 0.35),

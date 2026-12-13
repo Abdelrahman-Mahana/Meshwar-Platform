@@ -293,7 +293,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                               children: [
                                 Container(
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
+                                    color: context.mwCard,
                                     borderRadius: BorderRadius.circular(14),
                                     border: Border.all(color: _cardBorder),
                                   ),
@@ -437,7 +437,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                           key: ValueKey(
                                             'inbox_thread_${conv.id}',
                                           ),
-                                          backgroundColor: Colors.white,
+                                          backgroundColor: context.mwCard,
                                           borderColor: isUnread
                                               ? _accentTeal.withValues(
                                                   alpha: 0.42,
@@ -656,7 +656,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: _cardBorder),
           ),

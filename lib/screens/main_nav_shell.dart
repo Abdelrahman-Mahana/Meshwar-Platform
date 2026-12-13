@@ -831,7 +831,7 @@ class _MainNavShellState extends State<MainNavShell> {
           ),
           bottomNavigationBar: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.mwCard,
               border: const Border(
                 top: BorderSide(color: _navTopBorder, width: 1.0),
               ),
@@ -846,10 +846,10 @@ class _MainNavShellState extends State<MainNavShell> {
             child: BottomNavigationBar(
               currentIndex: safeIndex,
               onTap: setTab,
-              selectedLabelStyle: AppTypography.tileCaption(color: _navActiveTeal),
-              unselectedLabelStyle: AppTypography.tileCaption(color: _navInactiveSlate),
-              selectedItemColor: _navActiveTeal,
-              unselectedItemColor: _navInactiveSlate,
+              selectedLabelStyle: AppTypography.tileCaption(color: AppColors.teal),
+              unselectedLabelStyle: AppTypography.tileCaption(color: context.mwTextSecondary),
+              selectedItemColor: AppColors.teal,
+              unselectedItemColor: context.mwTextSecondary,
               backgroundColor: context.mwCard,
               elevation: 0,
               type: BottomNavigationBarType.fixed,
@@ -868,13 +868,13 @@ class _MainNavShellState extends State<MainNavShell> {
     return Column(
       children: [
         Container(
-          color: Colors.white,
+          color: context.mwCard,
           child: SafeArea(
             bottom: false,
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: context.mwCard,
                 border: Border(
                   bottom: BorderSide(color: _navTopBorder, width: 1),
                 ),
@@ -1699,7 +1699,7 @@ class _MainNavShellState extends State<MainNavShell> {
               children: [
                 // Segment Switch + 4 Service Filter Pills
                 Container(
-                  color: Colors.white,
+                  color: context.mwCard,
                   padding: const EdgeInsets.fromLTRB(
                       AppDimens.space16, 8, AppDimens.space16, 12),
                   child: Column(
@@ -2319,7 +2319,7 @@ class _MainNavShellState extends State<MainNavShell> {
           : ValueKey('activity_orphan_booking_${booking.id}'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _navTopBorder),
       ),

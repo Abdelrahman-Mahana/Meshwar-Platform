@@ -788,7 +788,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
               children: [
                 // Unified compact step progress header
                 Container(
-                  color: Colors.white,
+                  color: context.mwCard,
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
                   child: MashwarWizardStepHeader(
                     currentStep: _currentStep + 1,
@@ -874,8 +874,8 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 // Bottom navigation bar
                 Container(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: context.mwCard,
                     border:
                         Border(top: BorderSide(color: AppColors.slateBorder)),
                   ),
@@ -886,7 +886,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                           key: const ValueKey('create_back_btn'),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.navy,
-                            backgroundColor: Colors.white,
+                            backgroundColor: context.mwCard,
                             side: const BorderSide(
                               color: AppColors.slateBorder,
                               width: 1.0,
@@ -974,7 +974,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.slateBorder),
           ),
@@ -1288,7 +1288,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                       key: const ValueKey('upload_reference_photo_btn'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(
                           color: AppColors.slateBorder,
                           width: 1.0,
@@ -1584,7 +1584,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                       ),
                       selected: isSelected,
                       selectedColor: AppColors.navy,
-                      backgroundColor: Colors.white,
+                      backgroundColor: context.mwCard,
                       side: BorderSide(
                         color:
                             isSelected ? AppColors.navy : AppColors.slateBorder,
@@ -1821,7 +1821,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                       label: Text(_deadlineLabel(isAr, idx)),
                       selected: selected,
                       selectedColor: AppColors.navy,
-                      backgroundColor: Colors.white,
+                      backgroundColor: context.mwCard,
                       side: BorderSide(
                         color:
                             selected ? AppColors.navy : AppColors.slateBorder,
@@ -2108,7 +2108,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
           key: const ValueKey('create_step3_review_card'),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.slateBorder),
           ),

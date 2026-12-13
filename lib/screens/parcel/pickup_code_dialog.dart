@@ -12,6 +12,7 @@ import '../../data/models/parcel_model.dart';
 import '../../state/auth_provider.dart';
 import '../../state/parcels_provider.dart';
 import 'parcel_tracking_screen.dart';
+import '../../../core/theme/app_theme.dart';
 
 class PickupCodeDialog extends StatefulWidget {
   const PickupCodeDialog({super.key, required this.parcel});
@@ -61,7 +62,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
     if (liveParcel.status == ParcelStatusStep.requested ||
         liveParcel.isCancelled) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -139,7 +140,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
 
     if (isCarrier) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -202,7 +203,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
     final compactOtp = digits.join();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -409,7 +410,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
     bool isAr,
   ) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppDimens.space24),

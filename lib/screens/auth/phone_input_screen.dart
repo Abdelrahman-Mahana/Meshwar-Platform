@@ -109,7 +109,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
     final hasError = _errorText != null && _errorText!.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
         backgroundColor: context.mwCard,
         elevation: 0,
@@ -282,7 +282,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
       duration: const Duration(milliseconds: 150),
       constraints: const BoxConstraints(minHeight: 54),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusField),
         border: Border.all(
           color: borderColor,

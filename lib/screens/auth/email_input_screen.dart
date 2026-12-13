@@ -251,7 +251,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -303,7 +303,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: AppColors.slateBorder,

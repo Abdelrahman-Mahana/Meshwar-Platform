@@ -278,7 +278,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
@@ -522,7 +522,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius:
                             BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(
@@ -776,7 +776,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                       Container(
                         padding: const EdgeInsets.all(AppDimens.space14),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.mwCard,
                           borderRadius:
                               BorderRadius.circular(AppDimens.radiusCard),
                           border: Border.all(
@@ -826,7 +826,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius:
                             BorderRadius.circular(AppDimens.radiusAlert),
                         border: Border.all(
@@ -945,7 +945,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
     return Container(
       padding: const EdgeInsets.all(AppDimens.space12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(
           color: hasPhoto

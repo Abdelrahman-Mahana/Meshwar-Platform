@@ -159,7 +159,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
@@ -388,7 +388,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.mwCard,
                     borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                     border: Border.all(color: AppColors.slateBorder),
                   ),
@@ -657,7 +657,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -792,7 +792,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -976,7 +976,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1089,7 +1089,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -1222,7 +1222,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.mwCard,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: AppColors.teal.withValues(alpha: 0.3),
@@ -1308,7 +1308,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                       key: const ValueKey('escrow_open_gmaps_btn'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(color: AppColors.slateBorder),
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         shape: RoundedRectangleBorder(
@@ -1404,7 +1404,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.mwCard,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: AppColors.slateBorder),
                         ),
@@ -1491,7 +1491,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.mwCard,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: AppColors.slateBorder),
                         ),
@@ -1665,7 +1665,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                             },
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.navy,
-                              backgroundColor: Colors.white,
+                              backgroundColor: context.mwCard,
                               side: const BorderSide(
                                 color: AppColors.slateBorder,
                               ),
@@ -1760,7 +1760,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1776,7 +1776,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.slateBorder),
       ),

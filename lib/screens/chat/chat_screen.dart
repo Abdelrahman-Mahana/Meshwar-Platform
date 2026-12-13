@@ -440,7 +440,7 @@ class _ChatScreenState extends State<ChatScreen> {
   void _showAttachmentSheet(bool isAr) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -865,7 +865,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: borderColor, width: 1.1),
             boxShadow: [
@@ -1183,8 +1183,8 @@ class _ChatScreenState extends State<ChatScreen> {
     return Container(
       key: const ValueKey('chat_pending_attachment_strip'),
       padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: context.mwCard,
         border: Border(
           top: BorderSide(color: _incomingBorder),
         ),
@@ -1366,8 +1366,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     horizontal: 14,
                     vertical: 9,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: context.mwCard,
                     border: Border(
                       bottom: BorderSide(color: _incomingBorder),
                     ),
@@ -1458,7 +1458,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: context.mwCard,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(color: _incomingBorder),
                               ),
@@ -1579,7 +1579,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                       width: 56,
                                       height: 56,
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
+                                        color: context.mwCard,
                                         shape: BoxShape.circle,
                                         border:
                                             Border.all(color: _incomingBorder),
@@ -1897,8 +1897,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     horizontal: 12,
                     vertical: 10,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: context.mwCard,
                     border: Border(
                       top: BorderSide(color: _incomingBorder),
                     ),

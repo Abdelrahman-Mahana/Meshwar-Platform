@@ -469,7 +469,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
       key: const ValueKey('provider_status_summary_card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -649,7 +649,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     label: Text(AppStrings.translateCity(area, isArabic: isAr)),
                     selected: sel,
                     selectedColor: AppColors.cobaltSurface,
-                    backgroundColor: Colors.white,
+                    backgroundColor: context.mwCard,
                     checkmarkColor: AppColors.navy,
                     side: BorderSide(
                       color: sel ? AppColors.navy : AppColors.slateBorder,
@@ -770,7 +770,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     label: Text(isAr ? sp.$2 : sp.$3),
                     selected: sel,
                     selectedColor: AppColors.cobaltSurface,
-                    backgroundColor: Colors.white,
+                    backgroundColor: context.mwCard,
                     checkmarkColor: AppColors.navy,
                     side: BorderSide(
                       color: sel ? AppColors.navy : AppColors.slateBorder,
@@ -892,7 +892,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               key: const ValueKey('save_provider_profile_btn'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.navy,
-                backgroundColor: Colors.white,
+                backgroundColor: context.mwCard,
                 side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
                 minimumSize: const Size(double.infinity, 48),
                 shape: RoundedRectangleBorder(
@@ -921,7 +921,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1060,7 +1060,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           key: ValueKey(uploadBtnKey),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.navy,
-            backgroundColor: Colors.white,
+            backgroundColor: context.mwCard,
             side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             shape: RoundedRectangleBorder(
@@ -1212,7 +1212,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
       key: const ValueKey('saved_worksites_section'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1233,7 +1233,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 key: const ValueKey('add_saved_worksite_btn'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.navy,
-                  backgroundColor: Colors.white,
+                  backgroundColor: context.mwCard,
                   side: const BorderSide(
                     color: AppColors.slateBorder,
                     width: 1.0,
@@ -1410,7 +1410,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {

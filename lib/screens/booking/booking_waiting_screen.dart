@@ -226,7 +226,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(AppDimens.space24),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: AppColors.slateBorder,
@@ -285,7 +285,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius:
                             BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(
@@ -366,7 +366,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
 
   Widget _buildTimedOutView(bool isAr) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppDimens.space24),

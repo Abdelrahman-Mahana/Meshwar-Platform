@@ -703,7 +703,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  color: Colors.white,
+                  color: context.mwCard,
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
                   child: MashwarWizardStepHeader(
                     currentStep: _currentStep,
@@ -722,8 +722,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   ),
                 ),
                 Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: context.mwCard,
                     border: Border(top: BorderSide(color: AppColors.slateBorder)),
                   ),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -733,7 +733,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.navy,
-                            backgroundColor: Colors.white,
+                            backgroundColor: context.mwCard,
                             side: const BorderSide(
                               color: AppColors.slateBorder,
                               width: 1.0,
@@ -984,7 +984,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                         width: 38,
                         height: 38,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.mwCard,
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.slateBorder),
                         ),
@@ -1009,7 +1009,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(
                           color: AppColors.slateBorder,
                           width: 1.0,
@@ -1329,7 +1329,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: _acceptParcels
@@ -1720,7 +1720,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
           key: const ValueKey('publish_combined_earnings_preview'),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: AppColors.teal.withValues(alpha: 0.32),
@@ -1864,7 +1864,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.mwCard,
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(color: AppColors.slateBorder),
                   ),

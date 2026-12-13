@@ -282,7 +282,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(AppDimens.space16),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: context.mwCard,
                               borderRadius: BorderRadius.circular(
                                 AppDimens.radiusCard,
                               ),
@@ -380,7 +380,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                             vertical: 14,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius:
                                 BorderRadius.circular(AppDimens.radiusCard),
                             border: Border.all(
@@ -451,7 +451,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                         Container(
                           padding: const EdgeInsets.all(AppDimens.space16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius:
                                 BorderRadius.circular(AppDimens.radiusCard),
                             border: Border.all(
@@ -565,8 +565,8 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                     AppDimens.space16,
                     AppDimens.space16,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: context.mwCard,
                     border: Border(
                       top: BorderSide(
                         color: AppColors.slateBorder,

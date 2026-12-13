@@ -227,9 +227,9 @@ class _CitySearchModalState extends State<CitySearchModal> {
 
     if (_showCustomMeetingPoint) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: context.mwCard,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
           leading: IconButton(
@@ -298,7 +298,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
           children: [
             // Search & Any-City Direct Input
             Container(
-              color: Colors.white,
+              color: context.mwCard,
               padding: const EdgeInsets.fromLTRB(
                 AppDimens.space16,
                 8,
@@ -464,7 +464,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
 
             // Quick Transit, Airport & Hub Chips
             Container(
-              color: Colors.white,
+              color: context.mwCard,
               padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -527,7 +527,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
 
             // Quick Live GPS, Pick on Map & Custom Meeting Point
             Material(
-              color: Colors.white,
+              color: context.mwCard,
               child: Column(
                 children: [
                   ListTile(

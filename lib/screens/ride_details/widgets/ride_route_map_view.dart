@@ -624,7 +624,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.slateBorder),
           ),
@@ -707,7 +707,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
         Container(
           padding: const EdgeInsets.all(AppDimens.space16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(AppDimens.radiusCard),
             border: Border.all(color: const Color(0xFFE5E5EA), width: 0.8),
           ),
@@ -1639,7 +1639,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
     final isAr = context.isArabic;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
         backgroundColor: context.mwCard,
         elevation: 0,
@@ -1818,8 +1818,8 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
             // Bottom Floating Route Summary Card
             Container(
               padding: const EdgeInsets.all(AppDimens.space16),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: context.mwCard,
                 border: Border(top: BorderSide(color: Color(0xFFE5E5EA), width: 0.8)),
               ),
               child: Column(

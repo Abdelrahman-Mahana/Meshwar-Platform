@@ -10,6 +10,7 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_chip.dart';
 import '../../state/rides_provider.dart';
+import '../../../core/theme/app_theme.dart';
 
 class CancellationSheet extends StatefulWidget {
   const CancellationSheet({
@@ -87,8 +88,8 @@ class _CancellationSheetState extends State<CancellationSheet> {
 
     if (_isCancelled) {
       return Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: context.mwCard,
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppDimens.radiusBottomSheet),
           ),
@@ -141,8 +142,8 @@ class _CancellationSheetState extends State<CancellationSheet> {
     }
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: context.mwCard,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimens.radiusBottomSheet),
         ),

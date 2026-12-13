@@ -9,6 +9,7 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_chip.dart';
 import '../../state/rides_provider.dart';
+import '../../../core/theme/app_theme.dart';
 
 class SearchFiltersSheet extends StatelessWidget {
   const SearchFiltersSheet({super.key});
@@ -169,7 +170,7 @@ class SearchFiltersSheet extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.mwCard,
                     borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                     border: Border.all(
                       color: AppColors.slateBorder,

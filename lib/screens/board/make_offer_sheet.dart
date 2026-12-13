@@ -20,6 +20,7 @@ import '../../state/board_provider.dart';
 import '../chat/chat_screen.dart';
 import '../escrow/service_escrow_screen.dart';
 import '../safety/safety_screens.dart';
+import '../../../core/theme/app_theme.dart';
 
 class MakeOfferSheet extends StatefulWidget {
   const MakeOfferSheet({super.key, required this.ad});
@@ -223,8 +224,8 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: context.mwCard,
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(AppDimens.radiusBottomSheet),
               ),
@@ -958,7 +959,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                 key: const ValueKey('make_offer_open_gmaps_btn'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.navy,
-                  backgroundColor: Colors.white,
+                  backgroundColor: context.mwCard,
                   side: const BorderSide(color: AppColors.slateBorder),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,

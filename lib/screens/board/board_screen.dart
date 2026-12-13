@@ -64,7 +64,7 @@ class _BoardScreenState extends State<BoardScreen> {
     const options = [25, 50, 100, 500];
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -339,7 +339,7 @@ class _BoardScreenState extends State<BoardScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.mwCard,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: AppColors.slateBorder),
                   ),
@@ -474,7 +474,7 @@ class _BoardScreenState extends State<BoardScreen> {
                     ),
 
                     Container(
-                      color: Colors.white,
+                      color: context.mwCard,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -637,7 +637,7 @@ class _BoardScreenState extends State<BoardScreen> {
                                     OutlinedButton.icon(
                                       style: OutlinedButton.styleFrom(
                                         foregroundColor: AppColors.navy,
-                                        backgroundColor: Colors.white,
+                                        backgroundColor: context.mwCard,
                                         side: const BorderSide(
                                           color: AppColors.slateBorder,
                                         ),
@@ -1010,7 +1010,7 @@ class _BoardScreenState extends State<BoardScreen> {
       child: Padding(
         padding: const EdgeInsets.only(bottom: AppDimens.space16),
         child: MashwarHoverCard(
-          backgroundColor: Colors.white,
+          backgroundColor: context.mwCard,
           borderColor: isOfferSent ? AppColors.teal : AppColors.slateBorder,
           hoverBorderColor: AppColors.navy,
           padding: const EdgeInsets.all(AppDimens.space16),
@@ -1214,7 +1214,7 @@ class _BoardScreenState extends State<BoardScreen> {
                           icon: Container(
                             padding: const EdgeInsets.all(7),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: context.mwCard,
                               border: Border.all(color: AppColors.slateBorder),
                               borderRadius: BorderRadius.circular(10),
                             ),

@@ -193,7 +193,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius:
                             BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(
@@ -373,7 +373,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
         : (isAr ? 'المسافر' : 'Driver');
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
         backgroundColor: context.mwCard,
         elevation: 0,
@@ -430,7 +430,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius:
                             BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(

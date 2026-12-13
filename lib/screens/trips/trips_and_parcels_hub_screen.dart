@@ -140,8 +140,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: context.mwCard,
                 borderRadius: BorderRadius.vertical(
                   top: Radius.circular(AppDimens.radiusBottomSheet),
                 ),
@@ -286,7 +286,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
       appBar: widget.embeddedInTab
           ? null
           : AppBar(
-              backgroundColor: Colors.white,
+              backgroundColor: context.mwCard,
               elevation: 0,
               surfaceTintColor: Colors.transparent,
               leading: IconButton(
@@ -360,8 +360,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   children: [
                     // Top Route Filter, Popular Corridors & Segment Control Header
                     Container(
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: context.mwCard,
                         border: Border(
                           bottom: BorderSide(color: Color(0xFFE6EDF2)),
                         ),
@@ -796,7 +796,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   shape: BoxShape.circle,
                   border: Border.all(color: AppColors.slateBorder),
                 ),
@@ -1080,7 +1080,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
       duration: Duration(milliseconds: 200 + (index.clamp(0, 4) * 20)),
       offsetY: 8,
       child: MashwarHoverCard(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         borderColor: const Color(0xFFE6EDF2),
         hoverBorderColor: const Color(0xFF0D9488).withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(16),
@@ -1374,7 +1374,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     icon: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: const Color(0xFFE6EDF2)),
                       ),
@@ -1438,7 +1438,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   key: ValueKey('hub_send_parcel_${ride.id}'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.navy,
-                    backgroundColor: Colors.white,
+                    backgroundColor: context.mwCard,
                     side: const BorderSide(color: Color(0xFFE6EDF2)),
                     minimumSize: const Size(0, 42),
                     padding: const EdgeInsets.symmetric(
@@ -1622,7 +1622,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
       duration: Duration(milliseconds: 200 + (index.clamp(0, 4) * 20)),
       offsetY: 8,
       child: MashwarHoverCard(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         borderColor: isOfferSent
             ? const Color(0xFF0D9488)
             : const Color(0xFFE6EDF2),
@@ -1806,7 +1806,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     icon: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: const Color(0xFFE6EDF2)),
                       ),
@@ -1876,7 +1876,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1921,7 +1921,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
             OutlinedButton(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.navy,
-                backgroundColor: Colors.white,
+                backgroundColor: context.mwCard,
                 side: const BorderSide(color: AppColors.slateBorder),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
@@ -2058,7 +2058,7 @@ class _ComposerOptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MashwarHoverCard(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       borderColor: AppColors.slateBorder,
       hoverBorderColor: AppColors.navy,
       padding: const EdgeInsets.all(14),

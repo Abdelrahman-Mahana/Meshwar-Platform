@@ -195,7 +195,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                       Container(
                         padding: const EdgeInsets.all(AppDimens.space20),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.mwCard,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: AppColors.slateBorder),
                         ),
@@ -315,7 +315,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 border: const Border(
                   top: BorderSide(color: AppColors.slateBorder),
                 ),
@@ -713,7 +713,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
             key: const ValueKey('ride_details_send_parcel_btn'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.navy,
-              backgroundColor: Colors.white,
+              backgroundColor: context.mwCard,
               side: const BorderSide(
                 color: AppColors.slateBorder,
                 width: 1.0,
@@ -1127,7 +1127,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.navy,
-              backgroundColor: Colors.white,
+              backgroundColor: context.mwCard,
               side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               shape: RoundedRectangleBorder(

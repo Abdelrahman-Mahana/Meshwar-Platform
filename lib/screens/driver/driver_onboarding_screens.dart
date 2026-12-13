@@ -121,7 +121,7 @@ class DriverOnboardingScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(AppDimens.space20),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: context.mwCard,
                                 borderRadius: BorderRadius.circular(
                                   AppDimens.radiusCard,
                                 ),
@@ -646,7 +646,7 @@ class _DriverVerificationStepsScreenState
                             const SizedBox(height: AppDimens.space20),
 
                             Material(
-                              color: Colors.white,
+                              color: context.mwCard,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
                                   AppDimens.radiusCard,
@@ -984,7 +984,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(
                           AppDimens.radiusCard,
                         ),
@@ -1149,7 +1149,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(
                           AppDimens.radiusCard,
                         ),
@@ -1384,7 +1384,7 @@ class DriverStatusScreen extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(AppDimens.space24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                       border: Border.all(color: AppColors.slateBorder),
                     ),

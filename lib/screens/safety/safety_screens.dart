@@ -61,7 +61,7 @@ Future<void> _confirmAndCallOperationsSupport(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
@@ -218,7 +218,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                   // Live Embedded Google Map inside Safety Live Tracking
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -241,7 +241,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                     key: const ValueKey('safety_live_open_gmaps_btn'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.navy,
-                      backgroundColor: Colors.white,
+                      backgroundColor: context.mwCard,
                       side: const BorderSide(color: AppColors.slateBorder),
                       minimumSize: const Size(
                         double.infinity,
@@ -309,7 +309,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppDimens.space16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -422,7 +422,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -486,7 +486,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                     onPressed: () => showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
-                      backgroundColor: Colors.white,
+                      backgroundColor: context.mwCard,
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -839,7 +839,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.slateBorder),
               ),
@@ -1341,7 +1341,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
             key: const ValueKey('sos_call_ops_support_btn'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.navy,
-              backgroundColor: Colors.white,
+              backgroundColor: context.mwCard,
               side: const BorderSide(color: AppColors.slateBorder),
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
@@ -1514,7 +1514,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(color: AppColors.slateBorder),
                 ),
@@ -1587,7 +1587,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                         Container(
                           padding: const EdgeInsets.all(AppDimens.space16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius: BorderRadius.circular(
                               AppDimens.radiusCard,
                             ),
@@ -1686,7 +1686,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.navy,
-                            backgroundColor: Colors.white,
+                            backgroundColor: context.mwCard,
                             side: const BorderSide(
                               color: AppColors.slateBorder,
                             ),
@@ -1789,7 +1789,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (dialogCtx, setDialogState) => AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: context.mwCard,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             isAr ? 'جهة طوارئ جديدة' : 'New Emergency Contact',
@@ -1953,7 +1953,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(AppDimens.space12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -2001,7 +2001,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(AppDimens.space24),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: context.mwCard,
                                 borderRadius: BorderRadius.circular(
                                   AppDimens.radiusCard,
                                 ),
@@ -2049,7 +2049,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: context.mwCard,
                                   borderRadius: BorderRadius.circular(
                                     AppDimens.radiusCard,
                                   ),

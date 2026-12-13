@@ -307,7 +307,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(
                           color: isVehicleApproved
@@ -462,7 +462,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -589,7 +589,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.navy, width: 1.4),
                       ),
@@ -682,7 +682,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     const SizedBox(height: AppDimens.space12),
 
                     Material(
-                      color: Colors.white,
+                      color: context.mwCard,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         side: const BorderSide(color: AppColors.slateBorder),
@@ -902,7 +902,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
       child: Container(
         padding: const EdgeInsets.all(AppDimens.space16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
           border: Border.all(
             color: isApproved

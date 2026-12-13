@@ -581,7 +581,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           return RefreshIndicator(
             color: _tealAccent,
-            backgroundColor: Colors.white,
+            backgroundColor: context.mwCard,
             onRefresh: () async {
               await Future.wait([
                 rides.loadRides(),
@@ -4028,7 +4028,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 key: const ValueKey('home_provider_verify_driver_btn'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _inkDark,
-                  backgroundColor: Colors.white,
+                  backgroundColor: context.mwCard,
                   side: const BorderSide(color: _cardBorder),
                   minimumSize: const Size(0, 36),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -4085,7 +4085,7 @@ class _HomeScreenState extends State<HomeScreen> {
             key: const ValueKey('home_provider_next_trip_card'),
             padding: EdgeInsets.all(isUltraCompact ? 13 : 15),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.mwCard,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: _cardBorder),
               boxShadow: _softCardShadow,
@@ -4161,7 +4161,7 @@ class _HomeScreenState extends State<HomeScreen> {
             key: const ValueKey('home_provider_next_trip_card'),
             padding: EdgeInsets.all(isUltraCompact ? 13 : 15),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.mwCard,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: _cardBorder),
               boxShadow: _softCardShadow,

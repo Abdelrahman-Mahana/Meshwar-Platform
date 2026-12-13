@@ -5,6 +5,7 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_chip.dart';
 import '../../core/localization/app_strings.dart';
+import '../../../core/theme/app_theme.dart';
 
 class DateTimePickerSheet extends StatefulWidget {
   const DateTimePickerSheet({
@@ -139,8 +140,8 @@ class _DateTimePickerSheetState extends State<DateTimePickerSheet> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
         child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: context.mwCard,
             borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimens.radiusBottomSheet)),
           ),
           child: SafeArea(

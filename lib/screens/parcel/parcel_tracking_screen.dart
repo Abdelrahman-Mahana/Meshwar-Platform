@@ -90,7 +90,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -305,7 +305,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -914,7 +914,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                   key: const ValueKey('parcel_scan_qr_btn'),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.navy,
-                                    backgroundColor: Colors.white,
+                                    backgroundColor: context.mwCard,
                                     side: const BorderSide(
                                       color: AppColors.slateBorder,
                                       width: 1.0,
@@ -979,7 +979,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                       'parcel_handover_contingency_btn'),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.navy,
-                                    backgroundColor: Colors.white,
+                                    backgroundColor: context.mwCard,
                                     side: const BorderSide(
                                       color: AppColors.slateBorder,
                                       width: 1.0,
@@ -1278,7 +1278,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     key: const ValueKey('carrier_decline_parcel_btn'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.danger,
-                      backgroundColor: Colors.white,
+                      backgroundColor: context.mwCard,
                       side: const BorderSide(color: AppColors.danger),
                       minimumSize: const Size(0, AppDimens.secondaryButtonHeight),
                       shape: RoundedRectangleBorder(
@@ -1450,7 +1450,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     icon: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -1716,7 +1716,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
   }) {
     final cleanReason = declineReason?.trim() ?? '';
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
         backgroundColor: context.mwCard,
         elevation: 0,
@@ -1784,7 +1784,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
   Widget _buildExpiredView(bool isAr, {required bool isCarrier}) {
     return Scaffold(
       key: const ValueKey('parcel_expired_view'),
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
         backgroundColor: context.mwCard,
         elevation: 0,
@@ -1841,7 +1841,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
 
   Widget _buildCancelledView(bool isAr, {bool isCarrier = false}) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
         backgroundColor: context.mwCard,
         elevation: 0,
@@ -1912,7 +1912,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     return Container(
       padding: const EdgeInsets.all(AppDimens.space16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -2006,7 +2006,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.navy,
-                backgroundColor: Colors.white,
+                backgroundColor: context.mwCard,
                 side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 shape: RoundedRectangleBorder(

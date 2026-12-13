@@ -330,7 +330,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         auth.user.fullName.trim().length >= 2;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
         backgroundColor: context.mwCard,
         elevation: 0,
@@ -394,7 +394,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                       width: 38,
                                       height: 38,
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
+                                        color: context.mwCard,
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
                                           color: AppColors.teal
@@ -652,7 +652,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: context.mwCard,
                                   borderRadius: BorderRadius.circular(
                                     AppDimens.radiusField,
                                   ),
@@ -934,8 +934,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     horizontal: AppDimens.space24,
                     vertical: 14,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: context.mwCard,
                     border: Border(
                       top: BorderSide(
                         color: AppColors.slateBorder,

@@ -50,7 +50,7 @@ Widget _buildSystemStateScaffold({
                         width: double.infinity,
                         padding: const EdgeInsets.all(AppDimens.space24),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.mwCard,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(color: AppColors.slateBorder),
                         ),

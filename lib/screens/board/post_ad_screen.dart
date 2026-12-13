@@ -680,7 +680,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  color: Colors.white,
+                  color: context.mwCard,
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
                   child: MashwarWizardStepHeader(
                     currentStep: _visualStep,
@@ -784,7 +784,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                         Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: AppColors.slateBorder),
                           ),
@@ -968,7 +968,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: AppColors.slateBorder),
                           ),
@@ -1099,7 +1099,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           border: const Border(top: BorderSide(color: AppColors.slateBorder)),
           boxShadow: [
             BoxShadow(
@@ -1420,7 +1420,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.slateBorder),
           ),
@@ -1771,7 +1771,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.slateBorder),
         ),
@@ -1823,7 +1823,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.slateBorder),
         ),
@@ -1897,7 +1897,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.slateBorder),
         ),
@@ -1955,7 +1955,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -2097,7 +2097,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -2234,7 +2234,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
               child: Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: AppColors.slateBorder),
                 ),

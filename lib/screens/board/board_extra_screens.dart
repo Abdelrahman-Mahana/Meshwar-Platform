@@ -186,7 +186,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -515,7 +515,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
           child: Container(
             padding: const EdgeInsets.all(AppDimens.space16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.mwCard,
               borderRadius: BorderRadius.circular(AppDimens.radiusCard),
               border: Border.all(
                 color: (isCompletedDeal || isMatchedDeal)
@@ -1073,7 +1073,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -1270,7 +1270,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(color: AppColors.slateBorder),
                 ),
@@ -1566,7 +1566,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(
                           AppDimens.radiusCard,
                         ),
@@ -1734,7 +1734,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                   ),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.navy,
-                                    backgroundColor: Colors.white,
+                                    backgroundColor: context.mwCard,
                                     side: const BorderSide(
                                       color: AppColors.slateBorder,
                                     ),
@@ -1877,7 +1877,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                       child: Container(
                                         padding: const EdgeInsets.all(24),
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
+                                          color: context.mwCard,
                                           borderRadius: BorderRadius.circular(
                                             AppDimens.radiusCard,
                                           ),
@@ -2088,7 +2088,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
           border: Border.all(
             color: status == 'accepted'
@@ -2407,7 +2407,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(color: AppColors.slateBorder),
                 ),
@@ -2465,7 +2465,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(color: AppColors.slateBorder),
                 ),
@@ -2613,7 +2613,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                 border: Border.all(color: AppColors.slateBorder),
               ),
@@ -2634,7 +2634,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
               key: const ValueKey('driver_reschedule_picker_card'),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                 border: Border.all(color: AppColors.teal.withValues(alpha: 0.35)),
               ),
@@ -2807,7 +2807,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                 border: Border.all(color: AppColors.slateBorder),
               ),

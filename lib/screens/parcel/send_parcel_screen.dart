@@ -491,7 +491,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  color: Colors.white,
+                  color: context.mwCard,
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
                   child: MashwarWizardStepHeader(
                     currentStep: _currentStep,
@@ -510,8 +510,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                   ),
                 ),
                 Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: context.mwCard,
                     border: Border(top: BorderSide(color: AppColors.slateBorder)),
                   ),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -521,7 +521,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.navy,
-                            backgroundColor: Colors.white,
+                            backgroundColor: context.mwCard,
                             side: const BorderSide(
                               color: AppColors.slateBorder,
                               width: 1.0,
@@ -770,7 +770,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             shape: BoxShape.circle,
                             border: Border.all(color: AppColors.slateBorder),
                           ),
@@ -1384,7 +1384,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.slateBorder),
           ),

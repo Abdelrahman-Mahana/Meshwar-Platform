@@ -156,7 +156,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -269,7 +269,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                           selected: isSelected,
                           selectedColor: AppColors.tealSurface,
                           checkmarkColor: AppColors.teal,
-                          backgroundColor: Colors.white,
+                          backgroundColor: context.mwCard,
                           side: BorderSide(
                             color: isSelected
                                 ? AppColors.teal

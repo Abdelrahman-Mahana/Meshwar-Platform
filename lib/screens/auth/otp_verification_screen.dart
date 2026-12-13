@@ -181,7 +181,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         isEmailMode ? widget.email! : _formatMaskedPhone(auth.phoneNumber);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
         backgroundColor: context.mwCard,
         elevation: 0,

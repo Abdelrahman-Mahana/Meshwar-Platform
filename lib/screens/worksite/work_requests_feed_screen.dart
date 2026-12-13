@@ -227,7 +227,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
       appBar: widget.embeddedInTab
           ? null
           : AppBar(
-              backgroundColor: Colors.white,
+              backgroundColor: context.mwCard,
               elevation: 0,
               surfaceTintColor: Colors.transparent,
               leading: IconButton(
@@ -605,7 +605,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                     label: Text(label),
                     selected: selected,
                     selectedColor: const Color(0xFF0D9488),
-                    backgroundColor: Colors.white,
+                    backgroundColor: context.mwCard,
                     side: BorderSide(
                       color: selected
                           ? const Color(0xFF0D9488)
@@ -848,7 +848,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               key: const ValueKey('feed_error_state'),
               padding: const EdgeInsets.all(AppDimens.space24),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 borderRadius: BorderRadius.circular(18),
                 border:
                     Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
@@ -895,7 +895,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               key: const ValueKey('feed_empty_state'),
               padding: const EdgeInsets.all(AppDimens.space24),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: AppColors.slateBorder),
               ),
@@ -929,7 +929,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(color: AppColors.slateBorder),
                         minimumSize: const Size(double.infinity, 46),
                         shape: RoundedRectangleBorder(
@@ -1047,7 +1047,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     return MashwarHoverCard(
       key: ValueKey('feed_request_card_${req.id}'),
       borderRadius: BorderRadius.circular(16),
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       borderColor: const Color(0xFFE6EDF2),
       hoverBorderColor: const Color(0xFF0D9488).withValues(alpha: 0.55),
       padding: const EdgeInsets.all(16),
@@ -1325,7 +1325,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
       key: ValueKey('skeleton_item_$idx'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),

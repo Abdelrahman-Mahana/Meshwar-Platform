@@ -342,7 +342,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -422,7 +422,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
 
                     // Real Photo Upload Proof Box
                     Material(
-                      color: Colors.white,
+                      color: context.mwCard,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         side: BorderSide(
@@ -599,7 +599,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(AppDimens.space16),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: context.mwCard,
                                 borderRadius: BorderRadius.circular(
                                   AppDimens.radiusCard,
                                 ),

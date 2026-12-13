@@ -47,7 +47,7 @@ class LegalComplianceScreen extends StatelessWidget {
                   : 'Legal Terms & Regulatory Compliance',
               style: AppTypography.cardPrice(),
             ),
-            backgroundColor: Colors.white,
+            backgroundColor: context.mwCard,
             elevation: 0,
             surfaceTintColor: Colors.transparent,
             leading: IconButton(
@@ -561,7 +561,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
               fontWeight: FontWeight.w700,
             ),
           ),
-          backgroundColor: Colors.white,
+          backgroundColor: context.mwCard,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
           leading: IconButton(
@@ -1125,7 +1125,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
       key: const ValueKey('backend_gmaps_config_card'),
       padding: const EdgeInsets.all(AppDimens.space16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: hasKey
@@ -1432,7 +1432,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                       key: const ValueKey('backend_gmaps_test_route_btn'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(color: AppColors.slateBorder),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -1469,7 +1469,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                       key: const ValueKey('backend_gmaps_open_route_btn'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(color: AppColors.slateBorder),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
