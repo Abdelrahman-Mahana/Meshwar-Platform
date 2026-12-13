@@ -1001,7 +1001,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.label(
-                    color: selected ? AppColors.navy : _navInactiveSlate,
+                    color: selected ? AppColors.teal : context.mwTextSecondary,
                   ).copyWith(
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                     fontSize: 12.5,
@@ -1937,7 +1937,7 @@ class _MainNavShellState extends State<MainNavShell> {
             const SizedBox(width: 6),
             Text(
               label,
-              style: AppTypography.label(color: selected ? Colors.white : AppColors.navy,).copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w600),
+              style: AppTypography.label(color: selected ? AppColors.teal : context.mwTextSecondary).copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w600),
             ),
           ],
         ),
