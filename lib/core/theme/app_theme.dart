@@ -530,4 +530,10 @@ extension MashwarThemeX on BuildContext {
   Color get mwText => isDarkMode ? MashwarDarkPalette.textPrimary : AppColors.navy;
   Color get mwTextSecondary =>
       isDarkMode ? MashwarDarkPalette.textSecondary : AppColors.textSecondary;
+
+  /// Brand teal used as ink (text or icon) on the current surface. Light keeps
+  /// AppColors.teal; dark lifts it toward white so it clears 4.5:1 on
+  /// MashwarDarkPalette.surface.
+  Color get mwTealInk =>
+      isDarkMode ? const Color(0xFF5FD3C6) : AppColors.teal;
 }

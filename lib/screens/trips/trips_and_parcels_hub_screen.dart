@@ -779,7 +779,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: activeFrom.isNotEmpty
-                                  ? AppColors.navy
+                                  ? context.mwText
                                   : context.mwTextSecondary,
                             ),
                           ),
@@ -860,7 +860,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: activeTo.isNotEmpty
-                                  ? AppColors.navy
+                                  ? context.mwText
                                   : context.mwTextSecondary,
                             ),
                           ),
@@ -919,7 +919,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
             Icon(
               Icons.inventory_2_outlined,
               size: 14,
-              color: selected ? Colors.white : AppColors.teal,
+              color: selected ? Colors.white : context.mwTealInk,
             ),
             const SizedBox(width: 6),
             Text(
@@ -1177,9 +1177,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: context.mwCardAlt,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE6EDF2)),
+                    border: Border.all(color: context.mwBorder),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1253,9 +1253,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: context.mwCardAlt,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFE6EDF2)),
+                      border: Border.all(color: context.mwBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1666,8 +1666,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: isParcelOrErrand
-                                  ? const Color(0xFFEBF7F5)
-                                  : const Color(0xFFF8FAFC),
+                                  ? (context.isDarkMode
+                                      ? AppColors.teal.withValues(alpha: 0.18)
+                                      : const Color(0xFFEBF7F5))
+                                  : context.mwCardAlt,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: isParcelOrErrand
@@ -1980,7 +1982,7 @@ class _SegmentTabButton extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
+          color: isSelected ? context.mwCard : Colors.transparent,
           borderRadius: BorderRadius.circular(11),
           boxShadow: isSelected
               ? [
@@ -2009,7 +2011,7 @@ class _SegmentTabButton extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? AppColors.navy : context.mwTextSecondary,
+                  color: isSelected ? context.mwText : context.mwTextSecondary,
                   fontFamily: 'Cairo',
                 ),
               ),

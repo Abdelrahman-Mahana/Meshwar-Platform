@@ -895,7 +895,7 @@ class _MainNavShellState extends State<MainNavShell> {
                               isAr ? 'استكشف' : 'Explore',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.largeTitle(color: AppColors.navy),
+                              style: AppTypography.largeTitle(color: context.mwText),
                             ),
                           ),
                         ],
@@ -975,7 +975,7 @@ class _MainNavShellState extends State<MainNavShell> {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           decoration: BoxDecoration(
-            color: selected ? Colors.white : Colors.transparent,
+            color: selected ? context.mwCard : Colors.transparent,
             borderRadius: BorderRadius.circular(11),
             boxShadow: selected
                 ? [
@@ -993,7 +993,7 @@ class _MainNavShellState extends State<MainNavShell> {
               Icon(
                 icon,
                 size: 16,
-                color: selected ? AppColors.teal : context.mwTextSecondary,
+                color: selected ? context.mwTealInk : context.mwTextSecondary,
               ),
               const SizedBox(width: 6),
               Flexible(
@@ -1002,7 +1002,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.label(
-                    color: selected ? AppColors.teal : context.mwTextSecondary,
+                    color: selected ? context.mwTealInk : context.mwTextSecondary,
                   ).copyWith(
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                     fontSize: 12.5,

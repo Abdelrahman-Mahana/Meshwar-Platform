@@ -300,7 +300,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     return TextButton.icon(
       key: const ValueKey('feed_create_btn'),
       style: TextButton.styleFrom(
-        backgroundColor: const Color(0xFF0D9488),
+        backgroundColor: AppColors.teal,
         foregroundColor: Colors.white,
         padding: EdgeInsets.symmetric(
           horizontal: isUltraCompact ? 10 : 12,
@@ -366,7 +366,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   decoration: InputDecoration(
                     isDense: true,
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
+                    fillColor: context.mwCardAlt,
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 9),
                     hintText: isAr
@@ -459,6 +459,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   const SizedBox(width: 4),
                 ],
                 _buildCompactFilterPill(
+                  context: context,
                   key: const ValueKey('feed_perspective_all'),
                   label: isAr ? 'الكل' : 'All',
                   selected: perspectiveAllSelected,
@@ -472,6 +473,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 ),
                 const SizedBox(width: 6),
                 _buildCompactFilterPill(
+                  context: context,
                   key: const ValueKey('feed_perspective_open_market'),
                   label: isAr ? 'متاح لتقديم عرض' : 'Open to Bid',
                   selected: perspectiveOpenMarketSelected,
@@ -485,6 +487,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 ),
                 const SizedBox(width: 6),
                 _buildCompactFilterPill(
+                  context: context,
                   key: const ValueKey('feed_perspective_mine'),
                   label: isAr ? 'طلباتي' : 'My Requests',
                   selected: provider.filterOnlyMine,
@@ -498,6 +501,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 ),
                 const SizedBox(width: 6),
                 _buildCompactFilterPill(
+                  context: context,
                   key: const ValueKey('feed_perspective_assigned'),
                   label: isAr ? 'مهامي كمزود' : 'Assigned Jobs',
                   selected: provider.filterAssignedToMe,
@@ -522,6 +526,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 6),
                   child: _buildCompactFilterPill(
+                      context: context,
                     key: const ValueKey('feed_category_chip_all'),
                     label: isAr ? 'كل الفئات' : 'All Categories',
                     selected: activeCategory.isEmpty,
@@ -547,14 +552,10 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                         padding: const EdgeInsetsDirectional.fromSTEB(
                             5, 3, 10, 3),
                         decoration: BoxDecoration(
-                          color: selected
-                              ? const Color(0xFF0D9488)
-                              : context.mwCard,
+                          color: selected ? AppColors.teal : context.mwCard,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: selected
-                                ? const Color(0xFF0D9488)
-                                : const Color(0xFFE6EDF2),
+                            color: selected ? AppColors.teal : context.mwBorder,
                           ),
                         ),
                         child: Row(
@@ -604,15 +605,13 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                     showCheckmark: false,
                     label: Text(label),
                     selected: selected,
-                    selectedColor: const Color(0xFF0D9488),
+                    selectedColor: AppColors.teal,
                     backgroundColor: context.mwCard,
                     side: BorderSide(
-                      color: selected
-                          ? const Color(0xFF0D9488)
-                          : const Color(0xFFE6EDF2),
+                      color: selected ? AppColors.teal : context.mwBorder,
                     ),
                     labelStyle: TextStyle(
-                      color: selected ? Colors.white : AppColors.navy,
+                      color: selected ? Colors.white : context.mwText,
                       fontWeight: FontWeight.w600,
                       fontSize: 11.5,
                       fontFamily: 'Cairo',
@@ -637,6 +636,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
             child: Row(
               children: [
                 _buildCompactFilterPill(
+                  context: context,
                   key: const ValueKey('feed_status_all'),
                   label: isAr ? 'كل الحالات' : 'All Statuses',
                   selected: activeStatus == null,
@@ -644,6 +644,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 ),
                 const SizedBox(width: 6),
                 _buildCompactFilterPill(
+                  context: context,
                   key: const ValueKey('feed_status_open'),
                   label: WorkRequestStatus.open.label(isArabic: isAr),
                   selected: activeStatus == WorkRequestStatus.open,
@@ -652,6 +653,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 ),
                 const SizedBox(width: 6),
                 _buildCompactFilterPill(
+                  context: context,
                   key: const ValueKey('feed_status_offers'),
                   label: WorkRequestStatus.offerReceived.label(isArabic: isAr),
                   selected: activeStatus == WorkRequestStatus.offerReceived,
@@ -660,6 +662,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 ),
                 const SizedBox(width: 6),
                 _buildCompactFilterPill(
+                  context: context,
                   key: const ValueKey('feed_urgent_toggle'),
                   label: isAr ? 'عاجل فقط' : 'Urgent Only',
                   selected: _urgentOnly,
@@ -672,6 +675,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   return Padding(
                     padding: const EdgeInsetsDirectional.only(end: 6),
                     child: _buildCompactFilterPill(
+                      context: context,
                       key: ValueKey('feed_budget_$qar'),
                       label: isAr ? '≤ $qar ر.س' : '≤ $qar SAR',
                       selected: selected,
@@ -691,7 +695,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                     onPressed: () => _resetAllFilters(provider),
                     child: Text(
                       isAr ? 'مسح الفلاتر' : 'Clear Filters',
-                      style: AppTypography.label(color: AppColors.navy),
+                      style: AppTypography.label(color: context.mwText),
                     ),
                   ),
               ],
@@ -727,13 +731,13 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                         : Icons.sort_rounded,
                     size: 17,
                     color: activeSort == option
-                        ? const Color(0xFF0D9488)
-                        : AppColors.navy,
+                        ? context.mwTealInk
+                        : context.mwTextSecondary,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     _sortLabel(option, isAr),
-                    style: AppTypography.label(color: AppColors.navy).copyWith(
+                    style: AppTypography.label(color: context.mwText).copyWith(
                       fontSize: 12.5,
                       fontWeight: activeSort == option
                           ? FontWeight.w700
@@ -762,13 +766,13 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
             Icon(
               Icons.swap_vert_rounded,
               size: 15,
-              color: isSorted ? const Color(0xFF0D9488) : AppColors.navy,
+              color: isSorted ? context.mwTealInk : context.mwTextSecondary,
             ),
             const SizedBox(width: 4),
             Text(
               _sortLabel(activeSort, isAr),
               style: AppTypography.label(
-                color: isSorted ? const Color(0xFF0D9488) : AppColors.navy,
+                color: isSorted ? context.mwTealInk : context.mwTextSecondary,
               ).copyWith(
                 fontWeight: FontWeight.w700,
                 fontSize: 11.5,
@@ -782,6 +786,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
 
   Widget _buildCompactFilterPill({
     Key? key,
+    required BuildContext context,
     required String label,
     required bool selected,
     required VoidCallback onTap,
@@ -794,18 +799,16 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF0D9488) : Colors.white,
+          color: selected ? AppColors.teal : context.mwCard,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected
-                ? const Color(0xFF0D9488)
-                : const Color(0xFFE6EDF2),
+            color: selected ? AppColors.teal : context.mwBorder,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : AppColors.navy,
+            color: selected ? Colors.white : context.mwText,
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
             fontFamily: 'Cairo',
@@ -928,7 +931,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   if (hasAnyFilter)
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.navy,
+                        foregroundColor: context.mwText,
                         backgroundColor: context.mwCard,
                         side: const BorderSide(color: AppColors.slateBorder),
                         minimumSize: const Size(double.infinity, 46),
@@ -1137,7 +1140,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               const SizedBox(width: 10),
               Text(
                 req.effectiveTotalMinor.format(isArabic: isAr),
-                style: AppTypography.cardTitle(color: AppColors.navy),
+                style: AppTypography.cardTitle(color: context.mwText),
               ),
             ],
           ),
@@ -1159,7 +1162,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       : '${req.pickupLocation} → ${req.dropoffWorksite}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.cardMeta(color: AppColors.navy),
+                  style: AppTypography.cardMeta(color: context.mwTextSecondary),
                 ),
               ),
             ],
@@ -1262,8 +1265,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               const SizedBox(width: 8),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor:
-                      isMine ? AppColors.navy : const Color(0xFF0D9488),
+                  backgroundColor: isMine ? AppColors.navy : AppColors.teal,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   minimumSize: const Size(0, 36),
