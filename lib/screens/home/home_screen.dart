@@ -569,7 +569,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppTheme.gulfPearl,
+      backgroundColor: context.mwPage,
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 840;
@@ -1148,7 +1148,7 @@ class _HomeScreenState extends State<HomeScreen> {
       key: const ValueKey('home_marketplace_mode_switch'),
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _cardBorder),
         boxShadow: [
@@ -1714,7 +1714,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       padding: EdgeInsets.all(isUltraCompact ? 12 : (isWide ? 18 : 15)),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _cardBorder),
         boxShadow: _softCardShadow,
@@ -2289,7 +2289,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 8),
         Material(
-          color: Colors.white,
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(16),
           child: InkWell(
             key: const ValueKey('home_next_trip_card'),
@@ -2599,7 +2599,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return Material(
-      color: Colors.white,
+      color: context.mwCard,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         key: isParcelMode
@@ -2790,7 +2790,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }) item,
     ) {
       return Material(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           key: item.key,
@@ -2905,7 +2905,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _cardBorder),
         boxShadow: _softCardShadow,
@@ -3372,7 +3372,7 @@ class _HomeScreenState extends State<HomeScreen> {
       key: const ValueKey('home_platform_overview_card'),
       padding: EdgeInsets.all(isUltraCompact ? 14 : 18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _cardBorder),
         boxShadow: _softCardShadow,
@@ -3684,7 +3684,7 @@ class _HomeScreenState extends State<HomeScreen> {
         vertical: 11,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _cardBorder),
         boxShadow: _softCardShadow,
@@ -3943,7 +3943,7 @@ class _HomeScreenState extends State<HomeScreen> {
       key: const ValueKey('home_provider_verification_banner'),
       padding: EdgeInsets.all(isUltraCompact ? 12 : 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _amberPrimary.withValues(alpha: 0.55),
@@ -4550,7 +4550,7 @@ class _HomeScreenState extends State<HomeScreen> {
         '${assessment.matchLabel(isAr)} · ${assessment.detourLabel(isAr)}';
 
     return Material(
-      color: Colors.white,
+      color: context.mwCard,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         key: ValueKey('provider_opp_${item.id}'),

@@ -112,7 +112,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   children: [
                     // Quick Filter Chips Bar
                     Container(
-                      color: Colors.white,
+                      color: context.mwCard,
                       padding: EdgeInsets.symmetric(
                         horizontal: hPad,
                         vertical: 10,
@@ -542,7 +542,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     icon: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         border: Border.all(
                           color: AppColors.slateBorder,
                           width: AppDimens.borderWidth,
