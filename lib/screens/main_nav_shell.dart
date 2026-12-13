@@ -2458,10 +2458,10 @@ class _MainNavShellState extends State<MainNavShell> {
           ),
         ),
         onPressed: onTap,
-        icon: Icon(icon, size: 15, color: AppColors.navy),
+        icon: Icon(icon, size: 15, color: context.mwGoldInk),
         label: Text(
           label,
-          style: AppTypography.label(color: AppColors.navy),
+          style: AppTypography.label(color: context.mwGoldInk),
         ),
       );
     }
