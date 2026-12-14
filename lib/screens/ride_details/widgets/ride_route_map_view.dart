@@ -465,7 +465,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.95),
+                                  color: context.mwCard.withValues(alpha: 0.95),
                                   borderRadius: BorderRadius.circular(20),
                                   boxShadow: [
                                     BoxShadow(
@@ -487,7 +487,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                     Flexible(
                                       child: Text(
                                         '${bidiIsolate(_distanceKm(isAr))} · ${bidiIsolate(_durationFormatted(isAr))}',
-                                        style: AppTypography.tileCaption(color: AppColors.navy),
+                                        style: AppTypography.tileCaption(
+                                            color: context.mwText),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -502,7 +503,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.95),
+                                color: context.mwCard.withValues(alpha: 0.95),
                                 borderRadius: BorderRadius.circular(20),
                                 boxShadow: [
                                   BoxShadow(
@@ -525,7 +526,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                   const SizedBox(width: 4),
                                   Text(
                                     isAr ? 'سالك' : 'Clear',
-                                    style: AppTypography.tileCaption(color: AppColors.navy),
+                                    style: AppTypography.tileCaption(
+                                        color: context.mwText),
                                   ),
                                 ],
                               ),
@@ -576,7 +578,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.95),
+                            color: context.mwCard.withValues(alpha: 0.95),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: context.mwBorder,
@@ -599,8 +601,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                 size: 16,
                                 color:
                                     _perspective == RoutePerspective.passenger
-                                        ? AppColors.teal
-                                        : AppColors.navy,
+                                        ? context.mwTealInk
+                                        : context.mwText,
                               ),
                               const SizedBox(width: 6),
                               Expanded(
@@ -612,7 +614,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                       : (isAr
                                           ? 'مسار الطريق السريع ومحطات التجمع'
                                           : 'Highway route & stops'),
-                                  style: AppTypography.tileCaption(color: AppColors.navy),
+                                  style: AppTypography.tileCaption(
+                                      color: context.mwText),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -893,7 +896,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         decoration: BoxDecoration(
-          color: selected ? Colors.white : Colors.transparent,
+          color: selected ? context.mwCard : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
           boxShadow: selected
               ? [
@@ -911,12 +914,13 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
             Icon(
               icon,
               size: 13.5,
-              color: selected ? AppColors.teal : AppColors.textSecondary,
+              color: selected ? context.mwTealInk : context.mwTextSecondary,
             ),
             const SizedBox(width: 4),
             Text(
               label,
-              style: AppTypography.tileCaption(color: selected ? AppColors.navy : AppColors.textSecondary),
+              style: AppTypography.tileCaption(
+                  color: selected ? context.mwText : context.mwTextSecondary),
             ),
           ],
         ),
