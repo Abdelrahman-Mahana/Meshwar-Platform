@@ -159,7 +159,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
           color: selected ? _accentTeal : context.mwCard,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? _accentTeal : _cardBorder,
+            color: selected ? _accentTeal : context.mwBorder,
           ),
         ),
         child: Text(
@@ -207,9 +207,9 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: _cardBorder),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: context.mwBorder),
         ),
         automaticallyImplyLeading: !widget.embeddedInTab,
         leading: widget.embeddedInTab
@@ -296,7 +296,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                   decoration: BoxDecoration(
                                     color: context.mwCard,
                                     borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: _cardBorder),
+                                    border: Border.all(color: context.mwBorder),
                                   ),
                                   child: TextField(
                                     key: const ValueKey('inbox_search_input'),
@@ -668,12 +668,12 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: _tealTint,
+                  color: context.statusFill(AppColors.teal),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.chat_bubble_outline_rounded,
-                  color: _accentTeal,
+                  color: context.mwTealInk,
                   size: 28,
                 ),
               ),
@@ -693,7 +693,9 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                     ? 'تُفتح المحادثة هنا بعد تأكيد مقعد أو الاتفاق على مهمة.'
                     : 'A chat opens here once a seat or a job is agreed.',
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary().copyWith(
+                style: AppTypography.bodySecondary(
+                  color: context.mwTextSecondary,
+                ).copyWith(
                   fontSize: 13,
                   height: 1.5,
                 ),
