@@ -13,6 +13,7 @@ import '../../../data/models/ride_model.dart';
 import '../../../data/repositories/app_repositories.dart';
 import '../../../data/repositories/contracts/i_maps_repository.dart';
 import '../../../data/services/google_maps_service.dart';
+import '../../../core/theme/app_motion.dart';
 
 enum RoutePerspective {
   passenger, // منظور الراكب: تركيز على نقطة ركوبك ونزولك ومسافة المشي
@@ -215,7 +216,13 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
 
-    return Column(
+    // The map block settles in once when the screen opens: the route, the
+    // pins and the corridor bar arrive together rather than snapping on.
+    return MashwarFadeSlideIn(
+      duration: MashwarMotion.emphasized,
+      curve: MashwarMotion.emphasizedCurve,
+      offsetY: 14,
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 1. Perspective Switcher Tabs (منظور الراكب vs منظور السائق)
@@ -801,6 +808,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
           ),
         ),
       ],
+    ),
     );
   }
 

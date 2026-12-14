@@ -25,6 +25,7 @@ import '../home/city_search_modal.dart';
 import '../parcel/send_parcel_screen.dart';
 import '../ride_details/ride_details_screen.dart';
 import '../../core/localization/bidi_text.dart';
+import '../../core/theme/app_motion.dart';
 
 class TripsAndParcelsHubScreen extends StatefulWidget {
   const TripsAndParcelsHubScreen({
@@ -366,7 +367,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       decoration: BoxDecoration(
                         color: context.mwCard,
                         border: Border(
-                          bottom: BorderSide(color: Color(0xFFE6EDF2)),
+                          bottom: BorderSide(color: context.mwBorder),
                         ),
                       ),
                       padding: EdgeInsets.fromLTRB(
@@ -1082,12 +1083,14 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     final toCity = context.trCity(ride.toCity);
 
     return MashwarFadeSlideIn(
-      duration: Duration(milliseconds: 200 + (index.clamp(0, 4) * 20)),
-      offsetY: 8,
+      duration: MashwarMotion.standard +
+          Duration(milliseconds: index.clamp(0, 4) * 40),
+      curve: MashwarMotion.enter,
+      offsetY: MashwarMotion.riseDistance,
       child: MashwarHoverCard(
         backgroundColor: context.mwCard,
-        borderColor: const Color(0xFFE6EDF2),
-        hoverBorderColor: const Color(0xFF0D9488).withValues(alpha: 0.55),
+        borderColor: context.mwBorder,
+        hoverBorderColor: AppColors.teal.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(16),
         padding: const EdgeInsets.all(16),
         onTap: () {
@@ -1630,14 +1633,14 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     }
 
     return MashwarFadeSlideIn(
-      duration: Duration(milliseconds: 200 + (index.clamp(0, 4) * 20)),
-      offsetY: 8,
+      duration: MashwarMotion.standard +
+          Duration(milliseconds: index.clamp(0, 4) * 40),
+      curve: MashwarMotion.enter,
+      offsetY: MashwarMotion.riseDistance,
       child: MashwarHoverCard(
         backgroundColor: context.mwCard,
-        borderColor: isOfferSent
-            ? const Color(0xFF0D9488)
-            : const Color(0xFFE6EDF2),
-        hoverBorderColor: const Color(0xFF0D9488).withValues(alpha: 0.55),
+        borderColor: isOfferSent ? AppColors.teal : context.mwBorder,
+        hoverBorderColor: AppColors.teal.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(16),
         padding: const EdgeInsets.all(16),
         onTap: openOfferFlow,
@@ -1760,7 +1763,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   fullName: ad.authorName,
                   size: 34,
                   borderWidth: 1,
-                  borderColor: const Color(0xFFE6EDF2),
+                  borderColor: context.mwBorder,
                   autoCommunityPortrait: true,
                 ),
                 const SizedBox(width: 8),
