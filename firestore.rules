@@ -3674,5 +3674,16 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ==========================================================================
+    // 34. Admin Notifications & Per-Admin Read/Dismissed State
+    // ==========================================================================
+    match /admin_notifications/{notificationId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    match /admin_notification_reads/{adminUid} {
+      allow read, write: if isAdmin() && request.auth.uid == adminUid;
+    }
+
   }
 }

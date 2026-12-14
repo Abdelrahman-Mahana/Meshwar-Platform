@@ -380,6 +380,58 @@ class AdminAuditLogEntry {
       };
 }
 
+class AdminNotificationItem {
+  final String id;
+  final String titleAr;
+  final String titleEn;
+  final String bodyAr;
+  final String bodyEn;
+  final String category; // 'orders', 'kyc', 'disputes', 'finance', 'inquiries', 'system'
+  final String priority; // 'high', 'medium', 'low'
+  final bool isRead;
+  final DateTime createdAt;
+  final int targetModuleIndex;
+  final String? targetRecordId;
+  final String? sourceEventKey;
+  final bool isFromFirestore;
+
+  const AdminNotificationItem({
+    required this.id,
+    required this.titleAr,
+    required this.titleEn,
+    required this.bodyAr,
+    required this.bodyEn,
+    required this.category,
+    required this.priority,
+    this.isRead = false,
+    required this.createdAt,
+    required this.targetModuleIndex,
+    this.targetRecordId,
+    this.sourceEventKey,
+    this.isFromFirestore = false,
+  });
+
+  AdminNotificationItem copyWith({
+    bool? isRead,
+  }) {
+    return AdminNotificationItem(
+      id: id,
+      titleAr: titleAr,
+      titleEn: titleEn,
+      bodyAr: bodyAr,
+      bodyEn: bodyEn,
+      category: category,
+      priority: priority,
+      isRead: isRead ?? this.isRead,
+      createdAt: createdAt,
+      targetModuleIndex: targetModuleIndex,
+      targetRecordId: targetRecordId,
+      sourceEventKey: sourceEventKey,
+      isFromFirestore: isFromFirestore,
+    );
+  }
+}
+
 class AdminSystemSetting {
   final String key;
   final String nameAr;
@@ -1382,6 +1434,589 @@ class AdminProvider extends ChangeNotifier {
     }
   }
 
+  // ============================================================================
+  // Real-Time Firestore Admin Notifications + Persisted Operational Event State
+  // ============================================================================
+  static const String _adminNotificationsCollection = 'admin_notifications';
+  static const String _adminNotificationReadsCollection =
+      'admin_notification_reads';
+
+  final DateTime _notificationFallbackEpoch = DateTime.now().toUtc();
+  final List<AdminNotificationItem> _firestoreAdminNotifications = [];
+  final Set<String> _persistedReadNotificationKeys = <String>{};
+  final Set<String> _persistedDismissedNotificationKeys = <String>{};
+  bool _isNotificationsLoading = false;
+  String? _notificationsError;
+
+  bool get isNotificationsLoading => _isNotificationsLoading;
+  String? get notificationsError => _notificationsError;
+
+  bool get _canPersistAdminNotifications =>
+      !_isTestingFixture &&
+      !isDevMockMode &&
+      Firebase.apps.isNotEmpty &&
+      _isLoggedIn;
+
+  String? get _activeNotificationAdminUid {
+    final uid = _staffUid?.trim();
+    if (uid != null && uid.isNotEmpty) return uid;
+    if (Firebase.apps.isEmpty) return null;
+    final authUid = fb_auth.FirebaseAuth.instance.currentUser?.uid.trim();
+    return (authUid != null && authUid.isNotEmpty) ? authUid : null;
+  }
+
+  static String _normalizeNotificationCategory(String? raw) {
+    switch ((raw ?? '').trim().toLowerCase()) {
+      case 'orders':
+      case 'kyc':
+      case 'disputes':
+      case 'finance':
+      case 'inquiries':
+      case 'system':
+        return (raw ?? '').trim().toLowerCase();
+      default:
+        return 'system';
+    }
+  }
+
+  static String _normalizeNotificationPriority(String? raw) {
+    switch ((raw ?? '').trim().toLowerCase()) {
+      case 'high':
+      case 'medium':
+      case 'low':
+        return (raw ?? '').trim().toLowerCase();
+      default:
+        return 'medium';
+    }
+  }
+
+  static int _notificationPriorityRank(String priority) {
+    switch (priority) {
+      case 'high':
+        return 0;
+      case 'medium':
+        return 1;
+      default:
+        return 2;
+    }
+  }
+
+  static int _defaultModuleIndexForNotificationCategory(String category) {
+    switch (category) {
+      case 'kyc':
+        return 1;
+      case 'orders':
+        return 3;
+      case 'disputes':
+        return 4;
+      case 'finance':
+        return 10;
+      case 'inquiries':
+        return 12;
+      default:
+        return 0;
+    }
+  }
+
+  AdminNotificationItem? _parseFirestoreAdminNotification(
+    String docId,
+    Map<String, dynamic> rawData,
+  ) {
+    final data = _normalizeSnapshotDoc(docId, rawData);
+    if (data['isDismissed'] == true || data['archived'] == true) {
+      return null;
+    }
+    final category = _normalizeNotificationCategory(data['category']?.toString());
+    final priority = _normalizeNotificationPriority(data['priority']?.toString());
+    final rawSourceKey = (data['sourceEventKey'] ?? '').toString().trim();
+    final sourceEventKey = rawSourceKey.isNotEmpty ? rawSourceKey : null;
+    final rawTargetRecordId = (data['targetRecordId'] ?? '').toString().trim();
+    final targetRecordId =
+        rawTargetRecordId.isNotEmpty ? rawTargetRecordId : null;
+    final titleFallback = (data['title'] ?? '').toString().trim();
+    final bodyFallback = (data['body'] ?? '').toString().trim();
+    final titleAr = (data['titleAr'] ?? '').toString().trim();
+    final titleEn = (data['titleEn'] ?? '').toString().trim();
+    final bodyAr = (data['bodyAr'] ?? '').toString().trim();
+    final bodyEn = (data['bodyEn'] ?? '').toString().trim();
+    final createdAt = _parseAnyDate(data['createdAt'] ?? data['timestamp']) ??
+        _notificationFallbackEpoch;
+    final targetModuleIndex = (data['targetModuleIndex'] as num?)?.toInt() ??
+        _defaultModuleIndexForNotificationCategory(category);
+
+    return AdminNotificationItem(
+      id: docId,
+      titleAr: titleAr.isNotEmpty
+          ? titleAr
+          : (titleFallback.isNotEmpty ? titleFallback : 'إشعار إداري'),
+      titleEn: titleEn.isNotEmpty
+          ? titleEn
+          : (titleFallback.isNotEmpty ? titleFallback : 'Admin Notification'),
+      bodyAr: bodyAr.isNotEmpty ? bodyAr : bodyFallback,
+      bodyEn: bodyEn.isNotEmpty ? bodyEn : bodyFallback,
+      category: category,
+      priority: priority,
+      isRead: data['isRead'] == true,
+      createdAt: createdAt,
+      targetModuleIndex: targetModuleIndex,
+      targetRecordId: targetRecordId,
+      sourceEventKey: sourceEventKey,
+      isFromFirestore: true,
+    );
+  }
+
+  List<AdminNotificationItem> _buildSynthesizedOperationalNotifications() {
+    final items = <AdminNotificationItem>[];
+
+    // 1. Pending driver KYC requests
+    for (final req in _driverRequests) {
+      if (req.status != 'قيد المراجعة') continue;
+      final key = 'driver_req:${req.id}';
+      DateTime? createdAt = _parseAnyDate(req.submittedAt);
+      if (createdAt == null) {
+        for (final raw in _rawDriverVerifications) {
+          if ((raw['id'] ?? '').toString() == req.id) {
+            createdAt = _parseAnyDate(raw['submittedAt'] ?? raw['createdAt']);
+            break;
+          }
+        }
+      }
+      items.add(
+        AdminNotificationItem(
+          id: key,
+          titleAr: 'طلب توثيق سائق جديد',
+          titleEn: 'New Driver KYC Request',
+          bodyAr:
+              '${req.driverName} (${req.carModel} - ${req.governorate}) بانتظار المراجعة',
+          bodyEn:
+              '${req.driverName} (${req.carModel} - ${req.governorate}) awaiting KYC review',
+          category: 'kyc',
+          priority: 'high',
+          isRead: _persistedReadNotificationKeys.contains(key),
+          createdAt: createdAt ?? _notificationFallbackEpoch,
+          targetModuleIndex: 1,
+          targetRecordId: req.id,
+          sourceEventKey: key,
+          isFromFirestore: false,
+        ),
+      );
+    }
+
+    // 2. Open disputes & SOS alerts
+    for (final dispute in _disputes) {
+      if (dispute.status != 'مفتوح') continue;
+      final key = 'dispute:${dispute.id}';
+      final createdAt = _parseAnyDate(_disputeMetaById[dispute.id]?['createdAt']);
+      items.add(
+        AdminNotificationItem(
+          id: key,
+          titleAr:
+              dispute.isSosPriority ? 'بلاغ طوارئ SOS عاجل' : 'نزاع مفتوح جديد',
+          titleEn: dispute.isSosPriority
+              ? 'Urgent SOS Emergency Alert'
+              : 'New Open Dispute',
+          bodyAr:
+              '${dispute.category} — ${dispute.complainantName} ضد ${dispute.againstName}',
+          bodyEn:
+              '${dispute.category} — ${dispute.complainantName} vs ${dispute.againstName}',
+          category: 'disputes',
+          priority: 'high',
+          isRead: _persistedReadNotificationKeys.contains(key),
+          createdAt: createdAt ?? _notificationFallbackEpoch,
+          targetModuleIndex: 4,
+          targetRecordId: dispute.id,
+          sourceEventKey: key,
+          isFromFirestore: false,
+        ),
+      );
+    }
+
+    // 3. Pending worksite provider KYC
+    for (final provider in _worksiteProviders) {
+      if (provider.profile.approvalStatus != ProviderApprovalStatus.pending) {
+        continue;
+      }
+      final key = 'worksite_provider:${provider.profile.id}';
+      items.add(
+        AdminNotificationItem(
+          id: key,
+          titleAr: 'طلب توثيق مزوّد توريد مواقع',
+          titleEn: 'Worksite Provider KYC Pending',
+          bodyAr: '${provider.profile.fullName} بانتظار اعتماد الهوية والمركبة',
+          bodyEn:
+              '${provider.profile.fullName} awaiting ID & vehicle approval',
+          category: 'kyc',
+          priority: 'high',
+          isRead: _persistedReadNotificationKeys.contains(key),
+          createdAt: provider.profile.createdAt.toUtc(),
+          targetModuleIndex: 13,
+          targetRecordId: provider.profile.id,
+          sourceEventKey: key,
+          isFromFirestore: false,
+        ),
+      );
+    }
+
+    // 4. Pending worksite bank transfer proofs
+    for (final req in _worksiteRequests) {
+      if (req.paymentSettlementStatus !=
+          PaymentSettlementStatus.transferProofSubmitted) {
+        continue;
+      }
+      final key = 'payment_proof:${req.id}';
+      items.add(
+        AdminNotificationItem(
+          id: key,
+          titleAr: 'إيصال تحويل بنكي بانتظار التحقق',
+          titleEn: 'Transfer Proof Pending Verification',
+          bodyAr:
+              'طلب ${req.title} (${req.requesterName}) بانتظار مطابقة التحويل',
+          bodyEn:
+              'Request ${req.title} (${req.requesterName}) awaiting transfer verification',
+          category: 'finance',
+          priority: 'high',
+          isRead: _persistedReadNotificationKeys.contains(key),
+          createdAt: req.updatedAt.toUtc(),
+          targetModuleIndex: 13,
+          targetRecordId: req.id,
+          sourceEventKey: key,
+          isFromFirestore: false,
+        ),
+      );
+    }
+
+    // 5. New investor & partner inquiries
+    for (final inq in _inquiries) {
+      if (inq.status != 'new') continue;
+      final key = 'inquiry:${inq.id}';
+      items.add(
+        AdminNotificationItem(
+          id: key,
+          titleAr: 'استفسار مستثمر / شريك جديد',
+          titleEn: 'New Investor / Partner Inquiry',
+          bodyAr: '${inq.fullName} — ${inq.organization}',
+          bodyEn: '${inq.fullName} — ${inq.organization}',
+          category: 'inquiries',
+          priority: 'medium',
+          isRead: _persistedReadNotificationKeys.contains(key),
+          createdAt:
+              _parseAnyDate(inq.createdAtIso) ?? _notificationFallbackEpoch,
+          targetModuleIndex: 12,
+          targetRecordId: inq.id,
+          sourceEventKey: key,
+          isFromFirestore: false,
+        ),
+      );
+    }
+
+    // 6. Held or frozen escrow ledger items
+    for (final escrow in _escrowItems) {
+      if (escrow.status != 'held' && escrow.status != 'frozen') continue;
+      final key = 'escrow:${escrow.id}';
+      final isFrozen = escrow.status == 'frozen';
+      final createdAt = _parseAnyDate(_escrowMetaById[escrow.id]?['createdAt']) ??
+          _parseAnyDate(escrow.createdAt);
+      items.add(
+        AdminNotificationItem(
+          id: key,
+          titleAr: isFrozen
+              ? 'ضمان مالي مجمّد يحتاج مراجعة'
+              : 'مبلغ ضمان محجوز قيد المتابعة',
+          titleEn: isFrozen
+              ? 'Frozen Escrow Hold Requires Review'
+              : 'Escrow Hold Pending Settlement',
+          bodyAr: '${escrow.serviceTitleAr} (${escrow.id}) — ${escrow.requesterName}',
+          bodyEn: '${escrow.serviceTitleEn} (${escrow.id}) — ${escrow.requesterName}',
+          category: 'finance',
+          priority: isFrozen ? 'high' : 'medium',
+          isRead: _persistedReadNotificationKeys.contains(key),
+          createdAt: createdAt ?? _notificationFallbackEpoch,
+          targetModuleIndex: 10,
+          targetRecordId: escrow.id,
+          sourceEventKey: key,
+          isFromFirestore: false,
+        ),
+      );
+    }
+
+    return items;
+  }
+
+  List<AdminNotificationItem> get adminNotifications {
+    final mergedByKey = <String, AdminNotificationItem>{};
+
+    // 1. Add real Firestore notifications first so they take precedence on deduplication
+    for (final item in _firestoreAdminNotifications) {
+      final dedupKey = item.sourceEventKey ?? item.id;
+      if (_persistedDismissedNotificationKeys.contains(item.id) ||
+          _persistedDismissedNotificationKeys.contains(dedupKey) ||
+          _dismissedAlertIds.contains(dedupKey)) {
+        continue;
+      }
+      final effectiveIsRead = item.isRead ||
+          _persistedReadNotificationKeys.contains(item.id) ||
+          _persistedReadNotificationKeys.contains(dedupKey);
+      mergedByKey[dedupKey] = effectiveIsRead == item.isRead
+          ? item
+          : item.copyWith(isRead: effectiveIsRead);
+    }
+
+    // 2. Merge deduplicated synthesized operational events
+    for (final item in _buildSynthesizedOperationalNotifications()) {
+      final dedupKey = item.sourceEventKey ?? item.id;
+      if (mergedByKey.containsKey(dedupKey)) continue;
+      if (_persistedDismissedNotificationKeys.contains(dedupKey) ||
+          _dismissedAlertIds.contains(dedupKey)) {
+        continue;
+      }
+      mergedByKey[dedupKey] = item;
+    }
+
+    final result = mergedByKey.values.toList()
+      ..sort((a, b) {
+        if (a.isRead != b.isRead) {
+          return a.isRead ? 1 : -1;
+        }
+        if (!a.isRead) {
+          final priCmp = _notificationPriorityRank(a.priority)
+              .compareTo(_notificationPriorityRank(b.priority));
+          if (priCmp != 0) return priCmp;
+        }
+        final dateCmp = b.createdAt.compareTo(a.createdAt);
+        if (dateCmp != 0) return dateCmp;
+        return a.id.compareTo(b.id);
+      });
+    return List<AdminNotificationItem>.unmodifiable(result);
+  }
+
+  int get unreadAdminNotificationsCount =>
+      adminNotifications.where((n) => !n.isRead).length;
+
+  Future<void> markAdminNotificationRead(
+    String id, {
+    bool isRead = true,
+  }) async {
+    final cleanId = id.trim();
+    if (cleanId.isEmpty) return;
+
+    AdminNotificationItem? target;
+    for (final item in adminNotifications) {
+      if (item.id == cleanId || item.sourceEventKey == cleanId) {
+        target = item;
+        break;
+      }
+    }
+
+    final fsIdx = _firestoreAdminNotifications.indexWhere(
+      (n) => n.id == cleanId || n.sourceEventKey == cleanId,
+    );
+    final bool isFirestoreDoc =
+        (target?.isFromFirestore ?? false) || fsIdx != -1;
+
+    if (isFirestoreDoc) {
+      final docId = fsIdx != -1 ? _firestoreAdminNotifications[fsIdx].id : target!.id;
+      final sourceKey = fsIdx != -1
+          ? _firestoreAdminNotifications[fsIdx].sourceEventKey
+          : target?.sourceEventKey;
+      if (fsIdx != -1) {
+        _firestoreAdminNotifications[fsIdx] =
+            _firestoreAdminNotifications[fsIdx].copyWith(isRead: isRead);
+      }
+      if (isRead) {
+        _persistedReadNotificationKeys.add(docId);
+        if (sourceKey != null) _persistedReadNotificationKeys.add(sourceKey);
+      } else {
+        _persistedReadNotificationKeys.remove(docId);
+        if (sourceKey != null) _persistedReadNotificationKeys.remove(sourceKey);
+      }
+      _notificationsError = null;
+      notifyListeners();
+
+      if (_canPersistAdminNotifications) {
+        try {
+          await FirebaseFirestore.instance
+              .collection(_adminNotificationsCollection)
+              .doc(docId)
+              .update({
+            'isRead': isRead,
+            'readAt': isRead ? FieldValue.serverTimestamp() : null,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        } catch (e) {
+          _notificationsError = e.toString();
+          notifyListeners();
+        }
+      }
+      return;
+    }
+
+    final key = target?.sourceEventKey ?? cleanId;
+    if (isRead) {
+      _persistedReadNotificationKeys.add(key);
+    } else {
+      _persistedReadNotificationKeys.remove(key);
+    }
+    _notificationsError = null;
+    notifyListeners();
+
+    final adminUid = _activeNotificationAdminUid;
+    if (_canPersistAdminNotifications && adminUid != null) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(_adminNotificationReadsCollection)
+            .doc(adminUid)
+            .set({
+          'readKeys': isRead
+              ? FieldValue.arrayUnion([key])
+              : FieldValue.arrayRemove([key]),
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      } catch (e) {
+        _notificationsError = e.toString();
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> markAllAdminNotificationsRead() async {
+    final unread = adminNotifications.where((n) => !n.isRead).toList();
+    if (unread.isEmpty) return;
+
+    final firestoreDocIds = <String>[];
+    final synthesizedKeys = <String>[];
+
+    for (final item in unread) {
+      if (item.isFromFirestore) {
+        firestoreDocIds.add(item.id);
+        _persistedReadNotificationKeys.add(item.id);
+        if (item.sourceEventKey != null) {
+          _persistedReadNotificationKeys.add(item.sourceEventKey!);
+        }
+      } else {
+        final key = item.sourceEventKey ?? item.id;
+        synthesizedKeys.add(key);
+        _persistedReadNotificationKeys.add(key);
+      }
+    }
+
+    for (var i = 0; i < _firestoreAdminNotifications.length; i++) {
+      if (!_firestoreAdminNotifications[i].isRead) {
+        _firestoreAdminNotifications[i] =
+            _firestoreAdminNotifications[i].copyWith(isRead: true);
+      }
+    }
+    _notificationsError = null;
+    notifyListeners();
+
+    if (!_canPersistAdminNotifications) return;
+
+    final adminUid = _activeNotificationAdminUid;
+    try {
+      final db = FirebaseFirestore.instance;
+      final batch = db.batch();
+      var hasWrites = false;
+
+      for (final docId in firestoreDocIds) {
+        batch.update(
+          db.collection(_adminNotificationsCollection).doc(docId),
+          {
+            'isRead': true,
+            'readAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          },
+        );
+        hasWrites = true;
+      }
+
+      if (synthesizedKeys.isNotEmpty && adminUid != null) {
+        batch.set(
+          db.collection(_adminNotificationReadsCollection).doc(adminUid),
+          {
+            'readKeys': FieldValue.arrayUnion(synthesizedKeys),
+            'updatedAt': FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true),
+        );
+        hasWrites = true;
+      }
+
+      if (hasWrites) {
+        await batch.commit();
+      }
+    } catch (e) {
+      _notificationsError = e.toString();
+      notifyListeners();
+    }
+  }
+
+  Future<void> dismissAdminNotification(String id) async {
+    final cleanId = id.trim();
+    if (cleanId.isEmpty) return;
+
+    AdminNotificationItem? target;
+    for (final item in adminNotifications) {
+      if (item.id == cleanId || item.sourceEventKey == cleanId) {
+        target = item;
+        break;
+      }
+    }
+
+    final fsIdx = _firestoreAdminNotifications.indexWhere(
+      (n) => n.id == cleanId || n.sourceEventKey == cleanId,
+    );
+    final bool isFirestoreDoc =
+        (target?.isFromFirestore ?? false) || fsIdx != -1;
+    final String? firestoreDocId = isFirestoreDoc
+        ? (fsIdx != -1 ? _firestoreAdminNotifications[fsIdx].id : target?.id)
+        : null;
+    final String? sourceKey = fsIdx != -1
+        ? _firestoreAdminNotifications[fsIdx].sourceEventKey
+        : target?.sourceEventKey;
+    final String dismissKey = sourceKey ?? cleanId;
+
+    if (fsIdx != -1) {
+      _firestoreAdminNotifications.removeAt(fsIdx);
+    }
+    _persistedDismissedNotificationKeys.add(dismissKey);
+    _persistedDismissedNotificationKeys.add(cleanId);
+    _dismissedAlertIds.add(dismissKey);
+    _notificationsError = null;
+    notifyListeners();
+
+    if (!_canPersistAdminNotifications) return;
+
+    final adminUid = _activeNotificationAdminUid;
+    try {
+      final db = FirebaseFirestore.instance;
+      if (isFirestoreDoc && firestoreDocId != null) {
+        await db
+            .collection(_adminNotificationsCollection)
+            .doc(firestoreDocId)
+            .delete();
+        if (sourceKey != null && adminUid != null) {
+          await db
+              .collection(_adminNotificationReadsCollection)
+              .doc(adminUid)
+              .set({
+            'dismissedKeys': FieldValue.arrayUnion([sourceKey]),
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+        }
+      } else if (adminUid != null) {
+        await db
+            .collection(_adminNotificationReadsCollection)
+            .doc(adminUid)
+            .set({
+          'dismissedKeys': FieldValue.arrayUnion([dismissKey]),
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
+    } catch (e) {
+      _notificationsError = e.toString();
+      notifyListeners();
+    }
+  }
+
   static AdminRole? parseAdminRole(String? raw) {
     if (raw == null) return null;
     switch (raw.trim().toLowerCase()) {
@@ -1740,6 +2375,12 @@ class AdminProvider extends ChangeNotifier {
     }
 
     stopRealtimeAdminStreams();
+
+    _firestoreAdminNotifications.clear();
+    _persistedReadNotificationKeys.clear();
+    _persistedDismissedNotificationKeys.clear();
+    _isNotificationsLoading = false;
+    _notificationsError = null;
 
     _isLoggedIn = false;
     _staffUid = null;
@@ -7092,11 +7733,101 @@ class AdminProvider extends ChangeNotifier {
         notifyListeners();
       },
     );
+
+    // 19. admin_notifications (real-time ordered stream with unordered fallback)
+    _isNotificationsLoading = true;
+    _notificationsError = null;
+    void applyAdminNotificationsSnapshot(
+      QuerySnapshot<Map<String, dynamic>> snap,
+    ) {
+      final parsed = <AdminNotificationItem>[];
+      for (final doc in snap.docs) {
+        final item = _parseFirestoreAdminNotification(doc.id, doc.data());
+        if (item != null) parsed.add(item);
+      }
+      _firestoreAdminNotifications
+        ..clear()
+        ..addAll(parsed);
+      _isNotificationsLoading = false;
+      _notificationsError = null;
+      notifyListeners();
+    }
+
+    late StreamSubscription<QuerySnapshot<Map<String, dynamic>>> notifSub;
+    notifSub = db
+        .collection(_adminNotificationsCollection)
+        .orderBy('createdAt', descending: true)
+        .limit(50)
+        .snapshots()
+        .listen(
+      applyAdminNotificationsSnapshot,
+      onError: (Object err) {
+        final fallbackSub = db
+            .collection(_adminNotificationsCollection)
+            .limit(50)
+            .snapshots()
+            .listen(
+          applyAdminNotificationsSnapshot,
+          onError: (Object fbErr) {
+            _isNotificationsLoading = false;
+            _notificationsError = fbErr.toString();
+            _lastStreamError = '$_adminNotificationsCollection: $fbErr';
+            notifyListeners();
+          },
+        );
+        _adminStreamSubs.add(fallbackSub);
+      },
+    );
+    _adminStreamSubs.add(notifSub);
+
+    // 20. admin_notification_reads/{adminUid} (persisted read/dismissed keys)
+    final notifAdminUid = _activeNotificationAdminUid;
+    if (notifAdminUid != null && notifAdminUid.isNotEmpty) {
+      _adminStreamSubs.add(
+        db
+            .collection(_adminNotificationReadsCollection)
+            .doc(notifAdminUid)
+            .snapshots()
+            .listen(
+          (doc) {
+            _persistedReadNotificationKeys.clear();
+            _persistedDismissedNotificationKeys.clear();
+            if (doc.exists && doc.data() != null) {
+              final data = doc.data()!;
+              final rawReads = data['readKeys'];
+              if (rawReads is Iterable) {
+                for (final entry in rawReads) {
+                  final key = entry?.toString().trim() ?? '';
+                  if (key.isNotEmpty) _persistedReadNotificationKeys.add(key);
+                }
+              }
+              final rawDismissed = data['dismissedKeys'];
+              if (rawDismissed is Iterable) {
+                for (final entry in rawDismissed) {
+                  final key = entry?.toString().trim() ?? '';
+                  if (key.isNotEmpty) {
+                    _persistedDismissedNotificationKeys.add(key);
+                  }
+                }
+              }
+            }
+            notifyListeners();
+          },
+          onError: (Object err) {
+            _notificationsError = err.toString();
+            _lastStreamError =
+                '$_adminNotificationReadsCollection/$notifAdminUid: $err';
+            notifyListeners();
+          },
+        ),
+      );
+    }
   }
 
   /// Cancels all active Admin real-time `.snapshots()` listeners.
   void stopRealtimeAdminStreams() {
     _isRealtimeAdminStreamsActive = false;
+    _isNotificationsLoading = false;
     _pulseDebounceTimer?.cancel();
     for (final sub in _adminStreamSubs) {
       sub.cancel();
