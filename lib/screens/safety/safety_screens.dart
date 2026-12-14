@@ -72,7 +72,7 @@ Future<void> _confirmAndCallOperationsSupport(
               isAr
                   ? 'الاتصال بغرفة عمليات وأمان مشوار'
                   : 'Call MASHWAR Safety Operations',
-              style: AppTypography.title(),
+              style: AppTypography.title(color: context.mwText),
             ),
           ),
         ],
@@ -157,7 +157,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
         ),
         title: Text(
           isAr ? 'رحلتك الآن' : 'Live Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           IconButton(
@@ -456,7 +456,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                                 isAr
                                     ? 'تواصل هاتفي فوري مع فريق متابعة الطرق'
                                     : 'Direct phone line to route safety specialists',
-                                style: AppTypography.bodySmall(),
+                                style: AppTypography.bodySmall(color: context.mwText),
                               ),
                             ],
                           ),
@@ -741,7 +741,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                   ? 'تم إرسال رابط التتبع إلى $_sentToNameAr'
                   : 'Link sent to $_sentToNameEn',
               textAlign: TextAlign.center,
-              style: AppTypography.title(),
+              style: AppTypography.title(color: context.mwText),
             ),
             const SizedBox(height: 6),
             Text(
@@ -813,7 +813,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                         _gmapsRouteUrl,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySmall(),
+                        style: AppTypography.bodySmall(color: context.mwText),
                       ),
                     ],
                   ),
@@ -868,7 +868,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                         ),
                         Text(
                           _contacts[i]['phone'] ?? '',
-                          style: AppTypography.bodySmall(),
+                          style: AppTypography.bodySmall(color: context.mwText),
                         ),
                       ],
                     ),
@@ -1156,7 +1156,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
                   ? 'تم إبلاغ جهات الطوارئ المسجلة'
                   : 'Emergency Contacts Notified',
               textAlign: TextAlign.center,
-              style: AppTypography.title(),
+              style: AppTypography.title(color: context.mwText),
             ),
             const SizedBox(height: 6),
             Text(
@@ -1283,7 +1283,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
             icon: const Icon(Icons.local_police_outlined, size: 18),
             label: Text(
               isAr ? 'اتصل بالعمليات الأمنية الموحدة · 911' : 'Call Unified Security Ops · 911',
-              style: AppTypography.button(),
+              style: AppTypography.button(color: context.mwText),
             ),
           ),
           const SizedBox(height: 10),
@@ -1302,7 +1302,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
             icon: const Icon(Icons.medical_services_outlined, size: 18),
             label: Text(
               isAr ? 'اتصل بالهلال الأحمر السعودي · 997' : 'Call Saudi Red Crescent · 997',
-              style: AppTypography.button(),
+              style: AppTypography.button(color: context.mwText),
             ),
           ),
           const SizedBox(height: 10),
@@ -1332,7 +1332,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
               isAr
                   ? 'أرسل موقعي لجهات الطوارئ'
                   : 'Send location to emergency contacts',
-              style: AppTypography.button(),
+              style: AppTypography.button(color: context.mwText),
             ),
           ),
           const SizedBox(height: 10),
@@ -1569,7 +1569,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
         ),
         title: Text(
           isAr ? 'إبلاغ عن مشكلة' : 'Report an Issue',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -1598,7 +1598,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                             children: [
                               Text(
                                 isAr ? 'ما طبيعة المشكلة؟' : 'What went wrong?',
-                                style: AppTypography.title(),
+                                style: AppTypography.title(color: context.mwText),
                               ),
                               const SizedBox(height: 10),
                               for (var i = 0; i < categories.length; i++) ...[
@@ -1623,7 +1623,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                                     ),
                                     title: Text(
                                       categories[i],
-                                      style: AppTypography.body().copyWith(
+                                      style: AppTypography.body(color: context.mwText).copyWith(
                                         fontWeight: _selectedCategory ==
                                                 _categoriesAr[i]
                                             ? FontWeight.w700
@@ -1652,7 +1652,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                               TextField(
                                 controller: _detailsController,
                                 maxLines: 3,
-                                style: AppTypography.body(),
+                                style: AppTypography.body(color: context.mwText),
                                 onChanged: (_) {
                                   if (_submitError != null) {
                                     setState(() => _submitError = null);
@@ -1793,7 +1793,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             isAr ? 'جهة طوارئ جديدة' : 'New Emergency Contact',
-            style: AppTypography.title(),
+            style: AppTypography.title(color: context.mwText),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1933,7 +1933,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
         ),
         title: Text(
           isAr ? 'جهات الطوارئ' : 'Emergency Contacts',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -2021,7 +2021,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                         ? 'لا توجد جهات طوارئ محفوظة بعد'
                                         : 'No emergency contacts saved yet',
                                     textAlign: TextAlign.center,
-                                    style: AppTypography.title(),
+                                    style: AppTypography.title(color: context.mwText),
                                   ),
                                   const SizedBox(height: 6),
                                   Text(

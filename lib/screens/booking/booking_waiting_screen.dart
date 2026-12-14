@@ -197,7 +197,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
         ),
         title: Text(
           isAr ? 'طلب حجز قيد التأكيد' : 'Booking Pending',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           tooltip: isAr ? 'إغلاق' : 'Close',
@@ -429,7 +429,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: AppTypography.body(),
+            style: AppTypography.body(color: context.mwText),
           ),
         ),
       ],

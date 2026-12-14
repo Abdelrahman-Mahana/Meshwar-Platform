@@ -320,7 +320,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               isAr ? 'الرحلات والطرود' : 'Trips & Parcels',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.sectionTitle(),
+                              style: AppTypography.sectionTitle(color: context.mwText),
                             ),
                             if (showSubtitle)
                               Text(
@@ -774,7 +774,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                 : (isAr ? 'كل نقاط الانطلاق' : 'Any origin'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.body().copyWith(
+                            style: AppTypography.body(color: context.mwText).copyWith(
                               fontSize: 13.5,
                               fontWeight: activeFrom.isNotEmpty
                                   ? FontWeight.w700
@@ -855,7 +855,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                 : (isAr ? 'أي مدينة' : 'Any city'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.body().copyWith(
+                            style: AppTypography.body(color: context.mwText).copyWith(
                               fontSize: 13.5,
                               fontWeight: activeTo.isNotEmpty
                                   ? FontWeight.w700
@@ -1656,7 +1656,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         isAr ? '$fromCity ← $toCity' : '$fromCity → $toCity',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.cardTitle(),
+                        style: AppTypography.cardTitle(color: context.mwText),
                       ),
                       const SizedBox(height: 5),
                       Wrap(

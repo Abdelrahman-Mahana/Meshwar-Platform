@@ -415,7 +415,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
             Expanded(
               child: Text(
                 isAr ? 'مطلوب توثيق الهوية والمركبة' : 'Verification Required',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
             ),
           ],
@@ -690,7 +690,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 isAr ? 'انشر رحلتك للمسافرين والطرود' : 'Publish Traveler Trip',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
             ),
           ],
@@ -939,7 +939,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
             children: [
               Text(
                 isAr ? 'خط سير الرحلة' : 'Trip Corridor',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
               const SizedBox(height: 12),
               Container(
@@ -1072,7 +1072,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
             children: [
               Text(
                 isAr ? 'موعد التحرك والمرونة' : 'Departure Schedule',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
               const SizedBox(height: 10),
               InkWell(
@@ -1099,7 +1099,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                       Expanded(
                         child: Text(
                           _date,
-                          style: AppTypography.body().copyWith(
+                          style: AppTypography.body(color: context.mwText).copyWith(
                             fontWeight: FontWeight.w700,
                             fontSize: 14.5,
                             color: AppColors.navy,
@@ -1238,7 +1238,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                       isAr
                           ? 'المقاعد الشاغرة ومساهمة المقعد'
                           : 'Empty Seats & Seat Contribution',
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                   ),
                 ],
@@ -1357,7 +1357,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                           isAr
                               ? 'وصّل طرداً أو طلباً خفيفاً في طريقك'
                               : 'Carry Parcels / Items Along Your Route',
-                          style: AppTypography.cardTitle(),
+                          style: AppTypography.cardTitle(color: context.mwText),
                         ),
                         Text(
                           isAr
@@ -1546,7 +1546,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
             children: [
               Text(
                 isAr ? 'تفضيلات الحجز وملاحظات المسار' : 'Booking Preferences',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
               const SizedBox(height: 8),
               Container(
@@ -1578,7 +1578,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                             isAr
                                 ? 'موافقة الكابتن مطلوبة لكل طلب'
                                 : 'Driver approval required for every request',
-                            style: AppTypography.body().copyWith(
+                            style: AppTypography.body(color: context.mwText).copyWith(
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
                               color: AppColors.navy,
@@ -1629,7 +1629,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   onChanged: (val) => setState(() => _ladiesOnly = val),
                   title: Text(
                     isAr ? 'مخصص للسيدات فقط' : 'Ladies Only',
-                    style: AppTypography.body().copyWith(
+                    style: AppTypography.body(color: context.mwText).copyWith(
                       fontWeight: FontWeight.w700,
                       fontSize: 14.5,
                       color: AppColors.navy,
@@ -1681,7 +1681,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   const SizedBox(width: 8),
                   Text(
                     isAr ? 'ملخص رحلتك الجاهزة للنشر' : 'Live Trip Summary',
-                    style: AppTypography.title(),
+                    style: AppTypography.title(color: context.mwText),
                   ),
                 ],
               ),
@@ -1755,7 +1755,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                           isAr
                               ? 'تقدير الأرباح المجمّعة للرحلة'
                               : 'Combined Trip Earnings Preview',
-                          style: AppTypography.cardTitle(),
+                          style: AppTypography.cardTitle(color: context.mwText),
                         ),
                         Text(
                           _acceptParcels
@@ -1765,7 +1765,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                               : (isAr
                                   ? '$_seatsCount مقاعد × ${_formatQarValue(parsedSeatPrice)} ر.س (بدون طرود)'
                                   : '$_seatsCount seats × ${_formatQarValue(parsedSeatPrice)} SAR (seats only)'),
-                          style: AppTypography.bodySmall(),
+                          style: AppTypography.bodySmall(color: context.mwText),
                         ),
                       ],
                     ),
@@ -1971,7 +1971,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   ),
                   Text(
                     city,
-                    style: AppTypography.cardMoney(),
+                    style: AppTypography.cardMoney(color: context.mwText),
                   ),
                 ],
               ),

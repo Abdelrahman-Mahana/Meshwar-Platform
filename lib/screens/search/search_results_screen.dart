@@ -75,7 +75,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
               routeTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.title().copyWith(fontSize: 17),
+              style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
             ),
             Text(
               '${bidiIsolate(context.trDate(rides.date))} · ${rides.rideMode == RideMode.seats ? (isAr ? "${rides.seatsCount} ${rides.seatsCount == 1 ? "مقعد" : "مقاعد"}" : "${rides.seatsCount} ${rides.seatsCount == 1 ? "Seat" : "Seats"}") : (isAr ? "توصيل طرد" : "Parcel on Route")}',
@@ -413,7 +413,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           context.trRoute('${ride.fromCity} ← ${ride.toCity}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.body()
+                          style: AppTypography.body(color: context.mwText)
                               .copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -494,7 +494,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                               ride.driverName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.body()
+                              style: AppTypography.body(color: context.mwText)
                                   .copyWith(fontWeight: FontWeight.w700),
                             ),
                           ),
@@ -685,7 +685,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 isAr
                     ? 'لا توجد رحلات مطابقة حالياً'
                     : 'No matching rides right now',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
               const SizedBox(height: 8),
               Text(
@@ -760,7 +760,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 isAr
                     ? 'حدث خطأ أثناء تحميل النتائج'
                     : 'Error loading search results',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
               const SizedBox(height: 16),
               MashwarButton(

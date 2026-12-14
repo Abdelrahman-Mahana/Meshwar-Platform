@@ -557,7 +557,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
             isAr
                 ? 'جاهزية الباك إند وواجهات API'
                 : 'Backend API & JSON Contracts',
-            style: AppTypography.title().copyWith(
+            style: AppTypography.title(color: context.mwText).copyWith(
               fontSize: 17,
               fontWeight: FontWeight.w700,
             ),
@@ -645,7 +645,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'عنوان الخادم الأساسي (API Base URL)'
                             : 'Primary REST API Base URL',
-                        style: AppTypography.title().copyWith(
+                        style: AppTypography.title(color: context.mwText).copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -715,7 +715,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                               isAr
                                   ? 'معاينة عقود البيانات (JSON Schema)'
                                   : 'Data Contract Inspector (JSON Schema)',
-                              style: AppTypography.title().copyWith(
+                              style: AppTypography.title(color: context.mwText).copyWith(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -810,7 +810,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'نقاط الاتصال الجاهزة (REST Endpoints)'
                             : 'Ready REST Endpoints',
-                        style: AppTypography.title().copyWith(
+                        style: AppTypography.title(color: context.mwText).copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -901,7 +901,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'سجل طلبات الشبكة الحية (${logs.length})'
                             : 'Live Network Request Log (${logs.length})',
-                        style: AppTypography.title().copyWith(
+                        style: AppTypography.title(color: context.mwText).copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1006,7 +1006,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'معاينة شاشات وحالات النظام (System States)'
                             : 'System State Screens Preview',
-                        style: AppTypography.title().copyWith(
+                        style: AppTypography.title(color: context.mwText).copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1168,7 +1168,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                           isAr
                               ? 'إعدادات Google Maps Platform واختبار المسارات'
                               : 'Google Maps Platform Config & Live Route Tester',
-                          style: AppTypography.title().copyWith(
+                          style: AppTypography.title(color: context.mwText).copyWith(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w700,
                           ),

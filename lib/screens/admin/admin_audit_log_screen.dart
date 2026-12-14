@@ -7,6 +7,7 @@ import '../../core/constants/app_typography.dart';
 import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
 import 'widgets/admin_ui_kit.dart';
+import '../../core/theme/app_theme.dart';
 
 class AdminAuditLogScreen extends StatefulWidget {
   const AdminAuditLogScreen({super.key});
@@ -143,7 +144,7 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                     OutlinedButton.icon(
                       icon: const Icon(Icons.copy_all_rounded, size: 16),
                       label: Text(isAr ? 'نسخ JSON' : 'Export JSON'),
-                      style: OutlinedButton.styleFrom(textStyle: AppTypography.label()),
+                      style: OutlinedButton.styleFrom(textStyle: AppTypography.label(color: context.mwText)),
                       onPressed: () => _copyAuditJson(context, filteredLogs, isAr),
                     ),
                   ],

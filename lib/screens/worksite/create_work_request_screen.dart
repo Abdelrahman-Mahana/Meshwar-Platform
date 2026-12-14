@@ -778,7 +778,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
         ),
         title: Text(
           isAr ? 'إنشاء طلب توريد موقع' : 'Create Supply Request',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -1536,7 +1536,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                       const SizedBox(width: 6),
                       Text(
                         isAr ? 'مواقع العمل المحفوظة' : 'Saved Worksites',
-                        style: AppTypography.cardTitle(),
+                        style: AppTypography.cardTitle(color: context.mwText),
                       ),
                     ],
                   ),
@@ -2126,7 +2126,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                       isAr
                           ? 'ملخص المراجعة قبل النشر'
                           : 'Review Before Publishing',
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                   ),
                 ],

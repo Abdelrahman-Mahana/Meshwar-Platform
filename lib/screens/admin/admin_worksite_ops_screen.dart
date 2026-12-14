@@ -10,6 +10,7 @@ import '../../data/models/worksite_models.dart';
 import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
 import 'widgets/admin_ui_kit.dart';
+import '../../core/theme/app_theme.dart';
 
 final RegExp _saudiIdRegex = RegExp(r'^[12]\d{9}$');
 
@@ -169,7 +170,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    textStyle: AppTypography.label(),
+                    textStyle: AppTypography.label(color: context.mwText),
                     backgroundColor: AppColors.teal,
                     foregroundColor: Colors.white,
                   ),
@@ -552,7 +553,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   DataCell(
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        textStyle: AppTypography.label(),
+                        textStyle: AppTypography.label(color: context.mwText),
                         backgroundColor: AppColors.navy,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
@@ -627,7 +628,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                       alignment: AlignmentDirectional.centerEnd,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          textStyle: AppTypography.label(),
+                          textStyle: AppTypography.label(color: context.mwText),
                           backgroundColor: AppColors.navy,
                           foregroundColor: Colors.white,
                         ),
@@ -843,7 +844,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   ),
                   DataCell(
                     OutlinedButton(
-                      style: OutlinedButton.styleFrom(textStyle: AppTypography.label()),
+                      style: OutlinedButton.styleFrom(textStyle: AppTypography.label(color: context.mwText)),
                       onPressed: () => _openWorkRequestModal(context, req, isAr),
                       child: Text(
                         isAr ? 'مراجعة / سداد' : 'Inspect',
@@ -948,7 +949,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                       alignment: AlignmentDirectional.centerEnd,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          textStyle: AppTypography.label(),
+                          textStyle: AppTypography.label(color: context.mwText),
                           backgroundColor: AppColors.navy,
                           foregroundColor: Colors.white,
                         ),
@@ -1041,7 +1042,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     onSelected: (v) => setState(() => _auditWorksiteOnly = v),
                   ),
                   OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(textStyle: AppTypography.label()),
+                    style: OutlinedButton.styleFrom(textStyle: AppTypography.label(color: context.mwText)),
                     onPressed: () {
                       final payload = const JsonEncoder.withIndent('  ')
                           .convert(filtered.map((e) => e.toJson()).toList());
@@ -1726,7 +1727,7 @@ class _WorkRequestModerationDialogState
                     if (isDisputed)
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          textStyle: AppTypography.label(),
+                          textStyle: AppTypography.label(color: context.mwText),
                           backgroundColor: AppColors.navy,
                           foregroundColor: Colors.white,
                         ),

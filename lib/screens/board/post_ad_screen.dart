@@ -658,7 +658,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'انشر إعلان على اللوحة' : 'Post Ad on Board',
-          style: AppTypography.title().copyWith(
+          style: AppTypography.title(color: context.mwText).copyWith(
             fontSize: 17,
             fontWeight: FontWeight.w700,
           ),
@@ -775,7 +775,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                           isAr
                               ? '1. ما الذي ترغب في نشره؟'
                               : '1. What would you like to post?',
-                          style: AppTypography.title().copyWith(
+                          style: AppTypography.title(color: context.mwText).copyWith(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -874,7 +874,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                           isAr
                               ? '2. المسار والموعد المفضل'
                               : '2. Route & Schedule',
-                          style: AppTypography.title().copyWith(
+                          style: AppTypography.title(color: context.mwText).copyWith(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -953,7 +953,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                           isAr
                               ? '3. التفاصيل والميزانية المقترحة'
                               : '3. Details & Proposed Budget',
-                          style: AppTypography.title().copyWith(
+                          style: AppTypography.title(color: context.mwText).copyWith(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -988,7 +988,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                                       isAr
                                           ? 'توثيق التسليم وإثبات الفاتورة'
                                           : 'OTP Handover & Receipt Verification',
-                                      style: AppTypography.title().copyWith(
+                                      style: AppTypography.title(color: context.mwText).copyWith(
                                         fontWeight: FontWeight.w700,
                                         fontSize: 15,
                                         color: AppColors.navy,
@@ -1366,7 +1366,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                             item['title'] as String,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.title().copyWith(
+                            style: AppTypography.title(color: context.mwText).copyWith(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: AppColors.navy,
@@ -1780,7 +1780,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
           children: [
             Text(
               isAr ? 'مواصفات الأمانة أو الطرد' : 'Parcel Specifications',
-              style: AppTypography.title().copyWith(
+              style: AppTypography.title(color: context.mwText).copyWith(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -1834,7 +1834,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
               isAr
                   ? 'تفاصيل المعاملة والأوراق الرسمية'
                   : 'Official Errand Details',
-              style: AppTypography.title().copyWith(
+              style: AppTypography.title(color: context.mwText).copyWith(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -1906,7 +1906,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
           children: [
             Text(
               isAr ? 'تفاصيل البضاعة والتوريد' : 'Commercial Cargo Details',
-              style: AppTypography.title().copyWith(
+              style: AppTypography.title(color: context.mwText).copyWith(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w700,
               ),

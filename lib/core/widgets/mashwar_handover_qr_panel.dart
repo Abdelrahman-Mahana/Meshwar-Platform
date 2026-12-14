@@ -7,6 +7,7 @@ import '../constants/app_colors.dart';
 import '../constants/app_typography.dart';
 import 'mashwar_button.dart';
 import '../../core/localization/bidi_text.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Deterministic, zero-dependency, 100% offline-ready QR matrix widget for
 /// MASHWAR handover verification codes (Worksite Supply, Route Parcels, Escrow).
@@ -293,7 +294,7 @@ class MashwarHandoverQrCard extends StatelessWidget {
                       isAr
                           ? 'رمز QR وكود التسليم السريع'
                           : 'Full-Size Handover QR & Code',
-                      style: AppTypography.title().copyWith(fontSize: 16),
+                      style: AppTypography.title(color: context.mwText).copyWith(fontSize: 16),
                     ),
                   ),
                   IconButton(
@@ -671,7 +672,7 @@ Future<String?> showMashwarQrScanSheet(
                               isAr
                                   ? 'مسح رمز QR لتأكيد الاستلام'
                                   : 'Scan Handover QR Code',
-                              style: AppTypography.title().copyWith(fontSize: 16.5),
+                              style: AppTypography.title(color: context.mwText).copyWith(fontSize: 16.5),
                             ),
                             Text(
                               isAr
@@ -941,7 +942,7 @@ Future<void> showMashwarHandoverContingencySheet(
                               isAr
                                   ? 'حلول الطوارئ والبدائل عند التسليم'
                                   : 'Handover Emergency & Fallback Solutions',
-                              style: AppTypography.title().copyWith(fontSize: 16.5),
+                              style: AppTypography.title(color: context.mwText).copyWith(fontSize: 16.5),
                             ),
                             Text(
                               isAr

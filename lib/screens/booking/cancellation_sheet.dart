@@ -117,7 +117,7 @@ class _CancellationSheetState extends State<CancellationSheet> {
               const SizedBox(height: 16),
               Text(
                 isAr ? 'تم إلغاء حجزك' : 'Booking Cancelled',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
               const SizedBox(height: 8),
               Text(
@@ -211,7 +211,7 @@ class _CancellationSheetState extends State<CancellationSheet> {
                 TextField(
                   key: const ValueKey('cancellation_custom_reason_input'),
                   controller: _customReasonController,
-                  style: AppTypography.body(),
+                  style: AppTypography.body(color: context.mwText),
                   onChanged: (_) {
                     if (_customReasonError != null) {
                       setState(() => _customReasonError = null);

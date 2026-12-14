@@ -219,7 +219,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   isAr
                       ? 'وصل الطلب للموردين القريبين من موقعك. أول ما يجيك عرض بنبلغك، وتشوف السعر ومدة التوصيل قبل ما توافق على أي حاجة.'
                       : 'Suppliers near your worksite can see it now. When an offer comes in we will tell you, and you see the price and the delivery time before you agree to anything.',
-                  style: AppTypography.body().copyWith(height: 1.5),
+                  style: AppTypography.body(color: context.mwText).copyWith(height: 1.5),
                 ),
                 const SizedBox(height: 16),
                 Container(
@@ -291,7 +291,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
         ),
         title: Text(
           isAr ? 'تفاصيل طلب التوريد' : 'Request Details',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           IconButton(
@@ -345,7 +345,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   size: 44, color: AppColors.danger),
               const SizedBox(height: 12),
               Text(errMsg,
-                  textAlign: TextAlign.center, style: AppTypography.body()),
+                  textAlign: TextAlign.center, style: AppTypography.body(color: context.mwText)),
               const SizedBox(height: 16),
               MashwarButton(
                 text: isAr ? 'إعادة المحاولة' : 'Retry',
@@ -626,7 +626,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
           const SizedBox(height: 10),
           Text(
             req.title,
-            style: AppTypography.title(),
+            style: AppTypography.title(color: context.mwText),
           ),
           const SizedBox(height: 6),
           Text(
@@ -940,7 +940,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   isAr
                       ? 'وصل المزود بالمواد — بانتظار تأكيد الاستلام'
                       : 'Provider Arrived — Awaiting Your Receipt Confirmation',
-                  style: AppTypography.title().copyWith(
+                  style: AppTypography.title(color: context.mwText).copyWith(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
@@ -1025,7 +1025,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                     isAr
                         ? 'تأكيد الاستلام وإتمام الطلب'
                         : 'Confirm Receipt & Complete',
-                    style: AppTypography.title(),
+                    style: AppTypography.title(color: context.mwText),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -1140,7 +1140,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   isAr
                       ? 'توثيق إيصال التحويل البنكي اليدوي'
                       : 'Manual Bank Transfer Proof',
-                  style: AppTypography.title(),
+                  style: AppTypography.title(color: context.mwText),
                 ),
               ),
               MashwarBadge(
@@ -1451,7 +1451,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   isAr
                       ? 'إدارة تنفيذ وتوصيل الطلب (للمزود المكلّف)'
                       : 'Provider Fulfillment & Handover Controls',
-                  style: AppTypography.title(),
+                  style: AppTypography.title(color: context.mwText),
                 ),
               ),
             ],
@@ -1560,7 +1560,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                           : (isAr
                               ? 'تقديم العروض متاح فقط للمزودين المعتمدين بالهوية الوطنية / الإقامة'
                               : 'Only Approved National ID-Verified Providers Can Submit Offers')),
-                  style: AppTypography.cardTitle(),
+                  style: AppTypography.cardTitle(color: context.mwText),
                 ),
               ),
             ],
@@ -1680,7 +1680,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             isAr
                 ? 'العروض المقدمة (${offers.length})'
                 : 'Submitted Offers (${offers.length})',
-            style: AppTypography.title(),
+            style: AppTypography.title(color: context.mwText),
           ),
           const SizedBox(height: 10),
           if (offers.isEmpty)
@@ -2056,7 +2056,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
         children: [
           Text(
             isAr ? 'سجل تتبع الطلب الزمني' : 'Request Audit Timeline',
-            style: AppTypography.title(),
+            style: AppTypography.title(color: context.mwText),
           ),
           const SizedBox(height: 12),
           if (events.isEmpty)
@@ -2109,7 +2109,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                           if (evt.note != null && evt.note!.isNotEmpty)
                             Text(
                               evt.note!,
-                              style: AppTypography.bodySmall(),
+                              style: AppTypography.bodySmall(color: context.mwText),
                             ),
                         ],
                       ),
@@ -2161,7 +2161,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   children: [
                     Text(
                       isAr ? 'تقديم عرض توريد وتوصيل' : 'Submit Supply Offer',
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 12),
                     if (modalErr != null) ...[
@@ -2355,7 +2355,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   children: [
                     Text(
                       _nextStageCtaLabel(nextStage, isAr),
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 12),
                     if (modalErr != null) ...[
@@ -2573,14 +2573,14 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                       isAr
                           ? 'التحقق من التسليم (QR أو الكود)'
                           : 'Verify Handover (QR or 6-Char Code)',
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       isAr
                           ? 'امسح رمز QR الظاهر على شاشة مسؤول الموقع أو أدخل الكود المكون من 6 أحرف/أرقام يدوياً.'
                           : 'Scan the requester\'s QR code or enter the 6-character code manually to complete delivery.',
-                      style: AppTypography.bodySmall(),
+                      style: AppTypography.bodySmall(color: context.mwText),
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
@@ -2913,7 +2913,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                       isAr
                           ? 'رفع إيصال التحويل البنكي'
                           : 'Submit Bank Transfer Proof',
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 12),
                     if (modalErr != null) ...[
@@ -3096,7 +3096,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   children: [
                     Text(
                       isAr ? 'تقييم تجربة التوريد' : 'Rate Supply Experience',
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -3202,7 +3202,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   children: [
                     Text(
                       isAr ? 'الإبلاغ عن نزاع تشغيلي' : 'Report Request Dispute',
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 10),
                     TextField(

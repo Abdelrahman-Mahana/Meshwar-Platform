@@ -168,7 +168,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                       : 'Combined Journey & Multi-Stop Planner',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.cardTitle(),
+                  style: AppTypography.cardTitle(color: context.mwText),
                 ),
               ),
             ],
@@ -374,7 +374,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                                     : '${stop.subtitle} · ${stop.statusLabel}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.tileCaption(),
+                                style: AppTypography.tileCaption(color: context.mwText),
                               ),
                             ),
                             if (stop.payoutQar > 0) ...[
@@ -681,7 +681,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                       isAr
                           ? 'وفّرت نحو ${stats.fuelSavedPercent}% من تكاليف الوقود والتشغيل عبر مشاركة المقاعد والطرود.'
                           : 'Offset ~${stats.fuelSavedPercent}% of fuel & trip costs via shared seats and route parcels.',
-                      style: AppTypography.cardBody(),
+                      style: AppTypography.cardBody(color: context.mwText),
                     ),
                   ],
                 ),
@@ -742,7 +742,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: AppTypography.cardTitle(),
+              style: AppTypography.cardTitle(color: context.mwText),
             ),
           ),
           const SizedBox(height: 2),
@@ -890,7 +890,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
         ),
         title: Text(
           isAr ? 'رحلاتي كسائق' : 'My Driver Trips',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           IconButton(
@@ -1271,7 +1271,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                 date,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.cardBody(),
+                style: AppTypography.cardBody(color: context.mwText),
               ),
               const SizedBox(height: 4),
               Text(
@@ -2261,7 +2261,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
         ),
         title: Text(
           isAr ? 'الطلبات الواردة' : 'Incoming Requests',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       bottomNavigationBar: _buildRosterSummaryBar(context, isAr),
@@ -2413,7 +2413,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                   passengerName,
                                                   maxLines: 1,
                                                   overflow: TextOverflow.ellipsis,
-                                                  style: AppTypography.cardTitle(),
+                                                  style: AppTypography.cardTitle(color: context.mwText),
                                                 ),
                                               ),
                                               MashwarBadge(
@@ -2725,7 +2725,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                 Expanded(
                                                   child: Text(
                                                     senderName,
-                                                    style: AppTypography.cardTitle(),
+                                                    style: AppTypography.cardTitle(color: context.mwText),
                                                   ),
                                                 ),
                                               ],
@@ -3050,7 +3050,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                   isAr
                       ? 'متاح بعد 15 دقيقة من موعد الالتقاء. سيتم تسجيل عدم الحضور وإتاحة المقعد.'
                       : 'Available 15 mins past meetup time. Seat will be released immediately.',
-                  style: AppTypography.bodySmall(),
+                  style: AppTypography.bodySmall(color: context.mwText),
                 ),
               ),
               const SizedBox(height: 18),
@@ -3319,7 +3319,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
         ),
         title: Text(
           isAr ? 'قائمة الرحلة' : 'Pre-Trip Manifest',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           IconButton(
@@ -3360,7 +3360,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                           isAr
                               ? 'الركاب ($passengerCount)'
                               : 'Passengers ($passengerCount)',
-                          style: AppTypography.title(),
+                          style: AppTypography.title(color: context.mwText),
                         ),
                         const SizedBox(height: 8),
                         if (passengerCount == 0)
@@ -3438,7 +3438,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                           isAr
                               ? 'الطرود (${liveParcels.length})'
                               : 'Parcels (${liveParcels.length})',
-                          style: AppTypography.title(),
+                          style: AppTypography.title(color: context.mwText),
                         ),
                         const SizedBox(height: 8),
                         if (liveParcels.isEmpty)
@@ -3637,7 +3637,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall(),
+                      style: AppTypography.bodySmall(color: context.mwText),
                     ),
                   ],
                 ),
@@ -3927,7 +3927,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
         ),
         title: Text(
           isAr ? 'الرحلة جارية' : 'In Transit (Driver)',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(

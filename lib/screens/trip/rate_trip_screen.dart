@@ -134,7 +134,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'تقييم المشوار' : 'Rate Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded, color: AppColors.navy),
@@ -181,7 +181,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                                   widget.driverName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.title(),
+                                  style: AppTypography.title(color: context.mwText),
                                 ),
                               ),
                               if (isDriverVerified) ...[
@@ -373,7 +373,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                       key: const ValueKey('rate_trip_comment_input'),
                       controller: _commentController,
                       maxLines: 3,
-                      style: AppTypography.body(),
+                      style: AppTypography.body(color: context.mwText),
                       decoration: InputDecoration(
                         hintText: isAr
                             ? 'أضف ملاحظات أو تعليق للكابتن...'

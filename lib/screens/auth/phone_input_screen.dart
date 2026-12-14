@@ -479,7 +479,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
             isAr
                 ? 'رقم جوال سعودي (STC / Mobily / Zain) يبدأ بـ 5 (9 أرقام)'
                 : 'Saudi mobile (STC / Mobily / Zain) starting with 5 (9 digits)',
-            style: AppTypography.bodySmall(),
+            style: AppTypography.bodySmall(color: context.mwText),
           ),
         ),
       ],

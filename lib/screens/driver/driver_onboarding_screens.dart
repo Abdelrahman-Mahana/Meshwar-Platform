@@ -583,7 +583,7 @@ class _DriverVerificationStepsScreenState
         ),
         title: Text(
           isAr ? 'توثيق السائق' : 'Driver Verification',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -610,7 +610,7 @@ class _DriverVerificationStepsScreenState
                                     isAr
                                         ? '$completedSteps من 5 خطوات'
                                         : '$completedSteps of 5 steps completed',
-                                    style: AppTypography.title()
+                                    style: AppTypography.title(color: context.mwText)
                                         .copyWith(fontSize: 16),
                                   ),
                                 ),
@@ -824,7 +824,7 @@ class _DriverVerificationStepsScreenState
       ),
       title: Text(
         title,
-        style: AppTypography.body().copyWith(fontWeight: FontWeight.w600),
+        style: AppTypography.body(color: context.mwText).copyWith(fontWeight: FontWeight.w600),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -967,7 +967,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
         ),
         title: Text(
           isAr ? 'بيانات السيارة' : 'Car Specifications',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -1030,7 +1030,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                           TextField(
                             key: const ValueKey('driver_car_model_input'),
                             controller: _modelController,
-                            style: AppTypography.body(),
+                            style: AppTypography.body(color: context.mwText),
                             decoration: InputDecoration(
                               filled: true,
                               fillColor: AppColors.slateBg,
@@ -1090,7 +1090,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                           TextField(
                             key: const ValueKey('driver_car_color_input'),
                             controller: _colorController,
-                            style: AppTypography.body(),
+                            style: AppTypography.body(color: context.mwText),
                             decoration: InputDecoration(
                               filled: true,
                               fillColor: AppColors.slateBg,
@@ -1122,7 +1122,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                           TextField(
                             key: const ValueKey('driver_car_plate_input'),
                             controller: _plateController,
-                            style: AppTypography.body(),
+                            style: AppTypography.body(color: context.mwText),
                             decoration: InputDecoration(
                               filled: true,
                               fillColor: AppColors.slateBg,
@@ -1161,7 +1161,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                           Expanded(
                             child: Text(
                               isAr ? 'عدد المقاعد للركاب' : 'Passenger Seats',
-                              style: AppTypography.body(),
+                              style: AppTypography.body(color: context.mwText),
                             ),
                           ),
                           Row(
@@ -1178,7 +1178,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                               ),
                               Text(
                                 '$_seatsCount',
-                                style: AppTypography.title(),
+                                style: AppTypography.title(color: context.mwText),
                               ),
                               IconButton(
                                 onPressed: _seatsCount < 6

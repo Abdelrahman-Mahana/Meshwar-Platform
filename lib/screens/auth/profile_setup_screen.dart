@@ -848,7 +848,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                                         ? 'اختياري · لمشاركة مسار رحلتك مع قريب أو زميل موثوق'
                                                         : 'Optional · Share live trip routes with a trusted contact',
                                                     style:
-                                                        AppTypography.bodySmall(),
+                                                        AppTypography.bodySmall(color: context.mwText),
                                                   ),
                                                 ],
                                               ),
@@ -1118,7 +1118,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           const SizedBox(height: 4),
           Text(
             helperText,
-            style: AppTypography.bodySmall(),
+            style: AppTypography.bodySmall(color: context.mwText),
           ),
         ],
       ],
@@ -1206,7 +1206,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           const SizedBox(height: 4),
           Text(
             helperText,
-            style: AppTypography.bodySmall(),
+            style: AppTypography.bodySmall(color: context.mwText),
           ),
         ],
       ],

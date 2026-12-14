@@ -251,7 +251,7 @@ class BookingConfirmationScreen extends StatelessWidget {
         ),
         title: Text(
           isAr ? 'تأكيد الحجز وبطاقة الصعود' : 'Booking Confirmation',
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
         ),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded, color: AppColors.navy),
@@ -362,13 +362,13 @@ class BookingConfirmationScreen extends StatelessWidget {
                                   children: [
                                     Text(
                                       ride.driverName,
-                                      style: AppTypography.body().copyWith(
+                                      style: AppTypography.body(color: context.mwText).copyWith(
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                     Text(
                                       ride.driverCar,
-                                      style: AppTypography.bodySmall(),
+                                      style: AppTypography.bodySmall(color: context.mwText),
                                     ),
                                   ],
                                 ),
@@ -586,7 +586,7 @@ class BookingConfirmationScreen extends StatelessWidget {
           isDeclined
               ? (isAr ? 'طلب الحجز مرفوض' : 'Booking Declined')
               : (isAr ? 'بانتظار موافقة الكابتن' : 'Awaiting Driver Approval'),
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
         ),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded, color: AppColors.navy),

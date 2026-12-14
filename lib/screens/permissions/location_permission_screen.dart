@@ -9,6 +9,7 @@ import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_onboarding_shell.dart';
 import '../../core/widgets/qatar_live_map_canvas.dart';
 import 'notification_permission_screen.dart';
+import '../../core/theme/app_theme.dart';
 
 class LocationPermissionScreen extends StatelessWidget {
   const LocationPermissionScreen({super.key});

@@ -763,7 +763,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       IconThemeData(color: _navActiveInk, size: 22),
                   unselectedIconTheme: IconThemeData(
                       color: context.mwTextSecondary, size: 21),
-                  selectedLabelTextStyle: AppTypography.body().copyWith(
+                  selectedLabelTextStyle: AppTypography.body(color: context.mwText).copyWith(
                     fontWeight: FontWeight.w700,
                     color: _navActiveInk,
                     fontSize: 12.5,
@@ -2007,7 +2007,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 ? 'لا يوجد سجل مكتمل بعد'
                                 : 'No Completed History Yet'),
                         textAlign: TextAlign.center,
-                        style: AppTypography.title(),
+                        style: AppTypography.title(color: context.mwText),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -2383,7 +2383,7 @@ class _MainNavShellState extends State<MainNavShell> {
                 isAr
                     ? '${booking.seats} مقاعد · ${booking.totalPrice} ر.س'
                     : '${booking.seats} seats · ${booking.totalPrice} SAR',
-                style: AppTypography.bodySmall(),
+                style: AppTypography.bodySmall(color: context.mwText),
               ),
               if (canCancelBooking)
                 OutlinedButton(
@@ -2920,7 +2920,7 @@ class _MainNavShellState extends State<MainNavShell> {
                           : '${ride.driverName} · ${ride.pricePerSeat} SAR per seat',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.cardMeta(),
+                      style: AppTypography.cardMeta(color: context.mwText),
                     ),
                   ),
                 ],
@@ -3403,7 +3403,7 @@ class _MainNavShellState extends State<MainNavShell> {
             children: [
               Text(
                 '${bidiIsolate(parcel.fee)} ${isAr ? "ر.س" : "SAR"}',
-                style: AppTypography.cardMoney(),
+                style: AppTypography.cardMoney(color: context.mwText),
               ),
               if (isDisputedParcel || isDelivered)
                 OutlinedButton(
@@ -3744,7 +3744,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 : (isAr ? 'عرضي' : 'My offer'),
                             isArabic: isAr,
                           ),
-                          style: AppTypography.cardMoney(),
+                          style: AppTypography.cardMoney(color: context.mwText),
                         ),
                       ],
                     ),
@@ -3765,7 +3765,7 @@ class _MainNavShellState extends State<MainNavShell> {
             ad.description,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.cardBody(),
+            style: AppTypography.cardBody(color: context.mwText),
           ),
           if (isMatchedDeal) ...[
             const SizedBox(height: 12),
@@ -4119,7 +4119,7 @@ class _MainNavShellState extends State<MainNavShell> {
             // stepper and the buttons off the card.
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.cardTitle(),
+            style: AppTypography.cardTitle(color: context.mwText),
           ),
           const SizedBox(height: 8),
           MashwarRouteTimeline(
@@ -4302,7 +4302,7 @@ class _MainNavShellState extends State<MainNavShell> {
         ),
         title: Text(
           isAr ? 'حسابي' : 'Account',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           IconButton(
@@ -4381,7 +4381,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                             displayName,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.title(),
+                                            style: AppTypography.title(color: context.mwText),
                                           ),
                                         ),
                                         if (isVerifiedIdentity) ...[
@@ -4400,7 +4400,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                         contactSubtitle,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.bodySmall(),
+                                        style: AppTypography.bodySmall(color: context.mwText),
                                       ),
                                     ],
                                     const SizedBox(height: 6),
@@ -4975,7 +4975,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     isAr
                         ? 'الشروط القانونية والإفصاحات التنظيمية'
                         : 'Platform Scope & Legal Disclosures',
-                    style: AppTypography.title(),
+                    style: AppTypography.title(color: context.mwText),
                   ),
                   const SizedBox(height: 12),
                   ...notices.map(

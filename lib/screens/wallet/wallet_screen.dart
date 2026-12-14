@@ -582,7 +582,7 @@ class _WalletScreenState extends State<WalletScreen> {
         ),
         title: Text(
           isAr ? 'محفظة مشوار' : 'MASHWAR Wallet',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.navy),
@@ -790,7 +790,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     isAr
                         ? 'تتم التسويات مباشرة بين الأعضاء نقداً عند التسليم أو عبر التحويل البنكي المباشر، مع توثيق الفاتورة ورمز الأمان OTP — دون احتجاز أي أرصدة مجمّدة.'
                         : 'Payments settle directly between members via cash on handover or direct bank transfer, backed by purchase receipts and handover OTP — with zero frozen balances.',
-                    style: AppTypography.bodySmall(),
+                    style: AppTypography.bodySmall(color: context.mwText),
                   ),
                   const SizedBox(height: 10),
                   Wrap(

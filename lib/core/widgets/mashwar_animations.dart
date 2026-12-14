@@ -404,7 +404,7 @@ class MashwarRouteTimeline extends StatelessWidget {
                         if (fromDetail != null && fromDetail!.trim().isNotEmpty)
                           Text(
                             bidiIsolate(fromDetail!),
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.tileCaption(
                               color: context.mwTextSecondary,
@@ -446,7 +446,7 @@ class MashwarRouteTimeline extends StatelessWidget {
                         if (toDetail != null && toDetail!.trim().isNotEmpty)
                           Text(
                             bidiIsolate(toDetail!),
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.tileCaption(
                               color: context.mwTextSecondary,
@@ -648,7 +648,7 @@ class MashwarSheetHeader extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.title().copyWith(fontSize: 17),
+                    style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
                   ),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
                     const SizedBox(height: 2),

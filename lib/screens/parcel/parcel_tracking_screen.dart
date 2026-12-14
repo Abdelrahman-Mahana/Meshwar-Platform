@@ -139,7 +139,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                               isAr
                                   ? 'تم نسخ رابط التتبع للمستلم'
                                   : 'Recipient Tracking Link Copied',
-                              style: AppTypography.title(),
+                              style: AppTypography.title(color: context.mwText),
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -335,7 +335,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                           : (isAr
                               ? 'تأكيد التسليم للمستلم (كود التسليم)'
                               : 'Verify Delivery OTP'),
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -569,7 +569,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'تتبع الطرد وكود الأمان' : 'Parcel Tracking & OTP',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -654,7 +654,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                               children: [
                                 Text(
                                   context.trRoute(liveParcel.route),
-                                  style: AppTypography.title(),
+                                  style: AppTypography.title(color: context.mwText),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
@@ -805,7 +805,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                     isAr
                                         ? 'بانتظار موافقة المسافر'
                                         : 'Waiting for Carrier Approval',
-                                    style: AppTypography.cardTitle(),
+                                    style: AppTypography.cardTitle(color: context.mwText),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
@@ -853,7 +853,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                         : 'Handover & Delivery OTP Codes',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.cardTitle(),
+                                    style: AppTypography.cardTitle(color: context.mwText),
                                   ),
                                 ),
                                 if (currentStatus == ParcelStatusStep.accepted)
@@ -1048,7 +1048,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                         children: [
                           Text(
                             isAr ? 'مراحل تتبع الشحنة' : 'Shipment Progress',
-                            style: AppTypography.title(),
+                            style: AppTypography.title(color: context.mwText),
                           ),
                           const SizedBox(height: 12),
                           _buildTimelineStep(
@@ -1174,7 +1174,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                   isAr
                       ? 'إجراءات المسافر الناقل (توثيق OTP)'
                       : 'Carrier Actions & OTP Verification',
-                  style: AppTypography.cardTitle(),
+                  style: AppTypography.cardTitle(color: context.mwText),
                 ),
               ),
             ],
@@ -1699,7 +1699,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
             padding: const EdgeInsets.only(top: 2),
             child: Text(
               label,
-              style: AppTypography.body().copyWith(
+              style: AppTypography.body(color: context.mwText).copyWith(
                 fontWeight: isDone ? FontWeight.w700 : FontWeight.w500,
                 color: isDone ? AppColors.navy : AppColors.textSecondary,
               ),
@@ -1933,7 +1933,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                   isAr
                       ? 'مشاركة التتبع المباشر مع المستلم'
                       : 'Live Tracking for Recipient',
-                  style: AppTypography.cardTitle(),
+                  style: AppTypography.cardTitle(color: context.mwText),
                 ),
               ),
               Container(

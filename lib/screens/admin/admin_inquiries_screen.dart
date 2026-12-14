@@ -9,6 +9,7 @@ import '../../data/services/firebase_firestore_service.dart';
 import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
 import 'widgets/admin_ui_kit.dart';
+import '../../core/theme/app_theme.dart';
 
 class AdminInquiriesScreen extends StatefulWidget {
   @visibleForTesting
@@ -340,7 +341,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                           label: Text(isAr ? 'اتصال هاتفي' : 'Call Phone'),
                         ),
                       OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(textStyle: AppTypography.label()),
+                        style: OutlinedButton.styleFrom(textStyle: AppTypography.label(color: context.mwText)),
                         onPressed: () => _copyText(
                           context,
                           item.email,
@@ -831,7 +832,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                                 icon: const Icon(Icons.copy_rounded, size: 17),
                               ),
                               OutlinedButton(
-                                style: OutlinedButton.styleFrom(textStyle: AppTypography.label()),
+                                style: OutlinedButton.styleFrom(textStyle: AppTypography.label(color: context.mwText)),
                                 onPressed: () =>
                                     _openInquiryDialog(context, item, isAr),
                                 child: Text(
@@ -938,7 +939,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                             runSpacing: 6,
                             children: [
                               OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(textStyle: AppTypography.label()),
+                                style: OutlinedButton.styleFrom(textStyle: AppTypography.label(color: context.mwText)),
                                 onPressed: () => _copyText(
                                   context,
                                   item.email,
@@ -953,7 +954,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                               ),
                               ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  textStyle: AppTypography.label(),
+                                  textStyle: AppTypography.label(color: context.mwText),
                                   backgroundColor: AppColors.navy,
                                   foregroundColor: Colors.white,
                                 ),
@@ -965,7 +966,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                               ),
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
-                                  textStyle: AppTypography.label(),
+                                  textStyle: AppTypography.label(color: context.mwText),
                                   foregroundColor: t.accentCoral,
                                   side: BorderSide(color: t.accentCoral),
                                 ),

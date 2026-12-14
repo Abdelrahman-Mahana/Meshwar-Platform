@@ -85,7 +85,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         isAr ? 'ابدأ المحادثة...' : 'Start conversation...',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTypography.cardBody(),
+        style: AppTypography.cardBody(color: context.mwText),
       );
     }
 
@@ -231,7 +231,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                 isAr ? 'المحادثات' : 'Messages',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(
+                style: AppTypography.title(color: context.mwText).copyWith(
                   fontSize: 18.5,
                   fontWeight: FontWeight.w800,
                   color: AppColors.navy,
@@ -304,7 +304,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                     controller: _searchController,
                                     onChanged: (val) =>
                                         setState(() => _searchQuery = val),
-                                    style: AppTypography.body().copyWith(
+                                    style: AppTypography.body(color: context.mwText).copyWith(
                                       fontSize: 13.5,
                                       color: AppColors.navy,
                                     ),
@@ -312,7 +312,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                       hintText: isAr
                                           ? 'ابحث بالاسم أو المسار أو الرسالة...'
                                           : 'Search by name, route, or message...',
-                                      hintStyle: AppTypography.cardBody(),
+                                      hintStyle: AppTypography.cardBody(color: context.mwText),
                                       prefixIcon: const Icon(
                                         Icons.search_rounded,
                                         color: AppColors.textSecondary,
@@ -682,7 +682,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
               Text(
                 isAr ? 'لا توجد محادثات بعد' : 'No conversations yet',
                 textAlign: TextAlign.center,
-                style: AppTypography.title().copyWith(
+                style: AppTypography.title(color: context.mwText).copyWith(
                   fontSize: 16.5,
                   fontWeight: FontWeight.w800,
                   color: context.mwText,

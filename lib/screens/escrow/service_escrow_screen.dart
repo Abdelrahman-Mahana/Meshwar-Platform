@@ -171,7 +171,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                 isAr
                     ? 'تجميد الضمان وفتح نزاع محايد'
                     : 'Freeze Escrow & Dispute Arbitration',
-                style: AppTypography.title().copyWith(fontSize: 16),
+                style: AppTypography.title(color: context.mwText).copyWith(fontSize: 16),
               ),
             ),
           ],
@@ -255,7 +255,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                     : 'Direct Settlement & Handover Protection',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(fontSize: 17),
+                style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
               ),
             ),
           ],
@@ -376,7 +376,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
           isAr
               ? 'التسوية المباشرة وتوثيق التسليم'
               : 'Direct Settlement & Handover',
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
         ),
       ),
       body: SafeArea(
@@ -409,7 +409,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                               isAr
                                   ? 'نموذج التسوية المباشرة المعتمد في السعودية'
                                   : 'Saudi Arabia Direct Settlement & Verified Handover',
-                              style: AppTypography.title().copyWith(fontSize: 16),
+                              style: AppTypography.title(color: context.mwText).copyWith(fontSize: 16),
                             ),
                           ),
                         ],
@@ -442,7 +442,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                           isAr
                               ? 'لا يوجد طلب مرتبط حالياً. افتح تفاصيل طلب التوريد أو الطرد النشط للتحقق من كود التسليم الرسمي.'
                               : 'No active order linked. Open your active Worksite Supply request or Parcel tracking screen to verify the official handover OTP.',
-                          style: AppTypography.bodySmall(),
+                          style: AppTypography.bodySmall(color: context.mwText),
                         ),
                       ],
                     ],
@@ -669,7 +669,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
             isAr
                 ? 'كيف نضمن حق الطرفين ومنع النصب؟'
                 : 'How Both Parties Are Protected',
-            style: AppTypography.title().copyWith(fontSize: 15.5),
+            style: AppTypography.title(color: context.mwText).copyWith(fontSize: 15.5),
           ),
           const SizedBox(height: 10),
           Container(
@@ -738,7 +738,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                         const SizedBox(height: 2),
                         Text(
                           pt.$3,
-                          style: AppTypography.bodySmall(),
+                          style: AppTypography.bodySmall(color: context.mwText),
                         ),
                       ],
                     ),
@@ -997,7 +997,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                   isAr
                       ? 'مراحل التنفيذ الموثّقة خطوة بخطوة'
                       : '5-Stage Anti-Fraud Execution',
-                  style: AppTypography.title().copyWith(fontSize: 15.5),
+                  style: AppTypography.title(color: context.mwText).copyWith(fontSize: 15.5),
                 ),
               ),
             ],
@@ -1124,7 +1124,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                                     : 'Item matches agreed specs'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySmall(),
+                            style: AppTypography.bodySmall(color: context.mwText),
                           ),
                         ],
                       ),
@@ -1746,7 +1746,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                 ),
                 Text(
                   subtitle,
-                  style: AppTypography.bodySmall(),
+                  style: AppTypography.bodySmall(color: context.mwText),
                 ),
               ],
             ),

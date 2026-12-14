@@ -465,14 +465,14 @@ class _ChatScreenState extends State<ChatScreen> {
                 const SizedBox(height: 14),
                 Text(
                   isAr ? 'إرفاق صورة أو ملف' : 'Attach Photo or File',
-                  style: AppTypography.cardTitle(),
+                  style: AppTypography.cardTitle(color: context.mwText),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   isAr
                       ? 'يمكنك مشاركة الصور أو الفواتير والمستندات (PDF، DOC، XLSX، TXT)'
                       : 'Share photos, receipts, or documents (PDF, DOC, XLSX, TXT)',
-                  style: AppTypography.cardBody(),
+                  style: AppTypography.cardBody(color: context.mwText),
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -1302,7 +1302,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           widget.driverName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.title().copyWith(
+                          style: AppTypography.title(color: context.mwText).copyWith(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w700,
                             color: AppColors.navy,
@@ -1596,7 +1596,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                           ? 'ابدأ المحادثة مع ${widget.driverName}'
                                           : 'Start chatting with ${widget.driverName}',
                                       textAlign: TextAlign.center,
-                                      style: AppTypography.title().copyWith(
+                                      style: AppTypography.title(color: context.mwText).copyWith(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w700,
                                         color: AppColors.navy,
@@ -1608,7 +1608,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                           ? 'نسّق موعد الالتقاء أو شارك الموقع والملفات بسهولة'
                                           : 'Coordinate meetup details, location, or files seamlessly',
                                       textAlign: TextAlign.center,
-                                      style: AppTypography.bodySmall(),
+                                      style: AppTypography.bodySmall(color: context.mwText),
                                     ),
                                   ],
                                 ),
@@ -1942,7 +1942,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                     LengthLimitingTextInputFormatter(2000),
                                   ],
                                   textInputAction: TextInputAction.send,
-                                  style: AppTypography.body().copyWith(
+                                  style: AppTypography.body(color: context.mwText).copyWith(
                                     fontSize: 14,
                                     color: AppColors.navy,
                                   ),
@@ -1950,7 +1950,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                     hintText: isAr
                                         ? 'اكتب رسالتك هنا...'
                                         : 'Type your message...',
-                                    hintStyle: AppTypography.cardBody(),
+                                    hintStyle: AppTypography.cardBody(color: context.mwText),
                                     border: InputBorder.none,
                                     enabledBorder: InputBorder.none,
                                     focusedBorder: InputBorder.none,

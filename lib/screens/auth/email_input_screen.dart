@@ -527,7 +527,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         inputFormatters: [
                           LengthLimitingTextInputFormatter(120),
                         ],
-                        style: AppTypography.body(),
+                        style: AppTypography.body(color: context.mwText),
                         decoration: _buildFieldDecoration(
                           hintText: isAr ? 'م. فهد العتيبي' : 'Fahad Al-Otaibi',
                           prefixIcon: Icons.person_outline_rounded,
@@ -556,7 +556,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           inputFormatters: [
                             LengthLimitingTextInputFormatter(20),
                           ],
-                          style: AppTypography.body(),
+                          style: AppTypography.body(color: context.mwText),
                           decoration: _buildFieldDecoration(
                             hintText: '55 234 5678',
                             prefixIcon: Icons.phone_iphone_rounded,
@@ -585,7 +585,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         inputFormatters: [
                           LengthLimitingTextInputFormatter(100),
                         ],
-                        style: AppTypography.body(),
+                        style: AppTypography.body(color: context.mwText),
                         decoration: _buildFieldDecoration(
                           hintText: 'name@mashwar.sa',
                           prefixIcon: Icons.mail_outline_rounded,
@@ -618,7 +618,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         onSubmitted: !_isRegister
                             ? (_) => _handleSubmit(context, isAr)
                             : null,
-                        style: AppTypography.body(),
+                        style: AppTypography.body(color: context.mwText),
                         decoration: _buildFieldDecoration(
                           hintText: '••••••••',
                           prefixIcon: Icons.lock_outline_rounded,
@@ -660,7 +660,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           ],
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) => _handleSubmit(context, isAr),
-                          style: AppTypography.body(),
+                          style: AppTypography.body(color: context.mwText),
                           decoration: _buildFieldDecoration(
                             hintText: '••••••••',
                             prefixIcon: Icons.lock_reset_rounded,
@@ -761,7 +761,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                             ? 'ملاحظة: تسجيل الدخول عبر رسائل SMS معطّل حالياً لحين ربط مزود رسائل معتمد.'
                             : 'Note: SMS OTP login is disabled until an SMS provider is configured.',
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySmall(),
+                        style: AppTypography.bodySmall(color: context.mwText),
                       ),
                   ],
                 ),
@@ -1013,7 +1013,7 @@ class _ForgotPasswordBottomSheetState
                     inputFormatters: [
                       LengthLimitingTextInputFormatter(100),
                     ],
-                    style: AppTypography.body(),
+                    style: AppTypography.body(color: context.mwText),
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: Colors.white,

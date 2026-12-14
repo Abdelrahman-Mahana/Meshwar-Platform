@@ -282,7 +282,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'بيانات سيارتي ورخص القيادة' : 'Vehicle & Driver Licenses',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -370,7 +370,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                                         : 'Unverified Vehicle'),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.body(),
+                                        style: AppTypography.body(color: context.mwText),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -455,7 +455,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     // Car Details Section
                     Text(
                       isAr ? 'مواصفات المركبة' : 'Vehicle Specifications',
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space12),
 
@@ -677,7 +677,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     // Capacities & Features
                     Text(
                       isAr ? 'المقاعد والراحة' : 'Comfort & Capacity',
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space12),
 
@@ -697,7 +697,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                               isAr
                                   ? 'عدد المقاعد المتاحة للركاب'
                                   : 'Available Seats',
-                              style: AppTypography.body(),
+                              style: AppTypography.body(color: context.mwText),
                             ),
                             const SizedBox(height: 10),
                             Wrap(
@@ -753,7 +753,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                 isAr
                                     ? 'تكييف هواء يعمل بكفاءة'
                                     : 'Air Conditioning (A/C)',
-                                style: AppTypography.body(),
+                                style: AppTypography.body(color: context.mwText),
                               ),
                             ),
                             const Divider(
@@ -770,7 +770,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                 isAr
                                     ? 'مساحة شنطة كافية للطرود والحقائب'
                                     : 'Large Trunk for Parcels & Luggage',
-                                style: AppTypography.body(),
+                                style: AppTypography.body(color: context.mwText),
                               ),
                             ),
                           ],
@@ -783,7 +783,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     // Licenses Upload
                     Text(
                       isAr ? 'الرخص الرسمية' : 'Official Licenses',
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space12),
 
@@ -862,7 +862,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
           key: fieldKey,
           controller: controller,
           onChanged: onChanged,
-          style: AppTypography.body(),
+          style: AppTypography.body(color: context.mwText),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: AppTypography.bodySecondary(),

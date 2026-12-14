@@ -68,7 +68,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
           elevation: 0,
           title: Text(
             isAr ? 'كود الاستلام مقفل' : 'Pickup OTP Locked',
-            style: AppTypography.title(),
+            style: AppTypography.title(color: context.mwText),
           ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded,
@@ -106,7 +106,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                               ? 'بانتظار موافقة المسافر'
                               : 'Waiting for Carrier Approval'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -146,7 +146,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
           elevation: 0,
           title: Text(
             isAr ? 'التحقق من كود الاستلام' : 'Pickup Verification',
-            style: AppTypography.title(),
+            style: AppTypography.title(color: context.mwText),
           ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded,
@@ -175,7 +175,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                           ? 'كود الاستلام يظهر للمرسل فقط'
                           : 'Pickup OTP Is Visible to Sender Only',
                       textAlign: TextAlign.center,
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -209,7 +209,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
         elevation: 0,
         title: Text(
           isAr ? 'كود الاستلام' : 'Pickup OTP Code',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded,

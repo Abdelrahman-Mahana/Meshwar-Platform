@@ -730,7 +730,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                         Flexible(
                           child: Text(
                             isAr ? 'المسار ومحطات التوقف' : 'Route & Waypoints',
-                            style: AppTypography.cardMeta(),
+                            style: AppTypography.cardMeta(color: context.mwText),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -1667,7 +1667,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
           children: [
             Text(
               isAr ? 'الخريطة الكاملة للمسار' : 'Full Route Map',
-              style: AppTypography.cardTitle(),
+              style: AppTypography.cardTitle(color: context.mwText),
             ),
             Text(
               '${bidiIsolate(widget.ride.fromCity)} ↔ ${bidiIsolate(widget.ride.toCity)}',

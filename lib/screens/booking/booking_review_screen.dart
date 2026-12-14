@@ -226,7 +226,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
         ),
         title: Text(
           isAr ? 'مراجعة الحجز' : 'Booking Review',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon:  Icon(
@@ -316,7 +316,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                             context.trRoute(
                                               '${widget.ride.fromCity} ← ${widget.ride.toCity}',
                                             ),
-                                            style: AppTypography.title()
+                                            style: AppTypography.title(color: context.mwText)
                                                 .copyWith(fontSize: 16),
                                           ),
                                           const SizedBox(height: 2),
@@ -408,7 +408,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                   children: [
                                     Text(
                                       isAr ? 'عدد المقاعد' : 'Number of Seats',
-                                      style: AppTypography.body().copyWith(
+                                      style: AppTypography.body(color: context.mwText).copyWith(
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -416,7 +416,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                       isAr
                                           ? 'المتاح: ${liveRide.remainingSeats} · $unitPrice ر.س للمقعد'
                                           : 'Available: ${liveRide.remainingSeats} · $unitPrice SAR / seat',
-                                      style: AppTypography.bodySmall(),
+                                      style: AppTypography.bodySmall(color: context.mwText),
                                     ),
                                   ],
                                 ),
@@ -477,7 +477,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                             children: [
                               Text(
                                 isAr ? 'وسيلة الدفع' : 'Payment Method',
-                                style: AppTypography.body().copyWith(
+                                style: AppTypography.body(color: context.mwText).copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -677,7 +677,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                   ),
                   Text(
                     subtitle,
-                    style: AppTypography.bodySmall(),
+                    style: AppTypography.bodySmall(color: context.mwText),
                   ),
                 ],
               ),

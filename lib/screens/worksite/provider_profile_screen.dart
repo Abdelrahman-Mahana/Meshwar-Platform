@@ -390,7 +390,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           isAr
               ? 'ملف المزود ومواقع العمل'
               : 'Provider Verification & Worksites',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -497,7 +497,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     profile?.fullName.isNotEmpty == true
                         ? profile!.fullName
                         : (isAr ? 'ملف مزود التوريد' : 'Supply Provider Profile'),
-                    style: AppTypography.title(),
+                    style: AppTypography.title(color: context.mwText),
                   ),
                 ],
               ),
@@ -589,7 +589,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               isAr
                   ? '1. بيانات المنشأة / مزود التوريد والمركبة'
                   : '1. Provider / Business & Vehicle Details',
-              style: AppTypography.title(),
+              style: AppTypography.title(color: context.mwText),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -933,7 +933,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             isAr
                 ? '2. توثيق الهوية الوطنية / الإقامة (10 أرقام)'
                 : '2. National ID / Iqama (10-Digit ID) Verification',
-            style: AppTypography.title(),
+            style: AppTypography.title(color: context.mwText),
           ),
           const SizedBox(height: 4),
           Text(
@@ -1228,7 +1228,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             children: [
               Text(
                 isAr ? 'مواقع العمل المحفوظة' : 'Saved Worksites',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
               OutlinedButton.icon(
                 key: const ValueKey('add_saved_worksite_btn'),
@@ -1332,7 +1332,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               isAr
                   ? 'سجل مهام التوريد المكتملة (${completedJobs.length})'
                   : 'Completed Supply Jobs (${completedJobs.length})',
-              style: AppTypography.title(),
+              style: AppTypography.title(color: context.mwText),
             ),
             const SizedBox(height: 10),
             if (completedJobs.isEmpty)
@@ -1429,7 +1429,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                   children: [
                     Text(
                       isAr ? 'إضافة موقع عمل محفوظ' : 'Add Saved Worksite',
-                      style: AppTypography.title(),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 12),
                     if (modalErr != null) ...[

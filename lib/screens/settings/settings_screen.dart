@@ -64,7 +64,7 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: AppDimens.space16),
                   Text(
                     isAr ? 'اختر لغة التطبيق' : 'Select App Language',
-                    style: AppTypography.title(),
+                    style: AppTypography.title(color: context.mwText),
                   ),
                   const SizedBox(height: AppDimens.space16),
 
@@ -89,7 +89,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       title: Text(
                         isAr ? 'لغة الهاتف الافتراضية' : 'System Default Language',
-                        style: AppTypography.body().copyWith(
+                        style: AppTypography.body(color: context.mwText).copyWith(
                           fontWeight: settings.isFollowingSystem ? FontWeight.w800 : FontWeight.w600,
                           color: settings.isFollowingSystem ? AppColors.navy : AppColors.textPrimary,
                         ),
@@ -136,7 +136,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       title: Text(
                         'العربية (السعودية)',
-                        style: AppTypography.body().copyWith(
+                        style: AppTypography.body(color: context.mwText).copyWith(
                           fontWeight: (!settings.isFollowingSystem && isAr) ? FontWeight.w800 : FontWeight.w600,
                           color: (!settings.isFollowingSystem && isAr) ? AppColors.navy : AppColors.textPrimary,
                         ),
@@ -179,7 +179,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       title: Text(
                         'English (United States)',
-                        style: AppTypography.body().copyWith(
+                        style: AppTypography.body(color: context.mwText).copyWith(
                           fontWeight: (!settings.isFollowingSystem && !isAr) ? FontWeight.w800 : FontWeight.w600,
                           color: (!settings.isFollowingSystem && !isAr) ? AppColors.navy : AppColors.textPrimary,
                         ),
@@ -230,7 +230,7 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               isAr ? 'تسجيل الخروج' : 'Log Out',
-              style: AppTypography.title(),
+              style: AppTypography.title(color: context.mwText),
             ),
           ],
         ),
@@ -238,7 +238,7 @@ class SettingsScreen extends StatelessWidget {
           isAr
               ? 'هل أنت متأكد من رغبتك في تسجيل الخروج من حساب مشوار؟'
               : 'Are you sure you want to log out of your MASHWAR account?',
-          style: AppTypography.cardBody(),
+          style: AppTypography.cardBody(color: context.mwText),
         ),
         actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         actions: [
@@ -246,7 +246,7 @@ class SettingsScreen extends StatelessWidget {
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(
               isAr ? 'إلغاء' : 'Cancel',
-              style: AppTypography.body().copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+              style: AppTypography.body(color: context.mwText).copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
             ),
           ),
           ElevatedButton(

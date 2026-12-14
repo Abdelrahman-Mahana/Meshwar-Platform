@@ -5,6 +5,7 @@ import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
+import '../../core/theme/app_theme.dart';
 
 class ProhibitedItemsSheet extends StatelessWidget {
   const ProhibitedItemsSheet({super.key});
@@ -94,7 +95,7 @@ class ProhibitedItemsSheet extends StatelessWidget {
                           ),
                           title: Text(
                             items[index],
-                            style: AppTypography.body().copyWith(fontSize: 14),
+                            style: AppTypography.body(color: context.mwText).copyWith(fontSize: 14),
                           ),
                         );
                       },

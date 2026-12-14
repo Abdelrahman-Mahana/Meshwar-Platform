@@ -10,6 +10,7 @@ import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_onboarding_shell.dart';
 import '../../state/settings_provider.dart';
 import '../main_nav_shell.dart';
+import '../../core/theme/app_theme.dart';
 
 class NotificationPermissionScreen extends StatelessWidget {
   const NotificationPermissionScreen({super.key});

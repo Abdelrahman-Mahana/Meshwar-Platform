@@ -599,7 +599,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                                 : (isAr
                                     ? 'قدّم عرضك لـ ${currentAd.authorName}'
                                     : 'Make Offer to ${currentAd.authorName}'),
-                            style: AppTypography.title(),
+                            style: AppTypography.title(color: context.mwText),
                           ),
                         ),
                         IconButton(
@@ -1009,7 +1009,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
               Expanded(
                 child: Text(
                   ad.timeText,
-                  style: AppTypography.body()
+                  style: AppTypography.body(color: context.mwText)
                       .copyWith(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
               ),

@@ -484,7 +484,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                                           '${bidiIsolate(alt.departureTime)} · ${bidiIsolate(alt.driverName)}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: AppTypography.body().copyWith(
+                                          style: AppTypography.body(color: context.mwText).copyWith(
                                             fontWeight: FontWeight.w600,
                                             fontSize: 14,
                                           ),
@@ -540,8 +540,8 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
             value,
             textAlign: TextAlign.end,
             style: isBold
-                ? AppTypography.body().copyWith(fontWeight: FontWeight.w700)
-                : AppTypography.body(),
+                ? AppTypography.body(color: context.mwText).copyWith(fontWeight: FontWeight.w700)
+                : AppTypography.body(color: context.mwText),
           ),
         ),
       ],

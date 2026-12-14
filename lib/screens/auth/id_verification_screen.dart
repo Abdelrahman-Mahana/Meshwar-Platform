@@ -306,7 +306,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
             Expanded(
               child: Text(
                 isArabic ? 'تم إرسال وثائق الهوية' : 'ID Submitted',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
             ),
           ],
@@ -443,7 +443,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
           isAr
               ? 'توثيق الهوية الوطنية / الإقامة'
               : 'National ID / Iqama Verification',
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
         ),
         leading: widget.isOnboarding
             ? null
@@ -502,14 +502,14 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                               children: [
                                 Text(
                                   statusTitle,
-                                  style: AppTypography.title().copyWith(
+                                  style: AppTypography.title(color: context.mwText).copyWith(
                                     fontSize: 15.5,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
                                   statusSubtitle,
-                                  style: AppTypography.bodySmall(),
+                                  style: AppTypography.bodySmall(color: context.mwText),
                                 ),
                               ],
                             ),
@@ -555,7 +555,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                                 LengthLimitingTextInputFormatter(10),
                               ],
                               onChanged: _analyzeNationalId,
-                              style: AppTypography.body().copyWith(
+                              style: AppTypography.body(color: context.mwText).copyWith(
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 2.0,
                               ),
@@ -652,7 +652,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                             isAr
                                 ? 'صور الهوية الوطنية / الإقامة'
                                 : 'National ID / Iqama Card Photos',
-                            style: AppTypography.title().copyWith(fontSize: 16),
+                            style: AppTypography.title(color: context.mwText).copyWith(fontSize: 16),
                           ),
                         ),
                         TextButton.icon(
@@ -849,7 +849,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                               isAr
                                   ? 'بياناتك مشفرة ومحمية بالكامل بموجب نظام حماية البيانات الشخصية السعودي (PDPL). لا يتم مشاركة هويتك مع أي طرف ثالث.'
                                   : 'Your data is strictly encrypted and protected under Saudi Personal Data Protection Law (PDPL). Never shared with third parties.',
-                              style: AppTypography.bodySmall(),
+                              style: AppTypography.bodySmall(color: context.mwText),
                             ),
                           ),
                         ],
@@ -908,7 +908,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
         onChanged: (_) => setState(() => _uploadError = null),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: AppTypography.bodySmall(),
+          labelStyle: AppTypography.bodySmall(color: context.mwText),
           isDense: true,
           filled: true,
           fillColor: AppColors.slateBg,
@@ -998,7 +998,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                         Expanded(
                           child: Text(
                             title,
-                            style: AppTypography.body().copyWith(
+                            style: AppTypography.body(color: context.mwText).copyWith(
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
                             ),
@@ -1014,7 +1014,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                     const SizedBox(height: 3),
                     Text(
                       subtitle,
-                      style: AppTypography.bodySmall(),
+                      style: AppTypography.bodySmall(color: context.mwText),
                     ),
                   ],
                 ),

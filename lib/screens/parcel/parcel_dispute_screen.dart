@@ -315,7 +315,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'بلاغ عن الطرد' : 'Parcel Dispute',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           tooltip: isAr ? 'رجوع' : 'Back',
@@ -352,7 +352,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                         children: [
                           Text(
                             isAr ? 'ما المشكلة التي حدثت؟' : 'What issue occurred?',
-                            style: AppTypography.title(),
+                            style: AppTypography.title(color: context.mwText),
                           ),
                           const SizedBox(height: 12),
 
@@ -561,7 +561,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           '${isAr ? "بلاغ" : "Report"} ${bidiIsolate(widget.reportId)}',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           tooltip: isAr ? 'رجوع' : 'Back',
@@ -676,8 +676,8 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
             value,
             textAlign: TextAlign.end,
             style: isBold
-                ? AppTypography.body()
-                : AppTypography.body(),
+                ? AppTypography.body(color: context.mwText)
+                : AppTypography.body(color: context.mwText),
           ),
         ),
       ],

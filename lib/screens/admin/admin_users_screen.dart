@@ -7,6 +7,7 @@ import '../../core/widgets/mashwar_badge.dart';
 import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
 import 'widgets/admin_ui_kit.dart';
+import '../../core/theme/app_theme.dart';
 
 bool _isUserVerified(AdminUserItem user) {
   final q = user.qidStatus.trim();
@@ -485,7 +486,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                         DataCell(
                           Text(
                             _localizeUserRole(user.role, isAr),
-                            style: AppTypography.label(),
+                            style: AppTypography.label(color: context.mwText),
                           ),
                         ),
                         DataCell(

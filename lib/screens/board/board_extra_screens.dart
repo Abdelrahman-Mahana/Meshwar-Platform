@@ -158,7 +158,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
         ),
         title: Text(
           isAr ? 'إعلاناتي وعروضي' : 'My Ads & Offers',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           IconButton(
@@ -1088,7 +1088,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
           children: [
             Text(
               isAr ? 'اعتماد عرض $driverName؟' : 'Accept offer from $driverName?',
-              style: AppTypography.title(),
+              style: AppTypography.title(color: context.mwText),
             ),
             const SizedBox(height: 12),
             Row(
@@ -1135,7 +1135,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                     : (isAr
                         ? 'سيتم إغلاق باقي العروض وفتح المحادثة المباشرة مع $driverName.'
                         : 'Other offers will close and direct chat with $driverName will remain active.'),
-                style: AppTypography.bodySmall(),
+                style: AppTypography.bodySmall(color: context.mwText),
               ),
             ),
             const SizedBox(height: 16),
@@ -1504,7 +1504,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
         ),
         title: Text(
           isAr ? 'العروض على طلبك' : 'Offers on your Request',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           if (liveAd != null && isAuthor && !isCompleted && !isCancelled)
@@ -1900,7 +1900,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                                   ? 'لا توجد عروض واردة بعد'
                                                   : 'No offers received yet',
                                               textAlign: TextAlign.center,
-                                              style: AppTypography.title()
+                                              style: AppTypography.title(color: context.mwText)
                                                   .copyWith(fontSize: 16),
                                             ),
                                             const SizedBox(height: 6),
@@ -2525,7 +2525,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
           isDriverOwner
               ? (isAr ? 'تعديل موعد الرحلة' : 'Reschedule Ride')
               : (isAr ? 'تغيير موعد الرحلة' : 'Ride Rescheduled'),
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -2644,7 +2644,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
                 children: [
                   Text(
                     isAr ? 'اختر الموعد الجديد للانطلاق' : 'Pick New Departure Schedule',
-                    style: AppTypography.title().copyWith(fontSize: 16),
+                    style: AppTypography.title(color: context.mwText).copyWith(fontSize: 16),
                   ),
                   const SizedBox(height: 12),
                   InkWell(

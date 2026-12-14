@@ -242,7 +242,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
           ),
           title: Text(
             isAr ? 'نقطة التقاء مخصصة' : 'Custom Meeting Point',
-            style: AppTypography.title(),
+            style: AppTypography.title(color: context.mwText),
           ),
         ),
         body: SafeArea(
@@ -288,7 +288,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
         backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        title: Text(context.tr(widget.title), style: AppTypography.title()),
+        title: Text(context.tr(widget.title), style: AppTypography.title(color: context.mwText)),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded, color: AppColors.navy),
           onPressed: () => Navigator.of(context).pop(),
@@ -547,7 +547,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     ),
                     title: Text(
                       isAr ? 'استخدم موقعي الحالي' : 'Use Current Location',
-                      style: AppTypography.body(),
+                      style: AppTypography.body(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr
@@ -594,7 +594,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     ),
                     title: Text(
                       isAr ? 'اختر على الخريطة' : 'Pick on Map',
-                      style: AppTypography.body(),
+                      style: AppTypography.body(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr
@@ -640,13 +640,13 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     ),
                     title: Text(
                       isAr ? 'نقطة التقاء مخصصة' : 'Custom Meeting Point',
-                      style: AppTypography.body(),
+                      style: AppTypography.body(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr
                           ? 'حدد شارعاً أو معلماً مميزاً أو بوابة'
                           : 'Specify landmark, street, or gate',
-                      style: AppTypography.label(),
+                      style: AppTypography.label(color: context.mwText),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right_rounded,
@@ -773,7 +773,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                             ),
                             title: Text(
                               localizedName,
-                              style: AppTypography.body(),
+                              style: AppTypography.body(color: context.mwText),
                             ),
                             subtitle: Text(
                               '${bidiIsolate(localizedRegion)} · ${bidiIsolate(localizedType)}',

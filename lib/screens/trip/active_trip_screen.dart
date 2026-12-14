@@ -299,7 +299,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
           isDeclined
               ? (isAr ? 'الطلب مرفوض' : 'Request Declined')
               : (isAr ? 'بانتظار موافقة الكابتن' : 'Awaiting Approval'),
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -359,7 +359,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                               ? 'التتبع المباشر مغلق حتى موافقة الكابتن'
                               : 'Live Tracking Locked Until Approved'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.title().copyWith(fontSize: 18),
+                      style: AppTypography.title(color: context.mwText).copyWith(fontSize: 18),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -540,7 +540,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'الحجز وتفاصيل الرحلة' : 'Booking & Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -827,7 +827,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'رحلتك الآن' : 'Your Ride Now',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -1061,7 +1061,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'ملخص الرحلة المكتملة' : 'Completed Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -1159,7 +1159,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                                         ),
                                         Text(
                                           ride.driverCar,
-                                          style: AppTypography.bodySmall(),
+                                          style: AppTypography.bodySmall(color: context.mwText),
                                         ),
                                       ],
                                     ),
@@ -1264,8 +1264,8 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
             value,
             textAlign: TextAlign.end,
             style: isBold
-                ? AppTypography.body().copyWith(fontWeight: FontWeight.w700)
-                : AppTypography.body(),
+                ? AppTypography.body(color: context.mwText).copyWith(fontWeight: FontWeight.w700)
+                : AppTypography.body(color: context.mwText),
           ),
         ),
       ],

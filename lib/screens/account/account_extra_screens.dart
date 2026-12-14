@@ -114,7 +114,7 @@ class UserProfileScreen extends StatelessWidget {
         ),
         title: Text(
           isAr ? 'الملف الشخصي' : 'My Profile',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           Padding(
@@ -483,7 +483,7 @@ class UserProfileScreen extends StatelessWidget {
                           isAr
                               ? 'لا توجد مواقع محفوظة بعد.'
                               : 'No saved worksites added yet.',
-                          style: AppTypography.bodySmall(),
+                          style: AppTypography.bodySmall(color: context.mwText),
                         )
                       else
                         Wrap(
@@ -963,7 +963,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
         title: Text(
           isAr ? 'تعديل الملف الشخصي' : 'Edit Profile',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -1260,7 +1260,7 @@ class HelpSupportScreen extends StatelessWidget {
         ),
         title: Text(
           isAr ? 'المساعدة والدعم' : 'Help & Support',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -1352,7 +1352,7 @@ class HelpSupportScreen extends StatelessWidget {
                                         16, 0, 16, 14),
                                     child: Text(
                                       f['a']!,
-                                      style: AppTypography.bodySmall(),
+                                      style: AppTypography.bodySmall(color: context.mwText),
                                     ),
                                   ),
                                 ],
@@ -1615,7 +1615,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         ),
         title: Text(
           isAr ? 'حذف الحساب' : 'Delete Account',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -1713,7 +1713,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 const SizedBox(height: 6),
                 Text(
                   '${bidiIsolate(req.pickupLocation)} → ${bidiIsolate(req.dropoffWorksite)}',
-                  style: AppTypography.bodySmall(),
+                  style: AppTypography.bodySmall(color: context.mwText),
                 ),
                 const SizedBox(height: 8),
                 Align(
@@ -1804,7 +1804,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           isAr
               ? 'سيتم حذف ملفك الشخصي وملف المزود وبيانات التوثيق وحساب المصادقة نهائياً عبر الخادم، مع الاحتفاظ بسجلات التدقيق القانونية وفقاً لقوانين حماية خصوصية البيانات.'
               : 'Your user profile, provider/business records, verification record, and authentication account will be permanently deleted on the server. Mandatory audit records are retained per applicable data privacy laws.',
-          style: AppTypography.cardBody(),
+          style: AppTypography.cardBody(color: context.mwText),
         ),
         if (_errorMessage != null) ...[
           const SizedBox(height: 14),
@@ -1826,7 +1826,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         const SizedBox(height: 24),
         Text(
           isAr ? 'اكتب كلمة «حذف» للتأكيد:' : 'Type "delete" to confirm:',
-          style: AppTypography.label(),
+          style: AppTypography.label(color: context.mwText),
         ),
         const SizedBox(height: 6),
         TextField(
@@ -1871,7 +1871,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(
             isAr ? 'إلغاء والرجوع' : 'Cancel',
-            style: AppTypography.body().copyWith(
+            style: AppTypography.body(color: context.mwText).copyWith(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.bold,
             ),
@@ -2095,7 +2095,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                 isAr ? 'الإشعارات' : 'Notifications',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
             ),
             if (unreadCount > 0) ...[
@@ -2415,7 +2415,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                       ? 'أهلاً بك في مشوار — لا توجد إشعارات بعد'
                                                       : "Welcome to MASHWAR — You're All Caught Up",
                                                   textAlign: TextAlign.center,
-                                                  style: AppTypography.title(),
+                                                  style: AppTypography.title(color: context.mwText),
                                                 ),
                                                 const SizedBox(height: 8),
                                                 Text(
@@ -2424,7 +2424,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                       : 'Your inbox is completely clean. Real notifications only appear once you book or publish a trip, send a parcel, or submit a supply request — zero spam and zero fake items.',
                                                   textAlign: TextAlign.center,
                                                   style:
-                                                      AppTypography.cardBody(),
+                                                      AppTypography.cardBody(color: context.mwText),
                                                 ),
                                                 const SizedBox(height: 16),
                                                 Wrap(
@@ -2479,7 +2479,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                       ? 'لا توجد تنبيهات غير مقروءة'
                                                       : 'No Unread Alerts',
                                                   textAlign: TextAlign.center,
-                                                  style: AppTypography.title(),
+                                                  style: AppTypography.title(color: context.mwText),
                                                 ),
                                                 const SizedBox(height: 6),
                                                 Text(
@@ -3157,7 +3157,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                             Text(
                                               n.localizedBody(isArabic: isAr),
                                               style:
-                                                  AppTypography.bodySmall(),
+                                                  AppTypography.bodySmall(color: context.mwText),
                                             ),
                                             const SizedBox(height: 10),
                                             Wrap(

@@ -390,7 +390,7 @@ class MyAlertsScreen extends StatelessWidget {
         ),
         title: Text(
           isAr ? 'تنبيهاتي' : 'My Alerts',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -664,7 +664,7 @@ class MyAlertsScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   isAr ? 'لا توجد تنبيهات مسجلة' : 'No Active Alerts',
-                  style: AppTypography.title(),
+                  style: AppTypography.title(color: context.mwText),
                 ),
                 const SizedBox(height: 8),
                 Text(

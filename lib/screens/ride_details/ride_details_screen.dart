@@ -83,7 +83,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'تفاصيل الرحلة والطرود' : 'Trip & Parcel Details',
-          style: AppTypography.title().copyWith(
+          style: AppTypography.title(color: context.mwText).copyWith(
             fontSize: 17,
             fontWeight: FontWeight.w700,
           ),
@@ -206,7 +206,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                               children: [
                                 Text(
                                   isAr ? 'مساهمة المقعد' : 'Seat Contribution',
-                                  style: AppTypography.title().copyWith(
+                                  style: AppTypography.title(color: context.mwText).copyWith(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -461,7 +461,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                               liveRide.driverName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.title().copyWith(
+                              style: AppTypography.title(color: context.mwText).copyWith(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -644,7 +644,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                             isAr
                                 ? 'يقبل توصيل طرود أو أغراض على طريقه'
                                 : 'Accepts Parcels & Items Along Route',
-                            style: AppTypography.body().copyWith(
+                            style: AppTypography.body(color: context.mwText).copyWith(
                               fontWeight: FontWeight.w700,
                               color: context.mwText,
                               fontSize: 13.5,
@@ -822,7 +822,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'تفاصيل الرحلة' : 'Ride Details',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
