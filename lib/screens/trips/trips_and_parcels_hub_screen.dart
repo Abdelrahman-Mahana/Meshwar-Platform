@@ -2114,9 +2114,10 @@ class _SegmentTabButton extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.tealSurface
-                    : const Color(0xFFE2E8F0),
+                // The count badge uses the same treatment whether the tab is
+                // selected or not: a pale surface with dark teal numerals, so
+                // it never becomes pale-on-white and unreadable.
+                color: AppColors.tealSurface,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -2124,9 +2125,7 @@ class _SegmentTabButton extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
-                  color: isSelected
-                      ? AppColors.tealDark
-                      : context.mwTextSecondary,
+                  color: AppColors.tealDark,
                   fontFamily: 'Cairo',
                 ),
               ),

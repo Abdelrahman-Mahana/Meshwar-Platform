@@ -446,8 +446,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                               painter: _AccurateRouteMapPainter(
                                 perspective: _perspective,
                                 isSatellite: _isDarkSchematic,
-                                fromCity: widget.ride.fromCity,
-                                toCity: widget.ride.toCity,
+                                fromCity: context.trCity(widget.ride.fromCity),
+                                toCity: context.trCity(widget.ride.toCity),
                                 pickupPoint: widget.ride.pickupPoint,
                                 dropoffPoint: widget.ride.dropoffPoint,
                                 isAr: isAr,
@@ -1843,8 +1843,8 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
                                 painter: _AccurateRouteMapPainter(
                                   perspective: _currentPerspective,
                                   isSatellite: _isDarkSchematic,
-                                  fromCity: widget.ride.fromCity,
-                                  toCity: widget.ride.toCity,
+                                  fromCity: context.trCity(widget.ride.fromCity),
+                                  toCity: context.trCity(widget.ride.toCity),
                                   pickupPoint: widget.ride.pickupPoint,
                                   dropoffPoint: widget.ride.dropoffPoint,
                                   isAr: isAr,
