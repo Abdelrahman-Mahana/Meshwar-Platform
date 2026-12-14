@@ -533,7 +533,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    isAr ? 'سالك' : 'Clear',
+                                    isAr ? 'الطرق سالكة' : 'Roads clear',
                                     style: AppTypography.tileCaption(
                                         color: context.mwTextSecondary),
                                   ),
@@ -613,8 +613,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                 child: Text(
                                   _perspective == RoutePerspective.passenger
                                       ? (isAr
-                                          ? 'نقطة الركوب محددة بدقة'
-                                          : 'Pickup spot calibrated')
+                                          ? 'ستلتقي بسائقك هنا'
+                                          : 'You meet your driver here')
                                       : (isAr
                                           ? 'مسار الطريق السريع ومحطات التجمع'
                                           : 'Highway route & stops'),
