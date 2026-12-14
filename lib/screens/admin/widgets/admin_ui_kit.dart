@@ -125,20 +125,37 @@ class AdminKpiCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
-        hoverColor: accentColor.withValues(alpha: t.isDark ? 0.08 : 0.04),
+        hoverColor: accentColor.withValues(alpha: t.isDark ? 0.10 : 0.05),
+        splashColor: accentColor.withValues(alpha: t.isDark ? 0.16 : 0.08),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: t.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: t.border),
+            border: Border.all(
+              color: t.isDark
+                  ? t.border
+                  : const Color(0xFFDCE4EE),
+              width: 1,
+            ),
             boxShadow: t.isDark
-                ? null
-                : [
+                ? [
                     BoxShadow(
-                      color: AdminThemeTokens.deepNavy.withValues(alpha: 0.04),
+                      color: Colors.black.withValues(alpha: 0.22),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
+                    ),
+                  ]
+                : [
+                    BoxShadow(
+                      color: AdminThemeTokens.deepNavy.withValues(alpha: 0.045),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                    BoxShadow(
+                      color: AdminThemeTokens.deepNavy.withValues(alpha: 0.02),
+                      blurRadius: 3,
+                      offset: const Offset(0, 1),
                     ),
                   ],
           ),
@@ -157,6 +174,7 @@ class AdminKpiCard extends StatelessWidget {
                         color: t.textSecondary,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
+                        letterSpacing: 0.1,
                       ),
                     ),
                   ),
@@ -165,14 +183,18 @@ class AdminKpiCard extends StatelessWidget {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: t.isDark ? 0.18 : 0.11),
+                      color: accentColor.withValues(alpha: t.isDark ? 0.18 : 0.10),
                       borderRadius: BorderRadius.circular(11),
+                      border: Border.all(
+                        color: accentColor.withValues(alpha: t.isDark ? 0.32 : 0.18),
+                        width: 0.8,
+                      ),
                     ),
-                    child: Icon(icon, size: 19, color: accentColor),
+                    child: Icon(icon, size: 18, color: accentColor),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 11),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -187,7 +209,8 @@ class AdminKpiCard extends StatelessWidget {
                           fontSize: 26,
                           fontWeight: FontWeight.w900,
                           color: t.textPrimary,
-                          letterSpacing: -0.5,
+                          letterSpacing: -0.6,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -207,15 +230,19 @@ class AdminKpiCard extends StatelessWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 11),
               Row(
                 children: [
                   Flexible(
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                       decoration: BoxDecoration(
-                        color: accentColor.withValues(alpha: t.isDark ? 0.16 : 0.09),
+                        color: accentColor.withValues(alpha: t.isDark ? 0.18 : 0.09),
                         borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: accentColor.withValues(alpha: t.isDark ? 0.28 : 0.16),
+                          width: 0.7,
+                        ),
                       ),
                       child: Text(
                         deltaText,
@@ -234,7 +261,7 @@ class AdminKpiCard extends StatelessWidget {
                     Icon(
                       Icons.arrow_forward_ios_rounded,
                       size: 11,
-                      color: t.textSecondary.withValues(alpha: 0.7),
+                      color: t.textSecondary.withValues(alpha: 0.75),
                     ),
                   ],
                 ],
@@ -281,7 +308,155 @@ class _SparklinePainter extends CustomPainter {
       oldDelegate.color != color || oldDelegate.points != points;
 }
 
-/// Adaptive Section Card container used consistently across all 12 screens.
+/// High-contrast SaaS filter pill replacing bare ChoiceChip / FilterChip.
+/// Guaranteed 4.5:1+ contrast across Light & Dark NOC modes in every state.
+class AdminFilterPill extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final int? count;
+  final IconData? icon;
+  final Color? accentColor;
+
+  const AdminFilterPill({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.count,
+    this.icon,
+    this.accentColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AdminThemeTokens.of(context);
+    final Color effectiveAccent = accentColor ?? AdminThemeTokens.warmGold;
+
+    final Color bgColor;
+    final Color fgColor;
+    final Color borderColor;
+    final Color hoverColor;
+
+    if (t.isDark) {
+      if (selected) {
+        bgColor = AdminThemeTokens.warmGold;
+        fgColor = AdminThemeTokens.deepNavy;
+        borderColor = AdminThemeTokens.warmGold;
+        hoverColor = AdminThemeTokens.deepNavy.withValues(alpha: 0.08);
+      } else {
+        bgColor = const Color(0xFF162B42);
+        fgColor = const Color(0xFFF8FAFC);
+        borderColor = const Color(0xFF2C4A6E);
+        hoverColor = AdminThemeTokens.warmGold.withValues(alpha: 0.12);
+      }
+    } else {
+      if (selected) {
+        bgColor = AdminThemeTokens.deepNavy;
+        fgColor = Colors.white;
+        borderColor = AdminThemeTokens.deepNavy;
+        hoverColor = Colors.white.withValues(alpha: 0.10);
+      } else {
+        bgColor = Colors.white;
+        fgColor = AdminThemeTokens.deepNavy;
+        borderColor = const Color(0xFFCBD5E1);
+        hoverColor = AdminThemeTokens.deepNavy.withValues(alpha: 0.05);
+      }
+    }
+
+    final Color dotColor = t.isDark
+        ? (selected ? AdminThemeTokens.deepNavy : effectiveAccent)
+        : (selected ? AdminThemeTokens.warmGold : effectiveAccent);
+
+    final Color countBg = t.isDark
+        ? (selected
+            ? AdminThemeTokens.deepNavy.withValues(alpha: 0.16)
+            : const Color(0xFF233F5E))
+        : (selected
+            ? AdminThemeTokens.warmGold
+            : const Color(0xFFE2E8F0));
+
+    final Color countFg = t.isDark
+        ? (selected ? AdminThemeTokens.deepNavy : const Color(0xFFF8FAFC))
+        : AdminThemeTokens.deepNavy;
+
+    return Material(
+      color: bgColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: borderColor, width: selected ? 1.2 : 1.0),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: hoverColor,
+        splashColor: hoverColor,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6.5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 14,
+                  color: selected
+                      ? (t.isDark ? AdminThemeTokens.deepNavy : AdminThemeTokens.warmGold)
+                      : fgColor,
+                ),
+                const SizedBox(width: 5),
+              ] else if (selected && count == null) ...[
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: fgColor,
+                    fontSize: 11.5,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+                    height: 1.15,
+                  ),
+                ),
+              ),
+              if (count != null) ...[
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                  decoration: BoxDecoration(
+                    color: countBg,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '$count',
+                    style: TextStyle(
+                      color: countFg,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Adaptive Section Card container used consistently across all admin screens.
 class AdminSectionCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -299,15 +474,29 @@ class AdminSectionCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: t.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: t.border),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: t.isDark ? t.border : const Color(0xFFDCE4EE),
+          width: 1,
+        ),
         boxShadow: t.isDark
-            ? null
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.20),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ]
             : [
                 BoxShadow(
-                  color: AdminThemeTokens.deepNavy.withValues(alpha: 0.035),
+                  color: AdminThemeTokens.deepNavy.withValues(alpha: 0.04),
                   blurRadius: 14,
                   offset: const Offset(0, 4),
+                ),
+                BoxShadow(
+                  color: AdminThemeTokens.deepNavy.withValues(alpha: 0.015),
+                  blurRadius: 3,
+                  offset: const Offset(0, 1),
                 ),
               ],
       ),

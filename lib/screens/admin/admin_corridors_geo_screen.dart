@@ -26,6 +26,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
   bool _useLiveMap = true;
   bool _showTraffic = true;
   MashwarMapVehicleMode _vehicleMode = MashwarMapVehicleMode.trip;
+  int _mapRefreshNonce = 0;
 
   Future<void> _confirmDeleteCorridor(
     BuildContext context,
@@ -414,77 +415,91 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
+                    // Instant Corridor Switcher Pills
+                    if (admin.corridors.isNotEmpty) ...[
+                      SizedBox(
+                        height: 36,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: admin.corridors.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 6),
+                          itemBuilder: (ctx, idx) {
+                            final c = admin.corridors[idx];
+                            final isSel = selectedCorridor.id == c.id;
+                            return AdminFilterPill(
+                              label: c.routeLabel(isAr),
+                              selected: isSel,
+                              accentColor: AdminThemeTokens.saudiEmerald,
+                              onTap: () => admin.selectCorridor(c.id),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     Wrap(
                       spacing: 6,
                       runSpacing: 6,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        ChoiceChip(
-                          label: Text(
-                            isAr ? 'خريطة حية' : 'Live Map',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: _useLiveMap ? Colors.white : t.textPrimary,
-                            ),
-                          ),
-                          selectedColor: AdminThemeTokens.deepNavy,
-                          checkmarkColor: Colors.white,
+                        AdminFilterPill(
+                          label: isAr ? 'خريطة حية' : 'Live Map',
+                          icon: Icons.map_rounded,
                           selected: _useLiveMap,
-                          onSelected: (_) => setState(() => _useLiveMap = true),
+                          onTap: () => setState(() => _useLiveMap = true),
                         ),
-                        ChoiceChip(
-                          label: Text(
-                            isAr ? 'مخطط تكتيكي' : 'Tactical Canvas',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: !_useLiveMap ? Colors.white : t.textPrimary,
-                            ),
-                          ),
-                          selectedColor: AdminThemeTokens.deepNavy,
-                          checkmarkColor: Colors.white,
+                        AdminFilterPill(
+                          label: isAr ? 'مخطط تكتيكي' : 'Tactical Canvas',
+                          icon: Icons.hub_rounded,
                           selected: !_useLiveMap,
-                          onSelected: (_) => setState(() => _useLiveMap = false),
+                          onTap: () => setState(() => _useLiveMap = false),
                         ),
                         if (_useLiveMap) ...[
-                          FilterChip(
-                            label: Text(
-                              isAr ? 'الزحمة الحية' : 'Traffic',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: _showTraffic ? Colors.white : t.textPrimary,
-                              ),
-                            ),
-                            selectedColor: AdminThemeTokens.saudiEmerald,
-                            checkmarkColor: Colors.white,
+                          AdminFilterPill(
+                            label: isAr ? 'الزحمة الحية' : 'Traffic',
+                            icon: Icons.traffic_rounded,
                             selected: _showTraffic,
-                            onSelected: (v) => setState(() => _showTraffic = v),
+                            accentColor: AdminThemeTokens.saudiEmerald,
+                            onTap: () => setState(() => _showTraffic = !_showTraffic),
                           ),
-                          ActionChip(
-                            avatar: Icon(
-                              _vehicleMode == MashwarMapVehicleMode.supply
-                                  ? Icons.local_shipping_rounded
-                                  : Icons.directions_car_rounded,
-                              size: 14,
-                            ),
-                            label: Text(
-                              _vehicleMode == MashwarMapVehicleMode.supply
-                                  ? (isAr ? 'وضع التوريد' : 'Supply')
-                                  : (isAr ? 'وضع الرحلات' : 'Trips'),
-                              style: const TextStyle(fontSize: 11),
-                            ),
-                            onPressed: () => setState(() {
+                          AdminFilterPill(
+                            label: _vehicleMode == MashwarMapVehicleMode.supply
+                                ? (isAr ? 'وضع التوريد' : 'Supply')
+                                : (isAr ? 'وضع الرحلات' : 'Trips'),
+                            icon: _vehicleMode == MashwarMapVehicleMode.supply
+                                ? Icons.local_shipping_rounded
+                                : Icons.directions_car_rounded,
+                            selected: true,
+                            onTap: () => setState(() {
                               _vehicleMode = _vehicleMode == MashwarMapVehicleMode.supply
                                   ? MashwarMapVehicleMode.trip
                                   : MashwarMapVehicleMode.supply;
                             }),
                           ),
-                          ActionChip(
-                            avatar: const Icon(Icons.open_in_full_rounded, size: 13),
-                            label: Text(isAr ? 'ملء الشاشة' : 'Fullscreen', style: const TextStyle(fontSize: 11)),
-                            onPressed: () => openMashwarInAppMap(
+                          AdminFilterPill(
+                            label: isAr ? 'تحديث الخريطة' : 'Refresh Map',
+                            icon: Icons.refresh_rounded,
+                            selected: false,
+                            onTap: () {
+                              setState(() => _mapRefreshNonce++);
+                              ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    isAr
+                                        ? 'تم تحديث خريطة المحور (${selectedCorridor.routeLabel(true)})'
+                                        : 'Corridor map refreshed (${selectedCorridor.routeLabel(false)})',
+                                  ),
+                                  backgroundColor: AdminThemeTokens.saudiEmerald,
+                                  duration: const Duration(seconds: 1),
+                                ),
+                              );
+                            },
+                          ),
+                          AdminFilterPill(
+                            label: isAr ? 'ملء الشاشة' : 'Fullscreen',
+                            icon: Icons.open_in_full_rounded,
+                            selected: false,
+                            onTap: () => openMashwarInAppMap(
                               context,
                               titleAr: selectedCorridor.routeLabel(true),
                               titleEn: selectedCorridor.routeLabel(false),
@@ -528,13 +543,15 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                     ),
                     const SizedBox(height: 10),
                     SizedBox(
-                      height: 315,
+                      height: 380,
                       width: double.infinity,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(14),
                         child: _useLiveMap
                             ? MashwarEmbeddedGoogleMap(
-                                key: const ValueKey('admin_corridors_live_map_stable'),
+                                key: ValueKey(
+                                  'admin_cor_${selectedCorridor.id}_${selectedCorridor.fromCityAr}_${selectedCorridor.toCityAr}_${_vehicleMode.name}_${_showTraffic}_$_mapRefreshNonce',
+                                ),
                                 origin: selectedCorridor.fromCityAr,
                                 destination: selectedCorridor.toCityAr,
                                 lat: routeOriginLat,
@@ -547,7 +564,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                                 stylePreset: t.isDark
                                     ? MashwarMapStylePreset.night
                                     : MashwarMapStylePreset.standard,
-                                height: 315,
+                                height: 380,
                                 borderRadius: 14,
                               )
                             : _buildSaudiTacticalCanvas(
@@ -641,15 +658,31 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                       runSpacing: 8,
                       children: [
                         for (final f in [
-                          {'k': 'all', 'ar': 'الكل', 'en': 'All'},
-                          {'k': 'peak', 'ar': 'ذروة', 'en': 'Peak'},
-                          {'k': 'active', 'ar': 'نشط', 'en': 'Active'},
-                          {'k': 'paused', 'ar': 'متوقف', 'en': 'Paused'},
+                          (k: 'all', ar: 'الكل', en: 'All', count: admin.corridors.length),
+                          (
+                            k: 'peak',
+                            ar: 'ذروة',
+                            en: 'Peak',
+                            count: admin.corridors.where((c) => c.status == 'peak').length,
+                          ),
+                          (
+                            k: 'active',
+                            ar: 'نشط',
+                            en: 'Active',
+                            count: admin.corridors.where((c) => c.status == 'active').length,
+                          ),
+                          (
+                            k: 'paused',
+                            ar: 'متوقف',
+                            en: 'Paused',
+                            count: admin.corridors.where((c) => c.status == 'paused').length,
+                          ),
                         ])
-                          ChoiceChip(
-                            label: Text(isAr ? f['ar']! : f['en']!),
-                            selected: _statusFilter == f['k'],
-                            onSelected: (_) => setState(() => _statusFilter = f['k']!),
+                          AdminFilterPill(
+                            label: isAr ? f.ar : f.en,
+                            count: f.count,
+                            selected: _statusFilter == f.k,
+                            onTap: () => setState(() => _statusFilter = f.k),
                           ),
                       ],
                     ),
