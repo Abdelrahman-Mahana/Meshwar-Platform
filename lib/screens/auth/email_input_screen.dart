@@ -9,7 +9,6 @@ import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/mashwar_button.dart';
-import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../state/auth_provider.dart';
 import '../main_nav_shell.dart';
 import 'email_verification_screen.dart';
@@ -32,6 +31,15 @@ class EmailInputScreen extends StatefulWidget {
 }
 
 class _EmailInputScreenState extends State<EmailInputScreen> {
+  static const Color _deepNavy = Color(0xFF0A2240);
+  static const Color _warmGold = Color(0xFFF5A524);
+  static const Color _lightCanvas = Color(0xFFF4F7FB);
+  static const Color _darkCanvas = Color(0xFF0A1626);
+  static const Color _cardDark = Color(0xFF13263E);
+  static const Color _softBorder = Color(0xFFDCE4EE);
+  static const Color _inputFillLight = Color(0xFFF8FAFC);
+  static const Color _inputFillDark = Color(0xFF0E1F35);
+
   late bool _isRegister;
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
@@ -63,36 +71,47 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
   InputDecoration _buildFieldDecoration({
     required String hintText,
     required IconData prefixIcon,
+    required bool isDark,
+    Widget? prefixWidget,
     Widget? suffixIcon,
   }) {
+    final borderColor =
+        isDark ? Colors.white.withValues(alpha: 0.14) : _softBorder;
+    final focusedColor = isDark ? _warmGold : _deepNavy;
+    final iconColor = isDark ? Colors.white70 : _deepNavy;
+    final hintColor = isDark
+        ? Colors.white.withValues(alpha: 0.45)
+        : AppColors.textSecondary.withValues(alpha: 0.65);
+
     return InputDecoration(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: isDark ? _inputFillDark : _inputFillLight,
       hintText: hintText,
-      hintStyle: AppTypography.bodySecondary(
-        color: AppColors.textSecondary.withValues(alpha: 0.65),
-      ),
-      prefixIcon: Icon(prefixIcon, color: AppColors.navy, size: 20),
+      hintStyle: AppTypography.bodySecondary(color: hintColor),
+      prefixIcon: prefixWidget ?? Icon(prefixIcon, color: iconColor, size: 20),
+      prefixIconConstraints: prefixWidget != null
+          ? const BoxConstraints(minWidth: 0, minHeight: 0)
+          : null,
       suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
-        borderSide: const BorderSide(
-          color: AppColors.slateBorder,
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(
+          color: borderColor,
           width: AppDimens.borderWidth,
         ),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
-        borderSide: const BorderSide(
-          color: AppColors.slateBorder,
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(
+          color: borderColor,
           width: AppDimens.borderWidth,
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
-        borderSide: const BorderSide(
-          color: AppColors.navy,
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(
+          color: focusedColor,
           width: AppDimens.borderWidthFocused,
         ),
       ),
@@ -247,10 +266,11 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
       _infoBanner = null;
     });
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? _cardDark : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -265,79 +285,82 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasColor = isDark ? _darkCanvas : _lightCanvas;
+    final cardColor = isDark ? _cardDark : Colors.white;
+    final cardBorder =
+        isDark ? Colors.white.withValues(alpha: 0.12) : _softBorder;
+    final primaryText = isDark ? Colors.white : _deepNavy;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
     final activeError = _validationError ?? auth.localizedError(isArabic: isAr);
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        toolbarHeight: 48,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 60,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
-        ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-            size: 20,
+        centerTitle: true,
+        title: BrandLogo(fontSize: 20, isLight: isDark),
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 14),
+          child: Center(
+            child: Material(
+              color: cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: cardBorder, width: 1.0),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  context.read<AuthProvider>().clearError();
+                  Navigator.of(context).maybePop();
+                },
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: primaryText,
+                    size: 18,
+                  ),
+                ),
+              ),
+            ),
           ),
-          onPressed: () {
-            context.read<AuthProvider>().clearError();
-            Navigator.of(context).maybePop();
-          },
         ),
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
+            constraints: const BoxConstraints(maxWidth: 460),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimens.space20,
-                vertical: AppDimens.space16,
-              ),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
               child: Container(
-                padding: const EdgeInsets.all(AppDimens.space20),
+                padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: AppColors.slateBorder,
-                    width: AppDimens.borderWidth,
-                  ),
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: cardBorder, width: 1.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: isDark
+                          ? Colors.black.withValues(alpha: 0.30)
+                          : _deepNavy.withValues(alpha: 0.06),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        BrandLogo(fontSize: 24),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            MashwarServicePillarIcon(
-                              pillar: MashwarServicePillar.sharedTrips,
-                              size: 24,
-                            ),
-                            SizedBox(width: 6),
-                            MashwarServicePillarIcon(
-                              pillar: MashwarServicePillar.routeParcels,
-                              size: 24,
-                            ),
-                            SizedBox(width: 6),
-                            MashwarServicePillarIcon(
-                              pillar: MashwarServicePillar.smartSupply,
-                              size: 24,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
                     Text(
                       _isRegister
                           ? (isAr
@@ -346,9 +369,22 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           : (isAr
                               ? 'تسجيل الدخول بالبريد الإلكتروني'
                               : 'Sign In with Email'),
-                      style: AppTypography.largeTitle().copyWith(fontSize: 22),
+                      style: AppTypography.largeTitle(color: primaryText)
+                          .copyWith(fontSize: 22, fontWeight: FontWeight.w800),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Container(
+                        width: 40,
+                        height: 3,
+                        decoration: BoxDecoration(
+                          color: _warmGold,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     Text(
                       _isRegister
                           ? (isAr
@@ -357,21 +393,17 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           : (isAr
                               ? 'أدخل بريدك الإلكتروني وكلمة المرور للوصول إلى رحلاتك وطرودك وطلباتك.'
                               : 'Enter your email address and password to access your trips, parcels, and requests.'),
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: secondaryText),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
 
                     // Mode Segmented Switch (Sign In vs Create Account)
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: AppColors.slateBg,
-                        borderRadius:
-                            BorderRadius.circular(AppDimens.radiusField),
-                        border: Border.all(
-                          color: AppColors.slateBorder,
-                          width: AppDimens.borderWidth,
-                        ),
+                        color: isDark ? _inputFillDark : const Color(0xFFF3F6FA),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: cardBorder, width: 1.0),
                       ),
                       child: Row(
                         children: [
@@ -386,28 +418,56 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                                   _infoBanner = null;
                                 });
                               },
-                              child: Container(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 10,
+                                ),
                                 decoration: BoxDecoration(
                                   color: !_isRegister
-                                      ? AppColors.navy
+                                      ? (isDark
+                                          ? const Color(0xFF1A3A5C)
+                                          : _deepNavy)
                                       : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(9),
+                                  borderRadius: BorderRadius.circular(14),
                                 ),
-                                child: Center(
-                                  child: Text(
-                                    isAr ? 'تسجيل الدخول' : 'Sign In',
-                                    style: AppTypography.label(
-                                      color: !_isRegister
-                                          ? Colors.white
-                                          : AppColors.textSecondary,
-                                    ).copyWith(fontSize: 13),
-                                  ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        isAr ? 'تسجيل الدخول' : 'Sign In',
+                                        maxLines: 1,
+                                        style: AppTypography.label(
+                                          color: !_isRegister
+                                              ? Colors.white
+                                              : secondaryText,
+                                        ).copyWith(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    AnimatedContainer(
+                                      duration: const Duration(milliseconds: 180),
+                                      width: !_isRegister ? 32 : 0,
+                                      height: 3,
+                                      decoration: BoxDecoration(
+                                        color: !_isRegister
+                                            ? _warmGold
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
                           ),
+                          const SizedBox(width: 4),
                           Expanded(
                             child: GestureDetector(
                               key: const ValueKey('auth_mode_register_tab'),
@@ -419,24 +479,51 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                                   _infoBanner = null;
                                 });
                               },
-                              child: Container(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 10,
+                                ),
                                 decoration: BoxDecoration(
                                   color: _isRegister
-                                      ? AppColors.navy
+                                      ? (isDark
+                                          ? const Color(0xFF1A3A5C)
+                                          : _deepNavy)
                                       : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(9),
+                                  borderRadius: BorderRadius.circular(14),
                                 ),
-                                child: Center(
-                                  child: Text(
-                                    isAr ? 'إنشاء حساب' : 'Create Account',
-                                    style: AppTypography.label(
-                                      color: _isRegister
-                                          ? Colors.white
-                                          : AppColors.textSecondary,
-                                    ).copyWith(fontSize: 13),
-                                  ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        isAr ? 'إنشاء حساب' : 'Create Account',
+                                        maxLines: 1,
+                                        style: AppTypography.label(
+                                          color: _isRegister
+                                              ? Colors.white
+                                              : secondaryText,
+                                        ).copyWith(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    AnimatedContainer(
+                                      duration: const Duration(milliseconds: 180),
+                                      width: _isRegister ? 32 : 0,
+                                      height: 3,
+                                      decoration: BoxDecoration(
+                                        color: _isRegister
+                                            ? _warmGold
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -451,9 +538,10 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         key: const ValueKey('auth_error_banner'),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.dangerBg,
-                          borderRadius:
-                              BorderRadius.circular(AppDimens.radiusAlert),
+                          color: isDark
+                              ? AppColors.danger.withValues(alpha: 0.16)
+                              : AppColors.dangerBg,
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: AppColors.danger.withValues(alpha: 0.4),
                             width: AppDimens.borderWidth,
@@ -471,9 +559,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                             Expanded(
                               child: Text(
                                 activeError,
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
-                                ),
+                                style: AppTypography.label(color: primaryText),
                               ),
                             ),
                           ],
@@ -487,9 +573,10 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         key: const ValueKey('auth_info_banner'),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.tealSurface,
-                          borderRadius:
-                              BorderRadius.circular(AppDimens.radiusAlert),
+                          color: isDark
+                              ? AppColors.teal.withValues(alpha: 0.16)
+                              : AppColors.tealSurface,
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: AppColors.teal.withValues(alpha: 0.35),
                             width: AppDimens.borderWidth,
@@ -506,9 +593,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                             Expanded(
                               child: Text(
                                 _infoBanner!,
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
-                                ),
+                                style: AppTypography.label(color: primaryText),
                               ),
                             ),
                           ],
@@ -520,7 +605,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                     if (_isRegister) ...[
                       Text(
                         isAr ? 'الاسم الكامل *' : 'Full Name *',
-                        style: AppTypography.label(color: AppColors.navy),
+                        style: AppTypography.label(color: primaryText),
                       ),
                       const SizedBox(height: 6),
                       TextField(
@@ -530,10 +615,11 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         inputFormatters: [
                           LengthLimitingTextInputFormatter(120),
                         ],
-                        style: AppTypography.body(),
+                        style: AppTypography.body(color: primaryText),
                         decoration: _buildFieldDecoration(
                           hintText: isAr ? 'م. فهد العتيبي' : 'Fahad Al-Otaibi',
                           prefixIcon: Icons.person_outline_rounded,
+                          isDark: isDark,
                         ),
                         onChanged: (_) {
                           if (auth.lastError != null) auth.clearError();
@@ -546,7 +632,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         isAr
                             ? 'رقم الجوال (اختياري)'
                             : 'Mobile Number (Optional)',
-                        style: AppTypography.label(color: AppColors.navy),
+                        style: AppTypography.label(color: primaryText),
                       ),
                       const SizedBox(height: 6),
                       Directionality(
@@ -559,10 +645,42 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           inputFormatters: [
                             LengthLimitingTextInputFormatter(20),
                           ],
-                          style: AppTypography.body(),
+                          style: AppTypography.body(color: primaryText),
                           decoration: _buildFieldDecoration(
                             hintText: '55 234 5678',
                             prefixIcon: Icons.phone_iphone_rounded,
+                            isDark: isDark,
+                            prefixWidget: Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? _cardDark
+                                    : const Color(0xFFEFF4F9),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: cardBorder,
+                                  width: 1.0,
+                                ),
+                              ),
+                              child: Text(
+                                '+966',
+                                style: AppTypography.label(
+                                  color: isDark
+                                      ? _warmGold
+                                      : const Color(0xFF006C35),
+                                ).copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ),
                           ),
                           onChanged: (_) {
                             if (auth.lastError != null) auth.clearError();
@@ -575,7 +693,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
 
                     Text(
                       isAr ? 'البريد الإلكتروني *' : 'Email Address *',
-                      style: AppTypography.label(color: AppColors.navy),
+                      style: AppTypography.label(color: primaryText),
                     ),
                     const SizedBox(height: 6),
                     Directionality(
@@ -588,10 +706,11 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         inputFormatters: [
                           LengthLimitingTextInputFormatter(100),
                         ],
-                        style: AppTypography.body(),
+                        style: AppTypography.body(color: primaryText),
                         decoration: _buildFieldDecoration(
                           hintText: 'name@mashwar.sa',
                           prefixIcon: Icons.mail_outline_rounded,
+                          isDark: isDark,
                         ),
                         onChanged: (_) {
                           if (auth.lastError != null) auth.clearError();
@@ -603,7 +722,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
 
                     Text(
                       isAr ? 'كلمة المرور *' : 'Password *',
-                      style: AppTypography.label(color: AppColors.navy),
+                      style: AppTypography.label(color: primaryText),
                     ),
                     const SizedBox(height: 6),
                     Directionality(
@@ -621,16 +740,17 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         onSubmitted: !_isRegister
                             ? (_) => _handleSubmit(context, isAr)
                             : null,
-                        style: AppTypography.body(),
+                        style: AppTypography.body(color: primaryText),
                         decoration: _buildFieldDecoration(
                           hintText: '••••••••',
                           prefixIcon: Icons.lock_outline_rounded,
+                          isDark: isDark,
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscurePassword
                                   ? Icons.visibility_outlined
                                   : Icons.visibility_off_outlined,
-                              color: AppColors.textSecondary,
+                              color: secondaryText,
                               size: 20,
                             ),
                             onPressed: () => setState(
@@ -649,7 +769,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                       const SizedBox(height: 14),
                       Text(
                         isAr ? 'تأكيد كلمة المرور *' : 'Confirm Password *',
-                        style: AppTypography.label(color: AppColors.navy),
+                        style: AppTypography.label(color: primaryText),
                       ),
                       const SizedBox(height: 6),
                       Directionality(
@@ -663,10 +783,11 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           ],
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) => _handleSubmit(context, isAr),
-                          style: AppTypography.body(),
+                          style: AppTypography.body(color: primaryText),
                           decoration: _buildFieldDecoration(
                             hintText: '••••••••',
                             prefixIcon: Icons.lock_reset_rounded,
+                            isDark: isDark,
                           ),
                           onChanged: (_) {
                             if (auth.lastError != null) auth.clearError();
@@ -684,7 +805,9 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                               : () => _handleForgotPassword(context, isAr),
                           child: Text(
                             isAr ? 'نسيت كلمة المرور؟' : 'Forgot password?',
-                            style: AppTypography.label(color: AppColors.navy),
+                            style: AppTypography.label(
+                              color: isDark ? _warmGold : _deepNavy,
+                            ).copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
                       ),
@@ -704,38 +827,44 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                             }
                           });
                         },
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.bolt_rounded,
                           size: 16,
-                          color: AppColors.navy,
+                          color: isDark ? _warmGold : _deepNavy,
                         ),
                         label: Text(
                           isAr
                               ? 'تعبئة تجريبية (وضع التطوير فقط)'
                               : 'Autofill Dev Credentials',
-                          style: AppTypography.label(color: AppColors.navy),
+                          style: AppTypography.label(
+                            color: isDark ? _warmGold : _deepNavy,
+                          ),
                         ),
                       ),
                     ],
 
-                    const SizedBox(height: 14),
-                    MashwarButton(
-                      key: const ValueKey('auth_submit_btn'),
-                      text: _isRegister
-                          ? (isAr ? 'إنشاء حساب' : 'Create Account')
-                          : (isAr ? 'تسجيل الدخول' : 'Sign In'),
-                      isLoading: auth.isLoading,
-                      onPressed: () => _handleSubmit(context, isAr),
+                    const SizedBox(height: 16),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: MashwarButton(
+                        key: const ValueKey('auth_submit_btn'),
+                        height: 52,
+                        text: _isRegister
+                            ? (isAr ? 'إنشاء حساب' : 'Create Account')
+                            : (isAr ? 'تسجيل الدخول' : 'Sign In'),
+                        isLoading: auth.isLoading,
+                        onPressed: () => _handleSubmit(context, isAr),
+                      ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
 
                     if (auth.isPhoneAuthAvailable)
                       Center(
                         child: TextButton.icon(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.phone_iphone_rounded,
                             size: 18,
-                            color: AppColors.navy,
+                            color: primaryText,
                           ),
                           onPressed: () {
                             auth.clearError();
@@ -745,15 +874,18 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                               ),
                             );
                           },
-                          label: Text(
-                            isAr
-                                ? 'المتابعة برقم الجوال بدلاً من ذلك'
-                                : 'Continue with phone instead',
-                            style: AppTypography.bodySecondary(
-                              color: AppColors.navy,
-                            ).copyWith(
-                              fontWeight: FontWeight.w700,
-                              decoration: TextDecoration.underline,
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isAr
+                                  ? 'المتابعة برقم الجوال بدلاً من ذلك'
+                                  : 'Continue with phone instead',
+                              style: AppTypography.bodySecondary(
+                                color: primaryText,
+                              ).copyWith(
+                                fontWeight: FontWeight.w700,
+                                decoration: TextDecoration.underline,
+                              ),
                             ),
                           ),
                         ),
@@ -764,7 +896,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                             ? 'ملاحظة: تسجيل الدخول عبر رسائل SMS معطّل حالياً لحين ربط مزود رسائل معتمد.'
                             : 'Note: SMS OTP login is disabled until an SMS provider is configured.',
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySmall(),
+                        style: AppTypography.bodySmall(color: secondaryText),
                       ),
                   ],
                 ),
@@ -863,6 +995,17 @@ class _ForgotPasswordBottomSheetState
   @override
   Widget build(BuildContext context) {
     final isAr = widget.isAr;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    const deepNavy = Color(0xFF0A2240);
+    const warmGold = Color(0xFFF5A524);
+    const softBorder = Color(0xFFDCE4EE);
+    final primaryText = isDark ? Colors.white : deepNavy;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
+    final fieldFill =
+        isDark ? const Color(0xFF0E1F35) : const Color(0xFFF8FAFC);
+    final borderColor =
+        isDark ? Colors.white.withValues(alpha: 0.14) : softBorder;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return SafeArea(
@@ -880,7 +1023,7 @@ class _ForgotPasswordBottomSheetState
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.slateBorder,
+                    color: borderColor,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
@@ -889,45 +1032,63 @@ class _ForgotPasswordBottomSheetState
               Row(
                 children: [
                   Container(
-                    width: 40,
-                    height: 40,
+                    width: 42,
+                    height: 42,
                     decoration: BoxDecoration(
-                      color: AppColors.cobaltSurface,
-                      borderRadius: BorderRadius.circular(12),
+                      color: isDark
+                          ? warmGold.withValues(alpha: 0.16)
+                          : const Color(0xFFEAF1F8),
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.lock_reset_rounded,
-                      color: AppColors.navy,
+                      color: isDark ? warmGold : deepNavy,
                       size: 22,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      isAr ? 'استعادة كلمة المرور' : 'Reset Password',
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isAr ? 'استعادة كلمة المرور' : 'Reset Password',
+                          style: AppTypography.title(color: primaryText)
+                              .copyWith(fontSize: 18, fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 5),
+                        Container(
+                          width: 40,
+                          height: 3,
+                          decoration: BoxDecoration(
+                            color: warmGold,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
-                      color: AppColors.textSecondary,
+                      color: secondaryText,
                       size: 20,
                     ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
 
               if (_sentEmail != null) ...[
                 Container(
                   key: const ValueKey('forgot_password_success_state'),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.tealSurface,
-                    borderRadius: BorderRadius.circular(14),
+                    color: isDark
+                        ? AppColors.teal.withValues(alpha: 0.16)
+                        : AppColors.tealSurface,
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: AppColors.teal.withValues(alpha: 0.35),
                       width: AppDimens.borderWidth,
@@ -946,24 +1107,28 @@ class _ForgotPasswordBottomSheetState
                             ? 'تم إرسال رابط إعادة تعيين كلمة المرور إلى $_sentEmail — راجع البريد الوارد أو الرسائل غير المرغوب فيها (Spam)'
                             : 'Password reset link sent to $_sentEmail — check your Inbox or Spam folder.',
                         textAlign: TextAlign.center,
-                        style: AppTypography.body(color: AppColors.navy)
+                        style: AppTypography.body(color: primaryText)
                             .copyWith(fontWeight: FontWeight.w600, height: 1.5),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 18),
-                MashwarButton(
-                  key: const ValueKey('forgot_password_done_btn'),
-                  text: isAr ? 'حسناً' : 'OK',
-                  onPressed: () => Navigator.of(context).pop(),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: MashwarButton(
+                    key: const ValueKey('forgot_password_done_btn'),
+                    height: 52,
+                    text: isAr ? 'حسناً' : 'OK',
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
                 ),
               ] else ...[
                 Text(
                   isAr
                       ? 'أدخل بريدك الإلكتروني وسنرسل لك رابطاً فورياً لإعادة تعيين كلمة المرور.'
                       : 'Enter your email address and we will send you a password reset link.',
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: secondaryText),
                 ),
                 const SizedBox(height: 14),
 
@@ -972,9 +1137,10 @@ class _ForgotPasswordBottomSheetState
                     key: const ValueKey('forgot_password_error_banner'),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.dangerBg,
-                      borderRadius:
-                          BorderRadius.circular(AppDimens.radiusAlert),
+                      color: isDark
+                          ? AppColors.danger.withValues(alpha: 0.16)
+                          : AppColors.dangerBg,
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: AppColors.danger.withValues(alpha: 0.4),
                         width: AppDimens.borderWidth,
@@ -992,7 +1158,7 @@ class _ForgotPasswordBottomSheetState
                         Expanded(
                           child: Text(
                             _errorText!,
-                            style: AppTypography.label(color: AppColors.navy),
+                            style: AppTypography.label(color: primaryText),
                           ),
                         ),
                       ],
@@ -1003,7 +1169,7 @@ class _ForgotPasswordBottomSheetState
 
                 Text(
                   isAr ? 'البريد الإلكتروني' : 'Email Address',
-                  style: AppTypography.label(color: AppColors.navy),
+                  style: AppTypography.label(color: primaryText),
                 ),
                 const SizedBox(height: 6),
                 Directionality(
@@ -1017,44 +1183,41 @@ class _ForgotPasswordBottomSheetState
                     inputFormatters: [
                       LengthLimitingTextInputFormatter(100),
                     ],
-                    style: AppTypography.body(),
+                    style: AppTypography.body(color: primaryText),
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: fieldFill,
                       hintText: 'name@mashwar.sa',
                       hintStyle: AppTypography.bodySecondary(
-                        color: AppColors.textSecondary.withValues(alpha: 0.65),
+                        color: secondaryText.withValues(alpha: 0.7),
                       ),
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.mail_outline_rounded,
-                        color: AppColors.navy,
+                        color: isDark ? Colors.white70 : deepNavy,
                         size: 20,
                       ),
                       contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 13,
+                        horizontal: 16,
+                        vertical: 15,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppDimens.radiusField),
-                        borderSide: const BorderSide(
-                          color: AppColors.slateBorder,
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: borderColor,
                           width: AppDimens.borderWidth,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppDimens.radiusField),
-                        borderSide: const BorderSide(
-                          color: AppColors.slateBorder,
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: borderColor,
                           width: AppDimens.borderWidth,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppDimens.radiusField),
-                        borderSide: const BorderSide(
-                          color: AppColors.navy,
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: isDark ? warmGold : deepNavy,
                           width: AppDimens.borderWidthFocused,
                         ),
                       ),
@@ -1067,11 +1230,15 @@ class _ForgotPasswordBottomSheetState
                   ),
                 ),
                 const SizedBox(height: 16),
-                MashwarButton(
-                  key: const ValueKey('forgot_password_submit_btn'),
-                  text: isAr ? 'إرسال رابط الاستعادة' : 'Send Reset Link',
-                  isLoading: _isSubmitting,
-                  onPressed: _submit,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: MashwarButton(
+                    key: const ValueKey('forgot_password_submit_btn'),
+                    height: 52,
+                    text: isAr ? 'إرسال رابط الاستعادة' : 'Send Reset Link',
+                    isLoading: _isSubmitting,
+                    onPressed: _submit,
+                  ),
                 ),
               ],
             ],

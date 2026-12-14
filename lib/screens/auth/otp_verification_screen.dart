@@ -10,7 +10,6 @@ import '../../core/widgets/alert_banner.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
-import '../../core/widgets/mashwar_onboarding_shell.dart';
 import '../../state/auth_provider.dart';
 import '../main_nav_shell.dart';
 import 'email_input_screen.dart';
@@ -27,6 +26,15 @@ class OtpVerificationScreen extends StatefulWidget {
 }
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
+  static const Color _deepNavy = Color(0xFF0A2240);
+  static const Color _warmGold = Color(0xFFF5A524);
+  static const Color _lightCanvas = Color(0xFFF4F7FB);
+  static const Color _darkCanvas = Color(0xFF0A1626);
+  static const Color _cardDark = Color(0xFF13263E);
+  static const Color _softBorder = Color(0xFFDCE4EE);
+  static const Color _inputFillLight = Color(0xFFF8FAFC);
+  static const Color _inputFillDark = Color(0xFF0E1F35);
+
   final TextEditingController _otpController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   String? _errorMessage;
@@ -175,187 +183,293 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasColor = isDark ? _darkCanvas : _lightCanvas;
+    final cardColor = isDark ? _cardDark : Colors.white;
+    final cardBorder =
+        isDark ? Colors.white.withValues(alpha: 0.12) : _softBorder;
+    final primaryText = isDark ? Colors.white : _deepNavy;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
     final isEmailMode = widget.email != null && widget.email!.isNotEmpty;
     final targetDestination =
         isEmailMode ? widget.email! : _formatMaskedPhone(auth.phoneNumber);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: canvasColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 60,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-            size: 20,
+        centerTitle: true,
+        title: BrandLogo(fontSize: 20, isLight: isDark),
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 14),
+          child: Center(
+            child: Material(
+              color: cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: cardBorder, width: 1.0),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  context.read<AuthProvider>().clearError();
+                  Navigator.of(context).maybePop();
+                },
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: primaryText,
+                    size: 18,
+                  ),
+                ),
+              ),
+            ),
           ),
-          onPressed: () {
-            context.read<AuthProvider>().clearError();
-            Navigator.of(context).maybePop();
-          },
         ),
       ),
       body: SafeArea(
-        child: MashwarOnboardingShell(
-          isAr: isAr,
-          showcaseBadge: isAr ? 'حماية مزدوجة' : 'OTP Protected',
-          showcaseTitle: isAr
-              ? 'خطوة أمان أولى في منظومة مشوار الخالية من الاحتيال'
-              : 'Zero-fraud authentication for every MASHWAR user',
-          showcaseSubtitle: isAr
-              ? 'كل حساب مربوط بالتحقق اللحظي وتوثيق الهوية لضمان أمان الطرفين.'
-              : 'Every account pairs instant OTP verification with identity protection.',
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return _buildSingleLayout(
-                context,
-                auth,
-                isAr,
-                targetDestination,
-                isEmailMode,
-                constraints,
-              );
-            },
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
+              child: MashwarFadeSlideIn(
+                child: Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    color: cardColor,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: cardBorder, width: 1.0),
+                    boxShadow: [
+                      BoxShadow(
+                        color: isDark
+                            ? Colors.black.withValues(alpha: 0.30)
+                            : _deepNavy.withValues(alpha: 0.06),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildStepIndicator(
+                        currentStep: 2,
+                        totalSteps: 4,
+                        stepTitle: isAr ? 'رمز التحقق الآمن' : 'Security Code',
+                        isAr: isAr,
+                        isDark: isDark,
+                        primaryText: primaryText,
+                        secondaryText: secondaryText,
+                      ),
+                      const SizedBox(height: 18),
+
+                      Text(
+                        isAr ? 'أدخل رمز التحقق' : 'Enter Code',
+                        style: AppTypography.largeTitle(color: primaryText)
+                            .copyWith(fontSize: 22, fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Container(
+                          width: 40,
+                          height: 3,
+                          decoration: BoxDecoration(
+                            color: _warmGold,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+
+                      _buildDestinationSubtitle(
+                        targetDestination,
+                        isAr,
+                        isDark: isDark,
+                        primaryText: primaryText,
+                        secondaryText: secondaryText,
+                      ),
+                      const SizedBox(height: 20),
+
+                      if (_errorMessage != null) ...[
+                        AlertBanner(
+                          message: _errorMessage!,
+                          type: AlertBannerType.danger,
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+
+                      if (auth.isLocked) ...[
+                        AlertBanner(
+                          message: isAr
+                              ? 'تم إيقاف المحاولات مؤقتاً لتكرار الخطأ. جرّب بعد 15 دقيقة'
+                              : 'Attempts temporarily locked. Try after 15 mins',
+                          type: AlertBannerType.danger,
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+
+                      _buildOtpInputStack(isAr, isDark: isDark),
+                      const SizedBox(height: 16),
+
+                      _buildResendSection(
+                        auth,
+                        isEmailMode,
+                        isAr,
+                        primaryText: primaryText,
+                        secondaryText: secondaryText,
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: MashwarButton(
+                          height: 52,
+                          text: isAr ? 'تأكيد' : 'Confirm',
+                          isLoading: auth.isLoading,
+                          onPressed: auth.isLocked ? null : () => _verify(isAr),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Center(
+                        child: TextButton.icon(
+                          key: const ValueKey('otp_switch_to_email_btn'),
+                          icon: Icon(
+                            Icons.mail_outline_rounded,
+                            size: 17,
+                            color: primaryText,
+                          ),
+                          onPressed: () {
+                            auth.clearError();
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (_) => const EmailInputScreen(
+                                  initialIsRegister: false,
+                                ),
+                              ),
+                            );
+                          },
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isAr
+                                  ? 'المتابعة بالبريد الإلكتروني وكلمة المرور'
+                                  : 'Sign in with Email & Password instead',
+                              style: AppTypography.label(color: primaryText)
+                                  .copyWith(
+                                decoration: TextDecoration.underline,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildSingleLayout(
-    BuildContext context,
-    AuthProvider auth,
-    bool isAr,
-    String targetDestination,
-    bool isEmailMode,
-    BoxConstraints constraints,
-  ) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimens.space24,
-        vertical: AppDimens.space16,
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: (constraints.maxHeight - (AppDimens.space16 * 2))
-              .clamp(0.0, double.infinity),
-        ),
-        child: Column(
+  Widget _buildStepIndicator({
+    required int currentStep,
+    required int totalSteps,
+    required String stepTitle,
+    required bool isAr,
+    required bool isDark,
+    required Color primaryText,
+    required Color secondaryText,
+  }) {
+    final trackColor =
+        isDark ? Colors.white.withValues(alpha: 0.12) : const Color(0xFFE7EEF6);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            MashwarFadeSlideIn(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  MashwarOnboardingStepBar(
-                    currentStep: 1,
-                    totalSteps: 4,
-                    isAr: isAr,
-                    stepTitle: isAr ? 'رمز التحقق الآمن' : 'Security Code',
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  stepTitle,
+                  style: AppTypography.label(color: primaryText).copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
                   ),
-                  const SizedBox(height: AppDimens.space16),
-                  const Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: BrandLogo(fontSize: 26),
-                  ),
-                  const SizedBox(height: AppDimens.space14),
-
-                  Text(
-                    isAr ? 'أدخل رمز التحقق' : 'Enter Code',
-                    style: AppTypography.largeTitle(),
-                  ),
-                  const SizedBox(height: 6),
-
-                  _buildDestinationSubtitle(targetDestination, isAr),
-                  const SizedBox(height: AppDimens.space20),
-
-                  if (_errorMessage != null) ...[
-                    AlertBanner(
-                      message: _errorMessage!,
-                      type: AlertBannerType.danger,
-                    ),
-                    const SizedBox(height: AppDimens.space14),
-                  ],
-
-                  if (auth.isLocked) ...[
-                    AlertBanner(
-                      message: isAr
-                          ? 'تم إيقاف المحاولات مؤقتاً لتكرار الخطأ. جرّب بعد 15 دقيقة'
-                          : 'Attempts temporarily locked. Try after 15 mins',
-                      type: AlertBannerType.danger,
-                    ),
-                    const SizedBox(height: AppDimens.space14),
-                  ],
-
-                  _buildOtpInputStack(isAr),
-                  const SizedBox(height: AppDimens.space16),
-
-                  _buildResendSection(auth, isEmailMode, isAr),
-                ],
+                ),
               ),
             ),
-
-            const SizedBox(height: AppDimens.space20),
-
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                MashwarButton(
-                  text: isAr ? 'تأكيد' : 'Confirm',
-                  isLoading: auth.isLoading,
-                  onPressed: auth.isLocked ? null : () => _verify(isAr),
-                ),
-                const SizedBox(height: 8),
-                Center(
-                  child: TextButton.icon(
-                    key: const ValueKey('otp_switch_to_email_btn'),
-                    icon: const Icon(
-                      Icons.mail_outline_rounded,
-                      size: 17,
-                      color: AppColors.navy,
-                    ),
-                    onPressed: () {
-                      auth.clearError();
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              const EmailInputScreen(initialIsRegister: false),
-                        ),
-                      );
-                    },
-                    label: Text(
-                      isAr
-                          ? 'المتابعة بالبريد الإلكتروني وكلمة المرور'
-                          : 'Sign in with Email & Password instead',
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(decoration: TextDecoration.underline),
-                    ),
-                  ),
-                ),
-              ],
+            const SizedBox(width: 8),
+            Text(
+              isAr
+                  ? 'الخطوة $currentStep من $totalSteps'
+                  : 'Step $currentStep of $totalSteps',
+              style: AppTypography.label(color: secondaryText).copyWith(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 8),
+        Row(
+          children: List.generate(totalSteps, (index) {
+            final isActive = index < currentStep;
+            return Expanded(
+              child: Container(
+                height: 4,
+                margin: EdgeInsetsDirectional.only(
+                  end: index < totalSteps - 1 ? 6 : 0,
+                ),
+                decoration: BoxDecoration(
+                  color: isActive ? _warmGold : trackColor,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 
-  Widget _buildDestinationSubtitle(String targetDestination, bool isAr) {
+  Widget _buildDestinationSubtitle(
+    String targetDestination,
+    bool isAr, {
+    required bool isDark,
+    required Color primaryText,
+    required Color secondaryText,
+  }) {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
           isAr ? 'أرسلنا رمزاً من 6 أرقام إلى ' : 'We sent a 6-digit code to ',
-          style: AppTypography.bodySecondary(),
+          style: AppTypography.bodySecondary(color: secondaryText),
         ),
         Directionality(
           textDirection: TextDirection.ltr,
           child: Text(
             targetDestination,
-            style: AppTypography.bodySecondary(color: AppColors.navy)
+            style: AppTypography.bodySecondary(color: primaryText)
                 .copyWith(fontWeight: FontWeight.w700),
           ),
         ),
@@ -370,8 +484,12 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             child: Text(
               isAr ? 'تغيير' : 'Edit',
-              style: AppTypography.label(color: AppColors.navy)
-                  .copyWith(decoration: TextDecoration.underline),
+              style: AppTypography.label(
+                color: isDark ? _warmGold : _deepNavy,
+              ).copyWith(
+                decoration: TextDecoration.underline,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),
@@ -379,7 +497,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     );
   }
 
-  Widget _buildOtpInputStack(bool isAr) {
+  Widget _buildOtpInputStack(bool isAr, {required bool isDark}) {
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -392,7 +510,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   return Expanded(
                     child: Padding(
                       padding: EdgeInsets.only(right: index < 5 ? 6 : 0),
-                      child: _buildVisualCell(index),
+                      child: _buildVisualCell(index, isDark: isDark),
                     ),
                   );
                 }),
@@ -434,49 +552,67 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     );
   }
 
-  Widget _buildResendSection(AuthProvider auth, bool isEmailMode, bool isAr) {
+  Widget _buildResendSection(
+    AuthProvider auth,
+    bool isEmailMode,
+    bool isAr, {
+    required Color primaryText,
+    required Color secondaryText,
+  }) {
     return Center(
       child: auth.resendCountdown > 0
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.timer_outlined,
-                  size: 16,
-                  color: AppColors.textSecondary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  isAr
-                      ? 'إعادة إرسال الرمز بعد 00:${auth.resendCountdown.toString().padLeft(2, "0")}'
-                      : 'Resend code in 00:${auth.resendCountdown.toString().padLeft(2, "0")}',
-                  style: AppTypography.bodySecondary(),
-                ),
-              ],
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.timer_outlined,
+                    size: 16,
+                    color: secondaryText,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    isAr
+                        ? 'إعادة إرسال الرمز بعد 00:${auth.resendCountdown.toString().padLeft(2, "0")}'
+                        : 'Resend code in 00:${auth.resendCountdown.toString().padLeft(2, "0")}',
+                    style: AppTypography.bodySecondary(color: secondaryText),
+                  ),
+                ],
+              ),
             )
           : TextButton.icon(
-              icon: const Icon(
+              icon: Icon(
                 Icons.refresh_rounded,
                 size: 18,
-                color: AppColors.navy,
+                color: primaryText,
               ),
               onPressed: () => _handleResend(auth, isEmailMode, isAr),
-              label: Text(
-                isAr ? 'إعادة إرسال الرمز' : 'Resend Code',
-                style: AppTypography.body(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  isAr ? 'إعادة إرسال الرمز' : 'Resend Code',
+                  style: AppTypography.body(color: primaryText)
+                      .copyWith(fontWeight: FontWeight.w700),
+                ),
               ),
             ),
     );
   }
 
-  Widget _buildVisualCell(int index) {
+  Widget _buildVisualCell(int index, {required bool isDark}) {
     final code = _otpController.text;
     final hasChar = index < code.length;
     final char = hasChar ? code[index] : '';
     final isCurrentActive =
         _isFocused && (index == code.length || (index == 5 && code.length == 6));
     final hasError = _errorMessage != null;
+    final activeBorder = isDark ? _warmGold : _deepNavy;
+    final idleBorder =
+        isDark ? Colors.white.withValues(alpha: 0.14) : _softBorder;
+    final digitColor = hasError
+        ? AppColors.danger
+        : (isDark ? Colors.white : _deepNavy);
 
     Color borderColor;
     double borderWidth;
@@ -485,36 +621,39 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     if (hasError) {
       borderColor = AppColors.danger;
       borderWidth = AppDimens.borderWidthError;
-      bgColor = AppColors.dangerBg;
+      bgColor = isDark
+          ? AppColors.danger.withValues(alpha: 0.16)
+          : AppColors.dangerBg;
     } else if (isCurrentActive) {
-      borderColor = AppColors.navy;
+      borderColor = activeBorder;
       borderWidth = AppDimens.borderWidthFocused;
-      bgColor = Colors.white;
+      bgColor = isDark ? _cardDark : Colors.white;
     } else if (hasChar) {
-      borderColor = AppColors.navy;
+      borderColor = activeBorder;
       borderWidth = AppDimens.borderWidth;
-      bgColor = Colors.white;
+      bgColor = isDark ? _cardDark : Colors.white;
     } else {
-      borderColor = AppColors.slateBorder;
+      borderColor = idleBorder;
       borderWidth = AppDimens.borderWidth;
-      bgColor = AppColors.slateBg;
+      bgColor = isDark ? _inputFillDark : _inputFillLight;
     }
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 140),
-      constraints: const BoxConstraints(minHeight: 54, maxWidth: 48),
+      constraints: const BoxConstraints(minHeight: 56, maxWidth: 48),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: borderColor, width: borderWidth),
       ),
       alignment: Alignment.center,
       child: Text(
         char,
         textAlign: TextAlign.center,
-        style: AppTypography.title(
-          color: hasError ? AppColors.danger : AppColors.navy,
-        ).copyWith(fontSize: 21),
+        style: AppTypography.title(color: digitColor).copyWith(
+          fontSize: 21,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }

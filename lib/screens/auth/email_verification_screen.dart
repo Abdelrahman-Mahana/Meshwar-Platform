@@ -31,6 +31,13 @@ class EmailVerificationScreen extends StatefulWidget {
 }
 
 class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
+  static const Color _deepNavy = Color(0xFF0A2240);
+  static const Color _warmGold = Color(0xFFF5A524);
+  static const Color _lightCanvas = Color(0xFFF4F7FB);
+  static const Color _darkCanvas = Color(0xFF0A1626);
+  static const Color _cardDark = Color(0xFF13263E);
+  static const Color _softBorder = Color(0xFFDCE4EE);
+
   static const int _resendCooldownDuration = 60;
   static const Duration _autoPollInterval = Duration(seconds: 4);
 
@@ -194,6 +201,14 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasColor = isDark ? _darkCanvas : _lightCanvas;
+    final cardColor = isDark ? _cardDark : Colors.white;
+    final cardBorder =
+        isDark ? Colors.white.withValues(alpha: 0.12) : _softBorder;
+    final primaryText = isDark ? Colors.white : _deepNavy;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
 
     final resendLabel = _cooldownSeconds > 0
         ? (isAr
@@ -204,67 +219,90 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
             : 'Resend Verification Email');
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        toolbarHeight: 48,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 60,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
-        ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-            size: 20,
+        centerTitle: true,
+        title: BrandLogo(fontSize: 20, isLight: isDark),
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 14),
+          child: Center(
+            child: Material(
+              color: cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: cardBorder, width: 1.0),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  context.read<AuthProvider>().clearError();
+                  Navigator.of(context).maybePop();
+                },
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: primaryText,
+                    size: 18,
+                  ),
+                ),
+              ),
+            ),
           ),
-          onPressed: () {
-            context.read<AuthProvider>().clearError();
-            Navigator.of(context).maybePop();
-          },
         ),
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
+            constraints: const BoxConstraints(maxWidth: 460),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimens.space20,
-                vertical: AppDimens.space16,
-              ),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
               child: Container(
-                padding: const EdgeInsets.all(AppDimens.space24),
+                padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: AppColors.slateBorder,
-                    width: AppDimens.borderWidth,
-                  ),
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: cardBorder, width: 1.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: isDark
+                          ? Colors.black.withValues(alpha: 0.30)
+                          : _deepNavy.withValues(alpha: 0.06),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Center(child: BrandLogo(fontSize: 22)),
-                    const SizedBox(height: 20),
                     Center(
                       child: Container(
-                        width: 72,
-                        height: 72,
+                        width: 76,
+                        height: 76,
                         decoration: BoxDecoration(
-                          color: AppColors.tealSurface,
+                          color: isDark
+                              ? _warmGold.withValues(alpha: 0.14)
+                              : const Color(0xFFF3F7FC),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: AppColors.teal.withValues(alpha: 0.28),
+                            color: isDark
+                                ? _warmGold.withValues(alpha: 0.35)
+                                : _softBorder,
                             width: 1.5,
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.mark_email_read_outlined,
-                          color: AppColors.teal,
+                          color: isDark ? _warmGold : _deepNavy,
                           size: 36,
                         ),
                       ),
@@ -273,28 +311,40 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     Text(
                       isAr ? 'تأكيد البريد الإلكتروني' : 'Verify Your Email',
                       textAlign: TextAlign.center,
-                      style: AppTypography.largeTitle().copyWith(fontSize: 22),
+                      style: AppTypography.largeTitle(color: primaryText)
+                          .copyWith(fontSize: 22, fontWeight: FontWeight.w800),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 3,
+                        decoration: BoxDecoration(
+                          color: _warmGold,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     Text(
                       isAr
                           ? 'أرسلنا رسالة تأكيد إلى ${widget.email}. افتح بريدك (أو الرسائل غير المرغوب فيها Spam) واضغط رابط التفعيل ثم اضغط الزر أدناه للدخول مباشرة.'
                           : 'We sent a verification email to ${widget.email}. Open your inbox (or Spam folder), tap the verification link, then tap the button below to continue.',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary().copyWith(
-                        height: 1.55,
-                      ),
+                      style: AppTypography.bodySecondary(color: secondaryText)
+                          .copyWith(height: 1.55),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
 
                     if (_gentleNotice != null) ...[
                       Container(
                         key: const ValueKey('email_verify_notice_banner'),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.warningBg,
-                          borderRadius:
-                              BorderRadius.circular(AppDimens.radiusAlert),
+                          color: isDark
+                              ? _warmGold.withValues(alpha: 0.16)
+                              : AppColors.warningBg,
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: AppColors.warning.withValues(alpha: 0.35),
                             width: AppDimens.borderWidth,
@@ -312,9 +362,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                             Expanded(
                               child: Text(
                                 _gentleNotice!,
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
-                                ),
+                                style: AppTypography.label(color: primaryText),
                               ),
                             ),
                           ],
@@ -328,9 +376,10 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                         key: const ValueKey('email_verify_success_banner'),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.tealSurface,
-                          borderRadius:
-                              BorderRadius.circular(AppDimens.radiusAlert),
+                          color: isDark
+                              ? AppColors.teal.withValues(alpha: 0.16)
+                              : AppColors.tealSurface,
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: AppColors.teal.withValues(alpha: 0.35),
                             width: AppDimens.borderWidth,
@@ -348,9 +397,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                             Expanded(
                               child: Text(
                                 _successBanner!,
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
-                                ),
+                                style: AppTypography.label(color: primaryText),
                               ),
                             ),
                           ],
@@ -364,9 +411,10 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                         key: const ValueKey('email_verify_error_banner'),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.dangerBg,
-                          borderRadius:
-                              BorderRadius.circular(AppDimens.radiusAlert),
+                          color: isDark
+                              ? AppColors.danger.withValues(alpha: 0.16)
+                              : AppColors.dangerBg,
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: AppColors.danger.withValues(alpha: 0.4),
                             width: AppDimens.borderWidth,
@@ -384,9 +432,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                             Expanded(
                               child: Text(
                                 _errorBanner!,
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
-                                ),
+                                style: AppTypography.label(color: primaryText),
                               ),
                             ),
                           ],
@@ -396,25 +442,34 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     ],
 
                     const SizedBox(height: 4),
-                    MashwarButton(
-                      key: const ValueKey('email_verify_check_btn'),
-                      text: isAr
-                          ? 'تم التفعيل — دخول الآن'
-                          : "I've Verified — Continue",
-                      isLoading: _isChecking || (auth.isLoading && !_isResending),
-                      onPressed: () => _handleCheckVerified(isAr),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: MashwarButton(
+                        key: const ValueKey('email_verify_check_btn'),
+                        height: 52,
+                        text: isAr
+                            ? 'تم التفعيل — دخول الآن'
+                            : "I've Verified — Continue",
+                        isLoading:
+                            _isChecking || (auth.isLoading && !_isResending),
+                        onPressed: () => _handleCheckVerified(isAr),
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    MashwarButton(
-                      key: const ValueKey('email_verify_resend_btn'),
-                      text: resendLabel,
-                      variant: MashwarButtonVariant.secondary,
-                      isLoading: _isResending,
-                      onPressed: _cooldownSeconds > 0
-                          ? null
-                          : () => _handleResendVerification(isAr),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: MashwarButton(
+                        key: const ValueKey('email_verify_resend_btn'),
+                        height: 50,
+                        text: resendLabel,
+                        variant: MashwarButtonVariant.secondary,
+                        isLoading: _isResending,
+                        onPressed: _cooldownSeconds > 0
+                            ? null
+                            : () => _handleResendVerification(isAr),
+                      ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Center(
                       child: TextButton(
                         key: const ValueKey('email_verify_change_email_btn'),
@@ -422,15 +477,18 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                           context.read<AuthProvider>().clearError();
                           Navigator.of(context).maybePop();
                         },
-                        child: Text(
-                          isAr
-                              ? 'تعديل البريد الإلكتروني'
-                              : 'Change Email Address',
-                          style: AppTypography.bodySecondary(
-                            color: AppColors.navy,
-                          ).copyWith(
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            isAr
+                                ? 'تعديل البريد الإلكتروني'
+                                : 'Change Email Address',
+                            style: AppTypography.bodySecondary(
+                              color: primaryText,
+                            ).copyWith(
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                            ),
                           ),
                         ),
                       ),

@@ -10,7 +10,6 @@ import '../../core/localization/app_strings.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
-import '../../core/widgets/mashwar_onboarding_shell.dart';
 import '../../state/auth_provider.dart';
 import 'email_input_screen.dart';
 import 'otp_verification_screen.dart';
@@ -24,6 +23,15 @@ class PhoneInputScreen extends StatefulWidget {
 }
 
 class _PhoneInputScreenState extends State<PhoneInputScreen> {
+  static const Color _deepNavy = Color(0xFF0A2240);
+  static const Color _warmGold = Color(0xFFF5A524);
+  static const Color _lightCanvas = Color(0xFFF4F7FB);
+  static const Color _darkCanvas = Color(0xFF0A1626);
+  static const Color _cardDark = Color(0xFF13263E);
+  static const Color _softBorder = Color(0xFFDCE4EE);
+  static const Color _inputFillLight = Color(0xFFF8FAFC);
+  static const Color _inputFillDark = Color(0xFF0E1F35);
+
   final TextEditingController _phoneController = TextEditingController(
     text: (AppEnvironment.isFirebaseRuntimeActive && !AppEnvironment.useDevMocks)
         ? ''
@@ -105,184 +113,293 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasColor = isDark ? _darkCanvas : _lightCanvas;
+    final cardColor = isDark ? _cardDark : Colors.white;
+    final cardBorder =
+        isDark ? Colors.white.withValues(alpha: 0.12) : _softBorder;
+    final primaryText = isDark ? Colors.white : _deepNavy;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
     final hasError = _errorText != null && _errorText!.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: canvasColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 60,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-            size: 20,
+        centerTitle: true,
+        title: BrandLogo(fontSize: 20, isLight: isDark),
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 14),
+          child: Center(
+            child: Material(
+              color: cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: cardBorder, width: 1.0),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  context.read<AuthProvider>().clearError();
+                  Navigator.of(context).maybePop();
+                },
+                child: Tooltip(
+                  message: isAr ? 'رجوع' : 'Back',
+                  child: SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: primaryText,
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
-          onPressed: () {
-            context.read<AuthProvider>().clearError();
-            Navigator.of(context).maybePop();
-          },
         ),
       ),
       body: SafeArea(
-        child: MashwarOnboardingShell(
-          isAr: isAr,
-          showcaseBadge: isAr ? 'توثيق سريع' : 'Instant SMS',
-          showcaseTitle: isAr
-              ? 'دخول آمن لحماية طلباتك وخدماتك برقمك السعودي +966'
-              : 'Secure +966 access for all your Saudi Arabia services & rides',
-          showcaseSubtitle: isAr
-              ? 'ربط فوري مع شبكات STC و Mobily و Zain لضمان موثوقية طالب الخدمة والمنفّذ.'
-              : 'Instant OTP across STC, Mobily & Zain protecting every transaction.',
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return _buildSingleLayout(
-                context,
-                auth,
-                isAr,
-                hasError,
-                constraints,
-              );
-            },
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
+              child: MashwarFadeSlideIn(
+                child: Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    color: cardColor,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: cardBorder, width: 1.0),
+                    boxShadow: [
+                      BoxShadow(
+                        color: isDark
+                            ? Colors.black.withValues(alpha: 0.30)
+                            : _deepNavy.withValues(alpha: 0.06),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildStepIndicator(
+                        currentStep: 1,
+                        totalSteps: 4,
+                        stepTitle:
+                            isAr ? 'تأكيد الجوال' : 'Phone Verification',
+                        isAr: isAr,
+                        isDark: isDark,
+                        primaryText: primaryText,
+                        secondaryText: secondaryText,
+                      ),
+                      const SizedBox(height: 18),
+
+                      Text(
+                        isAr ? 'أدخل رقم جوالك' : 'Enter your mobile number',
+                        style: AppTypography.largeTitle(color: primaryText)
+                            .copyWith(fontSize: 22, fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Container(
+                          width: 40,
+                          height: 3,
+                          decoration: BoxDecoration(
+                            color: _warmGold,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        isAr
+                            ? 'سنرسل لك رمز تحقق عبر رسالة SMS'
+                            : 'We will send you a verification code via SMS',
+                        style:
+                            AppTypography.bodySecondary(color: secondaryText),
+                      ),
+                      const SizedBox(height: 20),
+
+                      Text(
+                        isAr ? 'رقم الجوال' : 'Mobile Phone Number',
+                        style: AppTypography.label(color: primaryText),
+                      ),
+                      const SizedBox(height: 8),
+
+                      _buildPhoneInputField(
+                        hasError: hasError,
+                        isAr: isAr,
+                        isDark: isDark,
+                        primaryText: primaryText,
+                        secondaryText: secondaryText,
+                      ),
+                      const SizedBox(height: 12),
+
+                      _buildHelperOrError(
+                        context: context,
+                        auth: auth,
+                        hasError: hasError,
+                        isAr: isAr,
+                        isDark: isDark,
+                        primaryText: primaryText,
+                        secondaryText: secondaryText,
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: MashwarButton(
+                          height: 52,
+                          text: isAr ? 'إرسال الرمز' : 'Send Code',
+                          isLoading: auth.isLoading,
+                          onPressed: () => _handleSubmit(isAr),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      Center(
+                        child: TextButton.icon(
+                          icon: Icon(
+                            Icons.mail_outline_rounded,
+                            size: 18,
+                            color: primaryText,
+                          ),
+                          onPressed: () {
+                            context.read<AuthProvider>().clearError();
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (_) => const EmailInputScreen(),
+                              ),
+                            );
+                          },
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isAr
+                                  ? 'المتابعة بالبريد الإلكتروني بدلاً من ذلك'
+                                  : 'Continue with email instead',
+                              style: AppTypography.bodySecondary(
+                                color: primaryText,
+                              ).copyWith(
+                                fontWeight: FontWeight.w700,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildSingleLayout(
-    BuildContext context,
-    AuthProvider auth,
-    bool isAr,
-    bool hasError,
-    BoxConstraints constraints,
-  ) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimens.space24,
-        vertical: AppDimens.space16,
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: (constraints.maxHeight - (AppDimens.space16 * 2))
-              .clamp(0.0, double.infinity),
-        ),
-        child: Column(
+  Widget _buildStepIndicator({
+    required int currentStep,
+    required int totalSteps,
+    required String stepTitle,
+    required bool isAr,
+    required bool isDark,
+    required Color primaryText,
+    required Color secondaryText,
+  }) {
+    final trackColor =
+        isDark ? Colors.white.withValues(alpha: 0.12) : const Color(0xFFE7EEF6);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            MashwarFadeSlideIn(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  MashwarOnboardingStepBar(
-                    currentStep: 1,
-                    totalSteps: 4,
-                    isAr: isAr,
-                    stepTitle: isAr ? 'تأكيد الجوال' : 'Phone Verification',
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  stepTitle,
+                  style: AppTypography.label(color: primaryText).copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
                   ),
-                  const SizedBox(height: AppDimens.space16),
-                  const Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: BrandLogo(fontSize: 26),
-                  ),
-                  const SizedBox(height: AppDimens.space14),
-
-                  Text(
-                    isAr ? 'أدخل رقم جوالك' : 'Enter your mobile number',
-                    style: AppTypography.largeTitle(),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    isAr
-                        ? 'سنرسل لك رمز تحقق عبر رسالة SMS'
-                        : 'We will send you a verification code via SMS',
-                    style: AppTypography.bodySecondary(),
-                  ),
-                  const SizedBox(height: AppDimens.space20),
-
-                  Text(
-                    isAr ? 'رقم الجوال' : 'Mobile Phone Number',
-                    style: AppTypography.label(color: AppColors.navy),
-                  ),
-                  const SizedBox(height: 8),
-
-                  _buildPhoneInputField(hasError: hasError, isAr: isAr),
-                  const SizedBox(height: 10),
-
-                  _buildHelperOrError(
-                    context: context,
-                    auth: auth,
-                    hasError: hasError,
-                    isAr: isAr,
-                  ),
-                ],
+                ),
               ),
             ),
-
-            const SizedBox(height: AppDimens.space24),
-
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                MashwarButton(
-                  text: isAr ? 'إرسال الرمز' : 'Send Code',
-                  isLoading: auth.isLoading,
-                  onPressed: () => _handleSubmit(isAr),
-                ),
-                const SizedBox(height: 12),
-
-                Center(
-                  child: TextButton.icon(
-                    icon: const Icon(
-                      Icons.mail_outline_rounded,
-                      size: 18,
-                      color: AppColors.navy,
-                    ),
-                    onPressed: () {
-                      context.read<AuthProvider>().clearError();
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (_) => const EmailInputScreen(),
-                        ),
-                      );
-                    },
-                    label: Text(
-                      isAr
-                          ? 'المتابعة بالبريد الإلكتروني بدلاً من ذلك'
-                          : 'Continue with email instead',
-                      style: AppTypography.bodySecondary(color: AppColors.navy)
-                          .copyWith(
-                        fontWeight: FontWeight.w700,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            const SizedBox(width: 8),
+            Text(
+              isAr
+                  ? 'الخطوة $currentStep من $totalSteps'
+                  : 'Step $currentStep of $totalSteps',
+              style: AppTypography.label(color: secondaryText).copyWith(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 8),
+        Row(
+          children: List.generate(totalSteps, (index) {
+            final isActive = index < currentStep;
+            return Expanded(
+              child: Container(
+                height: 4,
+                margin: EdgeInsetsDirectional.only(
+                  end: index < totalSteps - 1 ? 6 : 0,
+                ),
+                decoration: BoxDecoration(
+                  color: isActive ? _warmGold : trackColor,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 
-  Widget _buildPhoneInputField({required bool hasError, required bool isAr}) {
+  Widget _buildPhoneInputField({
+    required bool hasError,
+    required bool isAr,
+    required bool isDark,
+    required Color primaryText,
+    required Color secondaryText,
+  }) {
+    final defaultBorder =
+        isDark ? Colors.white.withValues(alpha: 0.14) : _softBorder;
+    final focusedColor = isDark ? _warmGold : _deepNavy;
     final borderColor = hasError
         ? AppColors.danger
-        : (_isFocused ? AppColors.navy : AppColors.slateBorder);
+        : (_isFocused ? focusedColor : defaultBorder);
     final borderWidth = hasError
         ? AppDimens.borderWidthError
         : (_isFocused ? AppDimens.borderWidthFocused : AppDimens.borderWidth);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
-      constraints: const BoxConstraints(minHeight: 54),
+      constraints: const BoxConstraints(minHeight: 56),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
+        color: isDark ? _inputFillDark : _inputFillLight,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: borderColor,
           width: borderWidth,
@@ -296,10 +413,10 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.slateBg,
-                borderRadius: BorderRadius.circular(AppDimens.radiusSmall),
+                color: isDark ? _cardDark : Colors.white,
+                borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: AppColors.slateBorder,
+                  color: defaultBorder,
                   width: AppDimens.borderWidth,
                 ),
               ),
@@ -308,13 +425,14 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
                 children: [
                   Text(
                     'SA',
-                    style: AppTypography.label(color: const Color(0xFF006C35))
-                        .copyWith(fontWeight: FontWeight.w800),
+                    style: AppTypography.label(
+                      color: isDark ? _warmGold : const Color(0xFF006C35),
+                    ).copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     '+966',
-                    style: AppTypography.body(color: AppColors.navy)
+                    style: AppTypography.body(color: primaryText)
                         .copyWith(fontWeight: FontWeight.w700, fontSize: 14),
                   ),
                 ],
@@ -325,7 +443,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
               height: 22,
               width: 1,
               margin: const EdgeInsets.symmetric(horizontal: 10),
-              color: AppColors.slateBorder,
+              color: defaultBorder,
             ),
 
             Expanded(
@@ -336,7 +454,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
                 textInputAction: TextInputAction.done,
                 maxLength: 9,
                 onSubmitted: (_) => _handleSubmit(isAr),
-                style: AppTypography.body(color: AppColors.navy).copyWith(
+                style: AppTypography.body(color: primaryText).copyWith(
                   fontSize: 16.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.2,
@@ -345,7 +463,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
                   counterText: '',
                   hintText: '55 234 5678',
                   hintStyle: AppTypography.bodySecondary(
-                    color: AppColors.textSecondary.withValues(alpha: 0.65),
+                    color: secondaryText.withValues(alpha: 0.65),
                   ).copyWith(letterSpacing: 1.0),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -381,9 +499,9 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
 
             if (_phoneController.text.isNotEmpty)
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.cancel_rounded,
-                  color: AppColors.textSecondary,
+                  color: secondaryText,
                   size: 20,
                 ),
                 onPressed: () {
@@ -408,14 +526,19 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
     required AuthProvider auth,
     required bool hasError,
     required bool isAr,
+    required bool isDark,
+    required Color primaryText,
+    required Color secondaryText,
   }) {
     if (hasError) {
       return Container(
         key: const ValueKey('phone_auth_error_banner'),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.dangerBg,
-          borderRadius: BorderRadius.circular(AppDimens.radiusAlert),
+          color: isDark
+              ? AppColors.danger.withValues(alpha: 0.16)
+              : AppColors.dangerBg,
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: AppColors.danger.withValues(alpha: 0.35),
             width: AppDimens.borderWidth,
@@ -436,34 +559,37 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
                 Expanded(
                   child: Text(
                     _errorText!,
-                    style: AppTypography.label(color: AppColors.navy),
+                    style: AppTypography.label(color: primaryText),
                   ),
                 ),
               ],
             ),
             if (auth.shouldSuggestEmailFallback) ...[
               const SizedBox(height: 10),
-              MashwarButton(
-                key: const ValueKey('phone_fallback_email_btn'),
-                height: 42,
-                variant: MashwarButtonVariant.secondary,
-                text: isAr
-                    ? 'الدخول بالبريد الإلكتروني وكلمة المرور'
-                    : 'Sign In with Email & Password',
-                icon: const Icon(
-                  Icons.mail_outline_rounded,
-                  size: 16,
-                  color: AppColors.navy,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: MashwarButton(
+                  key: const ValueKey('phone_fallback_email_btn'),
+                  height: 44,
+                  variant: MashwarButtonVariant.secondary,
+                  text: isAr
+                      ? 'الدخول بالبريد الإلكتروني وكلمة المرور'
+                      : 'Sign In with Email & Password',
+                  icon: const Icon(
+                    Icons.mail_outline_rounded,
+                    size: 16,
+                    color: _deepNavy,
+                  ),
+                  onPressed: () {
+                    context.read<AuthProvider>().clearError();
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const EmailInputScreen(initialIsRegister: false),
+                      ),
+                    );
+                  },
                 ),
-                onPressed: () {
-                  context.read<AuthProvider>().clearError();
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          const EmailInputScreen(initialIsRegister: false),
-                    ),
-                  );
-                },
               ),
             ],
           ],
@@ -472,9 +598,9 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
     }
     return Row(
       children: [
-        const Icon(
+        Icon(
           Icons.info_outline_rounded,
-          color: AppColors.textSecondary,
+          color: secondaryText,
           size: 15,
         ),
         const SizedBox(width: 6),
@@ -483,7 +609,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
             isAr
                 ? 'رقم جوال سعودي (STC / Mobily / Zain) يبدأ بـ 5 (9 أرقام)'
                 : 'Saudi mobile (STC / Mobily / Zain) starting with 5 (9 digits)',
-            style: AppTypography.bodySmall(),
+            style: AppTypography.bodySmall(color: secondaryText),
           ),
         ),
       ],

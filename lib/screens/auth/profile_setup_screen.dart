@@ -4,9 +4,9 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
+import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
-import '../../core/widgets/mashwar_onboarding_shell.dart';
 import '../../core/widgets/mashwar_user_avatar.dart';
 import '../../data/models/user_model.dart';
 import '../../state/auth_provider.dart';
@@ -29,6 +29,15 @@ class ProfileSetupScreen extends StatefulWidget {
 }
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
+  static const Color _deepNavy = Color(0xFF0A2240);
+  static const Color _warmGold = Color(0xFFF5A524);
+  static const Color _lightCanvas = Color(0xFFF4F7FB);
+  static const Color _darkCanvas = Color(0xFF0A1626);
+  static const Color _cardDark = Color(0xFF13263E);
+  static const Color _softBorder = Color(0xFFDCE4EE);
+  static const Color _inputFillLight = Color(0xFFF8FAFC);
+  static const Color _inputFillDark = Color(0xFF0E1F35);
+
   final TextEditingController _firstNameController = TextEditingController();
   final TextEditingController _lastNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
@@ -315,6 +324,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     final settings = context.watch<SettingsProvider>();
     final auth = context.watch<AuthProvider>();
     final isAr = settings.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasColor = isDark ? _darkCanvas : _lightCanvas;
+    final cardColor = isDark ? _cardDark : Colors.white;
+    final cardBorder =
+        isDark ? Colors.white.withValues(alpha: 0.12) : _softBorder;
+    final primaryText = isDark ? Colors.white : _deepNavy;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
     final govList = isAr ? _governoratesAr : _governoratesEn;
 
     final previewFullName =
@@ -325,695 +342,817 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         : (auth.user.fullName.trim().isNotEmpty
             ? auth.user.fullName.trim().split(RegExp(r'\s+')).first
             : '');
-    final showSkipBtn = widget.isNewRegistration &&
-        auth.user.fullName.trim().length >= 2;
+    final showSkipBtn =
+        widget.isNewRegistration && auth.user.fullName.trim().length >= 2;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: canvasColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 60,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-            size: 20,
+        centerTitle: true,
+        title: BrandLogo(fontSize: 20, isLight: isDark),
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 14),
+          child: Center(
+            child: Material(
+              color: cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: cardBorder, width: 1.0),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => Navigator.of(context).maybePop(),
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: primaryText,
+                    size: 18,
+                  ),
+                ),
+              ),
+            ),
           ),
-          onPressed: () => Navigator.of(context).maybePop(),
         ),
       ),
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 840;
-            final formBody = Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppDimens.space24,
-                      vertical: isWide ? AppDimens.space16 : 0,
-                    ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 640),
-                        child: MashwarFadeSlideIn(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              MashwarOnboardingStepBar(
-                                currentStep: 2,
-                                totalSteps: 4,
-                                isAr: isAr,
-                                stepTitle: isAr
-                                    ? 'إعداد الملف الشخصي'
-                                    : 'Profile Setup',
-                              ),
-                              const SizedBox(height: AppDimens.space14),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: MashwarFadeSlideIn(
+                      child: Container(
+                        padding: const EdgeInsets.all(22),
+                        decoration: BoxDecoration(
+                          color: cardColor,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: cardBorder, width: 1.0),
+                          boxShadow: [
+                            BoxShadow(
+                              color: isDark
+                                  ? Colors.black.withValues(alpha: 0.30)
+                                  : _deepNavy.withValues(alpha: 0.06),
+                              blurRadius: 24,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildStepIndicator(
+                              currentStep: 3,
+                              totalSteps: 4,
+                              stepTitle: isAr
+                                  ? 'إعداد الملف الشخصي'
+                                  : 'Profile Setup',
+                              isAr: isAr,
+                              isDark: isDark,
+                              primaryText: primaryText,
+                              secondaryText: secondaryText,
+                            ),
+                            const SizedBox(height: 16),
 
-                              // Warm Executive Welcome Banner
-                              Container(
-                                key: const ValueKey(
-                                  'profile_setup_welcome_banner',
+                            // Warm Executive Welcome Banner
+                            Container(
+                              key: const ValueKey(
+                                'profile_setup_welcome_banner',
+                              ),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? _warmGold.withValues(alpha: 0.12)
+                                    : const Color(0xFFF3F7FC),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: cardBorder,
+                                  width: AppDimens.borderWidth,
                                 ),
-                                padding: const EdgeInsets.all(14),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: isDark ? _cardDark : Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: _warmGold.withValues(alpha: 0.45),
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      Icons.verified_user_rounded,
+                                      color: isDark ? _warmGold : _deepNavy,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          welcomeFirstName.isNotEmpty
+                                              ? (isAr
+                                                  ? 'أهلاً بك في مشوار، $welcomeFirstName!'
+                                                  : 'Welcome to MASHWAR, $welcomeFirstName!')
+                                              : (isAr
+                                                  ? 'أهلاً بك في مشوار!'
+                                                  : 'Welcome to MASHWAR!'),
+                                          style: AppTypography.title(
+                                            color: primaryText,
+                                          ).copyWith(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          isAr
+                                              ? 'أكمل بياناتك الأساسية الآن لحفظ ملفك الشخصي بأمان، وتسهيل مطابقة الرحلات والطرود والتوريد وحماية رحلاتك.'
+                                              : 'Complete your essential details now to save your profile securely, match trips, parcels & supply faster, and protect your journeys.',
+                                          style: AppTypography.bodySecondary(
+                                            color: secondaryText,
+                                          ).copyWith(
+                                            fontSize: 12.5,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+
+                            Text(
+                              isAr ? 'ما اسمك؟' : "What's your name?",
+                              style: AppTypography.largeTitle(
+                                color: primaryText,
+                              ).copyWith(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              width: 40,
+                              height: 3,
+                              decoration: BoxDecoration(
+                                color: _warmGold,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              isAr
+                                  ? 'أدخل بياناتك كما تظهر في الهوية الوطنية أو الإقامة لتسهيل طلب الخدمات والمشاوير وتوثيق الضمان بين الطرفين.'
+                                  : 'Enter your name as shown on your National ID or Iqama so service providers and requesters can verify you safely.',
+                              style: AppTypography.bodySecondary(
+                                color: secondaryText,
+                              ),
+                            ),
+
+                            if (_submitError != null) ...[
+                              const SizedBox(height: 14),
+                              Container(
+                                padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: AppColors.tealSurface,
+                                  color: isDark
+                                      ? AppColors.danger.withValues(alpha: 0.16)
+                                      : AppColors.dangerBg,
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
-                                    color: AppColors.slateBorder,
+                                    color: AppColors.danger
+                                        .withValues(alpha: 0.35),
                                     width: AppDimens.borderWidth,
                                   ),
                                 ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      width: 38,
-                                      height: 38,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                          color: AppColors.teal
-                                              .withValues(alpha: 0.25),
+                                child: Text(
+                                  _submitError!,
+                                  style: AppTypography.label(
+                                    color: primaryText,
+                                  ),
+                                ),
+                              ),
+                            ],
+
+                            const SizedBox(height: 20),
+
+                            Center(
+                              child: Column(
+                                children: [
+                                  MashwarUserAvatar(
+                                    key: const ValueKey(
+                                      'profile_setup_avatar_btn',
+                                    ),
+                                    avatarUrl: _selectedAvatarUrl,
+                                    fullName: previewFullName.isNotEmpty
+                                        ? previewFullName
+                                        : (isAr ? 'عضو مشوار' : 'Member'),
+                                    size: 84,
+                                    borderWidth: 2,
+                                    borderColor: _warmGold.withValues(
+                                      alpha: 0.65,
+                                    ),
+                                    showCameraBadge: true,
+                                    onTap: () {
+                                      showMashwarAvatarPickerSheet(
+                                        context,
+                                        currentAvatarUrl: _selectedAvatarUrl,
+                                        fullName: previewFullName,
+                                        onAvatarSelected: (picked) {
+                                          setState(
+                                            () => _selectedAvatarUrl = picked,
+                                          );
+                                        },
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    (_selectedAvatarUrl != null &&
+                                            _selectedAvatarUrl!
+                                                .trim()
+                                                .isNotEmpty)
+                                        ? (auth.authMethod == 'google' &&
+                                                _selectedAvatarUrl!.trim() ==
+                                                    auth.user.avatarUrl?.trim()
+                                            ? (isAr
+                                                ? 'تم استيراد صورتك من حساب جوجل · اضغط للتغيير'
+                                                : 'Imported from your Google account · Tap to change')
+                                            : (isAr
+                                                ? 'اضغط لتغيير صورتك الشخصية'
+                                                : 'Tap to change your profile photo'))
+                                        : (isAr
+                                            ? 'اضغط لإضافة صورتك الشخصية (اختياري)'
+                                            : 'Tap to add your profile photo (optional)'),
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.label(
+                                      color: secondaryText,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            const SizedBox(height: 20),
+
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: _buildExecutiveInputField(
+                                    fieldKey: const ValueKey(
+                                      'profile_setup_first_name_input',
+                                    ),
+                                    label: isAr ? 'الاسم الأول' : 'First name',
+                                    controller: _firstNameController,
+                                    hint: isAr ? 'مثال: سالم' : 'e.g. Salem',
+                                    errorText: _firstNameError,
+                                    isDark: isDark,
+                                    primaryText: primaryText,
+                                    secondaryText: secondaryText,
+                                    onChanged: (_) {
+                                      setState(() {
+                                        _firstNameError = null;
+                                      });
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _buildExecutiveInputField(
+                                    fieldKey: const ValueKey(
+                                      'profile_setup_last_name_input',
+                                    ),
+                                    label: isAr ? 'اسم العائلة' : 'Last name',
+                                    controller: _lastNameController,
+                                    hint: isAr
+                                        ? 'مثال: القحطاني'
+                                        : 'e.g. Al-Qahtani',
+                                    errorText: _lastNameError,
+                                    isDark: isDark,
+                                    primaryText: primaryText,
+                                    secondaryText: secondaryText,
+                                    onChanged: (_) {
+                                      setState(() {
+                                        _lastNameError = null;
+                                      });
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            // Saudi Mobile Number (+966)
+                            _buildSaudiPhoneField(
+                              fieldKey: const ValueKey(
+                                'profile_setup_phone_input',
+                              ),
+                              label: isAr
+                                  ? 'رقم الجوال السعودي (+966)'
+                                  : 'Saudi Mobile Number (+966)',
+                              controller: _phoneController,
+                              hint: '55 234 5678',
+                              errorText: _phoneError,
+                              helperText: isAr
+                                  ? 'يُستخدم للتنسيق المباشر مع السائق أو طالب الخدمة وتأكيد أكواد التسليم OTP.'
+                                  : 'Used for direct driver/requester coordination & secure OTP handovers.',
+                              isDark: isDark,
+                              primaryText: primaryText,
+                              secondaryText: secondaryText,
+                              onChanged: (_) {
+                                if (_phoneError != null) {
+                                  setState(() => _phoneError = null);
+                                }
+                              },
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            _buildExecutiveInputField(
+                              fieldKey: const ValueKey(
+                                'profile_setup_email_input',
+                              ),
+                              label: isAr
+                                  ? 'البريد الإلكتروني'
+                                  : 'Email address',
+                              controller: _emailController,
+                              hint: 'name@example.com',
+                              keyboardType: TextInputType.emailAddress,
+                              forceLtr: true,
+                              errorText: _emailError,
+                              helperText: isAr
+                                  ? 'لإرسال إيصالات وفواتير المشاوير وتأمين استعادة الحساب'
+                                  : 'For sending trip receipts and securing account recovery',
+                              isDark: isDark,
+                              primaryText: primaryText,
+                              secondaryText: secondaryText,
+                              onChanged: (_) {
+                                if (_emailError != null) {
+                                  setState(() => _emailError = null);
+                                }
+                              },
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            Text(
+                              isAr
+                                  ? 'البلدية / المنطقة'
+                                  : 'Municipality / Area',
+                              style: AppTypography.label(color: primaryText),
+                            ),
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? _inputFillDark
+                                    : _inputFillLight,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: cardBorder,
+                                  width: AppDimens.borderWidth,
+                                ),
+                              ),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<String>(
+                                  key: const ValueKey(
+                                    'profile_setup_gov_dropdown',
+                                  ),
+                                  value: _selectedGovernorate == _otherGovValue
+                                      ? _otherGovValue
+                                      : (govList.contains(_selectedGovernorate)
+                                          ? _selectedGovernorate
+                                          : govList.first),
+                                  isExpanded: true,
+                                  icon: Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: primaryText,
+                                  ),
+                                  style:
+                                      AppTypography.body(color: primaryText),
+                                  dropdownColor: cardColor,
+                                  items: [
+                                    ...govList.map((gov) {
+                                      return DropdownMenuItem(
+                                        value: gov,
+                                        child: Text(gov),
+                                      );
+                                    }),
+                                    DropdownMenuItem(
+                                      value: _otherGovValue,
+                                      child: Text(
+                                        isAr
+                                            ? 'أخرى (حدد منطقتك بنفسك)'
+                                            : 'Other (Specify Area)',
+                                        style: AppTypography.body(
+                                          color: primaryText,
+                                        ).copyWith(
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
-                                      child: const Icon(
-                                        Icons.verified_user_rounded,
-                                        color: AppColors.teal,
-                                        size: 20,
-                                      ),
                                     ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                  ],
+                                  onChanged: (val) {
+                                    if (val != null) {
+                                      setState(() {
+                                        _selectedGovernorate = val;
+                                        _customGovError = null;
+                                      });
+                                    }
+                                  },
+                                ),
+                              ),
+                            ),
+                            if (_selectedGovernorate == _otherGovValue) ...[
+                              const SizedBox(height: 12),
+                              _buildExecutiveInputField(
+                                label: isAr
+                                    ? 'اكتب اسم المنطقة أو المدينة *'
+                                    : 'Specify Custom Area / City *',
+                                controller: _customGovController,
+                                hint: isAr
+                                    ? 'مثال: العليا، كافد، الدرعية...'
+                                    : 'e.g. Olaya, KAFD, Diriyah...',
+                                errorText: _customGovError,
+                                isDark: isDark,
+                                primaryText: primaryText,
+                                secondaryText: secondaryText,
+                                onChanged: (_) {
+                                  if (_customGovError != null) {
+                                    setState(() => _customGovError = null);
+                                  }
+                                },
+                              ),
+                            ],
+
+                            const SizedBox(height: 16),
+
+                            Text(
+                              isAr ? 'النوع' : 'Gender',
+                              style: AppTypography.label(color: primaryText),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildGenderPill(
+                                    label: isAr ? 'ذكر' : 'Male',
+                                    isSelected:
+                                        _selectedGender == UserGender.male,
+                                    isDark: isDark,
+                                    onTap: () => setState(
+                                      () => _selectedGender = UserGender.male,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _buildGenderPill(
+                                    label: isAr ? 'أنثى' : 'Female',
+                                    isSelected:
+                                        _selectedGender == UserGender.female,
+                                    isDark: isDark,
+                                    onTap: () => setState(
+                                      () => _selectedGender = UserGender.female,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _buildGenderPill(
+                                    label: isAr ? 'أفضّل عدم الذكر' : 'Other',
+                                    isSelected: _selectedGender ==
+                                        UserGender.preferNotToSay,
+                                    isDark: isDark,
+                                    onTap: () => setState(
+                                      () => _selectedGender =
+                                          UserGender.preferNotToSay,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 20),
+
+                            // Emergency Contact (Optional — Recommended for Safety SOS)
+                            Container(
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? _inputFillDark
+                                    : _inputFillLight,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: cardBorder,
+                                  width: AppDimens.borderWidth,
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    onTap: () => setState(
+                                      () => _isEmergencyExpanded =
+                                          !_isEmergencyExpanded,
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 12,
+                                      ),
+                                      child: Row(
                                         children: [
-                                          Text(
-                                            welcomeFirstName.isNotEmpty
-                                                ? (isAr
-                                                    ? 'أهلاً بك في مشوار، $welcomeFirstName!'
-                                                    : 'Welcome to MASHWAR, $welcomeFirstName!')
-                                                : (isAr
-                                                    ? 'أهلاً بك في مشوار!'
-                                                    : 'Welcome to MASHWAR!'),
-                                            style: AppTypography.title(
-                                              color: AppColors.navy,
-                                            ).copyWith(
-                                              fontSize: 15.5,
-                                              fontWeight: FontWeight.w700,
+                                          Container(
+                                            width: 36,
+                                            height: 36,
+                                            decoration: BoxDecoration(
+                                              color: isDark
+                                                  ? AppColors.teal
+                                                      .withValues(alpha: 0.16)
+                                                  : AppColors.tealSurface,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                            child: const Icon(
+                                              Icons.health_and_safety_outlined,
+                                              color: AppColors.teal,
+                                              size: 18,
                                             ),
                                           ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            isAr
-                                                ? 'أكمل بياناتك الأساسية الآن لحفظ ملفك الشخصي بأمان، وتسهيل مطابقة الرحلات والطرود والتوريد وحماية رحلاتك.'
-                                                : 'Complete your essential details now to save your profile securely, match trips, parcels & supply faster, and protect your journeys.',
-                                            style: AppTypography.bodySecondary(
-                                              color: AppColors.navy
-                                                  .withValues(alpha: 0.8),
-                                            ).copyWith(
-                                              fontSize: 12.5,
-                                              height: 1.4,
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  isAr
+                                                      ? 'جهة اتصال الطوارئ (موصى به للأمان)'
+                                                      : 'Emergency Contact (Recommended for Safety SOS)',
+                                                  style: AppTypography.label(
+                                                    color: primaryText,
+                                                  ).copyWith(
+                                                    fontWeight: FontWeight.w700,
+                                                    fontSize: 13,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  isAr
+                                                      ? 'اختياري · لمشاركة مسار رحلتك مع قريب أو زميل موثوق'
+                                                      : 'Optional · Share live trip routes with a trusted contact',
+                                                  style:
+                                                      AppTypography.bodySmall(
+                                                    color: secondaryText,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
+                                          ),
+                                          Icon(
+                                            _isEmergencyExpanded
+                                                ? Icons
+                                                    .keyboard_arrow_up_rounded
+                                                : Icons
+                                                    .keyboard_arrow_down_rounded,
+                                            color: secondaryText,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  if (_isEmergencyExpanded) ...[
+                                    Divider(height: 1, color: cardBorder),
+                                    Padding(
+                                      padding: const EdgeInsets.all(14),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          _buildExecutiveInputField(
+                                            fieldKey: const ValueKey(
+                                              'profile_setup_emergency_name_input',
+                                            ),
+                                            label: isAr
+                                                ? 'اسم جهة اتصال الطوارئ'
+                                                : 'Emergency Contact Name',
+                                            controller:
+                                                _emergencyNameController,
+                                            hint: isAr
+                                                ? 'مثال: ناصر القحطاني (الوالد / الأخ)'
+                                                : 'e.g. Nasser Al-Qahtani (Family)',
+                                            isDark: isDark,
+                                            primaryText: primaryText,
+                                            secondaryText: secondaryText,
+                                          ),
+                                          const SizedBox(height: 12),
+                                          _buildSaudiPhoneField(
+                                            fieldKey: const ValueKey(
+                                              'profile_setup_emergency_phone_input',
+                                            ),
+                                            label: isAr
+                                                ? 'رقم جوال الطوارئ (+966)'
+                                                : 'Emergency Mobile (+966)',
+                                            controller:
+                                                _emergencyPhoneController,
+                                            hint: '55 998 8776',
+                                            errorText: _emergencyPhoneError,
+                                            isDark: isDark,
+                                            primaryText: primaryText,
+                                            secondaryText: secondaryText,
+                                            onChanged: (_) {
+                                              if (_emergencyPhoneError !=
+                                                  null) {
+                                                setState(
+                                                  () => _emergencyPhoneError =
+                                                      null,
+                                                );
+                                              }
+                                            },
                                           ),
                                         ],
                                       ),
                                     ),
                                   ],
-                                ),
-                              ),
-                              const SizedBox(height: AppDimens.space16),
-
-                              Text(
-                                isAr ? 'ما اسمك؟' : "What's your name?",
-                                style: AppTypography.largeTitle(),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                isAr
-                                    ? 'أدخل بياناتك كما تظهر في الهوية الوطنية أو الإقامة لتسهيل طلب الخدمات والمشاوير وتوثيق الضمان بين الطرفين.'
-                                    : 'Enter your name as shown on your National ID or Iqama so service providers and requesters can verify you safely.',
-                                style: AppTypography.bodySecondary(),
-                              ),
-
-                              if (_submitError != null) ...[
-                                const SizedBox(height: 14),
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.dangerBg,
-                                    borderRadius: BorderRadius.circular(
-                                      AppDimens.radiusAlert,
-                                    ),
-                                    border: Border.all(
-                                      color: AppColors.danger
-                                          .withValues(alpha: 0.35),
-                                      width: AppDimens.borderWidth,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    _submitError!,
-                                    style: AppTypography.label(
-                                      color: AppColors.navy,
-                                    ),
-                                  ),
-                                ),
-                              ],
-
-                              const SizedBox(height: AppDimens.space20),
-
-                              Center(
-                                child: Column(
-                                  children: [
-                                    MashwarUserAvatar(
-                                      key: const ValueKey(
-                                        'profile_setup_avatar_btn',
-                                      ),
-                                      avatarUrl: _selectedAvatarUrl,
-                                      fullName: previewFullName.isNotEmpty
-                                          ? previewFullName
-                                          : (isAr ? 'عضو مشوار' : 'Member'),
-                                      size: 84,
-                                      borderWidth: 1.5,
-                                      borderColor: AppColors.slateBorder,
-                                      showCameraBadge: true,
-                                      onTap: () {
-                                        showMashwarAvatarPickerSheet(
-                                          context,
-                                          currentAvatarUrl: _selectedAvatarUrl,
-                                          fullName: previewFullName,
-                                          onAvatarSelected: (picked) {
-                                            setState(
-                                              () => _selectedAvatarUrl = picked,
-                                            );
-                                          },
-                                        );
-                                      },
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      (_selectedAvatarUrl != null &&
-                                              _selectedAvatarUrl!
-                                                  .trim()
-                                                  .isNotEmpty)
-                                          ? (auth.authMethod == 'google' &&
-                                                  _selectedAvatarUrl!.trim() ==
-                                                      auth.user.avatarUrl
-                                                          ?.trim()
-                                              ? (isAr
-                                                  ? 'تم استيراد صورتك من حساب جوجل · اضغط للتغيير'
-                                                  : 'Imported from your Google account · Tap to change')
-                                              : (isAr
-                                                  ? 'اضغط لتغيير صورتك الشخصية'
-                                                  : 'Tap to change your profile photo'))
-                                          : (isAr
-                                              ? 'اضغط لإضافة صورتك الشخصية (اختياري)'
-                                              : 'Tap to add your profile photo (optional)'),
-                                      textAlign: TextAlign.center,
-                                      style: AppTypography.label(
-                                        color: AppColors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              const SizedBox(height: AppDimens.space20),
-
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: _buildExecutiveInputField(
-                                      fieldKey: const ValueKey(
-                                        'profile_setup_first_name_input',
-                                      ),
-                                      label:
-                                          isAr ? 'الاسم الأول' : 'First name',
-                                      controller: _firstNameController,
-                                      hint: isAr ? 'مثال: سالم' : 'e.g. Salem',
-                                      errorText: _firstNameError,
-                                      onChanged: (_) {
-                                        setState(() {
-                                          _firstNameError = null;
-                                        });
-                                      },
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: _buildExecutiveInputField(
-                                      fieldKey: const ValueKey(
-                                        'profile_setup_last_name_input',
-                                      ),
-                                      label:
-                                          isAr ? 'اسم العائلة' : 'Last name',
-                                      controller: _lastNameController,
-                                      hint: isAr
-                                          ? 'مثال: القحطاني'
-                                          : 'e.g. Al-Qahtani',
-                                      errorText: _lastNameError,
-                                      onChanged: (_) {
-                                        setState(() {
-                                          _lastNameError = null;
-                                        });
-                                      },
-                                    ),
-                                  ),
                                 ],
                               ),
-
-                              const SizedBox(height: AppDimens.space16),
-
-                              // Saudi Mobile Number (+966)
-                              _buildSaudiPhoneField(
-                                fieldKey: const ValueKey(
-                                  'profile_setup_phone_input',
-                                ),
-                                label: isAr
-                                    ? 'رقم الجوال السعودي (+966)'
-                                    : 'Saudi Mobile Number (+966)',
-                                controller: _phoneController,
-                                hint: '55 234 5678',
-                                errorText: _phoneError,
-                                helperText: isAr
-                                    ? 'يُستخدم للتنسيق المباشر مع السائق أو طالب الخدمة وتأكيد أكواد التسليم OTP.'
-                                    : 'Used for direct driver/requester coordination & secure OTP handovers.',
-                                onChanged: (_) {
-                                  if (_phoneError != null) {
-                                    setState(() => _phoneError = null);
-                                  }
-                                },
-                              ),
-
-                              const SizedBox(height: AppDimens.space16),
-
-                              _buildExecutiveInputField(
-                                fieldKey: const ValueKey(
-                                  'profile_setup_email_input',
-                                ),
-                                label: isAr
-                                    ? 'البريد الإلكتروني'
-                                    : 'Email address',
-                                controller: _emailController,
-                                hint: 'name@example.com',
-                                keyboardType: TextInputType.emailAddress,
-                                forceLtr: true,
-                                errorText: _emailError,
-                                helperText: isAr
-                                    ? 'لإرسال إيصالات وفواتير المشاوير وتأمين استعادة الحساب'
-                                    : 'For sending trip receipts and securing account recovery',
-                                onChanged: (_) {
-                                  if (_emailError != null) {
-                                    setState(() => _emailError = null);
-                                  }
-                                },
-                              ),
-
-                              const SizedBox(height: AppDimens.space16),
-
-                              Text(
-                                isAr
-                                    ? 'البلدية / المنطقة'
-                                    : 'Municipality / Area',
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(
-                                    AppDimens.radiusField,
-                                  ),
-                                  border: Border.all(
-                                    color: AppColors.slateBorder,
-                                    width: AppDimens.borderWidth,
-                                  ),
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton<String>(
-                                    key: const ValueKey(
-                                      'profile_setup_gov_dropdown',
-                                    ),
-                                    value: _selectedGovernorate ==
-                                            _otherGovValue
-                                        ? _otherGovValue
-                                        : (govList
-                                                .contains(_selectedGovernorate)
-                                            ? _selectedGovernorate
-                                            : govList.first),
-                                    isExpanded: true,
-                                    icon: const Icon(
-                                      Icons.keyboard_arrow_down_rounded,
-                                      color: AppColors.navy,
-                                    ),
-                                    style: AppTypography.body(
-                                      color: AppColors.navy,
-                                    ),
-                                    dropdownColor: Colors.white,
-                                    items: [
-                                      ...govList.map((gov) {
-                                        return DropdownMenuItem(
-                                          value: gov,
-                                          child: Text(gov),
-                                        );
-                                      }),
-                                      DropdownMenuItem(
-                                        value: _otherGovValue,
-                                        child: Text(
-                                          isAr
-                                              ? 'أخرى (حدد منطقتك بنفسك)'
-                                              : 'Other (Specify Area)',
-                                          style: AppTypography.body(
-                                            color: AppColors.navy,
-                                          ).copyWith(
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    onChanged: (val) {
-                                      if (val != null) {
-                                        setState(() {
-                                          _selectedGovernorate = val;
-                                          _customGovError = null;
-                                        });
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ),
-                              if (_selectedGovernorate == _otherGovValue) ...[
-                                const SizedBox(height: 12),
-                                _buildExecutiveInputField(
-                                  label: isAr
-                                      ? 'اكتب اسم المنطقة أو المدينة *'
-                                      : 'Specify Custom Area / City *',
-                                  controller: _customGovController,
-                                  hint: isAr
-                                      ? 'مثال: العليا، كافد، الدرعية...'
-                                      : 'e.g. Olaya, KAFD, Diriyah...',
-                                  errorText: _customGovError,
-                                  onChanged: (_) {
-                                    if (_customGovError != null) {
-                                      setState(() => _customGovError = null);
-                                    }
-                                  },
-                                ),
-                              ],
-
-                              const SizedBox(height: AppDimens.space16),
-
-                              Text(
-                                isAr ? 'النوع' : 'Gender',
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildGenderPill(
-                                      label: isAr ? 'ذكر' : 'Male',
-                                      isSelected:
-                                          _selectedGender == UserGender.male,
-                                      onTap: () => setState(
-                                        () => _selectedGender = UserGender.male,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: _buildGenderPill(
-                                      label: isAr ? 'أنثى' : 'Female',
-                                      isSelected:
-                                          _selectedGender == UserGender.female,
-                                      onTap: () => setState(
-                                        () =>
-                                            _selectedGender = UserGender.female,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: _buildGenderPill(
-                                      label:
-                                          isAr ? 'أفضّل عدم الذكر' : 'Other',
-                                      isSelected: _selectedGender ==
-                                          UserGender.preferNotToSay,
-                                      onTap: () => setState(
-                                        () => _selectedGender =
-                                            UserGender.preferNotToSay,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: AppDimens.space20),
-
-                              // Emergency Contact (Optional — Recommended for Safety SOS)
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: AppColors.slateBg,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: AppColors.slateBorder,
-                                    width: AppDimens.borderWidth,
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    InkWell(
-                                      borderRadius: BorderRadius.circular(14),
-                                      onTap: () => setState(
-                                        () => _isEmergencyExpanded =
-                                            !_isEmergencyExpanded,
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 14,
-                                          vertical: 12,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              width: 34,
-                                              height: 34,
-                                              decoration: BoxDecoration(
-                                                color: AppColors.tealSurface,
-                                                borderRadius:
-                                                    BorderRadius.circular(9),
-                                              ),
-                                              child: const Icon(
-                                                Icons.health_and_safety_outlined,
-                                                color: AppColors.teal,
-                                                size: 18,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 10),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    isAr
-                                                        ? 'جهة اتصال الطوارئ (موصى به للأمان)'
-                                                        : 'Emergency Contact (Recommended for Safety SOS)',
-                                                    style: AppTypography.label(
-                                                      color: AppColors.navy,
-                                                    ).copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                      fontSize: 13,
-                                                    ),
-                                                  ),
-                                                  Text(
-                                                    isAr
-                                                        ? 'اختياري · لمشاركة مسار رحلتك مع قريب أو زميل موثوق'
-                                                        : 'Optional · Share live trip routes with a trusted contact',
-                                                    style:
-                                                        AppTypography.bodySmall(),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            Icon(
-                                              _isEmergencyExpanded
-                                                  ? Icons
-                                                      .keyboard_arrow_up_rounded
-                                                  : Icons
-                                                      .keyboard_arrow_down_rounded,
-                                              color: AppColors.textSecondary,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    if (_isEmergencyExpanded) ...[
-                                      const Divider(
-                                        height: 1,
-                                        color: AppColors.slateBorder,
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.all(14),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: [
-                                            _buildExecutiveInputField(
-                                              fieldKey: const ValueKey(
-                                                'profile_setup_emergency_name_input',
-                                              ),
-                                              label: isAr
-                                                  ? 'اسم جهة اتصال الطوارئ'
-                                                  : 'Emergency Contact Name',
-                                              controller:
-                                                  _emergencyNameController,
-                                              hint: isAr
-                                                  ? 'مثال: ناصر القحطاني (الوالد / الأخ)'
-                                                  : 'e.g. Nasser Al-Qahtani (Family)',
-                                            ),
-                                            const SizedBox(height: 12),
-                                            _buildSaudiPhoneField(
-                                              fieldKey: const ValueKey(
-                                                'profile_setup_emergency_phone_input',
-                                              ),
-                                              label: isAr
-                                                  ? 'رقم جوال الطوارئ (+966)'
-                                                  : 'Emergency Mobile (+966)',
-                                              controller:
-                                                  _emergencyPhoneController,
-                                              hint: '55 998 8776',
-                                              errorText: _emergencyPhoneError,
-                                              onChanged: (_) {
-                                                if (_emergencyPhoneError !=
-                                                    null) {
-                                                  setState(
-                                                    () => _emergencyPhoneError =
-                                                        null,
-                                                  );
-                                                }
-                                              },
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-
-                              const SizedBox(height: AppDimens.space24),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimens.space24,
-                    vertical: 14,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    border: Border(
-                      top: BorderSide(
-                        color: AppColors.slateBorder,
-                        width: AppDimens.borderWidth,
-                      ),
-                    ),
-                  ),
-                  child: SafeArea(
-                    top: false,
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 640),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            MashwarButton(
-                              key: const ValueKey('profile_setup_save_btn'),
-                              text: widget.isNewRegistration
-                                  ? (isAr
-                                      ? 'حفظ بياناتي والمتابعة'
-                                      : 'Save My Data & Continue')
-                                  : (isAr ? 'متابعة' : 'Continue'),
-                              isLoading: _isSaving,
-                              onPressed: () => _handleSave(isAr),
                             ),
-                            if (showSkipBtn) ...[
-                              const SizedBox(height: 6),
-                              TextButton(
-                                key: const ValueKey('profile_setup_skip_btn'),
-                                onPressed: _isSaving
-                                    ? null
-                                    : () {
-                                        Navigator.of(context).pushAndRemoveUntil(
-                                          MashwarPageRoute(
-                                            builder: (_) =>
-                                                const MainNavShell(),
-                                          ),
-                                          (route) => false,
-                                        );
-                                      },
-                                child: Text(
-                                  isAr
-                                      ? 'تخطي الآن والدخول للتطبيق'
-                                      : 'Skip for now & enter app',
-                                  style: AppTypography.label(
-                                    color: AppColors.textSecondary,
-                                  ).copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            ],
                           ],
                         ),
                       ),
                     ),
                   ),
                 ),
-              ],
-            );
+              ),
+            ),
 
-            return MashwarOnboardingShell(
-              isAr: isAr,
-              maxFormWidth: 640,
-              scrollable: false,
-              showcaseBadge: isAr ? 'ملفك الشخصي' : 'Your Profile',
-              showcaseTitle: isAr
-                  ? 'أكمل ملفك الشخصي لتجربة تنقل سلسة'
-                  : 'Complete your profile for seamless journeys',
-              showcaseSubtitle: isAr
-                  ? 'اختر منطقتك ورقم تواصلك ليظهر لك أقرب المسافرين والخدمات في الرياض وجدة والدمام والخبر.'
-                  : 'Complete your region and contact details so travelers & services match you faster.',
-              child: formBody,
-            );
-          },
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 14,
+              ),
+              decoration: BoxDecoration(
+                color: cardColor,
+                border: Border(
+                  top: BorderSide(
+                    color: cardBorder,
+                    width: AppDimens.borderWidth,
+                  ),
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: MashwarButton(
+                            key: const ValueKey('profile_setup_save_btn'),
+                            height: 52,
+                            text: widget.isNewRegistration
+                                ? (isAr
+                                    ? 'حفظ بياناتي والمتابعة'
+                                    : 'Save My Data & Continue')
+                                : (isAr ? 'متابعة' : 'Continue'),
+                            isLoading: _isSaving,
+                            onPressed: () => _handleSave(isAr),
+                          ),
+                        ),
+                        if (showSkipBtn) ...[
+                          const SizedBox(height: 6),
+                          TextButton(
+                            key: const ValueKey('profile_setup_skip_btn'),
+                            onPressed: _isSaving
+                                ? null
+                                : () {
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MashwarPageRoute(
+                                        builder: (_) => const MainNavShell(),
+                                      ),
+                                      (route) => false,
+                                    );
+                                  },
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                isAr
+                                    ? 'تخطي الآن والدخول للتطبيق'
+                                    : 'Skip for now & enter app',
+                                style: AppTypography.label(
+                                  color: secondaryText,
+                                ).copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _buildStepIndicator({
+    required int currentStep,
+    required int totalSteps,
+    required String stepTitle,
+    required bool isAr,
+    required bool isDark,
+    required Color primaryText,
+    required Color secondaryText,
+  }) {
+    final trackColor =
+        isDark ? Colors.white.withValues(alpha: 0.12) : const Color(0xFFE7EEF6);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  stepTitle,
+                  style: AppTypography.label(color: primaryText).copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              isAr
+                  ? 'الخطوة $currentStep من $totalSteps'
+                  : 'Step $currentStep of $totalSteps',
+              style: AppTypography.label(color: secondaryText).copyWith(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: List.generate(totalSteps, (index) {
+            final isActive = index < currentStep;
+            return Expanded(
+              child: Container(
+                height: 4,
+                margin: EdgeInsetsDirectional.only(
+                  end: index < totalSteps - 1 ? 6 : 0,
+                ),
+                decoration: BoxDecoration(
+                  color: isActive ? _warmGold : trackColor,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 
@@ -1022,18 +1161,24 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     required String label,
     required TextEditingController controller,
     required String hint,
+    required bool isDark,
+    required Color primaryText,
+    required Color secondaryText,
     String? errorText,
     String? helperText,
     ValueChanged<String>? onChanged,
   }) {
     final bool hasError = errorText != null && errorText.isNotEmpty;
+    final borderColor =
+        isDark ? Colors.white.withValues(alpha: 0.14) : _softBorder;
+    final focusedColor = isDark ? _warmGold : _deepNavy;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: AppTypography.label(color: AppColors.navy),
+          style: AppTypography.label(color: primaryText),
         ),
         const SizedBox(height: 6),
         Directionality(
@@ -1043,29 +1188,30 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             controller: controller,
             keyboardType: TextInputType.phone,
             onChanged: onChanged,
-            style: AppTypography.body(color: AppColors.navy),
+            style: AppTypography.body(color: primaryText),
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: AppTypography.bodySecondary(
-                color: AppColors.textSecondary.withValues(alpha: 0.65),
+                color: secondaryText.withValues(alpha: 0.65),
               ),
               prefixIcon: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.slateBg,
-                  borderRadius: BorderRadius.circular(8),
+                  color: isDark ? _cardDark : Colors.white,
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: AppColors.slateBorder,
+                    color: borderColor,
                     width: AppDimens.borderWidth,
                   ),
                 ),
                 child: Text(
                   '+966',
-                  style: AppTypography.label(color: const Color(0xFF006C35))
-                      .copyWith(
-                    fontWeight: FontWeight.w700,
+                  style: AppTypography.label(
+                    color: isDark ? _warmGold : const Color(0xFF006C35),
+                  ).copyWith(
+                    fontWeight: FontWeight.w800,
                     fontSize: 13,
                   ),
                 ),
@@ -1073,34 +1219,34 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               prefixIconConstraints:
                   const BoxConstraints(minWidth: 0, minHeight: 0),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: isDark ? _inputFillDark : _inputFillLight,
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 13,
+                horizontal: 16,
+                vertical: 15,
               ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppDimens.radiusField),
+                borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide(
-                  color: hasError ? AppColors.danger : AppColors.slateBorder,
+                  color: hasError ? AppColors.danger : borderColor,
                   width: hasError
                       ? AppDimens.borderWidthError
                       : AppDimens.borderWidth,
                 ),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppDimens.radiusField),
+                borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide(
-                  color: hasError ? AppColors.danger : AppColors.slateBorder,
+                  color: hasError ? AppColors.danger : borderColor,
                   width: hasError
                       ? AppDimens.borderWidthError
                       : AppDimens.borderWidth,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppDimens.radiusField),
+                borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide(
-                  color: hasError ? AppColors.danger : AppColors.navy,
+                  color: hasError ? AppColors.danger : focusedColor,
                   width: AppDimens.borderWidthFocused,
                 ),
               ),
@@ -1117,7 +1263,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           const SizedBox(height: 4),
           Text(
             helperText,
-            style: AppTypography.bodySmall(),
+            style: AppTypography.bodySmall(color: secondaryText),
           ),
         ],
       ],
@@ -1128,6 +1274,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     Key? fieldKey,
     required String label,
     required TextEditingController controller,
+    required bool isDark,
+    required Color primaryText,
+    required Color secondaryText,
     String? hint,
     String? errorText,
     String? helperText,
@@ -1136,47 +1285,50 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     ValueChanged<String>? onChanged,
   }) {
     final bool hasError = errorText != null && errorText.isNotEmpty;
+    final borderColor =
+        isDark ? Colors.white.withValues(alpha: 0.14) : _softBorder;
+    final focusedColor = isDark ? _warmGold : _deepNavy;
 
     final field = TextField(
       key: fieldKey,
       controller: controller,
       keyboardType: keyboardType,
       onChanged: onChanged,
-      style: AppTypography.body(color: AppColors.navy),
+      style: AppTypography.body(color: primaryText),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: AppTypography.bodySecondary(
-          color: AppColors.textSecondary.withValues(alpha: 0.65),
+          color: secondaryText.withValues(alpha: 0.65),
         ),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: isDark ? _inputFillDark : _inputFillLight,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 13,
+          horizontal: 16,
+          vertical: 15,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusField),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
-            color: hasError ? AppColors.danger : AppColors.slateBorder,
+            color: hasError ? AppColors.danger : borderColor,
             width: hasError
                 ? AppDimens.borderWidthError
                 : AppDimens.borderWidth,
           ),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusField),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
-            color: hasError ? AppColors.danger : AppColors.slateBorder,
+            color: hasError ? AppColors.danger : borderColor,
             width: hasError
                 ? AppDimens.borderWidthError
                 : AppDimens.borderWidth,
           ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusField),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
-            color: hasError ? AppColors.danger : AppColors.navy,
+            color: hasError ? AppColors.danger : focusedColor,
             width: AppDimens.borderWidthFocused,
           ),
         ),
@@ -1188,7 +1340,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       children: [
         Text(
           label,
-          style: AppTypography.label(color: AppColors.navy),
+          style: AppTypography.label(color: primaryText),
         ),
         const SizedBox(height: 6),
         if (forceLtr)
@@ -1205,7 +1357,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           const SizedBox(height: 4),
           Text(
             helperText,
-            style: AppTypography.bodySmall(),
+            style: AppTypography.bodySmall(color: secondaryText),
           ),
         ],
       ],
@@ -1215,35 +1367,49 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Widget _buildGenderPill({
     required String label,
     required bool isSelected,
+    required bool isDark,
     required VoidCallback onTap,
   }) {
+    final activeBg = isDark ? const Color(0xFF1A3A5C) : _deepNavy;
+    final inactiveBg = isDark ? _inputFillDark : _inputFillLight;
+    final inactiveBorder =
+        isDark ? Colors.white.withValues(alpha: 0.14) : _softBorder;
+    final inactiveText = isDark ? Colors.white70 : _deepNavy;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
+        borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           constraints:
               const BoxConstraints(minHeight: AppDimens.minTouchTarget),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.navy : Colors.white,
-            borderRadius: BorderRadius.circular(AppDimens.radiusField),
+            color: isSelected ? activeBg : inactiveBg,
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isSelected ? AppColors.navy : AppColors.slateBorder,
-              width: AppDimens.borderWidth,
+              color: isSelected
+                  ? (isDark ? _warmGold : _deepNavy)
+                  : inactiveBorder,
+              width: isSelected ? 1.4 : AppDimens.borderWidth,
             ),
           ),
           child: Center(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: AppTypography.label(
-                color: isSelected ? Colors.white : AppColors.navy,
-              ).copyWith(fontSize: 13),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: AppTypography.label(
+                  color: isSelected ? Colors.white : inactiveText,
+                ).copyWith(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                ),
+              ),
             ),
           ),
         ),
