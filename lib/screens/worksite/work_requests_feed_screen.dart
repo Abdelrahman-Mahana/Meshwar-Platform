@@ -1542,12 +1542,16 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                                   color: isDark ? _kFeedGold : _kFeedNavy,
                                 ),
                                 const SizedBox(width: 3),
-                                Text(
-                                  areaLabel,
-                                  style: AppTypography.label(color: textPrimary)
-                                      .copyWith(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
+                                Flexible(
+                                  child: Text(
+                                    areaLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.label(color: textPrimary)
+                                        .copyWith(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1674,11 +1678,15 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       color: textSecondary,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      _formatDeadline(req, isAr),
-                      style: AppTypography.label(color: textSecondary).copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        _formatDeadline(req, isAr),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.label(color: textSecondary).copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
