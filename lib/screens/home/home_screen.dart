@@ -36,6 +36,7 @@ import '../../state/worksite_provider.dart';
 import '../account/account_extra_screens.dart';
 import '../auth/id_verification_screen.dart';
 import '../board/make_offer_sheet.dart';
+import '../board/post_ad_screen.dart';
 import '../driver/driver_onboarding_screens.dart';
 import '../driver/driver_rides_management_screens.dart';
 import '../driver/publish_ride_screen.dart';
@@ -657,7 +658,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                             // 3. PROGRESSIVE DISCLOSURE WORKSPACE:
                             //    - When user selects one of the 3 services -> show tailored Route/CTA + Service Details
-                            //    - When none selected yet -> show Quick Corridors, Overview, My Orders/Trips, Animated Posters & Platform Trust
+                            //    - When none selected yet -> show Provider Hub (in Provide mode) or Quick Corridors (in Request mode)
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 280),
                               switchInCurve: Curves.easeOutCubic,
@@ -727,12 +728,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                       duration: const Duration(milliseconds: 280),
                                       offsetY: 10,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          if (_isProvideMode)
-                                            _buildProviderHub(
+                                      child: _isProvideMode
+                                          ? _buildProviderHub(
                                               context: context,
                                               auth: auth,
                                               rides: rides,
@@ -747,79 +744,96 @@ class _HomeScreenState extends State<HomeScreen> {
                                               isWide: isWide,
                                               isUltraCompact: isUltraCompact,
                                             )
-                                          else ...[
-                                            // 3.0 Quick 1-Tap Saudi Corridors Strip
-                                            _buildOverviewQuickCorridorsSection(
+                                          : _buildOverviewQuickCorridorsSection(
                                               context: context,
                                               rides: rides,
                                               board: board,
                                               isAr: isAr,
                                             ),
-                                            const SizedBox(height: 18),
-
-                                            // 3A. My Next Trip / Orders ("رحلتي القادمة")
-                                            _buildMyNextTripSection(
-                                              context: context,
-                                              rides: rides,
-                                              parcels: parcels,
-                                              myRecentSupply: myRecentSupply,
-                                              uid: uid,
-                                              isAr: isAr,
-                                              isUltraCompact: isUltraCompact,
-                                            ),
-                                            const SizedBox(height: 20),
-
-                                            // 3B. Animated Editorial Promo Posters Carousel
-                                            _buildAnimatedPromoPostersCarousel(
-                                              context: context,
-                                              activeSite: activeSite,
-                                              corridorLabel: _formatRouteLabel(
-                                                context,
-                                                corridorFrom,
-                                                previewHub,
-                                                isAr,
-                                              ),
-                                              isAr: isAr,
-                                              isWide: isWide,
-                                              isUltraCompact: isUltraCompact,
-                                            ),
-                                            const SizedBox(height: 18),
-
-                                            // 3C. Platform Trust & How MASHWAR Works Overview
-                                            _buildPlatformOverviewCard(
-                                              isAr: isAr,
-                                              isWide: isWide,
-                                              isUltraCompact: isUltraCompact,
-                                            ),
-                                            const SizedBox(height: 14),
-
-                                            // 3D. Subtle "مشوارك فرصة" Mint-Teal Card
-                                            _buildOpportunityBanner(
-                                              isAr: isAr,
-                                              isUltraCompact: isUltraCompact,
-                                            ),
-
-                                            // 3E. Compact Dismissible Onboarding Strip (only if signed in & incomplete)
-                                            if (showOnboardingChecklist) ...[
-                                              const SizedBox(height: 14),
-                                              _buildCompactOnboardingStrip(
-                                                context: context,
-                                                hasPhone: hasPhone,
-                                                hasGovernorate: hasGovernorate,
-                                                hasEmergencyContact:
-                                                    hasEmergencyContact,
-                                                hasIdSubmitted: hasIdSubmitted,
-                                                completedSteps:
-                                                    completedSetupSteps,
-                                                isAr: isAr,
-                                                isUltraCompact: isUltraCompact,
-                                              ),
-                                            ],
-                                          ],
-                                        ],
-                                      ),
                                     ),
                             ),
+
+                            // 4. ALWAYS-VISIBLE PERSISTENT BOTTOM SECTIONS (BOTH REQUEST & PROVIDER MODES)
+                            const SizedBox(height: 18),
+
+                            // 4A. Quick Tools Strip ("خدمات سريعة")
+                            _buildQuickToolsStrip(
+                              context: context,
+                              parcels: parcels,
+                              activeSite: activeSite,
+                              isAr: isAr,
+                              isUltraCompact: isUltraCompact,
+                            ),
+                            const SizedBox(height: 18),
+
+                            // 4B. My Next Trip / Orders ("رحلتي القادمة")
+                            _buildMyNextTripSection(
+                              context: context,
+                              rides: rides,
+                              parcels: parcels,
+                              myRecentSupply: myRecentSupply,
+                              uid: uid,
+                              isAr: isAr,
+                              isUltraCompact: isUltraCompact,
+                            ),
+                            const SizedBox(height: 20),
+
+                            // 4C. Live Community Ads Carousel ("أحدث إعلانات مشوار")
+                            _buildLiveCommunityAdsSection(
+                              context: context,
+                              board: board,
+                              rides: rides,
+                              worksite: worksite,
+                              uid: uid,
+                              isAr: isAr,
+                              isUltraCompact: isUltraCompact,
+                            ),
+                            const SizedBox(height: 20),
+
+                            // 4D. Executive Discover MASHWAR Posters ("اكتشف مشوار")
+                            _buildAnimatedPromoPostersCarousel(
+                              context: context,
+                              activeSite: activeSite,
+                              corridorLabel: _formatRouteLabel(
+                                context,
+                                corridorFrom,
+                                previewHub,
+                                isAr,
+                              ),
+                              isAr: isAr,
+                              isWide: isWide,
+                              isUltraCompact: isUltraCompact,
+                            ),
+                            const SizedBox(height: 18),
+
+                            // 4E. Platform Trust & How MASHWAR Works Overview
+                            _buildPlatformOverviewCard(
+                              isAr: isAr,
+                              isWide: isWide,
+                              isUltraCompact: isUltraCompact,
+                            ),
+                            const SizedBox(height: 14),
+
+                            // 4F. Subtle "مشوارك فرصة" Mint-Teal Card
+                            _buildOpportunityBanner(
+                              isAr: isAr,
+                              isUltraCompact: isUltraCompact,
+                            ),
+
+                            // 4G. Compact Dismissible Onboarding Strip (only if signed in & incomplete)
+                            if (showOnboardingChecklist) ...[
+                              const SizedBox(height: 14),
+                              _buildCompactOnboardingStrip(
+                                context: context,
+                                hasPhone: hasPhone,
+                                hasGovernorate: hasGovernorate,
+                                hasEmergencyContact: hasEmergencyContact,
+                                hasIdSubmitted: hasIdSubmitted,
+                                completedSteps: completedSetupSteps,
+                                isAr: isAr,
+                                isUltraCompact: isUltraCompact,
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -835,7 +849,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ===========================================================================
-  // 1. FULL-BLEED CINEMATIC RIYADH TWILIGHT HERO + AMBIENT ROUTE ARC & ARCH
+  // 1. FULL-BLEED CRISP RIYADH TWILIGHT HERO (STATIC, CLEAN, ZERO OVERLAY ANIMATION)
   // ===========================================================================
 
   Widget _buildObsidianNavyHero({
@@ -882,20 +896,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   end: Alignment.bottomCenter,
                   stops: const [0.0, 0.30, 0.62, 1.0],
                   colors: [
-                    _heroTopBg.withValues(alpha: 0.76),
-                    _heroTopBg.withValues(alpha: 0.22),
-                    _heroTopBg.withValues(alpha: 0.68),
-                    _heroTopBg.withValues(alpha: 0.96),
+                    _heroTopBg.withValues(alpha: 0.72),
+                    _heroTopBg.withValues(alpha: 0.18),
+                    _heroTopBg.withValues(alpha: 0.64),
+                    _heroTopBg.withValues(alpha: 0.94),
                   ],
                 ),
               ),
-            ),
-          ),
-
-          // Ambient animated route-arc + pulsing golden pin (guarded for widget tests)
-          const Positioned.fill(
-            child: IgnorePointer(
-              child: _HeroAmbientRouteOverlay(),
             ),
           ),
 
@@ -976,9 +983,13 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const MashwarLivePulseDot(
-                                    color: _amberPrimary,
-                                    size: 6.5,
+                                  Container(
+                                    width: 6.5,
+                                    height: 6.5,
+                                    decoration: const BoxDecoration(
+                                      color: _amberPrimary,
+                                      shape: BoxShape.circle,
+                                    ),
                                   ),
                                   const SizedBox(width: 5),
                                   Flexible(
@@ -2264,6 +2275,686 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ===========================================================================
+  // 4A. QUICK TOOLS STRIP ("خدمات سريعة")
+  // ===========================================================================
+
+  Widget _buildQuickToolsStrip({
+    required BuildContext context,
+    required ParcelsProvider parcels,
+    required SavedWorksite? activeSite,
+    required bool isAr,
+    required bool isUltraCompact,
+  }) {
+    final tools = <({
+      Key key,
+      IconData icon,
+      Color iconColor,
+      Color iconBg,
+      String title,
+      String subtitle,
+      VoidCallback onTap,
+    })>[
+      (
+        key: const ValueKey('home_quick_tool_track_parcel'),
+        icon: Icons.qr_code_scanner_rounded,
+        iconColor: _amberIcon,
+        iconBg: AppTheme.gulfAmberSurface,
+        title: isAr ? 'تتبع طرد بالكود' : 'Track Parcel',
+        subtitle: isAr ? 'برقم أو كود الطرد' : 'By code or ID',
+        onTap: () => _showTrackParcelByCodeDialog(
+          context: context,
+          parcels: parcels,
+          isAr: isAr,
+        ),
+      ),
+      (
+        key: const ValueKey('home_quick_tool_post_ad'),
+        icon: Icons.campaign_rounded,
+        iconColor: _inkDark,
+        iconBg: const Color(0xFFEAF2FB),
+        title: isAr ? 'انشر إعلانك' : 'Post an Ad',
+        subtitle: isAr ? 'رحلة أو طرد أو طلب' : 'Ride, parcel or task',
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => PostAdScreen(initialIsOffer: _isProvideMode),
+            ),
+          );
+        },
+      ),
+      (
+        key: const ValueKey('home_quick_tool_order_supply'),
+        icon: Icons.local_shipping_outlined,
+        iconColor: _saudiEmerald,
+        iconBg: _saudiEmeraldSoft,
+        title: isAr ? 'اطلب توريد' : 'Order Supply',
+        subtitle: isAr ? 'شراء وتوصيل فوري' : 'Instant site supply',
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => CreateWorkRequestScreen(
+                initialSavedWorksite: activeSite,
+              ),
+            ),
+          );
+        },
+      ),
+    ];
+
+    return Column(
+      key: const ValueKey('home_quick_tools_strip'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Icon(
+              Icons.bolt_rounded,
+              size: 17,
+              color: _amberIcon,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                isAr ? 'خدمات سريعة' : 'Quick Tools',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.title(color: _inkDark).copyWith(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < tools.length; i++) ...[
+                Expanded(
+                  child: MashwarPressable(
+                    key: tools[i].key,
+                    borderRadius: BorderRadius.circular(20),
+                    pressedScale: 0.96,
+                    onTap: tools[i].onTap,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isUltraCompact ? 6 : 10,
+                        vertical: isUltraCompact ? 11 : 13,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: _cardBorder),
+                        boxShadow: _softCardShadow,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: isUltraCompact ? 36 : 40,
+                            height: isUltraCompact ? 36 : 40,
+                            decoration: BoxDecoration(
+                              color: tools[i].iconBg,
+                              borderRadius: BorderRadius.circular(13),
+                              border: Border.all(
+                                color: tools[i].iconColor.withValues(alpha: 0.16),
+                              ),
+                            ),
+                            child: Icon(
+                              tools[i].icon,
+                              size: isUltraCompact ? 18 : 20,
+                              color: tools[i].iconColor,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              tools[i].title,
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              style: AppTypography.body(color: _inkDark)
+                                  .copyWith(
+                                fontSize: isUltraCompact ? 11 : 12.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              tools[i].subtitle,
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              style: AppTypography.label(color: _mutedSlate)
+                                  .copyWith(
+                                fontSize: isUltraCompact ? 9.5 : 10.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                if (i < tools.length - 1)
+                  SizedBox(width: isUltraCompact ? 7 : 10),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _showTrackParcelByCodeDialog({
+    required BuildContext context,
+    required ParcelsProvider parcels,
+    required bool isAr,
+  }) async {
+    final controller = TextEditingController();
+    String? errorMsg;
+
+    final allParcels = <ParcelModel>[
+      ...parcels.parcels,
+      ...parcels.openParcels.where(
+        (op) => !parcels.parcels.any((p) => p.id == op.id),
+      ),
+    ];
+
+    final matched = await showDialog<ParcelModel>(
+      context: context,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            void attemptTrack() {
+              final raw = controller.text.trim().toLowerCase();
+              if (raw.isEmpty) {
+                setDialogState(() {
+                  errorMsg = isAr
+                      ? 'يرجى إدخال كود الطرد أو رقم التتبع'
+                      : 'Please enter a parcel code or tracking ID';
+                });
+                return;
+              }
+              ParcelModel? hit;
+              for (final p in allParcels) {
+                if (p.id.toLowerCase() == raw ||
+                    p.id.toLowerCase().contains(raw) ||
+                    p.pickupOtp.toLowerCase() == raw ||
+                    (p.deliveryOtp?.toLowerCase() == raw)) {
+                  hit = p;
+                  break;
+                }
+              }
+              if (hit != null) {
+                Navigator.of(dialogCtx).pop(hit);
+              } else {
+                setDialogState(() {
+                  errorMsg = isAr
+                      ? 'لم يتم العثور على طرد بهذا الكود حالياً'
+                      : 'No parcel found matching this code';
+                });
+              }
+            }
+
+            return AlertDialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: const BorderSide(color: _cardBorder),
+              ),
+              title: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AppTheme.gulfAmberSurface,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(
+                      Icons.qr_code_scanner_rounded,
+                      color: _amberIcon,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        isAr ? 'تتبع طرد بالكود' : 'Track Parcel by Code',
+                        style: AppTypography.title(color: _inkDark).copyWith(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    isAr
+                        ? 'أدخل رقم الطرد أو رمز التحقق OTP لعرض حالته المباشرة'
+                        : 'Enter your parcel ID or OTP code to view live tracking',
+                    style: AppTypography.bodySmall(color: _mutedSlate).copyWith(
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    key: const ValueKey('home_track_parcel_code_input'),
+                    controller: controller,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => attemptTrack(),
+                    decoration: InputDecoration(
+                      hintText: isAr ? 'مثال: p_101 أو 4821' : 'e.g. p_101 or 4821',
+                      filled: true,
+                      fillColor: _subtleSurface,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: _cardBorder),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: _cardBorder),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                          color: _inkDark,
+                          width: 1.4,
+                        ),
+                      ),
+                      errorText: errorMsg,
+                    ),
+                  ),
+                  if (allParcels.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      isAr ? 'أو اختر من الطرود النشطة:' : 'Or pick an active parcel:',
+                      style: AppTypography.label(color: _mutedSlate).copyWith(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: allParcels.take(3).map((p) {
+                        return ActionChip(
+                          backgroundColor: _subtleSurface,
+                          side: const BorderSide(color: _cardBorder),
+                          label: Text(
+                            p.id,
+                            style: AppTypography.label(color: _inkDark)
+                                .copyWith(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          onPressed: () => Navigator.of(dialogCtx).pop(p),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogCtx).pop(),
+                  child: Text(
+                    isAr ? 'إلغاء' : 'Cancel',
+                    style: AppTypography.label(color: _mutedSlate).copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _inkDark,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: attemptTrack,
+                  child: Text(
+                    isAr ? 'تتبع الآن' : 'Track Now',
+                    style: AppTypography.label(color: Colors.white).copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    controller.dispose();
+    if (matched != null && mounted) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ParcelTrackingScreen(parcel: matched),
+        ),
+      );
+    }
+  }
+
+  // ===========================================================================
+  // 4C. LIVE COMMUNITY ADS CAROUSEL ("أحدث إعلانات مشوار")
+  // ===========================================================================
+
+  Widget _buildLiveCommunityAdsSection({
+    required BuildContext context,
+    required BoardProvider board,
+    required RidesProvider rides,
+    required WorksiteProvider worksite,
+    required String? uid,
+    required bool isAr,
+    required bool isUltraCompact,
+  }) {
+    final openBoardAds = board.filteredAds
+        .where((ad) => ad.isOpenForOffers)
+        .toList();
+    final fallbackBoardAds = openBoardAds.isNotEmpty
+        ? openBoardAds
+        : board.allAds.where((ad) => ad.isOpenForOffers).toList();
+    final visibleAds = fallbackBoardAds.take(6).toList();
+
+    final cardWidth = isUltraCompact ? 246.0 : 272.0;
+    final cardHeight = isUltraCompact ? 166.0 : 174.0;
+
+    return Column(
+      key: const ValueKey('home_live_community_ads_section'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildSectionHeaderRow(
+          title: isAr ? 'أحدث إعلانات مشوار' : 'Latest MASHWAR Ads',
+          actionLabel: isAr ? 'عرض الكل' : 'View All',
+          actionKey: const ValueKey('home_live_ads_view_all_btn'),
+          onActionTap: () => _openExploreDestination(context),
+        ),
+        const SizedBox(height: 10),
+        if (visibleAds.isEmpty)
+          _buildMinimalEmptyDiscoveryCard(
+            icon: Icons.campaign_outlined,
+            title: isAr
+                ? 'لا توجد إعلانات مجتمعية مفتوحة حالياً'
+                : 'No open community ads right now',
+            subtitle: isAr
+                ? 'انشر إعلانك الأول للرحلات أو الطرود أو التوريد ليصل للجميع'
+                : 'Publish your first ride, parcel, or supply ad for the community',
+            actionLabel: isAr ? 'انشر إعلانك' : 'Post Ad',
+            onAction: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PostAdScreen(initialIsOffer: _isProvideMode),
+                ),
+              );
+            },
+          )
+        else
+          SizedBox(
+            height: cardHeight,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: visibleAds.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                return SizedBox(
+                  width: cardWidth,
+                  child: _buildCommunityAdCard(
+                    context: context,
+                    ad: visibleAds[index],
+                    uid: uid,
+                    isAr: isAr,
+                    isUltraCompact: isUltraCompact,
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildCommunityAdCard({
+    required BuildContext context,
+    required BoardAdModel ad,
+    required String? uid,
+    required bool isAr,
+    required bool isUltraCompact,
+  }) {
+    final bool isParcel = ad.type == BoardAdType.parcelRequest;
+    final bool isSupply = ad.type == BoardAdType.goodsDelivery ||
+        ad.type == BoardAdType.errandService;
+    final Color badgeBg = isParcel
+        ? AppTheme.gulfAmberSurface
+        : (isSupply ? _saudiEmeraldSoft : _tealSoftBg);
+    final Color badgeFg = isParcel
+        ? _amberIcon
+        : (isSupply ? _saudiEmerald : _tealDeepText);
+    final IconData badgeIcon = isParcel
+        ? Icons.inventory_2_outlined
+        : (isSupply
+            ? Icons.shopping_bag_outlined
+            : Icons.directions_car_outlined);
+
+    final routeLabel = _formatRouteLabel(context, ad.fromCity, ad.toCity, isAr);
+    final canMakeOffer = !ad.isOfferCard && !ad.isOwnedBy(uid);
+
+    void onTapCard() {
+      if (canMakeOffer) {
+        showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (_) => MakeOfferSheet(ad: ad),
+        );
+      } else {
+        _openExploreDestination(context);
+      }
+    }
+
+    return MashwarPressable(
+      key: ValueKey('home_live_ad_card_${ad.id}'),
+      borderRadius: BorderRadius.circular(20),
+      pressedScale: 0.98,
+      onTap: onTapCard,
+      child: Container(
+        padding: EdgeInsets.all(isUltraCompact ? 12 : 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: _cardBorder),
+          boxShadow: _softCardShadow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Row 1: Category Badge + SAR Price
+            Row(
+              children: [
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: badgeBg,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(badgeIcon, size: 13, color: badgeFg),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              ad.typeTitle(isAr),
+                              maxLines: 1,
+                              style: AppTypography.label(color: badgeFg)
+                                  .copyWith(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _inkDark,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      isAr
+                          ? '${ad.priceOrBudget} ر.س'
+                          : '${ad.priceOrBudget} SAR',
+                      maxLines: 1,
+                      style: AppTypography.label(color: _amberTop).copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 9),
+
+            // Row 2: Route Title
+            Text(
+              routeLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.title(color: _inkDark).copyWith(
+                fontSize: isUltraCompact ? 13.5 : 14.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 3),
+
+            // Row 3: Description
+            Expanded(
+              child: Text(
+                ad.description.trim().isNotEmpty ? ad.description.trim() : ad.timeText,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodySmall(color: _mutedSlate).copyWith(
+                  fontSize: 11.5,
+                  height: 1.32,
+                ),
+              ),
+            ),
+
+            const Divider(height: 12, thickness: 1, color: _cardBorder),
+
+            // Row 4: Author + CTA
+            Row(
+              children: [
+                MashwarUserAvatar(
+                  avatarUrl: null,
+                  fullName: ad.authorName,
+                  size: 24,
+                  borderWidth: 1,
+                  borderColor: _cardBorder,
+                  autoCommunityPortrait: true,
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          ad.authorName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.label(color: _inkDark).copyWith(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (ad.isVerified) ...[
+                        const SizedBox(width: 3),
+                        const Icon(
+                          Icons.verified_rounded,
+                          size: 13,
+                          color: _tealAccent,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: canMakeOffer ? _amberPrimary : _subtleSurface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: canMakeOffer
+                        ? null
+                        : Border.all(color: _cardBorder),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      canMakeOffer
+                          ? (isAr ? 'قدّم عرضك' : 'Make Offer')
+                          : (isAr ? 'التفاصيل' : 'Details'),
+                      maxLines: 1,
+                      style: AppTypography.label(color: _inkDark).copyWith(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ===========================================================================
   // 3A. REQUEST MODE — MY NEXT TRIP ("رحلتي القادمة")
   // ===========================================================================
 
@@ -3230,6 +3921,7 @@ class _HomeScreenState extends State<HomeScreen> {
       String id,
       String imageAsset,
       String badge,
+      String regionTag,
       String title,
       String subtitle,
       String ctaLabel,
@@ -3238,14 +3930,15 @@ class _HomeScreenState extends State<HomeScreen> {
     })>[
       (
         id: 'shared_trips',
-        imageAsset: 'assets/images/pillar_shared_trips.jpg',
+        imageAsset: 'assets/images/saudi_skyline_hero.jpg',
         badge: isAr ? 'مشوار يومي أذكى' : 'Smarter Commutes',
+        regionTag: isAr ? 'الرياض · جدة · الدمام' : 'Riyadh · Jeddah · Dammam',
         title: isAr
             ? 'شارك مشوارك اليومي في السعودية'
             : 'Share Your Daily Saudi Commute',
         subtitle: isAr
-            ? 'تنقّل بين الرياض وجدة والدمام والخبر بتكلفة أقل مع مسافرين موثقين على نفس طريقك'
-            : 'Travel between Riyadh, Jeddah, Dammam & Khobar for less with verified commuters',
+            ? 'تنقّل بين مدن المملكة بتكلفة أقل مع مسافرين موثقين على نفس طريقك'
+            : 'Travel between Saudi cities for less with verified commuters',
         ctaLabel: isAr ? 'استكشف الرحلات' : 'Explore Rides',
         accent: _saudiEmerald,
         onTap: () {
@@ -3260,6 +3953,7 @@ class _HomeScreenState extends State<HomeScreen> {
         id: 'route_parcels',
         imageAsset: 'assets/images/pillar_route_parcels.jpg',
         badge: isAr ? 'توصيل نفس اليوم' : 'Same-Day Delivery',
+        regionTag: isAr ? 'توثيق OTP مزدوج' : 'Dual OTP Security',
         title: isAr
             ? 'أرسل طردك مع مسافر على الطريق'
             : 'Send Parcels Along Active Routes',
@@ -3278,6 +3972,7 @@ class _HomeScreenState extends State<HomeScreen> {
         id: 'smart_supply',
         imageAsset: 'assets/images/pillar_smart_supply.jpg',
         badge: isAr ? 'توريد ومهام فورية' : 'On-Demand Supply',
+        regionTag: isAr ? 'مواقع ومتاجر المملكة' : 'Sites & Stores KSA',
         title: isAr
             ? 'توريد ذكي لموقعك خلال دقائق'
             : 'Smart Supply to Your Door or Site',
@@ -3300,6 +3995,7 @@ class _HomeScreenState extends State<HomeScreen> {
         id: 'driver_earnings',
         imageAsset: 'assets/images/driver_promo.jpg',
         badge: isAr ? 'حاسبة أرباح الكابتن' : 'Captain Earnings',
+        regionTag: isAr ? 'دخل إضافي بالريال' : 'Extra SAR Income',
         title: isAr
             ? 'حوّل مشوارك اليومي إلى دخل إضافي'
             : 'Turn Your Daily Drive Into Income',
@@ -3325,6 +4021,7 @@ class _HomeScreenState extends State<HomeScreen> {
         id: 'verified_trust',
         imageAsset: 'assets/images/escrow_trust_shield.jpg',
         badge: isAr ? 'أمان وموثوقية' : 'Verified Trust',
+        regionTag: isAr ? 'توثيق الهوية الوطنية' : 'National ID KYC',
         title: isAr
             ? 'توثيق حقيقي وحماية في كل خطوة'
             : 'Manual KYC & Protected Handoffs',
@@ -3341,7 +4038,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ];
 
-    final posterHeight = isWide ? 210.0 : (isUltraCompact ? 168.0 : 186.0);
+    final posterHeight = isWide ? 222.0 : (isUltraCompact ? 182.0 : 200.0);
 
     return Column(
       key: const ValueKey('home_promo_posters_carousel'),
@@ -3351,22 +4048,42 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(
-                isAr ? 'اكتشف مشوار' : 'Discover MASHWAR',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.title(color: _inkDark).copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.explore_outlined,
+                    size: 18,
+                    color: _inkDark,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      isAr ? 'اكتشف مشوار' : 'Discover MASHWAR',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.title(color: _inkDark).copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              '${_activePromoPage + 1} / ${posters.length}',
-              style: AppTypography.label(color: _mutedSlate).copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(color: _cardBorder),
+              ),
+              child: Text(
+                '${_activePromoPage + 1} / ${posters.length}',
+                style: AppTypography.label(color: _inkDark).copyWith(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -3394,129 +4111,210 @@ class _HomeScreenState extends State<HomeScreen> {
                   scale: isCurrent ? 1.0 : 0.97,
                   duration: const Duration(milliseconds: 260),
                   curve: Curves.easeOutCubic,
-                  child: Material(
-                    color: _heroTopBg,
-                    borderRadius: BorderRadius.circular(20),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      key: ValueKey('home_promo_poster_${poster.id}'),
-                      onTap: poster.onTap,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset(
-                            poster.imageAsset,
-                            fit: BoxFit.cover,
-                            alignment: Alignment.center,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: _heroBottomBg,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: isCurrent
+                            ? _amberPrimary.withValues(alpha: 0.45)
+                            : _cardBorder,
+                        width: isCurrent ? 1.4 : 1.0,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _inkDark.withValues(alpha: 0.14),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: _heroTopBg,
+                      borderRadius: BorderRadius.circular(19),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        key: ValueKey('home_promo_poster_${poster.id}'),
+                        onTap: poster.onTap,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.asset(
+                              poster.imageAsset,
+                              fit: BoxFit.cover,
+                              alignment: Alignment.center,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: _heroBottomBg,
+                              ),
                             ),
-                          ),
-                          Positioned.fill(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  stops: const [0.0, 0.42, 1.0],
-                                  colors: [
-                                    _heroTopBg.withValues(alpha: 0.25),
-                                    _heroTopBg.withValues(alpha: 0.55),
-                                    _heroTopBg.withValues(alpha: 0.92),
-                                  ],
+                            Positioned.fill(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    stops: const [0.0, 0.40, 1.0],
+                                    colors: [
+                                      _heroTopBg.withValues(alpha: 0.30),
+                                      _heroTopBg.withValues(alpha: 0.62),
+                                      const Color(0xFF0A1626)
+                                          .withValues(alpha: 0.95),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.all(isUltraCompact ? 12 : 16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: poster.accent.withValues(alpha: 0.92),
-                                    borderRadius: BorderRadius.circular(99),
-                                  ),
-                                  child: Text(
-                                    poster.badge,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.label(
-                                      color: poster.accent == _amberPrimary
-                                          ? _inkDark
-                                          : Colors.white,
-                                    ).copyWith(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      poster.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.title(
-                                        color: Colors.white,
-                                      ).copyWith(
-                                        fontSize: isUltraCompact ? 15 : 17.5,
-                                        fontWeight: FontWeight.w800,
-                                        height: 1.2,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      poster.subtitle,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.bodySecondary(
-                                        color:
-                                            Colors.white.withValues(alpha: 0.86),
-                                      ).copyWith(
-                                        fontSize: isUltraCompact ? 11.5 : 12.5,
-                                        height: 1.3,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Flexible(
-                                          child: Text(
-                                            poster.ctaLabel,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.label(
-                                              color: _amberTop,
-                                            ).copyWith(
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w800,
+                            Padding(
+                              padding: EdgeInsets.all(isUltraCompact ? 12 : 16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Flexible(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: poster.accent
+                                                .withValues(alpha: 0.95),
+                                            borderRadius:
+                                                BorderRadius.circular(99),
+                                          ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              poster.badge,
+                                              maxLines: 1,
+                                              style: AppTypography.label(
+                                                color: poster.accent ==
+                                                        _amberPrimary
+                                                    ? _inkDark
+                                                    : Colors.white,
+                                              ).copyWith(
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w800,
+                                              ),
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(width: 4),
-                                        Icon(
-                                          _directionalChevron(isAr),
-                                          size: 16,
-                                          color: _amberTop,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Flexible(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 9,
+                                            vertical: 3.5,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.14),
+                                            borderRadius:
+                                                BorderRadius.circular(99),
+                                            border: Border.all(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.25),
+                                            ),
+                                          ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              poster.regionTag,
+                                              maxLines: 1,
+                                              style: AppTypography.label(
+                                                color: Colors.white,
+                                              ).copyWith(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                      ),
+                                    ],
+                                  ),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        poster.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.title(
+                                          color: Colors.white,
+                                        ).copyWith(
+                                          fontSize:
+                                              isUltraCompact ? 15 : 17.5,
+                                          fontWeight: FontWeight.w800,
+                                          height: 1.2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        poster.subtitle,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.bodySecondary(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.88),
+                                        ).copyWith(
+                                          fontSize:
+                                              isUltraCompact ? 11.5 : 12.5,
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: _amberPrimary,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Flexible(
+                                              child: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: Text(
+                                                  poster.ctaLabel,
+                                                  maxLines: 1,
+                                                  style: AppTypography.label(
+                                                    color: _inkDark,
+                                                  ).copyWith(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w800,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Icon(
+                                              _directionalChevron(isAr),
+                                              size: 15,
+                                              color: _inkDark,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -5054,136 +5852,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     );
   }
-}
-
-class _HeroAmbientRouteOverlay extends StatefulWidget {
-  const _HeroAmbientRouteOverlay();
-
-  @override
-  State<_HeroAmbientRouteOverlay> createState() =>
-      _HeroAmbientRouteOverlayState();
-}
-
-class _HeroAmbientRouteOverlayState extends State<_HeroAmbientRouteOverlay>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 5200),
-    );
-    if (mashwarShouldAnimateContinuous()) {
-      _controller.repeat();
-    } else {
-      _controller.value = 0.42;
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        return CustomPaint(
-          painter: _HeroRouteArcPainter(progress: _controller.value),
-        );
-      },
-    );
-  }
-}
-
-class _HeroRouteArcPainter extends CustomPainter {
-  const _HeroRouteArcPainter({required this.progress});
-
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) return;
-
-    final start = Offset(size.width * 0.14, size.height * 0.56);
-    final control = Offset(size.width * 0.52, size.height * 0.24);
-    final end = Offset(size.width * 0.86, size.height * 0.48);
-
-    final path = Path()
-      ..moveTo(start.dx, start.dy)
-      ..quadraticBezierTo(control.dx, control.dy, end.dx, end.dy);
-
-    // Subtle glowing route arc
-    final arcPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round
-      ..shader = LinearGradient(
-        colors: [
-          const Color(0xFF0D9488).withValues(alpha: 0.08),
-          const Color(0xFFF5A524).withValues(alpha: 0.42),
-          const Color(0xFFF5A524).withValues(alpha: 0.14),
-        ],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-    canvas.drawPath(path, arcPaint);
-
-    // Traveling golden route beacon along the quadratic bezier curve
-    final t = progress.clamp(0.0, 1.0);
-    final inv = 1.0 - t;
-    final beacon = Offset(
-      inv * inv * start.dx + 2 * inv * t * control.dx + t * t * end.dx,
-      inv * inv * start.dy + 2 * inv * t * control.dy + t * t * end.dy,
-    );
-
-    final pulse = 0.5 + 0.5 * ((t * 2.0) > 1.0 ? 2.0 - (t * 2.0) : (t * 2.0));
-
-    // Soft golden halo on traveling beacon
-    canvas.drawCircle(
-      beacon,
-      9.0 + (pulse * 5.0),
-      Paint()
-        ..color = const Color(0xFFF5A524).withValues(alpha: 0.16 * (1.0 - pulse * 0.4)),
-    );
-    canvas.drawCircle(
-      beacon,
-      3.5,
-      Paint()..color = const Color(0xFFF7B928),
-    );
-
-    // Pulsing golden destination pin
-    canvas.drawCircle(
-      end,
-      11.0 + (pulse * 6.0),
-      Paint()
-        ..color = const Color(0xFFF5A524).withValues(alpha: 0.14 * (1.0 - pulse * 0.3)),
-    );
-    canvas.drawCircle(
-      end,
-      4.5,
-      Paint()..color = const Color(0xFFF5A524),
-    );
-    canvas.drawCircle(
-      end,
-      2.0,
-      Paint()..color = Colors.white,
-    );
-
-    // Subtle emerald origin dot
-    canvas.drawCircle(
-      start,
-      4.0,
-      Paint()..color = const Color(0xFF0D9488).withValues(alpha: 0.78),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _HeroRouteArcPainter oldDelegate) =>
-      oldDelegate.progress != progress;
 }
 
 class _HeroBottomArchPainter extends CustomPainter {
