@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../../core/widgets/mashwar_data_text.dart';
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -768,9 +769,12 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
 
               // Milestone Timeline
               _buildMilestoneItem(
-                time: '${bidiIsolate(widget.ride.departureTime)} (-15 د)',
+                time:
+                    '${localizeClock(widget.ride.departureTime, isAr)} (${isAr ? "-15 د" : "-15 min"})',
                 title: isAr ? 'انطلاق السائق' : 'Driver Departure',
-                location: isAr ? '${bidiIsolate(widget.ride.fromCity)} (وسط المدينة)' : '${bidiIsolate(widget.ride.fromCity)} Center',
+                location: isAr
+                    ? '${bidiIsolate(widget.ride.fromCity)} (وسط المدينة)'
+                    : '${bidiIsolate(context.trCity(widget.ride.fromCity))} Center',
                 isHighlighted: _perspective == RoutePerspective.driver,
                 roleTag: _perspective == RoutePerspective.driver ? (isAr ? 'بداية خط السير' : 'Start Point') : null,
                 icon: Icons.trip_origin_rounded,
@@ -779,7 +783,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
               ),
 
               _buildMilestoneItem(
-                time: widget.ride.departureTime,
+                time: localizeClock(widget.ride.departureTime, isAr),
                 title: isAr ? 'نقطة ركوب الراكب' : 'Passenger Pickup Spot',
                 location: bidiIsolate(widget.ride.pickupPoint),
                 isHighlighted: _perspective == RoutePerspective.passenger,
@@ -988,12 +992,25 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                     style: AppTypography.cardMeta(color: context.mwSuccessInk),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    isAr
-                        ? 'مكان الركوب: "${bidiIsolate(widget.ride.pickupPoint)}". على بُعد 350 متر من مركز التجمع. يُرجى التواجد قبل الموعد بـ 5 دقائق.'
-                        : 'Pickup: "${bidiIsolate(widget.ride.pickupPoint)}". 350m from hub. Please arrive 5 minutes prior.',
-                    style: AppTypography.tileCaption(color: context.mwTextSecondary),
-                  ),
+                  if (isAr)
+                    Text(
+                      'مكان الركوب: "${bidiIsolate(widget.ride.pickupPoint)}". على بُعد 350 متر من مركز التجمع. يُرجى التواجد قبل الموعد بـ 5 دقائق.',
+                      style: AppTypography.tileCaption(color: context.mwTextSecondary),
+                    )
+                  else ...[
+                    // English chrome with an Arabic address: the value gets its
+                    // own right-aligned line instead of being quoted mid-sentence.
+                    MashwarDataText(
+                      widget.ride.pickupPoint,
+                      maxLines: 2,
+                      style: AppTypography.tileCaption(color: context.mwTextSecondary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '350 m from the hub. Please arrive 5 minutes prior.',
+                      style: AppTypography.tileCaption(color: context.mwTextSecondary),
+                    ),
+                  ],
                 ],
               ),
             ),

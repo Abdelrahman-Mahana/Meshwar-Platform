@@ -75,3 +75,15 @@ class MashwarDataText extends StatelessWidget {
     );
   }
 }
+
+/// A clock time in the UI locale. Seed and API times arrive with one
+/// meridiem; the screen's locale decides which one is shown, so an Arabic
+/// ص never lands inside an English date.
+String localizeClock(String raw, bool isAr) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return trimmed;
+  if (isAr) {
+    return trimmed.replaceAll('AM', 'ص').replaceAll('PM', 'م');
+  }
+  return trimmed.replaceAll('ص', 'AM').replaceAll('م', 'PM');
+}

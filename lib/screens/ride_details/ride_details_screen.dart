@@ -597,14 +597,14 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               child: MashwarRouteTimeline(
                 from: liveRide.pickupPoint,
                 to: liveRide.dropoffPoint,
-                trailingTop: liveRide.departureTime,
+                trailingTop: localizeClock(liveRide.departureTime, isAr),
               ),
             ),
             const SizedBox(height: 12),
             _buildDetailRow(
               label: isAr ? 'موعد الانطلاق' : 'Departure Schedule',
               value:
-                  '${context.trDate(liveRide.departureDate)} · ${liveRide.departureTime} (± 15 ${isAr ? "د" : "mins"})',
+                  '${context.trDate(liveRide.departureDate)} · ${localizeClock(liveRide.departureTime, isAr)} (± 15 ${isAr ? "د" : "mins"})',
             ),
             if (liveRide.stopoverCity != null &&
                 liveRide.stopoverCity!.trim().isNotEmpty) ...[
