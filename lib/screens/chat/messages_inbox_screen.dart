@@ -156,7 +156,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? _accentTeal : Colors.white,
+          color: selected ? _accentTeal : context.mwCard,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: selected ? _accentTeal : _cardBorder,
@@ -164,7 +164,8 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         ),
         child: Text(
           label,
-          style: AppTypography.label(color: selected ? Colors.white : AppColors.navy),
+          style: AppTypography.label(
+              color: selected ? Colors.white : context.mwText),
         ),
       ),
     );
@@ -200,7 +201,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
     }).toList(growable: false);
 
     return Scaffold(
-      backgroundColor: _canvasBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
         backgroundColor: context.mwCard,
         elevation: 0,
@@ -260,7 +261,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
           IconButton(
             key: const ValueKey('messages_inbox_refresh_btn'),
             tooltip: isAr ? 'تحديث' : 'Refresh',
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.navy),
+            icon: Icon(Icons.refresh_rounded, color: context.mwTextSecondary),
             onPressed: () => chat?.refresh(),
           ),
         ],
@@ -683,7 +684,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                 style: AppTypography.title().copyWith(
                   fontSize: 16.5,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
+                  color: context.mwText,
                 ),
               ),
               const SizedBox(height: 6),
