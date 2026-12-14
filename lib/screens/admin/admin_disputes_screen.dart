@@ -18,6 +18,14 @@ class AdminDisputesScreen extends StatefulWidget {
 
 class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
   String _selectedStatus = 'all';
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   void _openDisputeDetails(BuildContext context, AdminDisputeItem dispute) {
     showDialog(
@@ -67,21 +75,28 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
     final admin = context.watch<AdminProvider>();
     final t = AdminThemeTokens.of(context);
 
+    final q = _searchQuery.toLowerCase();
     final filteredDisputes = admin.disputes.where((d) {
-      if (_selectedStatus == 'all') return true;
-      if (_selectedStatus == 'sos') return d.isSosPriority;
-      if (_selectedStatus == 'open') {
-        return d.status == 'مفتوح' || d.status.toLowerCase() == 'open';
-      }
-      if (_selectedStatus == 'under_review') {
-        return d.status == 'قيد المراجعة' ||
+      bool statusOk = true;
+      if (_selectedStatus == 'sos') {
+        statusOk = d.isSosPriority;
+      } else if (_selectedStatus == 'open') {
+        statusOk = d.status == 'مفتوح' || d.status.toLowerCase() == 'open';
+      } else if (_selectedStatus == 'under_review') {
+        statusOk = d.status == 'قيد المراجعة' ||
             d.status.toLowerCase() == 'underreview' ||
             d.status.toLowerCase() == 'under_review';
+      } else if (_selectedStatus == 'resolved') {
+        statusOk = d.status == 'محلول' || d.status.toLowerCase() == 'resolved';
       }
-      if (_selectedStatus == 'resolved') {
-        return d.status == 'محلول' || d.status.toLowerCase() == 'resolved';
-      }
-      return true;
+      if (!statusOk) return false;
+      if (q.isEmpty) return true;
+      return d.id.toLowerCase().contains(q) ||
+          d.category.toLowerCase().contains(q) ||
+          d.complainantName.toLowerCase().contains(q) ||
+          d.againstName.toLowerCase().contains(q) ||
+          d.parcelOrRideDetails.toLowerCase().contains(q) ||
+          (d.linkedEscrowId ?? '').toLowerCase().contains(q);
     }).toList();
 
     const statusFilters = [
@@ -96,26 +111,56 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                isAr ? 'تصفية البلاغات والـ SOS:' : 'Filter Disputes & SOS:',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                  color: t.textPrimary,
+          AdminSectionCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 300),
+                  child: TextField(
+                    controller: _searchCtrl,
+                    onChanged: (v) => setState(() => _searchQuery = v.trim()),
+                    style: TextStyle(color: t.textPrimary, fontSize: 13),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        size: 18,
+                        color: t.accentPrimary,
+                      ),
+                      hintText: isAr
+                          ? 'ابحث برقم البلاغ، الفئة، أو المبلّغ...'
+                          : 'Search dispute ID, category, or party...',
+                      hintStyle: TextStyle(color: t.textSecondary, fontSize: 12),
+                      filled: true,
+                      fillColor: t.surfaceAlt,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: t.border),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              for (final s in statusFilters)
-                ChoiceChip(
-                  label: Text(isAr ? s.$2 : s.$3),
-                  selected: _selectedStatus == s.$1,
-                  onSelected: (_) => setState(() => _selectedStatus = s.$1),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final s in statusFilters)
+                      ChoiceChip(
+                        label: Text(isAr ? s.$2 : s.$3),
+                        selected: _selectedStatus == s.$1,
+                        onSelected: (_) =>
+                            setState(() => _selectedStatus = s.$1),
+                      ),
+                  ],
                 ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           AdminSectionCard(
@@ -640,7 +685,19 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
                           );
                           return;
                         }
+                        final messenger = ScaffoldMessenger.maybeOf(context);
                         Navigator.of(context).pop();
+                        messenger?.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              isAr
+                                  ? 'تم حسم البلاغ ونشر القرار بنجاح'
+                                  : 'Dispute resolved & decision published',
+                            ),
+                            backgroundColor: AppColors.teal,
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
                       },
                     ),
                   ),

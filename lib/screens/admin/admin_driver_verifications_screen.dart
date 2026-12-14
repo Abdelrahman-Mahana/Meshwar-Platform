@@ -19,7 +19,15 @@ class AdminDriverVerificationsScreen extends StatefulWidget {
 
 class _AdminDriverVerificationsScreenState
     extends State<AdminDriverVerificationsScreen> {
-  String _selectedTab = 'pending'; // 'pending', 'rejected', 'approved'
+  String _selectedTab = 'pending'; // 'all', 'pending', 'rejected', 'approved'
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   void _showReviewDialog(
     BuildContext context,
@@ -59,49 +67,99 @@ class _AdminDriverVerificationsScreenState
     final approvedCount =
         admin.driverRequests.where((r) => r.status == 'مقبولة').length;
 
+    final q = _searchQuery.toLowerCase();
     final filteredList = admin.driverRequests.where((r) {
-      if (_selectedTab == 'pending') {
-        return r.status == 'قيد المراجعة';
-      } else if (_selectedTab == 'rejected') {
-        return r.status == 'مرفوضة';
-      } else {
-        return r.status == 'مقبولة';
-      }
+      final matchesTab = _selectedTab == 'all' ||
+          (_selectedTab == 'pending' && r.status == 'قيد المراجعة') ||
+          (_selectedTab == 'rejected' && r.status == 'مرفوضة') ||
+          (_selectedTab == 'approved' && r.status == 'مقبولة');
+      if (!matchesTab) return false;
+      if (q.isEmpty) return true;
+      return r.driverName.toLowerCase().contains(q) ||
+          r.qidMasked.toLowerCase().contains(q) ||
+          r.governorate.toLowerCase().contains(q) ||
+          r.carModel.toLowerCase().contains(q) ||
+          r.carPlate.toLowerCase().contains(q);
     }).toList();
 
     return AdminPageBody(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _buildFilterTab(
-                label: isAr
-                    ? 'قيد المراجعة ($pendingCount)'
-                    : 'Pending ($pendingCount)',
-                isSelected: _selectedTab == 'pending',
-                t: t,
-                onTap: () => setState(() => _selectedTab = 'pending'),
-              ),
-              _buildFilterTab(
-                label: isAr
-                    ? 'مرفوضة ($rejectedCount)'
-                    : 'Rejected ($rejectedCount)',
-                isSelected: _selectedTab == 'rejected',
-                t: t,
-                onTap: () => setState(() => _selectedTab = 'rejected'),
-              ),
-              _buildFilterTab(
-                label: isAr
-                    ? 'مقبولة ($approvedCount)'
-                    : 'Approved ($approvedCount)',
-                isSelected: _selectedTab == 'approved',
-                t: t,
-                onTap: () => setState(() => _selectedTab = 'approved'),
-              ),
-            ],
+          AdminSectionCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 300),
+                  child: TextField(
+                    controller: _searchCtrl,
+                    onChanged: (v) => setState(() => _searchQuery = v.trim()),
+                    style: TextStyle(color: t.textPrimary, fontSize: 13),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        size: 18,
+                        color: t.accentPrimary,
+                      ),
+                      hintText: isAr
+                          ? 'ابحث بالاسم، الهوية، المنطقة، أو المركبة...'
+                          : 'Search driver, ID, region, or vehicle...',
+                      hintStyle: TextStyle(color: t.textSecondary, fontSize: 12),
+                      filled: true,
+                      fillColor: t.surfaceAlt,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: t.border),
+                      ),
+                    ),
+                  ),
+                ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _buildFilterTab(
+                      label: isAr
+                          ? 'الكل (${admin.driverRequests.length})'
+                          : 'All (${admin.driverRequests.length})',
+                      isSelected: _selectedTab == 'all',
+                      t: t,
+                      onTap: () => setState(() => _selectedTab = 'all'),
+                    ),
+                    _buildFilterTab(
+                      label: isAr
+                          ? 'قيد المراجعة ($pendingCount)'
+                          : 'Pending ($pendingCount)',
+                      isSelected: _selectedTab == 'pending',
+                      t: t,
+                      onTap: () => setState(() => _selectedTab = 'pending'),
+                    ),
+                    _buildFilterTab(
+                      label: isAr
+                          ? 'مرفوضة ($rejectedCount)'
+                          : 'Rejected ($rejectedCount)',
+                      isSelected: _selectedTab == 'rejected',
+                      t: t,
+                      onTap: () => setState(() => _selectedTab = 'rejected'),
+                    ),
+                    _buildFilterTab(
+                      label: isAr
+                          ? 'مقبولة ($approvedCount)'
+                          : 'Approved ($approvedCount)',
+                      isSelected: _selectedTab == 'approved',
+                      t: t,
+                      onTap: () => setState(() => _selectedTab = 'approved'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           AdminSectionCard(
@@ -146,9 +204,13 @@ class _AdminDriverVerificationsScreenState
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                Text(
-                                  req.driverName,
-                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                Flexible(
+                                  child: Text(
+                                    req.driverName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontWeight: FontWeight.w700),
+                                  ),
                                 ),
                               ],
                             ),
@@ -245,6 +307,8 @@ class _AdminDriverVerificationsScreenState
                                     children: [
                                       Text(
                                         req.driverName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           color: t.textPrimary,
                                           fontWeight: FontWeight.w800,

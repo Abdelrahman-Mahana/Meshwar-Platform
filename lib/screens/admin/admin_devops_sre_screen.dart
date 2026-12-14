@@ -16,6 +16,15 @@ class AdminDevOpsSreScreen extends StatefulWidget {
 }
 
 class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
+  final TextEditingController _flagSearchCtrl = TextEditingController();
+  String _flagSearch = '';
+  String _flagCategory = 'all';
+
+  @override
+  void dispose() {
+    _flagSearchCtrl.dispose();
+    super.dispose();
+  }
   void _openAddFlagDialog(BuildContext context, bool isAr) {
     final admin = context.read<AdminProvider>();
     final keyCtrl = TextEditingController();
@@ -27,9 +36,15 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => AlertDialog(
+        builder: (ctx, setModalState) {
+          final t = AdminThemeTokens.of(ctx);
+          return AlertDialog(
+          backgroundColor: t.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text(isAr ? 'إضافة علم برمجي جديد (Feature Flag)' : 'Create New Feature Flag'),
+          title: Text(
+            isAr ? 'إضافة علم برمجي جديد (Feature Flag)' : 'Create New Feature Flag',
+            style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
+          ),
           content: SizedBox(
             width: 460,
             child: SingleChildScrollView(
@@ -150,7 +165,8 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
               child: Text(isAr ? 'إضافة وتفعيل' : 'Create Flag'),
             ),
           ],
-        ),
+        );
+        },
       ),
     ).whenComplete(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -167,23 +183,30 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
     Clipboard.setData(ClipboardData(text: jsonStr));
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) {
+        final t = AdminThemeTokens.of(ctx);
+        return AlertDialog(
+        backgroundColor: t.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(isAr ? 'نسخة التكوين JSON الكاملة (تم النسخ)' : 'Exported Platform Config JSON (Copied)'),
+        title: Text(
+          isAr ? 'نسخة التكوين JSON الكاملة (تم النسخ)' : 'Exported Platform Config JSON (Copied)',
+          style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
+        ),
         content: SizedBox(
           width: 620,
           height: 360,
           child: SingleChildScrollView(
             child: SelectableText(
               jsonStr,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+              style: TextStyle(fontFamily: 'monospace', fontSize: 11, color: t.textPrimary),
             ),
           ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(isAr ? 'إغلاق' : 'Close')),
         ],
-      ),
+      );
+      },
     );
   }
 
@@ -191,16 +214,24 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
     final ctrl = TextEditingController(text: admin.exportPlatformConfigJson());
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) {
+        final t = AdminThemeTokens.of(ctx);
+        return AlertDialog(
+        backgroundColor: t.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(isAr ? 'استيراد وتطبيق تكوين المنصة JSON' : 'Import Platform Config JSON'),
+        title: Text(
+          isAr ? 'استيراد وتطبيق تكوين المنصة JSON' : 'Import Platform Config JSON',
+          style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
+        ),
         content: SizedBox(
           width: 600,
           child: TextField(
             controller: ctrl,
             maxLines: 12,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+            style: TextStyle(fontFamily: 'monospace', fontSize: 11, color: t.textPrimary),
             decoration: InputDecoration(
+              filled: true,
+              fillColor: t.surfaceAlt,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             ),
           ),
@@ -236,7 +267,8 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
             child: Text(isAr ? 'تطبيق اللقطة' : 'Apply Snapshot'),
           ),
         ],
-      ),
+      );
+      },
     ).whenComplete(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ctrl.dispose();
@@ -263,37 +295,57 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isAr
-                          ? 'غرفة عمليات DevOps و SRE ومراقبة البنية التحتية'
-                          : 'DevOps, SRE Health & Runtime Configuration Cockpit',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 16),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      isAr
-                          ? 'البيئة النشطة: ${admin.activeEnvironment.toUpperCase()} · تبديل الأعلام البرمجية وتصدير الإعدادات مباشرةً'
-                          : 'Active Env: ${admin.activeEnvironment.toUpperCase()} · Feature Flags, Telemetry & Disaster Recovery',
-                      style: TextStyle(color: t.textSecondary, fontSize: 12),
-                    ),
-                  ],
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isAr
+                            ? 'غرفة عمليات DevOps و SRE ومراقبة البنية التحتية'
+                            : 'DevOps, SRE Health & Runtime Configuration Cockpit',
+                        style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 16),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        isAr
+                            ? 'البيئة النشطة: ${admin.activeEnvironment.toUpperCase()} · تبديل الأعلام البرمجية وتصدير الإعدادات مباشرةً'
+                            : 'Active Env: ${admin.activeEnvironment.toUpperCase()} · Feature Flags, Telemetry & Disaster Recovery',
+                        style: TextStyle(color: t.textSecondary, fontSize: 12),
+                      ),
+                    ],
+                  ),
                 ),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     DropdownButton<String>(
                       value: admin.activeEnvironment,
+                      dropdownColor: t.surface,
+                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w700, fontSize: 13),
                       items: const [
                         DropdownMenuItem(value: 'production', child: Text('ENV: PRODUCTION')),
                         DropdownMenuItem(value: 'staging', child: Text('ENV: STAGING')),
                         DropdownMenuItem(value: 'development', child: Text('ENV: LOCAL_DEV')),
                       ],
                       onChanged: (v) {
-                        if (v != null) admin.setEnvironment(v);
+                        if (v != null) {
+                          admin.setEnvironment(v);
+                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                isAr
+                                    ? 'تم التبديل إلى البيئة: ${v.toUpperCase()}'
+                                    : 'Switched environment to ${v.toUpperCase()}',
+                              ),
+                              backgroundColor: AppColors.navy,
+                              behavior: SnackBarBehavior.floating,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        }
                       },
                     ),
                     ElevatedButton.icon(
@@ -509,7 +561,63 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                for (final flag in admin.featureFlags)
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 280),
+                      child: TextField(
+                        controller: _flagSearchCtrl,
+                        onChanged: (v) => setState(() => _flagSearch = v.trim()),
+                        style: TextStyle(color: t.textPrimary, fontSize: 12.5),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          prefixIcon: Icon(Icons.search_rounded, size: 17, color: t.accentPrimary),
+                          hintText: isAr ? 'بحث في الأعلام البرمجية...' : 'Search feature flags...',
+                          hintStyle: TextStyle(color: t.textSecondary, fontSize: 12),
+                          filled: true,
+                          fillColor: t.surfaceAlt,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(color: t.border),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final cat in const [
+                          ('all', 'الكل', 'All'),
+                          ('operations', 'التشغيل', 'Operations'),
+                          ('security', 'الأمان', 'Security'),
+                          ('payments', 'المدفوعات', 'Payments'),
+                          ('infra', 'البنية التحتية', 'Infra'),
+                        ])
+                          ChoiceChip(
+                            label: Text(isAr ? cat.$2 : cat.$3),
+                            selected: _flagCategory == cat.$1,
+                            onSelected: (_) => setState(() => _flagCategory = cat.$1),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                for (final flag in admin.featureFlags.where((f) {
+                  if (_flagCategory != 'all' && f.category != _flagCategory) {
+                    return false;
+                  }
+                  if (_flagSearch.isEmpty) return true;
+                  final q = _flagSearch.toLowerCase();
+                  return f.key.toLowerCase().contains(q) ||
+                      f.nameAr.toLowerCase().contains(q) ||
+                      f.nameEn.toLowerCase().contains(q);
+                }))
                   Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(12),
@@ -546,7 +654,22 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                             Switch(
                               value: flag.isEnabled,
                               activeThumbColor: flag.isKillSwitch ? AppColors.coral : t.accentTeal,
-                              onChanged: (_) => admin.toggleFeatureFlag(flag.key),
+                              onChanged: (v) {
+                                admin.toggleFeatureFlag(flag.key);
+                                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      isAr
+                                          ? '${flag.nameAr}: ${v ? "مفعّل" : "متوقف"}'
+                                          : '${flag.nameEn}: ${v ? "Enabled" : "Disabled"}',
+                                    ),
+                                    backgroundColor:
+                                        flag.isKillSwitch && v ? AppColors.coral : AppColors.teal,
+                                    behavior: SnackBarBehavior.floating,
+                                    duration: const Duration(seconds: 2),
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         ),
@@ -626,7 +749,10 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                       onPressed: () async {
                         final confirmed = await showDialog<bool>(
                           context: context,
-                          builder: (ctx) => AlertDialog(
+                          builder: (ctx) {
+                            final dt = AdminThemeTokens.of(ctx);
+                            return AlertDialog(
+                            backgroundColor: dt.surface,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                             ),
@@ -643,6 +769,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                                     isAr
                                         ? 'تأكيد استعادة الإعدادات الافتراضية'
                                         : 'Confirm Reset Defaults',
+                                    style: TextStyle(color: dt.textPrimary, fontWeight: FontWeight.w800),
                                   ),
                                 ),
                               ],
@@ -651,6 +778,7 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                               isAr
                                   ? 'سيؤدي هذا الإجراء إلى إعادة تعيين كافة الخدمات والمحاور والأعلام البرمجية والإعدادات إلى القيم الافتراضية القياسية. هل أنت متأكد من المتابعة؟'
                                   : 'This will reset all services, corridors, feature flags, and platform thresholds back to baseline defaults. Are you sure you want to proceed?',
+                              style: TextStyle(color: dt.textSecondary),
                             ),
                             actions: [
                               TextButton(
@@ -671,7 +799,8 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                                 ),
                               ),
                             ],
-                          ),
+                          );
+                          },
                         );
                         if (confirmed != true || !context.mounted) return;
                         final prevErr = admin.lastError;

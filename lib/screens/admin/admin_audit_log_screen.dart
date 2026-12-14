@@ -33,6 +33,129 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
     });
   }
 
+  void _showAuditDetailDialog(
+    BuildContext context,
+    AdminAuditLogEntry log,
+    bool isAr,
+  ) {
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        final t = AdminThemeTokens.of(ctx);
+        return AlertDialog(
+          backgroundColor: t.surface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text(
+            log.action,
+            style: TextStyle(
+              color: t.textPrimary,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+          ),
+          content: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _detailRow(t, isAr ? 'الوقت' : 'Time', log.time),
+                  _detailRow(t, isAr ? 'الفاعل' : 'Actor', log.actor),
+                  _detailRow(t, isAr ? 'الكائن' : 'Target', log.target),
+                  const SizedBox(height: 10),
+                  Text(
+                    isAr ? 'تفاصيل التغيير (قبل ← بعد):' : 'Change Diff (Before -> After):',
+                    style: TextStyle(
+                      color: t.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: t.surfaceAlt,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: t.border),
+                    ),
+                    child: SelectableText(
+                      log.beforeAfter,
+                      style: TextStyle(
+                        color: t.accentTeal,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton.icon(
+              icon: const Icon(Icons.copy_rounded, size: 16),
+              label: Text(isAr ? 'نسخ السجل' : 'Copy Record'),
+              onPressed: () {
+                final payload = const JsonEncoder.withIndent('  ').convert(log.toJson());
+                Clipboard.setData(ClipboardData(text: payload));
+                Navigator.of(ctx).pop();
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      isAr ? 'تم نسخ سجل التدقيق' : 'Audit record copied',
+                    ),
+                    backgroundColor: AppColors.teal,
+                    behavior: SnackBarBehavior.floating,
+                    duration: const Duration(seconds: 2),
+                  ),
+                );
+              },
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.navy,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(isAr ? 'إغلاق' : 'Close'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _detailRow(AdminThemeTokens t, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 85,
+            child: Text(
+              label,
+              style: TextStyle(color: t.textSecondary, fontSize: 12),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                color: t.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _copyAuditJson(BuildContext context, List<AdminAuditLogEntry> logs, bool isAr) {
     final jsonStr = const JsonEncoder.withIndent('  ').convert(logs.map((l) => l.toJson()).toList());
     Clipboard.setData(ClipboardData(text: jsonStr));
@@ -97,8 +220,8 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                SizedBox(
-                  width: 300,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 320),
                   child: TextField(
                     controller: _searchController,
                     style: TextStyle(color: t.textPrimary, fontSize: 13),
@@ -168,11 +291,37 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                           child: Text(log.action, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: t.textPrimary)),
                         ),
                       ),
-                      DataCell(Text(log.target, style: const TextStyle(fontFamily: 'monospace', fontSize: 12))),
-                      DataCell(Text(log.beforeAfter, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
+                      DataCell(
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 180),
+                          child: Text(
+                            log.target,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                          ),
+                        ),
+                      ),
+                      DataCell(
+                        InkWell(
+                          onTap: () => _showAuditDetailDialog(context, log, isAr),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 260),
+                            child: Text(
+                              log.beforeAfter,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                  buildMobileCard: (ctx, log) => Container(
+                  buildMobileCard: (ctx, log) => InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => _showAuditDetailDialog(context, log, isAr),
+                    child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: t.surfaceAlt,
@@ -185,6 +334,7 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                         Row(
                           children: [
                             Expanded(child: Text(log.action, style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 13))),
+                            const SizedBox(width: 8),
                             Text(log.time, style: TextStyle(color: t.textSecondary, fontSize: 11)),
                           ],
                         ),
@@ -194,6 +344,7 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                         Text(log.beforeAfter, style: TextStyle(color: t.accentTeal, fontWeight: FontWeight.w700, fontSize: 12)),
                       ],
                     ),
+                  ),
                   ),
                 ),
                 const SizedBox(height: 12),

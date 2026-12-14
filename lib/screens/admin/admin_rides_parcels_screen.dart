@@ -37,6 +37,25 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
       0; // 0: رحلات, 1: حجوزات, 2: طرود, 3: لوحة الخدمات, 4: حسابات B2B
   String _selectedGov = 'all';
   String _selectedStatus = 'all';
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  void _showSnack(BuildContext context, String msg, {bool isError = false}) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: isError ? AppColors.coral : AppColors.teal,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
 
   String _localizeOrderStatus(String raw, bool isAr) {
     final trimmed = raw.trim();
@@ -239,13 +258,20 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (context, setModalState) => AlertDialog(
+        builder: (context, setModalState) {
+          final t = AdminThemeTokens.of(context);
+          return AlertDialog(
+          backgroundColor: t.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDimens.radiusCard),
           ),
           title: Text(
             '${item.id} · ${item.route}',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: t.textPrimary,
+            ),
           ),
           content: SingleChildScrollView(
             child: Column(
@@ -372,7 +398,8 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
               child: Text(isAr ? 'تأكيد التعديل' : 'Save Override'),
             ),
           ],
-        ),
+        );
+        },
       ),
     ).whenComplete(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -391,12 +418,16 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) {
+        final t = AdminThemeTokens.of(ctx);
+        return AlertDialog(
+        backgroundColor: t.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           isAr
               ? 'إضافة حساب أعمال (Mashwar Business)'
               : 'Add Mashwar Business B2B Account',
+          style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
         ),
         content: SizedBox(
           width: 440,
@@ -514,11 +545,18 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                 ),
               );
               Navigator.of(ctx).pop();
+              _showSnack(
+                context,
+                isAr
+                    ? 'تم تسجيل حساب الأعمال بنجاح'
+                    : 'B2B client account created',
+              );
             },
             child: Text(isAr ? 'تسجيل الشركة' : 'Create B2B'),
           ),
         ],
-      ),
+      );
+      },
     ).whenComplete(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         nameArCtrl.dispose();
@@ -541,116 +579,193 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdminSectionCard(
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: t.surfaceMuted,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: t.border),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: t.surfaceMuted,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: t.border),
+                        ),
+                        padding: const EdgeInsets.all(3),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _segment(
+                              isAr
+                                  ? 'رحلات (${admin.rides.length})'
+                                  : 'Rides (${admin.rides.length})',
+                              0,
+                              t,
+                            ),
+                            _segment(
+                              isAr
+                                  ? 'حجوزات (${admin.bookings.length})'
+                                  : 'Bookings (${admin.bookings.length})',
+                              1,
+                              t,
+                            ),
+                            _segment(
+                              isAr
+                                  ? 'طرود (${admin.parcels.length})'
+                                  : 'Parcels (${admin.parcels.length})',
+                              2,
+                              t,
+                            ),
+                            _segment(
+                              isAr
+                                  ? 'اللوحة (${admin.boardAds.length})'
+                                  : 'Board (${admin.boardAds.length})',
+                              3,
+                              t,
+                            ),
+                            _segment(
+                              isAr
+                                  ? 'أعمال B2B (${admin.b2bAccounts.length})'
+                                  : 'B2B (${admin.b2bAccounts.length})',
+                              4,
+                              t,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    padding: const EdgeInsets.all(3),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    if (_selectedSubTab == 4)
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AdminThemeTokens.saudiEmerald,
+                          foregroundColor: Colors.white,
+                        ),
+                        icon: const Icon(Icons.add_business_rounded, size: 17),
+                        label: Text(isAr ? 'إضافة شركة B2B' : 'Add B2B Client'),
+                        onPressed: () => _showAddB2BDialog(context, isAr),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 320),
+                      child: TextField(
+                        controller: _searchCtrl,
+                        onChanged: (v) =>
+                            setState(() => _searchQuery = v.trim()),
+                        style: TextStyle(color: t.textPrimary, fontSize: 13),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            size: 18,
+                            color: t.accentPrimary,
+                          ),
+                          hintText: isAr
+                              ? 'ابحث بالمعرف، المسار، السائق، أو الشركة...'
+                              : 'Search ID, route, driver, passenger, or company...',
+                          hintStyle:
+                              TextStyle(color: t.textSecondary, fontSize: 12),
+                          filled: true,
+                          fillColor: t.surfaceAlt,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(color: t.border),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        _segment(
-                          isAr
-                              ? 'رحلات (${admin.rides.length})'
-                              : 'Rides (${admin.rides.length})',
-                          0,
-                          t,
-                        ),
-                        _segment(
-                          isAr
-                              ? 'حجوزات (${admin.bookings.length})'
-                              : 'Bookings (${admin.bookings.length})',
-                          1,
-                          t,
-                        ),
-                        _segment(
-                          isAr
-                              ? 'طرود (${admin.parcels.length})'
-                              : 'Parcels (${admin.parcels.length})',
-                          2,
-                          t,
-                        ),
-                        _segment(
-                          isAr
-                              ? 'اللوحة (${admin.boardAds.length})'
-                              : 'Board (${admin.boardAds.length})',
-                          3,
-                          t,
-                        ),
-                        _segment(
-                          isAr
-                              ? 'أعمال B2B (${admin.b2bAccounts.length})'
-                              : 'B2B (${admin.b2bAccounts.length})',
-                          4,
-                          t,
-                        ),
+                        if (_selectedSubTab < 3)
+                          _dropdownFilter(
+                            label: isAr ? 'المنطقة' : 'Region',
+                            value: _selectedGov,
+                            items: const [
+                              ('all', 'الكل', 'All'),
+                              ('الرياض', 'الرياض', 'Riyadh'),
+                              ('جدة', 'جدة', 'Jeddah'),
+                              ('الدمام', 'الدمام', 'Dammam'),
+                              ('الخبر', 'الخبر', 'Al Khobar'),
+                              ('مكة المكرمة', 'مكة المكرمة', 'Makkah'),
+                              ('المدينة المنورة', 'المدينة المنورة', 'Madinah'),
+                              ('الجبيل', 'الجبيل', 'Jubail'),
+                              ('القصيم', 'القصيم', 'Qassim'),
+                              ('الطائف', 'الطائف', 'Taif'),
+                              ('أبها', 'أبها', 'Abha'),
+                              ('نيوم / تبوك', 'نيوم / تبوك', 'NEOM / Tabuk'),
+                            ],
+                            isAr: isAr,
+                            t: t,
+                            onChanged: (v) => setState(() => _selectedGov = v),
+                          ),
+                        if (_selectedSubTab == 0)
+                          _dropdownFilter(
+                            label: isAr ? 'الحالة' : 'Status',
+                            value: _selectedStatus,
+                            items: const [
+                              ('all', 'الكل', 'All'),
+                              ('منشورة', 'منشورة', 'Published'),
+                              ('مكتملة الحجز', 'مكتملة الحجز', 'Fully Booked'),
+                              ('ملغاة', 'ملغاة', 'Cancelled'),
+                              ('جارية', 'جارية', 'In Progress'),
+                            ],
+                            isAr: isAr,
+                            t: t,
+                            onChanged: (v) =>
+                                setState(() => _selectedStatus = v),
+                          ),
+                        if (_selectedSubTab == 1)
+                          _dropdownFilter(
+                            label: isAr ? 'الحالة' : 'Status',
+                            value: _selectedStatus,
+                            items: const [
+                              ('all', 'الكل', 'All'),
+                              ('مؤكد', 'مؤكد', 'Confirmed'),
+                              ('قيد الانتظار', 'قيد الانتظار', 'Pending'),
+                              ('مكتمل', 'مكتمل', 'Completed'),
+                              ('ملغى', 'ملغى', 'Cancelled'),
+                            ],
+                            isAr: isAr,
+                            t: t,
+                            onChanged: (v) =>
+                                setState(() => _selectedStatus = v),
+                          ),
+                        if (_selectedSubTab == 2)
+                          _dropdownFilter(
+                            label: isAr ? 'الحالة' : 'Status',
+                            value: _selectedStatus,
+                            items: const [
+                              ('all', 'الكل', 'All'),
+                              ('قيد الانتظار', 'قيد الانتظار', 'Pending'),
+                              ('في الطريق', 'في الطريق', 'In Transit'),
+                              ('تم التسليم', 'تم التسليم', 'Delivered'),
+                              ('متنازع عليه', 'متنازع عليه', 'Disputed'),
+                              ('ملغى', 'ملغى', 'Cancelled'),
+                            ],
+                            isAr: isAr,
+                            t: t,
+                            onChanged: (v) =>
+                                setState(() => _selectedStatus = v),
+                          ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
-                if (_selectedSubTab == 4)
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AdminThemeTokens.saudiEmerald,
-                      foregroundColor: Colors.white,
-                    ),
-                    icon: const Icon(Icons.add_business_rounded, size: 17),
-                    label: Text(isAr ? 'إضافة شركة B2B' : 'Add B2B Client'),
-                    onPressed: () => _showAddB2BDialog(context, isAr),
-                  )
-                else
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _dropdownFilter(
-                        label: isAr ? 'المنطقة' : 'Region',
-                        value: _selectedGov,
-                        items: const [
-                          ('all', 'الكل', 'All'),
-                          ('الرياض', 'الرياض', 'Riyadh'),
-                          ('جدة', 'جدة', 'Jeddah'),
-                          ('الدمام', 'الدمام', 'Dammam'),
-                          ('الخبر', 'الخبر', 'Al Khobar'),
-                          ('مكة المكرمة', 'مكة المكرمة', 'Makkah'),
-                          ('المدينة المنورة', 'المدينة المنورة', 'Madinah'),
-                          ('الجبيل', 'الجبيل', 'Jubail'),
-                          ('القصيم', 'القصيم', 'Qassim'),
-                          ('الطائف', 'الطائف', 'Taif'),
-                          ('أبها', 'أبها', 'Abha'),
-                          ('نيوم / تبوك', 'نيوم / تبوك', 'NEOM / Tabuk'),
-                        ],
-                        isAr: isAr,
-                        t: t,
-                        onChanged: (v) => setState(() => _selectedGov = v),
-                      ),
-                      if (_selectedSubTab == 0)
-                        _dropdownFilter(
-                          label: isAr ? 'الحالة' : 'Status',
-                          value: _selectedStatus,
-                          items: const [
-                            ('all', 'الكل', 'All'),
-                            ('منشورة', 'منشورة', 'Published'),
-                            ('مكتملة الحجز', 'مكتملة الحجز', 'Fully Booked'),
-                            ('ملغاة', 'ملغاة', 'Cancelled'),
-                            ('جارية', 'جارية', 'In Progress'),
-                          ],
-                          isAr: isAr,
-                          t: t,
-                          onChanged: (v) => setState(() => _selectedStatus = v),
-                        ),
-                    ],
-                  ),
               ],
             ),
           ),
@@ -684,9 +799,16 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
     bool isAr,
     AdminThemeTokens t,
   ) {
+    final q = _searchQuery.toLowerCase();
     final filtered = admin.rides.where((r) {
       if (_selectedGov != 'all' && r.governorate != _selectedGov) return false;
       if (_selectedStatus != 'all' && r.status != _selectedStatus) return false;
+      if (q.isNotEmpty) {
+        return r.id.toLowerCase().contains(q) ||
+            r.driver.toLowerCase().contains(q) ||
+            r.route.toLowerCase().contains(q) ||
+            r.governorate.toLowerCase().contains(q);
+      }
       return true;
     }).toList();
 
@@ -811,9 +933,18 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
     bool isAr,
     AdminThemeTokens t,
   ) {
-    final filtered = admin.bookings
-        .where((b) => _selectedGov == 'all' || b.governorate == _selectedGov)
-        .toList();
+    final q = _searchQuery.toLowerCase();
+    final filtered = admin.bookings.where((b) {
+      if (_selectedGov != 'all' && b.governorate != _selectedGov) return false;
+      if (_selectedStatus != 'all' && b.status != _selectedStatus) return false;
+      if (q.isNotEmpty) {
+        return b.id.toLowerCase().contains(q) ||
+            b.passenger.toLowerCase().contains(q) ||
+            b.driver.toLowerCase().contains(q) ||
+            b.route.toLowerCase().contains(q);
+      }
+      return true;
+    }).toList();
     return AdminAdaptiveDataView<AdminBookingItem>(
       items: filtered,
       minTableWidth: 880,
@@ -940,9 +1071,19 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
     bool isAr,
     AdminThemeTokens t,
   ) {
-    final filtered = admin.parcels
-        .where((p) => _selectedGov == 'all' || p.governorate == _selectedGov)
-        .toList();
+    final q = _searchQuery.toLowerCase();
+    final filtered = admin.parcels.where((p) {
+      if (_selectedGov != 'all' && p.governorate != _selectedGov) return false;
+      if (_selectedStatus != 'all' && p.status != _selectedStatus) return false;
+      if (q.isNotEmpty) {
+        return p.id.toLowerCase().contains(q) ||
+            p.sender.toLowerCase().contains(q) ||
+            p.receiver.toLowerCase().contains(q) ||
+            p.route.toLowerCase().contains(q) ||
+            p.pin.toLowerCase().contains(q);
+      }
+      return true;
+    }).toList();
     return AdminAdaptiveDataView<AdminParcelItem>(
       items: filtered,
       minTableWidth: 960,
@@ -1228,8 +1369,16 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
     bool isAr,
     AdminThemeTokens t,
   ) {
+    final q = _searchQuery.toLowerCase();
+    final filtered = admin.boardAds.where((ad) {
+      if (q.isEmpty) return true;
+      return ad.id.toLowerCase().contains(q) ||
+          ad.authorName.toLowerCase().contains(q) ||
+          ad.route.toLowerCase().contains(q) ||
+          ad.typeTitle(isAr).toLowerCase().contains(q);
+    }).toList();
     return AdminAdaptiveDataView<BoardAdModel>(
-      items: admin.boardAds,
+      items: filtered,
       minTableWidth: 940,
       columns: [
         DataColumn(label: Text(isAr ? 'الخدمة' : 'Service')),
@@ -1274,6 +1423,12 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                       ad.id,
                       next,
                       isAr ? 'إجراء إداري من اللوحة' : 'Admin board action',
+                    );
+                    _showSnack(
+                      context,
+                      next == BoardAdStatus.active
+                          ? (isAr ? 'تم تفعيل الإعلان' : 'Board ad activated')
+                          : (isAr ? 'تم إيقاف الإعلان' : 'Board ad paused'),
                     );
                   },
                   child: Text(
@@ -1363,6 +1518,12 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                 next,
                 isAr ? 'إجراء إداري من اللوحة' : 'Admin board action',
               );
+              _showSnack(
+                context,
+                next == BoardAdStatus.active
+                    ? (isAr ? 'تم تفعيل الإعلان' : 'Board ad activated')
+                    : (isAr ? 'تم إيقاف الإعلان' : 'Board ad paused'),
+              );
             },
             secondaryDangerLabel: isAr ? 'حذف' : 'Delete',
             onSecondaryDanger: () => _confirmAndRunModeration(
@@ -1419,8 +1580,17 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
     bool isAr,
     AdminThemeTokens t,
   ) {
+    final q = _searchQuery.toLowerCase();
+    final filtered = admin.b2bAccounts.where((b) {
+      if (q.isEmpty) return true;
+      return b.id.toLowerCase().contains(q) ||
+          b.companyAr.toLowerCase().contains(q) ||
+          b.companyEn.toLowerCase().contains(q) ||
+          b.sectorAr.toLowerCase().contains(q) ||
+          b.sectorEn.toLowerCase().contains(q);
+    }).toList();
     return AdminAdaptiveDataView<AdminB2BAccountItem>(
-      items: admin.b2bAccounts,
+      items: filtered,
       minTableWidth: 840,
       columns: [
         DataColumn(label: Text(isAr ? 'الشركة' : 'Company')),
@@ -1461,7 +1631,15 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
             Switch(
               value: b.status == 'active',
               activeThumbColor: t.accentTeal,
-              onChanged: (_) => admin.toggleB2BAccountStatus(b.id),
+              onChanged: (v) {
+                admin.toggleB2BAccountStatus(b.id);
+                _showSnack(
+                  context,
+                  isAr
+                      ? '${b.companyAr}: ${v ? "تم التفعيل" : "تم التعليق"}'
+                      : '${b.companyEn}: ${v ? "Activated" : "Suspended"}',
+                );
+              },
             ),
           ),
         ],
@@ -1476,7 +1654,16 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         actionLabel: b.status == 'active'
             ? (isAr ? 'تعليق' : 'Suspend')
             : (isAr ? 'تفعيل' : 'Activate'),
-        onAction: () => admin.toggleB2BAccountStatus(b.id),
+        onAction: () {
+          final willActivate = b.status != 'active';
+          admin.toggleB2BAccountStatus(b.id);
+          _showSnack(
+            context,
+            isAr
+                ? '${b.companyAr}: ${willActivate ? "تم التفعيل" : "تم التعليق"}'
+                : '${b.companyEn}: ${willActivate ? "Activated" : "Suspended"}',
+          );
+        },
       ),
     );
   }
@@ -1595,6 +1782,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: safeValue,
+          dropdownColor: t.surface,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.bold,
@@ -1619,7 +1807,10 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
   Widget _segment(String title, int index, AdminThemeTokens t) {
     final isSel = _selectedSubTab == index;
     return GestureDetector(
-      onTap: () => setState(() => _selectedSubTab = index),
+      onTap: () => setState(() {
+        _selectedSubTab = index;
+        _selectedStatus = 'all';
+      }),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(

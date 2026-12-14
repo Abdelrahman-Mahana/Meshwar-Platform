@@ -16,6 +16,14 @@ class AdminEscrowFinanceScreen extends StatefulWidget {
 
 class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
   String _statusFilter = 'all';
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   Color _escrowColor(String st) {
     switch (st) {
@@ -141,10 +149,15 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) {
+        final t = AdminThemeTokens.of(ctx);
+        return AlertDialog(
+        backgroundColor: t.surface,
+        actionsOverflowButtonSpacing: 8,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           '${item.id} · ${isAr ? item.serviceTitleAr : item.serviceTitleEn}',
+          style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
         ),
         content: SizedBox(
           width: 520,
@@ -154,6 +167,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _kv(
+                  t,
                   isAr ? 'طالب الخدمة' : 'Requester',
                   item.requesterId != null &&
                           item.requesterId!.isNotEmpty &&
@@ -162,6 +176,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                       : requesterLabel,
                 ),
                 _kv(
+                  t,
                   isAr ? 'المنفذ' : 'Provider',
                   item.providerId != null &&
                           item.providerId!.isNotEmpty &&
@@ -170,24 +185,29 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                       : providerLabel,
                 ),
                 _kv(
+                  t,
                   isAr ? 'المسار' : 'Corridor',
                   isAr ? item.corridorAr : item.corridorEn,
                 ),
                 _kv(
+                  t,
                   isAr ? 'قناة التسوية' : 'Settlement Channel',
                   item.paymentRail,
                 ),
                 _kv(
+                  t,
                   isAr ? 'الأتعاب + المشتريات' : 'Settlement Total',
                   '${item.totalProtectedQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
                 ),
-                _kv(isAr ? 'كود الاستلام OTP' : 'Handover OTP', item.otpCode),
+                _kv(t, isAr ? 'كود الاستلام OTP' : 'Handover OTP', item.otpCode),
                 _kv(
+                  t,
                   isAr ? 'الحالة الحالية' : 'Current Status',
                   _escrowLabel(item.status, isAr),
                 ),
                 if (item.notes != null && item.notes!.trim().isNotEmpty)
                   _kv(
+                    t,
                     isAr ? 'ملاحظات السجل' : 'Hold Notes',
                     item.notes!,
                   ),
@@ -314,7 +334,8 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
             child: Text(isAr ? 'تأكيد التسوية' : 'Confirm Settlement'),
           ),
         ],
-      ),
+      );
+      },
     ).whenComplete(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         noteCtrl.dispose();
@@ -322,7 +343,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
     });
   }
 
-  Widget _kv(String k, String v) {
+  Widget _kv(AdminThemeTokens t, String k, String v) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -331,14 +352,18 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
         children: [
           Text(
             k,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            style: TextStyle(color: t.textSecondary, fontSize: 12),
           ),
           const SizedBox(width: 12),
           Flexible(
             child: Text(
               v,
               textAlign: TextAlign.end,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+              style: TextStyle(
+                color: t.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+              ),
             ),
           ),
         ],
@@ -352,15 +377,26 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
     final admin = context.watch<AdminProvider>();
     final t = AdminThemeTokens.of(context);
 
+    final q = _searchQuery.toLowerCase();
     final filtered = admin.escrowItems.where((e) {
-      if (_statusFilter == 'all') return true;
+      bool statusOk = true;
       if (_statusFilter == 'pending') {
-        return e.status == 'pending' || e.status == 'receipt_pending';
+        statusOk = e.status == 'pending' || e.status == 'receipt_pending';
+      } else if (_statusFilter == 'held') {
+        statusOk = e.status == 'held' || e.status == 'in_transit';
+      } else if (_statusFilter != 'all') {
+        statusOk = e.status == _statusFilter;
       }
-      if (_statusFilter == 'held') {
-        return e.status == 'held' || e.status == 'in_transit';
-      }
-      return e.status == _statusFilter;
+      if (!statusOk) return false;
+      if (q.isEmpty) return true;
+      return e.id.toLowerCase().contains(q) ||
+          e.serviceTitleAr.toLowerCase().contains(q) ||
+          e.serviceTitleEn.toLowerCase().contains(q) ||
+          e.requesterName.toLowerCase().contains(q) ||
+          e.providerName.toLowerCase().contains(q) ||
+          e.paymentRail.toLowerCase().contains(q) ||
+          e.otpCode.toLowerCase().contains(q) ||
+          (e.notes ?? '').toLowerCase().contains(q);
     }).toList();
 
     const statusChips = [
@@ -485,7 +521,7 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
               children: [
                 Wrap(
                   spacing: 10,
-                  runSpacing: 8,
+                  runSpacing: 10,
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
@@ -499,19 +535,48 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                         fontSize: 15,
                       ),
                     ),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final st in statusChips)
-                          ChoiceChip(
-                            label: Text(isAr ? st.$2 : st.$3),
-                            selected: _statusFilter == st.$1,
-                            onSelected: (_) =>
-                                setState(() => _statusFilter = st.$1),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 280),
+                      child: TextField(
+                        controller: _searchCtrl,
+                        onChanged: (v) =>
+                            setState(() => _searchQuery = v.trim()),
+                        style: TextStyle(color: t.textPrimary, fontSize: 12.5),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            size: 17,
+                            color: t.accentPrimary,
                           ),
-                      ],
+                          hintText: isAr
+                              ? 'ابحث بالمعرف، الأطراف، أو OTP...'
+                              : 'Search ID, party, rail, or OTP...',
+                          hintStyle:
+                              TextStyle(color: t.textSecondary, fontSize: 12),
+                          filled: true,
+                          fillColor: t.surfaceAlt,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(color: t.border),
+                          ),
+                        ),
+                      ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final st in statusChips)
+                      ChoiceChip(
+                        label: Text(isAr ? st.$2 : st.$3),
+                        selected: _statusFilter == st.$1,
+                        onSelected: (_) =>
+                            setState(() => _statusFilter = st.$1),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -882,8 +947,25 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                                     Switch(
                                       value: gw.isEnabled,
                                       activeThumbColor: t.accentTeal,
-                                      onChanged: (_) =>
-                                          admin.togglePaymentGateway(gw.id),
+                                      onChanged: (v) {
+                                        admin.togglePaymentGateway(gw.id);
+                                        ScaffoldMessenger.maybeOf(context)
+                                            ?.showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              isAr
+                                                  ? '${gw.nameAr}: ${v ? "تم التفعيل" : "تم الإيقاف"}'
+                                                  : '${gw.nameEn}: ${v ? "Enabled" : "Disabled"}',
+                                            ),
+                                            backgroundColor: v
+                                                ? AppColors.teal
+                                                : AppColors.navy,
+                                            behavior: SnackBarBehavior.floating,
+                                            duration:
+                                                const Duration(seconds: 2),
+                                          ),
+                                        );
+                                      },
                                     ),
                                   ],
                                 ),

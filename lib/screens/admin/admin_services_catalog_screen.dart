@@ -17,7 +17,7 @@ class AdminServicesCatalogScreen extends StatefulWidget {
 class _AdminServicesCatalogScreenState
     extends State<AdminServicesCatalogScreen> {
   String _searchQuery = '';
-  bool _onlyEnabled = false;
+  String _statusFilter = 'all'; // 'all', 'enabled', 'disabled', 'maintenance'
 
   IconData _iconForName(String name) {
     switch (name) {
@@ -58,9 +58,14 @@ class _AdminServicesCatalogScreenState
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
+          final t = AdminThemeTokens.of(ctx);
           return AlertDialog(
+            backgroundColor: t.surface,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            title: Text(isAr ? 'ضبط قواعد: ${svc.nameAr}' : 'Configure: ${svc.nameEn}'),
+            title: Text(
+              isAr ? 'ضبط قواعد: ${svc.nameAr}' : 'Configure: ${svc.nameEn}',
+              style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
+            ),
             content: SizedBox(
               width: 520,
               child: SingleChildScrollView(
@@ -269,9 +274,15 @@ class _AdminServicesCatalogScreenState
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text(isAr ? 'إضافة خط خدمة مستقبلي جديد' : 'Add Future Platform Service'),
+        builder: (ctx, setModalState) {
+          final t = AdminThemeTokens.of(ctx);
+          return AlertDialog(
+            backgroundColor: t.surface,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: Text(
+              isAr ? 'إضافة خط خدمة مستقبلي جديد' : 'Add Future Platform Service',
+              style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
+            ),
           content: SizedBox(
             width: 500,
             child: SingleChildScrollView(
@@ -452,7 +463,8 @@ class _AdminServicesCatalogScreenState
               child: Text(isAr ? 'نشر الخدمة الآن' : 'Publish Service'),
             ),
           ],
-        ),
+        );
+        },
       ),
     ).whenComplete(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -474,7 +486,9 @@ class _AdminServicesCatalogScreenState
     final t = AdminThemeTokens.of(context);
 
     final items = admin.servicesCatalog.where((s) {
-      if (_onlyEnabled && !s.isEnabled) return false;
+      if (_statusFilter == 'enabled' && !s.isEnabled) return false;
+      if (_statusFilter == 'disabled' && s.isEnabled) return false;
+      if (_statusFilter == 'maintenance' && !s.isMaintenance) return false;
       if (_searchQuery.isNotEmpty) {
         final q = _searchQuery.toLowerCase();
         return s.nameAr.toLowerCase().contains(q) ||
@@ -501,27 +515,30 @@ class _AdminServicesCatalogScreenState
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isAr
-                          ? 'محرك إدارة الخدمات الـ ${admin.servicesCatalog.length} والتسعير الديناميكي'
-                          : 'Extensible Service Catalog (${admin.servicesCatalog.length} Lines) & Pricing Engine',
-                      style: TextStyle(
-                        color: t.textPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isAr
+                            ? 'محرك إدارة الخدمات الـ ${admin.servicesCatalog.length} والتسعير الديناميكي'
+                            : 'Extensible Service Catalog (${admin.servicesCatalog.length} Lines) & Pricing Engine',
+                        style: TextStyle(
+                          color: t.textPrimary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      isAr
-                          ? 'تشغيل وإيقاف أي خدمة لحظياً، تعديل نسب العمولات، سقوف الفواتير، وقواعد التسوية المباشرة.'
-                          : 'Enable/pause lines live, tune platform commissions, receipt caps, OTP & direct settlement rules.',
-                      style: TextStyle(color: t.textSecondary, fontSize: 12),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        isAr
+                            ? 'تشغيل وإيقاف أي خدمة لحظياً، تعديل نسب العمولات، سقوف الفواتير، وقواعد التسوية المباشرة.'
+                            : 'Enable/pause lines live, tune platform commissions, receipt caps, OTP & direct settlement rules.',
+                        style: TextStyle(color: t.textSecondary, fontSize: 12),
+                      ),
+                    ],
+                  ),
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
@@ -592,18 +609,25 @@ class _AdminServicesCatalogScreenState
             child: Wrap(
               spacing: 12,
               runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                SizedBox(
-                  width: 300,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 320),
                   child: TextField(
                     onChanged: (v) => setState(() => _searchQuery = v),
                     style: TextStyle(color: t.textPrimary, fontSize: 13),
                     decoration: InputDecoration(
                       isDense: true,
-                      hintText: isAr ? 'ابحث باسم الخدمة أو الكود...' : 'Filter service or code...',
+                      hintText: isAr
+                          ? 'ابحث باسم الخدمة أو الكود...'
+                          : 'Filter service or code...',
                       hintStyle: TextStyle(color: t.textSecondary, fontSize: 12),
-                      prefixIcon: Icon(Icons.search_rounded, size: 18, color: t.accentPrimary),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        size: 18,
+                        color: t.accentPrimary,
+                      ),
                       filled: true,
                       fillColor: t.surfaceAlt,
                       border: OutlineInputBorder(
@@ -613,10 +637,23 @@ class _AdminServicesCatalogScreenState
                     ),
                   ),
                 ),
-                FilterChip(
-                  label: Text(isAr ? 'الخدمات المفعلة فقط' : 'Enabled Only'),
-                  selected: _onlyEnabled,
-                  onSelected: (v) => setState(() => _onlyEnabled = v),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final opt in const [
+                      ('all', 'الكل', 'All'),
+                      ('enabled', 'مفعلة', 'Enabled'),
+                      ('disabled', 'متوقفة', 'Paused'),
+                      ('maintenance', 'صيانة', 'Maintenance'),
+                    ])
+                      ChoiceChip(
+                        label: Text(isAr ? opt.$2 : opt.$3),
+                        selected: _statusFilter == opt.$1,
+                        onSelected: (_) =>
+                            setState(() => _statusFilter = opt.$1),
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -680,7 +717,23 @@ class _AdminServicesCatalogScreenState
                               Switch(
                                 value: svc.isEnabled,
                                 activeThumbColor: t.accentTeal,
-                                onChanged: (_) => admin.toggleServiceEnabled(svc.id),
+                                onChanged: (v) {
+                                  admin.toggleServiceEnabled(svc.id);
+                                  ScaffoldMessenger.maybeOf(context)
+                                      ?.showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        isAr
+                                            ? '${svc.nameAr}: ${v ? "تم التفعيل" : "تم الإيقاف مؤقتاً"}'
+                                            : '${svc.nameEn}: ${v ? "Enabled" : "Paused"}',
+                                      ),
+                                      backgroundColor:
+                                          v ? AppColors.teal : AppColors.navy,
+                                      behavior: SnackBarBehavior.floating,
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  );
+                                },
                               ),
                             ],
                           ),
@@ -714,14 +767,19 @@ class _AdminServicesCatalogScreenState
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                'SLA: ${svc.slaMinutes} ${isAr ? "د" : "m"} · ${svc.activeOrdersCount} ${isAr ? "نشط" : "active"}',
-                                style: TextStyle(
-                                  color: t.textSecondary,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                              Expanded(
+                                child: Text(
+                                  'SLA: ${svc.slaMinutes} ${isAr ? "د" : "m"} · ${svc.activeOrdersCount} ${isAr ? "نشط" : "active"}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: t.textSecondary,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: t.accentPrimary,

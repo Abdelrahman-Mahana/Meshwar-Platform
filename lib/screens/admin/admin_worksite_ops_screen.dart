@@ -181,7 +181,23 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   ),
                   onPressed: admin.isSyncingWorksiteOps
                       ? null
-                      : () => admin.syncWorksiteOpsFromFirestore(),
+                      : () async {
+                          await admin.syncWorksiteOpsFromFirestore();
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                admin.worksiteSyncStatus ??
+                                    (isAr
+                                        ? 'تمت مزامنة سجلات التوريد بنجاح'
+                                        : 'Worksite ops records synced'),
+                              ),
+                              backgroundColor: AppColors.teal,
+                              behavior: SnackBarBehavior.floating,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        },
                   icon: admin.isSyncingWorksiteOps
                       ? const SizedBox(
                           width: 14,
@@ -1236,7 +1252,21 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
     setState(() => _submitting = false);
 
     if (ok) {
+      final messenger = ScaffoldMessenger.maybeOf(context);
       Navigator.of(context).pop();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.isAr
+                ? 'تم تحديث حالة المزود: ${decision.label(isArabic: true)}'
+                : 'Provider status updated: ${decision.label(isArabic: false)}',
+          ),
+          backgroundColor: decision == ProviderApprovalStatus.approved
+              ? AppColors.teal
+              : AppColors.navy,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     } else {
       setState(() {
         _validationError = admin.worksiteActionError ??
@@ -1275,9 +1305,14 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
       ),
     ];
 
+    final t = AdminThemeTokens.of(context);
     return AlertDialog(
+      backgroundColor: t.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text('${p.fullName} · ${p.approvalStatus.label(isArabic: isAr)}'),
+      title: Text(
+        '${p.fullName} · ${p.approvalStatus.label(isArabic: isAr)}',
+        style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
+      ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
         child: SizedBox(
@@ -1448,25 +1483,28 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
   }
 
   Widget _detailRow(String k, String v) {
+    final t = AdminThemeTokens.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2.5),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 135,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 100, maxWidth: 135),
             child: Text(
               k,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: t.textSecondary,
                 fontSize: 12,
               ),
             ),
           ),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               v,
-              style: const TextStyle(
+              style: TextStyle(
+                color: t.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
               ),
@@ -1526,7 +1564,19 @@ class _WorkRequestModerationDialogState
     if (!mounted) return;
     setState(() => _submitting = false);
     if (ok) {
+      final messenger = ScaffoldMessenger.maybeOf(context);
       Navigator.of(context).pop();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.isAr
+                ? 'تم توثيق السداد البنكي للطلب بنجاح'
+                : 'Payment settlement verified & recorded',
+          ),
+          backgroundColor: AppColors.teal,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     } else {
       setState(() => _errorMsg = admin.worksiteActionError);
     }
@@ -1547,7 +1597,19 @@ class _WorkRequestModerationDialogState
     if (!mounted) return;
     setState(() => _submitting = false);
     if (ok) {
+      final messenger = ScaffoldMessenger.maybeOf(context);
       Navigator.of(context).pop();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.isAr
+                ? 'تم تحديث حالة الطلب وتسجيل الإجراء'
+                : 'Work request moderation saved',
+          ),
+          backgroundColor: AppColors.teal,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     } else {
       setState(() => _errorMsg = admin.worksiteActionError);
     }
@@ -1571,9 +1633,14 @@ class _WorkRequestModerationDialogState
       actorRole: 'admin',
     );
 
+    final t = AdminThemeTokens.of(context);
     return AlertDialog(
+      backgroundColor: t.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text('${req.id} · ${req.status.label(isArabic: isAr)}'),
+      title: Text(
+        '${req.id} · ${req.status.label(isArabic: isAr)}',
+        style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
+      ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: SizedBox(
@@ -1841,25 +1908,28 @@ class _WorkRequestModerationDialogState
   }
 
   Widget _kv(String k, String v) {
+    final t = AdminThemeTokens.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 130,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 100, maxWidth: 130),
             child: Text(
               k,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: t.textSecondary,
                 fontSize: 12,
               ),
             ),
           ),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               v,
-              style: const TextStyle(
+              style: TextStyle(
+                color: t.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
               ),
