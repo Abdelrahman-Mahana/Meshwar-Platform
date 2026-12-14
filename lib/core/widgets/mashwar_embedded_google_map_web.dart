@@ -142,7 +142,9 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
   late final String _channelId;
   late final String _viewType;
   late final web.EventListener _messageListener;
+  web.EventListener? _iframeLoadListener;
   web.HTMLIFrameElement? _iframe;
+  bool _iframeLoaded = false;
 
   @override
   void initState() {
@@ -174,6 +176,12 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
       iframe.setAttribute('allowfullscreen', 'true');
       iframe.setAttribute('loading', 'eager');
       iframe.setAttribute('title', 'MASHWAR Interactive Live Map');
+      _iframeLoadListener = ((web.Event _) {
+        if (!mounted) return;
+        _iframeLoaded = true;
+        _flushPendingMarkers();
+      }).toJS;
+      iframe.addEventListener('load', _iframeLoadListener!);
       _iframe = iframe;
       return iframe;
     });
@@ -227,7 +235,16 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
       if (route != null) {
         widget.onRouteUpdated?.call(route);
       }
+    } else if (type == 'mw_map_ready') {
+      _iframeLoaded = true;
+      _flushPendingMarkers();
     }
+  }
+
+  void _flushPendingMarkers() {
+    final pending = widget.controller?.pendingMarkers;
+    if (pending == null) return;
+    _sendCommand('set_markers', <String, Object?>{'markers': pending});
   }
 
   void _sendCommand(String cmd, Map<String, Object?> payload) {
@@ -307,6 +324,9 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller?.detach(_sendCommand);
       widget.controller?.attach(_sendCommand);
+      if (_iframeLoaded) {
+        _flushPendingMarkers();
+      }
     }
 
     if (oldWidget.interactive != widget.interactive) {
@@ -357,6 +377,10 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
   void dispose() {
     widget.controller?.detach(_sendCommand);
     web.window.removeEventListener('message', _messageListener);
+    if (_iframe != null && _iframeLoadListener != null) {
+      _iframe!.removeEventListener('load', _iframeLoadListener!);
+    }
+    _iframeLoadListener = null;
     _iframe = null;
     super.dispose();
   }

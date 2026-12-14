@@ -27,6 +27,87 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
   bool _showTraffic = true;
   MashwarMapVehicleMode _vehicleMode = MashwarMapVehicleMode.trip;
   int _mapRefreshNonce = 0;
+  final MashwarLiveMapController _liveMapController = MashwarLiveMapController();
+
+  ({
+    List<Map<String, Object?>> markers,
+    int mappedHubs,
+    int mappedCorridors,
+  }) _buildOperationalMarkers(List<AdminCorridorNode> corridors, bool isAr) {
+    final byHubId = <String, _HubMarkerAggregate>{};
+    var mappedCorridors = 0;
+
+    MashwarGeoHubEntry? resolveValidHub(String ar, String en) {
+      final hub = GoogleMapsService.resolveHubEntry(ar) ??
+          GoogleMapsService.resolveHubEntry(en);
+      if (hub == null) return null;
+      if (!hub.lat.isFinite ||
+          !hub.lng.isFinite ||
+          hub.lat < -90 ||
+          hub.lat > 90 ||
+          hub.lng < -180 ||
+          hub.lng > 180) {
+        return null;
+      }
+      return hub;
+    }
+
+    int statusRank(String status) {
+      if (status == 'peak') return 3;
+      if (status == 'active') return 2;
+      if (status == 'paused') return 1;
+      return 0;
+    }
+
+    for (final corridor in corridors) {
+      final fromHub = resolveValidHub(corridor.fromCityAr, corridor.fromCityEn);
+      final toHub = resolveValidHub(corridor.toCityAr, corridor.toCityEn);
+      if (fromHub == null && toHub == null) continue;
+      mappedCorridors++;
+
+      for (final hub in [if (fromHub != null) fromHub, if (toHub != null) toHub]) {
+        final existing = byHubId[hub.id];
+        if (existing == null) {
+          byHubId[hub.id] = _HubMarkerAggregate(
+            hub: hub,
+            corridorCount: 1,
+            activeProviders: corridor.activeProviders,
+            openRequests: corridor.openRequests,
+            status: corridor.status,
+          );
+        } else {
+          existing.corridorCount += 1;
+          existing.activeProviders += corridor.activeProviders;
+          existing.openRequests += corridor.openRequests;
+          if (statusRank(corridor.status) > statusRank(existing.status)) {
+            existing.status = corridor.status;
+          }
+        }
+      }
+    }
+
+    final markers = byHubId.values.map((agg) {
+      final title = isAr ? agg.hub.nameAr : agg.hub.nameEn;
+      final statusText = _statusLabel(agg.status, isAr);
+      final subtitle = isAr
+          ? '${agg.corridorCount} محور · ${agg.activeProviders} منفذ · $statusText'
+          : '${agg.corridorCount} corridors · ${agg.activeProviders} providers · $statusText';
+      return <String, Object?>{
+        'id': agg.hub.id,
+        'lat': agg.hub.lat,
+        'lng': agg.hub.lng,
+        'title': title,
+        'subtitle': subtitle,
+        'type': agg.status,
+      };
+    }).toList(growable: false);
+
+    return (
+      markers: markers,
+      mappedHubs: markers.length,
+      mappedCorridors: mappedCorridors,
+    );
+  }
 
   Future<void> _confirmDeleteCorridor(
     BuildContext context,
@@ -304,6 +385,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
             ? (isAr ? routeEstimate.corridorHighwayAr : routeEstimate.corridorHighwayEn)
             : null) ??
         (isAr ? 'الرياض (المركز الوطني)' : 'Riyadh (KSA Center)');
+    final markerSnapshot = _buildOperationalMarkers(admin.corridors, isAr);
 
     return AdminPageBody(
       child: Column(
@@ -539,6 +621,20 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                           label: routeHighway,
                           color: t.accentSaudiEmerald,
                         ),
+                        _routeMetricPill(
+                          t: t,
+                          icon: Icons.location_on_rounded,
+                          label: markerSnapshot.mappedHubs > 0
+                              ? (isAr
+                                  ? '${markerSnapshot.mappedHubs} مركز حي · ${markerSnapshot.mappedCorridors} محور'
+                                  : '${markerSnapshot.mappedHubs} Live Hubs · ${markerSnapshot.mappedCorridors} Corridors')
+                              : (isAr
+                                  ? 'بانتظار إحداثيات المراكز'
+                                  : 'No Mapped Hubs'),
+                          color: markerSnapshot.mappedHubs > 0
+                              ? AdminThemeTokens.saudiEmerald
+                              : AppColors.coral,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -552,6 +648,8 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                                 key: ValueKey(
                                   'admin_cor_${selectedCorridor.id}_${selectedCorridor.fromCityAr}_${selectedCorridor.toCityAr}_${_vehicleMode.name}_${_showTraffic}_$_mapRefreshNonce',
                                 ),
+                                controller: _liveMapController,
+                                operationalMarkers: markerSnapshot.markers,
                                 origin: selectedCorridor.fromCityAr,
                                 destination: selectedCorridor.toCityAr,
                                 lat: routeOriginLat,
@@ -1084,4 +1182,20 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
       ),
     );
   }
+}
+
+class _HubMarkerAggregate {
+  _HubMarkerAggregate({
+    required this.hub,
+    required this.corridorCount,
+    required this.activeProviders,
+    required this.openRequests,
+    required this.status,
+  });
+
+  final MashwarGeoHubEntry hub;
+  int corridorCount;
+  int activeProviders;
+  int openRequests;
+  String status;
 }

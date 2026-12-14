@@ -64,6 +64,19 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
+    /* Fix Flutter Web CanvasKit platform-view RTL offset bug */
+    flt-glass-pane,
+    flt-scene-host,
+    flt-platform-view-slot,
+    flt-platform-view {
+      direction: ltr !important;
+    }
+
+    flt-platform-view-slot {
+      left: 0 !important;
+      top: 0 !important;
+    }
+
     #mashwar-preloader {
       position: fixed;
       inset: 0;

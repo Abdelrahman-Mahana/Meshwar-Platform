@@ -8,9 +8,14 @@ import 'mashwar_embedded_google_map_stub.dart'
 import 'qatar_live_map_canvas.dart';
 
 /// Lightweight controller to issue zero-reload live commands (`locate_me`,
-/// `fit_route`) to an active [MashwarEmbeddedGoogleMap].
+/// `fit_route`, `set_markers`) to an active [MashwarEmbeddedGoogleMap].
 class MashwarLiveMapController {
   void Function(String cmd, Map<String, Object?> payload)? _commandSender;
+  List<Map<String, Object?>>? _pendingMarkers;
+
+  /// Most recent operational markers pushed via [setMarkers], retained so
+  /// newly loaded web iframes can flush them immediately on ready.
+  List<Map<String, Object?>>? get pendingMarkers => _pendingMarkers;
 
   /// Internal hook bound by the active platform map widget.
   void attach(void Function(String cmd, Map<String, Object?> payload) sender) {
@@ -33,6 +38,15 @@ class MashwarLiveMapController {
   void fitRoute() {
     _commandSender?.call('fit_route', const <String, Object?>{});
   }
+
+  /// Replaces operational hub/corridor markers rendered on the live map.
+  void setMarkers(List<Map<String, Object?>> markers) {
+    final copy = List<Map<String, Object?>>.unmodifiable(
+      markers.map((m) => Map<String, Object?>.unmodifiable(m)),
+    );
+    _pendingMarkers = copy;
+    _commandSender?.call('set_markers', <String, Object?>{'markers': copy});
+  }
 }
 
 /// Real interactive MASHWAR live GPS, pin-picker, and routing map embedded
@@ -44,7 +58,7 @@ class MashwarLiveMapController {
 ///   `mw_gps_update`, `mw_route_updated`).
 /// - On Dart VM / widget tests / non-web runtimes, renders a `pumpAndSettle`-safe
 ///   [QatarLiveMapCanvas] fallback while preserving `ValueKey('mashwar_embedded_gmap_view')`.
-class MashwarEmbeddedGoogleMap extends StatelessWidget {
+class MashwarEmbeddedGoogleMap extends StatefulWidget {
   const MashwarEmbeddedGoogleMap({
     super.key,
     this.origin,
@@ -72,6 +86,7 @@ class MashwarEmbeddedGoogleMap extends StatelessWidget {
     this.navigationMode = false,
     this.channelId,
     this.controller,
+    this.operationalMarkers,
     this.onLocationPicked,
     this.onGpsUpdate,
     this.onRouteUpdated,
@@ -102,6 +117,7 @@ class MashwarEmbeddedGoogleMap extends StatelessWidget {
   final bool navigationMode;
   final String? channelId;
   final MashwarLiveMapController? controller;
+  final List<Map<String, Object?>>? operationalMarkers;
   final ValueChanged<MashwarPickedLocation>? onLocationPicked;
   final ValueChanged<MashwarGpsPosition>? onGpsUpdate;
   final ValueChanged<MashwarLiveRouteUpdate>? onRouteUpdated;
@@ -184,38 +200,101 @@ class MashwarEmbeddedGoogleMap extends StatelessWidget {
   }
 
   @override
+  State<MashwarEmbeddedGoogleMap> createState() =>
+      _MashwarEmbeddedGoogleMapState();
+}
+
+class _MashwarEmbeddedGoogleMapState extends State<MashwarEmbeddedGoogleMap> {
+  MashwarLiveMapController? _internalController;
+
+  MashwarLiveMapController? get _effectiveController {
+    if (widget.controller != null) return widget.controller;
+    if (widget.operationalMarkers != null) {
+      return _internalController ??= MashwarLiveMapController();
+    }
+    return _internalController;
+  }
+
+  static bool _markerListsEqual(
+    List<Map<String, Object?>>? a,
+    List<Map<String, Object?>>? b,
+  ) {
+    if (identical(a, b)) return true;
+    if (a == null || b == null || a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      final ma = a[i];
+      final mb = b[i];
+      if (ma.length != mb.length) return false;
+      for (final entry in ma.entries) {
+        if (mb[entry.key] != entry.value) return false;
+      }
+    }
+    return true;
+  }
+
+  void _syncOperationalMarkers() {
+    final markers = widget.operationalMarkers;
+    if (markers != null) {
+      _effectiveController?.setMarkers(markers);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _syncOperationalMarkers();
+  }
+
+  @override
+  void didUpdateWidget(covariant MashwarEmbeddedGoogleMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final controllerChanged = oldWidget.controller != widget.controller;
+    final markersChanged = !_markerListsEqual(
+      oldWidget.operationalMarkers,
+      widget.operationalMarkers,
+    );
+    if (controllerChanged || markersChanged) {
+      if (widget.operationalMarkers != null) {
+        _effectiveController?.setMarkers(widget.operationalMarkers!);
+      } else if (oldWidget.operationalMarkers != null) {
+        _effectiveController?.setMarkers(const <Map<String, Object?>>[]);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isArabic = context.isArabic;
-    final liveMapUrl = resolveLiveMapUrl(isArabic: isArabic);
+    final liveMapUrl = widget.resolveLiveMapUrl(isArabic: isArabic);
 
     return impl.buildPlatformEmbeddedGoogleMap(
       embedUrl: liveMapUrl,
       isArabic: isArabic,
-      interactive: interactive,
-      height: height,
-      borderRadius: borderRadius,
-      fallbackStyle: fallbackStyle,
-      origin: origin,
-      destination: destination,
-      stopover: stopover,
-      placeQuery: placeQuery,
-      lat: lat,
-      lng: lng,
-      vehicleMode: vehicleMode,
-      stylePreset: effectiveStylePreset,
-      showTraffic: showTraffic,
-      enableGps: enableGps,
-      pickMode: pickMode,
-      navigationMode: navigationMode,
-      distanceKm: distanceKm,
-      durationMinutes: durationMinutes,
-      highwayName: highwayName,
-      channelId: channelId,
-      controller: controller,
-      onHubTap: onHubTap,
-      onLocationPicked: onLocationPicked,
-      onGpsUpdate: onGpsUpdate,
-      onRouteUpdated: onRouteUpdated,
+      interactive: widget.interactive,
+      height: widget.height,
+      borderRadius: widget.borderRadius,
+      fallbackStyle: widget.fallbackStyle,
+      origin: widget.origin,
+      destination: widget.destination,
+      stopover: widget.stopover,
+      placeQuery: widget.placeQuery,
+      lat: widget.lat,
+      lng: widget.lng,
+      vehicleMode: widget.vehicleMode,
+      stylePreset: widget.effectiveStylePreset,
+      showTraffic: widget.showTraffic,
+      enableGps: widget.enableGps,
+      pickMode: widget.pickMode,
+      navigationMode: widget.navigationMode,
+      distanceKm: widget.distanceKm,
+      durationMinutes: widget.durationMinutes,
+      highwayName: widget.highwayName,
+      channelId: widget.channelId,
+      controller: _effectiveController,
+      onHubTap: widget.onHubTap,
+      onLocationPicked: widget.onLocationPicked,
+      onGpsUpdate: widget.onGpsUpdate,
+      onRouteUpdated: widget.onRouteUpdated,
     );
   }
 }
