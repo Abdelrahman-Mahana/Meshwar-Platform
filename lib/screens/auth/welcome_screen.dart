@@ -125,8 +125,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             builder: (context, constraints) {
               final isCompact =
                   constraints.maxHeight <= 680 || constraints.maxWidth <= 360;
-              final heroHeight = isCompact ? 210.0 : 255.0;
-              final horizontalPadding = isCompact ? 14.0 : 22.0;
+              final heroHeight = isCompact ? 208.0 : 250.0;
+              final horizontalPadding = isCompact ? 12.0 : 18.0;
 
               return SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -244,7 +244,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 colors: [
                   _deepNavy.withValues(alpha: 0.72),
                   _deepNavy.withValues(alpha: 0.42),
-                  const Color(0xFF072B33).withValues(alpha: 0.76),
+                  _deepNavy.withValues(alpha: 0.74),
                   _deepNavy.withValues(alpha: 0.90),
                 ],
               ),
@@ -333,24 +333,28 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             ),
                           ),
                           SizedBox(height: isCompact ? 2 : 4),
-                          Text(
-                            isAr
-                                ? 'لطلب خدمة أو استكشف من خياراتك'
-                                : 'Request a service or explore your options',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.body(
-                              color: Colors.white.withValues(alpha: 0.90),
-                            ).copyWith(
-                              fontSize: isCompact ? 12.5 : 14,
-                              fontWeight: FontWeight.w500,
-                              shadows: [
-                                Shadow(
-                                  color: Colors.black.withValues(alpha: 0.35),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              isAr
+                                  ? 'لطلب خدمة أو استكشف من خياراتك'
+                                  : 'Request a service or explore your options',
+                              maxLines: 1,
+                              softWrap: false,
+                              style: AppTypography.body(
+                                color: Colors.white.withValues(alpha: 0.90),
+                              ).copyWith(
+                                fontSize: isCompact ? 12.5 : 14,
+                                fontWeight: FontWeight.w500,
+                                shadows: [
+                                  Shadow(
+                                    color: Colors.black.withValues(alpha: 0.35),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -462,27 +466,27 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isCompact ? 14 : 20,
-        vertical: isCompact ? 16 : 22,
+        horizontal: isCompact ? 12 : 18,
+        vertical: isCompact ? 15 : 20,
       ),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: cardBorder, width: 1.0),
         boxShadow: [
           BoxShadow(
             color: isDark
-                ? Colors.black.withValues(alpha: 0.38)
-                : _deepNavy.withValues(alpha: 0.09),
-            blurRadius: 30,
+                ? Colors.black.withValues(alpha: 0.32)
+                : _deepNavy.withValues(alpha: 0.07),
+            blurRadius: 24,
             spreadRadius: 0,
-            offset: const Offset(0, 14),
+            offset: const Offset(0, 10),
           ),
           BoxShadow(
             color: isDark
                 ? Colors.transparent
-                : _deepNavy.withValues(alpha: 0.03),
-            blurRadius: 8,
+                : _deepNavy.withValues(alpha: 0.025),
+            blurRadius: 6,
             offset: const Offset(0, 2),
           ),
         ],
@@ -595,10 +599,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         isDark ? Colors.white.withValues(alpha: 0.10) : const Color(0xFFE3EAF2);
 
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: EdgeInsets.all(isCompact ? 3.5 : 4),
       decoration: BoxDecoration(
         color: trackBg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: trackBorder, width: 1.0),
       ),
       child: IntrinsicHeight(
@@ -621,7 +625,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 },
               ),
             ),
-            const SizedBox(width: 6),
+            SizedBox(width: isCompact ? 4 : 6),
             Expanded(
               child: _buildSegmentTab(
                 key: const ValueKey('welcome_signup_tab'),
@@ -664,24 +668,24 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       child: InkWell(
         key: key,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          constraints: BoxConstraints(minHeight: isCompact ? 54 : 62),
+          constraints: BoxConstraints(minHeight: isCompact ? 52 : 60),
           padding: EdgeInsets.symmetric(
-            horizontal: isCompact ? 8 : 10,
+            horizontal: isCompact ? 6 : 9,
             vertical: isCompact ? 7 : 9,
           ),
           decoration: BoxDecoration(
             color: selected ? activeBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: _deepNavy.withValues(alpha: isDark ? 0.32 : 0.20),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+                      color: _deepNavy.withValues(alpha: isDark ? 0.28 : 0.14),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
                     ),
                   ]
                 : const [],
@@ -690,18 +694,21 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: isCompact ? 17 : 19,
-                    color: selected ? activeFg : inactiveFg,
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Column(
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Icon(
+                      icon,
+                      size: isCompact ? 16 : 18,
+                      color: selected ? activeFg : inactiveFg,
+                    ),
+                    SizedBox(width: isCompact ? 5 : 6),
+                    Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -709,40 +716,40 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           Text(
                             eyebrow,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            softWrap: false,
                             style: AppTypography.label(
                               color: selected
-                                  ? Colors.white.withValues(alpha: 0.78)
+                                  ? Colors.white.withValues(alpha: 0.80)
                                   : inactiveFg.withValues(alpha: 0.65),
                             ).copyWith(
                               fontSize: isCompact ? 9.5 : 10.5,
                               fontWeight: FontWeight.w500,
-                              height: 1.1,
+                              height: 1.15,
                             ),
                           ),
                         Text(
                           label,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          softWrap: false,
                           style: AppTypography.label(
                             color: selected ? activeFg : inactiveFg,
                           ).copyWith(
-                            fontSize: isCompact ? 12 : 13.5,
+                            fontSize: isCompact ? 12.5 : 13.5,
                             fontWeight: FontWeight.w700,
                             height: 1.2,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 5),
-              // Thin Saudi Emerald Green active underline pill
+              // Thin warm gold active underline pill
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                width: selected ? (isCompact ? 42 : 54) : 0,
-                height: 3.5,
+                width: selected ? (isCompact ? 38 : 48) : 0,
+                height: 3.0,
                 decoration: BoxDecoration(
                   color: selected ? accentColor : Colors.transparent,
                   borderRadius: BorderRadius.circular(999),
@@ -1039,28 +1046,30 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final iconColor =
         isDark ? Colors.white.withValues(alpha: 0.76) : const Color(0xFF64748B);
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          Icons.lock_outline_rounded,
-          size: 16,
-          color: iconColor,
-        ),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.center,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.lock_outline_rounded,
+            size: 16,
+            color: iconColor,
+          ),
+          const SizedBox(width: 6),
+          Text(
             isAr ? 'معلوماتك آمنة ومحمية' : 'Your data is safe & protected',
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            softWrap: false,
             style: AppTypography.label(color: textColor).copyWith(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1220,13 +1229,13 @@ class _HeroWaveAndPinsPainter extends CustomPainter {
   }) {
     final center = Offset(tip.dx, tip.dy - radius * 1.85);
 
-    // Subtle emerald glow halo
+    // Subtle warm gold halo
     canvas.drawCircle(
       center,
-      radius * 1.75,
+      radius * 1.55,
       Paint()
-        ..color = _emeraldBright.withValues(alpha: 0.26)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+        ..color = _emeraldBright.withValues(alpha: 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
 
     final pinPath = Path()

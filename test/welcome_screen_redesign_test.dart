@@ -244,5 +244,81 @@ void main() {
         settings.dispose();
       },
     );
+
+    testWidgets(
+      'Segmented tab labels never truncate with ellipsis and scale cleanly via FittedBox across 360px-1440px',
+      (tester) async {
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final settings = SettingsProvider();
+        await settings.initFuture;
+        final auth = AuthProvider(useDevMockAuth: true);
+
+        const viewports = [
+          Size(360, 640),
+          Size(390, 844),
+          Size(1440, 900),
+        ];
+
+        for (final locale in const [Locale('ar', 'SA'), Locale('en', 'US')]) {
+          settings.setLocale(locale);
+          final isAr = locale.languageCode == 'ar';
+          final labels = isAr
+              ? ['أهلاً وسهلاً', 'تسجيل الدخول', 'إنشاء حساب جديد']
+              : ['Welcome back', 'Sign In', 'Create Account'];
+
+          for (final size in viewports) {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+
+            await tester.pumpWidget(
+              buildHarness(settings: settings, auth: auth),
+            );
+            await tester.pumpAndSettle();
+
+            for (final label in labels) {
+              final textFinder = find.text(label);
+              expect(
+                textFinder,
+                findsOneWidget,
+                reason: 'Expected "$label" at $size ($locale)',
+              );
+              final textWidget = tester.widget<Text>(textFinder);
+              expect(
+                textWidget.overflow,
+                isNot(TextOverflow.ellipsis),
+                reason: '"$label" must not truncate with ellipsis',
+              );
+              expect(textWidget.softWrap, isFalse);
+              expect(textWidget.maxLines, 1);
+
+              final fittedBoxFinder = find.ancestor(
+                of: textFinder,
+                matching: find.byType(FittedBox),
+              );
+              expect(
+                fittedBoxFinder,
+                findsOneWidget,
+                reason: '"$label" must be wrapped in FittedBox.scaleDown',
+              );
+              final fittedBox = tester.widget<FittedBox>(fittedBoxFinder);
+              expect(fittedBox.fit, BoxFit.scaleDown);
+            }
+
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: 'No overflow at $size ($locale)',
+            );
+          }
+        }
+
+        auth.dispose();
+        settings.dispose();
+      },
+    );
   });
 }
