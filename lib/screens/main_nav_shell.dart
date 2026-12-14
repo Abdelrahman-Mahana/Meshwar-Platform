@@ -57,6 +57,7 @@ import 'worksite/provider_profile_screen.dart';
 import 'worksite/work_request_details_screen.dart';
 import 'worksite/work_requests_feed_screen.dart';
 import '../core/localization/bidi_text.dart';
+import '../../core/theme/app_motion.dart';
 
 /// Clean 5-Tab International Navigation Shell for MASHWAR:
 /// 1. `الرئيسية` / `Home` (`HomeScreen`)
@@ -90,8 +91,17 @@ class MainNavShell extends StatefulWidget {
   State<MainNavShell> createState() => _MainNavShellState();
 }
 
-class _MainNavShellState extends State<MainNavShell> {
+class _MainNavShellState extends State<MainNavShell>
+    with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
+
+  /// Drives the short rise-and-fade on a tab change. It only wraps the tab
+  /// stack, so page state is preserved across switches.
+  late final AnimationController _tabMotion = AnimationController(
+    vsync: this,
+    duration: MashwarMotion.standard,
+    value: 1,
+  );
 
   // Unified Explore Tab state (0 = Trips & Parcels, 1 = Supply & Tasks)
   int _exploreSectionIndex = 0;
@@ -159,6 +169,9 @@ class _MainNavShellState extends State<MainNavShell> {
     if (!mounted) return;
     final nextIndex = index.clamp(0, 4);
     final wasOnActivity = _currentIndex == 2;
+    if (nextIndex != _currentIndex) {
+      _tabMotion.forward(from: 0);
+    }
     setState(() => _currentIndex = nextIndex);
     if (nextIndex == 2 && !wasOnActivity) {
       final auth = context.read<AuthProvider?>();
@@ -294,6 +307,7 @@ class _MainNavShellState extends State<MainNavShell> {
 
   @override
   void dispose() {
+    _tabMotion.dispose();
     _activityClockTimer?.cancel();
     _activityClockTimer = null;
     _fallbackWorksiteProvider?.dispose();
@@ -836,9 +850,22 @@ class _MainNavShellState extends State<MainNavShell> {
         }
 
         return Scaffold(
-          body: IndexedStack(
-            index: safeIndex,
-            children: pages,
+          body: AnimatedBuilder(
+            animation: _tabMotion,
+            builder: (context, child) {
+              final t = MashwarMotion.enter.transform(_tabMotion.value);
+              return Opacity(
+                opacity: 0.88 + 0.12 * t,
+                child: Transform.translate(
+                  offset: Offset(0, (1 - t) * MashwarMotion.riseDistance),
+                  child: child,
+                ),
+              );
+            },
+            child: IndexedStack(
+              index: safeIndex,
+              children: pages,
+            ),
           ),
           bottomNavigationBar: Container(
             decoration: BoxDecoration(
