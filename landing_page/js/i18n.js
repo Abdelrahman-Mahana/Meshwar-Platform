@@ -1,827 +1,959 @@
-/* MASHWAR (مشوار السعودية — KSA) Bilingual Dictionary (Refined Saudi MSA Arabic RTL / Executive English LTR) */
-window.MASHWAR_I18N = {
-  ar: {
-    page_title: "مشوار السعودية | رحلات تشاركية، طرود فورية وتوريد مواقع في المملكة",
-
-    /* 1. Header Navigation */
-    nav_services: "الخدمات",
-    nav_corridors: "خريطة التوفير",
-    nav_how: "كيف يعمل",
-    nav_safety: "الأمان",
-    nav_track: "تتبع طرد",
-    nav_investors: "للشركاء والمستثمرين",
-    nav_cta: "افتح تطبيق مشوار",
-    lang_btn: "EN",
-
-    /* 2. Hero Section */
-    hero_badge: "مشوار السعودية v2.5.0 · 13 منطقة · 45 نقطة محورية · 18 محوراً · رؤية 2030",
-    hero_title_1: "مشوارك، طردك، وتوريد موقعك",
-    hero_title_2: "على نفس الطريق في المملكة وبثقة كاملة.",
-    hero_desc:
-      "منصة سعودية متكاملة تربطك بمسافرين ومزوّدين موثّقين بالهوية الوطنية / الإقامة يتجهون عبر نفس مسارك اليومي بين الرياض وجدة والدمام والخبر ومكة والمدينة والجبيل — لتوفير حتى 70% من تكلفة التنقّل، وتوصيل مستنداتك أو مستلزمات مشاريع كافد والدرعية خلال وقت قياسي على خريطة مشوار المباشرة.",
-    hero_cta_primary: "جرّب مشوار السعودية الآن",
-    hero_cta_secondary: "احسب توفيرك على الخريطة",
-    hero_trust_1: "توثيق الهوية الوطنية / الإقامة بلا تفعيل تلقائي",
-    hero_trust_2: "اتصال صوتي مباشر داخل التطبيق · HD",
-    hero_trust_3: "كود سري ثنائي + تتبع عام (/track)",
-    hero_chip_top_title: "أعضاء موثّقون بالهوية الوطنية / الإقامة",
-    hero_chip_top_sub: "مراجعة الهوية والمركبة قبل التفعيل",
-    hero_chip_bot_title: "تسليم مؤمّن بكود سري",
-    hero_chip_bot_sub: "مع صورة الفاتورة الفعلية عند التوريد",
-    hero_phone_alt: "الشاشة الرئيسية لتطبيق مشوار السعودية v2.5.0",
-    hero_phone_badge: "تطبيق مشوار السعودية v2.5.0 · عربي و EN",
-    hero_phone_caption: "اتصال صوتي HD · محادثة فورية · تتبع حي",
-    showcase_phone_alt: "استعراض شاشات تطبيق مشوار السعودية",
-
-    proof_1_unit: "منطقة سعودية",
-    proof_1_lbl: "تغطية وطنية متكاملة تشمل الرياض ومكة والمدينة والمنطقة الشرقية والقصيم وعسير وتبوك",
-    proof_2_unit: "نقطة محورية (Geo-Hubs)",
-    proof_2_lbl: "نقاط تجمع واستلام معتمدة في كافد والدرعية وجدة والدمام والخبر والجبيل والصناعية الثانية",
-    proof_3_unit: "محوراً نشطاً",
-    proof_3_lbl: "محاور يومية بين مدن المملكة ومشاريع رؤية 2030 للرحلات والطرود وتوريد المواقع",
-    proof_4_unit: "توفير على المسار",
-    proof_4_lbl: "توفير حتى 70% مقارنة بالتنقل الفردي مع 0 ر.س رسوم لنشر الطلب ومقارنة العروض",
-
-    /* 3. Interactive Map & Savings/Earnings Calculator */
-    cor_eyebrow: "خريطة مشوار المباشرة وحاسبة التوفير بالريال السعودي",
-    cor_title: "اختر مسارك في المملكة واحسب توفيرك الشهري أو دخلك الإضافي",
-    cor_sub:
-      "تصفّح المحاور الأكثر حيوية في السعودية على خريطة مشوار المباشرة، وبدّل بين وضع الراكب أو المقاول ووضع السائق أو المندوب لمعرفة الأثر المالي الشهري والسنوي بالريال السعودي (ر.س) بدقة.",
-    map_theme_label: "نمط الخريطة:",
-    map_style_standard: "قياسي",
-    map_style_light: "مشوار الفاتح",
-    map_style_satellite: "قمر صناعي",
-    map_style_night: "ليلي",
-    cor_mode_trip: "رحلة تشاركية",
-    cor_mode_parcel: "طرد على الطريق",
-    cor_mode_supply: "توريد موقع",
-    cor_origin_tag: "نقطة الانطلاق",
-    cor_dest_tag: "الوجهة",
-
-    calc_role_rider: "للراكب / المقاول — وفّر شهرياً",
-    calc_role_driver: "للسائق / المندوب — اربح على طريقك",
-    calc_slider_label: "عدد الرحلات أو الطلبات شهرياً",
-    calc_trips_unit: "رحلة / شهر",
-    calc_preset_4: "4 أسبوعياً",
-    calc_preset_12: "12 متوسط",
-    calc_preset_22: "22 دوام يومي",
-    calc_kpi_monthly_rider: "توفيرك الشهري التقديري",
-    calc_kpi_monthly_driver: "دخلك الإضافي الشهري",
-    calc_kpi_annual_rider: "إجمالي التوفير السنوي",
-    calc_kpi_annual_driver: "إجمالي الدخل السنوي",
-    calc_kpi_co2: "انبعاثات CO₂ الموفّرة سنوياً",
-    calc_kpi_benchmark: "متوسط الرحلة على هذا المسار",
-    calc_cta_start: "ابدأ بهذا المسار في التطبيق",
-
-    /* 4. Three Core Services */
-    services_eyebrow: "ثلاث خدمات مصمّمة لحركة المملكة اليومية",
-    services_title: "منصة واحدة تغنيك عن التشتّت بين التطبيقات ومجموعات التواصل",
-    services_sub:
-      "سواء كنت تتنقّل بين الرياض والدمام أو جدة ومكة، أو تحتاج لإرسال مستند عاجل، أو تدير موقعاً في كافد والدرعية أو الجبيل الصناعية — مشوار ينظّم كل خطوة بوضوح وأمان.",
-
-    srv_1_badge: "ابتداءً من 45 ر.س / مقعد",
-    srv_1_title: "الرحلات التشاركية بين المدن",
-    srv_1_desc:
-      "شارك المقاعد المتاحة في رحلتك بين الرياض وجدة والدمام والخبر ومكة والمدينة والجبيل، أو احجز مقعدك مع سائق موثّق بالهوية الوطنية / الإقامة بتوفير يصل إلى 70%.",
-    srv_1_b1: "تصفية مخصّصة لرحلات السيدات فقط ومشاركة المسار مع العائلة",
-    srv_1_b2: "وضوح كامل لتوقيت الانطلاق ونقاط التوقف وتقييم السائق",
-    srv_1_b3: "تتبع حي للرحلة عبر خريطة مشوار المباشرة",
-
-    srv_2_badge: "35 – 145 ر.س · نفس اليوم",
-    srv_2_title: "طرود ومستندات على الطريق",
-    srv_2_desc:
-      "أرسل عقداً رسمياً أو مفاتيح أو غرضاً مهماً إلى مدينة أخرى اليوم عبر مسافر موثّق متجه إلى نفس الوجهة دون تأخير مستودعات الشحن.",
-    srv_2_b1: "تسليم مباشر من اليد إلى اليد عبر مسافرين على نفس الطريق",
-    srv_2_b2: "كود استلام رباعي وكود تسليم رباعي لحماية الأمانة",
-    srv_2_b3: "متابعة فورية لموقع الحامل عبر رابط تتبع عام (/track)",
-
-    srv_3_badge: "فاتورة المحل + كود سري",
-    srv_3_title: "توريد مواقع العمل والمشتريات",
-    srv_3_desc:
-      "اطلب قطع الغيار أو مواد الكهرباء والسباكة والعدد من الصناعية الثانية بالرياض أو الجبيل لتصل مباشرة إلى موقعك في كافد أو الدرعية أو القدية دون إيقاف فريق العمل.",
-    srv_3_b1: "استقبل عروض المنفّذين وقارن السعر ووقت الوصول",
-    srv_3_b2: "مراجعة صورة الغرض وفاتورة المحل الأصلية قبل التحرك",
-    srv_3_b3: "تسوية شفافة عبر مدى / STC Pay / Apple Pay أو نقداً عند الاستلام",
-
-    /* 5. How MASHWAR Works */
-    how_eyebrow: "ثلاث خطوات سلسة",
-    how_title: "كيف يعمل مشوار من اللحظة الأولى حتى التسليم؟",
-    how_sub:
-      "تجربة واضحة ومباشرة صُمّمت لتمنحك السرعة في النشر والاطمئنان الكامل في كل مرحلة.",
-    how_s1_title: "انشر طلبك أو رحلتك في 30 ثانية",
-    how_s1_desc:
-      "حدّد نقطة الانطلاق والوجهة على خريطة مشوار المباشرة، واختر نوع الخدمة والوقت المناسب مجاناً دون أي رسوم نشر.",
-    how_s2_title: "اختر عرضاً من عضو موثّق بالهوية الوطنية / الإقامة",
-    how_s2_desc:
-      "استعرض العروض وتقييمات الأعضاء وبيانات المركبة، وتواصل مباشرة عبر المحادثة الداخلية الآمنة أو الاتصال الصوتي HD دون كشف رقمك الشخصي.",
-    how_s3_title: "تابع حياً على الخريطة واستلم بكود سري",
-    how_s3_desc:
-      "شاهد حركة المركبة لحظة بلحظة على المسار، وراجع فاتورة الشراء إن وجدت، ثم أغلق الطلب بكود التسليم السري الثنائي.",
-
-    /* 6. Everyday Saudi Stories */
-    stories_eyebrow: "من واقع الحركة اليومية في المملكة",
-    stories_title: "مواقف حقيقية يختصر فيها مشوار الوقت والتكلفة",
-    stories_sub:
-      "أمثلة واقعية من محاور الرياض وجدة ومكة والدمام والجبيل ومشاريع رؤية 2030 توضّح كيف يندمج مشوار بسلاسة في يومك.",
-
-    st_1_tag: "الصناعية الثانية ↔ كافد والدرعية · 40 دقيقة",
-    st_1_role: "مهندس موقع في مشروع كافد بالرياض",
-    st_1_title: "توريد قاطع كهربائي عاجل دون تعطيل الورشة",
-    st_1_desc:
-      "نقص قاطع كهربائي رئيسي كاد يوقف عمل الفريق لبقية اليوم. نشر المهندس الطلب على مشوار، تلقّى عرضاً من منفّذ قريب من الصناعية الثانية، راجع صورة الفاتورة من المتجر، واستلم القطعة في الموقع بكود سري خلال 40 دقيقة.",
-    st_1_stat: "60 ر.س · حفظ يوم عمل كامل",
-
-    st_2_tag: "الدمام ↔ الجبيل الصناعية · يومياً",
-    st_2_role: "مهندس يتنقّل يومياً على طريق الجبيل",
-    st_2_title: "خفض تكلفة التنقل الشهري بنسبة 70%",
-    st_2_desc:
-      "بدلاً من إنفاق أكثر من 3,100 ر.س شهرياً على تنقّلات فردية بين الدمام والجبيل الصناعية، يشارك المقعد مع موثّقين يعملون في الهيئة الملكية بتكلفة 55 ر.س للرحلة وبمواعيد ثابتة ومريحة.",
-    st_2_stat: "توفير 2,240 ر.س شهرياً",
-
-    st_3_tag: "جدة ↔ مكة المكرمة · 55 دقيقة",
-    st_3_role: "مكتب استشارات هندسية في جدة",
-    st_3_title: "تسليم أصل عقد ومستندات قبل إغلاق الدوام",
-    st_3_desc:
-      "احتاج المكتب لتوصيل أصل عقد موقّع من جدة إلى مكة المكرمة خلال ساعة واحدة. سُلّم المظروف لمسافر موثّق بكود استلام، وتمت متابعته حياً عبر /track حتى تسليمه للمستلم بكود التسليم خلال 55 دقيقة.",
-    st_3_stat: "45 ر.س · تسليم مضمون في نفس الساعة",
-
-    /* 7. Consumer App Walkthrough */
-    showcase_eyebrow: "جولة داخل تطبيق مشوار السعودية",
-    showcase_title: "تصميم عصري واضح يضع الخريطة والأمان في متناول يدك",
-    showcase_sub:
-      "تعرّف على أبرز 5 شاشات في تجربة المستخدم اليومية — من اختيار المسار والموقع على الخريطة وحتى إغلاق التسليم بكود سري.",
-    sc_1_t: "الشاشة الرئيسية الموحّدة",
-    sc_1_d: "تنقّل بسلاسة بين الرحلات التشاركية والطرود وتوريد المواقع من شاشة واحدة واضحة.",
-    sc_1_b: "الرئيسية",
-    sc_2_t: "خريطة مشوار وتحديد المواقع",
-    sc_2_d: "حدّد موقعك الحالي أو اختر نقطتي الانطلاق والوصول بدقة مباشرة على خريطة المملكة.",
-    sc_2_b: "الخريطة",
-    sc_3_t: "تفاصيل الرحلة والمقاعد",
-    sc_3_d: "اطّلع على المسار الكامل، عدد المقاعد المتاحة، وتقييم السائق الموثّق قبل الحجز.",
-    sc_3_b: "الرحلات",
-    sc_4_t: "تتبع الطرود بكود سري ثنائي",
-    sc_4_d: "متابعة حية على الخريطة مع كود استلام وكود تسليم لضمان وصول الأمانة بأمان.",
-    sc_4_b: "الطرود",
-    sc_5_t: "توريد المواقع ومراجعة الفاتورة",
-    sc_5_d: "قارن عروض المنفّذين، راجع صورة فاتورة المحل، وأكّد التسليم بثقة تامة.",
-    sc_5_b: "التوريد",
-    sc_prev: "الشاشة السابقة",
-    sc_next: "الشاشة التالية",
-
-    /* 8. Trust, Safety & Neutral Market Comparison */
-    safety_eyebrow: "الأمان والموثوقية والشفافية",
-    safety_title: "لماذا مشوار السعودية؟ حماية حقيقية في كل خطوة على الطريق",
-    safety_sub:
-      "صُمّمت طبقة الثقة في مشوار لتتوافق مع خصوصية المجتمع السعودي ونظام حماية البيانات الشخصية وتمنح الراكب والمرسل والمقاول راحة بال كاملة.",
-    shield_badge: "درع ثقة مشوار السعودية",
-    shield_title: "كل معاملة محمية بأربع ركائز عملية واضحة",
-    shield_desc:
-      "لا رسوم مخفية ولا مخاطرة في التسليم: هوية وطنية / إقامة مراجعة، تتبع حي على الخريطة، كود سري ثنائي لإغلاق التسليم، وتسوية مباشرة عبر مدى / STC Pay / Apple Pay.",
-
-    sp_1_t: "توثيق الهوية الوطنية / الإقامة بلا تفعيل تلقائي",
-    sp_1_d: "مراجعة بشرية إلزامية لكل هوية وطنية أو إقامة (10 أرقام) ومركبة قبل التفعيل، مع حظر التفعيل التلقائي.",
-    sp_2_t: "كود استلام وتسليم ثنائي (Dual-OTP)",
-    sp_2_d: "لا يُغلق أي طرد أو طلب توريد إلا بعد مطابقة كود التسليم السري لدى المستلم الفعلي.",
-    sp_3_t: "تتبع GPS حي وزر طوارئ 911",
-    sp_3_d: "مشاركة فورية للمسار الحي مع العائلة أو فريق العمل، مع زر اتصال مباشر بالعمليات الأمنية الموحّدة 911.",
-    sp_4_t: "تسوية عبر مدى / STC Pay / Apple Pay",
-    sp_4_d: "مراجعة صورة الفاتورة الفعلية من المحل مع خيارات دفع مرنة عبر مدى أو STC Pay أو Apple Pay أو الدفع عند الاستلام.",
-
-    /* v2.5.0 Flagship Platform Capabilities */
-    v25_eyebrow: "إصدار مشوار v2.5.0 · قدرات الجيل الجديد",
-    v25_title: "اتصال صوتي HD، محادثة بمستوى واتساب، وتتبع عام للضيوف بدون حساب",
-    v25_track_btn: "تتبع طردك الآن (/track)",
-    v25_c1_b: "WebRTC HD",
-    v25_c1_t: "اتصال صوتي مباشر داخل التطبيق · HD",
-    v25_c1_d: "تواصل صوتياً بنقاء عالٍ عبر WebRTC مباشرة داخل مشوار مع السائق أو المنفّذ دون كشف رقم جوالك الشخصي.",
-    v25_c2_b: "قراءة فورية + مرفقات",
-    v25_c2_t: "محادثة فورية بمستوى واتساب",
-    v25_c2_d: "علامات استلام وقراءة حقيقية، إرسال صور الطرود وفواتير المحلات، ومشاركة المرفقات والموقع بسلاسة داخل الطلب.",
-    v25_c3_t: "تتبع عام للطرود للضيوف",
-    v25_c3_d: "شارك رابط تتبع عاماً مع المستلم أو مدير الموقع لمتابعة مسار الطرد وحالته لحظة بلحظة من أي متصفح دون تسجيل.",
-    v25_c3_cta: "افتح صفحة التتبع العام ←",
-    v25_c4_b: "5-Role RBAC",
-    v25_c4_t: "توثيق هوية صارم وقيادة عمليات بـ 5 أدوار",
-    v25_c4_d: "سياسة Zero-Auto-Verify لمراجعة الهوية الوطنية والإقامة، مع بوابة عمليات مؤسسية بخمسة أدوار مستقلة وسجل تدقيق كامل.",
-
-    cmp_title: "مقارنة موضوعية مع البدائل اليومية في السعودية",
-    cmp_sub: "أين يقع مشوار السعودية مقارنة بخيارات التنقل والشحن التقليدية ومجموعات التواصل غير المنظمة.",
-    mtx_h_feat: "الميزة اليومية",
-    mtx_h_m: "مشوار السعودية (MASHWAR)",
-    mtx_h_u: "تطبيقات التاكسي الفردي",
-    mtx_h_c: "شركات الشحن التقليدية",
-    mtx_h_w: "مجموعات الواتساب غير المنظمة",
-
-    mtx_r1: "مشاركة تكلفة التنقل بين مدن المملكة",
-    mtx_r1_m: "أساسي · توفير حتى 70%",
-    mtx_r1_u: "أجرة فردية كاملة",
-    mtx_r1_c: "غير متاح",
-    mtx_r1_w: "عشوائي بلا تنظيم",
-    mtx_r2: "توصيل مستندات وقطع غيار في نفس اليوم",
-    mtx_r2_m: "مباشر مع مسافرين على المسار",
-    mtx_r2_u: "مكلف للمسافات الطويلة",
-    mtx_r2_c: "24–72 ساعة عبر مخازن الفرز",
-    mtx_r2_w: "دون تتبع أو التزام",
-    mtx_r3: "مراجعة الهوية الوطنية / الإقامة والمركبة",
-    mtx_r3_m: "مراجعة قبل التفعيل",
-    mtx_r3_u: "لسيارات الأجرة فقط",
-    mtx_r3_c: "لمندوبي الشركات فقط",
-    mtx_r3_w: "لا يوجد توثيق",
-    mtx_r4: "كود تسليم سري + صورة فاتورة المحل",
-    mtx_r4_m: "مدمج في الطرود والتوريد",
-    mtx_r4_u: "غير متاح",
-    mtx_r4_c: "توقيع تقليدي فقط",
-    mtx_r4_w: "غير متاح",
-    mtx_r5: "خريطة مباشرة للمسار والزحمة داخل التطبيق",
-    mtx_r5_m: "مدمجة حياً في كل رحلة وطلب",
-    mtx_r5_u: "للرحلات فقط",
-    mtx_r5_c: "تحديثات نصية متأخرة",
-    mtx_r5_w: "مشاركة موقع يدوية",
-    mtx_r6: "اتصال صوتي HD ومحادثة خاصة + طوارئ 911",
-    mtx_r6_m: "اتصال HD + محادثة + طوارئ 911",
-    mtx_r6_u: "متاح",
-    mtx_r6_c: "غير متاح",
-    mtx_r6_w: "الأرقام مكشوفة للجميع",
-
-    driver_cta_eyebrow: "للأفراد والسائقين ومنفّذي التوريد في المملكة",
-    driver_cta_t: "تتنقّل بين مدن السعودية أو تعمل في التوريد؟ حوّل مسارك إلى دخل إضافي",
-    driver_cta_d:
-      "استثمر المقاعد الشاغرة في سيارتك أو قدّم عروض توريد على نفس طريقك اليومي بين الرياض وجدة والدمام والخبر ومكة والجبيل بتسوية مباشرة وشفافة.",
-    driver_cta_b1: "تسوية مباشرة عبر مدى / STC Pay بالريال السعودي",
-    driver_cta_b2: "مرونة كاملة في اختيار الطلبات",
-    driver_cta_b3: "توثيق سريع عبر الهوية الوطنية / الإقامة",
-    driver_cta_btn: "سجّل كسائق أو منفّذ معتمد",
-
-    /* 9. Dedicated Executive Room (Partners, Contractors & Investors) */
-    exec_eyebrow: "غرفة الشركاء والمستثمرين · رؤية 2030",
-    exec_title: "للشركاء والمقاولين والمستثمرين",
-    exec_sub:
-      "نظرة تنفيذية متكاملة على نموذج الأعمال السعودي لـ 36 شهراً، بوابة قيادة العمليات، وخارطة الإطلاق والتشغيل الميداني في الرياض والمملكة.",
-    exec_tab_1: "النموذج المالي واقتصاديات المحاور",
-    exec_tab_2: "بوابة قيادة العمليات",
-    exec_tab_3: "خارطة إطلاق الرياض والمؤسس",
-
-    tam_tier: "السوق الكلي القابل للاستحواذ في السعودية (TAM)",
-    tam_sub: "95 مليون رحلة تنقّل بين المدن + 45 مليون عملية طرود وتوريد مواقع لمشاريع رؤية 2030 في المملكة.",
-    sam_tier: "السوق المستهدف في المحاور الأولى (SAM)",
-    sam_sub: "22% تبنٍّ رقمي عبر المحاور السعودية الرئيسية (الرياض، جدة، الدمام، مكة، الجبيل، كافد، الدرعية، نيوم).",
-    som_tier: "الحصة المستهدفة في السنة الثالثة (SOM)",
-
-    ctrl_scenario: "السيناريو:",
-    scen_base: "الأساسي (Base)",
-    scen_stress: "متحفّظ (-30% حجم)",
-    ctrl_currency: "العملة:",
-    curr_usd: "دولار ($)",
-    curr_sar: "ريال سعودي (ر.س @ 3.75)",
-
-    ch1_title: "تطور حجم التعاملات (GMV) وصافي الإيرادات (Q1–Q12)",
-    ch1_sub: "مرّر المؤشر فوق أي ربع سنة لاستعراض التفاصيل وعدد المحاور والمعاملات.",
-    ch1_leg_gmv: "إجمالي التعاملات (GMV)",
-    ch1_leg_rev: "صافي إيرادات المنصة",
-    ch2_title: "توزيع إيرادات السنة الثالثة",
-    ch2_sub: "توازن الإيرادات بين الرحلات التشاركية، طرود المسار، توريد المواقع، وباقات الشركات.",
-    ch3_title: "الرصيد النقدي، نقطة التعادل ودفعات التمويل",
-    ch3_sub: "إدارة نقدية منضبطة تحافظ على هامش أمان أعلى من $72K حتى بلوغ التعادل التشغيلي في الشهر 21.",
-    ch3_leg_cash: "الرصيد النقدي الختامي",
-    ch3_leg_ebitda: "الربح التشغيلي الشهري (EBITDA)",
-    ch3_leg_tranches: "دفعات التمويل ($450K)",
-
-    sim_title: "محاكي اقتصاديات المحاور التفاعلي",
-    sim_sub: "اضبط عدد المحاور السعودية والطلبات اليومية وحسابات الشركات لمعاينة الأثر السنوي الفوري.",
-    sim_s1: "عدد المحاور النشطة",
-    sim_s2: "متوسط الطلبات اليومية لكل محور",
-    sim_s3: "حسابات الشركات والمقاولين (B2B)",
-    sim_o1: "إجمالي التعاملات السنوي (GMV)",
-    sim_o2: "إجمالي إيرادات المنصة السنوية",
-    sim_o3: "العائد الموزّع على السائقين والمنفّذين",
-    sim_o4: "حصة إيرادات الشركات المتكررة",
-
-    tr1_t: "الدفعة 1 · الشهر 1 (30%)",
-    tr1_d: "تأسيس الكيان في الرياض، تسجيل العلامة التجارية، تفعيل البنية التشغيلية السحابية ورسائل +966، وتعيين مهندس Backend أول.",
-    tr2_t: "الدفعة 2 · الشهر 7 (35%)",
-    tr2_d: "تعيين قائد العمليات ومراجعة الهوية الوطنية والإقامة، استكمال التراخيص وتكامل مدى / STC Pay / Apple Pay، وتوسيع شبكة السائقين في المملكة.",
-    tr3_t: "الدفعة 3 · الشهر 13 (35%)",
-    tr3_d: "إطلاق باقات المقاولين وشركات مشاريع رؤية 2030 (B2B)، التوسع إلى 18 محوراً، وبلوغ نقطة التعادل التشغيلي في الشهر 21.",
-
-    ops_title: "بوابة قيادة العمليات وحوكمة الصلاحيات",
-    ops_desc:
-      "منظومة إدارية مستقلة مخصّصة لفرق التشغيل في الرياض تمنح رؤية لحظية لحركة المحاور، مراجعة طلبات التوثيق بالهوية الوطنية والإقامة، ومتابعة التسويات والنزاعات بصلاحيات مؤسسية دقيقة.",
-    ops_c1_t: "حوكمة صلاحيات متعددة الأدوار (RBAC)",
-    ops_c1_d: "فصل واضح بين صلاحيات الإدارة العليا، مراجعة الهويات، الدعم الميداني، والمالية مع سجل تدقيق كامل.",
-    ops_c2_t: "مراقبة المحاور والازدحام حياً",
-    ops_c2_d: "خريطة عمليات مركزية لمتابعة الطلبات النشطة وتوازن العرض والطلب عبر محاور الرياض وجدة والدمام والجبيل.",
-    ops_c3_t: "طابور مراجعة الهوية وإيصالات التوريد",
-    ops_c3_d: "تدقيق سريع لوثائق الهوية الوطنية والإقامة والمركبات ومراجعة إيصالات مدى والتحويل البنكي وفواتير المواقع.",
-    ops_btn_launch: "معاينة بوابة العمليات (/admin)",
-    ops_btn_brief: "اطلب جلسة عرض تنفيذية",
-
-    road_title: "خارطة التنفيذ في الرياض والمملكة (12 شهراً)",
-    road_q1_tag: "الربع الأول (M1–M3)",
-    road_q1_t: "التأسيس والانطلاق المؤسسي في الرياض",
-    road_q1_d: "تسجيل الكيان في الرياض، العلامة التجارية، وتفعيل منظومة التحقق السعودية وتشغيل محوري الرياض–الدمام وجدة–مكة.",
-    road_q2_tag: "الربع الثاني (M4–M6)",
-    road_q2_t: "كثافة المحاور وشبكة المنفّذين",
-    road_q2_d: "توسيع شبكة السائقين والمنفّذين الموثّقين على محاور الرياض–جدة والدمام–الجبيل والصناعية الثانية–كافد/الدرعية.",
-    road_q3_tag: "الربع الثالث (M7–M9)",
-    road_q3_t: "شراكات المقاولين ومشاريع رؤية 2030 (B2B)",
-    road_q3_d: "إطلاق حسابات التوريد السريع لشركات المقاولات والورش في كافد والدرعية والقدية والجبيل الصناعية بعقود شهرية.",
-    road_q4_tag: "الربع الرابع (M10–M12)",
-    road_q4_t: "التغطية الوطنية لـ 13 منطقة سعودية",
-    road_q4_d: "تغطية شاملة لـ 18 محوراً رئيسياً في المملكة وربط المدن الكبرى بمشاريع نيوم والبحر الأحمر والقصيم وعسير.",
-
-    fnd_eyebrow: "المؤسس والفريق المستهدف في الرياض",
-    fnd_name: "عبدالرحمن مهنا — المؤسس ومهندس المنظومة",
-    fnd_role: "بناء متكامل للمنتج والتقنية · قيادة الإطلاق والتشغيل الميداني في الرياض",
-    fnd_bio:
-      "صمّم وبنى منظومة مشوار بالكامل داخلياً قبل أي جولة تمويل — من تطبيق المستخدم ومحرك الخريطة المباشرة وحتى بوابة قيادة العمليات والحوكمة الأمنية — بالتزام كامل لقيادة الإطلاق والتشغيل الميداني في المملكة العربية السعودية.",
-    fnd_b1: "تفرغ كامل لبناء وتوسيع مشوار السعودية",
-    fnd_b2: "قيادة التشغيل الميداني من الرياض",
-    fnd_b3: "ملكية تقنية كاملة 100% داخلياً",
-    hire_1_t: "مهندس أنظمة سحابية وأمن معلومات أول",
-    hire_1_p: "المرحلة 1 · الشهر 2",
-    hire_2_t: "قائد العمليات ومراجعة الهويات بالرياض",
-    hire_2_p: "المرحلة 2 · الشهر 7",
-    hire_3_t: "قائد نمو قطاع المقاولين ومشاريع رؤية 2030 (B2B)",
-    hire_3_p: "المرحلة 3 · الشهر 13",
-
-    /* 10. Universal Contact & Early Access Section */
-    contact_eyebrow: "ابدأ مع مشوار السعودية اليوم",
-    contact_title: "تواصل معنا أو انضم إلى الإطلاق في المملكة",
-    contact_sub:
-      "سواء رغبت في تجربة التطبيق المبكرة، أو الانضمام كسائق أو منفّذ توريد، أو إطلاق شراكة لمواقع شركتك، أو طلب عرض المستثمرين — اترك بياناتك وسيتواصل معك فريق مشوار السعودية مباشرة.",
-
-    access_card_t: "افتح تطبيق مشوار الآن أو اطلب نسخة الموبايل",
-    access_card_d:
-      "يمكنك استكشاف تطبيق الويب الحي مباشرة من المتصفح، أو التسجيل لاستلام دعوة TestFlight لـ iOS ونسخة Android فور جاهزية دفعتك.",
-    access_web_sub: "تجربة فورية من المتصفح",
-    access_web_t: "افتح تطبيق مشوار السعودية",
-    access_ios_sub: "دعوة تجربة مبكرة",
-    access_ios_t: "تطبيق iOS (TestFlight)",
-    access_and_sub: "نسخة تجربة مباشرة",
-    access_and_t: "تطبيق Android",
-
-    form_title: "نموذج التواصل المباشر",
-    form_sub: "تصلك رسالة تأكيد مرجعية مباشرة، ويتابع فريق العمليات في الرياض طلبك خلال 24 ساعة.",
-    f_name: "الاسم الكامل",
-    f_org: "الشركة / الجهة (أو فرد)",
-    f_email: "البريد الإلكتروني",
-    f_phone: "رقم الجوال أو واتساب (اختياري)",
-    f_interest: "مسار التواصل",
-    f_opt_1: "تجربة التطبيق المبكرة (Early Access)",
-    f_opt_2: "الانضمام كسائق أو منفّذ توريد (Driver & Runner)",
-    f_opt_3: "شراكة توريد للمواقع والشركات (B2B Worksite Pilot)",
-    f_opt_4: "طلب عرض المستثمرين (Investor Briefing)",
-    f_notes: "تفاصيل إضافية أو ملاحظات",
-    f_ph_name: "مثال: فهد العتيبي",
-    f_ph_org: "مثال: فرد / شركة مقاولات / جهة استثمارية",
-    f_ph_email: "name@company.sa",
-    f_ph_phone: "+966 50 000 0000",
-    f_ph_notes: "اذكر مسارك المعتاد بين مدن المملكة أو نوع الشراكة المطلوبة...",
-    f_submit: "إرسال طلب التواصل",
-    f_sending: "جاري إرسال طلبك وتأمينه...",
-    f_err_validation: "يرجى التأكد من إدخال الاسم والجهة وبريد إلكتروني صحيح قبل الإرسال.",
-    f_err: "تعذّر حفظ الطلب حالياً. يرجى مراسلتنا مباشرة على info@mashwar.sa.",
-    f_success:
-      "تم استلام طلبك وحفظه بنجاح! سيتواصل معك فريق مشوار السعودية قريباً، ويمكنك أيضاً مراسلتنا مباشرة على info@mashwar.sa.",
-
-    footer_note: "مشوار السعودية (MASHWAR KSA) — رحلات تشاركية، طرود المسار وتوريد مواقع العمل في المملكة العربية السعودية.",
-    footer_rights: "© 2026 مشوار السعودية · جميع الحقوق محفوظة"
-  },
-
-  en: {
-    page_title: "MASHWAR Saudi Arabia | Intercity Rides, Route Parcels & Worksite Supply",
-
-    /* 1. Header Navigation */
-    nav_services: "Services",
-    nav_corridors: "Savings Map",
-    nav_how: "How It Works",
-    nav_safety: "Safety",
-    nav_track: "Track Parcel",
-    nav_investors: "Partners & Investors",
-    nav_cta: "Open MASHWAR App",
-    lang_btn: "AR",
-
-    /* 2. Hero Section */
-    hero_badge: "MASHWAR Saudi Arabia v2.5.0 · 13 Regions · 45 Geo-Hubs · 18 Corridors · Vision 2030",
-    hero_title_1: "Your Ride, Parcel & Site Supply",
-    hero_title_2: "Across Saudi Arabia, Verified.",
-    hero_desc:
-      "Saudi Arabia's unified intercity mobility and route-fulfillment platform connecting you with National ID / Iqama verified drivers and runners already traveling across Riyadh, Jeddah, Dammam, Al Khobar, Makkah, Madinah, and Jubail — cutting commute costs by up to 70% and delivering urgent parts to KAFD & Diriyah worksites on the MASHWAR Live Map.",
-    hero_cta_primary: "Try MASHWAR KSA Now",
-    hero_cta_secondary: "Calculate Route Savings",
-    hero_trust_1: "Strict Zero-Auto-Verify National ID / Iqama KYC",
-    hero_trust_2: "In-App WebRTC HD Voice Calling",
-    hero_trust_3: "Dual-OTP + Public Guest Tracking (/track)",
-    hero_chip_top_title: "National ID / Iqama Verified",
-    hero_chip_top_sub: "Identity & vehicle review before activation",
-    hero_chip_bot_title: "Secret Handover Protection",
-    hero_chip_bot_sub: "Dual-OTP codes + live store receipt photos",
-    hero_phone_alt: "MASHWAR Saudi Arabia v2.5.0 App Home Screen",
-    hero_phone_badge: "MASHWAR Saudi Arabia v2.5.0 · EN & AR",
-    hero_phone_caption: "HD Voice Calling · Instant Chat · Live Tracking",
-    showcase_phone_alt: "MASHWAR Saudi Arabia Consumer App Walkthrough Screen",
-
-    proof_1_unit: "Saudi Regions",
-    proof_1_lbl: "Nationwide coverage across Riyadh, Makkah, Madinah, Eastern Province, Qassim, Asir & Tabuk",
-    proof_2_unit: "Verified Geo-Hubs",
-    proof_2_lbl: "Smart pickup points across KAFD, Diriyah, Jeddah, Dammam, Khobar, Jubail & 2nd Industrial City",
-    proof_3_unit: "Active Corridors",
-    proof_3_lbl: "Daily intercity routes and Vision 2030 giga-project corridors for rides, parcels & site supply",
-    proof_4_unit: "Commute Savings",
-    proof_4_lbl: "Save up to 70% vs. solo commuting with 0 SAR to publish a ride or supply request",
-
-    /* 3. Interactive Map & Savings/Earnings Calculator */
-    cor_eyebrow: "MASHWAR Live Map & SAR Route Calculator",
-    cor_title: "Choose Your Saudi Corridor & Calculate Monthly Savings or Earnings",
-    cor_sub:
-      "Explore Saudi Arabia's busiest intercity and Vision 2030 corridors on the MASHWAR Live Map, then switch between Rider/Contractor savings and Driver/Runner income in SAR.",
-    map_theme_label: "Map Style:",
-    map_style_standard: "Standard",
-    map_style_light: "MASHWAR Light",
-    map_style_satellite: "Satellite",
-    map_style_night: "Night",
-    cor_mode_trip: "Shared Ride",
-    cor_mode_parcel: "Route Parcel",
-    cor_mode_supply: "Site Supply",
-    cor_origin_tag: "Origin",
-    cor_dest_tag: "Destination",
-
-    calc_role_rider: "Rider / Contractor — Save Monthly",
-    calc_role_driver: "Driver / Runner — Earn On Your Route",
-    calc_slider_label: "Trips or Runs per Month",
-    calc_trips_unit: "trips / mo",
-    calc_preset_4: "4 Weekly",
-    calc_preset_12: "12 Regular",
-    calc_preset_22: "22 Daily Commute",
-    calc_kpi_monthly_rider: "Estimated Monthly Savings",
-    calc_kpi_monthly_driver: "Estimated Monthly Extra Income",
-    calc_kpi_annual_rider: "Projected Annual Savings",
-    calc_kpi_annual_driver: "Projected Annual Earnings",
-    calc_kpi_co2: "Estimated Annual CO₂ Saved",
-    calc_kpi_benchmark: "Typical Per-Trip Benchmark",
-    calc_cta_start: "Launch This Route in the App",
-
-    /* 4. Three Core Services */
-    services_eyebrow: "Three Pillars Built for Everyday Saudi Arabia",
-    services_title: "One Refined App Replacing Fragmented Rides, Couriers & Chat Groups",
-    services_sub:
-      "Whether you travel between Riyadh and Dammam or Jeddah and Makkah, need an urgent contract delivered, or manage a Vision 2030 site in KAFD or Diriyah — MASHWAR keeps every step structured and verified.",
-
-    srv_1_badge: "From 45 SAR / Seat",
-    srv_1_title: "Intercity Shared Rides",
-    srv_1_desc:
-      "Share empty seats on your regular drive between Riyadh, Jeddah, Dammam, Khobar, Makkah, Madinah, and Jubail — or book a verified seat and save up to 70%.",
-    srv_1_b1: "Dedicated Ladies-Only filter and live family route sharing",
-    srv_1_b2: "Upfront departure timing, stopovers, and verified driver ratings",
-    srv_1_b3: "Continuous live tracking on the MASHWAR Map",
-
-    srv_2_badge: "35–145 SAR · Same Day",
-    srv_2_title: "Same-Day Route Parcels",
-    srv_2_desc:
-      "Send contracts, keys, or urgent packages across Saudi cities with a National ID / Iqama verified traveler already heading that way — zero overnight sorting warehouses.",
-    srv_2_b1: "Direct hand-to-hand delivery along active Saudi highway corridors",
-    srv_2_b2: "Separate 4-digit Pickup and Delivery OTP codes for every parcel",
-    srv_2_b3: "Real-time guest route visibility via public /track/ link",
-
-    srv_3_badge: "Store Receipt + Secret Code",
-    srv_3_title: "Worksite Supply & Store Runs",
-    srv_3_desc:
-      "Source urgent electrical, plumbing, or hardware items from Riyadh 2nd Industrial City or Jubail straight to your KAFD, Diriyah, or Qiddiya site without pausing your crew.",
-    srv_3_b1: "Compare runner offers, pricing, and arrival windows upfront",
-    srv_3_b2: "Inspect real store invoice and item photos before dispatch",
-    srv_3_b3: "Transparent settlement via mada / STC Pay / Apple Pay or Cash on Delivery",
-
-    /* 5. How MASHWAR Works */
-    how_eyebrow: "Three Effortless Steps",
-    how_title: "How MASHWAR Works From Request to Verified Handover",
-    how_sub:
-      "Designed for speed when you post and complete peace of mind until final handoff.",
-    how_s1_title: "Post Your Trip or Request in 30 Seconds",
-    how_s1_desc:
-      "Pin pickup and drop-off points directly on the MASHWAR Live Map, choose your service, and publish for 0 SAR.",
-    how_s2_title: "Choose a National ID / Iqama Verified Offer",
-    how_s2_desc:
-      "Review transparent quotes, ratings, and vehicle profiles, then coordinate safely via private in-app chat or HD voice calling.",
-    how_s3_title: "Track Live & Confirm With a Secret Code",
-    how_s3_desc:
-      "Watch live vehicle progress on the corridor, verify any store receipt photo, and close handoff with a Dual-OTP code.",
-
-    /* 6. Everyday Saudi Stories */
-    stories_eyebrow: "Real Everyday Saudi Scenarios",
-    stories_title: "Where MASHWAR Saves Hours & Thousands of Riyals",
-    stories_sub:
-      "Practical corridors across Riyadh, Jeddah, Makkah, Dammam, Jubail, and Vision 2030 giga-projects showing how MASHWAR fits into daily life.",
-
-    st_1_tag: "2nd Industrial ↔ KAFD & Diriyah · 40 mins",
-    st_1_role: "Site Engineer at KAFD, Riyadh",
-    st_1_title: "Urgent Breaker Delivery Without Halting Site Work",
-    st_1_desc:
-      "A missing main breaker threatened to stall an electrical crew for the afternoon. The engineer posted on MASHWAR, approved a runner's 2nd Industrial City store invoice photo, and received the part on site in 40 minutes.",
-    st_1_stat: "60 SAR · Saved a Full Crew Shift",
-
-    st_2_tag: "Dammam ↔ Jubail Industrial · Daily",
-    st_2_role: "Daily Commuter on Dhahran–Jubail Hwy",
-    st_2_title: "Cutting Monthly Commute Spend by 70%",
-    st_2_desc:
-      "Instead of spending over 3,100 SAR monthly on solo rides between Dammam and Jubail Industrial City, he shares scheduled morning and evening rides with verified RCJY commuters for 55 SAR per trip.",
-    st_2_stat: "Saves 2,240 SAR Every Month",
-
-    st_3_tag: "Jeddah ↔ Makkah · 55 mins",
-    st_3_role: "Engineering Consultancy in Jeddah",
-    st_3_title: "Same-Hour Tender Contract Handoff",
-    st_3_desc:
-      "A signed tender dossier needed to reach Makkah before a 1:00 PM deadline. Handed to a verified traveler with a pickup OTP, tracked live via /track along Al-Haramain Rd, and released with the recipient's code in 55 minutes.",
-    st_3_stat: "45 SAR · Verified Same-Hour Handoff",
-
-    /* 7. Consumer App Walkthrough */
-    showcase_eyebrow: "Inside the MASHWAR KSA Consumer App",
-    showcase_title: "Crafted for Clarity, Live Maps & Effortless Everyday Control",
-    showcase_sub:
-      "Step through five core consumer screens — from smart route discovery and live map picking to Dual-OTP parcel tracking and worksite receipt checks.",
-    sc_1_t: "Smart Unified Home",
-    sc_1_d: "Switch seamlessly between Shared Rides, Route Parcels, and Worksite Supply in one tap.",
-    sc_1_b: "Home",
-    sc_2_t: "Live Map & Pin Picker",
-    sc_2_d: "Locate yourself or drop exact pickup and drop-off pins across Saudi cities and Vision 2030 hubs.",
-    sc_2_b: "Live Map",
-    sc_3_t: "Ride Details & Seats",
-    sc_3_d: "Inspect full route corridors, open seats, timing, and National ID / Iqama verified driver profiles.",
-    sc_3_b: "Rides",
-    sc_4_t: "Dual-OTP Parcel Tracking",
-    sc_4_d: "Follow live route progress protected by separate pickup and delivery verification codes.",
-    sc_4_b: "Parcels",
-    sc_5_t: "Worksite Supply & Receipt",
-    sc_5_d: "Compare runner quotes, inspect original store invoices, and confirm on-site handover.",
-    sc_5_b: "Supply",
-    sc_prev: "Previous screen",
-    sc_next: "Next screen",
-
-    /* 8. Trust, Safety & Neutral Market Comparison */
-    safety_eyebrow: "Safety, Trust & Transparency",
-    safety_title: "Why Saudi Arabia Chooses MASHWAR for Every Journey & Delivery",
-    safety_sub:
-      "Engineered around real-world accountability and Saudi PDPL compliance so riders, senders, and site managers transact with total confidence.",
-    shield_badge: "MASHWAR Saudi Arabia Trust Shield",
-    shield_title: "Four Practical Safeguards Built Into Every Order",
-    shield_desc:
-      "No guesswork on pricing and zero unverified handoffs: reviewed National IDs / Iqamas, continuous GPS tracking, Dual-OTP release codes, and direct settlement via mada, STC Pay, and Apple Pay.",
-
-    sp_1_t: "Strict Zero-Auto-Verify National ID / Iqama KYC",
-    sp_1_d: "Mandatory human review of every 10-digit Saudi National ID or Iqama and vehicle record prior to activation — zero auto-approval.",
-    sp_2_t: "Dual-OTP Handshake",
-    sp_2_d: "Parcels and worksite supplies close only when pickup and recipient verification codes match.",
-    sp_3_t: "Live GPS & Saudi 911 SOS",
-    sp_3_d: "Share live route links with family or supervisors alongside one-tap Saudi 911 emergency dialing.",
-    sp_4_t: "mada, STC Pay & Apple Pay Settlement",
-    sp_4_d: "Inspect real store invoice photos and settle directly via mada, STC Pay, Apple Pay, or Cash on Delivery.",
-
-    /* v2.5.0 Flagship Platform Capabilities */
-    v25_eyebrow: "MASHWAR v2.5.0 · Next-Gen Capabilities",
-    v25_title: "HD Voice Calling, WhatsApp-Grade Chat & Public Guest Parcel Tracking",
-    v25_track_btn: "Track a Parcel (/track)",
-    v25_c1_b: "WebRTC HD",
-    v25_c1_t: "In-App WebRTC HD Voice Calling",
-    v25_c1_d: "Crystal-clear encrypted WebRTC voice calls between riders, drivers, and runners without exposing personal phone numbers.",
-    v25_c2_b: "Read Receipts + Media",
-    v25_c2_t: "WhatsApp-Grade In-App Chat",
-    v25_c2_d: "Real delivery & read receipts, instant parcel and store invoice attachments, and seamless in-order coordination.",
-    v25_c3_t: "Public Guest Parcel Tracking",
-    v25_c3_d: "Share a live public tracking link with any recipient or site manager to follow parcel progress in any browser — no account needed.",
-    v25_c3_cta: "Open Guest Tracking →",
-    v25_c4_b: "5-Role RBAC",
-    v25_c4_t: "Zero-Auto-Verify KYC & 5-Role Admin Command",
-    v25_c4_d: "Strict human National ID / Iqama verification policy backed by an enterprise 5-role Operations Command Portal with full audit trails.",
-
-    cmp_title: "Objective Comparison Against Everyday Saudi Alternatives",
-    cmp_sub: "How MASHWAR compares to solo ride-hailing, traditional courier fleets, and informal chat groups.",
-    mtx_h_feat: "Everyday Need",
-    mtx_h_m: "MASHWAR KSA",
-    mtx_h_u: "Solo Ride-Hailing",
-    mtx_h_c: "Traditional Couriers",
-    mtx_h_w: "Informal Chat Groups",
-
-    mtx_r1: "Intercity Commute Cost Sharing",
-    mtx_r1_m: "Core Feature · Save up to 70%",
-    mtx_r1_u: "Full Private Fare",
-    mtx_r1_c: "Not Available",
-    mtx_r1_w: "Unstructured",
-    mtx_r2: "Same-Day Documents & Site Parts",
-    mtx_r2_m: "Direct Along Active Corridors",
-    mtx_r2_u: "Costly Over Distance",
-    mtx_r2_c: "24–72h Sorting Depots",
-    mtx_r2_w: "No Tracking or SLA",
-    mtx_r3: "National ID / Iqama & Vehicle KYC",
-    mtx_r3_m: "Verified Before Activation",
-    mtx_r3_u: "Commercial Taxis Only",
-    mtx_r3_c: "Fleet Drivers Only",
-    mtx_r3_w: "Unverified",
-    mtx_r4: "Secret Handover Code & Store Receipt",
-    mtx_r4_m: "Built Into Parcels & Supply",
-    mtx_r4_u: "Not Supported",
-    mtx_r4_c: "Paper Signature Only",
-    mtx_r4_w: "Not Supported",
-    mtx_r5: "Live In-App Route & Traffic Map",
-    mtx_r5_m: "Embedded Across Every Flow",
-    mtx_r5_u: "Rides Only",
-    mtx_r5_c: "Delayed Text Updates",
-    mtx_r5_w: "Manual Location Pins",
-    mtx_r6: "HD Voice, Private Chat & Saudi 911 SOS",
-    mtx_r6_m: "HD Voice + Chat + 911 SOS",
-    mtx_r6_u: "Available",
-    mtx_r6_c: "N/A",
-    mtx_r6_w: "Public Phone Numbers",
-
-    driver_cta_eyebrow: "For Drivers & Supply Runners Across Saudi Arabia",
-    driver_cta_t: "Already Driving Across KSA? Turn Empty Seats & Daily Runs Into Income",
-    driver_cta_d:
-      "Monetize spare seats or fulfill verified worksite and parcel runs along your regular Riyadh, Jeddah, Dammam, Khobar, Makkah, and Jubail routes with direct SAR settlement.",
-    driver_cta_b1: "Direct SAR Settlement (mada / STC Pay)",
-    driver_cta_b2: "Full Flexibility on Your Schedule",
-    driver_cta_b3: "Fast National ID / Iqama Onboarding",
-    driver_cta_btn: "Join as a Verified Driver or Runner",
-
-    /* 9. Dedicated Executive Room (Partners, Contractors & Investors) */
-    exec_eyebrow: "Executive Data Room · Vision 2030",
-    exec_title: "For Partners, Contractors & Investors",
-    exec_sub:
-      "A focused executive view of MASHWAR's 36-month Saudi corridor economics, Operations Command Portal, and 12-month Riyadh & nationwide execution roadmap.",
-    exec_tab_1: "Financial Model & Unit Economics",
-    exec_tab_2: "Operations Command Portal",
-    exec_tab_3: "Riyadh Launch Roadmap & Founder",
-
-    tam_tier: "Total Addressable Market in KSA (TAM)",
-    tam_sub: "95M intercity commuter trips + 45M route parcel & Vision 2030 worksite supply runs across Saudi Arabia.",
-    sam_tier: "Serviceable Addressable Market (SAM)",
-    sam_sub: "22% digital adoption across Tier-1 Saudi corridors (Riyadh, Jeddah, Dammam, Makkah, Jubail, KAFD, Diriyah & NEOM).",
-    som_tier: "Year 3 Target GMV (SOM)",
-
-    ctrl_scenario: "Scenario:",
-    scen_base: "Base Case",
-    scen_stress: "Conservative (-30% Vol)",
-    ctrl_currency: "Currency:",
-    curr_usd: "USD ($)",
-    curr_sar: "SAR (ر.س @ 3.75)",
-
-    ch1_title: "Quarterly GMV & Net Platform Revenue (Q1–Q12)",
-    ch1_sub: "Hover any quarter to inspect GMV, net revenue, transaction count, and active corridors.",
-    ch1_leg_gmv: "Gross Merchandise Value (GMV)",
-    ch1_leg_rev: "Net Platform Revenue",
-    ch2_title: "Year 3 Revenue Mix",
-    ch2_sub: "Balanced contribution across Intercity Rides, Route Parcels, Worksite Supply & B2B Plans.",
-    ch3_title: "Cash Runway, Breakeven & Seed Tranches",
-    ch3_sub: "Disciplined treasury staying above a $72K liquidity buffer through EBITDA breakeven in Month 21.",
-    ch3_leg_cash: "Ending Cash Balance",
-    ch3_leg_ebitda: "Monthly EBITDA",
-    ch3_leg_tranches: "Seed Tranches ($450K)",
-
-    sim_title: "Interactive Corridor Economics Simulator",
-    sim_sub: "Adjust active Saudi corridors, daily order density, and B2B subscriptions to model annual performance.",
-    sim_s1: "Active Corridors",
-    sim_s2: "Daily Orders per Corridor",
-    sim_s3: "Subscribed Contractor & B2B Accounts",
-    sim_o1: "Projected Annual GMV",
-    sim_o2: "Projected Annual Platform Revenue",
-    sim_o3: "Annual Payouts to Drivers & Runners",
-    sim_o4: "Recurring B2B Revenue Share",
-
-    tr1_t: "Tranche 1 · Month 1 (30%)",
-    tr1_d: "Riyadh entity incorporation, SAIP trademark registration, production cloud & +966 telecom rollout, and Senior Backend hire.",
-    tr2_t: "Tranche 2 · Month 7 (35%)",
-    tr2_d: "Riyadh Operations & National ID/Iqama KYC Lead, licensing & mada / STC Pay / Apple Pay rails, and verified supply network scaling.",
-    tr3_t: "Tranche 3 · Month 13 (35%)",
-    tr3_d: "Vision 2030 B2B contractor & workshop plans, scaling to 18 active KSA corridors, and reaching EBITDA breakeven in Month 21.",
-
-    ops_title: "Operations Command Portal & RBAC Governance",
-    ops_desc:
-      "A dedicated command interface for Riyadh operations teams delivering live corridor visibility, National ID / Iqama verification queues, and receipt/dispute governance under strict role-based controls.",
-    ops_c1_t: "5-Role RBAC Governance",
-    ops_c1_d: "Strict separation between Super Admin, ID Compliance, Live Dispatch, Finance, and Support with full audit trails.",
-    ops_c2_t: "Live Corridor & Traffic Monitoring",
-    ops_c2_d: "Real-time operational map tracking supply-demand balance across Riyadh, Jeddah, Dammam, Khobar, and Jubail hubs.",
-    ops_c3_t: "National ID & Settlement Verification Queue",
-    ops_c3_d: "Streamlined approval workflows for 10-digit National ID/Iqama checks, vehicle registrations, and mada / bank transfer receipts.",
-    ops_btn_launch: "Preview Operations Portal (/admin)",
-    ops_btn_brief: "Request Executive Briefing",
-
-    road_title: "12-Month Riyadh & KSA Execution Roadmap",
-    road_q1_tag: "Q1 (Months 1–3)",
-    road_q1_t: "Riyadh Entity & Regulatory Foundation",
-    road_q1_d: "Entity formation in Riyadh, SAIP brand protection, National ID/Iqama onboarding, and launch on Riyadh–Dammam & Jeddah–Makkah.",
-    road_q2_tag: "Q2 (Months 4–6)",
-    road_q2_t: "Corridor Liquidity & Supply Network",
-    road_q2_d: "Scale verified drivers and runners across Riyadh–Jeddah, Dammam–Jubail Industrial, and 2nd Industrial–KAFD/Diriyah.",
-    road_q3_tag: "Q3 (Months 7–9)",
-    road_q3_t: "Vision 2030 Contractor & Workshop B2B Rollout",
-    road_q3_d: "Launch monthly B2B worksite fulfillment accounts for KAFD, Diriyah, Qiddiya, and Jubail Industrial contractors.",
-    road_q4_tag: "Q4 (Months 10–12)",
-    road_q4_t: "13-Region Nationwide Coverage",
-    road_q4_d: "Full 18-corridor Saudi highway coverage connecting major metros with NEOM, Red Sea, Qassim, and Asir.",
-
-    fnd_eyebrow: "Founder & Planned Riyadh Team",
-    fnd_name: "Abdelrahman Mahana — Founder & Principal Architect",
-    fnd_role: "End-to-End Product & Platform Builder · Leading Riyadh Launch & Ground Operations",
-    fnd_bio:
-      "Architected and built the complete MASHWAR ecosystem in-house prior to external funding — spanning the consumer apps, live Saudi map engine, and Operations Command Portal — committed full-time to leading launch and ground operations in Riyadh, Saudi Arabia.",
-    fnd_b1: "Full-Time Founder Commitment",
-    fnd_b2: "Riyadh-Led Ground Execution",
-    fnd_b3: "100% In-House IP Ownership",
-    hire_1_t: "Senior Cloud & Security Backend Engineer",
-    hire_1_p: "Phase 1 · Month 2",
-    hire_2_t: "Riyadh Operations & National ID Compliance Lead",
-    hire_2_p: "Phase 2 · Month 7",
-    hire_3_t: "Vision 2030 Contractor & B2B Growth Lead",
-    hire_3_p: "Phase 3 · Month 13",
-
-    /* 10. Universal Contact & Early Access Section */
-    contact_eyebrow: "Get Started With MASHWAR KSA",
-    contact_title: "Connect With Our Saudi Team or Join Early Access",
-    contact_sub:
-      "Whether you want early app access, want to earn as a verified driver or runner, need a B2B worksite pilot, or would like our investor briefing — reach out below.",
-
-    access_card_t: "Launch the Live Web App or Request Mobile Access",
-    access_card_d:
-      "Explore the live MASHWAR Saudi Arabia experience straight from your browser, or register below for iOS TestFlight and Android early access invites.",
-    access_web_sub: "Instant Browser Access",
-    access_web_t: "Open MASHWAR KSA App",
-    access_ios_sub: "Early Access Invite",
-    access_ios_t: "iOS App (TestFlight)",
-    access_and_sub: "Direct Preview Build",
-    access_and_t: "Android App",
-
-    form_title: "Direct Contact & Onboarding",
-    form_sub: "Receive an instant reference confirmation — our Riyadh team responds within 24 hours.",
-    f_name: "Full Name",
-    f_org: "Company / Organization (or Individual)",
-    f_email: "Email Address",
-    f_phone: "Mobile or WhatsApp (Optional)",
-    f_interest: "Inquiry Track",
-    f_opt_1: "Early Access — Try MASHWAR KSA App",
-    f_opt_2: "Driver & Runner — Join Verified Network",
-    f_opt_3: "B2B Worksite Pilot — Contractors & Vision 2030 Sites",
-    f_opt_4: "Investor Briefing — Partners & Institutional Deck",
-    f_notes: "Message or Notes",
-    f_ph_name: "e.g. Fahad Al-Otaibi",
-    f_ph_org: "e.g. Individual / Construction Co. / Fund",
-    f_ph_email: "name@company.sa",
-    f_ph_phone: "+966 50 000 0000",
-    f_ph_notes: "Share your regular Saudi corridor, fleet size, or partnership inquiry...",
-    f_submit: "Send Contact Request",
-    f_sending: "Sending and securing your inquiry...",
-    f_err_validation: "Please provide a valid name, organization, and email address before submitting.",
-    f_err: "Unable to save your inquiry right now. Please contact info@mashwar.sa directly.",
-    f_success:
-      "Your inquiry has been saved! The MASHWAR Saudi Arabia team will follow up shortly, or you can email info@mashwar.sa directly.",
-
-    footer_note: "MASHWAR Saudi Arabia — Intercity Rides, Route Parcels & Worksite Supply.",
-    footer_rights: "© 2026 MASHWAR Saudi Arabia · All Rights Reserved"
-  }
-};
-
-/* Keep hero phone mockup alt & floating badge copy synchronized on AR/EN toggle */
+/* MASHWAR Saudi Arabia — Bilingual Pre-Launch Dictionary (Saudi Arabic RTL / Executive English LTR) */
 (function () {
-  function syncHeroI18nAttributes() {
-    var lang = document.documentElement.lang === "en" ? "en" : "ar";
-    var dict = window.MASHWAR_I18N && window.MASHWAR_I18N[lang];
-    if (!dict) return;
+  "use strict";
 
-    document.querySelectorAll("[data-i18n-alt]").forEach(function (el) {
-      var key = el.getAttribute("data-i18n-alt");
-      if (key && typeof dict[key] === "string") {
+  const MASHWAR_I18N = {
+    ar: {
+      /* Page Metadata */
+      page_title: "مشوار السعودية | قريباً — رحلات تشاركية، توصيل طرود وتوريد مواقع العمل",
+      page_description:
+        "منصة واحدة قريباً في المملكة العربية السعودية تجمع الرحلات التشاركية بين المدن، وتوصيل الطرود الموثّق، وتوريد احتياجات مواقع العمل. سجّل الآن في قائمة انتظار الإطلاق.",
+      partners_page_title: "الشركاء والأعمال والمستثمرون | مشوار السعودية",
+      partners_page_description:
+        "تواصل مع فريق مشوار السعودية لفرص الشراكة التشغيلية، وتوريد مواقع العمل، وبرامج الأساطيل والشركات، والاجتماعات التعريفية للمستثمرين.",
+
+      /* Accessibility & Navigation */
+      skip_to_content: "الانتقال إلى المحتوى الرئيسي",
+      nav_brand_aria: "مشوار السعودية - الصفحة الرئيسية",
+      nav_main_aria: "التنقل الرئيسي",
+      nav_services: "الخدمات",
+      nav_how: "كيف يعمل",
+      nav_map: "محاور المملكة",
+      nav_showcase: "استعراض التطبيق",
+      nav_trust: "الثقة والأمان",
+      nav_faq: "الأسئلة الشائعة",
+      nav_partners: "للشركاء والأعمال",
+      lang_toggle_aria: "تغيير اللغة إلى الإنجليزية",
+      lang_btn: "EN",
+      nav_cta: "انضم لقائمة الانتظار",
+      mobile_open_aria: "فتح القائمة",
+      mobile_drawer_aria: "قائمة التنقل",
+      mobile_close_aria: "إغلاق القائمة",
+
+      /* 01. Hero */
+      hero_badge: "قريباً في المملكة العربية السعودية",
+      hero_title: "مشوارك أسهل. توصيلك أسرع. وطريقك له قيمة.",
+      hero_subtitle:
+        "منصة واحدة تجمع الرحلات التشاركية، وتوصيل الطرود، وتوريد احتياجات مواقع العمل عبر شبكة أكثر ذكاءً في المملكة العربية السعودية.",
+      hero_cta_primary: "انضم لقائمة انتظار الإطلاق",
+      hero_cta_secondary: "اكتشف كيف يعمل مشوار",
+      hero_pill_1: "3 خدمات متكاملة في تطبيق واحد",
+      hero_pill_2: "مصمم لمدن ومحاور المملكة",
+      hero_pill_3: "تسجيل مجاني لأولوية الإطلاق",
+      hero_float_1: "رحلات تشاركية • الرياض ↔ الدمام",
+      hero_float_2: "توصيل طرود موثّق • توريد مواقع العمل",
+
+      /* 02. Problem We Solve */
+      problem_eyebrow: "التحدي اليومي على طرق المملكة",
+      problem_title: "لماذا نحتاج منصة أذكى للتنقل والتوصيل؟",
+      problem_subtitle:
+        "كل يوم تقطع آلاف المركبات طرق المملكة الرئيسية بمقاعد ومساحات غير مستغلة، بينما يواجه الأفراد والمشاريع تحديات متكررة في السفر والشحن والتوريد.",
+      problem_1_title: "مقاعد فارغة وتكاليف تنقل متزايدة",
+      problem_1_desc:
+        "يسافر الكثيرون بين المدن السعودية بمفردهم ويتحملون كامل تكلفة الوقود والرحلة، بينما يبحث ركاب آخرون على نفس المسار عن خيار مريح وواضح وموثوق.",
+      problem_2_title: "إرسال الطرود العاجلة يستغرق وقتاً طويلاً",
+      problem_2_desc:
+        "عندما تحتاج لإرسال مستندات أو أغراض شخصية أو قطع غيار إلى مدينة أخرى في نفس اليوم، غالباً ما تعيقك مواعيد الفروع التقليدية أو عدم وضوح وقت الوصول.",
+      problem_3_title: "توقف مواقع العمل بانتظار التوريدات",
+      problem_3_desc:
+        "تتأثر فرق الصيانة والمقاولات والمشاريع عندما ينقصها صنف أو أداة في الموقع وتضطر لتنسيق عشوائي عبر الاتصالات والرسائل دون تتبع واضح أو توثيق للتسليم.",
+
+      /* 03. Three Integrated Services */
+      services_eyebrow: "ثلاث خدمات في منظومة واحدة",
+      services_title: "حلول مترابطة تخدم الطريق من بدايته لنهايته",
+      services_subtitle:
+        "يجمع مشوار السعودية بين التنقل التشاركي وتوصيل الطرود وتوريد مواقع العمل ضمن تجربة رقمية موحّدة ومصممة للوضوح والاعتمادية.",
+      srv_rides_tag: "الرحلات التشاركية",
+      srv_rides_title: "شارك الطريق بين المدن بمرونة",
+      srv_rides_desc:
+        "اربط السائقين المسافرين بين مدن المملكة بالركاب المتجهين على نفس المسار، مع تفاصيل واضحة للموعد ونقاط الالتقاء والمقاعد المتاحة.",
+      srv_rides_p1: "عرض واضح للمسار والوقت وتكلفة المقعد قبل الحجز",
+      srv_rides_p2: "ملفات شخصية موثّقة وتقييمات متبادلة",
+      srv_rides_p3: "يساعد السائقين على تغطية جزء من تكاليف رحلتهم",
+      srv_learn_how: "شاهد خطوات الخدمة ←",
+
+      srv_parcels_tag: "توصيل الطرود",
+      srv_parcels_title: "أرسل طردك عبر مسار فعلي وبثقة",
+      srv_parcels_desc:
+        "أرسل الطرود والمستندات والشحنات الخفيفة بين المدن بمتابعة خطوة بخطوة ورموز تحقق ثنائية عند الاستلام والتسليم.",
+      srv_parcels_p1: "رموز تحقق (OTP) لتوثيق الاستلام والتسليم",
+      srv_parcels_p2: "تحديد الحجم والوجهة ونقطة التسليم بوضوح",
+      srv_parcels_p3: "تحديثات لحالة الطرد حتى وصوله للمستلم",
+
+      srv_worksite_tag: "توريد مواقع العمل",
+      srv_worksite_title: "توريد منظّم لمواقع المشاريع والصيانة",
+      srv_worksite_desc:
+        "اطلب احتياجات موقع العمل من مواد ومعدات ومستلزمات ميدانية عبر موردين معتمدين مع توثيق الطلب وموقع التسليم.",
+      srv_worksite_p1: "تحديد إحداثيات الموقع بدقة لتقليل التأخير",
+      srv_worksite_p2: "تنظيم الطلبات بين مدير الموقع والموردين",
+      srv_worksite_p3: "سجل واضح للطلب وحالة التوريد والتسليم",
+
+      /* 04. How It Works */
+      how_eyebrow: "تجربة واضحة من البداية للنهاية",
+      how_title: "كيف يعمل مشوار؟",
+      how_subtitle:
+        "اختر الخدمة لتستعرض الخطوات السبع المصممة لتجعل كل رحلة أو شحنة أو طلب توريد سهلاً وموثّقاً.",
+      how_tabs_aria: "اختر الخدمة",
+      tab_rides: "الرحلات التشاركية",
+      tab_parcels: "توصيل الطرود",
+      tab_worksite: "توريد مواقع العمل",
+      how_r_1_t: "اختر المسار والمدينة",
+      how_r_1_d: "حدد مدينة الانطلاق والوجهة وتاريخ السفر المناسب لك.",
+      how_r_2_t: "استعرض الرحلات المتاحة",
+      how_r_2_d: "قارن بين الرحلات حسب التوقيت ونقاط الالتقاء وتفاصيل المركبة.",
+      how_r_3_t: "راجع ملف السائق والتفاصيل",
+      how_r_3_d: "اطلع على حالة التوثيق والتقييمات والمقاعد المتاحة وتكلفة المقعد.",
+      how_r_4_t: "أرسل طلب الحجز",
+      how_r_4_d: "احجز مقعدك بخطوة بسيطة وانتظر تأكيد السائق داخل التطبيق.",
+      how_r_5_t: "تأكيد نقطة الالتقاء",
+      how_r_5_d: "نسّق نقطة التجمع وموعد الانطلاق بوضوح عبر قنوات التطبيق.",
+      how_r_6_t: "انطلق وتابع رحلتك",
+      how_r_6_d: "سافر براحة مع متابعة حالة الرحلة حتى الوصول للوجهة.",
+      how_r_7_t: "تأكيد الوصول والتقييم",
+      how_r_7_d: "أنهِ الرحلة وشارك تقييمك لتعزيز جودة وثقة المجتمع.",
+
+      /* 05. Interactive Saudi Map */
+      map_eyebrow: "تصور توضيحي لمحاور المملكة",
+      map_title: "شبكة الطرق التي يربطها مشوار",
+      map_subtitle:
+        "استكشف المحاور السعودية الرئيسية المخطط لخدمتها عند الإطلاق التدريجي. هذه الخريطة التفاعلية تصور توضيحي للمسارات والمدن المستهدفة.",
+      map_filter_aria: "تصفية حسب الخدمة",
+      map_filter_all: "جميع الخدمات",
+      map_illustrative_label: "تصور توضيحي قبل الإطلاق",
+      city_riyadh: "الرياض",
+      city_jeddah: "جدة",
+      city_dammam: "الدمام",
+      city_khobar: "الخبر",
+      city_makkah: "مكة",
+      city_madinah: "المدينة",
+      city_jubail: "الجبيل",
+      city_qassim: "القصيم",
+      city_abha: "أبها",
+      city_other: "مدينة أخرى في المملكة",
+      map_routes_aria: "اختر محوراً",
+      route_riyadh_jeddah: "الرياض ↔ جدة",
+      route_riyadh_dammam: "الرياض ↔ الدمام",
+      route_makkah_madinah: "مكة ↔ المدينة",
+      route_riyadh_qassim: "الرياض ↔ القصيم",
+      route_dammam_jubail: "الدمام ↔ الجبيل",
+      route_jeddah_makkah: "جدة ↔ مكة",
+      map_detail_eyebrow: "تفاصيل المحور التوضيحية",
+      map_lbl_distance: "المسافة التقريبية",
+      map_lbl_highway: "المحور الرئيسي",
+      map_lbl_services: "الخدمات المخططة على المحور",
+      map_default_note:
+        "محور رئيسي يربط المنطقة الوسطى بالغربية بحركة يومية مستمرة للأفراد والشحنات.",
+      map_disclaimer:
+        "* المسافات والمسارات المعروضة تقريبية وتوضيحية؛ يتوسع التفعيل الفعلي تدريجياً وفق جاهزية الإطلاق في كل منطقة.",
+
+      /* 06. Authentic Product Showcase */
+      showcase_eyebrow: "لقطات حقيقية من التطبيق قيد الإعداد",
+      showcase_title: "نظرة من داخل تطبيق مشوار",
+      showcase_subtitle:
+        "تصميم عربي أصيل وواجهة واضحة تجعل الوصول إلى الرحلات والطرود وتوريد المواقع سريعاً دون تعقيد.",
+      showcase_tabs_aria: "شاشات التطبيق",
+      scr_home_tab: "الشاشة الرئيسية الموحّدة",
+      scr_ride_tab: "تفاصيل الرحلة والحجز",
+      scr_parcel_tab: "توثيق الطرد برمز OTP",
+      scr_worksite_tab: "طلب توريد موقع العمل",
+      scr_map_tab: "تحديد الموقع الحي على الخريطة",
+      scr_home_badge: "الواجهة الرئيسية",
+      scr_home_title: "ثلاث خدمات في شاشة واحدة منظمة",
+      scr_home_desc:
+        "تنقّل بسلاسة بين الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل من نقطة انطلاق واحدة واضحة باللغتين العربية والإنجليزية.",
+      scr_home_p1: "وصول مباشر للخدمات الثلاث دون تشتيت",
+      scr_home_p2: "متابعة سريعة للطلبات والرحلات النشطة",
+      scr_home_p3: "دعم كامل للغة العربية (RTL) والإنجليزية (LTR)",
+      showcase_cta: "احجز مكانك في الإطلاق المبكر",
+
+      /* 07. Trust, Safety & Transparency */
+      trust_eyebrow: "الثقة والأمان والشفافية",
+      trust_title: "آليات عملية صُممت لحماية كل طرف",
+      trust_subtitle:
+        "نركز على خطوات واضحة وقابلة للتحقق داخل التطبيق لضمان تجربة آمنة وشفافة للركاب والسائقين والمرسلين والموردين.",
+      trust_1_t: "توثيق الحسابات والسائقين",
+      trust_1_d:
+        "تمر حسابات السائقين ومقدمي التوريد بخطوات مراجعة وتوثيق داخل التطبيق قبل تفعيل تقديم الخدمة عند الإطلاق.",
+      trust_2_t: "رموز تحقق للاستلام والتسليم",
+      trust_2_d:
+        "تعتمد خدمة الطرود على رموز تأكيد ثنائية (OTP) لضمان توثيق تسليم الشحنة للشخص المقصود بدقة.",
+      trust_3_t: "وضوح التفاصيل قبل التأكيد",
+      trust_3_d:
+        "تظهر تفاصيل المسار والموعد ونقاط التسليم والتكلفة المتوقعة بوضوح قبل إتمام أي حجز أو طلب.",
+      trust_4_t: "تتبع واضح لحالة الطلب",
+      trust_4_d:
+        "تحديثات منظّمة لمراحل الرحلة أو الشحنة أو التوريد لتبقى على اطلاع دون الحاجة لاتصالات متكررة.",
+      trust_5_t: "تقييمات متبادلة ومراجعة بلاغات",
+      trust_5_d:
+        "نظام تقييم متبادل بعد إتمام الخدمة مع مسار واضح للدعم ومراجعة الملاحظات والنزاعات.",
+      trust_6_t: "احترام خصوصية بياناتك",
+      trust_6_d:
+        "في قائمة الانتظار نطلب فقط بيانات التواصل الأساسية اللازمة لإشعارك بالإطلاق، ولا نطلب أي أرقام هوية أو مستندات حساسة هنا.",
+
+      /* 08. Who Is MASHWAR For */
+      aud_eyebrow: "لمن صُمم مشوار؟",
+      aud_title: "اختر دورك وانضم لقائمة الإطلاق المبكر",
+      aud_subtitle:
+        "اضغط على الفئة التي تمثلك للانتقال مباشرة إلى نموذج قائمة الانتظار مع تحديد فئتك تلقائياً.",
+      aud_passenger_badge: "مسافر",
+      aud_passenger_t: "الركاب والمسافرون",
+      aud_passenger_d:
+        "ابحث عن رحلات تشاركية منظمة بين المدن بتفاصيل واضحة ومقاعد متاحة على نفس مسارك.",
+      aud_select_cta: "سجّل كمسافر ←",
+      aud_driver_badge: "سائق",
+      aud_driver_t: "السائقون وأصحاب المركبات",
+      aud_driver_d:
+        "استفد من المقاعد والمساحات الفارغة في رحلاتك المعتادة بين المدن لتخفيف تكاليف الطريق.",
+      aud_driver_cta: "سجّل كسائق ←",
+      aud_sender_badge: "مرسل",
+      aud_sender_t: "مرسلو الطرود والأفراد",
+      aud_sender_d:
+        "أرسل أغراضك ومستنداتك بين المدن بمتابعة واضحة وتأكيد استلام وتسليم عبر رمز التحقق.",
+      aud_sender_cta: "سجّل كمرسل ←",
+      aud_supplier_badge: "مورد",
+      aud_supplier_t: "الموردون ومزودو المواد",
+      aud_supplier_d:
+        "استقبل طلبات توريد منظمة لمواقع العمل والمشاريع القريبة منك بإحداثيات دقيقة.",
+      aud_supplier_cta: "سجّل كمورد ←",
+      aud_business_badge: "أعمال",
+      aud_business_t: "الشركات والمقاولون",
+      aud_business_d:
+        "نسّق التوريدات العاجلة والطرود التشغيلية لفرقك الميدانية من منصة واحدة موثّقة.",
+      aud_business_cta: "سجّل كشركة ←",
+
+      /* 09. Realistic Use Cases (Illustrative) */
+      uc_eyebrow: "أمثلة توضيحية لسيناريوهات الاستخدام",
+      uc_title: "كيف يظهر أثر مشوار في يومك؟",
+      uc_subtitle:
+        "أمثلة عملية توضيحية لكيفية استفادة الأفراد والشركات من المنصة عند تفعيلها في مدن المملكة.",
+      uc_1_label: "مثال توضيحي • رحلات تشاركية",
+      uc_1_title: "موظف يتنقل أسبوعياً بين الرياض والدمام",
+      uc_1_desc:
+        "ينشر السائق موعد رحلته الصباحية وعدد المقاعد المتاحة، فيحجز معه راكبان على نفس الطريق مع وضوح نقطة الالتقاء والتكلفة المشتركة قبل الانطلاق.",
+      uc_2_label: "مثال توضيحي • توصيل طرود",
+      uc_2_title: "إرسال مستندات أو قطعة غيار من جدة إلى مكة",
+      uc_2_desc:
+        "بدلاً من تأجيل الإرسال لليوم التالي، يطلب المرسل توصيل الطرد عبر مسار نشط، ويُوثّق التسليم عند الوصول برمز تحقق (OTP) خاص بالمستلم.",
+      uc_3_label: "مثال توضيحي • توريد مواقع العمل",
+      uc_3_title: "طلب مستلزمات عاجلة لموقع صيانة في الجبيل",
+      uc_3_desc:
+        "يحدد مشرف الموقع الأصناف المطلوبة وموقع البوابة على الخريطة، فيتلقى المورد الطلب ويصل إلى الموقع مباشرة مع تحديث حالة التسليم في التطبيق.",
+
+      /* 10. Why MASHWAR */
+      why_eyebrow: "ما الذي يميز مشوار؟",
+      why_title: "منصة واحدة صُممت لواقع الطرق السعودية",
+      why_1_t: "تطبيق واحد بدل التشتت",
+      why_1_d:
+        "يجمع الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل ضمن حساب واحد وتجربة متسقة.",
+      why_2_t: "قيمة أكبر لنفس الطريق",
+      why_2_d:
+        "يحوّل المسافات المقطوعة يومياً بين المدن إلى شبكة مرنة تخدم المسافر والمرسل والسائق.",
+      why_3_t: "هوية وتجربة سعودية أصيلة",
+      why_3_d:
+        "مبني باللغة العربية أولاً مع دعم كامل للإنجليزية ومراعاة طبيعة المدن والمحاور السعودية.",
+      why_4_t: "بساطة وشفافية في كل خطوة",
+      why_4_d:
+        "بدون وعود مبالغ فيها أو خطوات معقدة؛ كل تفصيل واضح قبل التأكيد وحتى إتمام التسليم.",
+
+      /* 11. FAQ */
+      faq_eyebrow: "الأسئلة الشائعة",
+      faq_title: "إجابات واضحة حول الإطلاق والخدمات",
+      faq_1_q: "ما هي منصة مشوار السعودية؟",
+      faq_1_a:
+        "مشوار السعودية منصة رقمية موحّدة قيد الإعداد للإطلاق في المملكة، تجمع ثلاث خدمات مترابطة: الرحلات التشاركية بين المدن، وتوصيل الطرود الموثّق، وتوريد احتياجات مواقع العمل.",
+      faq_2_q: "هل التطبيق متاح للتحميل حالياً؟",
+      faq_2_a:
+        "نحن حالياً في مرحلة ما قبل الإطلاق والاستعداد للتشغيل التجريبي. يمكنك التسجيل في قائمة الانتظار لتصلك دعوة الإطلاق المبكر فور إتاحة التطبيق.",
+      faq_3_q: "ما هي المدن السعودية المستهدفة في الإطلاق؟",
+      faq_3_a:
+        "نخطط لإطلاق تدريجي يبدأ بالمحاور والمدن الرئيسية مثل الرياض، جدة، الدمام، الخبر، مكة، المدينة، الجبيل، والقصيم، مع التوسع لاحقاً وفق الطلب وجاهزية التشغيل.",
+      faq_4_q: "هل التسجيل في قائمة الانتظار مجاني؟",
+      faq_4_a:
+        "نعم، التسجيل في قائمة انتظار الإطلاق مجاني بالكامل ولا يترتب عليه أي التزام مالي.",
+      faq_5_q: "كيف تعمل خدمة الرحلات التشاركية في مشوار؟",
+      faq_5_a:
+        "ينشر السائق تفاصيل رحلته بين المدن والمقاعد المتاحة، ويستعرض الركاب الرحلات المناسبة ويحجزون مقعدهم بوضوح في الوقت ونقطة الالتقاء والتكلفة قبل الانطلاق.",
+      faq_6_q: "كيف يتم توثيق تسليم الطرود؟",
+      faq_6_a:
+        "تستخدم خدمة توصيل الطرود رموز تحقق (OTP) عند الاستلام والتسليم مع متابعة واضحة لحالة الطلب، لتوثيق وصول الطرد للشخص المقصود.",
+      faq_7_q: "كيف تستفيد مواقع العمل والمقاولون من خدمة التوريد؟",
+      faq_7_a:
+        "تتيح الخدمة لمديري المواقع طلب المستلزمات والمواد الميدانية وتحديد موقع التسليم الدقيق على الخريطة، مع ربطهم بموردين معتمدين ومتابعة حالة التوريد.",
+      faq_8_q: "كيف يمكنني التسجيل كسائق أو مورد قبل الإطلاق؟",
+      faq_8_a:
+        "اختر فئة «سائق» أو «مورد» في نموذج قائمة الانتظار أدناه، وسنتواصل معك فور فتح باب التوثيق وتفعيل الحسابات في مدينتك.",
+      faq_9_q: "هل أحتاج لتقديم رقم الهوية أو وثائق الآن؟",
+      faq_9_a:
+        "لا على الإطلاق. قائمة الانتظار تجمع فقط معلومات التواصل الأساسية ومدينتك والخدمة التي تهمك. أما خطوات التوثيق فتتم لاحقاً داخل التطبيق الرسمي عند الإطلاق.",
+      faq_10_q: "كيف يمكن للشركات أو الشركاء التواصل مع فريق مشوار؟",
+      faq_10_a:
+        "يمكن للشركات ومشغلي الأساطيل والشركاء استخدام نموذج طلبات الشراكة في أسفل الصفحة أو زيارة صفحة الشركاء والأعمال المخصصة للتواصل المباشر مع الفريق.",
+
+      /* 12. Early Access Waitlist Form */
+      ea_eyebrow: "قائمة انتظار الإطلاق المبكر",
+      ea_title: "كن من أوائل مستخدمي مشوار",
+      ea_subtitle:
+        "سجّل بياناتك الأساسية لتصلك دعوة الإطلاق المبكر فور تفعيل الخدمة في مدينتك، سواء كنت مسافراً أو سائقاً أو مرسلاً أو مورداً أو ممثل شركة.",
+      ea_perk_1: "إشعار مباشر فور الإطلاق في مدينتك",
+      ea_perk_2: "أولوية الانضمام للتجربة المبكرة للسائقين والموردين",
+      ea_perk_3: "لا رسائل مزعجة ولا نطلب أي مستندات حساسة هنا",
+      ea_lbl_name: "الاسم الكامل *",
+      ea_ph_name: "مثال: عبدالله العتيبي",
+      ea_lbl_email: "البريد الإلكتروني *",
+      ea_ph_email: "name@example.com",
+      ea_lbl_phone: "رقم الجوال (اختياري)",
+      ea_ph_phone: "+966 5X XXX XXXX",
+      ea_lbl_city: "المدينة *",
+      ea_opt_city_default: "اختر مدينتك",
+      ea_lbl_category: "فئة الاستخدام *",
+      ea_opt_cat_default: "اختر الفئة",
+      cat_passenger: "مسافر / راكب",
+      cat_driver: "سائق / صاحب مركبة",
+      cat_sender: "مرسل طرود",
+      cat_supplier: "مورد / مزود مواد",
+      cat_business: "شركة / مقاول",
+      cat_partner: "شريك استراتيجي",
+      ea_lbl_service: "الخدمة التي تهمك *",
+      ea_opt_srv_default: "اختر الخدمة",
+      srv_all: "جميع الخدمات",
+      ea_consent:
+        "أوافق على تسجيل بياناتي لإشعاري عند إطلاق مشوار السعودية ووفق سياسة الخصوصية.",
+      ea_submit: "سجّلني في قائمة انتظار الإطلاق",
+      ea_success_msg: "تم تسجيلك بنجاح في قائمة انتظار مشوار السعودية!",
+
+      /* Waitlist & Partnership Firebase Feedback Messages */
+      ea_sending: "جاري تسجيلك في قائمة الانتظار...",
+      ea_success:
+        "تم تسجيلك بنجاح في قائمة انتظار الإطلاق المبكر لمشوار السعودية! سنُشعرك فور الإطلاق.",
+      ea_err_name: "يرجى إدخال الاسم الكامل (حرفين على الأقل).",
+      ea_err_email: "يرجى إدخال بريد إلكتروني صحيح.",
+      ea_err_phone: "يرجى إدخال رقم جوال صحيح أو ترك الحقل فارغاً.",
+      ea_err_city: "يرجى اختيار أو إدخال مدينتك.",
+      ea_err_category: "يرجى اختيار فئة المستخدم المناسبة.",
+      ea_err_service: "يرجى اختيار الخدمة التي تهمك.",
+      ea_err_consent: "يرجى الموافقة على تلقي إشعار الإطلاق وسياسة الخصوصية للمتابعة.",
+      ea_err_duplicate:
+        "هذا البريد الإلكتروني مسجّل بالفعل في قائمة انتظار الإطلاق — سنُشعرك فور الإطلاق!",
+      ea_err_network:
+        "تعذر إتمام التسجيل حالياً بسبب خطأ في الاتصال. يرجى المحاولة مرة أخرى بعد قليل.",
+
+      /* 13. Partnerships Band */
+      pb_eyebrow: "للشركات والأساطيل والشركاء",
+      pb_title: "هل تمثل شركة أو مورداً أو جهة راغبة في الشراكة؟",
+      pb_desc:
+        "نرحب بالتواصل مع شركات المقاولات، الموردين، مشغلي الأساطيل، والشركاء الاستراتيجيين للاستعداد لمرحلة الإطلاق.",
+      pb_cta_modal: "تواصل للشراكات",
+      pb_cta_page: "صفحة الشركاء والمستثمرين",
+
+      /* 14. Footer */
+      footer_desc:
+        "مشوار السعودية — منصة موحّدة قريباً في المملكة العربية السعودية للرحلات التشاركية وتوصيل الطرود وتوريد احتياجات مواقع العمل.",
+      footer_col_platform: "المنصة",
+      footer_col_connect: "التواصل والشراكات",
+      footer_col_legal: "السياسات",
+      legal_privacy: "سياسة الخصوصية",
+      legal_terms: "شروط الاستخدام",
+      footer_copy: "© 2026 مشوار السعودية (MASHWAR Saudi Arabia). جميع الحقوق محفوظة.",
+      footer_prelaunch_note: "صفحة تعريفية لمرحلة ما قبل الإطلاق — المملكة العربية السعودية.",
+
+      /* Modals: Partnership, Privacy, Terms */
+      part_modal_title: "طلب شراكة أو تواصل أعمال",
+      modal_close_aria: "إغلاق",
+      part_modal_desc:
+        "شاركنا نبذة عن جهتك ونوع التعاون المقترح وسيتواصل معك فريق مشوار السعودية.",
+      part_lbl_name: "الاسم الكامل *",
+      part_ph_name: "الاسم الكامل",
+      part_lbl_org: "الجهة / الشركة *",
+      part_ph_org: "اسم الشركة أو المؤسسة",
+      part_lbl_email: "البريد الإلكتروني الرسمي *",
+      part_ph_email: "name@company.sa",
+      part_lbl_phone: "رقم التواصل (اختياري)",
+      part_lbl_type: "نوع الشراكة *",
+      part_opt_default: "اختر نوع الشراكة",
+      part_opt_supplier: "مورد مواد ومستلزمات مواقع العمل",
+      part_opt_contractor: "شركة مقاولات أو تشغيل ميداني",
+      part_opt_fleet: "شريك أسطول أو نقل",
+      part_opt_investor: "شراكة استراتيجية / استثمار",
+      part_opt_other: "استفسار أعمال آخر",
+      part_lbl_notes: "تفاصيل إضافية (اختياري)",
+      part_ph_notes: "اذكر المدن المستهدفة أو نطاق التعاون...",
+      part_submit: "إرسال طلب الشراكة",
+      part_success_msg: "تم استلام طلب الشراكة بنجاح، وسيتواصل معك فريقنا قريباً.",
+      part_success:
+        "تم استلام طلب الشراكة بنجاح! سيتواصل معك فريق مشوار السعودية قريباً، ويمكنك أيضاً مراسلتنا مباشرة على info@mashwar.sa.",
+      f_submit: "إرسال الطلب",
+      f_sending: "جاري إرسال طلبك وتأمينه...",
+      f_err_validation:
+        "يرجى التأكد من إدخال الاسم والجهة وبريد إلكتروني صحيح ونوع الشراكة قبل الإرسال.",
+      f_err: "تعذر حفظ الطلب حالياً. يرجى مراسلتنا مباشرة على info@mashwar.sa.",
+      f_success:
+        "تم استلام طلبك وحفظه بنجاح! سيتواصل معك فريق مشوار السعودية قريباً، ويمكنك أيضاً مراسلتنا مباشرة على info@mashwar.sa.",
+
+      privacy_p1:
+        "تحترم منصة مشوار السعودية خصوصية زوارها ومسجلي قائمة انتظار الإطلاق. نجمع في هذه الصفحة فقط البيانات التي تدخلها طوعاً مثل الاسم، والبريد الإلكتروني، ورقم الجوال الاختياري، والمدينة، وفئة الاستخدام والخدمة المهتم بها.",
+      privacy_p2:
+        "تُستخدم هذه البيانات حصراً لإرسال تحديثات الإطلاق المبكر أو للرد على طلبات الشراكة والأعمال، ولا نبيع بياناتك أو نشاركها لأغراض تسويقية خارجية.",
+      privacy_p3:
+        "لا تطلب صفحة قائمة الانتظار أي أرقام هوية وطنية أو إقامة أو مستندات مالية أو حساسة.",
+      terms_p1:
+        "تهدف هذه الصفحة إلى التعريف بمنصة مشوار السعودية في مرحلة ما قبل الإطلاق وإتاحة التسجيل في قائمة الانتظار أو تقديم طلبات الشراكة.",
+      terms_p2:
+        "جميع المسارات والسيناريوهات واللقطات المعروضة هي لأغراض التوضيح والتعريف بالمنتج، وقد تتطور تفاصيل الخدمات ومواعيد التفعيل التدريجي في مدن المملكة عند الإطلاق الرسمي.",
+      terms_p3:
+        "التسجيل في قائمة الانتظار لا يمثل التزاماً تعاقدياً أو اشتراكاً مدفوعاً، وتخضع الخدمات التشغيلية الفعلية لشروط وأحكام التطبيق الرسمي عند إتاحته.",
+
+      /* Partners & Investors Page (partners.html) */
+      p_nav_home: "الرئيسية",
+      p_nav_overview: "نظرة على المنصة",
+      p_nav_tracks: "مسارات الشراكة",
+      p_nav_contact: "تواصل معنا",
+      p_hero_badge: "الشراكات والأعمال والمستثمرون",
+      p_hero_title: "شراكة لبناء شبكة تنقل وتوصيل وتوريد أذكى في المملكة",
+      p_hero_subtitle:
+        "نعمل في مشوار السعودية على إطلاق منصة موحّدة تربط الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل، ونرحب بالشركاء التشغيليين والموردين والمستثمرين المهتمين بالمرحلة التأسيسية.",
+      p_hero_cta: "قدّم طلب شراكة أو اجتماع تعريفي",
+      p_hero_back: "العودة لصفحة المنتج",
+      p_ov_eyebrow: "رؤية المنصة",
+      p_ov_title: "بنية واحدة لثلاث حالات استخدام متكاملة",
+      p_ov_subtitle:
+        "بدلاً من بناء تطبيق منفصل لكل خدمة، يوحّد مشوار السعودية العرض والطلب والتوثيق والتتبع عبر محاور المدن والمشاريع السعودية.",
+      p_ov_1_t: "استثمار السعة الفارغة بين المدن",
+      p_ov_1_d:
+        "ربط السائقين المسافرين بين المدن بالركاب عبر تجربة حجز واضحة وملفات موثّقة وتقييمات متبادلة.",
+      p_ov_2_t: "نقل موثّق برموز استلام وتسليم",
+      p_ov_2_d:
+        "توصيل الطرود والمستندات بين المدن مع رموز تحقق ثنائية (OTP) ومتابعة واضحة لمراحل التسليم.",
+      p_ov_3_t: "ربط مواقع المشاريع بالموردين",
+      p_ov_3_d:
+        "تنظيم طلبات التوريد الميداني للمقاولين وفرق الصيانة مع تحديد دقيق لإحداثيات الموقع ومتابعة التنفيذ.",
+      p_tracks_eyebrow: "مسارات التعاون",
+      p_tracks_title: "كيف نعمل مع الشركاء قبل الإطلاق؟",
+      p_track_1_t: "الموردون ومزودو المواد",
+      p_track_1_d:
+        "تجهيز كتالوجات التوريد الميداني ونطاق التغطية الجغرافي للمشاركة في التشغيل التجريبي لخدمة توريد المواقع.",
+      p_track_2_t: "الشركات والمقاولون والأساطيل",
+      p_track_2_d:
+        "برامج تجريبية مخصصة لفرق الصيانة والمشاريع والطرود التشغيلية بين الفروع والمواقع الميدانية.",
+      p_track_3_t: "الشركاء الاستراتيجيون والمستثمرون",
+      p_track_3_d:
+        "جلسات تعريفية مباشرة مع الفريق المؤسس لاستعراض المنتج الحي وخطة الإطلاق التدريجي في المملكة.",
+      p_form_eyebrow: "تواصل مباشر",
+      p_form_p1: "عرض توضيحي مباشر للتطبيق ولوحة التشغيل",
+      p_form_p2: "مناقشة نطاق التغطية والمدن المستهدفة",
+      p_form_p3: "تواصل مباشر مع فريق التأسيس والتشغيل",
+    },
+
+    en: {
+      /* Page Metadata */
+      page_title: "MASHWAR Saudi Arabia | Coming Soon — Shared Rides, Parcels & Worksite Supply",
+      page_description:
+        "One platform coming soon to Saudi Arabia uniting intercity shared rides, verified parcel delivery, and worksite supply. Join the early-access launch waitlist.",
+      partners_page_title: "Partners, Businesses & Investors | MASHWAR Saudi Arabia",
+      partners_page_description:
+        "Connect with the MASHWAR Saudi Arabia team for operational partnerships, worksite supply pilots, fleet programs, and founder briefings.",
+
+      /* Accessibility & Navigation */
+      skip_to_content: "Skip to main content",
+      nav_brand_aria: "MASHWAR Saudi Arabia — Home",
+      nav_main_aria: "Main navigation",
+      nav_services: "Services",
+      nav_how: "How It Works",
+      nav_map: "Saudi Corridors",
+      nav_showcase: "App Preview",
+      nav_trust: "Trust & Safety",
+      nav_faq: "FAQ",
+      nav_partners: "Partners & Business",
+      lang_toggle_aria: "Switch language to Arabic",
+      lang_btn: "العربية",
+      nav_cta: "Join Waitlist",
+      mobile_open_aria: "Open menu",
+      mobile_drawer_aria: "Navigation menu",
+      mobile_close_aria: "Close menu",
+
+      /* 01. Hero */
+      hero_badge: "Coming Soon to Saudi Arabia",
+      hero_title: "Easier Rides. Faster Delivery. Greater Value on Every Route.",
+      hero_subtitle:
+        "One unified platform bringing together intercity shared rides, verified parcel delivery, and worksite supply across a smarter network in Saudi Arabia.",
+      hero_cta_primary: "Join the Launch Waitlist",
+      hero_cta_secondary: "See How MASHWAR Works",
+      hero_pill_1: "3 Integrated Services in One App",
+      hero_pill_2: "Built for Saudi Cities & Corridors",
+      hero_pill_3: "Free Early-Access Registration",
+      hero_float_1: "Shared Rides • Riyadh ↔ Dammam",
+      hero_float_2: "Verified Parcels • Worksite Supply",
+
+      /* 02. Problem We Solve */
+      problem_eyebrow: "The Everyday Challenge on Saudi Highways",
+      problem_title: "Why Saudi Arabia Needs a Smarter Mobility & Delivery Network",
+      problem_subtitle:
+        "Every day, thousands of vehicles cross Saudi highways with unused seats and cargo space, while individuals and field teams face recurring friction in travel, urgent parcels, and site procurement.",
+      problem_1_title: "Empty Seats & Rising Travel Costs",
+      problem_1_desc:
+        "Many drivers travel between Saudi cities solo and carry the full fuel and trip cost, while passengers along the same route look for a comfortable, transparent, and trustworthy option.",
+      problem_2_title: "Urgent Parcels Take Too Long",
+      problem_2_desc:
+        "When you need to send contracts, personal items, or spare parts to another city the same day, traditional courier cutoffs and unclear arrival windows slow everything down.",
+      problem_3_title: "Worksites Stall Waiting on Supplies",
+      problem_3_desc:
+        "Maintenance, contracting, and project crews lose momentum when a critical part runs out and teams resort to uncoordinated calls and chat messages with no delivery tracking.",
+
+      /* 03. Three Integrated Services */
+      services_eyebrow: "Three Services, One Cohesive Platform",
+      services_title: "Connected Solutions Built for the Entire Route",
+      services_subtitle:
+        "MASHWAR Saudi Arabia unites shared intercity travel, parcel delivery, and worksite supply in one clear, reliable digital experience.",
+      srv_rides_tag: "Shared Rides",
+      srv_rides_title: "Share the Highway Between Cities",
+      srv_rides_desc:
+        "Connect drivers already traveling between Saudi cities with passengers heading along the same corridor — with upfront timing, pickup points, and open seats.",
+      srv_rides_p1: "Clear route, departure time, and shared seat cost upfront",
+      srv_rides_p2: "Verified user profiles and mutual community ratings",
+      srv_rides_p3: "Helps drivers offset part of their intercity travel expenses",
+      srv_learn_how: "Explore service steps →",
+
+      srv_parcels_tag: "Parcel Delivery",
+      srv_parcels_title: "Send Parcels Along Real Routes With Confidence",
+      srv_parcels_desc:
+        "Send parcels, contracts, and light shipments between cities with step-by-step visibility and dual verification codes at pickup and drop-off.",
+      srv_parcels_p1: "Dual-OTP verification codes for pickup and final handover",
+      srv_parcels_p2: "Clear parcel dimensions, destination, and drop-off details",
+      srv_parcels_p3: "Structured status updates all the way to the recipient",
+
+      srv_worksite_tag: "Worksite Supply",
+      srv_worksite_title: "Structured Procurement for Active Sites",
+      srv_worksite_desc:
+        "Request materials, tools, and field supplies from verified suppliers with exact site-pin coordinates and documented delivery.",
+      srv_worksite_p1: "Exact map pinpointing for project gates to cut delays",
+      srv_worksite_p2: "Streamlined coordination between site leads and suppliers",
+      srv_worksite_p3: "Clear order trail covering procurement and on-site delivery",
+
+      /* 04. How It Works */
+      how_eyebrow: "Clear From Start to Finish",
+      how_title: "How MASHWAR Works",
+      how_subtitle:
+        "Select a service to explore the 7 clear steps designed to make every trip, parcel, or worksite supply run simple and accountable.",
+      how_tabs_aria: "Select a service",
+      tab_rides: "Shared Rides",
+      tab_parcels: "Parcel Delivery",
+      tab_worksite: "Worksite Supply",
+      how_r_1_t: "Choose Your Route & City",
+      how_r_1_d: "Select your departure city, destination, and preferred travel date.",
+      how_r_2_t: "Browse Available Trips",
+      how_r_2_d: "Compare trips by departure window, pickup points, and vehicle details.",
+      how_r_3_t: "Review Driver Profile & Details",
+      how_r_3_d: "Check verification status, ratings, open seats, and shared seat cost.",
+      how_r_4_t: "Send Booking Request",
+      how_r_4_d: "Reserve your seat in a tap and receive in-app confirmation from the driver.",
+      how_r_5_t: "Confirm Pickup Point",
+      how_r_5_d: "Coordinate the exact meeting point and departure time inside the app.",
+      how_r_6_t: "Depart & Track Your Trip",
+      how_r_6_d: "Travel comfortably with live trip status visibility until arrival.",
+      how_r_7_t: "Confirm Arrival & Rate",
+      how_r_7_d: "Close the trip smoothly and share a mutual rating to build trust.",
+
+      /* 05. Interactive Saudi Map */
+      map_eyebrow: "Illustrative Saudi Corridors View",
+      map_title: "The Highway Network MASHWAR Connects",
+      map_subtitle:
+        "Explore the major Saudi corridors planned for phased launch. This interactive map is an illustrative pre-launch visualization of target cities and routes.",
+      map_filter_aria: "Filter by service",
+      map_filter_all: "All Services",
+      map_illustrative_label: "Illustrative Pre-Launch Visualization",
+      city_riyadh: "Riyadh",
+      city_jeddah: "Jeddah",
+      city_dammam: "Dammam",
+      city_khobar: "Al Khobar",
+      city_makkah: "Makkah",
+      city_madinah: "Madinah",
+      city_jubail: "Jubail",
+      city_qassim: "Qassim",
+      city_abha: "Abha",
+      city_other: "Another City in KSA",
+      map_routes_aria: "Select a corridor",
+      route_riyadh_jeddah: "Riyadh ↔ Jeddah",
+      route_riyadh_dammam: "Riyadh ↔ Dammam",
+      route_makkah_madinah: "Makkah ↔ Madinah",
+      route_riyadh_qassim: "Riyadh ↔ Qassim",
+      route_dammam_jubail: "Dammam ↔ Jubail",
+      route_jeddah_makkah: "Jeddah ↔ Makkah",
+      map_detail_eyebrow: "Illustrative Corridor Details",
+      map_lbl_distance: "Approximate Distance",
+      map_lbl_highway: "Primary Corridor",
+      map_lbl_services: "Planned Corridor Services",
+      map_default_note:
+        "A core highway link connecting the Central and Western regions with continuous daily passenger and parcel movement.",
+      map_disclaimer:
+        "* Distances and routes shown are approximate and illustrative; live activation rolls out progressively based on regional launch readiness.",
+
+      /* 06. Authentic Product Showcase */
+      showcase_eyebrow: "Real Pre-Launch App Previews",
+      showcase_title: "Inside the MASHWAR Experience",
+      showcase_subtitle:
+        "An authentic bilingual interface engineered to make rides, parcels, and worksite supply effortless without visual clutter.",
+      showcase_tabs_aria: "App screens",
+      scr_home_tab: "Unified Home Screen",
+      scr_ride_tab: "Ride Details & Booking",
+      scr_parcel_tab: "Parcel Dual-OTP Handover",
+      scr_worksite_tab: "Worksite Supply Request",
+      scr_map_tab: "Live Map Pin Picker",
+      scr_home_badge: "Unified Home",
+      scr_home_title: "Three Services in One Organized Screen",
+      scr_home_desc:
+        "Move effortlessly between Shared Rides, Parcel Delivery, and Worksite Supply from one clean bilingual starting point.",
+      scr_home_p1: "Direct access to all three services without clutter",
+      scr_home_p2: "Quick visibility into active trips and orders",
+      scr_home_p3: "Full native Arabic (RTL) and English (LTR) support",
+      showcase_cta: "Reserve Your Early-Access Spot",
+
+      /* 07. Trust, Safety & Transparency */
+      trust_eyebrow: "Trust, Safety & Transparency",
+      trust_title: "Practical Safeguards Built for Every Party",
+      trust_subtitle:
+        "We focus on clear, verifiable in-app mechanisms that promote accountability for passengers, drivers, senders, and suppliers.",
+      trust_1_t: "Driver & Account Verification",
+      trust_1_d:
+        "Driver and supplier accounts go through structured in-app verification and review before activation at launch.",
+      trust_2_t: "Dual-OTP Pickup & Delivery Codes",
+      trust_2_d:
+        "Parcel delivery uses separate pickup and handover verification codes to confirm receipt by the intended person.",
+      trust_3_t: "Upfront Clarity Before Confirmation",
+      trust_3_d:
+        "Route details, timing, drop-off points, and expected costs are shown clearly before you confirm any booking or request.",
+      trust_4_t: "Clear Order Status Visibility",
+      trust_4_d:
+        "Structured milestone updates across rides, parcels, and supplies keep everyone informed without constant follow-up calls.",
+      trust_5_t: "Mutual Ratings & Support Review",
+      trust_5_d:
+        "Post-service mutual ratings paired with a clear support workflow to review feedback and resolve disputes.",
+      trust_6_t: "Respect for Your Data Privacy",
+      trust_6_d:
+        "Our waitlist collects only the basic contact details needed to notify you at launch — we never ask for ID numbers or sensitive documents here.",
+
+      /* 08. Who Is MASHWAR For */
+      aud_eyebrow: "Who Is MASHWAR Built For?",
+      aud_title: "Choose Your Role & Join Early Access",
+      aud_subtitle:
+        "Select the category that fits you best to jump straight to the waitlist form with your role pre-selected.",
+      aud_passenger_badge: "Passenger",
+      aud_passenger_t: "Passengers & Commuters",
+      aud_passenger_d:
+        "Find organized intercity shared rides with clear details and available seats along your route.",
+      aud_select_cta: "Join as Passenger →",
+      aud_driver_badge: "Driver",
+      aud_driver_t: "Drivers & Vehicle Owners",
+      aud_driver_d:
+        "Put empty seats and trunk space to work on your regular intercity drives to help offset travel costs.",
+      aud_driver_cta: "Join as Driver →",
+      aud_sender_badge: "Sender",
+      aud_sender_t: "Parcel Senders & Individuals",
+      aud_sender_d:
+        "Send documents and items between cities with clear tracking and OTP-verified handover.",
+      aud_sender_cta: "Join as Sender →",
+      aud_supplier_badge: "Supplier",
+      aud_supplier_t: "Suppliers & Material Vendors",
+      aud_supplier_d:
+        "Receive structured supply requests for nearby worksites and projects with accurate drop-off pins.",
+      aud_supplier_cta: "Join as Supplier →",
+      aud_business_badge: "Business",
+      aud_business_t: "Businesses & Contractors",
+      aud_business_d:
+        "Coordinate urgent worksite supplies and operational parcels for field crews from one accountable platform.",
+      aud_business_cta: "Join as Business →",
+
+      /* 09. Realistic Use Cases (Illustrative) */
+      uc_eyebrow: "Illustrative Real-World Scenarios",
+      uc_title: "How MASHWAR Fits Into Everyday Life",
+      uc_subtitle:
+        "Practical illustrative examples showing how individuals and field teams can use the platform as it launches across Saudi cities.",
+      uc_1_label: "Illustrative Example • Shared Rides",
+      uc_1_title: "Weekly Commuter Between Riyadh & Dammam",
+      uc_1_desc:
+        "A driver posts their morning departure time and open seats; two riders on the same corridor book with clear pickup points and shared costs upfront.",
+      uc_2_label: "Illustrative Example • Parcel Delivery",
+      uc_2_title: "Sending Documents or a Spare Part From Jeddah to Makkah",
+      uc_2_desc:
+        "Instead of waiting until the next business day, a sender dispatches the parcel along an active route and confirms delivery with the recipient's OTP code.",
+      uc_3_label: "Illustrative Example • Worksite Supply",
+      uc_3_title: "Urgent Maintenance Supplies for a Site in Jubail",
+      uc_3_desc:
+        "A site supervisor lists the needed parts and pins the project gate on the map; a verified supplier fulfills the request straight to the site with live status updates.",
+
+      /* 10. Why MASHWAR */
+      why_eyebrow: "Why MASHWAR?",
+      why_title: "One Platform Purpose-Built for Saudi Corridors",
+      why_1_t: "One App Instead of Fragmentation",
+      why_1_d:
+        "Brings shared rides, parcel delivery, and worksite supply together under one account and consistent experience.",
+      why_2_t: "More Value From the Same Road",
+      why_2_d:
+        "Turns everyday intercity mileage into a flexible network serving travelers, senders, and drivers alike.",
+      why_3_t: "Authentic Saudi Design & Experience",
+      why_3_d:
+        "Built Arabic-first with full English support, tailored around Saudi cities, highways, and project workflows.",
+      why_4_t: "Simplicity & Clarity at Every Step",
+      why_4_d:
+        "No inflated promises or complicated flows — every detail is clear before you confirm and through final handover.",
+
+      /* 11. FAQ */
+      faq_eyebrow: "Frequently Asked Questions",
+      faq_title: "Clear Answers About Launch & Services",
+      faq_1_q: "What is MASHWAR Saudi Arabia?",
+      faq_1_a:
+        "MASHWAR Saudi Arabia is a unified digital platform preparing for launch in the Kingdom, connecting three complementary services: intercity shared rides, verified parcel delivery, and worksite supply.",
+      faq_2_q: "Is the app available to download right now?",
+      faq_2_a:
+        "We are currently in our pre-launch and pilot readiness phase. Join the waitlist to receive an early-access invitation as soon as the app opens in your city.",
+      faq_3_q: "Which Saudi cities are targeted for launch?",
+      faq_3_a:
+        "We plan a phased rollout starting with major cities and corridors including Riyadh, Jeddah, Dammam, Al Khobar, Makkah, Madinah, Jubail, and Qassim, expanding based on demand and operational readiness.",
+      faq_4_q: "Is joining the waitlist free?",
+      faq_4_a:
+        "Yes. Joining the launch waitlist is completely free with no financial commitment.",
+      faq_5_q: "How does intercity ride sharing work on MASHWAR?",
+      faq_5_a:
+        "Drivers post their intercity trip schedule and available seats, and passengers browse matching routes and reserve seats with clear timing, pickup points, and shared cost upfront.",
+      faq_6_q: "How is parcel handover verified?",
+      faq_6_a:
+        "Parcel delivery uses Dual-OTP verification codes at pickup and drop-off alongside clear status tracking to confirm handover to the intended recipient.",
+      faq_7_q: "How do worksites and contractors use Worksite Supply?",
+      faq_7_a:
+        "Site leads list needed materials or tools, drop an exact site pin on the map, connect with verified suppliers, and track delivery straight to the site gate.",
+      faq_8_q: "How can I register as a driver or supplier before launch?",
+      faq_8_a:
+        "Select Driver or Supplier in the waitlist form below, and our team will reach out as soon as onboarding and verification open in your city.",
+      faq_9_q: "Do I need to provide an ID number or documents now?",
+      faq_9_a:
+        "Not at all. The waitlist only collects basic contact details, your city, and service interest. Account verification happens later inside the official app at launch.",
+      faq_10_q: "How can businesses or partners reach the MASHWAR team?",
+      faq_10_a:
+        "Contractors, fleet operators, suppliers, and strategic partners can submit a request via the Partnership modal below or visit our dedicated Partners & Business page.",
+
+      /* 12. Early Access Waitlist Form */
+      ea_eyebrow: "Early-Access Launch Waitlist",
+      ea_title: "Be Among the First to Use MASHWAR",
+      ea_subtitle:
+        "Leave your basic details to receive your early-access invite as soon as we launch in your city — whether you are a passenger, driver, sender, supplier, or business.",
+      ea_perk_1: "Direct notification when we launch in your city",
+      ea_perk_2: "Priority early onboarding for drivers and suppliers",
+      ea_perk_3: "No spam and no sensitive documents requested here",
+      ea_lbl_name: "Full Name *",
+      ea_ph_name: "e.g., Abdullah Al-Otaibi",
+      ea_lbl_email: "Email Address *",
+      ea_ph_email: "name@example.com",
+      ea_lbl_phone: "Phone Number (optional)",
+      ea_ph_phone: "+966 5X XXX XXXX",
+      ea_lbl_city: "City *",
+      ea_opt_city_default: "Select your city",
+      ea_lbl_category: "User Category *",
+      ea_opt_cat_default: "Select category",
+      cat_passenger: "Passenger / Commuter",
+      cat_driver: "Driver / Vehicle Owner",
+      cat_sender: "Parcel Sender",
+      cat_supplier: "Supplier / Material Vendor",
+      cat_business: "Business / Contractor",
+      cat_partner: "Strategic Partner",
+      ea_lbl_service: "Service of Interest *",
+      ea_opt_srv_default: "Select service",
+      srv_all: "All Services",
+      ea_consent:
+        "I agree to register my details to be notified when MASHWAR Saudi Arabia launches, in accordance with the Privacy Policy.",
+      ea_submit: "Join the Launch Waitlist",
+      ea_success_msg: "You're successfully registered on the MASHWAR Saudi Arabia waitlist!",
+
+      /* Waitlist & Partnership Firebase Feedback Messages */
+      ea_sending: "Joining the launch waitlist...",
+      ea_success:
+        "You're on the MASHWAR Saudi Arabia early-access waitlist! We'll notify you as soon as we launch.",
+      ea_err_name: "Please enter your full name (at least 2 characters).",
+      ea_err_email: "Please enter a valid email address.",
+      ea_err_phone: "Please enter a valid phone number or leave it blank.",
+      ea_err_city: "Please select or enter your city.",
+      ea_err_category: "Please select your user category.",
+      ea_err_service: "Please select the service you are interested in.",
+      ea_err_consent:
+        "Please accept the launch notification and privacy consent to continue.",
+      ea_err_duplicate:
+        "This email is already registered on the launch waitlist — we'll notify you as soon as we launch!",
+      ea_err_network:
+        "Unable to complete your waitlist registration right now due to a connection error. Please try again shortly.",
+
+      /* 13. Partnerships Band */
+      pb_eyebrow: "For Businesses, Fleets & Partners",
+      pb_title: "Representing a Company, Supplier, or Strategic Partner?",
+      pb_desc:
+        "We welcome conversations with contractors, material suppliers, fleet operators, and strategic partners preparing for our phased launch.",
+      pb_cta_modal: "Inquire About Partnerships",
+      pb_cta_page: "Partners & Investors Page",
+
+      /* 14. Footer */
+      footer_desc:
+        "MASHWAR Saudi Arabia — a unified platform coming soon to Saudi Arabia for intercity shared rides, verified parcel delivery, and worksite supply.",
+      footer_col_platform: "Platform",
+      footer_col_connect: "Connect & Partners",
+      footer_col_legal: "Legal",
+      legal_privacy: "Privacy Policy",
+      legal_terms: "Terms of Use",
+      footer_copy: "© 2026 MASHWAR Saudi Arabia. All rights reserved.",
+      footer_prelaunch_note: "Pre-launch product overview — Kingdom of Saudi Arabia.",
+
+      /* Modals: Partnership, Privacy, Terms */
+      part_modal_title: "Partnership & Business Inquiry",
+      modal_close_aria: "Close",
+      part_modal_desc:
+        "Share a brief overview of your organization and proposed collaboration, and the MASHWAR Saudi Arabia team will follow up.",
+      part_lbl_name: "Full Name *",
+      part_ph_name: "Your full name",
+      part_lbl_org: "Organization / Company *",
+      part_ph_org: "Company or organization name",
+      part_lbl_email: "Work Email *",
+      part_ph_email: "name@company.sa",
+      part_lbl_phone: "Phone Number (optional)",
+      part_lbl_type: "Partnership Type *",
+      part_opt_default: "Select partnership type",
+      part_opt_supplier: "Worksite Materials & Hardware Supplier",
+      part_opt_contractor: "Contracting or Field Operations Company",
+      part_opt_fleet: "Fleet or Transport Partner",
+      part_opt_investor: "Strategic Partnership / Investment",
+      part_opt_other: "Other Business Inquiry",
+      part_lbl_notes: "Additional Details (optional)",
+      part_ph_notes: "Share target cities or scope of collaboration...",
+      part_submit: "Submit Partnership Inquiry",
+      part_success_msg:
+        "Your partnership inquiry has been received — our team will follow up shortly.",
+      part_success:
+        "Your partnership inquiry has been saved! The MASHWAR Saudi Arabia team will follow up shortly, or you can email info@mashwar.sa directly.",
+      f_submit: "Send Request",
+      f_sending: "Sending and securing your inquiry...",
+      f_err_validation:
+        "Please provide a valid name, organization, email address, and inquiry type before submitting.",
+      f_err: "Unable to save your inquiry right now. Please contact info@mashwar.sa directly.",
+      f_success:
+        "Your inquiry has been saved! The MASHWAR Saudi Arabia team will follow up shortly, or you can email info@mashwar.sa directly.",
+
+      privacy_p1:
+        "MASHWAR Saudi Arabia respects the privacy of visitors and early-access registrants. On this page we collect only the details you voluntarily submit, such as your name, email address, optional phone number, city, user category, and service interest.",
+      privacy_p2:
+        "This information is used solely to send early-launch notifications or respond to partnership and business inquiries. We do not sell your data or share it for third-party marketing.",
+      privacy_p3:
+        "This waitlist page never requests National ID / Iqama numbers, financial credentials, or sensitive documents.",
+      terms_p1:
+        "This page introduces MASHWAR Saudi Arabia during its pre-launch phase and allows visitors to join the launch waitlist or submit partnership inquiries.",
+      terms_p2:
+        "All corridors, scenarios, and app previews shown are illustrative and intended to explain the product; service details and phased city availability may evolve upon official launch.",
+      terms_p3:
+        "Joining the waitlist does not create a contractual obligation or paid subscription. Live operational services will be governed by the official app terms upon release.",
+
+      /* Partners & Investors Page (partners.html) */
+      p_nav_home: "Home",
+      p_nav_overview: "Platform Overview",
+      p_nav_tracks: "Partnership Tracks",
+      p_nav_contact: "Contact Us",
+      p_hero_badge: "Partners, Businesses & Investors",
+      p_hero_title: "Partnering to Build a Smarter Mobility & Supply Network in KSA",
+      p_hero_subtitle:
+        "MASHWAR Saudi Arabia is preparing to launch a unified platform connecting intercity shared rides, parcel delivery, and worksite supply. We welcome operational partners, suppliers, and early-stage investors.",
+      p_hero_cta: "Request a Partnership or Briefing",
+      p_hero_back: "Back to Product Page",
+      p_ov_eyebrow: "Platform Vision",
+      p_ov_title: "One Architecture for Three Complementary Use Cases",
+      p_ov_subtitle:
+        "Instead of building separate apps for each workflow, MASHWAR Saudi Arabia unifies supply, demand, verification, and tracking across Saudi cities and project hubs.",
+      p_ov_1_t: "Unlocking Unused Intercity Capacity",
+      p_ov_1_d:
+        "Connecting drivers traveling between cities with passengers through transparent booking, verified profiles, and mutual ratings.",
+      p_ov_2_t: "OTP-Verified Corridor Parcels",
+      p_ov_2_d:
+        "Intercity parcel and document delivery secured by Dual-OTP pickup and handover codes with clear milestone visibility.",
+      p_ov_3_t: "Connecting Worksites With Suppliers",
+      p_ov_3_d:
+        "Streamlined field procurement for contractors and maintenance teams with exact site coordinates and tracked fulfillment.",
+      p_tracks_eyebrow: "Collaboration Tracks",
+      p_tracks_title: "How We Collaborate With Partners Pre-Launch",
+      p_track_1_t: "Suppliers & Material Vendors",
+      p_track_1_d:
+        "Prepare field supply catalogs and geographic coverage zones to participate in our worksite supply pilot.",
+      p_track_2_t: "Contractors, Businesses & Fleets",
+      p_track_2_d:
+        "Tailored pilot programs for maintenance crews, active project sites, and operational parcels between branches.",
+      p_track_3_t: "Strategic Partners & Investors",
+      p_track_3_d:
+        "Direct founder briefings covering the live product walkthrough and our phased launch plan across Saudi Arabia.",
+      p_form_eyebrow: "Direct Contact",
+      p_form_p1: "Live walkthrough of the app and operations console",
+      p_form_p2: "Discussion of target cities and launch scope",
+      p_form_p3: "Direct communication with the founding & ops team",
+    },
+  };
+
+  function isPartnersPage() {
+    const path = String(window.location.pathname || "").toLowerCase();
+    return path.includes("partners") || Boolean(document.querySelector('[data-i18n="p_hero_title"]'));
+  }
+
+  function applyMashwarLanguage(lang) {
+    const normalized = lang === "en" ? "en" : "ar";
+    const dict = MASHWAR_I18N[normalized];
+    if (!dict) return normalized;
+
+    document.documentElement.lang = normalized;
+    document.documentElement.dir = normalized === "ar" ? "rtl" : "ltr";
+
+    const partners = isPartnersPage();
+    const titleKey = partners ? "partners_page_title" : "page_title";
+    const descKey = partners ? "partners_page_description" : "page_description";
+
+    if (dict[titleKey]) {
+      document.title = dict[titleKey];
+    }
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && dict[descKey]) {
+      metaDesc.setAttribute("content", dict[descKey]);
+    }
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key && dict[key] !== undefined) {
+        el.textContent = dict[key];
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      if (key && dict[key] !== undefined) {
+        el.setAttribute("placeholder", dict[key]);
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-aria");
+      if (key && dict[key] !== undefined) {
+        el.setAttribute("aria-label", dict[key]);
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-alt");
+      if (key && dict[key] !== undefined) {
         el.setAttribute("alt", dict[key]);
       }
     });
 
-    [
-      "hero_chip_top_title",
-      "hero_chip_top_sub",
-      "hero_chip_bot_title",
-      "hero_chip_bot_sub",
-      "hero_phone_badge",
-      "hero_phone_caption"
-    ].forEach(function (key) {
-      if (typeof dict[key] !== "string") return;
-      document.querySelectorAll('[data-i18n="' + key + '"]').forEach(function (el) {
-        if (el.textContent !== dict[key]) {
-          el.textContent = dict[key];
-        }
-      });
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncHeroI18nAttributes);
-  } else {
-    syncHeroI18nAttributes();
-  }
-
-  if (typeof MutationObserver === "function") {
-    new MutationObserver(function (mutations) {
-      for (var i = 0; i < mutations.length; i++) {
-        if (mutations[i].attributeName === "lang" || mutations[i].attributeName === "dir") {
-          syncHeroI18nAttributes();
-          break;
-        }
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-title");
+      if (key && dict[key] !== undefined) {
+        el.setAttribute("title", dict[key]);
       }
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
+    });
+
+    const eventDetail = { detail: { lang: normalized } };
+    window.dispatchEvent(new CustomEvent("mashwar:langchange", eventDetail));
+    document.dispatchEvent(new CustomEvent("mashwar:langchange", eventDetail));
+
+    return normalized;
   }
+
+  window.MASHWAR_I18N = MASHWAR_I18N;
+  window.applyMashwarLanguage = applyMashwarLanguage;
 })();
