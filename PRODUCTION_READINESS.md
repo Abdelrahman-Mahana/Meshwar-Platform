@@ -1,103 +1,100 @@
 # MASHWAR Platform — Production Readiness Assessment
 
-**Assessed Commit:** `851d22d` (`main`)  
-**Assessment Date:** 2026-11-28
+**Assessed commit:** `851d22d` (`main`), assessment date 2026-11-28.
+**Corrected on:** branch `fix/backend-hardening`, 2026-12-13, after a back-end review of the same repository and a hardening pass over `functions/`, `firestore.rules`, `storage.rules` and `firestore.indexes.json`. The commits on that branch are the record of what changed.
 
 ---
 
-## 1. Honest Production Readiness Verdict
+## 1. Production Readiness Verdict
 
-> **VERDICT: CONDITIONALLY READY FOR CONTROLLED BETA / STAGING — NOT YET READY FOR UNRESTRICTED PUBLIC PRODUCTION LAUNCH**
+> **VERDICT: NOT READY FOR A CONTROLLED BETA YET.** The repository is in better shape than at the assessment, but the running product is missing its server half. Nothing in `functions/` is deployed, no Cloud Storage bucket exists, and the client still performs the writes the server is meant to own.
 
-### What Is Ready Now
-The core **Worksite Supply MVP** architecture, dual web bundles (Consumer `/` and Admin `/admin/`), Qatar landing page, Cloud Functions v2 backend (`13/13` tests), Firestore/Storage security rules (`10/10` live emulator tests), and Flutter application (`0` analyze issues, `211/211` tests, `0` browser console/page errors in headless Edge QA) are clean, verified, and safe to deploy to a **controlled staging or invite-only pilot environment**.
+The earlier verdict on this page ("conditionally ready for controlled beta / staging") was wrong, and the review on 11 Dec 2026 is the evidence: a call to `createWorkRequest` on the live project returns 404, and the storage bucket `mashwar-qatar-2026-ec99d.firebasestorage.app` does not exist. A build that cannot accept a worksite request and cannot accept an upload is not ready for beta users, whatever the test counts say.
 
-### Why Unrestricted Public Production Is Blocked Today
-Six concrete technical, operational, and legal gates remain outside or beyond the completed repository hardening:
+### What is genuinely in place
+- The Firestore and Storage rulesets are thorough and deny by default. They hold against a stranger: an unauthenticated read of `users` returns 403, a normal user cannot list `users`, and `wallet_transactions` and `admin_audit_logs` are closed. The rules tests in `functions/test/` prove this against the emulators.
+- `functions/src` is careful work: salted SHA-256 handover codes with a constant-time compare and an attempt cap, transactional state machines, integer minor units for money.
+- The public tracking page and the web security headers are done properly.
 
-1. **Three-Way Admin RBAC Sync (`R-21`):** `firestore.rules` authorizes admins via Auth Custom Claims, `functions/src/handlers.ts` checks `admin_staff/{uid}`, and `storage.rules` checks both. Without an atomic provisioning tool synchronizing both, live admin accounts can fail partial operations.
-2. **Unofficial Map Tiles & Public Demo OSRM Server (`R-27`):** `mashwar_uber_map.html` fetches tiles from undocumented `mt{s}.google.com` URLs and routes via `router.project-osrm.org` (which explicitly prohibits production traffic and will throttle/ban under real load).
-3. **Firebase App Check & Rate Limiting (`R-28`):** Not yet enabled in Flutter or Cloud Functions (`enforceAppCheck: true`); public `investor_inquiries` writes and `formsubmit.co` lack abuse protection.
-4. **External Cloud Provisioning (`R-22`, `R-24`):** Firebase Blaze plan activation, deployment of rules/indexes/Cloud Functions v2 (`europe-west1`), GitHub Secrets injection, Vercel edge deploy, and live `+974` SIM SMS verification have not yet been executed against production cloud infrastructure.
-5. **Secondary Admin Tabs & Complete PDPPL Account Purge (`R-23`, `R-29`):** Non-worksite Admin modules still need live Firestore persistence/telemetry, and `deleteUserAccount` needs atomic purging of `users/{uid}/private/*`, auxiliary docs, and Firebase Storage KYC prefixes to fully satisfy Qatar Law No. 13 of 2016 (PDPPL).
-6. **Qatar Regulatory & Mobile Store Gates (`R-36`):** MoCI commercial registration, MoT transport/logistics licensing, QCB non-custodial payment confirmation, and physical iOS/Android App Store / Google Play builds remain external prerequisites.
+### What blocks a beta
+1. **The Cloud Functions are not deployed.** Every privileged transition - offer acceptance, handover verification, ratings, payment settlement, admin review - is written by the client instead, through fallback code paths in the Dart repositories. No rule can tell a normal client from a modified one, so prices, seat counts, ratings and OTP outcomes are decided on the device. This is the largest gap and it cannot be closed from the repository alone.
+2. **No Storage bucket exists.** National ID images, avatars, chat attachments and invoice photos have nowhere to go.
+3. **No App Check and no server-side abuse protection on the public surface.** `investor_inquiries` accepts unauthenticated writes.
+4. **No monitoring, alerting or backups.** Nothing would report that production broke, and point-in-time recovery is unconfirmed.
+5. **Admin identity has three definitions** (Auth custom claims in `firestore.rules`, `admin_staff/{uid}` in `functions/`, both in `storage.rules`) and nothing mints both atomically.
+6. **The ride board cannot be searched properly.** The app reads 50 rides and filters in Dart, so a busy corridor hides results. The indexes for a server-side query are now declared (see below) but the client query has not moved.
+
+### What this hardening branch changed
+Repository changes only; nothing is deployed.
+- Callable failures no longer return internal error text to the caller, and every failure is logged with its operation and uid.
+- Account deletion now removes the identity documents, the private subcollection, the user's notifications, offers, route alerts and ratings, and empties the KYC and avatar Storage prefixes, in a transaction that writes the audit entry alongside the deletion. A completion entry records the counts.
+- A deleted account can no longer keep writing through a live session: a tombstone written with the deletion is consulted by both rulesets.
+- Every callable is rate limited per caller, with a bounded default for any callable added later.
+- Three flows that were refused for real users now work: saving a fully populated profile, cancelling a real parcel, and cancelling a work request. The rules had been re-validating every field on every update and exceeded Firestore's 1,000-expression cap.
+- Six composite indexes on `rides` for the search the product needs.
+- Callables are bounded (60s, 256MiB, maxInstances 20, concurrency 40) and run on Node 22; CI uses the same runtime.
+- A 15-case cross-user test suite where each case pairs a stranger's attempt with the legitimate actor succeeding.
+
+Two cross-user holes remain open and are written up in [`OPEN_SECURITY_GAPS.md`](docs/backend/OPEN_SECURITY_GAPS.md). The order in which the server half has to be deployed, and what breaks if the order is wrong, is in [`DEPLOYMENT_ORDER.md`](docs/backend/DEPLOYMENT_ORDER.md).
 
 ---
 
 ## 2. Security Posture
 
-| Security Control | Current State at `851d22d` | Production Gap |
+| Security Control | Current State | Remaining Gap |
 | --- | --- | --- |
-| **Handover Verification Crypto** | **Strong** — 6-char unambiguous alphabet, 128-bit hex salt, SHA-256, `timingSafeEqual`, 24h TTL, 5-attempt cap | None |
-| **Firestore Security Rules** | **Hardened** — Secret isolation, parcel pickup/delivery OTP enforced, `admin_audit_logs` validated, CF worksite schema aligned, dead `users_public` removed; 10/10 Emulator PASS | Unify `isAdmin()` with `admin_staff` provisioning; add negative emulator tests for parcel OTP & audit logs |
-| **Cloud Storage Rules & Upload Validation** | **Hardened** — Explicit raster MIME allowlist blocking `image/svg+xml`, 10 MB limit, magic-byte sniffing, scoped avatar/driver/chat/KYC/invoice paths | Ensure `deleteUserAccount` deletes `provider_verifications/{uid}/*` |
-| **HTTP Security Headers (`vercel.json`)** | **Good** — HSTS (`2 years; includeSubDomains; preload`), `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `DENY` root + `SAMEORIGIN`/`frame-ancestors 'self'` on `/maps/*` | Add scoped top-level `Content-Security-Policy` on `/(.*)` |
-| **Abuse & Bot Protection** | **Insufficient for Public Scale** — Honeypot on landing form only | Enable Firebase App Check (`enforceAppCheck: true`) & server-side rate-limited inquiry callable |
-| **Secrets & Key Management** | **Needs CI Hardening** — Fallback client config keys exist in `lib/firebase_options.dart` | Inject keys via GitHub Actions Secrets + restrict Firebase Web API key by HTTP referrer in GCP Console |
-| **Privacy / Account Deletion (Qatar Law No. 13 of 2016)** | **Partial** — Active-request blocking + core doc & Auth user deletion implemented | Complete atomic purge of subcollections, auxiliary collections, and Storage KYC prefix |
+| **Handover verification crypto** | Strong - 6-char unambiguous alphabet, 128-bit salt, SHA-256, `timingSafeEqual`, 24h TTL, 5-attempt cap | None |
+| **Firestore security rules** | Hardened - deny by default, secret isolation, parcel OTP enforced, `admin_audit_logs` validated, deleted-account tombstone; 32 emulator tests across three suites | The client still writes states the functions should own; notification and voice-call creation are not tied to a relationship (see `OPEN_SECURITY_GAPS.md`) |
+| **Cloud Storage rules** | Explicit raster allowlist (`jpeg`, `png`, `webp`, `gif`, `heic`, `heif`; PDF/text/DOCX only for chat attachments), 10 MB cap, owner-or-admin KYC paths | Rules are not deployed and no bucket exists |
+| **Abuse and bot protection** | Callables rate limited per caller in code | App Check is off (it would reject the shipped client), `investor_inquiries` is still unauthenticated, nothing limits the landing form |
+| **Secrets and key management** | Fallback client keys remain in `lib/firebase_options.dart` | Inject via CI secrets and restrict the web key by referrer in the console |
+| **Privacy / account deletion (Qatar Law No. 13 of 2016)** | Transactional purge of profiles, private documents, user-owned records and KYC/avatar Storage prefixes | Needs a deploy and a real bucket before it can be verified end to end |
+| **Server observability** | Callable errors and refusals are logged with operation and uid | No crash reporting, uptime check or budget alert configured |
 
 ---
 
 ## 3. Performance Posture
 
-- **Build & Runtime Verified:**
-  - Consumer production web bundle builds cleanly (`90.6s`, Wasm dry-run PASS).
-  - Admin production web bundle builds cleanly (`79.9s`, Wasm dry-run PASS).
-  - Zero console errors, zero page errors, and zero failed local requests across Consumer, Admin, and Landing Page in headless Edge QA (`1440x900 @ 2x`).
-- **Completed Runtime Optimizations:**
-  - Eliminated 48 modal/bottom-sheet `TextEditingController` leaks across 15 files.
-  - Eliminated unnecessary root `MaterialApp` rebuilds (`lib/main.dart`).
-  - Fixed `_TelemetryChartPainter.shouldRepaint` infinite repaint trigger.
-  - Paused 60fps map animation when `document.hidden` or `prefers-reduced-motion: reduce`.
-  - Added `StreamController` eviction/disposal in `FirebaseChatRepository` and timeouts on `_FirebaseAdminBackendGateway`.
-  - Removed 21 unused image assets (~5.55 MB).
-- **Remaining Performance Work:**
-  - Compress remaining Flutter images (`assets/images/`, ~7.48 MB) to WebP `<150 KB` per image.
-  - Replace 87 raw `fontFamily: 'Cairo'` references with `AppTypography` / `GoogleFonts.cairo` to eliminate web FOUT.
-  - Add `.close()` lifecycles for `http.Client()` in `FirebaseFirestoreService` and `GoogleMapsService`.
+Unchanged from the assessment: both web bundles build cleanly, the controller leaks are gone, and the map animation pauses when hidden. The remaining items are the same - compress `assets/images/`, replace the raw `fontFamily: 'Cairo'` references with `AppTypography`, and close the `http.Client()` lifecycles in `FirebaseFirestoreService` and `GoogleMapsService`.
+
+One backend item moved: the six composite indexes on `rides` now exist, so the ride search can be answered by the server once the client query stops filtering in Dart.
 
 ---
 
 ## 4. Deployment & Environment Requirements
 
-### 4.1 Firebase Project (Blaze Plan Required)
-1. Upgrade Firebase project to **Blaze (Pay-as-you-go)** to enable Cloud Functions v2 (`europe-west1`) and live Phone Auth SMS.
-2. Deploy security rules, indexes, and functions in order:
-   ```powershell
-   firebase deploy --only firestore:rules,firestore:indexes,storage
-   Push-Location functions; npm ci; npm run build; npm test; Pop-Location
-   firebase deploy --only functions
-   ```
-3. Provision initial Super Admin account with **both** Firebase Auth Custom Claim (`{ admin: true, role: "superAdmin" }`) **and** Firestore document `admin_staff/{uid}` (`isActive: true, role: "superAdmin"`).
-4. Restrict the Firebase Web API key in Google Cloud Console to production domains (`mashwar.qa`, `*.mashwar.qa`, Vercel preview domains).
+The order matters and is specified in [`docs/backend/DEPLOYMENT_ORDER.md`](docs/backend/DEPLOYMENT_ORDER.md). In short: Blaze plan, then the Storage bucket and rules, then the functions, then - and only then - the client fallbacks come out. Deploying the rules that forbid client writes before the functions are live locks every user out of the worksite flow.
 
-### 4.2 Vercel Hosting (`vercel.json`)
-- Serve `build/web` from `scripts/build_platform.ps1 -AppEnv production` so `/` serves the Consumer App, `/admin/` serves the Admin Command Center, `/health.json` returns `200 OK` (`Cache-Control: no-cache, no-store, must-revalidate`), and `/maps/*` + `/admin/maps/*` emit `X-Frame-Options: SAMEORIGIN`.
-- Verify live response headers after first production deploy (`HSTS`, `SAMEORIGIN` on `/maps/mashwar_uber_map.html`, `immutable` caching on `/assets/*` and `/canvaskit/*`).
-
-### 4.3 GitHub Actions CI/CD (`.github/workflows/mashwar_ci_cd.yml`)
-- Currently enforces: `analyze-and-test` (`flutter analyze` + `flutter test`) and `test-functions` (`npm ci`, `npm run build`, `npm test`), both gating `build-production-bundles`.
-- Recommended Secrets to configure before public production: `FIREBASE_WEB_API_KEY`, `FIREBASE_WEB_APP_ID`, `FIREBASE_PROJECT_ID`, `MAPS_TILE_API_KEY` (once licensed tiles replace unofficial URLs), and `VERCEL_TOKEN` / `FIREBASE_SERVICE_ACCOUNT` for automated deployments.
+Prerequisites that are not repository work:
+- Blaze (pay-as-you-go) on the Firebase project.
+- A Cloud Storage bucket in the same region as the functions (`europe-west1`).
+- A staging project, so a rules change can be tried before it reaches production.
+- Admin accounts provisioned with both the custom claim and `admin_staff/{uid}`.
 
 ---
 
 ## 5. Operational Limitations & Remaining Risks
 
-| Risk | Severity | Likelihood | Mitigation Required Before Public Launch |
-| --- | --- | --- | --- |
-| **Unofficial Google Tiles (`mt{s}.google.com`) Blocked / Public OSRM Rate-Limited** | High | High under real traffic | Migrate to licensed Google Maps / Mapbox tiles and self-hosted Qatar OSRM or commercial Directions API |
-| **Admin RBAC Split Causes Partial `PERMISSION_DENIED`** | High | Medium | Ship atomic admin-provisioning CLI/callable setting Custom Claims + `admin_staff/{uid}` together |
-| **Unprotected Public `investor_inquiries` & Callables Spam/Billing Abuse** | High | Medium | Enable Firebase App Check (`enforceAppCheck: true`) and move inquiry submission to a rate-limited Cloud Function |
-| **Non-Worksite Admin Modules Displaying Seed Data / RAM-Only Actions** | Medium | High if operators use legacy tabs | Wire live Firestore persistence and disable/label any non-live secondary modules during Worksite MVP pilot |
-| **Client-Driven Ride Booking Concurrency** | Medium | Medium under concurrent bookings | Move `bookRide` / `cancelBooking` into transactional Cloud Functions (`R-30`) |
-| **Incomplete PDPPL Purge on Account Deletion** | Medium | Low-Medium | Extend `deleteUserAccount` to transactionally purge subcollections, auxiliary docs, and Storage KYC objects (`R-29`) |
-| **Qatar Regulatory & Licensing Non-Compliance** | Critical (Legal) | N/A (Gate) | Obtain MoCI commercial registration, MoT transport/logistics clearance, and QCB non-custodial confirmation prior to public marketing |
-| **Unverified Mobile Native Builds & Live `+974` SMS** | High (for Mobile) | N/A (Gate) | Execute physical iOS/Android test builds and live Qatar carrier SMS OTP tests on Blaze prior to store submission |
+| Risk | Severity | Mitigation required |
+| --- | --- | --- |
+| **Cloud Functions not deployed; client writes the privileged states** | Critical | Follow `DEPLOYMENT_ORDER.md`; remove the client fallbacks after the functions are live |
+| **No Storage bucket** | High | Create it, deploy `storage.rules`, test one upload per path |
+| **No App Check, unauthenticated `investor_inquiries`** | High | Enable App Check with the client change; move inquiries behind a rate-limited callable |
+| **Any signed-in user can write into another user's notification inbox** | High | Send notifications from document triggers (see `OPEN_SECURITY_GAPS.md`) |
+| **Any signed-in user can ring any other user** | High | A callable that checks the two users share a booking or conversation (see `OPEN_SECURITY_GAPS.md`) |
+| **Admin RBAC split across three definitions** | High | One provisioning callable that mints the claim and the `admin_staff` document together |
+| **Unofficial map tiles and the public OSRM demo server** | High | Licensed tiles and a self-hosted or commercial routing service |
+| **No monitoring, alerting or confirmed backups** | High | Crash reporting, an uptime check on `/health.json`, a billing budget alert, point-in-time recovery and a daily backup |
+| **Ride and board multi-document mutations still on the client** | Medium | Move `bookRide` and the board lifecycle into callables |
+| **Secondary Admin tabs are still partly seed data** | Medium | Wire live persistence or label the tabs as non-live during a pilot |
+| **Qatar regulatory and store gates** | Critical (legal) | MoCI registration, MoT clearance, QCB confirmation, signed store builds |
 
 ---
 
-## 6. Recommended Go-Live Sequence
+## 6. Go-Live Sequence
 
-1. **Immediate (Controlled Beta / Pilot):** Upgrade Firebase to Blaze, deploy `firestore.rules`, `firestore.indexes.json`, `storage.rules`, and Cloud Functions v2, provision synced Admin accounts, deploy `build/web` to Vercel, and run live `+974` SMS OTP + end-to-end Worksite Supply pilot testing with invited users.
-2. **Pre-Public Launch (Hard Gates):** Replace unofficial map tiles & public OSRM (`R-27`), enable App Check & rate-limited inquiries (`R-28`), finish atomic PDPPL deletion purge (`R-29`), unify Admin RBAC (`R-21`), and complete Qatar legal/regulatory clearances (`R-36`).
-3. **Post-Launch Scale:** Wire remaining secondary Admin modules (`R-23`), move ride/board multi-doc mutations to Cloud Functions (`R-30`), add CI emulator rules gate (`R-31`), optimize image assets (`R-32`), and publish signed iOS/Android store builds.
+1. **Staging:** create the bucket, deploy rules and indexes, deploy the functions, provision admins, then run the worksite flow end to end against staging. See `DEPLOYMENT_ORDER.md`.
+2. **Pilot:** remove the client fallbacks, enable monitoring and backups, then invite users.
+3. **Public launch gates:** App Check, the two open security holes closed, licensed tiles and routing, unified admin provisioning, and the Qatar regulatory clearances.
+
+Test counts as of this branch: `npm test` in `functions/` runs 48 unit tests; `npm run test:rules` runs 32 emulator tests. The Flutter suite was not run on this branch.

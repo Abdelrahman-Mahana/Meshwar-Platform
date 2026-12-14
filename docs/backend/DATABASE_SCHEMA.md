@@ -2,7 +2,7 @@
 ## Qatar Worksite Supply MVP (Collections 20–29) & Preserved Platform Schema (Collections 1–19)
 
 ### 1. Core Schema Standards & Invariants
-All collections in [`firestore.rules`](../../firestore.rules) (2,475 lines) and [`functions/src/types.ts`](../../functions/src/types.ts) adhere to five strict invariants:
+All collections in [`firestore.rules`](../../firestore.rules) (3,793 lines) and [`functions/src/types.ts`](../../functions/src/types.ts) adhere to five strict invariants:
 
 1. **Integer Minor-Unit Currency (`QAR` Dirhams):** Every MVP monetary field (`budgetMinor`, `totalAmountMinor`, `serviceFeeMinor`, `agreedAmountMinor`, `agreedFeeMinor`, `estimatedItemsCostMinor`, `maxItemsCapMinor`, `deliveryFeeBudgetMinor`, `actualReceiptTotalMinor`) is stored as a signed/positive **integer** in Qatari dirhams (`1 QAR = 100 minor units`, e.g., `150.00 QAR` = `15000`). Floating-point `double` money fields are prohibited in Worksite Supply models (`MoneyMinor`).
 2. **Qatar Identity & Phone Standards:**

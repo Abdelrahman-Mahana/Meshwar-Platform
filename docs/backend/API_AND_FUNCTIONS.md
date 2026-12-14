@@ -5,7 +5,7 @@
 When `USE_FIREBASE=true`, MASHWAR combines two complementary access patterns against Firebase project `mashwar-qatar-2026-ec99d` (`europe-west1`):
 
 1. **Direct Cloud Firestore Queries & Reads:** Used for reading open `work_requests`, requester-owned `work_request_handover_view/{requestId}`, participant `request_events`, `provider_profiles`, `business_profiles`, and owner `notifications`, all guarded by [`firestore.rules`](../../firestore.rules).
-2. **Firebase Cloud Functions v2 HTTPS Callables (`functions/`):** All multi-document mutations, offer selections, state-machine transitions, salted SHA-256 handover verifications, mutual ratings, payment settlement verifications, and admin reviews execute inside transactional Node.js 20 Cloud Functions ([`functions/src/index.ts`](../../functions/src/index.ts), [`functions/src/handlers.ts`](../../functions/src/handlers.ts)).
+2. **Firebase Cloud Functions v2 HTTPS Callables (`functions/`):** All multi-document mutations, offer selections, state-machine transitions, salted SHA-256 handover verifications, mutual ratings, payment settlement verifications, and admin reviews execute inside transactional Node.js 22 Cloud Functions ([`functions/src/index.ts`](../../functions/src/index.ts), [`functions/src/handlers.ts`](../../functions/src/handlers.ts)).
 
 #### Client Transport (`FirebaseFunctionsCallableClient`)
 [`lib/data/services/firebase_firestore_service.dart`](../../lib/data/services/firebase_firestore_service.dart) invokes v2 `onCall` functions over HTTPS `POST` with `Authorization: Bearer <FirebaseAuth ID Token>` and JSON body `{"data": <payload>}`:
@@ -52,7 +52,7 @@ stateDiagram-v2
 
 ### 3. Implemented Callable Cloud Functions (`functions/src/index.ts`)
 
-All 9 callables run in `europe-west1` on Node.js 20 and execute atomic Firestore transactions:
+All 13 callables run in `europe-west1` on Node.js 22 and execute atomic Firestore transactions:
 
 #### 1. `createWorkRequest`
 - **Caller:** Any authenticated user (`uid != null`).

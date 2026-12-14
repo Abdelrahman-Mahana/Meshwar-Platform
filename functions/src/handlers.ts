@@ -64,6 +64,7 @@ export interface HandlerDeps {
   deleteAuthUser?: (uid: string) => Promise<void>;
   updateAuthUser?: (uid: string, props: { disabled: boolean }) => Promise<void>;
   revokeAuthRefreshTokens?: (uid: string) => Promise<void>;
+  purgeStoragePrefix?: (prefixes: string[]) => Promise<number>;
 }
 
 export interface DeleteUserAccountInput {
@@ -1865,11 +1866,46 @@ async function deleteDocFromStore(
  * - Rejects with `failed-precondition` if caller has any active `work_requests`
  *   (`accepted`, `in_progress`, `picked_up`, `in_transit`, `delivered_pending_confirmation`, or `disputed`)
  *   either as requester or assigned provider.
- * - Cancels any open/unassigned requests owned by the user (`open`, `offer_received`, `offer_selected`),
- *   records an immutable `admin_audit_logs` compliance entry, deletes personal profile docs
- *   (`users/{uid}`, `provider_profiles/{uid}`, `provider_verifications/{uid}`, `business_profiles/{uid}`),
- *   and deletes the Firebase Auth account via callback.
+ * - Cancels any open/unassigned requests owned by the user (`open`, `offer_received`, `offer_selected`).
+ * - Removes the identity documents (user profile, provider/business profiles, provider and
+ *   driver verifications, `users/{uid}/private/*`) inside the same transaction that writes the
+ *   compliance audit entry, so the audit trail can never claim a deletion that did not happen.
+ * - Purges the records that belong to the user alone (notifications, work offers, route alerts,
+ *   ratings they wrote) and the Storage prefixes holding their KYC and avatar files.
+ * - Writes a completion audit entry with the exact counts, then deletes the Firebase Auth account.
+ * - Idempotent: a retry after a partial failure finishes the remaining purge.
  */
+
+/** Firestore allows 500 writes per transaction; leave headroom for the audit entry. */
+const MAX_ACCOUNT_DELETION_TX_WRITES = 400;
+
+/** Collections keyed by the user's own id: deleted inside the transaction. */
+const IDENTITY_COLLECTIONS = [
+  'users',
+  'provider_profiles',
+  'provider_verifications',
+  'business_profiles',
+  'driver_verifications',
+] as const;
+
+/** Collections that hold the user's own records under an owner field: purged after commit. */
+const OWNED_RECORD_COLLECTIONS: ReadonlyArray<{ collection: string; ownerField: string }> = [
+  { collection: 'notifications', ownerField: 'userId' },
+  { collection: 'work_offers', ownerField: 'providerId' },
+  { collection: 'route_alerts', ownerField: 'userId' },
+  { collection: 'ratings', ownerField: 'fromUserId' },
+];
+
+/** Storage prefixes that hold only this user's uploads. */
+function accountStoragePrefixes(uid: string): string[] {
+  return [
+    `users/${uid}/`,
+    `provider_verifications/${uid}/`,
+    `driver_verifications/${uid}/`,
+    `disputes/${uid}/`,
+  ];
+}
+
 export async function deleteUserAccount(
   store: DataStore,
   context: AuthContext,
@@ -1882,6 +1918,9 @@ export async function deleteUserAccount(
   auditLogId: string;
   authUserDeleted: boolean;
   deletedAtUtc: string;
+  purgedRecords: Record<string, number>;
+  storageFilesDeleted: number;
+  storagePurgeError: string | null;
 }> {
   const uid = requireAuthUid(context);
   const reason = optionalString(input?.reason, 'reason', 500);
@@ -1889,6 +1928,7 @@ export async function deleteUserAccount(
   const auditLogId = nextId('aud', deps);
 
   const txOutcome = await store.runTransaction(async (tx) => {
+    // ---- reads (Firestore requires every read before the first write) ----
     const requesterRequests = await tx.query<WorkRequestDoc>('work_requests', [
       { field: 'requesterId', op: '==', value: uid },
     ]);
@@ -1924,7 +1964,7 @@ export async function deleteUserAccount(
         `Cannot delete account while ${activeBlockingIds.length} active worksite request(s) exist (${activeBlockingStatuses.join(', ')}). Complete or resolve active requests first.`,
         {
           activeRequestIds: activeBlockingIds,
-          blockingStatuses: activeBlockingStatuses,
+          activeBlockingStatuses,
         },
       );
     }
@@ -1936,14 +1976,51 @@ export async function deleteUserAccount(
       uid,
     );
     const businessProfile = await tx.get<BusinessProfileDoc>('business_profiles', uid);
+    const driverVerification = await tx.get<Record<string, unknown>>(
+      'driver_verifications',
+      uid,
+    );
+    const privateDocs = await tx.query<Record<string, unknown>>(
+      `users/${uid}/private`,
+      [],
+    );
     const adminStaff = await resolveActiveAdmin(tx, uid, MODERATION_ADMIN_ROLES);
 
-    const targetCollectionsToDelete: string[] = [];
-    if (userDoc) targetCollectionsToDelete.push('users');
-    if (providerProfile) targetCollectionsToDelete.push('provider_profiles');
-    if (providerVerification) targetCollectionsToDelete.push('provider_verifications');
-    if (businessProfile) targetCollectionsToDelete.push('business_profiles');
+    const presentIdentityCollections = new Set<string>();
+    if (userDoc) presentIdentityCollections.add('users');
+    if (providerProfile) presentIdentityCollections.add('provider_profiles');
+    if (providerVerification) presentIdentityCollections.add('provider_verifications');
+    if (businessProfile) presentIdentityCollections.add('business_profiles');
+    if (driverVerification) presentIdentityCollections.add('driver_verifications');
 
+    // Budget the writes: each cancel is two writes (request + event), plus one audit entry.
+    const reservedWrites = openOwnedRequests.length * 2 + 1;
+    let remainingBudget = MAX_ACCOUNT_DELETION_TX_WRITES - reservedWrites;
+    if (remainingBudget < 1) {
+      throw new DomainError(
+        'failed-precondition',
+        'Too many open requests to delete the account in one step. Close or cancel them first.',
+      );
+    }
+
+    const identityDeletions: Array<{ collection: string; id: string }> = [];
+    for (const collection of IDENTITY_COLLECTIONS) {
+      if (!presentIdentityCollections.has(collection)) continue;
+      if (remainingBudget <= 0) break;
+      identityDeletions.push({ collection, id: uid });
+      remainingBudget -= 1;
+    }
+    const deferredPrivateDocIds: string[] = [];
+    for (const doc of privateDocs) {
+      if (remainingBudget <= 0) {
+        deferredPrivateDocIds.push(doc.id);
+        continue;
+      }
+      identityDeletions.push({ collection: `users/${uid}/private`, id: doc.id });
+      remainingBudget -= 1;
+    }
+
+    // ---- writes ----
     const cancelledOpenIds: string[] = [];
     for (const openReq of openOwnedRequests) {
       cancelledOpenIds.push(openReq.id);
@@ -1965,6 +2042,20 @@ export async function deleteUserAccount(
       await tx.set('request_events', cancelEvt.id, cancelEvt);
     }
 
+    // Record the deletion first: the rules consult this tombstone in isActiveUser(), so a
+    // session that outlives the profile document cannot keep writing.
+    await tx.set('deleted_accounts', uid, {
+      id: uid,
+      deletedAtUtc: nowIso,
+      deletedBy: 'self_service_user',
+      auditLogId,
+      reason: reason ?? 'User requested permanent account deletion.',
+    });
+
+    for (const target of identityDeletions) {
+      await tx.delete(target.collection, target.id);
+    }
+
     const auditDoc: AdminAuditLogDoc = {
       id: auditLogId,
       adminUid: uid,
@@ -1973,19 +2064,20 @@ export async function deleteUserAccount(
       targetCollection: 'users',
       targetEntityId: uid,
       previousState: {
-        existedInCollections: targetCollectionsToDelete,
+        existedInCollections: [...presentIdentityCollections],
         openRequestsCount: openOwnedRequests.length,
+        privateDocumentsCount: privateDocs.length,
       },
       newState: {
         deleted: true,
+        phase: 'identity_removed',
         actorType: 'self_service_user',
-        deletedCollections: [
-          'users',
-          'provider_profiles',
-          'provider_verifications',
-          'business_profiles',
-        ],
+        deletedCollections: [...presentIdentityCollections],
+        deletedPrivateDocumentIds: identityDeletions
+          .filter((d) => d.collection === `users/${uid}/private`)
+          .map((d) => d.id),
         cancelledOpenRequestIds: cancelledOpenIds,
+        deferredPrivateDocumentIds: deferredPrivateDocIds,
       },
       reason: reason ?? 'User requested permanent account deletion.',
       createdAt: nowIso,
@@ -1994,21 +2086,63 @@ export async function deleteUserAccount(
     await tx.set('admin_audit_logs', auditLogId, auditDoc);
 
     return {
-      existedCollections: targetCollectionsToDelete,
+      existedCollections: [...presentIdentityCollections],
       cancelledOpenIds,
+      deferredPrivateDocIds,
     };
   });
 
-  const collectionsToPurge = [
-    'users',
-    'provider_profiles',
-    'provider_verifications',
-    'business_profiles',
-  ] as const;
-
-  for (const col of collectionsToPurge) {
-    await deleteDocFromStore(store, col, uid, deps);
+  // ---- purge the records that belong to the user alone ----
+  // These run after the identity documents are gone. Each step is idempotent, so a retry
+  // after a partial failure finishes the rest; the completion entry below records what landed.
+  const purgedRecords: Record<string, number> = {};
+  for (const { collection, ownerField } of OWNED_RECORD_COLLECTIONS) {
+    const matches = await listDocsByField(store, collection, ownerField, uid);
+    for (const match of matches) {
+      await deleteDocFromStore(store, collection, match.id, deps);
+    }
+    purgedRecords[collection] = matches.length;
   }
+
+  for (const docId of txOutcome.deferredPrivateDocIds) {
+    await deleteDocFromStore(store, `users/${uid}/private`, docId, deps);
+    purgedRecords['users_private'] = (purgedRecords['users_private'] ?? 0) + 1;
+  }
+
+  let storageFilesDeleted = 0;
+  let storagePurgeError: string | null = null;
+  if (deps?.purgeStoragePrefix) {
+    try {
+      storageFilesDeleted = await deps.purgeStoragePrefix(accountStoragePrefixes(uid));
+    } catch (err) {
+      storagePurgeError = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  const completionLogId = nextId('aud', deps);
+  const completionDoc: AdminAuditLogDoc = {
+    id: completionLogId,
+    adminUid: uid,
+    adminRole: 'compliance',
+    action: 'delete_user_account_completed',
+    targetCollection: 'users',
+    targetEntityId: uid,
+    previousState: {
+      auditLogId,
+      deletedCollections: txOutcome.existedCollections,
+    },
+    newState: {
+      purgedRecords,
+      storageFilesDeleted,
+      storagePurgeError,
+      cancelledOpenRequestIds: txOutcome.cancelledOpenIds,
+    },
+    reason: reason ?? 'User requested permanent account deletion.',
+    createdAt: nowDate(deps).toISOString(),
+  };
+  await store.runTransaction(async (tx) => {
+    await tx.set('admin_audit_logs', completionDoc.id, completionDoc);
+  });
 
   let authUserDeleted = false;
   if (deps?.deleteAuthUser) {
@@ -2018,12 +2152,33 @@ export async function deleteUserAccount(
 
   return {
     uid,
-    deletedCollections: [...collectionsToPurge],
+    deletedCollections: txOutcome.existedCollections,
     cancelledOpenRequestIds: txOutcome.cancelledOpenIds,
     auditLogId,
     authUserDeleted,
     deletedAtUtc: nowIso,
+    purgedRecords,
+    storageFilesDeleted,
+    storagePurgeError,
   };
+}
+
+/** Reads a collection filtered by one equality field, for post-commit purges. */
+async function listDocsByField(
+  store: DataStore,
+  collection: string,
+  field: string,
+  value: unknown,
+): Promise<Array<{ id: string; data: Record<string, unknown> }>> {
+  let collected: Array<{ id: string; data: Record<string, unknown> }> = [];
+  await store.runTransaction(async (tx) => {
+    const matches = await tx.query<Record<string, unknown>>(collection, [
+      { field, op: '==', value },
+    ]);
+    collected = matches.map((m) => ({ id: m.id, data: m.data }));
+    return null;
+  });
+  return collected;
 }
 
 function timingSafeEqualNormalized(a: string, b: string): boolean {

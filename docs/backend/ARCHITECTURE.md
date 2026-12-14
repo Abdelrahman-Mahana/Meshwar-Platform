@@ -105,12 +105,12 @@ In [`lib/main.dart`](../../lib/main.dart):
 - **Composite Indexes:** 14 composite indexes defined in [`firestore.indexes.json`](../../firestore.indexes.json), including Worksite Supply feed, requester history, provider assignments, offers, timeline events, and ratings.
 
 #### C. Cloud Functions v2 (`functions/`)
-- **Runtime:** Node.js 20, TypeScript (`firebase-functions/v2/https` `onCall`, `firebase-admin`), deployed to `europe-west1`.
+- **Runtime:** Node.js 22, TypeScript (`firebase-functions/v2/https` `onCall`, `firebase-admin`), deployed to `europe-west1`.
 - **Authoritative Callables:** `createWorkRequest`, `submitWorkOffer`, `acceptWorkOffer`, `transitionWorkRequestStatus`, `verifyHandoverAndComplete`, `submitRequestRating`, `recordPaymentStatus`, `adminReviewProvider`, and `adminModerateWorkRequest`.
 - **Client Transport (`FirebaseFunctionsCallableClient`):** Implemented in [`lib/data/services/firebase_firestore_service.dart`](../../lib/data/services/firebase_firestore_service.dart) over `package:http` using `Authorization: Bearer <Firebase ID Token>` so Web, Android, and iOS builds invoke v2 callables cleanly without `dart:io` or conflicting package constraints.
 
 #### D. Cloud Storage (`storage.rules`)
-- Default-deny ruleset enforcing authenticated access, `<= 10 MB` upload size cap, and `image/*` MIME validation across:
+- Default-deny ruleset enforcing authenticated access, a `<= 10 MB` upload size cap, and an explicit raster MIME allowlist (`image/jpeg`, `png`, `webp`, `gif`, `heic`, `heif`; PDF/text/DOCX for chat attachments only) across:
   - `/provider_verifications/{uid}/{file}` (owner upload; owner or admin read)
   - `/work_requests/{requestId}/reference/{file}` (requester upload; participant, admin, or approved provider on open requests read)
   - `/work_requests/{requestId}/invoices/{file}` (assigned approved provider upload; participant/admin read)

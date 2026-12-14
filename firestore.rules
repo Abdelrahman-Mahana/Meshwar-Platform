@@ -500,11 +500,24 @@ service cloud.firestore {
       );
     }
 
-    // Check if the authenticated caller is an active (non-suspended, non-banned) user or an admin
+    // Check if the authenticated caller is an active (non-suspended, non-banned) user or an admin.
+    // A deleted account is recorded in deleted_accounts/{uid} by the deleteUserAccount callable
+    // before its profile document is removed, so a session that outlives the deletion (or an
+    // Auth deletion that failed) cannot keep writing with no profile behind it.
+    function isAccountDeleted() {
+      return exists(/databases/$(database)/documents/deleted_accounts/$(request.auth.uid));
+    }
+
     function isActiveUser() {
       return isAuthenticated() && (
-        !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
-        !(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountStatus', 'active') in ['suspended', 'banned']) ||
+        (
+          !isAccountDeleted() &&
+          (
+            !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+            !(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountStatus', 'active') in ['suspended', 'banned'])
+          )
+        ) ||
+        // Evaluated last: a normal account answers above without the admin_staff reads.
         isAdmin()
       );
     }
@@ -832,6 +845,56 @@ service cloud.firestore {
         validOptionalString(data, 'suspensionReason', 0, 500);
     }
 
+    // Update-path validator for users/{userId}.
+    //
+    // isValidUser() re-validates every field on every write. On a fully populated
+    // profile that exceeds Firestore's cap of 1000 evaluated expressions per rule,
+    // so the owner's own save was denied with PERMISSION_DENIED. This validates the
+    // fields the update actually changes, plus the document's required shape.
+    function isValidUserUpdate(prev, next) {
+      let allowed = [
+        'id', 'fullName', 'phone', 'gender', 'avatarUrl', 'isVerified',
+        'hasActiveAlerts', 'hasUpcomingBooking', 'governorate', 'city',
+        'birthDate', 'email', 'emergencyContactName', 'emergencyContactPhone',
+        'occupation', 'smokingPreference', 'tripVibe', 'ladiesOnlyPreference',
+        'idVerificationStatus', 'nationalId', 'idFrontImage', 'idBackImage',
+        'selfieImage', 'idRejectionReason', 'accountStatus', 'suspensionReason',
+        'walletBalance', 'rating', 'completedRides', 'completedParcels',
+        'createdAt', 'updatedAt'
+      ];
+      let required = [
+        'id', 'fullName', 'phone', 'gender', 'isVerified',
+        'idVerificationStatus', 'walletBalance', 'rating',
+        'completedRides', 'completedParcels'
+      ];
+      let changed = next.diff(prev).affectedKeys();
+      return hasOnlyAllowedFields(next, allowed) &&
+        hasRequiredFields(next, required) &&
+        (!changed.hasAny(['fullName']) || next.fullName == '' || validString(next.fullName, 2, 100)) &&
+        (!changed.hasAny(['phone']) || next.phone == '' || isValidPhone(next.phone)) &&
+        (!changed.hasAny(['gender']) || next.gender in ['male', 'female', 'preferNotToSay']) &&
+        (!changed.hasAny(['avatarUrl']) || validOptionalAvatarUrl(next, 'avatarUrl')) &&
+        (!changed.hasAny(['governorate']) || validOptionalString(next, 'governorate', 1, 50)) &&
+        (!changed.hasAny(['city']) || validOptionalString(next, 'city', 1, 50)) &&
+        (!changed.hasAny(['birthDate']) || validOptionalString(next, 'birthDate', 1, 20)) &&
+        (!changed.hasAny(['email']) || validOptionalEmail(next, 'email')) &&
+        (!changed.hasAny(['emergencyContactName']) || validOptionalString(next, 'emergencyContactName', 1, 100)) &&
+        (!changed.hasAny(['emergencyContactPhone']) || isValidOptionalPhone(next, 'emergencyContactPhone')) &&
+        (!changed.hasAny(['occupation']) || validOptionalString(next, 'occupation', 1, 100)) &&
+        (!changed.hasAny(['smokingPreference']) || validOptionalString(next, 'smokingPreference', 1, 50)) &&
+        (!changed.hasAny(['tripVibe']) || validOptionalString(next, 'tripVibe', 1, 50)) &&
+        (!changed.hasAny(['ladiesOnlyPreference']) || next.ladiesOnlyPreference == null || next.ladiesOnlyPreference is bool) &&
+        (!changed.hasAny(['hasActiveAlerts']) || next.hasActiveAlerts == null || next.hasActiveAlerts is bool) &&
+        (!changed.hasAny(['hasUpcomingBooking']) || next.hasUpcomingBooking == null || next.hasUpcomingBooking is bool) &&
+        (!changed.hasAny(['nationalId']) || isValidOptionalNationalId(next, 'nationalId')) &&
+        (!changed.hasAny(['idFrontImage']) || validOptionalUrl(next, 'idFrontImage')) &&
+        (!changed.hasAny(['idBackImage']) || validOptionalUrl(next, 'idBackImage')) &&
+        (!changed.hasAny(['selfieImage']) || validOptionalUrl(next, 'selfieImage')) &&
+        (!changed.hasAny(['idRejectionReason']) || validOptionalString(next, 'idRejectionReason', 0, 500)) &&
+        (!changed.hasAny(['accountStatus']) || next.accountStatus == null || next.accountStatus in ['active', 'suspended', 'banned']) &&
+        (!changed.hasAny(['suspensionReason']) || validOptionalString(next, 'suspensionReason', 0, 500));
+    }
+
     // Validator for rides/{rideId}
     function isValidRide(data) {
       let allowed = [
@@ -1021,6 +1084,44 @@ service cloud.firestore {
         isValidOptStringVal(data.get('trackingToken', null), 0, 64) &&
         isValidOptTimestampOrIsoString(data.get('expiresAt', null)) &&
         isValidOptTimestampOrIsoString(data.get('updatedAt', null));
+    }
+
+    // Update-path variant of the client-field check.
+    //
+    // The full version validates every field on every write. A parcel carries most
+    // of the whitelist, and evaluating all of it on an update exceeds Firestore's
+    // cap of 1000 expressions per rule, which denied a sender's own cancellation.
+    // Only the fields the update changes are re-validated here; the rest were
+    // validated when the document was created and are protected by the immutability
+    // and transition guards below.
+    function isValidParcelClientFieldsUpdate(prev, next) {
+      let changed = next.diff(prev).affectedKeys();
+      return next.status in ['requested', 'pending', 'accepted', 'handedOver', 'inTransit', 'delivered', 'cancelled', 'disputed'] &&
+        (!changed.hasAny(['driverId']) || isValidOptStringVal(next.get('driverId', null), 1, 128)) &&
+        (!changed.hasAny(['driverName']) || isValidOptStringVal(next.get('driverName', null), 2, 100)) &&
+        (!changed.hasAny(['rideId']) || isValidOptStringVal(next.get('rideId', null), 0, 128)) &&
+        (!changed.hasAny(['submittedOtp']) || isValidOptStringVal(next.get('submittedOtp', null), 4, 8)) &&
+        (!changed.hasAny(['submittedPickupOtp']) || isValidOptStringVal(next.get('submittedPickupOtp', null), 4, 8)) &&
+        (!changed.hasAny(['submittedDeliveryOtp']) || isValidOptStringVal(next.get('submittedDeliveryOtp', null), 4, 8)) &&
+        (!changed.hasAny(['declinedByCarrier']) || isValidOptBoolVal(next.get('declinedByCarrier', null))) &&
+        (!changed.hasAny(['declineReason']) || isValidOptStringVal(next.get('declineReason', null), 0, 500)) &&
+        (!changed.hasAny(['trackingToken']) || isValidOptStringVal(next.get('trackingToken', null), 0, 64)) &&
+        (!changed.hasAny(['expiresAt']) || isValidOptTimestampOrIsoString(next.get('expiresAt', null))) &&
+        (!changed.hasAny(['updatedAt']) || isValidOptTimestampOrIsoString(next.get('updatedAt', null))) &&
+        (!changed.hasAny(['receiverName']) || validString(next.receiverName, 2, 100)) &&
+        (!changed.hasAny(['receiverPhone']) || isValidPhone(next.receiverPhone)) &&
+        (!changed.hasAny(['route']) || validString(next.route, 1, 200)) &&
+        (!changed.hasAny(['description']) || validString(next.description, 1, 500)) &&
+        (!changed.hasAny(['size']) || next.size in ['envelope', 'small', 'medium', 'large']) &&
+        (!changed.hasAny(['weightKg']) || (next.weightKg is number && next.weightKg > 0 && next.weightKg <= 50)) &&
+        (!changed.hasAny(['estimatedValue']) || (next.estimatedValue is number && next.estimatedValue >= 0 && next.estimatedValue <= 100000)) &&
+        (!changed.hasAny(['fee']) || (next.fee is number && next.fee >= 0 && next.fee <= 10000)) &&
+        (!changed.hasAny(['senderName']) || isValidOptStringVal(next.get('senderName', null), 2, 100)) &&
+        (!changed.hasAny(['senderPhone']) || isValidOptionalPhone(next, 'senderPhone')) &&
+        (!changed.hasAny(['receiverId']) || isValidOptStringVal(next.get('receiverId', null), 1, 128)) &&
+        (!changed.hasAny(['fromCity']) || isValidOptStringVal(next.get('fromCity', null), 1, 100)) &&
+        (!changed.hasAny(['toCity']) || isValidOptStringVal(next.get('toCity', null), 1, 100)) &&
+        (!changed.hasAny(['deliveryOtp']) || isValidOptStringVal(next.get('deliveryOtp', null), 4, 8));
     }
 
     // Validator for base/immutable parcel fields (create & admin update)
@@ -1951,7 +2052,23 @@ service cloud.firestore {
 
     // Shared update schema invariants for work_requests/{requestId} (evaluated once per update to keep AST < 850 nodes)
     function isValidWorkRequestSharedUpdate(data, prev) {
-      return (data.keys() == prev.keys() || hasValidWorkRequestKeys(data)) &&
+      // Only the changed keys are whitelisted here. Checking the whole document
+      // (data.keys() == prev.keys(), or hasValidWorkRequestKeys) costs an expression
+      // per field and pushed a realistic update past Firestore's 1000-expression cap,
+      // which denied a requester's own cancellation. The document was validated when
+      // it was created, and the branch validators below constrain which keys may change.
+      let changed = data.diff(prev).affectedKeys();
+      return changed.hasOnly([
+        'status', 'paymentStatus', 'paymentMethod', 'paymentProofUrl', 'paymentReference',
+        'budgetMinor', 'offerCount', 'title', 'description', 'deliveryArea',
+        'category', 'pickupLocation', 'deliveryLocation',
+        'invoiceImageUrls', 'referenceImageUrls', 'submittedHandoverCode',
+        'handoverCode', 'isHandoverVerified', 'completedAt', 'completedAtUtc',
+        'cancellationReason', 'disputeReason', 'moderationNotes',
+        'acceptedOfferId', 'selectedOfferId', 'runnerId', 'assignedProviderId',
+        'runnerName', 'assignedProviderName', 'agreedPrice', 'agreedAmountMinor',
+        'agreedFeeMinor', 'updatedAt'
+      ]) &&
         isValidOptStringVal(data.get('submittedHandoverCode', null), 0, 16) &&
         (data.get('updatedAt', null) == prev.get('updatedAt', null) || isValidOptTimestampOrIsoString(data.get('updatedAt', null))) &&
         (data.get('invoiceImageUrls', null) == prev.get('invoiceImageUrls', null) || data.get('invoiceImageUrls', null) == null || isValidUrlListMax5(data.invoiceImageUrls));
@@ -2008,13 +2125,14 @@ service cloud.firestore {
 
     // Requester update validator (scalar status/role guards precede diff() to minimize AST evaluation cost)
     function isValidWorkRequestRequesterUpdate(prev, next) {
+      let changed = next.diff(prev).affectedKeys();
       return prev.requesterId == request.auth.uid && (
         // Cancel open/offer_received/offer_selected/accepted request
         (
           prev.status in ['open', 'offer_received', 'offer_selected', 'accepted'] &&
           next.status == 'cancelled' &&
           isValidOptStringVal(next.get('cancellationReason', null), 0, 500) &&
-          next.diff(prev).affectedKeys().hasOnly(['status', 'cancellationReason', 'updatedAt'])
+          changed.hasOnly(['status', 'cancellationReason', 'updatedAt'])
         ) ||
         // Reject individual pending offer: decrement offerCount and revert offer_received -> open when no offers remain
         (
@@ -2023,14 +2141,14 @@ service cloud.firestore {
           next.offerCount is int &&
           next.offerCount >= 0 &&
           next.offerCount <= prev.get('offerCount', 0) &&
-          next.diff(prev).affectedKeys().hasOnly(['offerCount', 'status', 'updatedAt'])
+          changed.hasOnly(['offerCount', 'status', 'updatedAt'])
         ) ||
         // Open dispute on active request
         (
           next.status == 'disputed' &&
           isActiveWorkRequestStatus(prev.status) &&
           isValidOptStringVal(next.get('disputeReason', null), 0, 500) &&
-          next.diff(prev).affectedKeys().hasOnly(['status', 'disputeReason', 'updatedAt'])
+          changed.hasOnly(['status', 'disputeReason', 'updatedAt'])
         ) ||
         // Submit manual bank transfer proof
         (
@@ -2042,7 +2160,7 @@ service cloud.firestore {
           'paymentProofUrl' in next &&
           isValidMvpUrl(next.paymentProofUrl) &&
           isValidOptStringVal(next.get('paymentReference', null), 0, 128) &&
-          next.diff(prev).affectedKeys().hasOnly(['paymentStatus', 'paymentProofUrl', 'paymentReference', 'updatedAt'])
+          changed.hasOnly(['paymentStatus', 'paymentProofUrl', 'paymentReference', 'updatedAt'])
         ) ||
         // Spark-mode offer acceptance (open|offer_received -> accepted)
         (
@@ -2062,7 +2180,7 @@ service cloud.firestore {
           isValidOptIntRange(next.get('agreedAmountMinor', null), 1, 50000000) &&
           isValidOptIntRange(next.get('agreedFeeMinor', null), 0, 50000000) &&
           isValidOptStringVal(next.get('handoverCode', null), 4, 12) &&
-          next.diff(prev).affectedKeys().hasOnly([
+          changed.hasOnly([
             'status', 'acceptedOfferId', 'selectedOfferId',
             'runnerId', 'assignedProviderId', 'runnerName', 'assignedProviderName',
             'agreedPrice', 'agreedAmountMinor', 'agreedFeeMinor',
@@ -2083,13 +2201,13 @@ service cloud.firestore {
             next.get('isHandoverVerified', null) == prev.get('isHandoverVerified', null) ||
             next.get('isHandoverVerified', false) == true
           ) &&
-          next.diff(prev).affectedKeys().hasOnly(['status', 'completedAt', 'completedAtUtc', 'isHandoverVerified', 'updatedAt'])
+          changed.hasOnly(['status', 'completedAt', 'completedAtUtc', 'isHandoverVerified', 'updatedAt'])
         )
       );
     }
 
-    // Approved assigned provider stage progression & Spark 6-char handover completion validator
     function isValidWorkRequestProviderUpdate(prev, next) {
+      let changed = next.diff(prev).affectedKeys();
       return (
           (prev.get('assignedProviderId', null) != null && prev.assignedProviderId == request.auth.uid) ||
           (prev.get('assignedProviderId', null) == null && prev.get('runnerId', '') == request.auth.uid)
@@ -2103,13 +2221,13 @@ service cloud.firestore {
               (prev.status == 'in_transit' && next.status == 'delivered_pending_confirmation') ||
               (isActiveWorkRequestStatus(prev.status) && next.status == prev.status)
             ) &&
-            next.diff(prev).affectedKeys().hasOnly(['status', 'invoiceImageUrls', 'updatedAt'])
+            changed.hasOnly(['status', 'invoiceImageUrls', 'updatedAt'])
           ) ||
           (
             next.status == 'disputed' &&
             isActiveWorkRequestStatus(prev.status) &&
             isValidOptStringVal(next.get('disputeReason', null), 0, 500) &&
-            next.diff(prev).affectedKeys().hasOnly(['status', 'invoiceImageUrls', 'disputeReason', 'updatedAt'])
+            changed.hasOnly(['status', 'invoiceImageUrls', 'disputeReason', 'updatedAt'])
           ) ||
           (
             next.status == 'completed' &&
@@ -2120,7 +2238,7 @@ service cloud.firestore {
             next.get('isHandoverVerified', false) == true &&
             isValidOptTimestampOrIsoString(next.get('completedAt', null)) &&
             isValidOptTimestampOrIsoString(next.get('completedAtUtc', null)) &&
-            next.diff(prev).affectedKeys().hasOnly([
+            changed.hasOnly([
               'status', 'submittedHandoverCode', 'isHandoverVerified',
               'completedAt', 'completedAtUtc', 'updatedAt'
             ])
@@ -2488,7 +2606,7 @@ service cloud.firestore {
       //   - Cannot set `idVerificationStatus` to 'verified' (requires admin review).
       //   - Cannot alter `isVerified`, `rating`, `completedRides`, `completedParcels`, `suspensionReason`, or unban themselves (`accountStatus`).
       //   - Cannot change their user document ID.
-      allow update: if isValidUser(request.resource.data) && (
+      allow update: if isValidUserUpdate(resource.data, request.resource.data) && (
         (
           isActiveUser() &&
           isOwner(userId) &&
@@ -2694,7 +2812,7 @@ service cloud.firestore {
       //   - Immutable fields protected: parcel ID, senderId, createdAt, pickupOtp, deliveryOtp.
       allow update: if isActiveUser() &&
         (request.resource.data.keys() == resource.data.keys() || hasValidParcelKeys(request.resource.data)) &&
-        isValidParcelClientFields(request.resource.data) &&
+        isValidParcelClientFieldsUpdate(resource.data, request.resource.data) &&
         (
           isValidParcelClientUpdate(resource.data, request.resource.data) ||
           (
@@ -2945,6 +3063,15 @@ service cloud.firestore {
     // ==========================================================================
     // 11. Admin Audit Logs: admin_audit_logs/{logId}
     // ==========================================================================
+    // ==========================================================================
+    // Deleted-account tombstones: deleted_accounts/{uid}
+    // ==========================================================================
+    // Written only by the deleteUserAccount callable through the Admin SDK. Clients can
+    // neither read nor write it: the rules consult it through isActiveUser().
+    match /deleted_accounts/{uid} {
+      allow read, write: if false;
+    }
+
     match /admin_audit_logs/{logId} {
       // Read restricted strictly to administrator custom claims
       allow read: if isAdmin();

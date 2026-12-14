@@ -8,11 +8,11 @@ The MASHWAR Qatar Worksite Supply MVP enforces five security boundaries across c
    - `AuthProvider` defaults to `AuthStatus.unauthenticated` with `UserModel.empty` (`isVerified: false`, `idVerificationStatus: unverified`, `nationalId: null`, `walletBalance: 0.0`, `rating: 0.0`).
    - `USE_DEV_MOCKS` is cryptographically/logically barred outside `APP_ENV == 'development' && !USE_FIREBASE`. Arbitrary 6-digit OTP acceptance, prefilled demo credentials, and sample seed repositories cannot activate in `staging`, `production`, or Firebase-enabled runs.
 2. **Server-Authoritative Privileged Transitions (`functions/`):**
-   - Offer acceptance, handover secret generation, constant-time handover verification, completion counters, ratings aggregation, payment settlement verification, and provider approvals run inside transactional Node.js 20 Cloud Functions (`europe-west1`).
-3. **Deterministic Firestore Rules (`firestore.rules` — 2,475 lines):**
+   - Offer acceptance, handover secret generation, constant-time handover verification, completion counters, ratings aggregation, payment settlement verification, and provider approvals run inside transactional Node.js 22 Cloud Functions (`europe-west1`).
+3. **Deterministic Firestore Rules (`firestore.rules` — 3,793 lines):**
    - Default-deny root matcher (`allow read, write: if false`), strict field whitelisting (`hasOnlyAllowedFields`), immutable field guards (`areImmutableFieldsUnchanged`), and cross-document ownership/approval checks.
 4. **Scoped Cloud Storage Rules (`storage.rules`):**
-   - Default-deny, authenticated-only reads/writes, `<= 10 MB` file size limit, and `image/*` content-type enforcement.
+   - Default-deny, authenticated-only reads/writes, `<= 10 MB` file size limit, and an explicit raster allowlist (`image/jpeg`, `png`, `webp`, `gif`, `heic`, `heif`); PDF/text/DOCX are accepted for chat attachments only.
 5. **Authenticated Staff RBAC & Immutable Audit Logging:**
    - `AdminProvider` defaults `_isLoggedIn = false`, blocks `/admin` behind `AdminLoginScreen`, authenticates via Firebase Auth, resolves roles strictly from active `admin_staff/{uid}` (`isActive == true`), hides local role switchers outside dev-mock mode, and writes append-only `admin_audit_logs`.
 
@@ -63,7 +63,7 @@ To prevent premature or fraudulent order completion without physical worksite de
 ### 5. Qatar PII Protection & Cloud Storage ACLs (`storage.rules`)
 - **Qatar ID (`QID`) & KYC Documents:** Validated as 11 numeric digits (`^[0-9]{11}$`). Stored in `provider_verifications/{uid}` and `/provider_verifications/{uid}/{file}` where only the submitting user and active administrators can read. Public `provider_profiles/{uid}` never exposes `qidNumber` or ID image URLs.
 - **Phone Formatting:** Validated for Qatar 8-digit mobile numbers (`+974` `[3567]xxxxxxx`).
-- **Worksite Invoices & Payment Proofs:** `/work_requests/{requestId}/invoices/{file}` (uploadable only by the assigned approved provider) and `/work_requests/{requestId}/payment_proofs/{file}` (uploadable only by the requester) are readable strictly by the request's requester, assigned provider, or active admin (`<= 10 MB`, `image/*` only).
+- **Worksite Invoices & Payment Proofs:** `/work_requests/{requestId}/invoices/{file}` (uploadable only by the assigned approved provider) and `/work_requests/{requestId}/payment_proofs/{file}` (uploadable only by the requester) are readable strictly by the request's requester, assigned provider, or active admin (`<= 10 MB`, raster images only).
 
 ---
 
