@@ -52,26 +52,32 @@ class DriverEarningsCalculatorCard extends StatefulWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) {
-        return SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.only(
-              left: 12,
-              right: 12,
-              top: 12,
-              bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 16,
-            ),
-            child: DriverEarningsCalculatorCard(
-              initialPassengers: initialPassengers,
-              initialParcels: initialParcels,
-              initialSupplyOrders: initialSupplyOrders,
-              passengerPrice: passengerPrice,
-              parcelPrice: parcelPrice,
-              supplyPrice: supplyPrice,
-              initialExtraExpenses: initialExtraExpenses,
-              corridorLabel: corridorLabel,
-              onPublishTripTap: onPublishTripTap,
-              isSheet: true,
+        return Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFF4F7FB),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(
+                left: 14,
+                right: 14,
+                top: 10,
+                bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 18,
+              ),
+              child: DriverEarningsCalculatorCard(
+                initialPassengers: initialPassengers,
+                initialParcels: initialParcels,
+                initialSupplyOrders: initialSupplyOrders,
+                passengerPrice: passengerPrice,
+                parcelPrice: parcelPrice,
+                supplyPrice: supplyPrice,
+                initialExtraExpenses: initialExtraExpenses,
+                corridorLabel: corridorLabel,
+                onPublishTripTap: onPublishTripTap,
+                isSheet: true,
+              ),
             ),
           ),
         );
@@ -128,11 +134,11 @@ class _DriverEarningsCalculatorCardState
       key: const ValueKey('driver_earnings_calculator_card'),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTheme.gulfCardRadius),
-        border: Border.all(color: AppTheme.gulfBorder),
+        borderRadius: BorderRadius.circular(widget.isSheet ? 22 : 20),
+        border: Border.all(color: const Color(0xFFDCE4EE)),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.gulfNavy.withValues(alpha: 0.05),
+            color: const Color(0xFF0A2240).withValues(alpha: 0.06),
             blurRadius: 16,
             offset: const Offset(0, 5),
           ),
@@ -145,11 +151,11 @@ class _DriverEarningsCalculatorCardState
           if (widget.isSheet) ...[
             Center(
               child: Container(
-                width: 42,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 12),
+                width: 44,
+                height: 4.5,
+                margin: const EdgeInsets.only(bottom: 14),
                 decoration: BoxDecoration(
-                  color: AppTheme.gulfBorder,
+                  color: const Color(0xFFDCE4EE),
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
@@ -312,13 +318,13 @@ class _DriverEarningsCalculatorCardState
                   key: const ValueKey('calc_net_earnings_banner'),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
-                    vertical: 12,
+                    vertical: 13,
                   ),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [AppTheme.gulfNavy, Color(0xFF0E455C)],
+                      colors: [Color(0xFF0A2240), Color(0xFF133259)],
                     ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -332,7 +338,7 @@ class _DriverEarningsCalculatorCardState
                                   ? 'صافي الربح المتوقع'
                                   : 'Net Estimated Earnings',
                               style: AppTypography.label(
-                                color: Colors.white.withValues(alpha: 0.86),
+                                color: Colors.white.withValues(alpha: 0.88),
                               ).copyWith(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -343,23 +349,26 @@ class _DriverEarningsCalculatorCardState
                                   ? 'لرحلة واحدة متكاملة'
                                   : 'Per combined trip',
                               style: AppTypography.bodySmall(
-                                color: AppTheme.gulfAmber,
+                                color: const Color(0xFFF5A524),
                               ).copyWith(
                                 fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        _formatQar(estimate.netEarningsQar, isAr),
-                        key: const ValueKey('calc_net_earnings_value'),
-                        style: AppTypography.largeTitle(color: Colors.white)
-                            .copyWith(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          _formatQar(estimate.netEarningsQar, isAr),
+                          key: const ValueKey('calc_net_earnings_value'),
+                          style: AppTypography.largeTitle(color: Colors.white)
+                              .copyWith(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ],
@@ -370,21 +379,25 @@ class _DriverEarningsCalculatorCardState
           ),
 
           if (widget.onPublishTripTap != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             FilledButton.icon(
               key: const ValueKey('calc_publish_trip_btn'),
               style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.gulfTeal,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(46),
+                backgroundColor: const Color(0xFFF5A524),
+                foregroundColor: const Color(0xFF0A2240),
+                minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppTheme.gulfSurfaceRadius),
+                  borderRadius: BorderRadius.circular(16),
                 ),
               ),
               onPressed: widget.onPublishTripTap,
               icon: const Icon(Icons.add_road_rounded, size: 19),
-              label: Text(
-                isAr ? 'انشر رحلتك وابدأ الربح' : 'Publish Trip & Start Earning',
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  isAr ? 'انشر رحلتك وابدأ الربح' : 'Publish Trip & Start Earning',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
               ),
             ),
           ],
@@ -539,21 +552,27 @@ class _StepperCircleButton extends StatelessWidget {
         ? AppTheme.gulfSlate.withValues(alpha: 0.45)
         : (isPrimary ? Colors.white : AppTheme.gulfNavy);
 
-    return Material(
-      color: bg,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(9),
-        side: BorderSide(
-          color: isPrimary && enabled ? AppTheme.gulfNavy : AppTheme.gulfBorder,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(9),
-        onTap: enabled ? onTap : null,
-        child: SizedBox(
-          width: 30,
-          height: 30,
-          child: Icon(icon, size: 16, color: fg),
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: enabled ? onTap : null,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Center(
+          child: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: isPrimary && enabled
+                    ? const Color(0xFF0A2240)
+                    : const Color(0xFFDCE4EE),
+              ),
+            ),
+            child: Icon(icon, size: 17, color: fg),
+          ),
         ),
       ),
     );

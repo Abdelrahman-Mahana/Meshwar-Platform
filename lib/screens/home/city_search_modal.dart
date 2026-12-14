@@ -219,6 +219,13 @@ class _CitySearchModalState extends State<CitySearchModal> {
     super.dispose();
   }
 
+  static const Color _canvas = Color(0xFFF4F7FB);
+  static const Color _navy = Color(0xFF0A2240);
+  static const Color _gold = Color(0xFFF5A524);
+  static const Color _border = Color(0xFFDCE4EE);
+  static const Color _emerald = Color(0xFF0D9488);
+  static const Color _emeraldSoft = Color(0xFFEBF7F5);
+
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
@@ -226,7 +233,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
 
     if (_showCustomMeetingPoint) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: _canvas,
         appBar: AppBar(
           backgroundColor: Colors.white,
           elevation: 0,
@@ -234,46 +241,65 @@ class _CitySearchModalState extends State<CitySearchModal> {
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: AppColors.navy,
+              color: _navy,
             ),
             onPressed: () => setState(() => _showCustomMeetingPoint = false),
           ),
           title: Text(
             isAr ? 'نقطة التقاء مخصصة' : 'Custom Meeting Point',
-            style: AppTypography.title(),
+            style: AppTypography.title(color: _navy),
           ),
         ),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(AppDimens.space16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isAr
-                      ? 'اكتب بالتفصيل نقطة الانطلاق أو الوصول التي تناسبك'
-                      : 'Type the exact pickup or dropoff point that suits you',
-                  style: AppTypography.bodySecondary(),
-                ),
-                const SizedBox(height: AppDimens.space16),
-                MashwarTextField(
-                  controller: _customPointController,
-                  label: isAr ? 'نقطة الالتقاء أو العنوان' : 'Meeting Spot',
-                  hint: isAr
-                      ? 'مثال: محطة المترو، المطار، بوابة المجمع'
-                      : 'e.g. Metro station, Airport terminal, Mall gate',
-                ),
-                const Spacer(),
-                MashwarButton(
-                  text: isAr ? 'تأكيد المكان' : 'Confirm Spot',
-                  onPressed: () {
-                    final custom = _customPointController.text.trim();
-                    if (custom.isNotEmpty) {
-                      Navigator.of(context).pop(custom);
-                    }
-                  },
-                ),
-              ],
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: _border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 4.5,
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: _border,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    isAr
+                        ? 'اكتب بالتفصيل نقطة الانطلاق أو الوصول التي تناسبك'
+                        : 'Type the exact pickup or dropoff point that suits you',
+                    style: AppTypography.bodySecondary(),
+                  ),
+                  const SizedBox(height: AppDimens.space16),
+                  MashwarTextField(
+                    controller: _customPointController,
+                    label: isAr ? 'نقطة الالتقاء أو العنوان' : 'Meeting Spot',
+                    hint: isAr
+                        ? 'مثال: محطة المترو، المطار، بوابة المجمع'
+                        : 'e.g. Metro station, Airport terminal, Mall gate',
+                  ),
+                  const Spacer(),
+                  MashwarButton(
+                    text: isAr ? 'تأكيد المكان' : 'Confirm Spot',
+                    onPressed: () {
+                      final custom = _customPointController.text.trim();
+                      if (custom.isNotEmpty) {
+                        Navigator.of(context).pop(custom);
+                      }
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -281,50 +307,71 @@ class _CitySearchModalState extends State<CitySearchModal> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: _canvas,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        title: Text(context.tr(widget.title), style: AppTypography.title()),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            context.tr(widget.title),
+            style: AppTypography.title(color: _navy),
+          ),
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: AppColors.navy),
+          icon: const Icon(Icons.close_rounded, color: _navy),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
       body: SafeArea(
         child: Column(
           children: [
-            // Search & Any-City Direct Input
+            // Rounded-top Search & Any-City Direct Input Surface
             Container(
-              color: Colors.white,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+                border: Border(bottom: BorderSide(color: _border)),
+              ),
               padding: const EdgeInsets.fromLTRB(
                 AppDimens.space16,
-                8,
+                4,
                 AppDimens.space16,
-                10,
+                14,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 4.5,
+                      margin: const EdgeInsets.only(bottom: 10),
+                      decoration: BoxDecoration(
+                        color: _border,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                  ),
                   TextField(
                     key: const ValueKey('city_search_input'),
                     controller: _searchController,
                     textInputAction: TextInputAction.done,
                     onChanged: _filterList,
                     onSubmitted: (_) => _confirmTypedDestination(),
-                    style: AppTypography.body(color: AppColors.navy).copyWith(
+                    style: AppTypography.body(color: _navy).copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: AppColors.slateBg,
+                      fillColor: _canvas,
                       hintText: isAr
                           ? 'اكتب أي مدينة، مطار، أو وجهة للتأكيد الفوري...'
                           : 'Type any city, airport, or destination...',
                       prefixIcon: const Icon(
                         Icons.search_rounded,
-                        color: AppColors.cobalt,
+                        color: _navy,
                       ),
                       suffixIcon: typedQuery.isNotEmpty
                           ? Row(
@@ -335,6 +382,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                                   icon: const Icon(
                                     Icons.clear_rounded,
                                     size: 18,
+                                    color: _navy,
                                   ),
                                   onPressed: () {
                                     _searchController.clear();
@@ -346,7 +394,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                                   tooltip: isAr ? 'تأكيد' : 'Confirm',
                                   icon: const Icon(
                                     Icons.arrow_circle_right_rounded,
-                                    color: AppColors.cobalt,
+                                    color: _emerald,
                                     size: 22,
                                   ),
                                   onPressed: _confirmTypedDestination,
@@ -355,49 +403,48 @@ class _CitySearchModalState extends State<CitySearchModal> {
                             )
                           : null,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.slateBorder),
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: _border),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.slateBorder),
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: _border),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                         borderSide: const BorderSide(
-                          color: AppColors.cobalt,
-                          width: 1.5,
+                          color: _navy,
+                          width: 1.6,
                         ),
                       ),
                     ),
                   ),
                   if (typedQuery.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     Material(
-                      color: AppColors.cobaltSurface,
-                      borderRadius: BorderRadius.circular(12),
+                      color: _emeraldSoft,
+                      borderRadius: BorderRadius.circular(16),
                       child: InkWell(
                         key: const ValueKey('city_confirm_custom_btn'),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                         onTap: _confirmTypedDestination,
                         child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: AppColors.cobalt.withValues(alpha: 0.35),
+                              color: _emerald.withValues(alpha: 0.38),
                             ),
                           ),
                           child: Row(
                             children: [
                               const Icon(
                                 Icons.check_circle_rounded,
-                                color: AppColors.cobalt,
+                                color: _emerald,
                                 size: 20,
                               ),
                               const SizedBox(width: 8),
@@ -412,7 +459,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.body(
-                                        color: AppColors.navy,
+                                        color: _navy,
                                       ).copyWith(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 13.5,
@@ -423,7 +470,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                                           ? 'تأكيد فوري لأي مدينة أو نقطة التقاء بنقرة واحدة'
                                           : '1-tap confirm custom city or destination',
                                       style: AppTypography.label(
-                                        color: AppColors.cobalt,
+                                        color: _emerald,
                                       ).copyWith(fontSize: 11),
                                     ),
                                   ],
@@ -437,7 +484,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                                 visualDensity: VisualDensity.compact,
                                 icon: const Icon(
                                   Icons.map_rounded,
-                                  color: AppColors.teal,
+                                  color: _emerald,
                                   size: 19,
                                 ),
                                 onPressed: () async {
@@ -458,7 +505,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                               ),
                               const Icon(
                                 Icons.chevron_right_rounded,
-                                color: AppColors.cobalt,
+                                color: _navy,
                               ),
                             ],
                           ),
@@ -466,209 +513,221 @@ class _CitySearchModalState extends State<CitySearchModal> {
                       ),
                     ),
                   ],
+                  const SizedBox(height: 10),
+                  // Quick Transit, Airport & Hub Chips
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildLandmarkChip(
+                          isAr
+                              ? 'محطة ساسكو (SASCO)'
+                              : 'SASCO Petrol Station',
+                          Icons.local_gas_station_outlined,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildLandmarkChip(
+                          isAr
+                              ? 'محطة مترو الرياض'
+                              : 'Riyadh Metro Station',
+                          Icons.directions_subway_outlined,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildLandmarkChip(
+                          isAr
+                              ? 'مطار الملك خالد الدولي'
+                              : 'King Khalid Int\'l Airport',
+                          Icons.flight_takeoff_rounded,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildLandmarkChip(
+                          isAr ? 'جامعة الملك سعود' : 'King Saud University',
+                          Icons.school_outlined,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildLandmarkChip(
+                          isAr ? 'المدينة الصناعية الثانية' : '2nd Industrial City',
+                          Icons.precision_manufacturing_outlined,
+                        ),
+                        const SizedBox(width: 8),
+                        ActionChip(
+                          key: const ValueKey('city_other_custom_chip'),
+                          avatar: const Icon(
+                            Icons.add_location_alt_outlined,
+                            size: 16,
+                            color: _emerald,
+                          ),
+                          label: Text(
+                            isAr ? 'أخرى (مكان مخصص)' : 'Other (Custom)',
+                            style: AppTypography.label(color: _navy)
+                                .copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          backgroundColor: _emeraldSoft,
+                          side: BorderSide(
+                            color: _emerald.withValues(alpha: 0.4),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          onPressed: () =>
+                              setState(() => _showCustomMeetingPoint = true),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
 
-            // Quick Transit, Airport & Hub Chips
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildLandmarkChip(
-                      isAr
-                          ? 'محطة ساسكو (SASCO)'
-                          : 'SASCO Petrol Station',
-                      Icons.local_gas_station_outlined,
-                    ),
-                    const SizedBox(width: 8),
-                    _buildLandmarkChip(
-                      isAr
-                          ? 'محطة مترو الرياض'
-                          : 'Riyadh Metro Station',
-                      Icons.directions_subway_outlined,
-                    ),
-                    const SizedBox(width: 8),
-                    _buildLandmarkChip(
-                      isAr
-                          ? 'مطار الملك خالد الدولي'
-                          : 'King Khalid Int\'l Airport',
-                      Icons.flight_takeoff_rounded,
-                    ),
-                    const SizedBox(width: 8),
-                    _buildLandmarkChip(
-                      isAr ? 'جامعة الملك سعود' : 'King Saud University',
-                      Icons.school_outlined,
-                    ),
-                    const SizedBox(width: 8),
-                    _buildLandmarkChip(
-                      isAr ? 'المدينة الصناعية الثانية' : '2nd Industrial City',
-                      Icons.precision_manufacturing_outlined,
-                    ),
-                    const SizedBox(width: 8),
-                    ActionChip(
-                      key: const ValueKey('city_other_custom_chip'),
-                      avatar: const Icon(
-                        Icons.add_location_alt_outlined,
-                        size: 16,
-                        color: AppColors.teal,
+            // Quick Live GPS, Pick on Map & Custom Meeting Point
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                clipBehavior: Clip.antiAlias,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _border),
+                  ),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        key: const ValueKey('city_use_current_location_tile'),
+                        leading: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: const BoxDecoration(
+                            color: _navy,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.my_location_rounded,
+                            color: _gold,
+                            size: 19,
+                          ),
+                        ),
+                        title: Text(
+                          isAr ? 'استخدم موقعي الحالي' : 'Use Current Location',
+                          style: AppTypography.body(color: _navy)
+                              .copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        subtitle: Text(
+                          isAr
+                              ? 'تحديد موقعك المباشر عبر GPS على خريطة مشوار'
+                              : 'Locate your live GPS position on MASHWAR Map',
+                          style: AppTypography.label(color: _emerald),
+                        ),
+                        trailing: const Icon(
+                          Icons.chevron_right_rounded,
+                          color: _navy,
+                        ),
+                        onTap: () async {
+                          final picked = await openMashwarMapPicker(
+                            context,
+                            initialLocation: _searchController.text.trim().isNotEmpty
+                                ? _searchController.text.trim()
+                                : null,
+                            enableGps: true,
+                            pickMode: MashwarMapPickMode.origin,
+                            titleAr: 'تحديد موقعي الحالي',
+                            titleEn: 'Use My Current Location',
+                          );
+                          if (picked != null && mounted) {
+                            Navigator.of(context).pop(
+                              picked.localizedLabel(isArabic: isAr),
+                            );
+                          }
+                        },
                       ),
-                      label: Text(
-                        isAr ? 'أخرى (مكان مخصص)' : 'Other (Custom)',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w800),
+                      const Divider(height: 1, color: _border),
+                      ListTile(
+                        key: const ValueKey('city_pick_on_map_tile'),
+                        leading: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: const BoxDecoration(
+                            color: _emeraldSoft,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.pin_drop_rounded,
+                            color: _emerald,
+                            size: 19,
+                          ),
+                        ),
+                        title: Text(
+                          isAr ? 'اختر على الخريطة' : 'Pick on Map',
+                          style: AppTypography.body(color: _navy)
+                              .copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        subtitle: Text(
+                          isAr
+                              ? 'اضغط أو اسحب الدبوس لتحديد أي نقطة بدقة'
+                              : 'Tap or drag the pin to select any spot',
+                          style: AppTypography.label(color: _emerald),
+                        ),
+                        trailing: const Icon(
+                          Icons.chevron_right_rounded,
+                          color: _navy,
+                        ),
+                        onTap: () async {
+                          final picked = await openMashwarMapPicker(
+                            context,
+                            initialLocation: _searchController.text.trim().isNotEmpty
+                                ? _searchController.text.trim()
+                                : null,
+                            enableGps: true,
+                            pickMode: MashwarMapPickMode.destination,
+                            titleAr: 'اختر الموقع على الخريطة',
+                            titleEn: 'Pick Location on Map',
+                          );
+                          if (picked != null && mounted) {
+                            Navigator.of(context).pop(
+                              picked.localizedLabel(isArabic: isAr),
+                            );
+                          }
+                        },
                       ),
-                      backgroundColor: AppColors.tealSurface,
-                      side: BorderSide(
-                        color: AppColors.teal.withValues(alpha: 0.4),
+                      const Divider(height: 1, color: _border),
+                      ListTile(
+                        leading: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: _gold.withValues(alpha: 0.14),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.add_location_alt_outlined,
+                            color: Color(0xFFD98A0F),
+                            size: 19,
+                          ),
+                        ),
+                        title: Text(
+                          isAr ? 'نقطة التقاء مخصصة' : 'Custom Meeting Point',
+                          style: AppTypography.body(color: _navy)
+                              .copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        subtitle: Text(
+                          isAr
+                              ? 'حدد شارعاً أو معلماً مميزاً أو بوابة'
+                              : 'Specify landmark, street, or gate',
+                          style: AppTypography.label(),
+                        ),
+                        trailing: const Icon(
+                          Icons.chevron_right_rounded,
+                          color: _navy,
+                        ),
+                        onTap: () =>
+                            setState(() => _showCustomMeetingPoint = true),
                       ),
-                      onPressed: () =>
-                          setState(() => _showCustomMeetingPoint = true),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-            const Divider(height: 1, color: AppColors.slateBorder),
-
-            // Quick Live GPS, Pick on Map & Custom Meeting Point
-            Material(
-              color: Colors.white,
-              child: Column(
-                children: [
-                  ListTile(
-                    key: const ValueKey('city_use_current_location_tile'),
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: AppColors.cobalt,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.my_location_rounded,
-                        color: Colors.white,
-                        size: 18,
-                      ),
-                    ),
-                    title: Text(
-                      isAr ? 'استخدم موقعي الحالي' : 'Use Current Location',
-                      style: AppTypography.body()
-                          .copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      isAr
-                          ? 'تحديد موقعك المباشر عبر GPS على خريطة مشوار'
-                          : 'Locate your live GPS position on MASHWAR Map',
-                      style: AppTypography.label(color: AppColors.emerald),
-                    ),
-                    trailing: const Icon(
-                      Icons.chevron_right_rounded,
-                      color: AppColors.navy,
-                    ),
-                    onTap: () async {
-                      final picked = await openMashwarMapPicker(
-                        context,
-                        initialLocation: _searchController.text.trim().isNotEmpty
-                            ? _searchController.text.trim()
-                            : null,
-                        enableGps: true,
-                        pickMode: MashwarMapPickMode.origin,
-                        titleAr: 'تحديد موقعي الحالي',
-                        titleEn: 'Use My Current Location',
-                      );
-                      if (picked != null && mounted) {
-                        Navigator.of(context).pop(
-                          picked.localizedLabel(isArabic: isAr),
-                        );
-                      }
-                    },
-                  ),
-                  const Divider(height: 1, color: AppColors.slateBorder),
-                  ListTile(
-                    key: const ValueKey('city_pick_on_map_tile'),
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: AppColors.tealSurface,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.pin_drop_rounded,
-                        color: AppColors.teal,
-                        size: 18,
-                      ),
-                    ),
-                    title: Text(
-                      isAr ? 'اختر على الخريطة' : 'Pick on Map',
-                      style: AppTypography.body()
-                          .copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      isAr
-                          ? 'اضغط أو اسحب الدبوس لتحديد أي نقطة بدقة'
-                          : 'Tap or drag the pin to select any spot',
-                      style: AppTypography.label(color: AppColors.tealDark),
-                    ),
-                    trailing: const Icon(
-                      Icons.chevron_right_rounded,
-                      color: AppColors.navy,
-                    ),
-                    onTap: () async {
-                      final picked = await openMashwarMapPicker(
-                        context,
-                        initialLocation: _searchController.text.trim().isNotEmpty
-                            ? _searchController.text.trim()
-                            : null,
-                        enableGps: true,
-                        pickMode: MashwarMapPickMode.destination,
-                        titleAr: 'اختر الموقع على الخريطة',
-                        titleEn: 'Pick Location on Map',
-                      );
-                      if (picked != null && mounted) {
-                        Navigator.of(context).pop(
-                          picked.localizedLabel(isArabic: isAr),
-                        );
-                      }
-                    },
-                  ),
-                  const Divider(height: 1, color: AppColors.slateBorder),
-                  ListTile(
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: AppColors.emeraldSurface,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.add_location_alt_outlined,
-                        color: AppColors.emerald,
-                        size: 18,
-                      ),
-                    ),
-                    title: Text(
-                      isAr ? 'نقطة التقاء مخصصة' : 'Custom Meeting Point',
-                      style: AppTypography.body()
-                          .copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      isAr
-                          ? 'حدد شارعاً أو معلماً مميزاً أو بوابة'
-                          : 'Specify landmark, street, or gate',
-                      style: AppTypography.label(),
-                    ),
-                    trailing: const Icon(
-                      Icons.chevron_right_rounded,
-                      color: AppColors.navy,
-                    ),
-                    onTap: () => setState(() => _showCustomMeetingPoint = true),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1, color: AppColors.slateBorder),
 
             // Section Header
             Padding(
@@ -844,18 +903,18 @@ class _CitySearchModalState extends State<CitySearchModal> {
 
   Widget _buildLandmarkChip(String label, IconData icon) {
     return ActionChip(
-      avatar: Icon(icon, size: 14, color: AppColors.cobalt),
+      avatar: Icon(icon, size: 15, color: _navy),
       label: Text(
         label,
         style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-          color: AppColors.navy,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: _navy,
         ),
       ),
-      backgroundColor: AppColors.slateBg,
-      side: const BorderSide(color: AppColors.slateBorder, width: 0.9),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: _canvas,
+      side: const BorderSide(color: _border, width: 1.0),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       onPressed: () => Navigator.of(context).pop(label),
     );
   }

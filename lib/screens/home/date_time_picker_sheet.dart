@@ -126,6 +126,11 @@ class _DateTimePickerSheetState extends State<DateTimePickerSheet> {
     }
   }
 
+  static const Color _canvas = Color(0xFFF4F7FB);
+  static const Color _navy = Color(0xFF0A2240);
+  static const Color _gold = Color(0xFFF5A524);
+  static const Color _border = Color(0xFFDCE4EE);
+
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
@@ -140,79 +145,151 @@ class _DateTimePickerSheetState extends State<DateTimePickerSheet> {
         constraints: const BoxConstraints(maxWidth: 520),
         child: Container(
           decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimens.radiusBottomSheet)),
+            color: _canvas,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border(top: BorderSide(color: _border)),
           ),
           child: SafeArea(
             top: false,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppDimens.space24),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  MashwarSheetHeader(
-                    title: isAr ? 'اختر تاريخ السفر' : 'Select Travel Date',
-                    leadingIcon: Icons.event_available_rounded,
-                    onClose: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(height: AppDimens.space12),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: List.generate(days.length, (index) {
-                        final isOther = index == 4;
-                        final dayVal = isOther && _customDateLabelAr != null ? _customDateLabelAr! : _daysAr[index];
-                        final isSelected = isOther
-                            ? (_customDateLabelAr != null && _day == _customDateLabelAr)
-                            : (_day == dayVal || _day == _daysEn[index]);
-                        return Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 8),
-                          child: MashwarChip(
-                            label: days[index],
-                            isSelected: isSelected,
-                            onTap: () {
-                              if (isOther) {
-                                _pickCustomDate(isAr);
-                              } else {
-                                setState(() {
-                                  _day = dayVal;
-                                  _resetTimeIfPastForToday();
-                                });
-                              }
-                            },
-                          ),
-                        );
-                      }),
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 4.5,
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: _border,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: AppDimens.space24),
-
-                  // Time Slots Selection
-                  Text(isAr ? 'الوقت المفضل للتحرك' : 'Preferred Departure Time', style: AppTypography.title().copyWith(fontSize: 18)),
-                  const SizedBox(height: AppDimens.space12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: List.generate(times.length, (index) {
-                      final timeVal = _timesAr[index];
-                      final isPast = _isPastTimeSlotForToday(index, DateTime.now());
-                      final isSelected =
-                          !isPast && (_time == timeVal || _time == _timesEn[index]);
-                      final chip = MashwarChip(
-                        key: ValueKey('date_time_slot_$index'),
-                        label: times[index],
-                        isSelected: isSelected,
-                        onTap: isPast ? null : () => setState(() => _time = timeVal),
-                      );
-                      return isPast
-                          ? Opacity(opacity: 0.42, child: chip)
-                          : chip;
-                    }),
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _border),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _navy.withValues(alpha: 0.04),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MashwarSheetHeader(
+                          title: isAr ? 'اختر تاريخ السفر' : 'Select Travel Date',
+                          leadingIcon: Icons.event_available_rounded,
+                          onClose: () => Navigator.of(context).pop(),
+                        ),
+                        const SizedBox(height: AppDimens.space12),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: List.generate(days.length, (index) {
+                              final isOther = index == 4;
+                              final dayVal =
+                                  isOther && _customDateLabelAr != null
+                                      ? _customDateLabelAr!
+                                      : _daysAr[index];
+                              final isSelected = isOther
+                                  ? (_customDateLabelAr != null &&
+                                      _day == _customDateLabelAr)
+                                  : (_day == dayVal || _day == _daysEn[index]);
+                              return Padding(
+                                padding:
+                                    const EdgeInsetsDirectional.only(end: 8),
+                                child: MashwarChip(
+                                  label: days[index],
+                                  isSelected: isSelected,
+                                  onTap: () {
+                                    if (isOther) {
+                                      _pickCustomDate(isAr);
+                                    } else {
+                                      setState(() {
+                                        _day = dayVal;
+                                        _resetTimeIfPastForToday();
+                                      });
+                                    }
+                                  },
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                        const SizedBox(height: AppDimens.space20),
+                        Row(
+                          children: [
+                            Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: _gold.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.schedule_rounded,
+                                size: 16,
+                                color: Color(0xFFD98A0F),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  isAr
+                                      ? 'الوقت المفضل للتحرك'
+                                      : 'Preferred Departure Time',
+                                  style: AppTypography.title(color: _navy)
+                                      .copyWith(
+                                    fontSize: 16.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppDimens.space12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: List.generate(times.length, (index) {
+                            final timeVal = _timesAr[index];
+                            final isPast =
+                                _isPastTimeSlotForToday(index, DateTime.now());
+                            final isSelected = !isPast &&
+                                (_time == timeVal || _time == _timesEn[index]);
+                            final chip = MashwarChip(
+                              key: ValueKey('date_time_slot_$index'),
+                              label: times[index],
+                              isSelected: isSelected,
+                              onTap: isPast
+                                  ? null
+                                  : () => setState(() => _time = timeVal),
+                            );
+                            return isPast
+                                ? Opacity(opacity: 0.42, child: chip)
+                                : chip;
+                          }),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: AppDimens.space32),
+                  const SizedBox(height: 18),
 
-                  // Apply Button
+                  // Apply Button (Deep Royal Navy + Warm Saudi Gold feel)
                   MashwarButton(
                     text: isAr ? 'تطبيق' : 'Apply',
                     onPressed: () {
