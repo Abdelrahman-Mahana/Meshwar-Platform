@@ -2787,8 +2787,9 @@ service cloud.firestore {
         isAdmin()
       );
 
-      // Create: Active authenticated participant starting a real 2-party thread (no fake 'peer_' UIDs) OR administrator
-      allow create: if isAdmin() || (isActiveUser() &&
+      // Create: Active authenticated participant starting a real 2-party thread (no fake 'peer_' UIDs), or administrator
+      allow create: if isAdmin() || (
+        isActiveUser() &&
         request.resource.data.id == conversationId &&
         isValidConversation(request.resource.data) &&
         request.auth.uid in request.resource.data.participantIds &&
@@ -2801,55 +2802,61 @@ service cloud.firestore {
             (request.resource.data.participantIds[0] == request.auth.uid || request.resource.data.lastReadAt.get(request.resource.data.participantIds[0], null) == null) &&
             (request.resource.data.participantIds[1] == request.auth.uid || request.resource.data.lastReadAt.get(request.resource.data.participantIds[1], null) == null)
           )
-        ));
+        )
+      );
 
-      // Update: Active participants updating thread metadata while preserving immutable participantIds/context OR administrator
-      allow update: if isAdmin() || (isActiveUser() &&
+      // Update: Administrator OR active participants updating thread metadata while preserving immutable participantIds/context
+      allow update: if isAdmin() || (
+        isActiveUser() &&
         isValidConversation(request.resource.data) &&
         areImmutableFieldsUnchanged(['id', 'participantIds', 'contextType', 'contextId', 'createdAt']) &&
-        (
-          request.auth.uid in resource.data.participantIds &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'lastMessage', 'lastMessageTimestamp', 'lastSenderId',
-            'unreadCounts', 'unreadCount', 'lastReadAt',
-            'participantNames', 'tripRoute', 'updatedAt'
-          ]) &&
-          isValidLastReadAtUpdate()
-        ));
+        request.auth.uid in resource.data.participantIds &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'lastMessage', 'lastMessageTimestamp', 'lastSenderId',
+          'unreadCounts', 'unreadCount', 'lastReadAt',
+          'participantNames', 'tripRoute', 'updatedAt'
+        ]) &&
+        isValidLastReadAtUpdate()
+      );
 
       // Delete: Administrator only
       allow delete: if isAdmin();
 
       // Nested Messages Subcollection: conversations/{conversationId}/messages/{messageId}
       match /messages/{messageId} {
-        // Read: Verified participant of parent conversation or administrator
+        // Read: Administrator or verified participant of parent conversation
         allow read: if isAdmin() || isConversationParticipant(conversationId);
 
-        // Create: Active verified participant sending a message under their own senderId OR administrator
-        allow create: if isAdmin() || (isActiveUser() &&
+        // Create: Administrator or active verified participant sending a message under their own senderId
+        allow create: if isAdmin() || (
+          isActiveUser() &&
           isConversationParticipant(conversationId) &&
           request.resource.data.senderId == request.auth.uid &&
           request.resource.data.conversationId == conversationId &&
           request.resource.data.isRead == false &&
           request.resource.data.get('readAt', null) == null &&
-          isValidChatMessage(request.resource.data));
+          isValidChatMessage(request.resource.data)
+        );
 
         // Update:
+        //   - Administrator
         //   - Non-sender participant marking message as read (`isRead == true`, optional `readAt`)
         //   - Sender editing text content only (metadata, attachments, and read receipts stay immutable)
-        allow update: if isActiveUser() &&
+        allow update: if isAdmin() || (
+          isActiveUser() &&
           isConversationParticipant(conversationId) &&
           isValidChatMessage(request.resource.data) && (
-          // Mark read by recipient (non-sender participant)
-          (
-            resource.data.senderId != request.auth.uid &&
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt']) &&
-            request.resource.data.isRead == true
-          ) ||
-          // Text edit by author (all non-text fields preserved immutable)
-          (
-            resource.data.senderId == request.auth.uid &&
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+            // Mark read by recipient (non-sender participant)
+            (
+              resource.data.senderId != request.auth.uid &&
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt']) &&
+              request.resource.data.isRead == true
+            ) ||
+            // Text edit by author (all non-text fields preserved immutable)
+            (
+              resource.data.senderId == request.auth.uid &&
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+            )
           )
         );
 
@@ -3660,22 +3667,11 @@ service cloud.firestore {
     }
 
     // ==========================================================================
-    // 32. Admin Outbound Emails & Direct Support Threads
+    // 33. Admin Outbound Emails Queue: admin_outbound_emails/{emailId}
     // ==========================================================================
     match /admin_outbound_emails/{emailId} {
-      allow read, create, update, delete: if isAdmin();
-    }
-
-    match /chats/{threadId} {
-      allow read, create, update: if isAdmin() || (
-        isSignedIn() && request.auth.uid in resource.data.get('participants', [])
-      );
-      allow delete: if isAdmin();
-
-      match /messages/{messageId} {
-        allow read, create: if isAdmin() || isSignedIn();
-        allow update, delete: if isAdmin();
-      }
+      allow read, create, update: if isAdmin();
+      allow delete: if false;
     }
 
   }

@@ -1318,6 +1318,70 @@ class AdminProvider extends ChangeNotifier {
       .where((r) => r.status == WorkRequestStatus.disputed)
       .length;
 
+  final Set<String> _dismissedAlertIds = <String>{};
+
+  Set<String> get dismissedAlertIds => Set<String>.unmodifiable(_dismissedAlertIds);
+
+  List<String> get activeAdminAlertIds {
+    final ids = <String>[];
+    for (final req in _driverRequests) {
+      if (req.status == 'قيد المراجعة') {
+        ids.add('driver_req:${req.id}');
+      }
+    }
+    for (final dispute in _disputes) {
+      if (dispute.status == 'مفتوح') {
+        ids.add('dispute:${dispute.id}');
+      }
+    }
+    for (final provider in _worksiteProviders) {
+      if (provider.profile.approvalStatus == ProviderApprovalStatus.pending) {
+        ids.add('worksite_provider:${provider.profile.id}');
+      }
+    }
+    for (final inq in _inquiries) {
+      if (inq.status == 'new') {
+        ids.add('inquiry:${inq.id}');
+      }
+    }
+    for (final req in _worksiteRequests) {
+      if (req.paymentSettlementStatus ==
+          PaymentSettlementStatus.transferProofSubmitted) {
+        ids.add('payment_proof:${req.id}');
+      }
+    }
+    return ids;
+  }
+
+  int get unreadAdminAlertsCount => activeAdminAlertIds
+      .where((id) => !_dismissedAlertIds.contains(id))
+      .length;
+
+  void dismissAdminAlert(String alertId) {
+    final cleanId = alertId.trim();
+    if (cleanId.isEmpty) return;
+    if (_dismissedAlertIds.add(cleanId)) {
+      notifyListeners();
+    }
+  }
+
+  void markAllAdminAlertsRead() {
+    final activeIds = activeAdminAlertIds;
+    if (activeIds.isEmpty) return;
+    final prevLen = _dismissedAlertIds.length;
+    _dismissedAlertIds.addAll(activeIds);
+    if (_dismissedAlertIds.length != prevLen) {
+      notifyListeners();
+    }
+  }
+
+  void resetDismissedAdminAlerts() {
+    if (_dismissedAlertIds.isNotEmpty) {
+      _dismissedAlertIds.clear();
+      notifyListeners();
+    }
+  }
+
   static AdminRole? parseAdminRole(String? raw) {
     if (raw == null) return null;
     switch (raw.trim().toLowerCase()) {
@@ -2623,6 +2687,76 @@ class AdminProvider extends ChangeNotifier {
     return true;
   }
 
+  /// Writes a strictly schema-validated notification document matching `isValidNotification` in `firestore.rules`.
+  Future<void> _writeValidatedAdminNotification({
+    required String userId,
+    required String senderId,
+    required String senderName,
+    required String titleAr,
+    required String titleEn,
+    required String bodyAr,
+    required String bodyEn,
+    required String type,
+    required String category,
+    String targetRoute = '/notifications',
+    String? conversationId,
+  }) async {
+    final db = FirebaseFirestore.instance;
+    final docRef = db.collection(FirestoreCollections.notifications).doc();
+    final resolvedTitleAr = _clampText(
+      titleAr.isNotEmpty ? titleAr : titleEn,
+      200,
+    );
+    final resolvedTitleEn = _clampText(
+      titleEn.isNotEmpty ? titleEn : titleAr,
+      200,
+    );
+    final resolvedBodyAr = _clampText(
+      bodyAr.isNotEmpty ? bodyAr : bodyEn,
+      1000,
+    );
+    final resolvedBodyEn = _clampText(
+      bodyEn.isNotEmpty ? bodyEn : bodyAr,
+      1000,
+    );
+    final resolvedSenderId = _clampText(
+      senderId.isNotEmpty ? senderId : 'mashwar_admin',
+      128,
+    );
+    final resolvedSenderName = _clampText(
+      senderName.isNotEmpty ? senderName : 'إدارة مشوار',
+      120,
+    );
+    final resolvedType = _clampText(type.isNotEmpty ? type : 'admin_notice', 60);
+    final resolvedCategory =
+        _clampText(category.isNotEmpty ? category : 'admin', 60);
+    final resolvedTargetRoute = _clampText(targetRoute, 500);
+    final cleanConversationId =
+        conversationId != null ? _clampText(conversationId, 128) : '';
+
+    final payload = <String, dynamic>{
+      'id': docRef.id,
+      'userId': _clampText(userId, 128),
+      'senderId': resolvedSenderId,
+      'senderName': resolvedSenderName,
+      'title': resolvedTitleAr,
+      'titleAr': resolvedTitleAr,
+      'titleEn': resolvedTitleEn,
+      'body': resolvedBodyAr,
+      'bodyAr': resolvedBodyAr,
+      'bodyEn': resolvedBodyEn,
+      'type': resolvedType,
+      'category': resolvedCategory,
+      if (resolvedTargetRoute.isNotEmpty) 'targetRoute': resolvedTargetRoute,
+      if (cleanConversationId.isNotEmpty) 'conversationId': cleanConversationId,
+      'isRead': false,
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
+    await docRef.set(payload).timeout(const Duration(seconds: 8));
+  }
+
   /// Sends a direct bilingual admin notification to a specific user and logs an audit entry.
   Future<bool> sendDirectUserNotification({
     required String userId,
@@ -2639,29 +2773,29 @@ class AdminProvider extends ChangeNotifier {
     if (cleanUid.isEmpty ||
         (cleanTitleAr.isEmpty && cleanTitleEn.isEmpty) ||
         (cleanBodyAr.isEmpty && cleanBodyEn.isEmpty)) {
+      _lastError = 'sendDirectUserNotification: missing recipient, title, or body.';
+      notifyListeners();
       return false;
     }
 
     final idx = _users.indexWhere((u) => u.id == cleanUid);
     final userName = idx != -1 ? _users[idx].fullName : cleanUid;
 
-    if (Firebase.apps.isNotEmpty &&
-        fb_auth.FirebaseAuth.instance.currentUser != null) {
+    if (Firebase.apps.isNotEmpty) {
       try {
-        await FirebaseNotificationWriter.send(
-          recipientId: cleanUid,
+        await _writeValidatedAdminNotification(
+          userId: cleanUid,
           senderId: _resolveAuditUid(),
           senderName: _staffName ?? 'MASHWAR Ops',
+          titleAr: cleanTitleAr,
+          titleEn: cleanTitleEn,
+          bodyAr: cleanBodyAr,
+          bodyEn: cleanBodyEn,
           type: 'admin_direct_notice',
           category: 'admin_direct',
-          title: cleanTitleAr.isNotEmpty ? cleanTitleAr : cleanTitleEn,
-          titleAr: cleanTitleAr.isNotEmpty ? cleanTitleAr : cleanTitleEn,
-          titleEn: cleanTitleEn.isNotEmpty ? cleanTitleEn : cleanTitleAr,
-          body: cleanBodyAr.isNotEmpty ? cleanBodyAr : cleanBodyEn,
-          bodyAr: cleanBodyAr.isNotEmpty ? cleanBodyAr : cleanBodyEn,
-          bodyEn: cleanBodyEn.isNotEmpty ? cleanBodyEn : cleanBodyAr,
           targetRoute: '/notifications',
         );
+        _lastError = null;
       } catch (e) {
         _lastError = 'sendDirectUserNotification($cleanUid): $e';
         notifyListeners();
@@ -2841,109 +2975,105 @@ class AdminProvider extends ChangeNotifier {
     return true;
   }
 
-  /// Sends a live direct admin support message to a user via `chats/admin_support_$userId`
-  /// (and mirrors to `conversations/admin_support_$userId` + notification).
+  /// Sends a live direct admin support message to a user via `conversations/admin_support_$userId`
+  /// + its `messages` subcollection (visible live in the consumer app's `الرسائل` tab)
+  /// and sends a matching notification document to `notifications`.
   Future<bool> sendDirectMessageToUser({
     required String userId,
     required String messageText,
   }) async {
-    final cleanUid = userId.trim();
-    final cleanText = _clampText(messageText, 1000);
-    if (cleanUid.isEmpty || cleanText.isEmpty) return false;
+    final cleanUid = _clampText(userId, 128);
+    final cleanText = _clampText(messageText, 2000);
+    if (cleanUid.isEmpty || cleanText.isEmpty) {
+      _lastError = 'sendDirectMessageToUser: missing recipient or message text.';
+      notifyListeners();
+      return false;
+    }
 
     final idx = _users.indexWhere((u) => u.id == cleanUid);
-    final userName = idx != -1 ? _users[idx].fullName : cleanUid;
-    final currentAdminUid = _resolveAuditUid();
-    final threadId = 'admin_support_$cleanUid';
+    final userName = _clampText(
+      idx != -1 ? _users[idx].fullName : cleanUid,
+      100,
+    );
+    final rawAdminUid = _resolveAuditUid();
+    final adminParticipantId =
+        (rawAdminUid.isEmpty || rawAdminUid == cleanUid)
+            ? 'mashwar_admin_support'
+            : _clampText(rawAdminUid, 128);
+    final threadId = _clampText('admin_support_$cleanUid', 128);
+    final previewText = _clampText(cleanText, 500);
 
     if (Firebase.apps.isNotEmpty) {
       final db = FirebaseFirestore.instance;
       try {
-        final chatRef = db.collection('chats').doc(threadId);
-        await chatRef.set({
-          'id': threadId,
-          'participants': <String>[currentAdminUid, cleanUid],
-          'lastMessage': cleanText,
-          'lastMessageAt': FieldValue.serverTimestamp(),
-          'driverName': 'إدارة مشوار',
-          'unreadCount': FieldValue.increment(1),
-          'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true)).timeout(const Duration(seconds: 8));
-
-        await chatRef.collection('messages').add({
-          'senderId': currentAdminUid,
-          'senderName': 'إدارة مشوار',
-          'recipientId': cleanUid,
-          'text': cleanText,
-          'isAdmin': true,
-          'isRead': false,
-          'createdAt': FieldValue.serverTimestamp(),
-          'timestamp': FieldValue.serverTimestamp(),
-        }).timeout(const Duration(seconds: 8));
-      } catch (e) {
-        _lastError = 'sendDirectMessageToUser($cleanUid): $e';
-      }
-
-      // Best-effort mirror to the app's conversations collection so the user
-      // also sees it live in FirebaseChatRepository.
-      try {
-        final sortedParticipants = <String>[currentAdminUid, cleanUid]..sort();
+        final sortedParticipants = <String>[adminParticipantId, cleanUid]
+          ..sort();
         final convRef =
             db.collection(FirestoreCollections.conversations).doc(threadId);
-        await convRef.set({
+        final existingSnap =
+            await convRef.get().timeout(const Duration(seconds: 6));
+
+        final convPayload = <String, dynamic>{
           'id': threadId,
           'participantIds': sortedParticipants,
           'participantNames': {
-            currentAdminUid: 'إدارة مشوار',
-            cleanUid: userName,
+            adminParticipantId: 'إدارة مشوار',
+            cleanUid: userName.isNotEmpty ? userName : cleanUid,
           },
           'unreadCounts': {
-            currentAdminUid: 0,
+            adminParticipantId: 0,
             cleanUid: FieldValue.increment(1),
           },
-          'lastMessage': cleanText,
-          'lastMessageTimestamp': FieldValue.serverTimestamp(),
-          'lastSenderId': currentAdminUid,
           'contextType': 'admin_support',
           'contextId': cleanUid,
+          'tripRoute': 'دعم إدارة مشوار',
+          'lastMessage': previewText,
+          'lastMessageTimestamp': FieldValue.serverTimestamp(),
+          'lastSenderId': adminParticipantId,
+          if (!existingSnap.exists) 'createdAt': FieldValue.serverTimestamp(),
           'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true)).timeout(const Duration(seconds: 6));
+        };
 
-        await convRef.collection(FirestoreCollections.messages).add({
-          'senderId': currentAdminUid,
+        await convRef
+            .set(convPayload, SetOptions(merge: true))
+            .timeout(const Duration(seconds: 8));
+
+        final msgRef = convRef.collection(FirestoreCollections.messages).doc();
+        await msgRef.set({
+          'id': msgRef.id,
+          'conversationId': threadId,
+          'senderId': adminParticipantId,
           'senderName': 'إدارة مشوار',
           'text': cleanText,
           'isRead': false,
           'timestamp': FieldValue.serverTimestamp(),
-        }).timeout(const Duration(seconds: 6));
-      } catch (_) {
-        // Non-blocking mirror.
-      }
+        }).timeout(const Duration(seconds: 8));
 
-      try {
-        await FirebaseNotificationWriter.send(
-          recipientId: cleanUid,
-          senderId: currentAdminUid,
+        await _writeValidatedAdminNotification(
+          userId: cleanUid,
+          senderId: adminParticipantId,
           senderName: 'إدارة مشوار',
-          type: 'admin_direct_message',
-          category: 'messages',
-          title: 'رسالة جديدة من إدارة مشوار',
           titleAr: 'رسالة جديدة من إدارة مشوار',
           titleEn: 'New message from MASHWAR Admin',
-          body: cleanText,
-          bodyAr: cleanText,
-          bodyEn: cleanText,
+          bodyAr: previewText,
+          bodyEn: previewText,
+          type: 'admin_direct_message',
+          category: 'messages',
           targetRoute: '/messages',
+          conversationId: threadId,
         );
-      } catch (_) {
-        // Non-blocking notification.
+        _lastError = null;
+      } catch (e) {
+        _lastError = 'sendDirectMessageToUser($cleanUid): $e';
+        notifyListeners();
+        return false;
       }
     }
 
     _recordAudit(
       action: 'إرسال رسالة مباشرة لمستخدم',
       target: 'مستخدم: $userName',
-      beforeAfter: cleanText,
+      beforeAfter: previewText,
     );
     notifyListeners();
     return true;
@@ -3034,31 +3164,39 @@ class AdminProvider extends ChangeNotifier {
     final senderUid = _resolveAuditUid();
     final senderLabel = _staffName ?? 'MASHWAR Ops';
     int sentCount = 0;
+    int failedCount = 0;
+    String? firstFailure;
 
     for (final user in recipients) {
       if (Firebase.apps.isNotEmpty) {
         try {
-          await FirebaseNotificationWriter.send(
-            recipientId: user.id,
+          await _writeValidatedAdminNotification(
+            userId: user.id,
             senderId: senderUid,
             senderName: senderLabel,
+            titleAr: cleanTitleAr,
+            titleEn: cleanTitleEn,
+            bodyAr: cleanBodyAr,
+            bodyEn: cleanBodyEn,
             type: 'admin_broadcast',
             category: 'admin_broadcast',
-            title: cleanTitleAr.isNotEmpty ? cleanTitleAr : cleanTitleEn,
-            titleAr: cleanTitleAr.isNotEmpty ? cleanTitleAr : cleanTitleEn,
-            titleEn: cleanTitleEn.isNotEmpty ? cleanTitleEn : cleanTitleAr,
-            body: cleanBodyAr.isNotEmpty ? cleanBodyAr : cleanBodyEn,
-            bodyAr: cleanBodyAr.isNotEmpty ? cleanBodyAr : cleanBodyEn,
-            bodyEn: cleanBodyEn.isNotEmpty ? cleanBodyEn : cleanBodyAr,
             targetRoute: '/notifications',
           );
           sentCount++;
         } catch (e) {
-          _lastError = 'sendBulkBroadcastNotification(${user.id}): $e';
+          failedCount++;
+          firstFailure ??= 'sendBulkBroadcastNotification(${user.id}): $e';
         }
       } else {
         sentCount++;
       }
+    }
+
+    if (failedCount > 0) {
+      _lastError =
+          '$firstFailure (sent: $sentCount/${recipients.length}, failed: $failedCount)';
+    } else {
+      _lastError = null;
     }
 
     _recordAudit(
