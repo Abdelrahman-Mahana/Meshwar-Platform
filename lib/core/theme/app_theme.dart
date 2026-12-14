@@ -552,4 +552,20 @@ extension MashwarThemeX on BuildContext {
   Color get mwGoldBorder => isDarkMode
       ? AppColors.gold.withValues(alpha: 0.30)
       : AppColors.gold.withValues(alpha: 0.45);
+
+  /// Status inks for badges: light keeps the palette value, dark lifts it so
+  /// the label reads on a 14% tint of the same hue.
+  Color get mwDangerInk =>
+      isDarkMode ? const Color(0xFFFCA5A5) : AppColors.danger;
+  Color get mwInfoInk =>
+      isDarkMode ? const Color(0xFF93C5FD) : AppColors.info;
+  Color get mwPinkInk =>
+      isDarkMode ? const Color(0xFFF9A8D4) : AppColors.ladiesPink;
+
+  /// One shared status-pill treatment: a low-alpha tint of the status colour,
+  /// a matching hairline, and the status ink on top.
+  Color statusFill(Color accent) =>
+      isDarkMode ? accent.withValues(alpha: 0.14) : accent.withValues(alpha: 0.10);
+  Color statusBorder(Color accent) =>
+      isDarkMode ? accent.withValues(alpha: 0.30) : accent.withValues(alpha: 0.22);
 }
