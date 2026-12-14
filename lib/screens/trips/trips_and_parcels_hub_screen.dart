@@ -1109,13 +1109,72 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        isAr ? '$fromCity ← $toCity' : '$fromCity → $toCity',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.cardTitle(color: context.mwText),
+                      // The route reads as a journey, not a label: origin dot,
+                      // the line between, destination square, same language as
+                      // the map block and the parcel route row.
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 9,
+                                  height: 9,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.teal,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                Container(
+                                  width: 2,
+                                  height: 13,
+                                  margin:
+                                      const EdgeInsets.symmetric(vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        AppColors.teal.withValues(alpha: 0.34),
+                                    borderRadius: BorderRadius.circular(1),
+                                  ),
+                                ),
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: context.mwGoldInk,
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  fromCity,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style:
+                                      AppTypography.cardTitle(color: context.mwText),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  toCity,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style:
+                                      AppTypography.cardTitle(color: context.mwText),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 5),
                       Text(
                         '${bidiIsolate(ride.pickupPoint)} · ${bidiIsolate(ride.dropoffPoint)}',
                         maxLines: 1,
@@ -1894,7 +1953,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
       decoration: BoxDecoration(
         color: context.mwCard,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.slateBorder),
+        border: Border.all(color: context.mwBorder),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1904,7 +1963,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: AppTypography.title(color: AppColors.navy),
+            style: AppTypography.title(color: context.mwText),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1915,7 +1974,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
           const SizedBox(height: 18),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.navy,
+              backgroundColor: AppColors.teal,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -1936,9 +1995,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
             const SizedBox(height: 8),
             OutlinedButton(
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.navy,
-                backgroundColor: context.mwCard,
-                side: const BorderSide(color: AppColors.slateBorder),
+                foregroundColor: context.mwTealInk,
+                backgroundColor: context.mwCardAlt,
+                side: BorderSide(color: context.mwBorder),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                 shape: RoundedRectangleBorder(
@@ -1948,10 +2007,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
               onPressed: onSecondary,
               child: Text(
                 secondaryLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.navy,
+                  color: context.mwTealInk,
                   fontFamily: 'Cairo',
                 ),
               ),
