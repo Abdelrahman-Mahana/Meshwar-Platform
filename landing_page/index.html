@@ -17,13 +17,13 @@
   <meta property="og:url" content="https://mashwar-ksa.vercel.app/landing" />
   <meta property="og:locale" content="ar_SA" />
   <meta property="og:locale:alternate" content="en_US" />
-  <meta property="og:image" content="https://mashwar-ksa.vercel.app/landing/assets/mobile/app_home_v25.png" />
+  <meta property="og:image" content="https://mashwar-ksa.vercel.app/landing/assets/mobile/app_home_v25.png?v=20261215" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="مشوار السعودية | MASHWAR Saudi Arabia" />
   <meta name="twitter:description" content="منصة واحدة للرحلات التشاركية، وتوصيل الطرود، وتوريد مواقع العمل في المملكة العربية السعودية. انضم لقائمة انتظار الإطلاق." />
-  <meta name="twitter:image" content="https://mashwar-ksa.vercel.app/landing/assets/mobile/app_home_v25.png" />
+  <meta name="twitter:image" content="https://mashwar-ksa.vercel.app/landing/assets/mobile/app_home_v25.png?v=20261215" />
 
   <link rel="icon" type="image/png" href="./assets/logos/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/logos/mashwar_icon_512.png" />
@@ -156,7 +156,7 @@
     <!-- ============================================================ -->
     <section id="hero" class="hero">
       <div class="hero__backdrop" aria-hidden="true">
-        <img src="./assets/ksa_skyline_hero.jpg" alt="" class="hero__skyline-img" fetchpriority="high" />
+        <img src="./assets/services/service_rides.jpg?v=20261215" alt="" class="hero__skyline-img" fetchpriority="high" />
         <div class="hero__scrim"></div>
         <div class="hero__grid-pattern"></div>
         <svg class="hero__routes-svg" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice">
@@ -216,14 +216,50 @@
             </div>
 
             <div class="phone-frame phone-frame--hero">
-              <div class="phone-frame__notch" aria-hidden="true"></div>
-              <img
-                src="./assets/mobile/app_home_v25.png"
-                alt="واجهة تطبيق مشوار السعودية الرئيسية"
-                class="phone-frame__screen"
-                width="320"
-                height="650"
-              />
+              <span class="phone-frame__side-btn phone-frame__side-btn--power" aria-hidden="true"></span>
+              <span class="phone-frame__side-btn phone-frame__side-btn--vol-up" aria-hidden="true"></span>
+              <span class="phone-frame__side-btn phone-frame__side-btn--vol-down" aria-hidden="true"></span>
+
+              <div class="phone-frame__viewport">
+                <!-- Realistic iOS Dynamic Island & Status Bar -->
+                <div class="phone-statusbar" aria-hidden="true" dir="ltr">
+                  <span class="phone-statusbar__time">9:41</span>
+                  <span class="phone-statusbar__island">
+                    <span class="phone-statusbar__camera"></span>
+                  </span>
+                  <span class="phone-statusbar__icons">
+                    <svg class="phone-statusbar__svg" viewBox="0 0 16 12" fill="currentColor">
+                      <rect x="1" y="8" width="2.2" height="3.5" rx="0.6" />
+                      <rect x="4.6" y="6" width="2.2" height="5.5" rx="0.6" />
+                      <rect x="8.2" y="3.8" width="2.2" height="7.7" rx="0.6" />
+                      <rect x="11.8" y="1.5" width="2.2" height="10" rx="0.6" />
+                    </svg>
+                    <svg class="phone-statusbar__svg" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                      <path d="M1.8 4.4a9.5 9.5 0 0 1 12.4 0" />
+                      <path d="M4.4 7.1a5.8 5.8 0 0 1 7.2 0" />
+                      <circle cx="8" cy="10" r="1" fill="currentColor" stroke="none" />
+                    </svg>
+                    <svg class="phone-statusbar__svg phone-statusbar__svg--battery" viewBox="0 0 24 12" fill="none">
+                      <rect x="1" y="2" width="19" height="8" rx="2.2" stroke="currentColor" stroke-width="1.4" />
+                      <rect x="3" y="3.8" width="14.2" height="4.4" rx="1" fill="currentColor" />
+                      <rect x="21" y="4.3" width="2" height="3.4" rx="0.8" fill="currentColor" />
+                    </svg>
+                  </span>
+                </div>
+
+                <img
+                  src="./assets/mobile/app_home_v25.png?v=20261215"
+                  alt="واجهة تطبيق مشوار السعودية الرئيسية"
+                  class="phone-frame__screen"
+                  width="390"
+                  height="844"
+                  fetchpriority="high"
+                  draggable="false"
+                />
+
+                <!-- Home Indicator -->
+                <div class="phone-frame__home-bar" aria-hidden="true"></div>
+              </div>
             </div>
 
             <div class="hero-float-pill hero-float-pill--bottom">
@@ -807,11 +843,11 @@
                   <!-- Active Screen Image -->
                   <img
                     id="showcase-screen-img"
-                    src="./assets/mobile/app_home_v25.png"
+                    src="./assets/mobile/app_home_v25.png?v=20261215"
                     alt="الشاشة الرئيسية لتطبيق مشوار السعودية"
                     class="phone-frame__screen"
-                    width="310"
-                    height="640"
+                    width="390"
+                    height="844"
                     loading="lazy"
                     draggable="false"
                   />
