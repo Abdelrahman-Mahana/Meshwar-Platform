@@ -412,9 +412,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      isAr ? 'إجراءات القيادة السريعة:' : 'Quick Command Actions:',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 13),
+                    Flexible(
+                      child: Text(
+                        isAr ? 'إجراءات القيادة السريعة:' : 'Quick Command Actions:',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 13),
+                      ),
                     ),
                   ],
                 ),
