@@ -317,6 +317,17 @@ rules_version = '2';
 //             status (required), createdAtIso (required), createdAt (required, immutable),
 //             phone, notes, adminNotes, lang, pageUrl, updatedAt
 //
+// 19b. early_access_waitlist/{emailKey}
+//     Public pre-launch early-access waitlist registrations submitted from the MASHWAR
+//     landing page (admin-readable only to protect visitor PII; deterministic SHA-256
+//     emailKey document ID prevents duplicates; never accepts national ID / Iqama numbers).
+//     Fields: id (required, == emailKey, 16-128 chars), fullName (required, 2-120),
+//             email (required, 5-160), phone (optional, <= 30), city (required, 2-80),
+//             userCategory (required), serviceInterest (required), consentAccepted (required, true),
+//             lang (optional, 'ar'|'en'), source (required, 'landing_waitlist'),
+//             pageUrl (optional, <= 300), status (required, 'waitlisted'),
+//             createdAtIso (required), createdAt (required, server timestamp)
+//
 // ==============================================================================
 // MASHWAR Worksite Supply MVP (Qatar Pilot Collections 20-29)
 // ==============================================================================
@@ -1778,6 +1789,41 @@ service cloud.firestore {
         validOptionalTimestampOrIso(data, 'updatedAt');
     }
 
+    // Validator for early_access_waitlist/{emailKey}
+    // Strictly rejects national ID / Iqama numbers and sensitive documents via allowlist.
+    function isValidEarlyAccessWaitlist(data) {
+      let allowed = [
+        'id', 'fullName', 'email', 'phone', 'city', 'userCategory',
+        'serviceInterest', 'consentAccepted', 'lang', 'source',
+        'pageUrl', 'status', 'createdAtIso', 'createdAt'
+      ];
+      let required = [
+        'id', 'fullName', 'email', 'city', 'userCategory',
+        'serviceInterest', 'consentAccepted', 'source', 'status',
+        'createdAtIso', 'createdAt'
+      ];
+      return hasOnlyAllowedFields(data, allowed) &&
+        hasRequiredFields(data, required) &&
+        validString(data.id, 16, 128) &&
+        validString(data.fullName, 2, 120) &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 160 &&
+        data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        validString(data.city, 2, 80) &&
+        data.userCategory in ['passenger', 'driver', 'sender', 'supplier', 'business', 'partner'] &&
+        data.serviceInterest in ['rides', 'parcels', 'worksite', 'all'] &&
+        data.consentAccepted is bool &&
+        data.consentAccepted == true &&
+        data.source == 'landing_waitlist' &&
+        data.status == 'waitlisted' &&
+        validString(data.createdAtIso, 10, 40) &&
+        data.createdAt is timestamp &&
+        validOptionalString(data, 'phone', 0, 30) &&
+        (!('lang' in data) || data.lang == null || data.lang in ['ar', 'en']) &&
+        validOptionalString(data, 'pageUrl', 0, 300);
+    }
+
     // ==========================================================================
     // Worksite Supply MVP Domain Validators (Collections 20-29)
     // ==========================================================================
@@ -3134,6 +3180,24 @@ service cloud.firestore {
 
       // Delete: Support/super administrators only
       allow delete: if hasAdminRole(['superAdmin', 'admin', 'supportAdmin']);
+    }
+
+    // ==========================================================================
+    // 19b. Pre-Launch Early-Access Waitlist: early_access_waitlist/{emailKey}
+    // ==========================================================================
+    match /early_access_waitlist/{emailKey} {
+      // Read: Restricted strictly to administrators to protect visitor PII
+      allow get, list: if isAdmin();
+
+      // Create: Publicly creatable from the MASHWAR landing page without auth;
+      // deterministic emailKey doc ID ensures duplicates fail cleanly since update is admin-only
+      allow create: if request.resource.data.id == emailKey &&
+        isValidEarlyAccessWaitlist(request.resource.data) &&
+        request.resource.data.status == 'waitlisted' &&
+        request.resource.data.createdAt == request.time;
+
+      // Update & Delete: Administrators only
+      allow update, delete: if isAdmin();
     }
 
     // ==========================================================================
