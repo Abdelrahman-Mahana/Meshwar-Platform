@@ -593,34 +593,100 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                       spacing: 6,
                       runSpacing: 6,
                       children: [
-                        ChoiceChip(
-                          label: Text(
-                            isAr ? 'الكل' : 'All',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                          selected: _roleFilter == null,
-                          onSelected: (_) => setState(() => _roleFilter = null),
+                        Builder(
+                          builder: (_) {
+                            final isSelected = _roleFilter == null;
+                            return ChoiceChip(
+                              label: Text(isAr ? 'الكل' : 'All'),
+                              selected: isSelected,
+                              selectedColor: t.isDark
+                                  ? AdminThemeTokens.warmGold
+                                  : AdminThemeTokens.deepNavy,
+                              backgroundColor:
+                                  t.isDark ? t.surfaceAlt : Colors.white,
+                              checkmarkColor: t.isDark
+                                  ? AdminThemeTokens.deepNavy
+                                  : AdminThemeTokens.warmGold,
+                              side: BorderSide(
+                                color: isSelected
+                                    ? (t.isDark
+                                        ? AdminThemeTokens.warmGold
+                                        : AdminThemeTokens.deepNavy)
+                                    : t.border,
+                              ),
+                              labelStyle: TextStyle(
+                                color: isSelected
+                                    ? (t.isDark
+                                        ? AdminThemeTokens.deepNavy
+                                        : Colors.white)
+                                    : t.textPrimary,
+                                fontWeight: isSelected
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              onSelected: (_) =>
+                                  setState(() => _roleFilter = null),
+                            );
+                          },
                         ),
                         for (final role in AdminRole.values)
-                          ChoiceChip(
-                            label: Text(
-                              isAr
-                                  ? AdminStaffMember(
-                                      id: '',
-                                      name: '',
-                                      email: '',
-                                      role: role,
-                                    ).roleTitleAr
-                                  : AdminStaffMember(
-                                      id: '',
-                                      name: '',
-                                      email: '',
-                                      role: role,
-                                    ).roleTitleEn,
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                            selected: _roleFilter == role,
-                            onSelected: (_) => setState(() => _roleFilter = role),
+                          Builder(
+                            builder: (_) {
+                              final isSelected = _roleFilter == role;
+                              return ChoiceChip(
+                                label: Text(
+                                  isAr
+                                      ? AdminStaffMember(
+                                          id: '',
+                                          name: '',
+                                          email: '',
+                                          role: role,
+                                        ).roleTitleAr
+                                      : AdminStaffMember(
+                                          id: '',
+                                          name: '',
+                                          email: '',
+                                          role: role,
+                                        ).roleTitleEn,
+                                ),
+                                selected: isSelected,
+                                selectedColor: t.isDark
+                                    ? AdminThemeTokens.warmGold
+                                    : AdminThemeTokens.deepNavy,
+                                backgroundColor:
+                                    t.isDark ? t.surfaceAlt : Colors.white,
+                                checkmarkColor: t.isDark
+                                    ? AdminThemeTokens.deepNavy
+                                    : AdminThemeTokens.warmGold,
+                                side: BorderSide(
+                                  color: isSelected
+                                      ? (t.isDark
+                                          ? AdminThemeTokens.warmGold
+                                          : AdminThemeTokens.deepNavy)
+                                      : t.border,
+                                ),
+                                labelStyle: TextStyle(
+                                  color: isSelected
+                                      ? (t.isDark
+                                          ? AdminThemeTokens.deepNavy
+                                          : Colors.white)
+                                      : t.textPrimary,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                onSelected: (_) =>
+                                    setState(() => _roleFilter = role),
+                              );
+                            },
                           ),
                       ],
                     );

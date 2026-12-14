@@ -752,11 +752,18 @@ class _DriverReviewModalState extends State<_DriverReviewModal> {
                       label: Text(isAr ? reason.$1 : reason.$2),
                       selected: isSel,
                       selectedColor: AppColors.coral,
-                      backgroundColor: t.surfaceAlt,
+                      backgroundColor: t.isDark ? t.surfaceAlt : Colors.white,
+                      checkmarkColor: Colors.white,
+                      side: BorderSide(
+                        color: isSel ? AppColors.coral : t.border,
+                      ),
                       labelStyle: TextStyle(
                         color: isSel ? Colors.white : t.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 11,
+                        fontWeight: isSel ? FontWeight.w800 : FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       onSelected: (_) => setState(() => _rejectReason = reason.$1),
                     );

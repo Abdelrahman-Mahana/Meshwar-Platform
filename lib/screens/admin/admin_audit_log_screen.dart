@@ -243,16 +243,70 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     for (final opt in targetOptions)
-                      ChoiceChip(
-                        label: Text(isAr ? opt.$2 : opt.$3),
-                        selected: _selectedTarget == opt.$1,
-                        onSelected: (_) => setState(() => _selectedTarget = opt.$1),
+                      Builder(
+                        builder: (_) {
+                          final isSelected = _selectedTarget == opt.$1;
+                          return ChoiceChip(
+                            label: Text(isAr ? opt.$2 : opt.$3),
+                            selected: isSelected,
+                            selectedColor: t.isDark
+                                ? AdminThemeTokens.warmGold
+                                : AdminThemeTokens.deepNavy,
+                            backgroundColor:
+                                t.isDark ? t.surfaceAlt : Colors.white,
+                            checkmarkColor: t.isDark
+                                ? AdminThemeTokens.deepNavy
+                                : AdminThemeTokens.warmGold,
+                            side: BorderSide(
+                              color: isSelected
+                                  ? (t.isDark
+                                      ? AdminThemeTokens.warmGold
+                                      : AdminThemeTokens.deepNavy)
+                                  : t.border,
+                            ),
+                            labelStyle: TextStyle(
+                              color: isSelected
+                                  ? (t.isDark
+                                      ? AdminThemeTokens.deepNavy
+                                      : Colors.white)
+                                  : t.textPrimary,
+                              fontWeight: isSelected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            onSelected: (_) =>
+                                setState(() => _selectedTarget = opt.$1),
+                          );
+                        },
                       ),
                     if (_searchText.isNotEmpty || _selectedTarget != 'all')
-                      TextButton(onPressed: _resetFilters, child: Text(isAr ? 'إعادة ضبط' : 'Reset')),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: t.accentPrimary,
+                        ),
+                        onPressed: _resetFilters,
+                        child: Text(isAr ? 'إعادة ضبط' : 'Reset'),
+                      ),
                     OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: t.textPrimary,
+                        side: BorderSide(color: t.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
                       icon: const Icon(Icons.copy_all_rounded, size: 16),
-                      label: Text(isAr ? 'نسخ JSON' : 'Export JSON', style: const TextStyle(fontSize: 12)),
+                      label: Text(
+                        isAr ? 'نسخ JSON' : 'Export JSON',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       onPressed: () => _copyAuditJson(context, filteredLogs, isAr),
                     ),
                   ],

@@ -338,11 +338,14 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
     required AdminThemeTokens t,
   }) {
     final isSel = _activeTab == index;
+    final selBg = t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy;
+    final selFg = t.isDark ? AdminThemeTokens.deepNavy : Colors.white;
+    final selIcon = t.isDark ? AdminThemeTokens.deepNavy : AdminThemeTokens.warmGold;
     return Material(
-      color: isSel ? AppColors.navy : t.surfaceAlt,
+      color: isSel ? selBg : (t.isDark ? t.surfaceAlt : Colors.white),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: isSel ? AppColors.navy : t.border),
+        side: BorderSide(color: isSel ? selBg : t.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -355,7 +358,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
               Icon(
                 icon,
                 size: 16,
-                color: isSel ? AppColors.gold : t.textSecondary,
+                color: isSel ? selIcon : t.textSecondary,
               ),
               const SizedBox(width: 8),
               Flexible(
@@ -363,7 +366,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   label,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isSel ? Colors.white : t.textPrimary,
+                    color: isSel ? selFg : t.textPrimary,
                     fontSize: 12.5,
                     fontWeight: isSel ? FontWeight.w800 : FontWeight.w600,
                   ),
@@ -414,12 +417,25 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   style: TextStyle(color: t.textPrimary, fontSize: 13),
                   decoration: InputDecoration(
                     isDense: true,
-                    prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      size: 18,
+                      color: t.textSecondary,
+                    ),
                     hintText: isAr
                         ? 'ابحث بالاسم أو الهوية / الإقامة أو اللوحة (أ ب ج 4829)'
                         : 'Search name, Saudi ID / Iqama, phone, plate',
+                    hintStyle: TextStyle(color: t.textSecondary, fontSize: 12),
                     filled: true,
                     fillColor: t.surfaceAlt,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: t.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: t.accentPrimary, width: 1.5),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide(color: t.border),
@@ -438,28 +454,44 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     {'k': 'rejected', 'ar': 'مرفوض', 'en': 'Rejected'},
                     {'k': 'suspended', 'ar': 'موقوف', 'en': 'Suspended'},
                   ])
-                    ChoiceChip(
-                      label: Text(
-                        isAr ? st['ar']! : st['en']!,
-                        style: TextStyle(
-                          color: _providerStatusFilter == st['k']
-                              ? (t.isDark ? AdminThemeTokens.deepNavy : Colors.white)
-                              : t.textPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12.5,
-                        ),
-                      ),
-                      selected: _providerStatusFilter == st['k'],
-                      selectedColor: t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy,
-                      backgroundColor: t.surface,
-                      checkmarkColor: t.isDark ? AdminThemeTokens.deepNavy : AdminThemeTokens.warmGold,
-                      side: BorderSide(
-                        color: _providerStatusFilter == st['k']
-                            ? (t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy)
-                            : t.border,
-                      ),
-                      onSelected: (_) =>
-                          setState(() => _providerStatusFilter = st['k']!),
+                    Builder(
+                      builder: (_) {
+                        final isSelected = _providerStatusFilter == st['k'];
+                        return ChoiceChip(
+                          label: Text(isAr ? st['ar']! : st['en']!),
+                          selected: isSelected,
+                          selectedColor: t.isDark
+                              ? AdminThemeTokens.warmGold
+                              : AdminThemeTokens.deepNavy,
+                          backgroundColor:
+                              t.isDark ? t.surfaceAlt : Colors.white,
+                          checkmarkColor: t.isDark
+                              ? AdminThemeTokens.deepNavy
+                              : AdminThemeTokens.warmGold,
+                          side: BorderSide(
+                            color: isSelected
+                                ? (t.isDark
+                                    ? AdminThemeTokens.warmGold
+                                    : AdminThemeTokens.deepNavy)
+                                : t.border,
+                          ),
+                          labelStyle: TextStyle(
+                            color: isSelected
+                                ? (t.isDark
+                                    ? AdminThemeTokens.deepNavy
+                                    : Colors.white)
+                                : t.textPrimary,
+                            fontWeight:
+                                isSelected ? FontWeight.w800 : FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          onSelected: (_) =>
+                              setState(() => _providerStatusFilter = st['k']!),
+                        );
+                      },
                     ),
                 ],
               ),
@@ -582,20 +614,31 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     ),
                   ),
                   DataCell(
-                    ElevatedButton(
+                    ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.navy,
-                        foregroundColor: Colors.white,
+                        backgroundColor: t.isDark
+                            ? AdminThemeTokens.warmGold
+                            : AdminThemeTokens.deepNavy,
+                        foregroundColor: t.isDark
+                            ? AdminThemeTokens.deepNavy
+                            : Colors.white,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 6,
                         ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       onPressed: () =>
                           _openProviderReviewModal(context, rec, isAr),
-                      child: Text(
+                      icon: const Icon(Icons.fact_check_rounded, size: 14),
+                      label: Text(
                         isAr ? 'مراجعة' : 'Review KYC',
-                        style: const TextStyle(fontSize: 11.5),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -665,16 +708,27 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     const SizedBox(height: 8),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
-                      child: ElevatedButton(
+                      child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.navy,
-                          foregroundColor: Colors.white,
+                          backgroundColor: t.isDark
+                              ? AdminThemeTokens.warmGold
+                              : AdminThemeTokens.deepNavy,
+                          foregroundColor: t.isDark
+                              ? AdminThemeTokens.deepNavy
+                              : Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         onPressed: () =>
                             _openProviderReviewModal(context, rec, isAr),
-                        child: Text(
+                        icon: const Icon(Icons.fact_check_rounded, size: 15),
+                        label: Text(
                           isAr ? 'مراجعة الهوية والمستندات' : 'Inspect Saudi ID & Decide',
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -736,12 +790,25 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   style: TextStyle(color: t.textPrimary, fontSize: 13),
                   decoration: InputDecoration(
                     isDense: true,
-                    prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      size: 18,
+                      color: t.textSecondary,
+                    ),
                     hintText: isAr
                         ? 'ابحث بالمعرف، العنوان، المنطقة، أو المرجع'
                         : 'Search ID, title, region, or tx ref',
+                    hintStyle: TextStyle(color: t.textSecondary, fontSize: 12),
                     filled: true,
                     fillColor: t.surfaceAlt,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: t.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: t.accentPrimary, width: 1.5),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide(color: t.border),
@@ -760,28 +827,44 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     {'k': 'active', 'ar': 'نشط', 'en': 'Active'},
                     {'k': 'completed', 'ar': 'مكتمل', 'en': 'Completed'},
                   ])
-                    ChoiceChip(
-                      label: Text(
-                        isAr ? f['ar']! : f['en']!,
-                        style: TextStyle(
-                          color: _requestFilter == f['k']
-                              ? (t.isDark ? AdminThemeTokens.deepNavy : Colors.white)
-                              : t.textPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12.5,
-                        ),
-                      ),
-                      selected: _requestFilter == f['k'],
-                      selectedColor: t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy,
-                      backgroundColor: t.surface,
-                      checkmarkColor: t.isDark ? AdminThemeTokens.deepNavy : AdminThemeTokens.warmGold,
-                      side: BorderSide(
-                        color: _requestFilter == f['k']
-                            ? (t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy)
-                            : t.border,
-                      ),
-                      onSelected: (_) =>
-                          setState(() => _requestFilter = f['k']!),
+                    Builder(
+                      builder: (_) {
+                        final isSelected = _requestFilter == f['k'];
+                        return ChoiceChip(
+                          label: Text(isAr ? f['ar']! : f['en']!),
+                          selected: isSelected,
+                          selectedColor: t.isDark
+                              ? AdminThemeTokens.warmGold
+                              : AdminThemeTokens.deepNavy,
+                          backgroundColor:
+                              t.isDark ? t.surfaceAlt : Colors.white,
+                          checkmarkColor: t.isDark
+                              ? AdminThemeTokens.deepNavy
+                              : AdminThemeTokens.warmGold,
+                          side: BorderSide(
+                            color: isSelected
+                                ? (t.isDark
+                                    ? AdminThemeTokens.warmGold
+                                    : AdminThemeTokens.deepNavy)
+                                : t.border,
+                          ),
+                          labelStyle: TextStyle(
+                            color: isSelected
+                                ? (t.isDark
+                                    ? AdminThemeTokens.deepNavy
+                                    : Colors.white)
+                                : t.textPrimary,
+                            fontWeight:
+                                isSelected ? FontWeight.w800 : FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          onSelected: (_) =>
+                              setState(() => _requestFilter = f['k']!),
+                        );
+                      },
                     ),
                 ],
               ),
@@ -908,11 +991,22 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     ),
                   ),
                   DataCell(
-                    OutlinedButton(
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: t.textPrimary,
+                        side: BorderSide(color: t.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
                       onPressed: () => _openWorkRequestModal(context, req, isAr),
-                      child: Text(
+                      icon: const Icon(Icons.receipt_long_rounded, size: 14),
+                      label: Text(
                         isAr ? 'مراجعة / سداد' : 'Inspect',
-                        style: const TextStyle(fontSize: 12),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -1024,16 +1118,27 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     const SizedBox(height: 8),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
-                      child: ElevatedButton(
+                      child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.navy,
-                          foregroundColor: Colors.white,
+                          backgroundColor: t.isDark
+                              ? AdminThemeTokens.warmGold
+                              : AdminThemeTokens.deepNavy,
+                          foregroundColor: t.isDark
+                              ? AdminThemeTokens.deepNavy
+                              : Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         onPressed: () =>
                             _openWorkRequestModal(context, req, isAr),
-                        child: Text(
+                        icon: const Icon(Icons.receipt_long_rounded, size: 15),
+                        label: Text(
                           isAr ? 'مراجعة الطلب والسداد' : 'Moderate & Verify',
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -1091,12 +1196,25 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   style: TextStyle(color: t.textPrimary, fontSize: 13),
                   decoration: InputDecoration(
                     isDense: true,
-                    prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      size: 18,
+                      color: t.textSecondary,
+                    ),
                     hintText: isAr
                         ? 'بحث في سجل التدقيق المميز...'
                         : 'Search privileged audit trail...',
+                    hintStyle: TextStyle(color: t.textSecondary, fontSize: 12),
                     filled: true,
                     fillColor: t.surfaceAlt,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: t.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: t.accentPrimary, width: 1.5),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide(color: t.border),
@@ -1112,26 +1230,46 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   FilterChip(
                     label: Text(
                       isAr ? 'عمليات التوريد والمصادقة فقط' : 'Worksite & Auth Only',
-                      style: TextStyle(
-                        color: _auditWorksiteOnly
-                            ? (t.isDark ? AdminThemeTokens.deepNavy : Colors.white)
-                            : t.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12.5,
-                      ),
                     ),
                     selected: _auditWorksiteOnly,
-                    selectedColor: t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy,
-                    backgroundColor: t.surface,
-                    checkmarkColor: t.isDark ? AdminThemeTokens.deepNavy : AdminThemeTokens.warmGold,
+                    selectedColor: t.isDark
+                        ? AdminThemeTokens.warmGold
+                        : AdminThemeTokens.deepNavy,
+                    backgroundColor: t.isDark ? t.surfaceAlt : Colors.white,
+                    checkmarkColor: t.isDark
+                        ? AdminThemeTokens.deepNavy
+                        : AdminThemeTokens.warmGold,
                     side: BorderSide(
                       color: _auditWorksiteOnly
-                          ? (t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy)
+                          ? (t.isDark
+                              ? AdminThemeTokens.warmGold
+                              : AdminThemeTokens.deepNavy)
                           : t.border,
+                    ),
+                    labelStyle: TextStyle(
+                      color: _auditWorksiteOnly
+                          ? (t.isDark
+                              ? AdminThemeTokens.deepNavy
+                              : Colors.white)
+                          : t.textPrimary,
+                      fontWeight: _auditWorksiteOnly
+                          ? FontWeight.w800
+                          : FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     onSelected: (v) => setState(() => _auditWorksiteOnly = v),
                   ),
                   OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: t.textPrimary,
+                      side: BorderSide(color: t.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                     onPressed: () {
                       final payload = const JsonEncoder.withIndent('  ')
                           .convert(filtered.map((e) => e.toJson()).toList());
@@ -1146,7 +1284,10 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     icon: const Icon(Icons.download_rounded, size: 16),
                     label: Text(
                       isAr ? 'تصدير JSON' : 'Export JSON',
-                      style: const TextStyle(fontSize: 12),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -1497,35 +1638,60 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
       ),
       actions: [
         TextButton(
+          style: TextButton.styleFrom(foregroundColor: t.textSecondary),
           onPressed: _submitting ? null : () => Navigator.of(context).pop(),
           child: Text(isAr ? 'إغلاق' : 'Close'),
         ),
-        OutlinedButton(
-          style: OutlinedButton.styleFrom(foregroundColor: AppColors.warning),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.warning,
+            side: const BorderSide(color: AppColors.warning),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
           onPressed: _submitting
               ? null
               : () => _submitDecision(ProviderApprovalStatus.suspended),
-          child: Text(isAr ? 'إيقاف' : 'Suspend'),
+          icon: const Icon(Icons.pause_circle_outline_rounded, size: 16),
+          label: Text(
+            isAr ? 'إيقاف' : 'Suspend',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
         ),
-        ElevatedButton(
+        ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.coral,
             foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
           onPressed: _submitting
               ? null
               : () => _submitDecision(ProviderApprovalStatus.rejected),
-          child: Text(isAr ? 'رفض' : 'Reject'),
+          icon: const Icon(Icons.cancel_outlined, size: 16),
+          label: Text(
+            isAr ? 'رفض' : 'Reject',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
         ),
-        ElevatedButton(
+        ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.teal,
+            backgroundColor: AdminThemeTokens.saudiEmerald,
             foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
           onPressed: _submitting
               ? null
               : () => _submitDecision(ProviderApprovalStatus.approved),
-          child: Text(isAr ? 'اعتماد المزود' : 'Approve'),
+          icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
+          label: Text(
+            isAr ? 'اعتماد المزود' : 'Approve',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
         ),
       ],
     );
@@ -1908,8 +2074,12 @@ class _WorkRequestModerationDialogState
                     if (isDisputed)
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.navy,
-                          foregroundColor: Colors.white,
+                          backgroundColor: t.isDark
+                              ? AdminThemeTokens.warmGold
+                              : AdminThemeTokens.deepNavy,
+                          foregroundColor: t.isDark
+                              ? AdminThemeTokens.deepNavy
+                              : Colors.white,
                         ),
                         onPressed: _submitting
                             ? null
@@ -1923,6 +2093,7 @@ class _WorkRequestModerationDialogState
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.coral,
+                          side: const BorderSide(color: AppColors.coral),
                         ),
                         onPressed: _submitting
                             ? null
@@ -1949,6 +2120,7 @@ class _WorkRequestModerationDialogState
       ),
       actions: [
         TextButton(
+          style: TextButton.styleFrom(foregroundColor: t.textSecondary),
           onPressed: _submitting ? null : () => Navigator.of(context).pop(),
           child: Text(isAr ? 'إغلاق' : 'Close'),
         ),

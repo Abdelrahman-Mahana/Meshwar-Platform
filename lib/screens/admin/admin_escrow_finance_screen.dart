@@ -571,11 +571,45 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                   runSpacing: 6,
                   children: [
                     for (final st in statusChips)
-                      ChoiceChip(
-                        label: Text(isAr ? st.$2 : st.$3),
-                        selected: _statusFilter == st.$1,
-                        onSelected: (_) =>
-                            setState(() => _statusFilter = st.$1),
+                      Builder(
+                        builder: (_) {
+                          final isSelected = _statusFilter == st.$1;
+                          return ChoiceChip(
+                            label: Text(isAr ? st.$2 : st.$3),
+                            selected: isSelected,
+                            selectedColor: t.isDark
+                                ? AdminThemeTokens.warmGold
+                                : AdminThemeTokens.deepNavy,
+                            backgroundColor:
+                                t.isDark ? t.surfaceAlt : Colors.white,
+                            checkmarkColor: t.isDark
+                                ? AdminThemeTokens.deepNavy
+                                : AdminThemeTokens.warmGold,
+                            side: BorderSide(
+                              color: isSelected
+                                  ? (t.isDark
+                                      ? AdminThemeTokens.warmGold
+                                      : AdminThemeTokens.deepNavy)
+                                  : t.border,
+                            ),
+                            labelStyle: TextStyle(
+                              color: isSelected
+                                  ? (t.isDark
+                                      ? AdminThemeTokens.deepNavy
+                                      : Colors.white)
+                                  : t.textPrimary,
+                              fontWeight: isSelected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            onSelected: (_) =>
+                                setState(() => _statusFilter = st.$1),
+                          );
+                        },
                       ),
                   ],
                 ),
@@ -744,11 +778,21 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                                   ),
                                 ),
                               OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: t.textPrimary,
+                                  side: BorderSide(color: t.border),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
                                 onPressed: () =>
                                     _openEscrowActionModal(context, item, isAr),
                                 child: Text(
                                   isAr ? 'حسم / إدارة' : 'Manage',
-                                  style: const TextStyle(fontSize: 12),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
@@ -853,6 +897,13 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                             children: [
                               if (hasReceiptImg)
                                 OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: t.textPrimary,
+                                    side: BorderSide(color: t.border),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
                                   icon: const Icon(
                                     Icons.receipt_long_rounded,
                                     size: 15,
@@ -868,13 +919,23 @@ class _AdminEscrowFinanceScreenState extends State<AdminEscrowFinanceScreen> {
                                   ),
                                   label: Text(
                                     isAr ? 'الفاتورة' : 'Receipt',
-                                    style: const TextStyle(fontSize: 11.5),
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.navy,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: t.isDark
+                                      ? AdminThemeTokens.warmGold
+                                      : AdminThemeTokens.deepNavy,
+                                  foregroundColor: t.isDark
+                                      ? AdminThemeTokens.deepNavy
+                                      : Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
                                 ),
                                 onPressed: () =>
                                     _openEscrowActionModal(context, item, isAr),

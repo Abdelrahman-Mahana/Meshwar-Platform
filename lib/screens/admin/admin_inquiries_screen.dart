@@ -774,14 +774,45 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                           ('contacted', 'تم التواصل ($contactedCount)', 'Contacted ($contactedCount)'),
                           ('archived', 'مؤرشف ($archivedCount)', 'Archived ($archivedCount)'),
                         ])
-                          ChoiceChip(
-                            label: Text(
-                              isAr ? st.$2 : st.$3,
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                            selected: _statusFilter == st.$1,
-                            onSelected: (_) =>
-                                setState(() => _statusFilter = st.$1),
+                          Builder(
+                            builder: (_) {
+                              final isSelected = _statusFilter == st.$1;
+                              return ChoiceChip(
+                                label: Text(isAr ? st.$2 : st.$3),
+                                selected: isSelected,
+                                selectedColor: t.isDark
+                                    ? AdminThemeTokens.warmGold
+                                    : AdminThemeTokens.deepNavy,
+                                backgroundColor:
+                                    t.isDark ? t.surfaceAlt : Colors.white,
+                                checkmarkColor: t.isDark
+                                    ? AdminThemeTokens.deepNavy
+                                    : AdminThemeTokens.warmGold,
+                                side: BorderSide(
+                                  color: isSelected
+                                      ? (t.isDark
+                                          ? AdminThemeTokens.warmGold
+                                          : AdminThemeTokens.deepNavy)
+                                      : t.border,
+                                ),
+                                labelStyle: TextStyle(
+                                  color: isSelected
+                                      ? (t.isDark
+                                          ? AdminThemeTokens.deepNavy
+                                          : Colors.white)
+                                      : t.textPrimary,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                onSelected: (_) =>
+                                    setState(() => _statusFilter = st.$1),
+                              );
+                            },
                           ),
                       ],
                     );

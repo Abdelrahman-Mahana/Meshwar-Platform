@@ -598,10 +598,45 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                           ('payments', 'المدفوعات', 'Payments'),
                           ('infra', 'البنية التحتية', 'Infra'),
                         ])
-                          ChoiceChip(
-                            label: Text(isAr ? cat.$2 : cat.$3),
-                            selected: _flagCategory == cat.$1,
-                            onSelected: (_) => setState(() => _flagCategory = cat.$1),
+                          Builder(
+                            builder: (_) {
+                              final isSelected = _flagCategory == cat.$1;
+                              return ChoiceChip(
+                                label: Text(isAr ? cat.$2 : cat.$3),
+                                selected: isSelected,
+                                selectedColor: t.isDark
+                                    ? AdminThemeTokens.warmGold
+                                    : AdminThemeTokens.deepNavy,
+                                backgroundColor:
+                                    t.isDark ? t.surfaceAlt : Colors.white,
+                                checkmarkColor: t.isDark
+                                    ? AdminThemeTokens.deepNavy
+                                    : AdminThemeTokens.warmGold,
+                                side: BorderSide(
+                                  color: isSelected
+                                      ? (t.isDark
+                                          ? AdminThemeTokens.warmGold
+                                          : AdminThemeTokens.deepNavy)
+                                      : t.border,
+                                ),
+                                labelStyle: TextStyle(
+                                  color: isSelected
+                                      ? (t.isDark
+                                          ? AdminThemeTokens.deepNavy
+                                          : Colors.white)
+                                      : t.textPrimary,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                onSelected: (_) =>
+                                    setState(() => _flagCategory = cat.$1),
+                              );
+                            },
                           ),
                       ],
                     ),
@@ -731,19 +766,42 @@ class _AdminDevOpsSreScreenState extends State<AdminDevOpsSreScreen> {
                   runSpacing: 8,
                   children: [
                     ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: t.isDark
+                            ? AdminThemeTokens.warmGold
+                            : AdminThemeTokens.deepNavy,
+                        foregroundColor: t.isDark
+                            ? AdminThemeTokens.deepNavy
+                            : Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
                       icon: const Icon(Icons.download_rounded, size: 17),
                       label: Text(isAr ? 'تصدير JSON' : 'Export JSON'),
                       onPressed: () => _openConfigExportModal(context, admin, isAr),
                     ),
                     OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: t.textPrimary,
+                        side: BorderSide(color: t.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
                       icon: const Icon(Icons.upload_file_rounded, size: 17),
                       label: Text(isAr ? 'استيراد JSON' : 'Import JSON'),
                       onPressed: () => _openConfigImportModal(context, admin, isAr),
                     ),
                     OutlinedButton.icon(
                       key: const ValueKey('devops_reset_defaults_btn'),
-                      style: OutlinedButton.styleFrom(foregroundColor: AppColors.coral),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.coral,
+                        side: const BorderSide(color: AppColors.coral),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
                       icon: const Icon(Icons.restore_rounded, size: 17),
                       label: Text(isAr ? 'استعادة الافتراضي' : 'Reset Defaults'),
                       onPressed: () async {

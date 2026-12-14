@@ -1144,30 +1144,71 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     for (final sev in ['info', 'warning', 'urgent'])
-                      ChoiceChip(
-                        label: Text(_severityLabel(sev, isAr)),
-                        selected: normSeverity == sev,
-                        onSelected: (_) {
-                          admin.updateBroadcastBanner(
-                            banner.copyWith(
-                              severity:
-                                  AdminBroadcastBanner.normalizeSeverity(sev),
-                              messageAr: _bannerArCtrl.text.trim(),
-                              messageEn: _bannerEnCtrl.text.trim(),
+                      Builder(
+                        builder: (_) {
+                          final isSelected = normSeverity == sev;
+                          return ChoiceChip(
+                            label: Text(_severityLabel(sev, isAr)),
+                            selected: isSelected,
+                            selectedColor: t.isDark
+                                ? AdminThemeTokens.warmGold
+                                : AdminThemeTokens.deepNavy,
+                            backgroundColor:
+                                t.isDark ? t.surfaceAlt : Colors.white,
+                            checkmarkColor: t.isDark
+                                ? AdminThemeTokens.deepNavy
+                                : AdminThemeTokens.warmGold,
+                            side: BorderSide(
+                              color: isSelected
+                                  ? (t.isDark
+                                      ? AdminThemeTokens.warmGold
+                                      : AdminThemeTokens.deepNavy)
+                                  : t.border,
                             ),
-                          );
-                          _showFeedback(
-                            context,
-                            isAr
-                                ? 'تم تحديث مستوى الإعلان إلى: ${_severityLabel(sev, true)}'
-                                : 'Banner severity set to ${sev.toUpperCase()}',
+                            labelStyle: TextStyle(
+                              color: isSelected
+                                  ? (t.isDark
+                                      ? AdminThemeTokens.deepNavy
+                                      : Colors.white)
+                                  : t.textPrimary,
+                              fontWeight: isSelected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            onSelected: (_) {
+                              admin.updateBroadcastBanner(
+                                banner.copyWith(
+                                  severity:
+                                      AdminBroadcastBanner.normalizeSeverity(sev),
+                                  messageAr: _bannerArCtrl.text.trim(),
+                                  messageEn: _bannerEnCtrl.text.trim(),
+                                ),
+                              );
+                              _showFeedback(
+                                context,
+                                isAr
+                                    ? 'تم تحديث مستوى الإعلان إلى: ${_severityLabel(sev, true)}'
+                                    : 'Banner severity set to ${sev.toUpperCase()}',
+                              );
+                            },
                           );
                         },
                       ),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.navy,
-                        foregroundColor: Colors.white,
+                        backgroundColor: t.isDark
+                            ? AdminThemeTokens.warmGold
+                            : AdminThemeTokens.deepNavy,
+                        foregroundColor: t.isDark
+                            ? AdminThemeTokens.deepNavy
+                            : Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       icon: const Icon(Icons.campaign_rounded, size: 17),
                       label: Text(isAr ? 'بث وتحديث النص' : 'Push Banner'),

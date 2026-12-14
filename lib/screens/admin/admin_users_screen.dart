@@ -336,15 +336,48 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                           ('drivers', 'السائقون', 'Drivers'),
                           ('passengers', 'الركاب', 'Passengers'),
                         ])
-                          ChoiceChip(
-                            label: Text(
-                              isAr ? item.$2 : item.$3,
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                            selected: audience == item.$1,
-                            onSelected: sending
-                                ? null
-                                : (_) => setDialogState(() => audience = item.$1),
+                          Builder(
+                            builder: (_) {
+                              final isSelected = audience == item.$1;
+                              return ChoiceChip(
+                                label: Text(isAr ? item.$2 : item.$3),
+                                selected: isSelected,
+                                selectedColor: t.isDark
+                                    ? AdminThemeTokens.warmGold
+                                    : AdminThemeTokens.deepNavy,
+                                backgroundColor:
+                                    t.isDark ? t.surfaceAlt : Colors.white,
+                                checkmarkColor: t.isDark
+                                    ? AdminThemeTokens.deepNavy
+                                    : AdminThemeTokens.warmGold,
+                                side: BorderSide(
+                                  color: isSelected
+                                      ? (t.isDark
+                                          ? AdminThemeTokens.warmGold
+                                          : AdminThemeTokens.deepNavy)
+                                      : t.border,
+                                ),
+                                labelStyle: TextStyle(
+                                  color: isSelected
+                                      ? (t.isDark
+                                          ? AdminThemeTokens.deepNavy
+                                          : Colors.white)
+                                      : t.textPrimary,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                onSelected: sending
+                                    ? null
+                                    : (_) => setDialogState(
+                                          () => audience = item.$1,
+                                        ),
+                              );
+                            },
                           ),
                       ],
                     ),
@@ -804,17 +837,45 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     for (final f in filterItems)
-                      ChoiceChip(
-                        label: Text(
-                          isAr ? f.$2 : f.$3,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        selected: _selectedFilter == f.$1,
-                        onSelected: (_) =>
-                            setState(() => _selectedFilter = f.$1),
+                      Builder(
+                        builder: (_) {
+                          final isSelected = _selectedFilter == f.$1;
+                          return ChoiceChip(
+                            label: Text(isAr ? f.$2 : f.$3),
+                            selected: isSelected,
+                            selectedColor: t.isDark
+                                ? AdminThemeTokens.warmGold
+                                : AdminThemeTokens.deepNavy,
+                            backgroundColor:
+                                t.isDark ? t.surfaceAlt : Colors.white,
+                            checkmarkColor: t.isDark
+                                ? AdminThemeTokens.deepNavy
+                                : AdminThemeTokens.warmGold,
+                            side: BorderSide(
+                              color: isSelected
+                                  ? (t.isDark
+                                      ? AdminThemeTokens.warmGold
+                                      : AdminThemeTokens.deepNavy)
+                                  : t.border,
+                            ),
+                            labelStyle: TextStyle(
+                              color: isSelected
+                                  ? (t.isDark
+                                      ? AdminThemeTokens.deepNavy
+                                      : Colors.white)
+                                  : t.textPrimary,
+                              fontWeight: isSelected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            onSelected: (_) =>
+                                setState(() => _selectedFilter = f.$1),
+                          );
+                        },
                       ),
                   ],
                 ),
@@ -2059,7 +2120,20 @@ class _UserControlModalState extends State<_UserControlModal>
                     for (final city in _kSaudiCities)
                       ActionChip(
                         visualDensity: VisualDensity.compact,
-                        label: Text(city, style: const TextStyle(fontSize: 11)),
+                        backgroundColor:
+                            t.isDark ? t.surfaceAlt : Colors.white,
+                        side: BorderSide(color: t.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        label: Text(
+                          city,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: t.textPrimary,
+                          ),
+                        ),
                         onPressed: () =>
                             setState(() => _cityCtrl.text = city),
                       ),
@@ -2765,43 +2839,57 @@ class _UserControlModalState extends State<_UserControlModal>
             spacing: 8,
             runSpacing: 8,
             children: [
-              ChoiceChip(
-                avatar: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                label: Text(
-                  isAr ? 'رسالة داخل التطبيق' : 'In-App Message',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                  ),
+              for (final ch in [
+                (0, Icons.chat_bubble_outline_rounded, isAr ? 'رسالة داخل التطبيق' : 'In-App Message'),
+                (1, Icons.notifications_active_outlined, isAr ? 'إشعار فوري' : 'Push Notification'),
+                (2, Icons.mail_outline_rounded, isAr ? 'بريد إلكتروني' : 'Direct Email'),
+              ])
+                Builder(
+                  builder: (_) {
+                    final isSelected = _commChannel == ch.$1;
+                    return ChoiceChip(
+                      avatar: Icon(
+                        ch.$2,
+                        size: 16,
+                        color: isSelected
+                            ? (t.isDark
+                                ? AdminThemeTokens.deepNavy
+                                : AdminThemeTokens.warmGold)
+                            : t.textSecondary,
+                      ),
+                      label: Text(ch.$3),
+                      selected: isSelected,
+                      selectedColor: t.isDark
+                          ? AdminThemeTokens.warmGold
+                          : AdminThemeTokens.deepNavy,
+                      backgroundColor: t.isDark ? t.surfaceAlt : Colors.white,
+                      checkmarkColor: t.isDark
+                          ? AdminThemeTokens.deepNavy
+                          : AdminThemeTokens.warmGold,
+                      side: BorderSide(
+                        color: isSelected
+                            ? (t.isDark
+                                ? AdminThemeTokens.warmGold
+                                : AdminThemeTokens.deepNavy)
+                            : t.border,
+                      ),
+                      labelStyle: TextStyle(
+                        color: isSelected
+                            ? (t.isDark
+                                ? AdminThemeTokens.deepNavy
+                                : Colors.white)
+                            : t.textPrimary,
+                        fontWeight:
+                            isSelected ? FontWeight.w800 : FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      onSelected: (_) => setState(() => _commChannel = ch.$1),
+                    );
+                  },
                 ),
-                selected: _commChannel == 0,
-                onSelected: (_) => setState(() => _commChannel = 0),
-              ),
-              ChoiceChip(
-                avatar:
-                    const Icon(Icons.notifications_active_outlined, size: 16),
-                label: Text(
-                  isAr ? 'إشعار فوري' : 'Push Notification',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                  ),
-                ),
-                selected: _commChannel == 1,
-                onSelected: (_) => setState(() => _commChannel = 1),
-              ),
-              ChoiceChip(
-                avatar: const Icon(Icons.mail_outline_rounded, size: 16),
-                label: Text(
-                  isAr ? 'بريد إلكتروني' : 'Direct Email',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                  ),
-                ),
-                selected: _commChannel == 2,
-                onSelected: (_) => setState(() => _commChannel = 2),
-              ),
             ],
           ),
           const SizedBox(height: 14),

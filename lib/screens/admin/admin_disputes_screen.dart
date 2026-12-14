@@ -151,11 +151,45 @@ class _AdminDisputesScreenState extends State<AdminDisputesScreen> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     for (final s in statusFilters)
-                      ChoiceChip(
-                        label: Text(isAr ? s.$2 : s.$3),
-                        selected: _selectedStatus == s.$1,
-                        onSelected: (_) =>
-                            setState(() => _selectedStatus = s.$1),
+                      Builder(
+                        builder: (_) {
+                          final isSelected = _selectedStatus == s.$1;
+                          return ChoiceChip(
+                            label: Text(isAr ? s.$2 : s.$3),
+                            selected: isSelected,
+                            selectedColor: t.isDark
+                                ? AdminThemeTokens.warmGold
+                                : AdminThemeTokens.deepNavy,
+                            backgroundColor:
+                                t.isDark ? t.surfaceAlt : Colors.white,
+                            checkmarkColor: t.isDark
+                                ? AdminThemeTokens.deepNavy
+                                : AdminThemeTokens.warmGold,
+                            side: BorderSide(
+                              color: isSelected
+                                  ? (t.isDark
+                                      ? AdminThemeTokens.warmGold
+                                      : AdminThemeTokens.deepNavy)
+                                  : t.border,
+                            ),
+                            labelStyle: TextStyle(
+                              color: isSelected
+                                  ? (t.isDark
+                                      ? AdminThemeTokens.deepNavy
+                                      : Colors.white)
+                                  : t.textPrimary,
+                              fontWeight: isSelected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            onSelected: (_) =>
+                                setState(() => _selectedStatus = s.$1),
+                          );
+                        },
                       ),
                   ],
                 ),
@@ -637,6 +671,32 @@ class _DisputeDetailModalState extends State<_DisputeDetailModal> {
                   return ChoiceChip(
                     label: Text(isAr ? decision.$1 : decision.$2),
                     selected: isSel,
+                    selectedColor: t.isDark
+                        ? AdminThemeTokens.warmGold
+                        : AdminThemeTokens.deepNavy,
+                    backgroundColor: t.isDark ? t.surfaceAlt : Colors.white,
+                    checkmarkColor: t.isDark
+                        ? AdminThemeTokens.deepNavy
+                        : AdminThemeTokens.warmGold,
+                    side: BorderSide(
+                      color: isSel
+                          ? (t.isDark
+                              ? AdminThemeTokens.warmGold
+                              : AdminThemeTokens.deepNavy)
+                          : t.border,
+                    ),
+                    labelStyle: TextStyle(
+                      color: isSel
+                          ? (t.isDark
+                              ? AdminThemeTokens.deepNavy
+                              : Colors.white)
+                          : t.textPrimary,
+                      fontWeight: isSel ? FontWeight.w800 : FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     onSelected: (_) =>
                         setState(() => _selectedDecision = decision.$1),
                   );

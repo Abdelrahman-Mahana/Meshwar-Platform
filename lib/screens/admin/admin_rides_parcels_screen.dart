@@ -861,10 +861,20 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: t.textPrimary,
+                      side: BorderSide(color: t.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                     onPressed: () => _showRideDetail(context, ride, isAr),
                     child: Text(
                       isAr ? 'تعديل' : 'Override',
-                      style: const TextStyle(fontSize: 12),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -1415,6 +1425,13 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: t.textPrimary,
+                    side: BorderSide(color: t.border),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
                   onPressed: () {
                     final next = ad.status == BoardAdStatus.active
                         ? BoardAdStatus.expired
@@ -1747,10 +1764,20 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                   ),
                 if (actionLabel != null && onAction != null)
                   OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: t.textPrimary,
+                      side: BorderSide(color: t.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                     onPressed: onAction,
                     child: Text(
                       actionLabel,
-                      style: const TextStyle(fontSize: 11),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
               ],
@@ -1814,15 +1841,21 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: isSel ? AppColors.navy : Colors.transparent,
+          color: isSel
+              ? (t.isDark
+                  ? AdminThemeTokens.warmGold
+                  : AdminThemeTokens.deepNavy)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Text(
           title,
           style: TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: isSel ? Colors.white : t.textPrimary,
+            fontWeight: isSel ? FontWeight.w800 : FontWeight.w600,
+            color: isSel
+                ? (t.isDark ? AdminThemeTokens.deepNavy : Colors.white)
+                : t.textPrimary,
           ),
         ),
       ),
