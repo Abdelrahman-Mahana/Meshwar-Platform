@@ -230,7 +230,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                                   ? 'المتبقي ${liveRide.remainingSeats} مقاعد متاحة${liveRide.acceptsParcels ? " · توصيل الطرود: ${liveRide.parcelPrice} ر.س" : ""}'
                                   : '${liveRide.remainingSeats} seats left${liveRide.acceptsParcels ? " · Parcels: ${liveRide.parcelPrice} SAR" : ""}',
                               style: AppTypography.bodySmall(
-                                color: AppColors.textSecondary,
+                                color: context.mwTextSecondary,
                               ).copyWith(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -251,7 +251,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                                   ? 'الدفع نقداً أو بتحويل مباشر مع المسافر · إلغاء مجاني قبل الموعد'
                                   : 'Cash or direct transfer on handover · Free cancellation prior to departure',
                               style: AppTypography.bodySmall(
-                                color: AppColors.textSecondary,
+                                color: context.mwTextSecondary,
                               ).copyWith(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
@@ -507,7 +507,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.bodySmall(
-                          color: AppColors.textSecondary,
+                          color: context.mwTextSecondary,
                         ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
                       ),
                     ],
@@ -588,7 +588,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.sand,
+                color: context.mwCardAlt,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: context.mwBorder),
               ),
@@ -1053,7 +1053,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   style: TextStyle(
                     fontSize: 11,
                     color:
-                        isOccupied ? AppColors.textSecondary : AppColors.teal,
+                        isOccupied ? context.mwTextSecondary : AppColors.teal,
                     fontWeight:
                         isOccupied ? FontWeight.w500 : FontWeight.w700,
                     fontFamily: 'Cairo',

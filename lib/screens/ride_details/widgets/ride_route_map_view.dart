@@ -1168,7 +1168,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                 ),
                                 child: Text(
                                   roleTag,
-                                  style: AppTypography.tileCaption(color: isHighlighted ? context.mwTealInk : context.mwTextSecondary),
+                                  style: AppTypography.tileCaption(color: context.mwTextSecondary),
                                 ),
                               ),
                           ],
@@ -1671,7 +1671,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
             ),
             Text(
               '${bidiIsolate(widget.ride.fromCity)} ↔ ${bidiIsolate(widget.ride.toCity)}',
-              style: AppTypography.tileCaption(color: AppColors.textSecondary),
+              style: AppTypography.tileCaption(color: context.mwTextSecondary),
             ),
           ],
         ),
@@ -1754,7 +1754,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
                           child: Center(
                             child: Text(
                               isAr ? 'منظور الراكب' : 'Passenger View',
-                              style: AppTypography.bodySmall(color: _currentPerspective == RoutePerspective.passenger ? context.mwText : AppColors.textSecondary),
+                              style: AppTypography.bodySmall(color: _currentPerspective == RoutePerspective.passenger ? context.mwText : context.mwTextSecondary),
                             ),
                           ),
                         ),
@@ -1772,7 +1772,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
                           child: Center(
                             child: Text(
                               isAr ? 'منظور السائق' : 'Driver View',
-                              style: AppTypography.bodySmall(color: _currentPerspective == RoutePerspective.driver ? context.mwText : AppColors.textSecondary),
+                              style: AppTypography.bodySmall(color: _currentPerspective == RoutePerspective.driver ? context.mwText : context.mwTextSecondary),
                             ),
                           ),
                         ),
