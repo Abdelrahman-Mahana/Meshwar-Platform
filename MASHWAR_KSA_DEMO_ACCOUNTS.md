@@ -11,14 +11,14 @@
 
 | # | البريد الإلكتروني (Email) | كلمة المرور (Password) | الاسم (Display Name) | الدور / الشخصية (Role / Persona) | المدينة (City) | الجوال (Phone) | الهوية الوطنية (National ID) | الرصيد (SAR) | حالة المزود / الصلاحيات |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `admin@mashwar.sa` | `MashwarAdmin@2026` | عبدالرحمن القحطاني | مشرف عام / مركز القيادة — Super Admin / Command Center | الرياض | `+966500001000` | `1011223344` | `0.00` | `{ admin: true, role: 'superAdmin' }` |
-| 2 | `fahad.driver@mashwar.sa` | `Mashwar@2026` | فهد العتيبي | كابتن بين المدن ومزود معتمد — Approved Provider & Verified Intercity Captain (تويوتا كامري 2025 أبيض) | الرياض | `+966501112233` | `1045892311` | `1,450.00` | `approved` / `approved` |
-| 3 | `saud.supplier@mashwar.sa` | `Mashwar@2026` | سعود الدوسري | أخصائي توريد المواقع الإنشائية — Approved Provider & Worksite Supply Specialist (فورد رينجر 2025) | الرياض | `+966552223344` | `1078234512` | `2,180.00` | `approved` / `approved` |
-| 4 | `noura.traveler@mashwar.sa` | `Mashwar@2026` | نورة الشمري | كابتن رحلات سيدات وطلب توثيق معلق — Ladies-Only Captain & Pending Provider KYC (هيونداي سوناتا 2024 لؤلؤي) | جدة | `+966543334455` | `1092345613` | `420.00` | `pending` / `underReview` |
-| 5 | `khalid.requester@mashwar.sa` | `Mashwar@2026` | م. خالد الحربي | عميل نشط ومدير مشاريع — Active Customer / Project Manager Requester | الرياض | `+966534445566` | `1034567814` | `650.00` | مستخدم موثق + ملف أعمال وموقعان محفوظان |
-| 6 | `sara.passenger@mashwar.sa` | `Mashwar@2026` | سارة الغامدي | راكبة رحلات سيدات ومرسلة طرود — Active Ladies-Only Passenger & Parcel Sender | جدة | `+966565556677` | `1065678915` | `310.00` | مستخدمة موثقة (`ladiesOnlyPreference: true`) |
-| 7 | `omar.contractor@mashwar.sa` | `Mashwar@2026` | عمر الزهراني | مقاول وطالب توريدات صناعية — Contractor / Bulk Worksite Supply Requester | الدمام | `+966596667788` | `1086789016` | `920.00` | مستخدم موثق + ملف أعمال وموقع الجبيل الصناعية |
-| 8 | `tariq.new@mashwar.sa` | `Mashwar@2026` | طارق السبيعي | مستخدم جديد تماماً (صفحة بيضاء) — Fresh Clean-Slate Saudi User | الرياض | `+966507778899` | `1027890117` | `0.00` | حساب جديد بدون أي طلبات أو رحلات أو محادثات أو إشعارات |
+| 1 | `admin@mashwar.sa` | `set MASHWAR_SEED_KSA_PASSWORD_ADMIN` | عبدالرحمن القحطاني | مشرف عام / مركز القيادة — Super Admin / Command Center | الرياض | `+966500001000` | `1011223344` | `0.00` | `{ admin: true, role: 'superAdmin' }` |
+| 2 | `fahad.driver@mashwar.sa` | `set MASHWAR_SEED_KSA_PASSWORD_FAHAD` | فهد العتيبي | كابتن بين المدن ومزود معتمد — Approved Provider & Verified Intercity Captain (تويوتا كامري 2025 أبيض) | الرياض | `+966501112233` | `1045892311` | `1,450.00` | `approved` / `approved` |
+| 3 | `saud.supplier@mashwar.sa` | `set MASHWAR_SEED_KSA_PASSWORD_SAUD` | سعود الدوسري | أخصائي توريد المواقع الإنشائية — Approved Provider & Worksite Supply Specialist (فورد رينجر 2025) | الرياض | `+966552223344` | `1078234512` | `2,180.00` | `approved` / `approved` |
+| 4 | `noura.traveler@mashwar.sa` | `set MASHWAR_SEED_KSA_PASSWORD_NOURA` | نورة الشمري | كابتن رحلات سيدات وطلب توثيق معلق — Ladies-Only Captain & Pending Provider KYC (هيونداي سوناتا 2024 لؤلؤي) | جدة | `+966543334455` | `1092345613` | `420.00` | `pending` / `underReview` |
+| 5 | `khalid.requester@mashwar.sa` | `set MASHWAR_SEED_KSA_PASSWORD_KHALID` | م. خالد الحربي | عميل نشط ومدير مشاريع — Active Customer / Project Manager Requester | الرياض | `+966534445566` | `1034567814` | `650.00` | مستخدم موثق + ملف أعمال وموقعان محفوظان |
+| 6 | `sara.passenger@mashwar.sa` | `set MASHWAR_SEED_KSA_PASSWORD_SARA` | سارة الغامدي | راكبة رحلات سيدات ومرسلة طرود — Active Ladies-Only Passenger & Parcel Sender | جدة | `+966565556677` | `1065678915` | `310.00` | مستخدمة موثقة (`ladiesOnlyPreference: true`) |
+| 7 | `omar.contractor@mashwar.sa` | `set MASHWAR_SEED_KSA_PASSWORD_OMAR` | عمر الزهراني | مقاول وطالب توريدات صناعية — Contractor / Bulk Worksite Supply Requester | الدمام | `+966596667788` | `1086789016` | `920.00` | مستخدم موثق + ملف أعمال وموقع الجبيل الصناعية |
+| 8 | `tariq.new@mashwar.sa` | `set MASHWAR_SEED_KSA_PASSWORD_TARIQ` | طارق السبيعي | مستخدم جديد تماماً (صفحة بيضاء) — Fresh Clean-Slate Saudi User | الرياض | `+966507778899` | `1027890117` | `0.00` | حساب جديد بدون أي طلبات أو رحلات أو محادثات أو إشعارات |
 
 ---
 

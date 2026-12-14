@@ -65,12 +65,33 @@ const HANDOVER_CODES = Object.freeze({
   demo_ma_wr_08_deliv_pend: 'T5K9B3',
 });
 
+/**
+ * Demo account passwords are never committed to the repository.
+ *
+ * Every account spec names the environment variable that carries its password
+ * (`passwordEnv`). Set the variable before running the seeder (see .env.example).
+ * The seeder refuses to create or update a user when its variable is missing, so a
+ * password can never fall back to a value published in this repo.
+ */
+function resolveSeedPassword(spec) {
+  const name = spec.passwordEnv;
+  const value = name ? process.env[name] : undefined;
+  if (!value || value.trim().length < 12) {
+    throw new Error(
+      `Missing or too short ${name || 'password environment variable'} for '${spec.email}'. ` +
+        'Demo account passwords are not committed: export the variable (12+ characters) ' +
+        'before creating or updating this account. See .env.example.',
+    );
+  }
+  return value.trim();
+}
+
 const ACCOUNT_SPECS = Object.freeze([
   {
     key: 'requester',
     label: 'Account 1 — Requester / Customer',
     email: 'requester.demo@mashwar.qa',
-    password: 'Mashwar@2026',
+    passwordEnv: 'MASHWAR_SEED_QA_PASSWORD_REQUESTER',
     displayName: 'م. خالد الكواري',
     customClaims: {},
   },
@@ -78,7 +99,7 @@ const ACCOUNT_SPECS = Object.freeze([
     key: 'provider',
     label: 'Account 2 — Approved Provider & Verified Captain',
     email: 'provider.demo@mashwar.qa',
-    password: 'Mashwar@2026',
+    passwordEnv: 'MASHWAR_SEED_QA_PASSWORD_PROVIDER',
     displayName: 'حمد المري',
     customClaims: {},
   },
@@ -86,7 +107,7 @@ const ACCOUNT_SPECS = Object.freeze([
     key: 'traveler',
     label: 'Account 3 — Ladies-Only Traveler & Pending Provider',
     email: 'traveler.demo@mashwar.qa',
-    password: 'Mashwar@2026',
+    passwordEnv: 'MASHWAR_SEED_QA_PASSWORD_TRAVELER',
     displayName: 'نورة العطية',
     customClaims: {},
   },
@@ -94,7 +115,7 @@ const ACCOUNT_SPECS = Object.freeze([
     key: 'fresh',
     label: 'Account 4 — Fresh Clean-Slate Comparison Account',
     email: 'fresh.demo@mashwar.qa',
-    password: 'Mashwar@2026',
+    passwordEnv: 'MASHWAR_SEED_QA_PASSWORD_FRESH',
     displayName: 'طارق السليطي',
     customClaims: {},
   },
@@ -102,7 +123,7 @@ const ACCOUNT_SPECS = Object.freeze([
     key: 'admin',
     label: 'Account 5 — Super Admin / Command Center',
     email: 'admin.demo@mashwar.qa',
-    password: 'MashwarAdmin@2026',
+    passwordEnv: 'MASHWAR_SEED_QA_PASSWORD_ADMIN',
     displayName: 'إدارة عمليات مشوار',
     customClaims: { admin: true, role: 'superAdmin' },
   },
@@ -305,7 +326,7 @@ async function provisionOrVerifyAccounts({ identityClient, projectId, verifyOnly
         `/v1/projects/${projectId}/accounts`,
         {
           email: spec.email,
-          password: spec.password,
+          password: resolveSeedPassword(spec),
           displayName: spec.displayName,
           emailVerified: true,
         },
@@ -327,7 +348,7 @@ async function provisionOrVerifyAccounts({ identityClient, projectId, verifyOnly
         {
           localId: user.localId,
           email: spec.email,
-          password: spec.password,
+          password: resolveSeedPassword(spec),
           displayName: spec.displayName,
           emailVerified: true,
           customAttributes: JSON.stringify(spec.customClaims),

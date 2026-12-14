@@ -61,12 +61,33 @@ const HANDOVER_CODES = Object.freeze({
   ksa_wr_08_deliv_pend: 'T5K9B3',
 });
 
+/**
+ * Demo account passwords are never committed to the repository.
+ *
+ * Every account spec names the environment variable that carries its password
+ * (`passwordEnv`). Set the variable before running the seeder (see .env.example).
+ * The seeder refuses to create or update a user when its variable is missing, so a
+ * password can never fall back to a value published in this repo.
+ */
+function resolveSeedPassword(spec) {
+  const name = spec.passwordEnv;
+  const value = name ? process.env[name] : undefined;
+  if (!value || value.trim().length < 12) {
+    throw new Error(
+      `Missing or too short ${name || 'password environment variable'} for '${spec.email}'. ` +
+        'Demo account passwords are not committed: export the variable (12+ characters) ' +
+        'before creating or updating this account. See .env.example.',
+    );
+  }
+  return value.trim();
+}
+
 const ACCOUNT_SPECS = Object.freeze([
   {
     key: 'admin',
     label: 'Account 1 — Super Admin / Command Center (الرياض)',
     email: 'admin@mashwar.sa',
-    password: 'MashwarAdmin@2026',
+    passwordEnv: 'MASHWAR_SEED_KSA_PASSWORD_ADMIN',
     displayName: 'عبدالرحمن القحطاني',
     customClaims: { admin: true, role: 'superAdmin' },
   },
@@ -74,7 +95,7 @@ const ACCOUNT_SPECS = Object.freeze([
     key: 'fahad',
     label: 'Account 2 — Approved Provider & Verified Intercity Captain (الرياض)',
     email: 'fahad.driver@mashwar.sa',
-    password: 'Mashwar@2026',
+    passwordEnv: 'MASHWAR_SEED_KSA_PASSWORD_FAHAD',
     displayName: 'فهد العتيبي',
     customClaims: {},
   },
@@ -82,7 +103,7 @@ const ACCOUNT_SPECS = Object.freeze([
     key: 'saud',
     label: 'Account 3 — Approved Provider & Worksite Supply Specialist (الرياض)',
     email: 'saud.supplier@mashwar.sa',
-    password: 'Mashwar@2026',
+    passwordEnv: 'MASHWAR_SEED_KSA_PASSWORD_SAUD',
     displayName: 'سعود الدوسري',
     customClaims: {},
   },
@@ -90,7 +111,7 @@ const ACCOUNT_SPECS = Object.freeze([
     key: 'noura',
     label: 'Account 4 — Ladies-Only Captain & Pending Provider KYC (جدة)',
     email: 'noura.traveler@mashwar.sa',
-    password: 'Mashwar@2026',
+    passwordEnv: 'MASHWAR_SEED_KSA_PASSWORD_NOURA',
     displayName: 'نورة الشمري',
     customClaims: {},
   },
@@ -98,7 +119,7 @@ const ACCOUNT_SPECS = Object.freeze([
     key: 'khalid',
     label: 'Account 5 — Active Customer / Project Manager Requester (الرياض)',
     email: 'khalid.requester@mashwar.sa',
-    password: 'Mashwar@2026',
+    passwordEnv: 'MASHWAR_SEED_KSA_PASSWORD_KHALID',
     displayName: 'م. خالد الحربي',
     customClaims: {},
   },
@@ -106,7 +127,7 @@ const ACCOUNT_SPECS = Object.freeze([
     key: 'sara',
     label: 'Account 6 — Active Ladies-Only Passenger & Parcel Sender (جدة)',
     email: 'sara.passenger@mashwar.sa',
-    password: 'Mashwar@2026',
+    passwordEnv: 'MASHWAR_SEED_KSA_PASSWORD_SARA',
     displayName: 'سارة الغامدي',
     customClaims: {},
   },
@@ -114,7 +135,7 @@ const ACCOUNT_SPECS = Object.freeze([
     key: 'omar',
     label: 'Account 7 — Contractor / Bulk Worksite Supply Requester (الدمام)',
     email: 'omar.contractor@mashwar.sa',
-    password: 'Mashwar@2026',
+    passwordEnv: 'MASHWAR_SEED_KSA_PASSWORD_OMAR',
     displayName: 'عمر الزهراني',
     customClaims: {},
   },
@@ -122,7 +143,7 @@ const ACCOUNT_SPECS = Object.freeze([
     key: 'tariq',
     label: 'Account 8 — Fresh Clean-Slate Saudi User (الرياض)',
     email: 'tariq.new@mashwar.sa',
-    password: 'Mashwar@2026',
+    passwordEnv: 'MASHWAR_SEED_KSA_PASSWORD_TARIQ',
     displayName: 'طارق السبيعي',
     customClaims: {},
   },
@@ -392,7 +413,7 @@ async function provisionOrVerifyAccounts({ identityClient, projectId, verifyOnly
         `/v1/projects/${projectId}/accounts`,
         {
           email: spec.email,
-          password: spec.password,
+          password: resolveSeedPassword(spec),
           displayName: spec.displayName,
           emailVerified: true,
         },
@@ -414,7 +435,7 @@ async function provisionOrVerifyAccounts({ identityClient, projectId, verifyOnly
         {
           localId: user.localId,
           email: spec.email,
-          password: spec.password,
+          password: resolveSeedPassword(spec),
           displayName: spec.displayName,
           emailVerified: true,
           customAttributes: JSON.stringify(spec.customClaims),
