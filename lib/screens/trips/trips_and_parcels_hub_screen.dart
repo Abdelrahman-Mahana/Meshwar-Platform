@@ -24,6 +24,17 @@ import '../home/city_search_modal.dart';
 import '../parcel/send_parcel_screen.dart';
 import '../ride_details/ride_details_screen.dart';
 
+// Unified Explore Hub Executive Design Tokens
+const Color _kHubCanvasLight = Color(0xFFF4F7FB);
+const Color _kHubCanvasDark = Color(0xFF0A1626);
+const Color _kHubNavy = Color(0xFF0A2240);
+const Color _kHubGold = Color(0xFFF5A524);
+const Color _kHubSurfaceLight = Color(0xFFFFFFFF);
+const Color _kHubSurfaceDark = Color(0xFF13263E);
+const Color _kHubBorderLight = Color(0xFFDCE4EE);
+const Color _kHubBorderDark = Color(0xFF233B59);
+const Color _kHubEmerald = Color(0xFF0D9488);
+
 class TripsAndParcelsHubScreen extends StatefulWidget {
   const TripsAndParcelsHubScreen({
     super.key,
@@ -130,6 +141,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
   }
 
   void _openComposerSheet(BuildContext context, bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -139,10 +151,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(AppDimens.radiusBottomSheet),
+              decoration: BoxDecoration(
+                color: isDark ? _kHubSurfaceDark : _kHubSurfaceLight,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
                 ),
               ),
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -164,8 +176,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     const SizedBox(height: 16),
                     _ComposerOptionTile(
                       pillar: MashwarServicePillar.sharedTrips,
-                      accentColor: AppColors.navy,
-                      surfaceColor: AppColors.slateBg,
+                      accentColor: _kHubNavy,
+                      surfaceColor: _kHubCanvasLight,
                       title: isAr
                           ? 'مسافر ولديك مقاعد شاغرة (انشر رحلتك)'
                           : 'Traveling with Empty Seats (Publish Trip)',
@@ -185,8 +197,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     const SizedBox(height: 10),
                     _ComposerOptionTile(
                       pillar: MashwarServicePillar.sharedTrips,
-                      accentColor: AppColors.navy,
-                      surfaceColor: AppColors.slateBg,
+                      accentColor: _kHubNavy,
+                      surfaceColor: _kHubCanvasLight,
                       badgeIcon: Icons.person_pin_circle_outlined,
                       title: isAr
                           ? 'تبحث عن سفر لوجهة معينة (انشر طلب رحلة)'
@@ -210,8 +222,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     const SizedBox(height: 10),
                     _ComposerOptionTile(
                       pillar: MashwarServicePillar.routeParcels,
-                      accentColor: AppColors.navy,
-                      surfaceColor: AppColors.slateBg,
+                      accentColor: _kHubEmerald,
+                      surfaceColor: _kHubCanvasLight,
                       title: isAr
                           ? 'أرسل طرداً أو غرضاً على الطريق'
                           : 'Send a Parcel or Item Along the Route',
@@ -271,6 +283,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     final rides = context.watch<RidesProvider>();
     final board = context.watch<BoardProvider>();
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kHubCanvasDark : _kHubCanvasLight;
+    final surfaceBg = isDark ? _kHubSurfaceDark : _kHubSurfaceLight;
+    final borderColor = isDark ? _kHubBorderDark : _kHubBorderLight;
 
     final availableTrips = rides.filteredRides;
     final routeRequests = _filterBoardRequests(board.filteredAds);
@@ -281,21 +297,37 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     final hasRoute = activeFrom.isNotEmpty || activeTo.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: widget.embeddedInTab
           ? null
           : AppBar(
-              backgroundColor: Colors.white,
+              backgroundColor: surfaceBg,
               elevation: 0,
               surfaceTintColor: Colors.transparent,
-              leading: IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: AppColors.navy,
+              leadingWidth: 56,
+              leading: Center(
+                child: Material(
+                  color: canvasBg,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: borderColor),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => Navigator.of(context).pop(),
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: isDark ? Colors.white : _kHubNavy,
+                        size: 18,
+                      ),
+                    ),
+                  ),
                 ),
-                onPressed: () => Navigator.of(context).pop(),
               ),
-              titleSpacing: 0,
+              titleSpacing: 4,
               title: LayoutBuilder(
                 builder: (context, titleConstraints) {
                   final showPillarIcon = titleConstraints.maxWidth >= 110;
@@ -318,10 +350,11 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                               isAr ? 'الرحلات والطرود' : 'Trips & Parcels',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.title(color: AppColors.navy)
-                                  .copyWith(
+                              style: AppTypography.title(
+                                color: isDark ? Colors.white : _kHubNavy,
+                              ).copyWith(
                                 fontSize: 17.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                             if (showSubtitle)
@@ -334,7 +367,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                 style: AppTypography.bodySecondary(
                                   color: AppColors.textSecondary,
                                 ).copyWith(
-                                  fontSize: 12.5,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -368,11 +401,18 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   children: [
                     // Top Route Filter, Popular Corridors & Segment Control Header
                     Container(
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: surfaceBg,
                         border: Border(
-                          bottom: BorderSide(color: Color(0xFFE6EDF2)),
+                          bottom: BorderSide(color: borderColor),
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _kHubNavy.withValues(alpha: 0.03),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
                       padding: EdgeInsets.fromLTRB(
                         hPad,
@@ -498,7 +538,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     // Feed Body
                     Expanded(
                       child: RefreshIndicator(
-                        color: AppColors.cobalt,
+                        color: _kHubNavy,
                         onRefresh: () async {
                           await Future.wait([
                             rides.loadRides(),
@@ -553,10 +593,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                         'hub_requests_feed_view',
                                       ),
                                       requests: routeRequests,
-                                  rides: rides,
-                                  board: board,
-                                  hasRoute: hasRoute,
-                                  isAr: isAr,
+                                      rides: rides,
+                                      board: board,
+                                      hasRoute: hasRoute,
+                                      isAr: isAr,
                                       isWide: isWide,
                                       hPad: hPad,
                                     )),
@@ -582,30 +622,32 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     return FilledButton.icon(
       key: const ValueKey('hub_open_composer_btn'),
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.navy,
+        backgroundColor: _kHubNavy,
         foregroundColor: Colors.white,
         elevation: 0,
         padding: EdgeInsets.symmetric(
-          horizontal: isNarrow ? 11 : 13,
-          vertical: compact ? 10 : 8,
+          horizontal: isNarrow ? 12 : 15,
+          vertical: 10,
         ),
-        minimumSize: Size(0, compact ? 44 : 38),
+        minimumSize: const Size(0, 44),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
       ),
       onPressed: () => _openComposerSheet(context, isAr),
-      icon: const Icon(Icons.add_rounded, size: 17),
-      label: Text(
-        isNarrow
-            ? (isAr ? 'انشر' : 'Post')
-            : (isAr ? 'انشر رحلة أو طلب' : 'Post Trip or Request'),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
-          fontFamily: 'Cairo',
+      icon: const Icon(Icons.add_rounded, size: 17, color: _kHubGold),
+      label: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          isNarrow
+              ? (isAr ? 'انشر' : 'Post')
+              : (isAr ? 'انشر رحلة أو طلب' : 'Post Trip or Request'),
+          maxLines: 1,
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            fontFamily: 'Cairo',
+          ),
         ),
       ),
     );
@@ -652,16 +694,14 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
+                constraints: const BoxConstraints(minHeight: 38),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
                 decoration: BoxDecoration(
-                  color:
-                      isSelected ? const Color(0xFFEBF7F5) : Colors.white,
+                  color: isSelected ? _kHubNavy : _kHubSurfaceLight,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected
-                        ? const Color(0xFF0D9488)
-                        : const Color(0xFFE6EDF2),
+                    color: isSelected ? _kHubNavy : _kHubBorderLight,
                   ),
                 ),
                 child: Row(
@@ -670,23 +710,22 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                     if (!isAll) ...[
                       Icon(
                         Icons.near_me_outlined,
-                        size: 13,
-                        color: isSelected
-                            ? const Color(0xFF0D9488)
-                            : AppColors.textSecondary,
+                        size: 13.5,
+                        color: isSelected ? _kHubGold : _kHubEmerald,
                       ),
                       const SizedBox(width: 5),
                     ],
-                    Text(
-                      isAr ? corridor.ar : corridor.en,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w600,
-                        color: isSelected
-                            ? const Color(0xFF0D9488)
-                            : AppColors.navy,
-                        fontFamily: 'Cairo',
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        isAr ? corridor.ar : corridor.en,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w600,
+                          color: isSelected ? Colors.white : _kHubNavy,
+                          fontFamily: 'Cairo',
+                        ),
                       ),
                     ),
                   ],
@@ -710,19 +749,19 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
-        borderRadius: BorderRadius.circular(14),
+        color: _kHubCanvasLight,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: hasRoute
-              ? AppColors.navy.withValues(alpha: 0.25)
-              : AppColors.slateBorder,
+              ? _kHubNavy.withValues(alpha: 0.30)
+              : _kHubBorderLight,
         ),
       ),
       child: Row(
         children: [
           Expanded(
             child: InkWell(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               onTap: () => _selectCity(
                 isFrom: true,
                 rides: rides,
@@ -737,7 +776,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       width: 9,
                       height: 9,
                       decoration: const BoxDecoration(
-                        color: AppColors.teal,
+                        color: _kHubEmerald,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -752,7 +791,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             style: AppTypography.label(
                               color: AppColors.textSecondary,
                             ).copyWith(
-                              fontSize: 11.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -768,7 +807,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: activeFrom.isNotEmpty
-                                  ? AppColors.navy
+                                  ? _kHubNavy
                                   : AppColors.textSecondary,
                             ),
                           ),
@@ -786,12 +825,12 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
               customBorder: const CircleBorder(),
               onTap: () => _swapRoute(rides, board),
               child: Container(
-                width: 34,
-                height: 34,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.slateBorder),
+                  border: Border.all(color: _kHubBorderLight),
                 ),
                 child: AnimatedRotation(
                   turns: _swapTurns,
@@ -800,7 +839,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   child: const Icon(
                     Icons.swap_horiz_rounded,
                     size: 18,
-                    color: AppColors.navy,
+                    color: _kHubNavy,
                   ),
                 ),
               ),
@@ -808,7 +847,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
           ),
           Expanded(
             child: InkWell(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               onTap: () => _selectCity(
                 isFrom: false,
                 rides: rides,
@@ -823,7 +862,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       width: 9,
                       height: 9,
                       decoration: BoxDecoration(
-                        color: AppColors.gold,
+                        color: _kHubGold,
                         borderRadius: BorderRadius.circular(2.5),
                       ),
                     ),
@@ -838,7 +877,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             style: AppTypography.label(
                               color: AppColors.textSecondary,
                             ).copyWith(
-                              fontSize: 11.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -854,7 +893,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: activeTo.isNotEmpty
-                                  ? AppColors.navy
+                                  ? _kHubNavy
                                   : AppColors.textSecondary,
                             ),
                           ),
@@ -899,12 +938,13 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        constraints: const BoxConstraints(minHeight: 38),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? AppColors.navy : Colors.white,
+          color: selected ? _kHubNavy : _kHubSurfaceLight,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? AppColors.navy : AppColors.slateBorder,
+            color: selected ? _kHubNavy : _kHubBorderLight,
           ),
         ),
         child: Row(
@@ -912,17 +952,20 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
           children: [
             Icon(
               Icons.inventory_2_outlined,
-              size: 14,
-              color: selected ? Colors.white : AppColors.teal,
+              size: 14.5,
+              color: selected ? _kHubGold : _kHubEmerald,
             ),
             const SizedBox(width: 6),
-            Text(
-              isAr ? 'يقبل طرود في طريقه' : 'Accepts Parcels on Route',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: selected ? Colors.white : AppColors.navy,
-                fontFamily: 'Cairo',
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                isAr ? 'يقبل طرود في طريقه' : 'Accepts Parcels on Route',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: selected ? Colors.white : _kHubNavy,
+                  fontFamily: 'Cairo',
+                ),
               ),
             ),
           ],
@@ -939,8 +982,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(13),
+        color: _kHubCanvasLight,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _kHubBorderLight),
       ),
       child: Row(
         children: [
@@ -948,7 +992,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
             child: _SegmentTabButton(
               key: const ValueKey('hub_tab_trips'),
               isSelected: _tabIndex == 0,
-              accentColor: const Color(0xFF0D9488),
+              accentColor: _kHubGold,
               icon: Icons.directions_car_outlined,
               label: isAr ? 'رحلات متاحة' : 'Available Trips',
               count: tripsCount,
@@ -960,7 +1004,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
             child: _SegmentTabButton(
               key: const ValueKey('hub_tab_requests'),
               isSelected: _tabIndex == 1,
-              accentColor: const Color(0xFF0D9488),
+              accentColor: _kHubGold,
               icon: Icons.alt_route_rounded,
               label: isAr ? 'طلبات وطرق' : 'Requests & Routes',
               count: requestsCount,
@@ -1078,10 +1122,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
       duration: Duration(milliseconds: 200 + (index.clamp(0, 4) * 20)),
       offsetY: 8,
       child: MashwarHoverCard(
-        backgroundColor: Colors.white,
-        borderColor: const Color(0xFFE6EDF2),
-        hoverBorderColor: const Color(0xFF0D9488).withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(16),
+        backgroundColor: _kHubSurfaceLight,
+        borderColor: _kHubBorderLight,
+        hoverBorderColor: _kHubNavy.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(20),
         padding: const EdgeInsets.all(16),
         onTap: () {
           Navigator.of(context).push(
@@ -1091,7 +1135,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Row 1: Route (من ← إلى) + Bold SAR Price
+            // Row 1: Route Timeline + Prominent SAR Price Chip
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1099,18 +1143,12 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        isAr ? '$fromCity ← $toCity' : '$fromCity → $toCity',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          height: 1.25,
-                        ),
+                      MashwarRouteTimeline(
+                        from: fromCity,
+                        to: toCity,
+                        compact: true,
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 5),
                       Text(
                         '${ride.pickupPoint} · ${ride.dropoffPoint}',
                         maxLines: 1,
@@ -1118,7 +1156,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         style: AppTypography.bodySecondary(
                           color: AppColors.textSecondary,
                         ).copyWith(
-                          fontSize: 12.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -1126,24 +1164,37 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${ride.pricePerSeat} ${isAr ? 'ر.س' : 'SAR'}',
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _kHubCanvasLight,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: _kHubGold.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '${ride.pricePerSeat} ${isAr ? 'ر.س' : 'SAR'}',
+                        style: AppTypography.title(color: _kHubNavy).copyWith(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                        ),
                       ),
-                    ),
-                    Text(
-                      isAr ? 'للمقعد' : 'per seat',
-                      style: AppTypography.label(
-                        color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 11, fontWeight: FontWeight.w500),
-                    ),
-                  ],
+                      Text(
+                        isAr ? 'للمقعد' : 'per seat',
+                        style: AppTypography.label(
+                          color: AppColors.textSecondary,
+                        ).copyWith(fontSize: 10.5, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1331,11 +1382,36 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             ),
                           ),
                           if (ride.isVerified) ...[
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.verified_rounded,
-                              size: 14.5,
-                              color: Color(0xFF0D9488),
+                            const SizedBox(width: 5),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _kHubEmerald.withValues(alpha: 0.10),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.verified_rounded,
+                                    size: 12.5,
+                                    color: _kHubEmerald,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    isAr ? 'موثق' : 'Verified',
+                                    style: const TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: _kHubEmerald,
+                                      fontFamily: 'Cairo',
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ],
@@ -1424,16 +1500,16 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                 final bookBtn = FilledButton(
                   key: ValueKey('hub_book_seat_${ride.id}'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF0D9488),
+                    backgroundColor: _kHubNavy,
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    minimumSize: const Size(0, 42),
+                    minimumSize: const Size(0, 44),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 10,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(11),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                   onPressed: () {
@@ -1443,14 +1519,16 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       ),
                     );
                   },
-                  child: Text(
-                    isAr ? 'احجز' : 'Book',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: 'Cairo',
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      isAr ? 'احجز مقعداً' : 'Book Seat',
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'Cairo',
+                      ),
                     ),
                   ),
                 );
@@ -1462,16 +1540,16 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                 final parcelBtn = OutlinedButton.icon(
                   key: ValueKey('hub_send_parcel_${ride.id}'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.navy,
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: Color(0xFFE6EDF2)),
-                    minimumSize: const Size(0, 42),
+                    foregroundColor: _kHubNavy,
+                    backgroundColor: _kHubSurfaceLight,
+                    side: const BorderSide(color: _kHubBorderLight),
+                    minimumSize: const Size(0, 44),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(11),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                   onPressed: () {
@@ -1484,17 +1562,19 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   icon: const Icon(
                     Icons.inventory_2_outlined,
                     size: 16,
-                    color: AppColors.navy,
+                    color: _kHubEmerald,
                   ),
-                  label: Text(
-                    isAr ? 'أرسل طرد' : 'Send Parcel',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.navy,
-                      fontFamily: 'Cairo',
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      isAr ? 'أرسل طرد' : 'Send Parcel',
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: _kHubNavy,
+                        fontFamily: 'Cairo',
+                      ),
                     ),
                   ),
                 );
@@ -1647,18 +1727,16 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
       duration: Duration(milliseconds: 200 + (index.clamp(0, 4) * 20)),
       offsetY: 8,
       child: MashwarHoverCard(
-        backgroundColor: Colors.white,
-        borderColor: isOfferSent
-            ? const Color(0xFF0D9488)
-            : const Color(0xFFE6EDF2),
-        hoverBorderColor: const Color(0xFF0D9488).withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(16),
+        backgroundColor: _kHubSurfaceLight,
+        borderColor: isOfferSent ? _kHubEmerald : _kHubBorderLight,
+        hoverBorderColor: _kHubNavy.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(20),
         padding: const EdgeInsets.all(16),
         onTap: openOfferFlow,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Row 1: Route (من ← إلى) + Bold SAR Price
+            // Row 1: Route Timeline + Prominent SAR Price Chip
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1666,18 +1744,12 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        isAr ? '$fromCity ← $toCity' : '$fromCity → $toCity',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          height: 1.25,
-                        ),
+                      MashwarRouteTimeline(
+                        from: fromCity,
+                        to: toCity,
+                        compact: true,
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 7),
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
@@ -1690,14 +1762,13 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: isParcelOrErrand
-                                  ? const Color(0xFFEBF7F5)
-                                  : const Color(0xFFF8FAFC),
+                                  ? _kHubEmerald.withValues(alpha: 0.10)
+                                  : _kHubCanvasLight,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: isParcelOrErrand
-                                    ? const Color(0xFF0D9488)
-                                        .withValues(alpha: 0.25)
-                                    : const Color(0xFFE6EDF2),
+                                    ? _kHubEmerald.withValues(alpha: 0.25)
+                                    : _kHubBorderLight,
                               ),
                             ),
                             child: Text(
@@ -1706,8 +1777,8 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
                                 color: isParcelOrErrand
-                                    ? const Color(0xFF0D9488)
-                                    : AppColors.navy,
+                                    ? _kHubEmerald
+                                    : _kHubNavy,
                                 fontFamily: 'Cairo',
                               ),
                             ),
@@ -1744,24 +1815,37 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${ad.priceOrBudget} ${isAr ? 'ر.س' : 'SAR'}',
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _kHubCanvasLight,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: _kHubGold.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '${ad.priceOrBudget} ${isAr ? 'ر.س' : 'SAR'}',
+                        style: AppTypography.title(color: _kHubNavy).copyWith(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                        ),
                       ),
-                    ),
-                    Text(
-                      ad.priceTagLabel(isAr),
-                      style: AppTypography.label(
-                        color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 11, fontWeight: FontWeight.w500),
-                    ),
-                  ],
+                      Text(
+                        ad.priceTagLabel(isAr),
+                        style: AppTypography.label(
+                          color: AppColors.textSecondary,
+                        ).copyWith(fontSize: 10.5, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1877,35 +1961,35 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   child: FilledButton(
                     key: ValueKey('hub_make_offer_${ad.id}'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: isOfferSent
-                          ? const Color(0xFF0D9488)
-                          : AppColors.navy,
+                      backgroundColor: isOfferSent ? _kHubEmerald : _kHubNavy,
                       foregroundColor: Colors.white,
                       elevation: 0,
-                      minimumSize: const Size(0, 40),
+                      minimumSize: const Size(0, 44),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
-                        vertical: 9,
+                        vertical: 10,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(11),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                     onPressed: openOfferFlow,
-                    child: Text(
-                      isOwnAd
-                          ? (isAr ? 'مراجعة العروض' : 'View Offers')
-                          : isOfferSent
-                              ? (isAr
-                                  ? 'تم العرض (${ad.myOfferPrice ?? ad.priceOrBudget} ر.س)'
-                                  : 'Sent (${ad.myOfferPrice ?? ad.priceOrBudget} SAR)')
-                              : (isAr ? 'قدّم عرضك' : 'Make Offer'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        fontFamily: 'Cairo',
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        isOwnAd
+                            ? (isAr ? 'مراجعة العروض' : 'View Offers')
+                            : isOfferSent
+                                ? (isAr
+                                    ? 'تم العرض (${ad.myOfferPrice ?? ad.priceOrBudget} ر.س)'
+                                    : 'Sent (${ad.myOfferPrice ?? ad.priceOrBudget} SAR)')
+                                : (isAr ? 'قدّم عرضك' : 'Make Offer'),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: 'Cairo',
+                        ),
                       ),
                     ),
                   ),
@@ -1930,9 +2014,16 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _kHubSurfaceLight,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.slateBorder),
+        border: Border.all(color: _kHubBorderLight),
+        boxShadow: [
+          BoxShadow(
+            color: _kHubNavy.withValues(alpha: 0.04),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1942,9 +2033,9 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: AppTypography.title(color: AppColors.navy).copyWith(
+            style: AppTypography.title(color: _kHubNavy).copyWith(
               fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 6),
@@ -1961,20 +2052,24 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
           const SizedBox(height: 18),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.navy,
+              backgroundColor: _kHubNavy,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              minimumSize: const Size(0, 46),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
               ),
             ),
             onPressed: onPrimary,
-            child: Text(
-              primaryLabel,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                fontFamily: 'Cairo',
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                primaryLabel,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Cairo',
+                ),
               ),
             ),
           ),
@@ -1982,23 +2077,27 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
             const SizedBox(height: 8),
             OutlinedButton(
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.navy,
-                backgroundColor: Colors.white,
-                side: const BorderSide(color: AppColors.slateBorder),
+                foregroundColor: _kHubNavy,
+                backgroundColor: _kHubSurfaceLight,
+                side: const BorderSide(color: _kHubBorderLight),
+                minimumSize: const Size(0, 44),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
               ),
               onPressed: onSecondary,
-              child: Text(
-                secondaryLabel,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.navy,
-                  fontFamily: 'Cairo',
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  secondaryLabel,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: _kHubNavy,
+                    fontFamily: 'Cairo',
+                  ),
                 ),
               ),
             ),
@@ -2030,19 +2129,20 @@ class _SegmentTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(11),
+      borderRadius: BorderRadius.circular(13),
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
+        constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(11),
+          color: isSelected ? _kHubNavy : Colors.transparent,
+          borderRadius: BorderRadius.circular(13),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.navy.withValues(alpha: 0.05),
-                    blurRadius: 6,
+                    color: _kHubNavy.withValues(alpha: 0.14),
+                    blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
                 ]
@@ -2058,35 +2158,35 @@ class _SegmentTabButton extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? AppColors.navy : AppColors.textSecondary,
-                  fontFamily: 'Cairo',
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    color: isSelected ? Colors.white : _kHubNavy,
+                    fontFamily: 'Cairo',
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: 6),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.tealSurface
-                    : const Color(0xFFE2E8F0),
-                borderRadius: BorderRadius.circular(8),
+                    ? _kHubGold.withValues(alpha: 0.22)
+                    : _kHubBorderLight.withValues(alpha: 0.65),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 '$count',
                 style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: isSelected
-                      ? AppColors.tealDark
-                      : AppColors.textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: isSelected ? _kHubGold : AppColors.textSecondary,
                   fontFamily: 'Cairo',
                 ),
               ),
@@ -2120,9 +2220,10 @@ class _ComposerOptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MashwarHoverCard(
-      backgroundColor: Colors.white,
-      borderColor: AppColors.slateBorder,
-      hoverBorderColor: AppColors.navy,
+      backgroundColor: _kHubSurfaceLight,
+      borderColor: _kHubBorderLight,
+      hoverBorderColor: _kHubNavy,
+      borderRadius: BorderRadius.circular(20),
       padding: const EdgeInsets.all(14),
       onTap: onTap,
       child: Row(
@@ -2133,8 +2234,8 @@ class _ComposerOptionTile extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: surfaceColor,
-                borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: AppColors.slateBorder),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: _kHubBorderLight),
               ),
               child: Icon(badgeIcon, color: accentColor, size: 22),
             )
@@ -2147,9 +2248,9 @@ class _ComposerOptionTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
+                  style: AppTypography.body(color: _kHubNavy).copyWith(
                     fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                    fontSize: 14.5,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -2158,7 +2259,7 @@ class _ComposerOptionTile extends StatelessWidget {
                   style: AppTypography.bodySecondary(
                     color: AppColors.textSecondary,
                   ).copyWith(
-                    fontSize: 13,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                     height: 1.35,
                   ),

@@ -17,6 +17,14 @@ import '../../state/worksite_provider.dart';
 /// Provider / Business Profile Setup, 10-digit Saudi National ID / Iqama Verification,
 /// Real Approval Badge (`pending`/`approved`/`rejected`/`suspended`),
 /// Saved Worksites Management, and Real Completed Jobs & Performance Stats.
+// Unified Explore Hub Executive Design Tokens
+const Color _kProfCanvasLight = Color(0xFFF4F7FB);
+const Color _kProfCanvasDark = Color(0xFF0A1626);
+const Color _kProfNavy = Color(0xFF0A2240);
+const Color _kProfSurfaceLight = Color(0xFFFFFFFF);
+const Color _kProfSurfaceDark = Color(0xFF13263E);
+const Color _kProfBorderLight = Color(0xFFDCE4EE);
+
 class ProviderProfileScreen extends StatefulWidget {
   final bool focusSavedWorksites;
 
@@ -373,24 +381,47 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
         )
         .toList();
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kProfCanvasDark : _kProfCanvasLight;
+    final surfaceBg = isDark ? _kProfSurfaceDark : _kProfSurfaceLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.navy, size: 19),
-          onPressed: () => Navigator.of(context).maybePop(),
+        leadingWidth: 56,
+        leading: Center(
+          child: Material(
+            color: canvasBg,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: _kProfBorderLight),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => Navigator.of(context).maybePop(),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: isDark ? Colors.white : _kProfNavy,
+                  size: 18,
+                ),
+              ),
+            ),
+          ),
         ),
         title: Text(
           isAr
               ? 'ملف المزود ومواقع العمل'
               : 'Provider Verification & Worksites',
-          style: AppTypography.title().copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
+          style: AppTypography.title(color: isDark ? Colors.white : _kProfNavy)
+              .copyWith(
+            fontSize: 17.5,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
@@ -472,9 +503,16 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
       key: const ValueKey('provider_status_summary_card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.slateBorder),
+        color: _kProfSurfaceLight,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _kProfBorderLight),
+        boxShadow: [
+          BoxShadow(
+            color: _kProfNavy.withValues(alpha: 0.035),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,10 +626,10 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     bool isAr,
   ) {
     return Material(
-      color: Colors.white,
+      color: _kProfSurfaceLight,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.slateBorder),
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: _kProfBorderLight),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -1355,10 +1393,10 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     bool isAr,
   ) {
     return Material(
-      color: Colors.white,
+      color: _kProfSurfaceLight,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.slateBorder),
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: _kProfBorderLight),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -1420,24 +1458,24 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
       hintText: hintText,
       counterText: counterText,
       filled: true,
-      fillColor: AppColors.slateBg,
+      fillColor: _kProfCanvasLight,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      labelStyle: AppTypography.label(color: AppColors.navy).copyWith(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      labelStyle: AppTypography.label(color: _kProfNavy).copyWith(
         fontSize: 13,
         fontWeight: FontWeight.w700,
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
-        borderSide: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: _kProfBorderLight, width: 1.0),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
-        borderSide: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: _kProfBorderLight, width: 1.0),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
-        borderSide: const BorderSide(color: AppColors.navy, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: _kProfNavy, width: 1.5),
       ),
     );
   }
@@ -1458,7 +1496,10 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _kProfSurfaceLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {

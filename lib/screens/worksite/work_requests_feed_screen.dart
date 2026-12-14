@@ -22,6 +22,17 @@ import 'work_request_details_screen.dart';
 /// sort options, Saudi Arabia municipality/area, status/urgency, and SAR budget filters;
 /// interactive request cards; shimmer loading skeleton; error retry; pull-to-refresh;
 /// and empty state.
+// Unified Explore Hub Executive Design Tokens
+const Color _kFeedCanvasLight = Color(0xFFF4F7FB);
+const Color _kFeedCanvasDark = Color(0xFF0A1626);
+const Color _kFeedNavy = Color(0xFF0A2240);
+const Color _kFeedGold = Color(0xFFF5A524);
+const Color _kFeedSurfaceLight = Color(0xFFFFFFFF);
+const Color _kFeedSurfaceDark = Color(0xFF13263E);
+const Color _kFeedBorderLight = Color(0xFFDCE4EE);
+const Color _kFeedBorderDark = Color(0xFF233B59);
+const Color _kFeedEmerald = Color(0xFF0D9488);
+
 class WorkRequestsFeedScreen extends StatefulWidget {
   final bool embeddedInTab;
   final String? initialArea;
@@ -221,18 +232,41 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
         _openMarketOnly ||
         _searchController.text.trim().isNotEmpty;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kFeedCanvasDark : _kFeedCanvasLight;
+    final surfaceBg = isDark ? _kFeedSurfaceDark : _kFeedSurfaceLight;
+    final borderColor = isDark ? _kFeedBorderDark : _kFeedBorderLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: widget.embeddedInTab
           ? null
           : AppBar(
-              backgroundColor: Colors.white,
+              backgroundColor: surfaceBg,
               elevation: 0,
               surfaceTintColor: Colors.transparent,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.navy, size: 20),
-                onPressed: () => Navigator.of(context).maybePop(),
+              leadingWidth: 56,
+              leading: Center(
+                child: Material(
+                  color: canvasBg,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: borderColor),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: isDark ? Colors.white : _kFeedNavy,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ),
               ),
               title: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -244,9 +278,11 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       isAr ? 'طلبات التوريد والمهام' : 'Supply & Task Requests',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: AppColors.navy).copyWith(
+                      style: AppTypography.title(
+                        color: isDark ? Colors.white : _kFeedNavy,
+                      ).copyWith(
                         fontSize: 17.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
@@ -256,7 +292,10 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 IconButton(
                   key: const ValueKey('feed_refresh_btn'),
                   tooltip: isAr ? 'تحديث' : 'Refresh',
-                  icon: const Icon(Icons.refresh_rounded, color: AppColors.navy),
+                  icon: Icon(
+                    Icons.refresh_rounded,
+                    color: isDark ? Colors.white : _kFeedNavy,
+                  ),
                   onPressed:
                       provider.isLoading ? null : () => provider.loadRequests(),
                 ),
@@ -275,7 +314,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildFiltersBar(context, provider, isAr, hasAnyFilter),
-                const Divider(height: 1, color: Color(0xFFE6EDF2)),
+                Divider(height: 1, color: borderColor),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 260),
@@ -302,15 +341,15 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     return TextButton.icon(
       key: const ValueKey('feed_create_btn'),
       style: TextButton.styleFrom(
-        backgroundColor: const Color(0xFF0D9488),
+        backgroundColor: _kFeedNavy,
         foregroundColor: Colors.white,
         padding: EdgeInsets.symmetric(
-          horizontal: isUltraCompact ? 10 : 12,
-          vertical: 8,
+          horizontal: isUltraCompact ? 11 : 14,
+          vertical: 10,
         ),
-        minimumSize: const Size(0, 38),
+        minimumSize: const Size(0, 44),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(11),
+          borderRadius: BorderRadius.circular(16),
         ),
       ),
       onPressed: () {
@@ -320,14 +359,17 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
           ),
         );
       },
-      icon: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
-      label: Text(
-        isUltraCompact
-            ? (isAr ? 'طلب' : 'New')
-            : (isAr ? 'طلب توريد' : 'New Request'),
-        style: AppTypography.label(color: Colors.white).copyWith(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
+      icon: const Icon(Icons.add_rounded, size: 17, color: _kFeedGold),
+      label: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          isUltraCompact
+              ? (isAr ? 'طلب' : 'New')
+              : (isAr ? 'طلب توريد' : 'New Request'),
+          style: AppTypography.label(color: Colors.white).copyWith(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );
@@ -407,19 +449,17 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                           )
                         : null,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide:
-                          const BorderSide(color: Color(0xFFE6EDF2)),
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: _kFeedBorderLight),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide:
-                          const BorderSide(color: Color(0xFFE6EDF2)),
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: _kFeedBorderLight),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                          color: Color(0xFF0D9488), width: 1.2),
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide:
+                          const BorderSide(color: _kFeedNavy, width: 1.4),
                     ),
                   ),
                   onChanged: (val) {
@@ -554,17 +594,14 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 160),
+                        constraints: const BoxConstraints(minHeight: 36),
                         padding: const EdgeInsetsDirectional.fromSTEB(
-                            5, 3, 10, 3),
+                            6, 4, 11, 4),
                         decoration: BoxDecoration(
-                          color: selected
-                              ? const Color(0xFF0D9488)
-                              : Colors.white,
+                          color: selected ? _kFeedNavy : _kFeedSurfaceLight,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: selected
-                                ? const Color(0xFF0D9488)
-                                : const Color(0xFFE6EDF2),
+                            color: selected ? _kFeedNavy : _kFeedBorderLight,
                           ),
                         ),
                         child: Row(
@@ -575,14 +612,17 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                               size: 20,
                               showSurface: true,
                             ),
-                            const SizedBox(width: 5),
-                            Text(
-                              meta.title(isArabic: isAr),
-                              style: TextStyle(
-                                color: selected ? Colors.white : AppColors.navy,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: 'Cairo',
+                            const SizedBox(width: 6),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                meta.title(isArabic: isAr),
+                                style: TextStyle(
+                                  color: selected ? Colors.white : _kFeedNavy,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: 'Cairo',
+                                ),
                               ),
                             ),
                           ],
@@ -612,17 +652,18 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                         'feed_area_chip_${area.isEmpty ? 'all' : area}'),
                     visualDensity: VisualDensity.compact,
                     showCheckmark: false,
-                    label: Text(label),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label),
+                    ),
                     selected: selected,
-                    selectedColor: const Color(0xFF0D9488),
-                    backgroundColor: Colors.white,
+                    selectedColor: _kFeedNavy,
+                    backgroundColor: _kFeedSurfaceLight,
                     side: BorderSide(
-                      color: selected
-                          ? const Color(0xFF0D9488)
-                          : const Color(0xFFE6EDF2),
+                      color: selected ? _kFeedNavy : _kFeedBorderLight,
                     ),
                     labelStyle: TextStyle(
-                      color: selected ? Colors.white : AppColors.navy,
+                      color: selected ? Colors.white : _kFeedNavy,
                       fontWeight: FontWeight.w600,
                       fontSize: 11.5,
                       fontFamily: 'Cairo',
@@ -806,24 +847,42 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        constraints: const BoxConstraints(minHeight: 36),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF0D9488) : Colors.white,
+          color: selected ? _kFeedNavy : _kFeedSurfaceLight,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected
-                ? const Color(0xFF0D9488)
-                : const Color(0xFFE6EDF2),
+            color: selected ? _kFeedNavy : _kFeedBorderLight,
           ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.white : AppColors.navy,
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Cairo',
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (selected) ...[
+              Container(
+                width: 6,
+                height: 6,
+                margin: const EdgeInsetsDirectional.only(end: 6),
+                decoration: const BoxDecoration(
+                  color: _kFeedGold,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: selected ? Colors.white : _kFeedNavy,
+                  fontSize: 11.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  fontFamily: 'Cairo',
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -917,9 +976,9 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               key: const ValueKey('feed_empty_state'),
               padding: const EdgeInsets.all(AppDimens.space24),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.slateBorder),
+                color: _kFeedSurfaceLight,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: _kFeedBorderLight),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -958,28 +1017,31 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   if (hasAnyFilter)
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
-                        side: const BorderSide(color: AppColors.slateBorder),
+                        foregroundColor: _kFeedNavy,
+                        backgroundColor: _kFeedSurfaceLight,
+                        side: const BorderSide(color: _kFeedBorderLight),
                         minimumSize: const Size(double.infinity, 46),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                       onPressed: () => _resetAllFilters(provider),
-                      child: Text(
-                        isAr ? 'مسح الفلاتر' : 'Clear Filters',
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.navy,
-                          fontFamily: 'Cairo',
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          isAr ? 'مسح الفلاتر' : 'Clear Filters',
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: _kFeedNavy,
+                            fontFamily: 'Cairo',
+                          ),
                         ),
                       ),
                     )
                   else
                     MashwarButton(
-                      text: isAr ? 'إنشاء طلب توريد' : 'Create a Request',
+                      text: isAr ? 'أنشئ طلب توريد' : 'Create Supply Request',
                       onPressed: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -1074,24 +1136,26 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
       );
     }
 
-    return MashwarHoverCard(
+    return MashwarFadeSlideIn(
+      offsetY: 8,
+      child: MashwarHoverCard(
       key: ValueKey('feed_request_card_${req.id}'),
-      borderRadius: BorderRadius.circular(16),
-      backgroundColor: Colors.white,
-      borderColor: const Color(0xFFE6EDF2),
-      hoverBorderColor: const Color(0xFF0D9488).withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(20),
+      backgroundColor: _kFeedSurfaceLight,
+      borderColor: _kFeedBorderLight,
+      hoverBorderColor: _kFeedNavy.withValues(alpha: 0.45),
       padding: const EdgeInsets.all(16),
       onTap: openDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row 1: Category Icon + Title + Budget & Status
+          // Row 1: Category Icon + Title + Prominent SAR Budget Pill
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               MashwarCategoryIcon(
                 category: req.supplyCategory,
-                size: 38,
+                size: 40,
                 showSurface: true,
               ),
               const SizedBox(width: 10),
@@ -1103,8 +1167,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       req.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(
+                      style: AppTypography.title(color: _kFeedNavy).copyWith(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w800,
                         height: 1.25,
@@ -1132,7 +1195,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: sColor.withValues(alpha: 0.10),
-                            borderRadius: BorderRadius.circular(7),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             req.status.label(isArabic: isAr),
@@ -1150,7 +1213,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.goldSurface,
-                              borderRadius: BorderRadius.circular(7),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -1178,42 +1241,45 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                req.effectiveTotalMinor.format(isArabic: isAr),
-                style: AppTypography.title(color: AppColors.navy).copyWith(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: _kFeedCanvasLight,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: _kFeedGold.withValues(alpha: 0.45),
+                  ),
+                ),
+                child: Text(
+                  req.effectiveTotalMinor.format(isArabic: isAr),
+                  style: AppTypography.title(color: _kFeedNavy).copyWith(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
 
-          // Row 2: Location Route + Deadline + Offer Count
-          Row(
-            children: [
-              const Icon(
-                Icons.place_outlined,
-                size: 15,
-                color: Color(0xFF0D9488),
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  isAr
-                      ? '${req.pickupLocation} ← ${req.dropoffWorksite}'
-                      : '${req.pickupLocation} → ${req.dropoffWorksite}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
+          // Row 2: Route Timeline Box
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: _kFeedCanvasLight,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: _kFeedBorderLight),
+            ),
+            child: MashwarRouteTimeline(
+              from: req.pickupLocation,
+              to: req.dropoffWorksite,
+              compact: true,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Wrap(
             spacing: 10,
             runSpacing: 6,
@@ -1249,7 +1315,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   const Icon(
                     Icons.local_offer_outlined,
                     size: 13.5,
-                    color: Color(0xFF0D9488),
+                    color: _kFeedEmerald,
                   ),
                   const SizedBox(width: 4),
                   Flexible(
@@ -1260,7 +1326,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label(
-                        color: const Color(0xFF0D9488),
+                        color: _kFeedEmerald,
                       ).copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -1280,13 +1346,13 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 _buildAttachmentPill(
                   icon: Icons.attach_file_rounded,
                   label: isAr ? 'مرفقات' : 'Attachments',
-                  color: AppColors.navy,
-                  bgColor: AppColors.slateBg,
+                  color: _kFeedNavy,
+                  bgColor: _kFeedCanvasLight,
                 ),
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: Color(0xFFE6EDF2)),
+          const Divider(height: 1, color: _kFeedBorderLight),
           const SizedBox(height: 10),
 
           // Row 3: Requester + Single Crisp CTA
@@ -1297,12 +1363,12 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 fullName: req.requesterName.isNotEmpty
                     ? req.requesterName
                     : 'عضو مشوار',
-                size: 26,
+                size: 28,
                 borderWidth: 1.0,
-                borderColor: const Color(0xFFE6EDF2),
+                borderColor: _kFeedBorderLight,
                 autoCommunityPortrait: true,
               ),
-              const SizedBox(width: 7),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   req.requesterName.isNotEmpty
@@ -1310,43 +1376,46 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       : (isAr ? 'طالب الخدمة' : 'Requester'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label(color: AppColors.navy).copyWith(
+                  style: AppTypography.label(color: _kFeedNavy).copyWith(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor:
-                      isMine ? AppColors.navy : const Color(0xFF0D9488),
+                  backgroundColor: isMine ? _kFeedNavy : _kFeedEmerald,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  minimumSize: const Size(0, 36),
+                  minimumSize: const Size(0, 44),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
+                    horizontal: 15,
+                    vertical: 10,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
                 onPressed: openDetails,
-                child: Text(
-                  isMine
-                      ? (isAr ? 'إدارة الطلب' : 'Manage')
-                      : (isAr ? 'قدّم عرضك' : 'Submit Offer'),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    fontFamily: 'Cairo',
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    isMine
+                        ? (isAr ? 'إدارة الطلب' : 'Manage')
+                        : (isAr ? 'قدّم عرضك' : 'Submit Offer'),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Cairo',
+                    ),
                   ),
                 ),
               ),
             ],
           ),
         ],
+      ),
       ),
     );
   }
@@ -1385,9 +1454,9 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
       key: ValueKey('skeleton_item_$idx'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.slateBorder),
+        color: _kFeedSurfaceLight,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _kFeedBorderLight),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

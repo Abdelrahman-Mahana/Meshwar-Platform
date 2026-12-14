@@ -19,6 +19,15 @@ import '../driver/publish_ride_screen.dart';
 import '../home/city_search_modal.dart';
 import 'board_extra_screens.dart';
 
+// Unified Explore Hub Executive Design Tokens
+const Color _kPostAdCanvasLight = Color(0xFFF4F7FB);
+const Color _kPostAdCanvasDark = Color(0xFF0A1626);
+const Color _kPostAdNavy = Color(0xFF0A2240);
+const Color _kPostAdGold = Color(0xFFF5A524);
+const Color _kPostAdSurfaceLight = Color(0xFFFFFFFF);
+const Color _kPostAdSurfaceDark = Color(0xFF13263E);
+const Color _kPostAdBorderLight = Color(0xFFDCE4EE);
+
 class PostAdScreen extends StatefulWidget {
   final bool initialIsOffer;
   final BoardAdType? initialCategory;
@@ -649,26 +658,46 @@ class _PostAdScreenState extends State<PostAdScreen> {
         ? ['1. نوع الخدمة', '2. المسار والموعد', '3. التفاصيل والنشر']
         : ['1. Service Type', '2. Route & Time', '3. Details & Publish'];
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kPostAdCanvasDark : _kPostAdCanvasLight;
+    final surfaceBg = isDark ? _kPostAdSurfaceDark : _kPostAdSurfaceLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
+        leadingWidth: 56,
         title: Text(
           isAr ? 'انشر إعلان على اللوحة' : 'Post Ad on Board',
-          style: AppTypography.title().copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
+          style: AppTypography.title(color: isDark ? Colors.white : _kPostAdNavy)
+              .copyWith(
+            fontSize: 17.5,
+            fontWeight: FontWeight.w800,
           ),
         ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-            size: 19,
+        leading: Center(
+          child: Material(
+            color: canvasBg,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: _kPostAdBorderLight),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => Navigator.of(context).pop(),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: isDark ? Colors.white : _kPostAdNavy,
+                  size: 18,
+                ),
+              ),
+            ),
           ),
-          onPressed: () => Navigator.of(context).pop(),
         ),
       ),
       body: SafeArea(
@@ -735,30 +764,37 @@ class _PostAdScreenState extends State<PostAdScreen> {
                                   onTap: () => _applyQuickPreset(i, isAr),
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 160),
+                                    constraints:
+                                        const BoxConstraints(minHeight: 38),
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 11,
-                                      vertical: 6,
+                                      horizontal: 13,
+                                      vertical: 7,
                                     ),
                                     decoration: BoxDecoration(
-                                      color:
-                                          isSel ? AppColors.navy : Colors.white,
-                                      borderRadius: BorderRadius.circular(18),
+                                      color: isSel
+                                          ? _kPostAdNavy
+                                          : _kPostAdSurfaceLight,
+                                      borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
                                         color: isSel
-                                            ? AppColors.navy
-                                            : AppColors.slateBorder,
+                                            ? _kPostAdNavy
+                                            : _kPostAdBorderLight,
                                       ),
                                     ),
-                                    child: Text(
-                                      quickPresets[i],
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: isSel
-                                            ? FontWeight.w700
-                                            : FontWeight.w600,
-                                        color:
-                                            isSel ? Colors.white : AppColors.navy,
-                                        fontFamily: 'Cairo',
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        quickPresets[i],
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: isSel
+                                              ? FontWeight.w700
+                                              : FontWeight.w600,
+                                          color: isSel
+                                              ? Colors.white
+                                              : _kPostAdNavy,
+                                          fontFamily: 'Cairo',
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -783,9 +819,9 @@ class _PostAdScreenState extends State<PostAdScreen> {
                         Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.slateBorder),
+                            color: _kPostAdSurfaceLight,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: _kPostAdBorderLight),
                           ),
                           child: Row(
                             children: [
@@ -1135,10 +1171,11 @@ class _PostAdScreenState extends State<PostAdScreen> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.navy : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          color: isSelected ? _kPostAdNavy : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1146,19 +1183,21 @@ class _PostAdScreenState extends State<PostAdScreen> {
             Icon(
               icon,
               size: 17,
-              color: isSelected ? Colors.white : AppColors.textSecondary,
+              color: isSelected ? _kPostAdGold : AppColors.textSecondary,
             ),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  fontSize: 12.5,
-                  color: isSelected ? Colors.white : AppColors.navy,
-                  fontFamily: 'Cairo',
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    fontSize: 12.5,
+                    color: isSelected ? Colors.white : _kPostAdNavy,
+                    fontFamily: 'Cairo',
+                  ),
                 ),
               ),
             ),

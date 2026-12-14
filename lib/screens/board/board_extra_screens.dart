@@ -103,6 +103,47 @@ Future<void> _dialBoardContactPhone(
   }
 }
 
+// Unified Explore Hub Executive Design Tokens
+const Color _kExtraCanvasLight = Color(0xFFF4F7FB);
+const Color _kExtraCanvasDark = Color(0xFF0A1626);
+const Color _kExtraNavy = Color(0xFF0A2240);
+const Color _kExtraGold = Color(0xFFF5A524);
+const Color _kExtraSurfaceLight = Color(0xFFFFFFFF);
+const Color _kExtraSurfaceDark = Color(0xFF13263E);
+const Color _kExtraBorderLight = Color(0xFFDCE4EE);
+
+Widget _buildHarmonizedBackBtn(
+  BuildContext context, {
+  required String tooltip,
+}) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return Center(
+    child: Tooltip(
+      message: tooltip,
+      child: Material(
+        color: isDark ? _kExtraCanvasDark : _kExtraCanvasLight,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: _kExtraBorderLight),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => Navigator.of(context).pop(),
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: isDark ? Colors.white : _kExtraNavy,
+              size: 18,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 // Page 63: إعلاناتي وعروضي في اللوحة (My Board Ads & Offers Screen)
 class MyBoardAdsScreen extends StatefulWidget {
   const MyBoardAdsScreen({super.key, this.initialTab = 0});
@@ -140,23 +181,22 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
     final sentOffers = boardProvider.mySentOffers;
     final completedAds = boardProvider.myAds.where(isMyAdDone).toList();
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: isDark ? _kExtraCanvasDark : _kExtraCanvasLight,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? _kExtraSurfaceDark : _kExtraSurfaceLight,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
+        leadingWidth: 56,
+        leading: _buildHarmonizedBackBtn(
+          context,
           tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           isAr ? 'إعلاناتي وعروضي' : 'My Ads & Offers',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: isDark ? Colors.white : _kExtraNavy)
+              .copyWith(fontSize: 17.5, fontWeight: FontWeight.w800),
         ),
         actions: [
           IconButton(
@@ -185,9 +225,9 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.slateBorder),
+                      color: _kExtraSurfaceLight,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: _kExtraBorderLight),
                     ),
                     child: Row(
                       children: [
@@ -256,20 +296,37 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
       onTap: () => setState(() => _selectedTab = index),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
+        constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.navy : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          color: isSelected ? _kExtraNavy : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
         ),
         alignment: Alignment.center,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            maxLines: 1,
-            style: AppTypography.label(
-              color: isSelected ? Colors.white : AppColors.navy,
-            ).copyWith(fontWeight: FontWeight.w700, fontSize: 13),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isSelected) ...[
+                Container(
+                  width: 6,
+                  height: 6,
+                  margin: const EdgeInsetsDirectional.only(end: 5),
+                  decoration: const BoxDecoration(
+                    color: _kExtraGold,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+              Text(
+                label,
+                maxLines: 1,
+                style: AppTypography.label(
+                  color: isSelected ? Colors.white : _kExtraNavy,
+                ).copyWith(fontWeight: FontWeight.w700, fontSize: 13),
+              ),
+            ],
           ),
         ),
       ),
@@ -514,13 +571,20 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
           child: Container(
             padding: const EdgeInsets.all(AppDimens.space16),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+              color: _kExtraSurfaceLight,
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: (isCompletedDeal || isMatchedDeal)
                     ? AppColors.emerald.withValues(alpha: 0.45)
-                    : AppColors.slateBorder,
+                    : _kExtraBorderLight,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: _kExtraNavy.withValues(alpha: 0.035),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -832,10 +896,10 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
     return MashwarFadeSlideIn(
       offsetY: 10,
       child: Material(
-        color: Colors.white,
+        color: _kExtraSurfaceLight,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-          side: const BorderSide(color: AppColors.slateBorder),
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: _kExtraBorderLight),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -1487,22 +1551,27 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
     final headerTo = headerParts.length > 1 ? headerParts.last : routeText;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? _kExtraCanvasDark
+          : _kExtraCanvasLight,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? _kExtraSurfaceDark
+            : _kExtraSurfaceLight,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
+        leadingWidth: 56,
+        leading: _buildHarmonizedBackBtn(
+          context,
           tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           isAr ? 'العروض على طلبك' : 'Offers on your Request',
-          style: AppTypography.title(),
+          style: AppTypography.title(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white
+                : _kExtraNavy,
+          ).copyWith(fontSize: 17.5, fontWeight: FontWeight.w800),
         ),
         actions: [
           if (liveAd != null && isAuthor && !isCompleted && !isCancelled)
@@ -2506,24 +2575,29 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? _kExtraCanvasDark
+          : _kExtraCanvasLight,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? _kExtraSurfaceDark
+            : _kExtraSurfaceLight,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
+        leadingWidth: 56,
+        leading: _buildHarmonizedBackBtn(
+          context,
           tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           isDriverOwner
               ? (isAr ? 'تعديل موعد الرحلة' : 'Reschedule Ride')
               : (isAr ? 'تغيير موعد الرحلة' : 'Ride Rescheduled'),
-          style: AppTypography.title(),
+          style: AppTypography.title(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white
+                : _kExtraNavy,
+          ).copyWith(fontSize: 17.5, fontWeight: FontWeight.w800),
         ),
       ),
       body: SafeArea(

@@ -16,6 +16,17 @@ import 'board_extra_screens.dart';
 import 'make_offer_sheet.dart';
 import 'post_ad_screen.dart';
 
+// Unified Explore Hub Executive Design Tokens
+const Color _kBoardCanvasLight = Color(0xFFF4F7FB);
+const Color _kBoardCanvasDark = Color(0xFF0A1626);
+const Color _kBoardNavy = Color(0xFF0A2240);
+const Color _kBoardGold = Color(0xFFF5A524);
+const Color _kBoardSurfaceLight = Color(0xFFFFFFFF);
+const Color _kBoardSurfaceDark = Color(0xFF13263E);
+const Color _kBoardBorderLight = Color(0xFFDCE4EE);
+const Color _kBoardBorderDark = Color(0xFF233B59);
+const Color _kBoardEmerald = Color(0xFF0D9488);
+
 class BoardScreen extends StatefulWidget {
   const BoardScreen({
     super.key,
@@ -63,10 +74,10 @@ class _BoardScreenState extends State<BoardScreen> {
     const options = [25, 50, 100, 500];
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: _kBoardSurfaceLight,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppDimens.radiusBottomSheet),
+          top: Radius.circular(24),
         ),
       ),
       builder: (ctx) {
@@ -250,10 +261,15 @@ class _BoardScreenState extends State<BoardScreen> {
     }).length;
     final categories = _categoryOptions(isAr);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kBoardCanvasDark : _kBoardCanvasLight;
+    final surfaceBg = isDark ? _kBoardSurfaceDark : _kBoardSurfaceLight;
+    final borderColor = isDark ? _kBoardBorderDark : _kBoardBorderLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Row(
@@ -412,15 +428,21 @@ class _BoardScreenState extends State<BoardScreen> {
             MaterialPageRoute(builder: (_) => const PostAdScreen()),
           );
         },
-        backgroundColor: AppColors.navy,
+        backgroundColor: _kBoardNavy,
         foregroundColor: Colors.white,
         elevation: 2,
-        icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: Text(
-          isAr ? 'انشر إعلان' : 'Post Ad',
-          style: AppTypography.button(color: Colors.white).copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        icon: const Icon(Icons.add_rounded, color: _kBoardGold),
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            isAr ? 'انشر إعلان' : 'Post Ad',
+            style: AppTypography.button(color: Colors.white).copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),
@@ -479,15 +501,18 @@ class _BoardScreenState extends State<BoardScreen> {
                                     vertical: 10,
                                   ),
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.slateBorder,
-                                    ),
+                                    borderRadius: BorderRadius.circular(16),
+                                    borderSide: BorderSide(color: borderColor),
                                   ),
                                   enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(14),
+                                    borderRadius: BorderRadius.circular(16),
+                                    borderSide: BorderSide(color: borderColor),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(16),
                                     borderSide: const BorderSide(
-                                      color: AppColors.slateBorder,
+                                      color: _kBoardNavy,
+                                      width: 1.4,
                                     ),
                                   ),
                                 ),
@@ -639,53 +664,123 @@ class _BoardScreenState extends State<BoardScreen> {
                                 ? Center(
                                     key: const ValueKey('board_empty_state'),
                                     child: SingleChildScrollView(
-                                padding:
-                                    const EdgeInsets.all(AppDimens.space24),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const MashwarServicePillarIcon(
-                                      pillar: MashwarServicePillar.routeParcels,
-                                      size: 58,
-                                    ),
-                                    const SizedBox(height: 14),
-                                    Text(
-                                      isAr
-                                          ? 'لا توجد إعلانات مطابقة حالياً في هذا القسم'
-                                          : 'No matching ads currently in this category',
-                                      style: AppTypography.bodySecondary(),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    const SizedBox(height: 16),
-                                    OutlinedButton.icon(
-                                      style: OutlinedButton.styleFrom(
-                                        foregroundColor: AppColors.navy,
-                                        backgroundColor: Colors.white,
-                                        side: const BorderSide(
-                                          color: AppColors.slateBorder,
+                                      padding: const EdgeInsets.all(
+                                        AppDimens.space24,
+                                      ),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(24),
+                                        decoration: BoxDecoration(
+                                          color: surfaceBg,
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                          border:
+                                              Border.all(color: borderColor),
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const MashwarServicePillarIcon(
+                                              pillar: MashwarServicePillar
+                                                  .routeParcels,
+                                              size: 58,
+                                            ),
+                                            const SizedBox(height: 14),
+                                            Text(
+                                              isAr
+                                                  ? 'لا توجد إعلانات مطابقة حالياً في هذا القسم'
+                                                  : 'No matching ads currently in this category',
+                                              style: AppTypography.title(
+                                                color: _kBoardNavy,
+                                              ).copyWith(
+                                                fontSize: 15.5,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                            ),
+                                            const SizedBox(height: 16),
+                                            FilledButton.icon(
+                                              style: FilledButton.styleFrom(
+                                                backgroundColor: _kBoardNavy,
+                                                foregroundColor: Colors.white,
+                                                minimumSize: const Size(0, 44),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 20,
+                                                  vertical: 10,
+                                                ),
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(16),
+                                                ),
+                                              ),
+                                              onPressed: () {
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        const PostAdScreen(),
+                                                  ),
+                                                );
+                                              },
+                                              icon: const Icon(
+                                                Icons.post_add_rounded,
+                                                size: 18,
+                                                color: _kBoardGold,
+                                              ),
+                                              label: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: Text(
+                                                  isAr
+                                                      ? 'أضف إعلان'
+                                                      : 'Add Listing',
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.w700,
+                                                    fontFamily: 'Cairo',
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(height: 8),
+                                            OutlinedButton.icon(
+                                              style: OutlinedButton.styleFrom(
+                                                foregroundColor: _kBoardNavy,
+                                                backgroundColor:
+                                                    _kBoardSurfaceLight,
+                                                minimumSize: const Size(0, 44),
+                                                side: const BorderSide(
+                                                  color: _kBoardBorderLight,
+                                                ),
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(16),
+                                                ),
+                                              ),
+                                              onPressed: () {
+                                                setState(
+                                                    () => _intentFilter = 0);
+                                                board.setSelectedType(
+                                                    BoardAdType.all);
+                                                board.clearRouteFilter();
+                                                _searchController.clear();
+                                                board.setSearchQuery('');
+                                              },
+                                              icon: const Icon(
+                                                Icons.refresh_rounded,
+                                                size: 18,
+                                              ),
+                                              label: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: Text(
+                                                  isAr
+                                                      ? 'عرض كل الإعلانات'
+                                                      : 'Show All Ads',
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      onPressed: () {
-                                        setState(() => _intentFilter = 0);
-                                        board.setSelectedType(BoardAdType.all);
-                                        board.clearRouteFilter();
-                                        _searchController.clear();
-                                        board.setSearchQuery('');
-                                      },
-                                      icon: const Icon(
-                                        Icons.refresh_rounded,
-                                        size: 18,
-                                      ),
-                                      label: Text(
-                                        isAr
-                                            ? 'عرض كل الإعلانات'
-                                            : 'Show All Ads',
-                                      ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                            )
+                                  )
                                 : isWide
                                     ? ListView.builder(
                                         key: const ValueKey('board_wide_list'),
@@ -773,12 +868,13 @@ class _BoardScreenState extends State<BoardScreen> {
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+        constraints: const BoxConstraints(minHeight: 38),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.navy : Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          color: isSelected ? _kBoardNavy : _kBoardSurfaceLight,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? AppColors.navy : AppColors.slateBorder,
+            color: isSelected ? _kBoardNavy : _kBoardBorderLight,
           ),
         ),
         child: Row(
@@ -787,16 +883,19 @@ class _BoardScreenState extends State<BoardScreen> {
             Icon(
               opt.icon,
               size: 15,
-              color: isSelected ? Colors.white : opt.accentColor,
+              color: isSelected ? _kBoardGold : opt.accentColor,
             ),
             const SizedBox(width: 6),
-            Text(
-              opt.label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                color: isSelected ? Colors.white : AppColors.navy,
-                fontFamily: 'Cairo',
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                opt.label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: isSelected ? Colors.white : _kBoardNavy,
+                  fontFamily: 'Cairo',
+                ),
               ),
             ),
           ],
@@ -813,39 +912,62 @@ class _BoardScreenState extends State<BoardScreen> {
     ];
 
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.slateBorder),
+        color: _kBoardCanvasLight,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _kBoardBorderLight),
       ),
       child: Row(
         mainAxisSize: fillWidth ? MainAxisSize.max : MainAxisSize.min,
         children: segments.map((seg) {
           final isSelected = _intentFilter == seg.$1;
           final tile = InkWell(
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(12),
             onTap: () => setState(() => _intentFilter = seg.$1),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 170),
+              constraints: const BoxConstraints(minHeight: 40),
+              alignment: Alignment.center,
               padding: EdgeInsets.symmetric(
                 horizontal: fillWidth ? 8 : 14,
-                vertical: 7,
+                vertical: 8,
               ),
               decoration: BoxDecoration(
-                color: isSelected ? Colors.white : Colors.transparent,
-                borderRadius: BorderRadius.circular(9),
+                color: isSelected ? _kBoardNavy : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
-                seg.$2,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? AppColors.navy : AppColors.textSecondary,
-                  fontFamily: 'Cairo',
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isSelected) ...[
+                      Container(
+                        width: 6,
+                        height: 6,
+                        margin: const EdgeInsetsDirectional.only(end: 6),
+                        decoration: const BoxDecoration(
+                          color: _kBoardGold,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ],
+                    Text(
+                      seg.$2,
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w600,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.textSecondary,
+                        fontFamily: 'Cairo',
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -1040,9 +1162,10 @@ class _BoardScreenState extends State<BoardScreen> {
       child: Padding(
         padding: const EdgeInsets.only(bottom: AppDimens.space16),
         child: MashwarHoverCard(
-          backgroundColor: Colors.white,
-          borderColor: isOfferSent ? AppColors.teal : AppColors.slateBorder,
-          hoverBorderColor: AppColors.navy,
+          backgroundColor: _kBoardSurfaceLight,
+          borderColor: isOfferSent ? _kBoardEmerald : _kBoardBorderLight,
+          hoverBorderColor: _kBoardNavy.withValues(alpha: 0.45),
+          borderRadius: BorderRadius.circular(20),
           padding: const EdgeInsets.all(AppDimens.space16),
           onTap: handleOpenAd,
           child: Column(
@@ -1315,28 +1438,30 @@ class _BoardScreenState extends State<BoardScreen> {
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor:
-                                isOfferSent ? AppColors.teal : AppColors.navy,
+                                isOfferSent ? _kBoardEmerald : _kBoardNavy,
                             foregroundColor: Colors.white,
-                            minimumSize: const Size(0, 40),
+                            minimumSize: const Size(0, 44),
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(11),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
+                              horizontal: 15,
                               vertical: 10,
                             ),
                             elevation: 0,
                           ),
                           onPressed: handleOpenAd,
-                          child: Text(
-                            buttonText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.button(color: Colors.white)
-                                .copyWith(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              buttonText,
+                              maxLines: 1,
+                              style: AppTypography.button(color: Colors.white)
+                                  .copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),

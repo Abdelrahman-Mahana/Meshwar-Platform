@@ -27,6 +27,15 @@ import 'provider_profile_screen.dart';
 
 /// Complete Worksite Request Details, Offers, Fulfillment, Handover Verification,
 /// Manual Transfer Proof, Audit Timeline, Rating, Dispute, and Quick Reorder screen.
+// Unified Explore Hub Executive Design Tokens
+const Color _kDetailCanvasLight = Color(0xFFF4F7FB);
+const Color _kDetailCanvasDark = Color(0xFF0A1626);
+const Color _kDetailNavy = Color(0xFF0A2240);
+const Color _kDetailGold = Color(0xFFF5A524);
+const Color _kDetailSurfaceLight = Color(0xFFFFFFFF);
+const Color _kDetailSurfaceDark = Color(0xFF13263E);
+const Color _kDetailBorderLight = Color(0xFFDCE4EE);
+
 class WorkRequestDetailsScreen extends StatefulWidget {
   @visibleForTesting
   static Future<bool> Function(Uri uri, {LaunchMode mode})? debugUrlLauncher;
@@ -164,28 +173,55 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     final currentUid = provider.currentUserId ??
         ((auth != null && auth.user.id.isNotEmpty) ? auth.user.id : null);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kDetailCanvasDark : _kDetailCanvasLight;
+    final surfaceBg = isDark ? _kDetailSurfaceDark : _kDetailSurfaceLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.navy, size: 19),
-          onPressed: () => Navigator.of(context).maybePop(),
+        leadingWidth: 56,
+        leading: Center(
+          child: Material(
+            color: canvasBg,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: _kDetailBorderLight),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => Navigator.of(context).maybePop(),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: isDark ? Colors.white : _kDetailNavy,
+                  size: 18,
+                ),
+              ),
+            ),
+          ),
         ),
         title: Text(
           isAr ? 'تفاصيل طلب التوريد' : 'Request Details',
-          style: AppTypography.title().copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _kDetailNavy,
+          ).copyWith(
+            fontSize: 17.5,
+            fontWeight: FontWeight.w800,
           ),
         ),
         actions: [
           IconButton(
             tooltip: isAr ? 'تحديث' : 'Refresh',
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.navy),
+            icon: Icon(
+              Icons.refresh_rounded,
+              color: isDark ? Colors.white : _kDetailNavy,
+            ),
             onPressed: provider.isLoading
                 ? null
                 : () => provider.selectAndLoadRequest(widget.requestId),
@@ -420,9 +456,16 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.slateBorder),
+        color: _kDetailSurfaceLight,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _kDetailBorderLight),
+        boxShadow: [
+          BoxShadow(
+            color: _kDetailNavy.withValues(alpha: 0.035),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -711,14 +754,14 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     bool highlight = false,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
       decoration: BoxDecoration(
-        color: highlight ? AppColors.tealSurface : AppColors.slateBg,
-        borderRadius: BorderRadius.circular(10),
+        color: highlight ? _kDetailCanvasLight : _kDetailCanvasLight,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: highlight
-              ? AppColors.teal.withValues(alpha: 0.35)
-              : AppColors.slateBorder,
+              ? _kDetailGold.withValues(alpha: 0.55)
+              : _kDetailBorderLight,
         ),
       ),
       child: Column(
@@ -727,13 +770,13 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
         children: [
           Text(label,
               style: AppTypography.label(color: AppColors.textSecondary)
-                  .copyWith(fontSize: 11, fontWeight: FontWeight.w500)),
+                  .copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
           Text(
             value,
             style: AppTypography.body(
-              color: highlight ? AppColors.teal : AppColors.navy,
-            ).copyWith(fontWeight: FontWeight.w700, fontSize: 13.5),
+              color: highlight ? _kDetailNavy : _kDetailNavy,
+            ).copyWith(fontWeight: FontWeight.w800, fontSize: 13.5),
           ),
         ],
       ),
@@ -1577,9 +1620,16 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.slateBorder),
+        color: _kDetailSurfaceLight,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _kDetailBorderLight),
+        boxShadow: [
+          BoxShadow(
+            color: _kDetailNavy.withValues(alpha: 0.035),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2049,7 +2099,10 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _kDetailSurfaceLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -2206,7 +2259,10 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _kDetailSurfaceLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -2462,7 +2518,10 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _kDetailSurfaceLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -2769,7 +2828,10 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _kDetailSurfaceLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -2994,7 +3056,10 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _kDetailSurfaceLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -3100,7 +3165,10 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _kDetailSurfaceLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -3203,7 +3271,10 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _kDetailSurfaceLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {

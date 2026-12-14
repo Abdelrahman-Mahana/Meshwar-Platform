@@ -24,6 +24,14 @@ import 'work_request_details_screen.dart';
 /// Step 2: Pickup Store/Location & Saudi Arabia Area + Delivery Worksite & Saved Worksites Picker.
 /// Step 3: Delivery Deadline, SAR Budget (`MoneyMinor`), Pilot Payment (`COD` / `Manual Bank Transfer`),
 ///         Additional Instructions, Review Summary & Publish.
+// Unified Explore Hub Executive Design Tokens
+const Color _kCreateCanvasLight = Color(0xFFF4F7FB);
+const Color _kCreateCanvasDark = Color(0xFF0A1626);
+const Color _kCreateNavy = Color(0xFF0A2240);
+const Color _kCreateSurfaceLight = Color(0xFFFFFFFF);
+const Color _kCreateSurfaceDark = Color(0xFF13263E);
+const Color _kCreateBorderLight = Color(0xFFDCE4EE);
+
 class CreateWorkRequestScreen extends StatefulWidget {
   final WorkRequestReorderDraft? initialDraft;
   final SavedWorksite? initialSavedWorksite;
@@ -747,31 +755,55 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
       isAr ? 'الميزانية والدفع والمراجعة' : 'Budget, Payment & Review',
     ];
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kCreateCanvasDark : _kCreateCanvasLight;
+    final surfaceBg = isDark ? _kCreateSurfaceDark : _kCreateSurfaceLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.navy, size: 19),
-          onPressed: () {
-            if (_currentStep > 0) {
-              setState(() {
-                _stepValidationError = null;
-                _currentStep--;
-              });
-            } else {
-              Navigator.of(context).maybePop();
-            }
-          },
+        leadingWidth: 56,
+        leading: Center(
+          child: Material(
+            color: canvasBg,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: _kCreateBorderLight),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () {
+                if (_currentStep > 0) {
+                  setState(() {
+                    _stepValidationError = null;
+                    _currentStep--;
+                  });
+                } else {
+                  Navigator.of(context).maybePop();
+                }
+              },
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: isDark ? Colors.white : _kCreateNavy,
+                  size: 18,
+                ),
+              ),
+            ),
+          ),
         ),
         title: Text(
           isAr ? 'إنشاء طلب توريد موقع' : 'Create Supply Request',
-          style: AppTypography.title().copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _kCreateNavy,
+          ).copyWith(
+            fontSize: 17.5,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
@@ -2334,39 +2366,51 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
       suffixText: suffixText,
       prefixIcon: prefixIcon,
       filled: true,
-      fillColor: AppColors.slateBg,
+      fillColor: _kCreateCanvasLight,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      labelStyle: AppTypography.label(color: AppColors.navy).copyWith(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      labelStyle: AppTypography.label(color: _kCreateNavy).copyWith(
         fontSize: 13,
         fontWeight: FontWeight.w700,
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
-        borderSide: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: _kCreateBorderLight, width: 1.0),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
-        borderSide: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: _kCreateBorderLight, width: 1.0),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusField),
-        borderSide: const BorderSide(color: AppColors.navy, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: _kCreateNavy, width: 1.5),
       ),
     );
   }
 
   Widget _buildSectionCard({required Widget child}) {
-    return Material(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.slateBorder),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: _kCreateNavy.withValues(alpha: 0.035),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: child,
+      child: Material(
+        color: _kCreateSurfaceLight,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: _kCreateBorderLight),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: child,
+        ),
       ),
     );
   }

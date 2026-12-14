@@ -21,6 +21,15 @@ import '../chat/chat_screen.dart';
 import '../escrow/service_escrow_screen.dart';
 import '../safety/safety_screens.dart';
 
+// Unified Explore Hub Executive Design Tokens
+const Color _kOfferCanvasLight = Color(0xFFF4F7FB);
+const Color _kOfferNavy = Color(0xFF0A2240);
+const Color _kOfferGold = Color(0xFFF5A524);
+const Color _kOfferSurfaceLight = Color(0xFFFFFFFF);
+const Color _kOfferSurfaceDark = Color(0xFF13263E);
+const Color _kOfferBorderLight = Color(0xFFDCE4EE);
+const Color _kOfferEmerald = Color(0xFF0D9488);
+
 class MakeOfferSheet extends StatefulWidget {
   const MakeOfferSheet({super.key, required this.ad});
 
@@ -215,6 +224,8 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
       primaryButtonLabel = isAr ? 'قدّم عرض توصيل' : 'Make a Ride Offer';
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -223,11 +234,18 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(AppDimens.radiusBottomSheet),
+            decoration: BoxDecoration(
+              color: isDark ? _kOfferSurfaceDark : _kOfferSurfaceLight,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: _kOfferNavy.withValues(alpha: 0.10),
+                  blurRadius: 24,
+                  offset: const Offset(0, -4),
+                ),
+              ],
             ),
             padding: const EdgeInsets.all(AppDimens.space24),
             child: SingleChildScrollView(
@@ -406,14 +424,15 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.teal,
+                          foregroundColor: _kOfferEmerald,
                           backgroundColor: AppColors.tealSurface,
                           side: BorderSide(
-                            color: AppColors.teal.withValues(alpha: 0.4),
+                            color: _kOfferEmerald.withValues(alpha: 0.4),
                           ),
+                          minimumSize: const Size(0, 44),
                           padding: const EdgeInsets.symmetric(vertical: 11),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                         ),
                         icon: const Icon(Icons.verified_user_rounded, size: 18),
@@ -723,31 +742,51 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                       ].map((ch) {
                         final sel = _selectedChannel == ch.$1;
                         return InkWell(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(16),
                           onTap: () =>
                               setState(() => _selectedChannel = ch.$1),
                           child: Container(
+                            constraints: const BoxConstraints(minHeight: 40),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 6,
+                              horizontal: 13,
+                              vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: sel ? AppColors.navy : AppColors.slateBg,
-                              borderRadius: BorderRadius.circular(14),
+                              color: sel ? _kOfferNavy : _kOfferCanvasLight,
+                              borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color: sel
-                                    ? AppColors.navy
-                                    : AppColors.slateBorder,
+                                color: sel ? _kOfferNavy : _kOfferBorderLight,
                               ),
                             ),
-                            child: Text(
-                              ch.$2,
-                              style: AppTypography.label(
-                                color: sel ? Colors.white : AppColors.navy,
-                              ).copyWith(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (sel) ...[
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    margin: const EdgeInsetsDirectional.only(
+                                      end: 6,
+                                    ),
+                                    decoration: const BoxDecoration(
+                                      color: _kOfferGold,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ],
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    ch.$2,
+                                    style: AppTypography.label(
+                                      color: sel ? Colors.white : _kOfferNavy,
+                                    ).copyWith(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         );
@@ -937,9 +976,9 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimens.space16),
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-        border: Border.all(color: AppColors.slateBorder),
+        color: _kOfferCanvasLight,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _kOfferBorderLight),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1084,19 +1123,24 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
         });
       },
       child: Container(
+        constraints: const BoxConstraints(minHeight: 40),
+        alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.navy : AppColors.slateBg,
+          color: isSelected ? _kOfferNavy : _kOfferCanvasLight,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.navy : AppColors.slateBorder,
+            color: isSelected ? _kOfferNavy : _kOfferBorderLight,
           ),
         ),
-        child: Text(
-          label,
-          style: AppTypography.label(
-            color: isSelected ? Colors.white : AppColors.navy,
-          ).copyWith(fontWeight: FontWeight.w700),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            style: AppTypography.label(
+              color: isSelected ? Colors.white : _kOfferNavy,
+            ).copyWith(fontWeight: FontWeight.w700),
+          ),
         ),
       ),
     );
