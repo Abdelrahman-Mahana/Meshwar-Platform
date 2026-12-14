@@ -9,6 +9,14 @@ import '../../core/widgets/mashwar_button.dart';
 class ProhibitedItemsSheet extends StatelessWidget {
   const ProhibitedItemsSheet({super.key});
 
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiBorder = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213754);
+
   static const List<String> prohibitedItemsAr = [
     'المخدرات والمواد المخدرة',
     'الأسلحة والمتفجرات',
@@ -34,6 +42,11 @@ class ProhibitedItemsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+    final textColor = isDark ? Colors.white : _saudiNavy;
     final items = isAr ? prohibitedItemsAr : prohibitedItemsEn;
 
     return Center(
@@ -43,9 +56,9 @@ class ProhibitedItemsSheet extends StatelessWidget {
           maxHeight: MediaQuery.sizeOf(context).height * 0.85,
         ),
         child: Material(
-          color: Colors.white,
+          color: surfaceBg,
           borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AppDimens.radiusBottomSheet),
+            top: Radius.circular(24),
           ),
           clipBehavior: Clip.antiAlias,
           child: SafeArea(
@@ -65,13 +78,12 @@ class ProhibitedItemsSheet extends StatelessWidget {
                     onClose: () => Navigator.of(context).maybePop(),
                   ),
                   const SizedBox(height: AppDimens.space16),
-
                   Material(
-                    color: AppColors.slateBg,
+                    color: canvasBg,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                      side: const BorderSide(
-                        color: AppColors.slateBorder,
+                      borderRadius: BorderRadius.circular(20),
+                      side: BorderSide(
+                        color: borderColor,
                         width: AppDimens.borderWidth,
                       ),
                     ),
@@ -80,28 +92,36 @@ class ProhibitedItemsSheet extends StatelessWidget {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: items.length,
-                      separatorBuilder: (_, __) => const Divider(
+                      separatorBuilder: (_, __) => Divider(
                         height: 1,
-                        color: AppColors.slateBorder,
+                        color: borderColor,
                       ),
                       itemBuilder: (context, index) {
                         return ListTile(
                           dense: true,
-                          leading: const Icon(
-                            Icons.block_rounded,
-                            color: AppColors.danger,
-                            size: 20,
+                          leading: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: AppColors.danger.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(
+                              Icons.block_rounded,
+                              color: AppColors.danger,
+                              size: 18,
+                            ),
                           ),
                           title: Text(
                             items[index],
-                            style: AppTypography.body().copyWith(fontSize: 14),
+                            style: AppTypography.body(color: textColor)
+                                .copyWith(fontSize: 14),
                           ),
                         );
                       },
                     ),
                   ),
                   const SizedBox(height: AppDimens.space24),
-
                   MashwarButton(
                     key: const ValueKey('prohibited_items_agree_btn'),
                     text: isAr ? 'فهمت وموافق' : 'I Understand & Agree',

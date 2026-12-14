@@ -25,6 +25,71 @@ import '../chat/chat_screen.dart';
 import '../safety/safety_screens.dart';
 import 'publish_ride_screen.dart';
 
+const Color _driverSaudiCanvasLight = Color(0xFFF4F7FB);
+const Color _driverSaudiCanvasDark = Color(0xFF0A1626);
+const Color _driverSaudiSurfaceLight = Color(0xFFFFFFFF);
+const Color _driverSaudiSurfaceDark = Color(0xFF13263E);
+const Color _driverSaudiNavy = Color(0xFF0A2240);
+const Color _driverSaudiBorder = Color(0xFFDCE4EE);
+const Color _driverSaudiBorderDark = Color(0xFF213754);
+
+PreferredSizeWidget _buildDriverRidesExecutiveAppBar(
+  BuildContext context, {
+  required String title,
+  required bool isAr,
+  List<Widget>? actions,
+}) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final canvasBg = isDark ? _driverSaudiCanvasDark : _driverSaudiCanvasLight;
+  final surfaceBg = isDark ? _driverSaudiSurfaceDark : _driverSaudiSurfaceLight;
+  final borderColor = isDark ? _driverSaudiBorderDark : _driverSaudiBorder;
+  final titleColor = isDark ? Colors.white : _driverSaudiNavy;
+  return AppBar(
+    backgroundColor: surfaceBg,
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    surfaceTintColor: Colors.transparent,
+    bottom: PreferredSize(
+      preferredSize: const Size.fromHeight(1),
+      child: Divider(height: 1, color: borderColor),
+    ),
+    leading: Padding(
+      padding: const EdgeInsetsDirectional.only(start: 10),
+      child: IconButton(
+        tooltip: isAr ? 'رجوع' : 'Back',
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        icon: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: canvasBg,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: borderColor),
+          ),
+          child: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: titleColor,
+            size: 17,
+          ),
+        ),
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+    ),
+    title: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        title,
+        style: AppTypography.title(color: titleColor).copyWith(
+          fontSize: 18.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    ),
+    actions: actions,
+  );
+}
+
 String _buildGoogleMapsDirectionsUrl({
   required String origin,
   required String destination,
@@ -665,7 +730,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppDimens.radiusBottomSheet),
+          top: Radius.circular(24),
         ),
       ),
       builder: (ctx) => SafeArea(
@@ -806,7 +871,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppDimens.radiusBottomSheet),
+          top: Radius.circular(24),
         ),
       ),
       builder: (ctx) => SafeArea(
@@ -910,33 +975,19 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
       ),
     ];
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final iconColor = isDark ? Colors.white : _driverSaudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
-        ),
-        leading: IconButton(
-          tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          isAr ? 'رحلاتي كسائق' : 'My Driver Trips',
-          style: AppTypography.title(),
-        ),
+      backgroundColor: isDark ? _driverSaudiCanvasDark : _driverSaudiCanvasLight,
+      appBar: _buildDriverRidesExecutiveAppBar(
+        context,
+        title: isAr ? 'رحلاتي كسائق' : 'My Driver Trips',
+        isAr: isAr,
         actions: [
           IconButton(
             key: const ValueKey('driver_analytics_btn'),
-            icon: const Icon(Icons.bar_chart_rounded, color: AppColors.navy),
+            icon: Icon(Icons.bar_chart_rounded, color: iconColor),
             tooltip: isAr ? 'أرباحي وإحصائياتي' : 'Earnings & Analytics',
             onPressed: () => _showDriverEarningsAnalyticsSheet(context, isAr),
           ),
@@ -1968,7 +2019,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppDimens.radiusBottomSheet),
+          top: Radius.circular(24),
         ),
       ),
       builder: (ctx) => SafeArea(
@@ -2306,29 +2357,14 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
     final refRide = _resolveReferenceRide(context);
     final journeyPlan = _buildRequestsJourneyPlan(context, refRide, isAr);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
-        ),
-        leading: IconButton(
-          tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          isAr ? 'الطلبات الواردة' : 'Incoming Requests',
-          style: AppTypography.title(),
-        ),
+      backgroundColor: isDark ? _driverSaudiCanvasDark : _driverSaudiCanvasLight,
+      appBar: _buildDriverRidesExecutiveAppBar(
+        context,
+        title: isAr ? 'الطلبات الواردة' : 'Incoming Requests',
+        isAr: isAr,
       ),
       bottomNavigationBar: _buildRosterSummaryBar(context, isAr),
       body: SafeArea(
@@ -3101,7 +3137,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppDimens.radiusBottomSheet),
+          top: Radius.circular(24),
         ),
       ),
       builder: (ctx) => SafeArea(
@@ -3376,36 +3412,22 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
       isAr: isAr,
     );
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final iconColor = isDark ? Colors.white : _driverSaudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
-        ),
-        leading: IconButton(
-          tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          isAr ? 'قائمة الرحلة' : 'Pre-Trip Manifest',
-          style: AppTypography.title(),
-        ),
+      backgroundColor: isDark ? _driverSaudiCanvasDark : _driverSaudiCanvasLight,
+      appBar: _buildDriverRidesExecutiveAppBar(
+        context,
+        title: isAr ? 'قائمة الرحلة' : 'Pre-Trip Manifest',
+        isAr: isAr,
         actions: [
           IconButton(
             key: const ValueKey('driver_pretrip_open_gmaps_btn'),
             tooltip: isAr
                 ? 'فتح المسار في Google Maps'
                 : 'Open Route in Google Maps',
-            icon: const Icon(Icons.map_outlined, color: AppColors.navy),
+            icon: Icon(Icons.map_outlined, color: iconColor),
             onPressed: () => _launchExternalRouteMap(
               context,
               origin: origin,
@@ -3993,29 +4015,16 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
       isAr: isAr,
     );
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _driverSaudiSurfaceDark : _driverSaudiSurfaceLight;
+    final borderColor = isDark ? _driverSaudiBorderDark : _driverSaudiBorder;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
-        ),
-        leading: IconButton(
-          tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          isAr ? 'الرحلة جارية' : 'In Transit (Driver)',
-          style: AppTypography.title(),
-        ),
+      backgroundColor: isDark ? _driverSaudiCanvasDark : _driverSaudiCanvasLight,
+      appBar: _buildDriverRidesExecutiveAppBar(
+        context,
+        title: isAr ? 'الرحلة جارية' : 'In Transit (Driver)',
+        isAr: isAr,
       ),
       body: SafeArea(
         child: Center(
@@ -4028,11 +4037,11 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
                 children: [
                   // Live route & navigation card
                   Container(
-                    padding: const EdgeInsets.all(AppDimens.space16),
+                    padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.slateBorder),
+                      color: surfaceBg,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: borderColor),
                     ),
                     child: Column(
                       children: [

@@ -23,6 +23,70 @@ import '../auth/id_verification_screen.dart';
 import '../safety/safety_screens.dart';
 import 'publish_ride_screen.dart';
 
+const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+const Color _saudiCanvasDark = Color(0xFF0A1626);
+const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+const Color _saudiSurfaceDark = Color(0xFF13263E);
+const Color _saudiNavy = Color(0xFF0A2240);
+const Color _saudiBorder = Color(0xFFDCE4EE);
+const Color _saudiBorderDark = Color(0xFF213754);
+
+PreferredSizeWidget _buildDriverExecutiveAppBar(
+  BuildContext context, {
+  String? title,
+  IconData leadingIcon = Icons.arrow_back_ios_new_rounded,
+}) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+  final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+  final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+  final titleColor = isDark ? Colors.white : _saudiNavy;
+  return AppBar(
+    backgroundColor: surfaceBg,
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    surfaceTintColor: Colors.transparent,
+    bottom: PreferredSize(
+      preferredSize: const Size.fromHeight(1),
+      child: Divider(height: 1, color: borderColor),
+    ),
+    leading: Padding(
+      padding: const EdgeInsetsDirectional.only(start: 10),
+      child: IconButton(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        icon: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: canvasBg,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: borderColor),
+          ),
+          child: Icon(
+            leadingIcon,
+            color: titleColor,
+            size: 17,
+          ),
+        ),
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+    ),
+    title: title == null
+        ? null
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              title,
+              style: AppTypography.title(color: titleColor).copyWith(
+                fontSize: 18.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+  );
+}
+
 // Page 37: اربح من مقاعدك الشاغرة (Driver Onboarding Landing)
 class DriverOnboardingScreen extends StatelessWidget {
   const DriverOnboardingScreen({super.key});
@@ -31,21 +95,11 @@ class DriverOnboardingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = Provider.of<SettingsProvider?>(context);
     final isAr = settings?.isArabic ?? context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      backgroundColor: isDark ? _saudiCanvasDark : _saudiCanvasLight,
+      appBar: _buildDriverExecutiveAppBar(context),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -567,23 +621,12 @@ class _DriverVerificationStepsScreenState
       nextStepAction = null;
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          isAr ? 'توثيق السائق' : 'Driver Verification',
-          style: AppTypography.title(),
-        ),
+      backgroundColor: isDark ? _saudiCanvasDark : _saudiCanvasLight,
+      appBar: _buildDriverExecutiveAppBar(
+        context,
+        title: isAr ? 'توثيق السائق' : 'Driver Verification',
       ),
       body: SafeArea(
         child: Center(
@@ -951,23 +994,15 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
     final settings = Provider.of<SettingsProvider?>(context);
     final isAr = settings?.isArabic ?? context.isArabic;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          isAr ? 'بيانات السيارة' : 'Car Specifications',
-          style: AppTypography.title(),
-        ),
+      backgroundColor: isDark ? _saudiCanvasDark : _saudiCanvasLight,
+      appBar: _buildDriverExecutiveAppBar(
+        context,
+        title: isAr ? 'بيانات السيارة' : 'Car Specifications',
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -981,13 +1016,11 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(AppDimens.space16),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(
-                          AppDimens.radiusCard,
-                        ),
-                        border: Border.all(color: AppColors.slateBorder),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: borderColor),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1358,16 +1391,15 @@ class DriverStatusScreen extends StatelessWidget {
         break;
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: AppColors.navy),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+      backgroundColor: isDark ? _saudiCanvasDark : _saudiCanvasLight,
+      appBar: _buildDriverExecutiveAppBar(
+        context,
+        leadingIcon: Icons.close_rounded,
       ),
       body: SafeArea(
         child: LayoutBuilder(
@@ -1383,9 +1415,18 @@ class DriverStatusScreen extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(AppDimens.space24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                      border: Border.all(color: AppColors.slateBorder),
+                      color: surfaceBg,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: borderColor),
+                      boxShadow: isDark
+                          ? const []
+                          : [
+                              BoxShadow(
+                                color: _saudiNavy.withValues(alpha: 0.04),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
                     ),
                     child: MashwarFadeSlideIn(
                       child: Column(

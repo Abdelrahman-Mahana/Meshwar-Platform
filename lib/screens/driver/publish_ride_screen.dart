@@ -44,6 +44,14 @@ class PublishRideScreen extends StatefulWidget {
 }
 
 class _PublishRideScreenState extends State<PublishRideScreen> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiBorder = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213754);
+
   int _currentStep = 1; // 1..3
   bool _isPublished = false;
   bool _isPublishing = false;
@@ -402,18 +410,27 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
   }
 
   Future<void> _showDriverVerificationGateDialog(bool isAr) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        backgroundColor: isDark ? _saudiSurfaceDark : _saudiSurfaceLight,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
           children: [
-            const Icon(Icons.verified_user_outlined, color: AppColors.navy),
+            Icon(Icons.verified_user_outlined,
+                color: isDark ? Colors.white : _saudiNavy),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                isAr ? 'مطلوب توثيق الهوية والمركبة' : 'Verification Required',
-                style: AppTypography.title().copyWith(fontSize: 16),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  isAr ? 'مطلوب توثيق الهوية والمركبة' : 'Verification Required',
+                  style: AppTypography.title(
+                    color: isDark ? Colors.white : _saudiNavy,
+                  ).copyWith(fontSize: 16.5, fontWeight: FontWeight.w800),
+                ),
               ),
             ),
           ],
@@ -656,25 +673,49 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
             '3. Preferences & Publish',
           ];
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-            size: 19,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
+        ),
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: borderColor),
+              ),
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: titleColor,
+                size: 17,
+              ),
+            ),
+            onPressed: () {
+              if (_currentStep > 1) {
+                setState(() => _currentStep--);
+              } else {
+                Navigator.of(context).pop();
+              }
+            },
           ),
-          onPressed: () {
-            if (_currentStep > 1) {
-              setState(() => _currentStep--);
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
         ),
         title: Row(
           children: [
@@ -684,13 +725,16 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                isAr ? 'انشر رحلتك للمسافرين والطرود' : 'Publish Traveler Trip',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  isAr ? 'انشر رحلتك للمسافرين والطرود' : 'Publish Traveler Trip',
+                  maxLines: 1,
+                  style: AppTypography.title(color: titleColor).copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),
@@ -705,15 +749,15 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  color: Colors.white,
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                  color: surfaceBg,
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: MashwarWizardStepHeader(
                     currentStep: _currentStep,
                     stepTitles: stepTitles,
                     isAr: isAr,
                   ),
                 ),
-                const Divider(height: 1, color: AppColors.slateBorder),
+                Divider(height: 1, color: borderColor),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(AppDimens.space16),
@@ -724,9 +768,9 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   ),
                 ),
                 Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    border: Border(top: BorderSide(color: AppColors.slateBorder)),
+                  decoration: BoxDecoration(
+                    color: surfaceBg,
+                    border: Border(top: BorderSide(color: borderColor)),
                   ),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                   child: Row(
@@ -734,23 +778,26 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                       if (_currentStep > 1) ...[
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.navy,
-                            backgroundColor: Colors.white,
-                            side: const BorderSide(
-                              color: AppColors.slateBorder,
+                            foregroundColor: titleColor,
+                            backgroundColor: surfaceBg,
+                            side: BorderSide(
+                              color: borderColor,
                               width: 1.0,
                             ),
                             minimumSize: const Size(88, 50),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                           ),
                           onPressed: () => setState(() => _currentStep--),
-                          child: Text(
-                            isAr ? 'السابق' : 'Back',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontFamily: 'Cairo',
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isAr ? 'السابق' : 'Back',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Cairo',
+                              ),
                             ),
                           ),
                         ),
@@ -938,8 +985,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
         ],
 
         MashwarSectionCard(
-          borderRadius: 16,
-          borderColor: AppColors.slateBorder,
+          borderRadius: 20,
+          borderColor: _saudiBorder,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1074,8 +1121,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
         const SizedBox(height: 14),
 
         MashwarSectionCard(
-          borderRadius: 16,
-          borderColor: AppColors.slateBorder,
+          borderRadius: 20,
+          borderColor: _saudiBorder,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1236,8 +1283,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         MashwarSectionCard(
-          borderRadius: 16,
-          borderColor: AppColors.slateBorder,
+          borderRadius: 20,
+          borderColor: _saudiBorder,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1575,8 +1622,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         MashwarSectionCard(
-          borderRadius: 16,
-          borderColor: AppColors.slateBorder,
+          borderRadius: 20,
+          borderColor: _saudiBorder,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1922,8 +1969,13 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
   }
 
   Widget _buildPublishedView(BuildContext context, bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -1934,9 +1986,18 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: AppColors.slateBorder),
+                    color: surfaceBg,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: borderColor),
+                    boxShadow: isDark
+                        ? const []
+                        : [
+                            BoxShadow(
+                              color: _saudiNavy.withValues(alpha: 0.05),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1957,7 +2018,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                       const SizedBox(height: 18),
                       Text(
                         isAr ? 'تم نشر رحلتك بنجاح!' : 'Trip Published Live!',
-                        style: AppTypography.largeTitle().copyWith(fontSize: 22),
+                        style: AppTypography.largeTitle(color: titleColor)
+                            .copyWith(fontSize: 22),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),

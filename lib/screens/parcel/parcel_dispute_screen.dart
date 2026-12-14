@@ -44,6 +44,65 @@ class ParcelDisputeScreen extends StatefulWidget {
 
 class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
   static const String _otherKeyAr = 'أخرى (سبب مخصص)';
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiBorder = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213754);
+
+  PreferredSizeWidget _buildExecutiveAppBar({
+    required String title,
+    required bool isAr,
+    required bool isDark,
+  }) {
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+    return AppBar(
+      backgroundColor: surfaceBg,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Divider(height: 1, color: borderColor),
+      ),
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          title,
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _saudiNavy,
+          ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
+        ),
+      ),
+      leading: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 10),
+        child: IconButton(
+          tooltip: isAr ? 'رجوع' : 'Back',
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          icon: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: canvasBg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: borderColor),
+            ),
+            child: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: isDark ? Colors.white : _saudiNavy,
+              size: 17,
+            ),
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+    );
+  }
 
   DisputePhase _phase = DisputePhase.open;
   String _selectedReason = 'وصل تالف';
@@ -304,25 +363,18 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
   // Phase 1: فتح نزاع
   Widget _buildOpenDisputeView(bool isAr) {
     final reasons = isAr ? _reasonsAr : _reasonsEn;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        title: Text(
-          isAr ? 'بلاغ عن الطرد' : 'Parcel Dispute',
-          style: AppTypography.title(),
-        ),
-        leading: IconButton(
-          tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+      backgroundColor: canvasBg,
+      appBar: _buildExecutiveAppBar(
+        title: isAr ? 'بلاغ عن الطرد' : 'Parcel Dispute',
+        isAr: isAr,
+        isDark: isDark,
       ),
       body: SafeArea(
         child: Center(
@@ -331,7 +383,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppDimens.space16,
-                vertical: AppDimens.space12,
+                vertical: AppDimens.space14,
               ),
               child: MashwarFadeSlideIn(
                 duration: const Duration(milliseconds: 260),
@@ -339,18 +391,28 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(AppDimens.space16),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                        border: Border.all(color: AppColors.slateBorder),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: borderColor),
+                        boxShadow: isDark
+                            ? const []
+                            : [
+                                BoxShadow(
+                                  color: _saudiNavy.withValues(alpha: 0.04),
+                                  blurRadius: 14,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             isAr ? 'ما المشكلة التي حدثت؟' : 'What issue occurred?',
-                            style: AppTypography.title().copyWith(fontSize: 17),
+                            style: AppTypography.title(color: titleColor)
+                                .copyWith(fontSize: 17, fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: 12),
 
@@ -421,13 +483,13 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
 
                     // Real Photo Upload Proof Box
                     Material(
-                      color: Colors.white,
+                      color: surfaceBg,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                        borderRadius: BorderRadius.circular(20),
                         side: BorderSide(
                           color: _hasAttachedPhoto
                               ? AppColors.teal
-                              : AppColors.slateBorder,
+                              : borderColor,
                         ),
                       ),
                       clipBehavior: Clip.antiAlias,
@@ -437,23 +499,23 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                             ? null
                             : () => _pickAndUploadPhoto(isAr),
                         child: Padding(
-                          padding: const EdgeInsets.all(AppDimens.space16),
+                          padding: const EdgeInsets.all(18),
                           child: SizedBox(
                             width: double.infinity,
                             child: Column(
                               children: [
                                 if (_isUploadingPhoto)
-                                  const SizedBox(
+                                  SizedBox(
                                     width: 32,
                                     height: 32,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2.5,
-                                      color: AppColors.navy,
+                                      color: titleColor,
                                     ),
                                   )
                                 else if (_uploadedPhotoBytes != null)
                                   ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(16),
                                     child: Image.memory(
                                       _uploadedPhotoBytes!,
                                       height: 110,
@@ -467,7 +529,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                                     decoration: BoxDecoration(
                                       color: _hasAttachedPhoto
                                           ? AppColors.tealSurface
-                                          : AppColors.slateBg,
+                                          : canvasBg,
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
@@ -477,7 +539,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                                       size: 28,
                                       color: _hasAttachedPhoto
                                           ? AppColors.teal
-                                          : AppColors.navy,
+                                          : titleColor,
                                     ),
                                   ),
                                 const SizedBox(height: 10),
@@ -551,24 +613,16 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
 
   // Phase 2: قيد المراجعة
   Widget _buildUnderReviewView(bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        title: Text(
-          '${isAr ? "بلاغ" : "Report"} ${widget.reportId}',
-          style: AppTypography.title(),
-        ),
-        leading: IconButton(
-          tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+      backgroundColor: canvasBg,
+      appBar: _buildExecutiveAppBar(
+        title: '${isAr ? "بلاغ" : "Report"} ${widget.reportId}',
+        isAr: isAr,
+        isDark: isDark,
       ),
       body: SafeArea(
         child: LayoutBuilder(
@@ -596,13 +650,21 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                             const SizedBox(height: 20),
                             Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.all(AppDimens.space16),
+                              padding: const EdgeInsets.all(18),
                               decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(
-                                  AppDimens.radiusCard,
-                                ),
-                                border: Border.all(color: AppColors.slateBorder),
+                                color: surfaceBg,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: borderColor),
+                                boxShadow: isDark
+                                    ? const []
+                                    : [
+                                        BoxShadow(
+                                          color:
+                                              _saudiNavy.withValues(alpha: 0.04),
+                                          blurRadius: 14,
+                                          offset: const Offset(0, 6),
+                                        ),
+                                      ],
                               ),
                               child: Column(
                                 children: [
@@ -610,25 +672,25 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                                     isAr ? 'رقم البلاغ' : 'Report ID',
                                     widget.reportId,
                                   ),
-                                  const Divider(
+                                  Divider(
                                     height: 20,
-                                    color: AppColors.slateBorder,
+                                    color: borderColor,
                                   ),
                                   _buildRow(
                                     isAr ? 'السبب' : 'Reason',
                                     _resolvedReasonDisplay(isAr),
                                   ),
-                                  const Divider(
+                                  Divider(
                                     height: 20,
-                                    color: AppColors.slateBorder,
+                                    color: borderColor,
                                   ),
                                   _buildRow(
                                     isAr ? 'التفاصيل' : 'Details',
                                     _descController.text.trim(),
                                   ),
-                                  const Divider(
+                                  Divider(
                                     height: 20,
-                                    color: AppColors.slateBorder,
+                                    color: borderColor,
                                   ),
                                   _buildRow(
                                     isAr ? 'الحالة' : 'Status',

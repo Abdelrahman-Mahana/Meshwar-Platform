@@ -39,7 +39,60 @@ class ServiceEscrowScreen extends StatefulWidget {
 }
 
 class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiBorder = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213754);
+
   bool _viewAsRequester = true;
+
+  PreferredSizeWidget _buildExecutiveAppBar(
+    BuildContext context, {
+    required Widget title,
+    required bool isAr,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+    return AppBar(
+      backgroundColor: surfaceBg,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Divider(height: 1, color: borderColor),
+      ),
+      title: title,
+      leading: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 10),
+        child: IconButton(
+          tooltip: isAr ? 'رجوع' : 'Back',
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          icon: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: canvasBg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: borderColor),
+            ),
+            child: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: titleColor,
+              size: 17,
+            ),
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+    );
+  }
   bool _escrowLocked = true;
   bool _receiptApproved = false;
   bool _escrowReleased = false;
@@ -155,21 +208,29 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
   }
 
   void _openDisputeDialog(bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: isDark ? _saudiSurfaceDark : _saudiSurfaceLight,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
           children: [
-            const Icon(Icons.gavel_rounded, color: AppColors.navy, size: 22),
+            Icon(Icons.gavel_rounded,
+                color: isDark ? Colors.white : _saudiNavy, size: 22),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                isAr
-                    ? 'تجميد الضمان وفتح نزاع محايد'
-                    : 'Freeze Escrow & Dispute Arbitration',
-                style: AppTypography.title().copyWith(fontSize: 16),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  isAr
+                      ? 'تجميد الضمان وفتح نزاع محايد'
+                      : 'Freeze Escrow & Dispute Arbitration',
+                  style: AppTypography.title(
+                    color: isDark ? Colors.white : _saudiNavy,
+                  ).copyWith(fontSize: 16.5, fontWeight: FontWeight.w800),
+                ),
               ),
             ),
           ],
@@ -187,11 +248,11 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.navy,
+              backgroundColor: _saudiNavy,
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(16),
               ),
             ),
             onPressed: () {
@@ -231,12 +292,14 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
         activeAd.estimatedItemCost ?? (activeAd.requiresReceiptProof ? 150 : 0);
     final totalLocked = serviceFee + itemBudget;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
+      backgroundColor: isDark ? _saudiCanvasDark : _saudiCanvasLight,
+      appBar: _buildExecutiveAppBar(
+        context,
+        isAr: isAr,
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -247,24 +310,22 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
             ),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(
-                isAr
-                    ? 'التسوية المباشرة وحماية التسليم'
-                    : 'Direct Settlement & Handover Protection',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(fontSize: 17),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  isAr
+                      ? 'التسوية المباشرة وحماية التسليم'
+                      : 'Direct Settlement & Handover Protection',
+                  maxLines: 1,
+                  style: AppTypography.title(color: titleColor).copyWith(
+                    fontSize: 17.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
             ),
           ],
-        ),
-        leading: IconButton(
-          tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
         ),
       ),
       body: SafeArea(
@@ -356,25 +417,25 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     bool isAr,
     BoardAdModel? ad,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
+      backgroundColor: isDark ? _saudiCanvasDark : _saudiCanvasLight,
+      appBar: _buildExecutiveAppBar(
+        context,
+        isAr: isAr,
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            isAr
+                ? 'التسوية المباشرة وتوثيق التسليم'
+                : 'Direct Settlement & Handover',
+            style: AppTypography.title(color: titleColor).copyWith(
+              fontSize: 17.5,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          isAr
-              ? 'التسوية المباشرة وتوثيق التسليم'
-              : 'Direct Settlement & Handover',
-          style: AppTypography.title().copyWith(fontSize: 17),
         ),
       ),
       body: SafeArea(
@@ -388,8 +449,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                    border: Border.all(color: AppColors.slateBorder),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _saudiBorder),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -657,8 +718,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-        border: Border.all(color: AppColors.slateBorder),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _saudiBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -792,8 +853,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-        border: Border.all(color: AppColors.slateBorder),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _saudiBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -976,8 +1037,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-        border: Border.all(color: AppColors.slateBorder),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _saudiBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1776,8 +1837,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-        border: Border.all(color: AppColors.slateBorder),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _saudiBorder),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {

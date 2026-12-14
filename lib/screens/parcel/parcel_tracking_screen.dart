@@ -33,10 +33,76 @@ class ParcelTrackingScreen extends StatefulWidget {
 }
 
 class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiGold = Color(0xFFF5A524);
+  static const Color _saudiBorder = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213754);
+
   final bool _isRejected = false;
   bool _isCancelledLocally = false;
   bool _isCarrierActionSubmitting = false;
   bool _isSharingTrackingLink = false;
+
+  PreferredSizeWidget _buildExecutiveAppBar(
+    BuildContext context, {
+    String? title,
+    List<Widget>? actions,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+    return AppBar(
+      backgroundColor: surfaceBg,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Divider(height: 1, color: borderColor),
+      ),
+      title: title == null
+          ? null
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                title,
+                style: AppTypography.title(color: titleColor).copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+      leading: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 10),
+        child: IconButton(
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          icon: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: canvasBg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: borderColor),
+            ),
+            child: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: titleColor,
+              size: 17,
+            ),
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      actions: actions,
+    );
+  }
 
   String _buildGuestTrackingUrl(String token) {
     final cleanToken = token.trim();
@@ -89,10 +155,12 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? _saudiSurfaceDark
+            : _saudiSurfaceLight,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppDimens.radiusBottomSheet),
+            top: Radius.circular(24),
           ),
         ),
         builder: (sheetCtx) {
@@ -312,10 +380,12 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? _saudiSurfaceDark
+          : _saudiSurfaceLight,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppDimens.radiusBottomSheet),
+          top: Radius.circular(24),
         ),
       ),
       builder: (sheetCtx) {
@@ -569,31 +639,19 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
         ? _parseOtpDigits(liveParcel.deliveryOtp!)
         : null;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final iconColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        title: Text(
-          isAr ? 'تتبع الطرد وكود الأمان' : 'Parcel Tracking & OTP',
-          style: AppTypography.title().copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-            size: 19,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+      backgroundColor: canvasBg,
+      appBar: _buildExecutiveAppBar(
+        context,
+        title: isAr ? 'تتبع الطرد وكود الأمان' : 'Parcel Tracking & OTP',
         actions: [
           if (!isCarrier && !isCancelled && !isExpired && !isRejected)
             IconButton(
-              icon: const Icon(Icons.share_outlined, color: AppColors.navy),
+              icon: Icon(Icons.share_outlined, color: iconColor),
               tooltip: isAr
                   ? 'مشاركة رابط التتبع مع المستلم'
                   : 'Share Tracking Link',
@@ -604,7 +662,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               ),
             ),
           IconButton(
-            icon: const Icon(Icons.help_outline_rounded, color: AppColors.navy),
+            icon: Icon(Icons.help_outline_rounded, color: iconColor),
             tooltip: isAr ? 'المساعدة والنزاعات' : 'Help & Disputes',
             onPressed: () {
               Navigator.of(context).push(
@@ -633,8 +691,8 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                   children: [
                     // Hero Parcel & Traveler Card
                     MashwarSectionCard(
-                      borderRadius: 16,
-                      borderColor: AppColors.slateBorder,
+                      borderRadius: 20,
+                      borderColor: _saudiBorder,
                       child: Row(
                         children: [
                           if (hasTraveler)
@@ -1073,8 +1131,8 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
 
                     // 5-Step Progress Timeline
                     MashwarSectionCard(
-                      borderRadius: 16,
-                      borderColor: AppColors.slateBorder,
+                      borderRadius: 20,
+                      borderColor: _saudiBorder,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -1460,17 +1518,25 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                 children: [
                   ...digits.map((digit) {
                     return Container(
-                      width: 42,
-                      height: 46,
+                      width: 44,
+                      height: 48,
                       decoration: BoxDecoration(
                         color: accentColor,
-                        borderRadius: BorderRadius.circular(11),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: _saudiGold.withValues(alpha: 0.65),
+                          width: 1.3,
+                        ),
                       ),
                       alignment: Alignment.center,
                       child: Text(
                         digit,
-                        style: AppTypography.title(color: Colors.white)
-                            .copyWith(fontSize: 19),
+                        style: AppTypography.title(
+                          color: accentColor == AppColors.navy ||
+                                  accentColor == _saudiNavy
+                              ? _saudiGold
+                              : Colors.white,
+                        ).copyWith(fontSize: 19, fontWeight: FontWeight.w800),
                       ),
                     );
                   }),
@@ -1758,56 +1824,63 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     String? declineReason,
   }) {
     final cleanReason = declineReason?.trim() ?? '';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      backgroundColor: canvasBg,
+      appBar: _buildExecutiveAppBar(context),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppDimens.space24),
           child: Column(
             children: [
               const Spacer(flex: 3),
-              const Icon(
-                Icons.cancel_outlined,
-                size: 72,
-                color: AppColors.danger,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                isCarrier
-                    ? (isAr
-                        ? 'تم رفض طلب نقل الطرد'
-                        : 'Parcel Request Declined')
-                    : (isAr
-                        ? 'تعذّر قبول الطرد من هذا المسافر'
-                        : 'Traveler could not take parcel'),
-                style: AppTypography.largeTitle(),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                cleanReason.isNotEmpty
-                    ? cleanReason
-                    : (isCarrier
-                        ? (isAr
-                            ? 'تم إشعار المرسل بعدم إمكانية نقل هذا الطرد.'
-                            : 'The sender was notified that you declined this parcel request.')
-                        : (isAr
-                            ? 'يمكنك اختيار مسافر آخر على نفس المسار بضغطة واحدة.'
-                            : 'You can pick another traveler heading along the same route.')),
-                textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: surfaceBg,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: borderColor),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.cancel_outlined,
+                      size: 64,
+                      color: AppColors.danger,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      isCarrier
+                          ? (isAr
+                              ? 'تم رفض طلب نقل الطرد'
+                              : 'Parcel Request Declined')
+                          : (isAr
+                              ? 'تعذّر قبول الطرد من هذا المسافر'
+                              : 'Traveler could not take parcel'),
+                      style: AppTypography.largeTitle(color: titleColor),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      cleanReason.isNotEmpty
+                          ? cleanReason
+                          : (isCarrier
+                              ? (isAr
+                                  ? 'تم إشعار المرسل بعدم إمكانية نقل هذا الطرد.'
+                                  : 'The sender was notified that you declined this parcel request.')
+                              : (isAr
+                                  ? 'يمكنك اختيار مسافر آخر على نفس المسار بضغطة واحدة.'
+                                  : 'You can pick another traveler heading along the same route.')),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodySecondary(),
+                    ),
+                  ],
+                ),
               ),
               const Spacer(flex: 4),
               MashwarButton(
@@ -1825,49 +1898,56 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
   }
 
   Widget _buildExpiredView(bool isAr, {required bool isCarrier}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
     return Scaffold(
       key: const ValueKey('parcel_expired_view'),
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      backgroundColor: canvasBg,
+      appBar: _buildExecutiveAppBar(context),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppDimens.space24),
           child: Column(
             children: [
               const Spacer(flex: 3),
-              const Icon(
-                Icons.schedule_rounded,
-                size: 72,
-                color: AppColors.textSecondary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                isAr ? 'انتهى موعد طلب الطرد' : 'Parcel Request Expired',
-                style: AppTypography.largeTitle(),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                isCarrier
-                    ? (isAr
-                        ? 'انتهت صلاحية هذا الطلب أو أُغلقت الرحلة المرتبطة به ولم يعد متاحاً للقبول.'
-                        : 'This parcel request expired or its linked trip closed and can no longer be accepted.')
-                    : (isAr
-                        ? 'انتهى موعد هذا الطلب دون تأكيد ناقل. يمكنك إرسال طلب جديد على مسار نشط.'
-                        : 'This request expired before carrier confirmation. You can create a new parcel request.'),
-                textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: surfaceBg,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: borderColor),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.schedule_rounded,
+                      size: 64,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      isAr ? 'انتهى موعد طلب الطرد' : 'Parcel Request Expired',
+                      style: AppTypography.largeTitle(color: titleColor),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isCarrier
+                          ? (isAr
+                              ? 'انتهت صلاحية هذا الطلب أو أُغلقت الرحلة المرتبطة به ولم يعد متاحاً للقبول.'
+                              : 'This parcel request expired or its linked trip closed and can no longer be accepted.')
+                          : (isAr
+                              ? 'انتهى موعد هذا الطلب دون تأكيد ناقل. يمكنك إرسال طلب جديد على مسار نشط.'
+                              : 'This request expired before carrier confirmation. You can create a new parcel request.'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodySecondary(),
+                    ),
+                  ],
+                ),
               ),
               const Spacer(flex: 4),
               MashwarButton(
@@ -1883,47 +1963,55 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
   }
 
   Widget _buildCancelledView(bool isAr, {bool isCarrier = false}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      backgroundColor: canvasBg,
+      appBar: _buildExecutiveAppBar(context),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppDimens.space24),
           child: Column(
             children: [
               const Spacer(flex: 3),
-              const Icon(
-                Icons.remove_circle_outline_rounded,
-                size: 72,
-                color: AppColors.textSecondary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                isAr ? 'تم إلغاء طلب الشحن' : 'Shipping Request Cancelled',
-                style: AppTypography.largeTitle(),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                isCarrier
-                    ? (isAr
-                        ? 'قام المرسل بإلغاء طلب الشحن هذا.'
-                        : 'The sender cancelled this parcel request.')
-                    : (isAr
-                        ? 'ألغيت طلب الشحن بنجاح ولم يتم احتساب أي رسوم.'
-                        : 'You cancelled the parcel request with zero charges.'),
-                textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: surfaceBg,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: borderColor),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.remove_circle_outline_rounded,
+                      size: 64,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      isAr ? 'تم إلغاء طلب الشحن' : 'Shipping Request Cancelled',
+                      style: AppTypography.largeTitle(color: titleColor),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isCarrier
+                          ? (isAr
+                              ? 'قام المرسل بإلغاء طلب الشحن هذا.'
+                              : 'The sender cancelled this parcel request.')
+                          : (isAr
+                              ? 'ألغيت طلب الشحن بنجاح ولم يتم احتساب أي رسوم.'
+                              : 'You cancelled the parcel request with zero charges.'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodySecondary(),
+                    ),
+                  ],
+                ),
               ),
               const Spacer(flex: 4),
               MashwarButton(
@@ -1952,12 +2040,13 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     bool isAr, {
     bool showSenderShareLinkButton = true,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.all(AppDimens.space16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.slateBorder),
+        color: isDark ? _saudiSurfaceDark : _saudiSurfaceLight,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: isDark ? _saudiBorderDark : _saudiBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

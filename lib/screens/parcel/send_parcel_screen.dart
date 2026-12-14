@@ -43,6 +43,15 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
   int _currentStep = 1; // 1..3
   double _swapTurns = 0.0;
 
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiGold = Color(0xFFF5A524);
+  static const Color _saudiBorder = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213754);
+
   // Step 1: Route & Traveler Selection
   late String _fromCity;
   late String _toCity;
@@ -432,6 +441,11 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorder;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
     final stepTitles = isAr
         ? [
             '1. المسار والمسافر',
@@ -445,24 +459,42 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
           ];
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-            size: 19,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
+        ),
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: borderColor),
+              ),
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: titleColor,
+                size: 17,
+              ),
+            ),
+            onPressed: () {
+              if (_currentStep > 1) {
+                setState(() => _currentStep--);
+              } else {
+                Navigator.of(context).pop();
+              }
+            },
           ),
-          onPressed: () {
-            if (_currentStep > 1) {
-              setState(() => _currentStep--);
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
         ),
         title: Row(
           children: [
@@ -472,13 +504,16 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                isAr ? 'أرسل طرداً على الطريق' : 'Send Parcel on Route',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  isAr ? 'أرسل طرداً على الطريق' : 'Send Parcel on Route',
+                  maxLines: 1,
+                  style: AppTypography.title(color: titleColor).copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),
@@ -493,15 +528,15 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  color: Colors.white,
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                  color: surfaceBg,
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: MashwarWizardStepHeader(
                     currentStep: _currentStep,
                     stepTitles: stepTitles,
                     isAr: isAr,
                   ),
                 ),
-                const Divider(height: 1, color: AppColors.slateBorder),
+                Divider(height: 1, color: borderColor),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(AppDimens.space16),
@@ -512,9 +547,9 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                   ),
                 ),
                 Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    border: Border(top: BorderSide(color: AppColors.slateBorder)),
+                  decoration: BoxDecoration(
+                    color: surfaceBg,
+                    border: Border(top: BorderSide(color: borderColor)),
                   ),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                   child: Row(
@@ -522,23 +557,26 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       if (_currentStep > 1) ...[
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.navy,
-                            backgroundColor: Colors.white,
-                            side: const BorderSide(
-                              color: AppColors.slateBorder,
+                            foregroundColor: titleColor,
+                            backgroundColor: surfaceBg,
+                            side: BorderSide(
+                              color: borderColor,
                               width: 1.0,
                             ),
                             minimumSize: const Size(88, 50),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                           ),
                           onPressed: () => setState(() => _currentStep--),
-                          child: Text(
-                            isAr ? 'السابق' : 'Back',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontFamily: 'Cairo',
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isAr ? 'السابق' : 'Back',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Cairo',
+                              ),
                             ),
                           ),
                         ),
@@ -1020,8 +1058,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         MashwarSectionCard(
-          borderRadius: 16,
-          borderColor: AppColors.slateBorder,
+          borderRadius: 20,
+          borderColor: _saudiBorder,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1216,8 +1254,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
         ),
         const SizedBox(height: 14),
         MashwarSectionCard(
-          borderRadius: 16,
-          borderColor: AppColors.slateBorder,
+          borderRadius: 20,
+          borderColor: _saudiBorder,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1334,8 +1372,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         MashwarSectionCard(
-          borderRadius: 16,
-          borderColor: AppColors.slateBorder,
+          borderRadius: 20,
+          borderColor: _saudiBorder,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1511,11 +1549,17 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
 
         // Live Shipment Summary Strip
         Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.sand,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.slateBorder),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? _saudiSurfaceDark
+                : _saudiSurfaceLight,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? _saudiBorderDark
+                  : _saudiBorder,
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1526,10 +1570,13 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                   children: [
                     Text(
                       context.trRoute('$effFrom ← $effTo'),
-                      style: AppTypography.body().copyWith(
-                        fontWeight: FontWeight.w700,
+                      style: AppTypography.body(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : _saudiNavy,
+                      ).copyWith(
+                        fontWeight: FontWeight.w800,
                         fontSize: 15,
-                        color: AppColors.navy,
                       ),
                     ),
                     Text(
@@ -1547,10 +1594,22 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                   ],
                 ),
               ),
-              Text(
-                '$resolvedFee ${isAr ? "ر.س" : "SAR"}',
-                style: AppTypography.title(color: AppColors.navy)
-                    .copyWith(fontSize: 18, fontWeight: FontWeight.w800),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _saudiGold.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: _saudiGold.withValues(alpha: 0.4)),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '$resolvedFee ${isAr ? "ر.س" : "SAR"}',
+                    style: AppTypography.title(color: _saudiNavy)
+                        .copyWith(fontSize: 17, fontWeight: FontWeight.w800),
+                  ),
+                ),
               ),
             ],
           ),
