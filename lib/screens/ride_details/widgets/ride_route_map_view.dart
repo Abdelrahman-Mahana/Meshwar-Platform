@@ -937,9 +937,9 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF0FDF4),
+          color: context.statusFill(AppColors.success),
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-          border: Border.all(color: const Color(0xFFBBF7D0), width: 0.8),
+          border: Border.all(color: context.statusBorder(AppColors.success), width: 0.8),
         ),
         child: Row(
           children: [
@@ -947,10 +947,10 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFDCFCE7),
+                color: context.statusFill(AppColors.success),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.directions_walk_rounded, color: Color(0xFF15803D), size: 20),
+              child: Icon(Icons.directions_walk_rounded, color: context.mwSuccessInk, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -959,14 +959,14 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 children: [
                   Text(
                     isAr ? 'إرشادات الراكب للوصول لمكان التجمع' : 'Passenger Boarding Instructions',
-                    style: AppTypography.cardMeta(color: Color(0xFF14532D)),
+                    style: AppTypography.cardMeta(color: context.mwSuccessInk),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     isAr
                         ? 'مكان الركوب: "${widget.ride.pickupPoint}". على بُعد 350 متر من مركز التجمع. يُرجى التواجد قبل الموعد بـ 5 دقائق.'
                         : 'Pickup: "${widget.ride.pickupPoint}". 350m from hub. Please arrive 5 minutes prior.',
-                    style: AppTypography.tileCaption(color: Color(0xFF166534)),
+                    style: AppTypography.tileCaption(color: context.mwTextSecondary),
                   ),
                 ],
               ),
@@ -978,9 +978,9 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF0F9FF),
+          color: context.statusFill(AppColors.info),
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-          border: Border.all(color: const Color(0xFFBAE6FD), width: 0.8),
+          border: Border.all(color: context.statusBorder(AppColors.info), width: 0.8),
         ),
         child: Row(
           children: [
@@ -988,10 +988,10 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFE0F2FE),
+                color: context.statusFill(AppColors.info),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.alt_route_rounded, color: Color(0xFF0369A1), size: 20),
+              child: Icon(Icons.alt_route_rounded, color: context.mwInfoInk, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -1000,14 +1000,14 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 children: [
                   Text(
                     isAr ? 'إرشادات القيادة ومسار السائق' : 'Driver Route & Pickups',
-                    style: AppTypography.cardMeta(color: Color(0xFF075985)),
+                    style: AppTypography.cardMeta(color: context.mwInfoInk),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     isAr
                         ? 'المسار الموصى به: ${_highwayName(true)}. نقطة التوقف المحددة لالتقاط الراكب بمساحة ركن سهلة وآمنة.'
                         : 'Recommended corridor: ${_highwayName(false)}. Clear pull-over bay for safe passenger boarding.',
-                    style: AppTypography.tileCaption(color: Color(0xFF0C4A6E)),
+                    style: AppTypography.tileCaption(color: context.mwTextSecondary),
                   ),
                 ],
               ),

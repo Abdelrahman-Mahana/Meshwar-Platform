@@ -573,6 +573,8 @@ extension MashwarThemeX on BuildContext {
       isDarkMode ? const Color(0xFF93C5FD) : AppColors.info;
   Color get mwPinkInk =>
       isDarkMode ? const Color(0xFFF9A8D4) : AppColors.ladiesPink;
+  Color get mwSuccessInk =>
+      isDarkMode ? const Color(0xFF6EE7B7) : AppColors.success;
 
   /// One shared status-pill treatment: a low-alpha tint of the status colour,
   /// a matching hairline, and the status ink on top.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../constants/app_dimens.dart';
 import '../constants/app_typography.dart';
 import '../localization/app_strings.dart';
@@ -61,14 +62,14 @@ class MashwarButton extends StatelessWidget {
         break;
 
       case MashwarButtonVariant.secondary:
-        bgColor = isDisabled && !isLoading ? AppColors.slateBg : Colors.white;
+        bgColor = isDisabled && !isLoading ? context.mwCardAlt : context.mwCard;
         fgColor = isDisabled && !isLoading
-            ? AppColors.textSecondary.withValues(alpha: 0.65)
-            : AppColors.navy;
+            ? context.mwTextSecondary.withValues(alpha: 0.65)
+            : context.mwText;
         borderSide = BorderSide(
           color: isDisabled && !isLoading
-              ? AppColors.slateBorder.withValues(alpha: 0.75)
-              : AppColors.slateBorder,
+              ? context.mwBorder.withValues(alpha: 0.75)
+              : context.mwBorder,
           width: AppDimens.borderWidth,
         );
         labelWeight = FontWeight.w600;
@@ -78,8 +79,8 @@ class MashwarButton extends StatelessWidget {
       case MashwarButtonVariant.text:
         bgColor = Colors.transparent;
         fgColor = isDisabled && !isLoading
-            ? AppColors.textSecondary.withValues(alpha: 0.65)
-            : AppColors.navy;
+            ? context.mwTextSecondary.withValues(alpha: 0.65)
+            : context.mwTealInk;
         labelWeight = FontWeight.w600;
         labelSize = 14;
         break;

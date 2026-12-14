@@ -914,7 +914,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   isAr
                       ? 'من يسافر معك في نفس الرحلة؟'
                       : 'Who is traveling with you?',
-                  style: AppTypography.title().copyWith(
+                  style: AppTypography.title(color: context.mwText).copyWith(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1099,7 +1099,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               Expanded(
                 child: Text(
                   isAr ? 'الأمان وضمان السفر' : 'Safety & Ride Guarantee',
-                  style: AppTypography.title().copyWith(
+                  style: AppTypography.title(color: context.mwText).copyWith(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1116,7 +1116,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                 : (isAr
                     ? 'هوية المسافر غير موثقة بعد من الإدارة. تحقق من تفاصيل الرحلة واستخدم كود الاستلام والتسليم OTP عند إرسال الطرود.'
                     : 'Traveler identity is not yet verified by Mashwar Ops. Review trip details carefully and use OTP handover codes for route parcels.'),
-            style: AppTypography.bodySmall(color: AppColors.textSecondary)
+            style: AppTypography.bodySmall(color: context.mwTextSecondary)
                 .copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -1126,27 +1126,27 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
           const SizedBox(height: 12),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.navy,
+              foregroundColor: context.mwTealInk,
               backgroundColor: context.mwCard,
-              side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+              side: BorderSide(color: context.mwBorder, width: 1.0),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            icon: const Icon(
+            icon: Icon(
               Icons.share_outlined,
               size: 16,
-              color: AppColors.navy,
+              color: context.mwTealInk,
             ),
             label: Text(
               isAr
                   ? 'مشاركة تفاصيل الرحلة مع عائلتك'
                   : 'Share Trip Details with Family',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: AppColors.navy,
+                color: context.mwTealInk,
                 fontFamily: 'Cairo',
               ),
             ),
