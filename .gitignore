@@ -60,8 +60,21 @@ firestore-debug.log
 
 # Environment files
 .env
+.env.local
 .env.*
+.env.*.local
 !.env.example
+
+# Secrets, credentials & demo account dumps
+*DEMO_ACCOUNTS*
+*CREDENTIALS*
+*service-account*.json
+
+# Media, agent configs & local tooling
+videos/
+.agent/
+.agents/
+skills-lock.json
 
 # Native Firebase client configs & release signing secrets
 android/key.properties

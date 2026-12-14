@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 /**
- * MASHWAR Saudi Arabia (KSA) — Live Multi-Account Firebase Auth + Firestore Demo Seeder & Verifier
+ * MASHWAR Saudi Arabia (KSA) — Env-Secured Multi-Account Firebase Auth + Firestore Demo Seeder & Verifier
  *
  * Targets live Firebase project `mashwar-qatar-2026-ec99d` (Spark-plan safe, zero Cloud Functions required).
- * Authenticates via the local Firebase CLI OAuth session (`firebase-tools/lib`):
- *   const acct = auth.getProjectDefaultAccount(process.cwd()) || auth.getGlobalDefaultAccount();
- *   const opts = { project: projectId };
- *   auth.setActiveAccount(opts, acct);
- *   await requireAuth(opts);
+ * Authenticates via the local Firebase CLI OAuth session (`firebase-tools/lib`).
+ *
+ * Security:
+ *   NEVER hardcode passwords in this file. Pass credentials via environment variables:
+ *     SEED_ADMIN_EMAIL     (optional; defaults to ops.admin@mashwar.sa)
+ *     SEED_ADMIN_PASSWORD  (required when seeding; not needed with --verify-only)
+ *     SEED_USER_PASSWORD   (required when seeding; not needed with --verify-only)
  *
  * Modes:
- *   node scripts/seed_ksa_demo.mjs                # Provision/update 8 KSA Auth accounts + seed all KSA docs + verify readback
- *   node scripts/seed_ksa_demo.mjs --wipe-auth    # Also delete legacy/non-KSA demo Auth accounts (preserving abdelrahmanmahana01@gmail.com)
- *   node scripts/seed_ksa_demo.mjs --verify-only  # Read-only verification of all 8 Auth accounts, claims, counts & invariants
+ *   node scripts/seed_ksa_demo.mjs                              # Provision/update 12 KSA Auth accounts + seed all KSA docs + verify readback
+ *   node scripts/seed_ksa_demo.mjs --wipe-auth                  # Also delete legacy/non-KSA demo Auth accounts (preserving owner account)
+ *   node scripts/seed_ksa_demo.mjs --out-credentials <path>     # Export private credentials markdown OUTSIDE the git repository
+ *   node scripts/seed_ksa_demo.mjs --verify-only                # Read-only verification of all 12 Auth accounts, claims, counts & invariants
  */
 
 import crypto from 'node:crypto';
@@ -26,6 +29,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const DEFAULT_PROJECT_ID = 'mashwar-qatar-2026-ec99d';
+const DEFAULT_ADMIN_EMAIL = 'ops.admin@mashwar.sa';
 const PROTECTED_OWNER_EMAILS = new Set(['abdelrahmanmahana01@gmail.com']);
 
 function sanitizeChatToken(raw) {
@@ -59,76 +63,121 @@ const HANDOVER_CODES = Object.freeze({
   ksa_wr_06_picked_up: 'M4N8X2',
   ksa_wr_07_in_transit: 'H6P2V5',
   ksa_wr_08_deliv_pend: 'T5K9B3',
+  ksa_wr_14_reem_in_transit: 'W8V3M6',
 });
 
-const ACCOUNT_SPECS = Object.freeze([
-  {
-    key: 'admin',
-    label: 'Account 1 — Super Admin / Command Center (الرياض)',
-    email: 'admin@mashwar.sa',
-    password: 'MashwarAdmin@2026',
-    displayName: 'عبدالرحمن القحطاني',
-    customClaims: { admin: true, role: 'superAdmin' },
-  },
-  {
-    key: 'fahad',
-    label: 'Account 2 — Approved Provider & Verified Intercity Captain (الرياض)',
-    email: 'fahad.driver@mashwar.sa',
-    password: 'Mashwar@2026',
-    displayName: 'فهد العتيبي',
-    customClaims: {},
-  },
-  {
-    key: 'saud',
-    label: 'Account 3 — Approved Provider & Worksite Supply Specialist (الرياض)',
-    email: 'saud.supplier@mashwar.sa',
-    password: 'Mashwar@2026',
-    displayName: 'سعود الدوسري',
-    customClaims: {},
-  },
-  {
-    key: 'noura',
-    label: 'Account 4 — Ladies-Only Captain & Pending Provider KYC (جدة)',
-    email: 'noura.traveler@mashwar.sa',
-    password: 'Mashwar@2026',
-    displayName: 'نورة الشمري',
-    customClaims: {},
-  },
-  {
-    key: 'khalid',
-    label: 'Account 5 — Active Customer / Project Manager Requester (الرياض)',
-    email: 'khalid.requester@mashwar.sa',
-    password: 'Mashwar@2026',
-    displayName: 'م. خالد الحربي',
-    customClaims: {},
-  },
-  {
-    key: 'sara',
-    label: 'Account 6 — Active Ladies-Only Passenger & Parcel Sender (جدة)',
-    email: 'sara.passenger@mashwar.sa',
-    password: 'Mashwar@2026',
-    displayName: 'سارة الغامدي',
-    customClaims: {},
-  },
-  {
-    key: 'omar',
-    label: 'Account 7 — Contractor / Bulk Worksite Supply Requester (الدمام)',
-    email: 'omar.contractor@mashwar.sa',
-    password: 'Mashwar@2026',
-    displayName: 'عمر الزهراني',
-    customClaims: {},
-  },
-  {
-    key: 'tariq',
-    label: 'Account 8 — Fresh Clean-Slate Saudi User (الرياض)',
-    email: 'tariq.new@mashwar.sa',
-    password: 'Mashwar@2026',
-    displayName: 'طارق السبيعي',
-    customClaims: {},
-  },
-]);
-
-const TARGET_SA_EMAILS = new Set(ACCOUNT_SPECS.map((s) => s.email.toLowerCase()));
+function buildAccountSpecs({ adminEmail, adminPassword, userPassword }) {
+  return Object.freeze([
+    {
+      key: 'admin',
+      label: 'Account 1 — Super Admin / Command Center (الرياض)',
+      roleSummary: 'Super Admin (RBAC superAdmin)',
+      email: adminEmail,
+      password: adminPassword,
+      displayName: 'عبدالرحمن المهنا',
+      customClaims: { admin: true, role: 'superAdmin' },
+    },
+    {
+      key: 'fahad',
+      label: 'Account 2 — Approved Provider & Verified Intercity Captain (الرياض)',
+      roleSummary: 'Approved Provider & Intercity Captain',
+      email: 'fahad.driver@mashwar.sa',
+      password: userPassword,
+      displayName: 'فهد العتيبي',
+      customClaims: {},
+    },
+    {
+      key: 'saud',
+      label: 'Account 3 — Approved Provider & Worksite Supply Specialist (الرياض)',
+      roleSummary: 'Approved Provider & Worksite Supplier',
+      email: 'saud.supplier@mashwar.sa',
+      password: userPassword,
+      displayName: 'سعود الدوسري',
+      customClaims: {},
+    },
+    {
+      key: 'noura',
+      label: 'Account 4 — Ladies-Only Captain & Pending Provider KYC (جدة)',
+      roleSummary: 'Ladies-Only Captain (Pending KYC)',
+      email: 'noura.traveler@mashwar.sa',
+      password: userPassword,
+      displayName: 'نورة الشمري',
+      customClaims: {},
+    },
+    {
+      key: 'khalid',
+      label: 'Account 5 — Active Customer / Project Manager Requester (الرياض)',
+      roleSummary: 'Active Customer & Project Manager',
+      email: 'khalid.requester@mashwar.sa',
+      password: userPassword,
+      displayName: 'م. خالد الحربي',
+      customClaims: {},
+    },
+    {
+      key: 'sara',
+      label: 'Account 6 — Active Ladies-Only Passenger & Parcel Sender (جدة)',
+      roleSummary: 'Ladies-Only Passenger & Parcel Sender',
+      email: 'sara.passenger@mashwar.sa',
+      password: userPassword,
+      displayName: 'سارة الغامدي',
+      customClaims: {},
+    },
+    {
+      key: 'omar',
+      label: 'Account 7 — Contractor / Bulk Worksite Supply Requester (الدمام)',
+      roleSummary: 'Eastern Province Contractor & Requester',
+      email: 'omar.contractor@mashwar.sa',
+      password: userPassword,
+      displayName: 'عمر الزهراني',
+      customClaims: {},
+    },
+    {
+      key: 'tariq',
+      label: 'Account 8 — Fresh Clean-Slate Saudi User (الرياض)',
+      roleSummary: 'Clean-Slate New User (0 SAR, 0 Docs)',
+      email: 'tariq.new@mashwar.sa',
+      password: userPassword,
+      displayName: 'طارق السبيعي',
+      customClaims: {},
+    },
+    {
+      key: 'yasser',
+      label: 'Account 9 — VIP Makkah ↔ Madinah Intercity Captain (مكة المكرمة)',
+      roleSummary: 'VIP Intercity Captain (Approved)',
+      email: 'yasser.captain@mashwar.sa',
+      password: userPassword,
+      displayName: 'ياسر الحارثي',
+      customClaims: {},
+    },
+    {
+      key: 'reem',
+      label: 'Account 10 — Jeddah Corporate Logistics & Parcel Manager (جدة)',
+      roleSummary: 'Corporate Logistics & Parcel Manager (Verified)',
+      email: 'reem.logistics@mashwar.sa',
+      password: userPassword,
+      displayName: 'ريم العسيري',
+      customClaims: {},
+    },
+    {
+      key: 'majed',
+      label: 'Account 11 — Khobar ↔ Jubail Express Parcel Specialist (الخبر)',
+      roleSummary: 'Express Parcel Specialist (Approved)',
+      email: 'majed.courier@mashwar.sa',
+      password: userPassword,
+      displayName: 'ماجد الخالدي',
+      customClaims: {},
+    },
+    {
+      key: 'bandar',
+      label: 'Account 12 — Suspended / 2-Strike Moderation Test Account (الرياض)',
+      roleSummary: 'Moderation Test Account (2 Strikes / Suspended)',
+      email: 'bandar.review@mashwar.sa',
+      password: userPassword,
+      displayName: 'بندر القحطاني',
+      customClaims: {},
+    },
+  ]);
+}
 
 const EXPECTED_WORK_STATUSES = [
   'open',
@@ -150,12 +199,14 @@ const EXPECTED_PARCEL_STATUSES = [
   'handedOver',
   'inTransit',
   'delivered',
+  'disputed',
 ];
 
 function parseArgs(argv) {
   let projectId = process.env.MASHWAR_FIREBASE_PROJECT || DEFAULT_PROJECT_ID;
   let verifyOnly = false;
   let wipeAuth = false;
+  let outCredentialsPath = null;
 
   for (let i = 2; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -165,9 +216,13 @@ function parseArgs(argv) {
       wipeAuth = true;
     } else if (arg === '--project' && argv[i + 1]) {
       projectId = argv[++i].trim();
+    } else if (arg === '--out-credentials' && argv[i + 1]) {
+      outCredentialsPath = argv[++i].trim();
+    } else if (arg.startsWith('--out-credentials=')) {
+      outCredentialsPath = arg.slice('--out-credentials='.length).trim();
     }
   }
-  return { projectId, verifyOnly, wipeAuth };
+  return { projectId, verifyOnly, wipeAuth, outCredentialsPath };
 }
 
 function resolveFirebaseToolsLib() {
@@ -330,9 +385,10 @@ async function listAllAuthUsers({ identityClient, projectId }) {
 
 /**
  * Deletes legacy / non-@mashwar.sa demo accounts while NEVER deleting
- * protected owner accounts (`abdelrahmanmahana01@gmail.com`) or the 8 target KSA accounts.
+ * protected owner accounts (`abdelrahmanmahana01@gmail.com`) or the 12 target KSA accounts.
  */
-async function wipeLegacyAuthAccounts({ identityClient, projectId }) {
+async function wipeLegacyAuthAccounts({ identityClient, projectId, accountSpecs }) {
+  const targetSaEmails = new Set(accountSpecs.map((s) => s.email.toLowerCase()));
   const existingUsers = await listAllAuthUsers({ identityClient, projectId });
   console.log(`\n[WIPE-AUTH] Found ${existingUsers.length} existing Firebase Auth user(s) in ${projectId}:`);
 
@@ -349,7 +405,7 @@ async function wipeLegacyAuthAccounts({ identityClient, projectId }) {
       continue;
     }
 
-    if (TARGET_SA_EMAILS.has(email)) {
+    if (targetSaEmails.has(email)) {
       keptCount += 1;
       console.log(`  - [KEPT]    UID: ${uid} | ${email} (target KSA demo account; will be updated)`);
       continue;
@@ -377,10 +433,10 @@ async function lookupAuthUserByEmail({ identityClient, projectId, email }) {
   return res.body?.users?.[0] || null;
 }
 
-async function provisionOrVerifyAccounts({ identityClient, projectId, verifyOnly }) {
+async function provisionOrVerifyAccounts({ identityClient, projectId, verifyOnly, accountSpecs }) {
   const resolved = {};
 
-  for (const spec of ACCOUNT_SPECS) {
+  for (const spec of accountSpecs) {
     let user = await lookupAuthUserByEmail({ identityClient, projectId, email: spec.email });
     let action = 'verified';
 
@@ -526,6 +582,8 @@ async function findStaleDocsForFreshAccount({ firestoreClient, projectId, uidFre
     { collectionId: 'work_offers', fieldPath: 'providerId' },
     { collectionId: 'ratings', fieldPath: 'fromUserId' },
     { collectionId: 'ratings', fieldPath: 'toUserId' },
+    { collectionId: 'voice_calls', fieldPath: 'callerId' },
+    { collectionId: 'voice_calls', fieldPath: 'calleeId' },
   ];
 
   const foundSet = new Set();
@@ -592,6 +650,7 @@ async function findStaleDocsForFreshAccount({ firestoreClient, projectId, uidFre
 
 function buildKsaDataset({ accounts, now = new Date() }) {
   const uidAdmin = accounts.admin.uid;
+  const adminEmail = accounts.admin.email;
   const uidFahad = accounts.fahad.uid;
   const uidSaud = accounts.saud.uid;
   const uidNoura = accounts.noura.uid;
@@ -599,12 +658,40 @@ function buildKsaDataset({ accounts, now = new Date() }) {
   const uidSara = accounts.sara.uid;
   const uidOmar = accounts.omar.uid;
   const uidTariq = accounts.tariq.uid;
+  const uidYasser = accounts.yasser.uid;
+  const uidReem = accounts.reem.uid;
+  const uidMajed = accounts.majed.uid;
+  const uidBandar = accounts.bandar.uid;
 
   const anchorMs = now.getTime();
-  const ago = ({ days = 0, hours = 0, minutes = 0 }) =>
-    new Date(anchorMs - ((days * 24 + hours) * 60 + minutes) * 60 * 1000);
-  const ahead = ({ days = 0, hours = 0, minutes = 0 }) =>
-    new Date(anchorMs + ((days * 24 + hours) * 60 + minutes) * 60 * 1000);
+  const ago = ({ days = 0, hours = 0, minutes = 0, seconds = 0 }) =>
+    new Date(anchorMs - (((days * 24 + hours) * 60 + minutes) * 60 + seconds) * 1000);
+  const ahead = ({ days = 0, hours = 0, minutes = 0, seconds = 0 }) =>
+    new Date(anchorMs + (((days * 24 + hours) * 60 + minutes) * 60 + seconds) * 1000);
+
+  // 0. Platform Global Config (explicitly turns Maintenance Mode OFF so live app is open)
+  const platformConfigDocs = [
+    {
+      docPath: 'platform_config/global',
+      collectionKey: 'platform_config',
+      data: {
+        id: 'global',
+        maintenanceMode: false,
+        maintenanceMessageAr: '',
+        maintenanceMessageEn: '',
+        broadcastBannerEnabled: false,
+        broadcastBannerAr: '',
+        broadcastBannerEn: '',
+        commissionRatePct: dbl(15.0),
+        minWithdrawalSar: dbl(100.0),
+        currency: 'SAR',
+        country: 'SA',
+        updatedBy: uidAdmin,
+        createdAt: ts(ago({ days: 90 })),
+        updatedAt: ts(now),
+      },
+    },
+  ];
 
   // 1. Admin Staff
   const adminStaffDocs = [
@@ -614,8 +701,8 @@ function buildKsaDataset({ accounts, now = new Date() }) {
       data: {
         id: uidAdmin,
         uid: uidAdmin,
-        name: 'عبدالرحمن القحطاني',
-        email: 'admin@mashwar.sa',
+        name: 'عبدالرحمن المهنا',
+        email: adminEmail,
         role: 'superAdmin',
         isActive: true,
         createdAt: ts(ago({ days: 90 })),
@@ -624,16 +711,16 @@ function buildKsaDataset({ accounts, now = new Date() }) {
     },
   ];
 
-  // 2. Users (all 8 KSA accounts)
+  // 2. Users (all 12 KSA accounts)
   const userDocs = [
     {
       docPath: `users/${uidAdmin}`,
       collectionKey: 'users',
       data: {
         id: uidAdmin,
-        fullName: 'عبدالرحمن القحطاني',
+        fullName: 'عبدالرحمن المهنا',
         phone: '+966500001000',
-        email: 'admin@mashwar.sa',
+        email: adminEmail,
         gender: 'male',
         governorate: 'منطقة الرياض',
         city: 'الرياض',
@@ -641,6 +728,8 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         ladiesOnlyPreference: false,
         isVerified: true,
         idVerificationStatus: 'verified',
+        accountStatus: 'active',
+        strikesCount: 0,
         walletBalance: dbl(0.0),
         rating: dbl(5.0),
         completedRides: 0,
@@ -837,6 +926,124 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         updatedAt: ts(now),
       },
     },
+    {
+      docPath: `users/${uidYasser}`,
+      collectionKey: 'users',
+      data: {
+        id: uidYasser,
+        fullName: 'ياسر الحارثي',
+        phone: '+966558881122',
+        email: 'yasser.captain@mashwar.sa',
+        gender: 'male',
+        governorate: 'منطقة مكة المكرمة',
+        city: 'مكة المكرمة',
+        emergencyContactName: 'سعيد الحارثي',
+        emergencyContactPhone: '+966558889900',
+        occupation: 'جمس يوكن XL 2025 VIP · أسود (ك ل م 9012)',
+        ladiesOnlyPreference: false,
+        isVerified: true,
+        idVerificationStatus: 'verified',
+        accountStatus: 'active',
+        strikesCount: 0,
+        walletBalance: dbl(1850.0),
+        rating: dbl(4.97),
+        completedRides: 74,
+        completedParcels: 33,
+        hasActiveAlerts: false,
+        hasUpcomingBooking: true,
+        createdAt: ts(ago({ days: 85 })),
+        updatedAt: ts(now),
+      },
+    },
+    {
+      docPath: `users/${uidReem}`,
+      collectionKey: 'users',
+      data: {
+        id: uidReem,
+        fullName: 'ريم العسيري',
+        phone: '+966549992233',
+        email: 'reem.logistics@mashwar.sa',
+        gender: 'female',
+        governorate: 'منطقة مكة المكرمة',
+        city: 'جدة',
+        emergencyContactName: 'أمل العسيري',
+        emergencyContactPhone: '+966549998811',
+        occupation: 'مديرة اللوجستيات والطرود المؤسسية — جدة',
+        ladiesOnlyPreference: false,
+        isVerified: true,
+        idVerificationStatus: 'verified',
+        accountStatus: 'active',
+        strikesCount: 0,
+        walletBalance: dbl(1240.0),
+        rating: dbl(4.95),
+        completedRides: 16,
+        completedParcels: 42,
+        hasActiveAlerts: true,
+        hasUpcomingBooking: true,
+        createdAt: ts(ago({ days: 68 })),
+        updatedAt: ts(now),
+      },
+    },
+    {
+      docPath: `users/${uidMajed}`,
+      collectionKey: 'users',
+      data: {
+        id: uidMajed,
+        fullName: 'ماجد الخالدي',
+        phone: '+966537773344',
+        email: 'majed.courier@mashwar.sa',
+        gender: 'male',
+        governorate: 'المنطقة الشرقية',
+        city: 'الخبر',
+        emergencyContactName: 'نايف الخالدي',
+        emergencyContactPhone: '+966537779922',
+        occupation: 'تويوتا هايس 2025 للنقل السريع · أبيض (س ع د 3318)',
+        ladiesOnlyPreference: false,
+        isVerified: true,
+        idVerificationStatus: 'verified',
+        accountStatus: 'active',
+        strikesCount: 0,
+        walletBalance: dbl(980.0),
+        rating: dbl(4.93),
+        completedRides: 18,
+        completedParcels: 65,
+        hasActiveAlerts: false,
+        hasUpcomingBooking: false,
+        createdAt: ts(ago({ days: 62 })),
+        updatedAt: ts(now),
+      },
+    },
+    {
+      docPath: `users/${uidBandar}`,
+      collectionKey: 'users',
+      data: {
+        id: uidBandar,
+        fullName: 'بندر القحطاني',
+        phone: '+966561114455',
+        email: 'bandar.review@mashwar.sa',
+        gender: 'male',
+        governorate: 'منطقة الرياض',
+        city: 'الرياض',
+        emergencyContactName: 'فهد القحطاني',
+        emergencyContactPhone: '+966561119933',
+        occupation: 'سائق توصيل قيد المراجعة الإدارية',
+        ladiesOnlyPreference: false,
+        isVerified: true,
+        idVerificationStatus: 'verified',
+        accountStatus: 'suspended',
+        isSuspended: true,
+        strikesCount: 2,
+        suspensionReason: 'مخالفتان مسجلتان: تأخر غير مبرر في تسليم طرد وتكرار إلغاء بعد التأكيد (قيد مراجعة المشرف).',
+        walletBalance: dbl(150.0),
+        rating: dbl(3.65),
+        completedRides: 9,
+        completedParcels: 5,
+        hasActiveAlerts: false,
+        hasUpcomingBooking: false,
+        createdAt: ts(ago({ days: 50 })),
+        updatedAt: ts(now),
+      },
+    },
   ];
 
   // 3. Provider Profiles & Provider Verifications (fahad & saud approved; noura pending/underReview)
@@ -907,6 +1114,72 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         updatedAt: ts(ago({ hours: 4 })),
       },
     },
+    {
+      docPath: `provider_profiles/${uidYasser}`,
+      collectionKey: 'provider_profiles',
+      data: {
+        id: uidYasser,
+        userId: uidYasser,
+        fullName: 'ياسر الحارثي',
+        phone: '+966558881122',
+        vehicleType: 'جمس يوكن XL 2025 VIP أسود',
+        vehiclePlate: 'ك ل م 9012',
+        serviceAreas: ['مكة المكرمة', 'المدينة المنورة', 'جدة', 'مدينة الملك عبدالله الاقتصادية'],
+        approvalStatus: 'approved',
+        completedTasksCount: 39,
+        ratingAvg: dbl(4.97),
+        ratingCount: 39,
+        reviewedBy: uidAdmin,
+        reviewedAtUtc: ago({ days: 60 }).toISOString(),
+        rejectionReason: null,
+        createdAt: ts(ago({ days: 70 })),
+        updatedAt: ts(now),
+      },
+    },
+    {
+      docPath: `provider_profiles/${uidMajed}`,
+      collectionKey: 'provider_profiles',
+      data: {
+        id: uidMajed,
+        userId: uidMajed,
+        fullName: 'ماجد الخالدي',
+        phone: '+966537773344',
+        vehicleType: 'تويوتا هايس 2025 للنقل السريع',
+        vehiclePlate: 'س ع د 3318',
+        serviceAreas: ['الخبر', 'الدمام', 'الجبيل الصناعية', 'الظهران', 'الأحساء'],
+        approvalStatus: 'approved',
+        completedTasksCount: 54,
+        ratingAvg: dbl(4.93),
+        ratingCount: 54,
+        reviewedBy: uidAdmin,
+        reviewedAtUtc: ago({ days: 48 }).toISOString(),
+        rejectionReason: null,
+        createdAt: ts(ago({ days: 58 })),
+        updatedAt: ts(now),
+      },
+    },
+    {
+      docPath: `provider_profiles/${uidBandar}`,
+      collectionKey: 'provider_profiles',
+      data: {
+        id: uidBandar,
+        userId: uidBandar,
+        fullName: 'بندر القحطاني',
+        phone: '+966561114455',
+        vehicleType: 'نيسان صني 2022 فضي',
+        vehiclePlate: 'ر ز ت 2241',
+        serviceAreas: ['الرياض', 'جدة'],
+        approvalStatus: 'suspended',
+        completedTasksCount: 5,
+        ratingAvg: dbl(3.65),
+        ratingCount: 5,
+        reviewedBy: uidAdmin,
+        reviewedAtUtc: ago({ hours: 6 }).toISOString(),
+        rejectionReason: 'إيقاف مؤقت بعد إنذارين ونزاع مفتوح على طرد (ksa_pcl_08_ryd_jed_disputed).',
+        createdAt: ts(ago({ days: 45 })),
+        updatedAt: ts(ago({ hours: 6 })),
+      },
+    },
   ];
 
   const providerVerificationDocs = [
@@ -970,6 +1243,66 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         updatedAt: ts(ago({ hours: 4 })),
       },
     },
+    {
+      docPath: `provider_verifications/${uidYasser}`,
+      collectionKey: 'provider_verifications',
+      data: {
+        id: uidYasser,
+        providerId: uidYasser,
+        fullName: 'ياسر الحارثي',
+        qidNumber: '1066123490',
+        qidFrontUrl: `https://storage.mashwar.sa/kyc/${uidYasser}/national_id_front.jpg`,
+        qidBackUrl: `https://storage.mashwar.sa/kyc/${uidYasser}/national_id_back.jpg`,
+        selfieUrl: `https://storage.mashwar.sa/kyc/${uidYasser}/selfie.jpg`,
+        vehicleLicenseUrl: `https://storage.mashwar.sa/kyc/${uidYasser}/istamara.jpg`,
+        status: 'approved',
+        rejectionReason: null,
+        reviewedBy: uidAdmin,
+        reviewedAtUtc: ago({ days: 60 }).toISOString(),
+        createdAt: ts(ago({ days: 70 })),
+        updatedAt: ts(now),
+      },
+    },
+    {
+      docPath: `provider_verifications/${uidMajed}`,
+      collectionKey: 'provider_verifications',
+      data: {
+        id: uidMajed,
+        providerId: uidMajed,
+        fullName: 'ماجد الخالدي',
+        qidNumber: '1088456721',
+        qidFrontUrl: `https://storage.mashwar.sa/kyc/${uidMajed}/national_id_front.jpg`,
+        qidBackUrl: `https://storage.mashwar.sa/kyc/${uidMajed}/national_id_back.jpg`,
+        selfieUrl: `https://storage.mashwar.sa/kyc/${uidMajed}/selfie.jpg`,
+        vehicleLicenseUrl: `https://storage.mashwar.sa/kyc/${uidMajed}/istamara.jpg`,
+        status: 'approved',
+        rejectionReason: null,
+        reviewedBy: uidAdmin,
+        reviewedAtUtc: ago({ days: 48 }).toISOString(),
+        createdAt: ts(ago({ days: 58 })),
+        updatedAt: ts(now),
+      },
+    },
+    {
+      docPath: `provider_verifications/${uidBandar}`,
+      collectionKey: 'provider_verifications',
+      data: {
+        id: uidBandar,
+        providerId: uidBandar,
+        fullName: 'بندر القحطاني',
+        qidNumber: '1055998814',
+        qidFrontUrl: `https://storage.mashwar.sa/kyc/${uidBandar}/national_id_front.jpg`,
+        qidBackUrl: `https://storage.mashwar.sa/kyc/${uidBandar}/national_id_back.jpg`,
+        selfieUrl: `https://storage.mashwar.sa/kyc/${uidBandar}/selfie.jpg`,
+        vehicleLicenseUrl: `https://storage.mashwar.sa/kyc/${uidBandar}/istamara.jpg`,
+        status: 'rejected',
+        rejectionReason: 'إيقاف الحساب مؤقتاً لحين البت في نزاع الطرد وإنذارات الجودة.',
+        reviewedBy: uidAdmin,
+        reviewedAtUtc: ago({ hours: 6 }).toISOString(),
+        createdAt: ts(ago({ days: 45 })),
+        updatedAt: ts(ago({ hours: 6 })),
+      },
+    },
   ];
 
   // 4. Business Profiles & Saved Worksites (khalid in Riyadh + omar in Dammam/Jubail)
@@ -1003,6 +1336,22 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         ratingAvg: dbl(4.87),
         ratingCount: 12,
         createdAt: ts(ago({ days: 45 })),
+        updatedAt: ts(now),
+      },
+    },
+    {
+      docPath: `business_profiles/${uidReem}`,
+      collectionKey: 'business_profiles',
+      data: {
+        id: uidReem,
+        userId: uidReem,
+        companyName: 'العسيري للخدمات اللوجستية والتوريد المؤسسي',
+        contactName: 'ريم العسيري',
+        phone: '+966549992233',
+        defaultWorksiteArea: 'ميناء جدة الإسلامي / كايك',
+        ratingAvg: dbl(4.95),
+        ratingCount: 22,
+        createdAt: ts(ago({ days: 52 })),
         updatedAt: ts(now),
       },
     },
@@ -1073,6 +1422,28 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         isDefault: true,
         createdAt: ts(ago({ days: 25 })),
         updatedAt: ts(ago({ days: 1 })),
+      },
+    },
+    {
+      docPath: `users/${uidReem}/private/ksa_site_jeddah_kaec`,
+      collectionKey: 'saved_worksites',
+      data: {
+        id: 'ksa_site_jeddah_kaec',
+        docType: 'saved_worksite',
+        ownerUserId: uidReem,
+        businessProfileId: uidReem,
+        label: 'ميناء جدة الإسلامي — المنطقة اللوجستية بوابة 6',
+        municipality: 'جدة',
+        zoneOrStreet: 'طريق الملك فيصل، المنطقة اللوجستية الجنوبية، مستودع 14',
+        landmark: 'مقابل ساحة التخليص الجمركي السريع',
+        gateInstructions: 'تسليم أوراق البوليصة والفاتورة الضريبية لمكتب ريم العسيري.',
+        siteContactName: 'ريم العسيري',
+        siteContactPhone: '+966549992233',
+        latitude: dbl(21.4858),
+        longitude: dbl(39.1725),
+        isDefault: true,
+        createdAt: ts(ago({ days: 22 })),
+        updatedAt: ts(ago({ hours: 12 })),
       },
     },
   ];
@@ -1542,6 +1913,64 @@ function buildKsaDataset({ accounts, now = new Date() }) {
       updatedAt: ago({ minutes: 32 }),
       scheduledBy: ahead({ hours: 5 }),
     }),
+    // 14. in_transit (reem -> Jeddah Port to KAEC, assigned to yasser, bank transfer proof submitted, code W8V3M6)
+    makeWorkRequestDoc({
+      id: 'ksa_wr_14_reem_in_transit',
+      requesterId: uidReem,
+      requesterName: 'ريم العسيري',
+      supplyCategory: 'electrical',
+      title: 'حساسات تتبع باركود وقارئات ليزر لمستودع جدة | Warehouse Barcode Scanners',
+      description:
+        'توريد 10 أجهزة مسح باركود صناعية وبطاريات احتياطية مع فاتورة ضريبية من شارع فلسطين إلى المنطقة اللوجستية بميناء جدة.',
+      pickupLocation: 'جدة - شارع فلسطين (مركز الأنظمة الذكية)',
+      deliveryLocation: 'ميناء جدة الإسلامي — المنطقة اللوجستية بوابة 6',
+      deliveryArea: 'ميناء جدة الإسلامي',
+      siteContactName: 'ريم العسيري',
+      siteContactPhone: '+966549992233',
+      itemNotes: 'رمز التسليم السري: W8V3M6 — تم رفع إيصال التحويل البنكي (SNB).',
+      estimatedSar: 960,
+      maxCapSar: 1050,
+      feeBudgetSar: 90,
+      agreedFeeSar: 80,
+      actualReceiptSar: 940,
+      receiptUrl: 'https://storage.mashwar.sa/demo/inv_ksa_wr_14.jpg',
+      selectedOfferId: 'ksa_off_14_yasser',
+      assignedProviderId: uidYasser,
+      assignedProviderName: 'ياسر الحارثي',
+      offerCount: 1,
+      status: 'in_transit',
+      paymentMethod: 'bank_transfer_manual',
+      paymentStatus: 'transfer_proof_submitted',
+      paymentProofUrl: 'https://storage.mashwar.sa/demo/proof_ksa_wr_14_snb.jpg',
+      paymentReference: 'SNB-2026-51408',
+      createdAt: ago({ hours: 5 }),
+      updatedAt: ago({ minutes: 18 }),
+    }),
+    // 15. offer_received (omar -> Khobar/Jubail with competing offers from majed & saud)
+    makeWorkRequestDoc({
+      id: 'ksa_wr_15_omar_offers',
+      requesterId: uidOmar,
+      requesterName: 'عمر الزهراني',
+      supplyCategory: 'hardware',
+      title: 'صمامات ضغط ومستلزمات ربط صناعية للجبيل | Industrial Pressure Valves',
+      description:
+        'شراء 16 صمام ضغط عالي ومفاتيح ربط هيدروليكية من الدمام وتوصيلها السريع إلى بوابة الجبيل الصناعية 3.',
+      pickupLocation: 'الدمام - المنطقة الصناعية الثانية (مركز التوريدات الصناعية)',
+      deliveryLocation: 'الجبيل الصناعية - منطقة الدعم اللوجستي 3',
+      deliveryArea: 'الجبيل الصناعية',
+      siteContactName: 'عمر الزهراني',
+      siteContactPhone: '+966596667788',
+      estimatedSar: 890,
+      maxCapSar: 980,
+      feeBudgetSar: 110,
+      offerCount: 2,
+      status: 'offer_received',
+      paymentMethod: 'bank_transfer_manual',
+      paymentStatus: 'unpaid',
+      createdAt: ago({ hours: 1, minutes: 30 }),
+      updatedAt: ago({ minutes: 12 }),
+      scheduledBy: ahead({ hours: 4 }),
+    }),
   ];
 
   // 6. Work Offers (exact collection name `work_offers`)
@@ -1764,6 +2193,54 @@ function buildKsaDataset({ accounts, now = new Date() }) {
       status: 'accepted',
       createdAt: ago({ days: 1, hours: 4 }),
       updatedAt: ago({ days: 1, hours: 2 }),
+    }),
+    makeOfferDoc({
+      id: 'ksa_off_14_yasser',
+      requestId: 'ksa_wr_14_reem_in_transit',
+      providerId: uidYasser,
+      providerName: 'ياسر الحارثي',
+      providerRating: 4.97,
+      providerCompletedJobs: 39,
+      feeSar: 80,
+      itemsSar: 940,
+      etaMinutes: 30,
+      notes: 'تم استلام الأجهزة من شارع فلسطين مع الفاتورة الضريبية ومتجه الآن لبوابة ميناء جدة 6.',
+      isSelected: true,
+      status: 'accepted',
+      createdAt: ago({ hours: 4 }),
+      updatedAt: ago({ hours: 3 }),
+    }),
+    makeOfferDoc({
+      id: 'ksa_off_15_majed',
+      requestId: 'ksa_wr_15_omar_offers',
+      providerId: uidMajed,
+      providerName: 'ماجد الخالدي',
+      providerRating: 4.93,
+      providerCompletedJobs: 54,
+      feeSar: 90,
+      itemsSar: 880,
+      etaMinutes: 45,
+      notes: 'سيارة تويوتا هايس جاهزة في الخبر والدمام مع تصريح دخول فوري لبوابات الجبيل الصناعية.',
+      isSelected: false,
+      status: 'pending',
+      createdAt: ago({ minutes: 25 }),
+      updatedAt: ago({ minutes: 25 }),
+    }),
+    makeOfferDoc({
+      id: 'ksa_off_15_saud',
+      requestId: 'ksa_wr_15_omar_offers',
+      providerId: uidSaud,
+      providerName: 'سعود الدوسري',
+      providerRating: 4.96,
+      providerCompletedJobs: 47,
+      feeSar: 95,
+      itemsSar: 890,
+      etaMinutes: 55,
+      notes: 'توصيل مؤمّن بفورد رينجر مع فحص كامل لمطابقة أرقام الصمامات.',
+      isSelected: false,
+      status: 'pending',
+      createdAt: ago({ minutes: 12 }),
+      updatedAt: ago({ minutes: 12 }),
     }),
   ];
 
@@ -1995,6 +2472,29 @@ function buildKsaDataset({ accounts, now = new Date() }) {
       note: 'تم نشر طلب توريد مستلزمات الإنارة الخارجية لواجهة الخبر.',
       createdAt: ago({ minutes: 32 }),
     }),
+    makeEvent({
+      id: 'ksa_evt_14_1',
+      requestId: 'ksa_wr_14_reem_in_transit',
+      actorId: uidYasser,
+      actorRole: 'provider',
+      eventType: 'status_changed',
+      fromStatus: 'picked_up',
+      toStatus: 'in_transit',
+      note: 'المزود ياسر الحارثي في الطريق إلى بوابة ميناء جدة 6 مع أجهزة الباركود والفاتورة (940 ر.س).',
+      createdAt: ago({ minutes: 18 }),
+    }),
+    makeEvent({
+      id: 'ksa_evt_15_1',
+      requestId: 'ksa_wr_15_omar_offers',
+      actorId: uidMajed,
+      actorRole: 'provider',
+      eventType: 'offer_submitted',
+      fromStatus: 'open',
+      toStatus: 'offer_received',
+      note: 'تم تقديم عرضين تنافسيين من ماجد الخالدي وسعود الدوسري لتوريد صمامات الجبيل.',
+      metadata: { offerId: 'ksa_off_15_majed', feeMinor: 9000 },
+      createdAt: ago({ minutes: 12 }),
+    }),
   ];
 
   // 9. Ratings (2 realistic 5-star ratings on completed Saudi supply orders)
@@ -2033,7 +2533,7 @@ function buildKsaDataset({ accounts, now = new Date() }) {
     },
   ];
 
-  // 10. Shared Intercity Rides (6 active Saudi corridors — prices in SAR)
+  // 10. Shared Intercity Rides (10 Saudi corridors covering active, in_transit, completed — real KSA coordinates)
   const rideDocs = [
     {
       docPath: 'rides/ksa_ride_01',
@@ -2048,9 +2548,14 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         toCity: 'الدمام',
         pickupPoint: 'كافد الرياض - بوابة محطة المترو الشمالية',
         dropoffPoint: 'كورنيش الدمام - محطة قطار سار',
+        originLat: dbl(24.7648),
+        originLng: dbl(46.6408),
+        destLat: dbl(26.4207),
+        destLng: dbl(50.0888),
         departureTime: '07:00 صباحاً',
         departureDate: 'غداً',
         remainingSeats: 2,
+        totalSeats: 3,
         pricePerSeat: 95,
         acceptsParcels: true,
         parcelPrice: 40,
@@ -2076,9 +2581,14 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         toCity: 'مكة المكرمة',
         pickupPoint: 'جدة - رد سي مول البوابة الرئيسية',
         dropoffPoint: 'مكة المكرمة - محطة قطار الحرمين بالرصيفة',
+        originLat: dbl(21.6226),
+        originLng: dbl(39.1108),
+        destLat: dbl(21.3891),
+        destLng: dbl(39.8579),
         departureTime: '08:30 صباحاً',
         departureDate: 'غداً',
         remainingSeats: 2,
+        totalSeats: 3,
         pricePerSeat: 45,
         acceptsParcels: true,
         parcelPrice: 25,
@@ -2104,9 +2614,14 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         toCity: 'القصيم',
         pickupPoint: 'الرياض - مخرج 5 طريق الملك فهد الشمالي',
         dropoffPoint: 'بريدة - طريق الملك عبدالعزيز',
+        originLat: dbl(24.7743),
+        originLng: dbl(46.6625),
+        destLat: dbl(26.3260),
+        destLng: dbl(43.9750),
         departureTime: '03:30 مساءً',
         departureDate: 'اليوم',
         remainingSeats: 3,
+        totalSeats: 4,
         pricePerSeat: 85,
         acceptsParcels: true,
         parcelPrice: 35,
@@ -2132,9 +2647,14 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         toCity: 'الرياض',
         pickupPoint: 'واجهة الخبر - برج التركي',
         dropoffPoint: 'الرياض - محطة قطار الشرقية (الملز)',
+        originLat: dbl(26.2794),
+        originLng: dbl(50.2083),
+        destLat: dbl(24.6644),
+        destLng: dbl(46.7367),
         departureTime: '05:00 مساءً',
         departureDate: 'غداً',
         remainingSeats: 2,
+        totalSeats: 3,
         pricePerSeat: 100,
         acceptsParcels: true,
         parcelPrice: 45,
@@ -2160,9 +2680,14 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         toCity: 'المدينة المنورة',
         pickupPoint: 'جدة - محطة قطار الحرمين بالسليمانية',
         dropoffPoint: 'المدينة المنورة - طريق الملك عبدالعزيز',
+        originLat: dbl(21.5008),
+        originLng: dbl(39.2454),
+        destLat: dbl(24.4672),
+        destLng: dbl(39.6111),
         departureTime: '09:00 صباحاً',
         departureDate: 'الخميس القادم',
         remainingSeats: 3,
+        totalSeats: 3,
         pricePerSeat: 110,
         acceptsParcels: true,
         parcelPrice: 40,
@@ -2188,9 +2713,14 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         toCity: 'الرياض',
         pickupPoint: 'الدمام - مجمع العثيم مول البوابة 1',
         dropoffPoint: 'الرياض - غرناطة مول طريق الدمام',
+        originLat: dbl(26.4090),
+        originLng: dbl(50.0998),
+        destLat: dbl(24.7815),
+        destLng: dbl(46.7296),
         departureTime: '06:30 مساءً',
         departureDate: 'غداً',
         remainingSeats: 3,
+        totalSeats: 3,
         pricePerSeat: 95,
         acceptsParcels: true,
         parcelPrice: 40,
@@ -2203,9 +2733,141 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         updatedAt: ts(ago({ minutes: 15 })),
       },
     },
+    {
+      docPath: 'rides/ksa_ride_07_ryd_jed',
+      collectionKey: 'rides',
+      data: {
+        id: 'ksa_ride_07_ryd_jed',
+        driverId: uidFahad,
+        driverName: 'فهد العتيبي',
+        driverCar: 'تويوتا كامري 2025 · أبيض (أ ب ج 4821)',
+        driverPhone: '+966501112233',
+        fromCity: 'الرياض',
+        toCity: 'جدة',
+        pickupPoint: 'الرياض - محطة قطار الشمال (سار)',
+        dropoffPoint: 'جدة - طريق الملك عبدالعزيز (أبحر)',
+        originLat: dbl(24.7136),
+        originLng: dbl(46.6753),
+        destLat: dbl(21.5433),
+        destLng: dbl(39.1728),
+        departureTime: '05:30 صباحاً',
+        departureDate: 'غداً',
+        remainingSeats: 2,
+        totalSeats: 3,
+        pricePerSeat: 185,
+        acceptsParcels: true,
+        parcelPrice: 65,
+        isVerified: true,
+        isLadiesOnly: false,
+        isInstantBooking: true,
+        driverRating: dbl(4.94),
+        status: 'active',
+        createdAt: ts(ago({ hours: 4 })),
+        updatedAt: ts(ago({ minutes: 25 })),
+      },
+    },
+    {
+      docPath: 'rides/ksa_ride_08_mak_mad_live',
+      collectionKey: 'rides',
+      data: {
+        id: 'ksa_ride_08_mak_mad_live',
+        driverId: uidYasser,
+        driverName: 'ياسر الحارثي',
+        driverCar: 'جمس يوكن XL 2025 VIP · أسود (ك ل م 9012)',
+        driverPhone: '+966558881122',
+        fromCity: 'مكة المكرمة',
+        toCity: 'المدينة المنورة',
+        pickupPoint: 'مكة المكرمة - ساحة فندق أبراج الساعة',
+        dropoffPoint: 'المدينة المنورة - المنطقة المركزية الشمالية',
+        originLat: dbl(21.3891),
+        originLng: dbl(39.8579),
+        destLat: dbl(24.4672),
+        destLng: dbl(39.6111),
+        departureTime: '10:00 صباحاً',
+        departureDate: 'اليوم',
+        remainingSeats: 2,
+        totalSeats: 6,
+        pricePerSeat: 130,
+        acceptsParcels: true,
+        parcelPrice: 45,
+        isVerified: true,
+        isLadiesOnly: false,
+        isInstantBooking: true,
+        driverRating: dbl(4.97),
+        status: 'in_transit',
+        createdAt: ts(ago({ hours: 6 })),
+        updatedAt: ts(ago({ minutes: 10 })),
+      },
+    },
+    {
+      docPath: 'rides/ksa_ride_09_khb_jub',
+      collectionKey: 'rides',
+      data: {
+        id: 'ksa_ride_09_khb_jub',
+        driverId: uidMajed,
+        driverName: 'ماجد الخالدي',
+        driverCar: 'تويوتا هايس 2025 للنقل السريع · أبيض (س ع د 3318)',
+        driverPhone: '+966537773344',
+        fromCity: 'الخبر',
+        toCity: 'الجبيل',
+        pickupPoint: 'الخبر - الراشد مول البوابة الشمالية',
+        dropoffPoint: 'الجبيل الصناعية - الفناتير بلازا',
+        originLat: dbl(26.2794),
+        originLng: dbl(50.2083),
+        destLat: dbl(27.0112),
+        destLng: dbl(49.6583),
+        departureTime: '06:45 صباحاً',
+        departureDate: 'غداً',
+        remainingSeats: 4,
+        totalSeats: 6,
+        pricePerSeat: 55,
+        acceptsParcels: true,
+        parcelPrice: 30,
+        isVerified: true,
+        isLadiesOnly: false,
+        isInstantBooking: true,
+        driverRating: dbl(4.93),
+        status: 'active',
+        createdAt: ts(ago({ hours: 3 })),
+        updatedAt: ts(ago({ minutes: 18 })),
+      },
+    },
+    {
+      docPath: 'rides/ksa_ride_10_mak_mad_done',
+      collectionKey: 'rides',
+      data: {
+        id: 'ksa_ride_10_mak_mad_done',
+        driverId: uidYasser,
+        driverName: 'ياسر الحارثي',
+        driverCar: 'جمس يوكن XL 2025 VIP · أسود (ك ل م 9012)',
+        driverPhone: '+966558881122',
+        fromCity: 'مكة المكرمة',
+        toCity: 'المدينة المنورة',
+        pickupPoint: 'مكة المكرمة - محطة قطار الحرمين بالرصيفة',
+        dropoffPoint: 'المدينة المنورة - محطة قطار الحرمين',
+        originLat: dbl(21.3891),
+        originLng: dbl(39.8579),
+        destLat: dbl(24.4672),
+        destLng: dbl(39.6111),
+        departureTime: '08:00 صباحاً',
+        departureDate: 'أمس',
+        remainingSeats: 0,
+        totalSeats: 6,
+        pricePerSeat: 130,
+        acceptsParcels: true,
+        parcelPrice: 45,
+        isVerified: true,
+        isLadiesOnly: false,
+        isInstantBooking: true,
+        driverRating: dbl(4.97),
+        status: 'completed',
+        createdAt: ts(ago({ days: 2 })),
+        updatedAt: ts(ago({ days: 1, hours: 14 })),
+      },
+    },
   ];
 
-  // 11. Bookings (confirmed, pending, and completed across khalid/sara and fahad/noura)
+  // 11. Bookings (confirmed, pending, and completed across Saudi corridors)
   const bookingDocs = [
     {
       docPath: 'bookings/ksa_bk_01_confirmed',
@@ -2287,9 +2949,49 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         updatedAt: ts(ago({ days: 2 })),
       },
     },
+    {
+      docPath: 'bookings/ksa_bk_05_reem_vip',
+      collectionKey: 'bookings',
+      data: {
+        id: 'ksa_bk_05_reem_vip',
+        rideId: 'ksa_ride_08_mak_mad_live',
+        passengerId: uidReem,
+        passengerName: 'ريم العسيري',
+        passengerPhone: '+966549992233',
+        driverId: uidYasser,
+        seats: 2,
+        totalPrice: 260,
+        pickupLocation: 'مكة المكرمة - ساحة فندق أبراج الساعة',
+        dropoffLocation: 'المدينة المنورة - المنطقة المركزية الشمالية',
+        status: 'confirmed',
+        otpCode: '9042',
+        createdAt: ts(ago({ hours: 4 })),
+        updatedAt: ts(ago({ hours: 2 })),
+      },
+    },
+    {
+      docPath: 'bookings/ksa_bk_06_reem_done',
+      collectionKey: 'bookings',
+      data: {
+        id: 'ksa_bk_06_reem_done',
+        rideId: 'ksa_ride_10_mak_mad_done',
+        passengerId: uidReem,
+        passengerName: 'ريم العسيري',
+        passengerPhone: '+966549992233',
+        driverId: uidYasser,
+        seats: 1,
+        totalPrice: 130,
+        pickupLocation: 'مكة المكرمة - محطة قطار الحرمين بالرصيفة',
+        dropoffLocation: 'المدينة المنورة - محطة قطار الحرمين',
+        status: 'completed',
+        otpCode: '5518',
+        createdAt: ts(ago({ days: 2 })),
+        updatedAt: ts(ago({ days: 1, hours: 14 })),
+      },
+    },
   ];
 
-  // 12. Parcels + Parcel Secrets (5 Saudi corridor parcels covering ALL 5 statuses)
+  // 12. Parcels + Parcel Secrets (8 Saudi corridor parcels covering ALL statuses: requested, accepted, handedOver, inTransit, delivered, disputed)
   const parcelDocs = [
     {
       docPath: 'parcels/ksa_pcl_01_requested',
@@ -2304,6 +3006,10 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         route: 'جدة ← مكة المكرمة',
         fromCity: 'جدة',
         toCity: 'مكة المكرمة',
+        originLat: dbl(21.5433),
+        originLng: dbl(39.1728),
+        destLat: dbl(21.3891),
+        destLng: dbl(39.8579),
         description: 'عينات تصاميم وهدايا تغليف فاخرة بعناية',
         size: 'small',
         weightKg: dbl(1.6),
@@ -2311,6 +3017,7 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         fee: 30,
         pickupOtp: '2940',
         deliveryOtp: '6412',
+        trackingToken: 'MSWKSATRK01JEDMAK2026001',
         status: 'requested',
         createdAt: ts(ago({ hours: 2 })),
         updatedAt: ts(ago({ hours: 2 })),
@@ -2331,6 +3038,10 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         route: 'الرياض ← الدمام',
         fromCity: 'الرياض',
         toCity: 'الدمام',
+        originLat: dbl(24.7136),
+        originLng: dbl(46.6753),
+        destLat: dbl(26.4207),
+        destLng: dbl(50.0888),
         description: 'جهاز قياس ليزر ومخططات موقع هندسية معتمدة',
         size: 'medium',
         weightKg: dbl(4.2),
@@ -2338,6 +3049,7 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         fee: 45,
         pickupOtp: '5142',
         deliveryOtp: '8390',
+        trackingToken: 'MSWKSATRK02RYDDMM2026002',
         status: 'accepted',
         createdAt: ts(ago({ hours: 4 })),
         updatedAt: ts(ago({ hours: 1 })),
@@ -2358,6 +3070,10 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         route: 'الخبر ← الرياض',
         fromCity: 'الخبر',
         toCity: 'الرياض',
+        originLat: dbl(26.2794),
+        originLng: dbl(50.2083),
+        destLat: dbl(24.7136),
+        destLng: dbl(46.6753),
         description: 'صندوق قطع غيار ميكانيكية وصمامات ضغط للمشروع',
         size: 'large',
         weightKg: dbl(8.5),
@@ -2366,6 +3082,7 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         pickupOtp: '6214',
         deliveryOtp: '9103',
         submittedOtp: '6214',
+        trackingToken: 'MSWKSATRK03KHBRYD2026003',
         status: 'handedOver',
         createdAt: ts(ago({ hours: 6 })),
         updatedAt: ts(ago({ hours: 1, minutes: 30 })),
@@ -2386,6 +3103,10 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         route: 'الرياض ← جدة',
         fromCity: 'الرياض',
         toCity: 'جدة',
+        originLat: dbl(24.7136),
+        originLng: dbl(46.6753),
+        destLat: dbl(21.5433),
+        destLng: dbl(39.1728),
         description: 'مظروف عقود تجارية ومستندات موثقة مختومة',
         size: 'envelope',
         weightKg: dbl(0.5),
@@ -2394,6 +3115,7 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         pickupOtp: '3319',
         deliveryOtp: '7724',
         submittedOtp: '3319',
+        trackingToken: 'MSWKSATRK04RYDJED2026004',
         status: 'inTransit',
         createdAt: ts(ago({ hours: 8 })),
         updatedAt: ts(ago({ minutes: 35 })),
@@ -2414,6 +3136,10 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         route: 'الرياض ← الدمام',
         fromCity: 'الرياض',
         toCity: 'الدمام',
+        originLat: dbl(24.7136),
+        originLng: dbl(46.6753),
+        destLat: dbl(26.4207),
+        destLng: dbl(50.0888),
         description: 'طقم مفاتيح معايرة وأجهزة اختبار كهربائي',
         size: 'small',
         weightKg: dbl(2.1),
@@ -2422,9 +3148,110 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         pickupOtp: '1845',
         deliveryOtp: '5092',
         submittedOtp: '1845',
+        trackingToken: 'MSWKSATRK05RYDDMM2026005',
         status: 'delivered',
         createdAt: ts(ago({ days: 2 })),
         updatedAt: ts(ago({ days: 1, hours: 19 })),
+      },
+    },
+    {
+      docPath: 'parcels/ksa_pcl_06_khb_jub_transit',
+      collectionKey: 'parcels',
+      data: {
+        id: 'ksa_pcl_06_khb_jub_transit',
+        senderId: uidKhalid,
+        senderName: 'م. خالد الحربي',
+        senderPhone: '+966534445566',
+        driverId: uidMajed,
+        driverName: 'ماجد الخالدي',
+        receiverName: 'عمر الزهراني',
+        receiverPhone: '+966596667788',
+        route: 'الخبر ← الجبيل',
+        fromCity: 'الخبر',
+        toCity: 'الجبيل',
+        originLat: dbl(26.2794),
+        originLng: dbl(50.2083),
+        destLat: dbl(27.0112),
+        destLng: dbl(49.6583),
+        description: 'حقيبة حساسات تحكم PLC ومستندات معايرة للجبيل الصناعية',
+        size: 'medium',
+        weightKg: dbl(3.4),
+        estimatedValue: 1200,
+        fee: 35,
+        pickupOtp: '4428',
+        deliveryOtp: '8176',
+        submittedOtp: '4428',
+        trackingToken: 'MSWKSATRK06KHBJUB2026006',
+        status: 'inTransit',
+        createdAt: ts(ago({ hours: 3 })),
+        updatedAt: ts(ago({ minutes: 15 })),
+      },
+    },
+    {
+      docPath: 'parcels/ksa_pcl_07_jed_mad_delivered',
+      collectionKey: 'parcels',
+      data: {
+        id: 'ksa_pcl_07_jed_mad_delivered',
+        senderId: uidReem,
+        senderName: 'ريم العسيري',
+        senderPhone: '+966549992233',
+        driverId: uidYasser,
+        driverName: 'ياسر الحارثي',
+        receiverName: 'د. عبدالعزيز الجهني',
+        receiverPhone: '+966541122889',
+        route: 'جدة ← المدينة المنورة',
+        fromCity: 'جدة',
+        toCity: 'المدينة المنورة',
+        originLat: dbl(21.5433),
+        originLng: dbl(39.1728),
+        destLat: dbl(24.4672),
+        destLng: dbl(39.6111),
+        description: 'مستندات تخليص جمركي وعينات تغليف طبية مبردة',
+        size: 'small',
+        weightKg: dbl(1.9),
+        estimatedValue: 620,
+        fee: 50,
+        pickupOtp: '7193',
+        deliveryOtp: '2684',
+        submittedOtp: '7193',
+        trackingToken: 'MSWKSATRK07JEDMAD2026007',
+        status: 'delivered',
+        createdAt: ts(ago({ days: 1, hours: 10 })),
+        updatedAt: ts(ago({ hours: 18 })),
+      },
+    },
+    {
+      docPath: 'parcels/ksa_pcl_08_ryd_jed_disputed',
+      collectionKey: 'parcels',
+      data: {
+        id: 'ksa_pcl_08_ryd_jed_disputed',
+        senderId: uidReem,
+        senderName: 'ريم العسيري',
+        senderPhone: '+966549992233',
+        driverId: uidBandar,
+        driverName: 'بندر القحطاني',
+        receiverName: 'فهد الغامدي',
+        receiverPhone: '+966553311447',
+        route: 'الرياض ← جدة',
+        fromCity: 'الرياض',
+        toCity: 'جدة',
+        originLat: dbl(24.7136),
+        originLng: dbl(46.6753),
+        destLat: dbl(21.5433),
+        destLng: dbl(39.1728),
+        description: 'صندوق أجهزة شبكة راوتر مؤسسية — متنازع عليه بسبب تأخر التسليم وتلف التغليف الخارجي',
+        size: 'medium',
+        weightKg: dbl(4.8),
+        estimatedValue: 1650,
+        fee: 60,
+        pickupOtp: '9531',
+        deliveryOtp: '3847',
+        submittedOtp: '9531',
+        trackingToken: 'MSWKSATRK08RYDJED2026008',
+        isDisputed: true,
+        status: 'disputed',
+        createdAt: ts(ago({ days: 1, hours: 8 })),
+        updatedAt: ts(ago({ hours: 5 })),
       },
     },
   ];
@@ -2973,9 +3800,166 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         createdAt: ts(ago({ hours: 6 })),
       },
     },
+    // yasser: 600 + 960 + 290 = 1850 SAR
+    {
+      docPath: 'wallet_transactions/ksa_tx_yasser_01',
+      collectionKey: 'wallet_transactions',
+      data: {
+        id: 'ksa_tx_yasser_01',
+        userId: uidYasser,
+        amount: dbl(600.0),
+        type: 'deposit',
+        method: 'applePay',
+        referenceNumber: 'APAY-KSA-70101',
+        status: 'success',
+        titleAr: 'رصيد تشغيلي عبر مدى / Apple Pay',
+        titleEn: 'Operating Deposit via Mada / Apple Pay',
+        timestamp: ts(ago({ days: 6 })),
+        createdAt: ts(ago({ days: 6 })),
+      },
+    },
+    {
+      docPath: 'wallet_transactions/ksa_tx_yasser_02',
+      collectionKey: 'wallet_transactions',
+      data: {
+        id: 'ksa_tx_yasser_02',
+        userId: uidYasser,
+        amount: dbl(960.0),
+        type: 'rideEarning',
+        method: 'applePay',
+        referenceNumber: 'RIDE-KSA-70102',
+        status: 'success',
+        titleAr: 'أرباح رحلات VIP: مكة المكرمة ← المدينة المنورة',
+        titleEn: 'VIP Intercity Ride Earnings: Makkah -> Madinah',
+        timestamp: ts(ago({ days: 1, hours: 14 })),
+        createdAt: ts(ago({ days: 1, hours: 14 })),
+      },
+    },
+    {
+      docPath: 'wallet_transactions/ksa_tx_yasser_03',
+      collectionKey: 'wallet_transactions',
+      data: {
+        id: 'ksa_tx_yasser_03',
+        userId: uidYasser,
+        amount: dbl(290.0),
+        type: 'parcelEarning',
+        method: 'applePay',
+        referenceNumber: 'PCL-KSA-70103',
+        status: 'success',
+        titleAr: 'أرباح توصيل مستندات جدة ← المدينة المنورة',
+        titleEn: 'Parcel Delivery Earnings: Jeddah -> Madinah',
+        timestamp: ts(ago({ hours: 18 })),
+        createdAt: ts(ago({ hours: 18 })),
+      },
+    },
+    // reem: 1680 - 260 - 130 - 50 = 1240 SAR
+    {
+      docPath: 'wallet_transactions/ksa_tx_reem_01',
+      collectionKey: 'wallet_transactions',
+      data: {
+        id: 'ksa_tx_reem_01',
+        userId: uidReem,
+        amount: dbl(1680.0),
+        type: 'deposit',
+        method: 'applePay',
+        referenceNumber: 'APAY-KSA-80101',
+        status: 'success',
+        titleAr: 'شحن رصيد لوجستيات جدة عبر مدى',
+        titleEn: 'Jeddah Corporate Logistics Wallet Top-up',
+        timestamp: ts(ago({ days: 5 })),
+        createdAt: ts(ago({ days: 5 })),
+      },
+    },
+    {
+      docPath: 'wallet_transactions/ksa_tx_reem_02',
+      collectionKey: 'wallet_transactions',
+      data: {
+        id: 'ksa_tx_reem_02',
+        userId: uidReem,
+        amount: dbl(-390.0),
+        type: 'ridePayment',
+        method: 'applePay',
+        referenceNumber: 'RIDE-KSA-80102',
+        status: 'success',
+        titleAr: 'حجز مقاعد VIP: مكة المكرمة ← المدينة المنورة',
+        titleEn: 'VIP Seat Bookings: Makkah -> Madinah',
+        timestamp: ts(ago({ hours: 4 })),
+        createdAt: ts(ago({ hours: 4 })),
+      },
+    },
+    {
+      docPath: 'wallet_transactions/ksa_tx_reem_03',
+      collectionKey: 'wallet_transactions',
+      data: {
+        id: 'ksa_tx_reem_03',
+        userId: uidReem,
+        amount: dbl(-50.0),
+        type: 'parcelPayment',
+        method: 'applePay',
+        referenceNumber: 'PCL-KSA-80103',
+        status: 'success',
+        titleAr: 'رسوم شحن مستندات جدة ← المدينة المنورة',
+        titleEn: 'Parcel Delivery Fee: Jeddah -> Madinah',
+        timestamp: ts(ago({ days: 1, hours: 10 })),
+        createdAt: ts(ago({ days: 1, hours: 10 })),
+      },
+    },
+    // majed: 350 + 630 = 980 SAR
+    {
+      docPath: 'wallet_transactions/ksa_tx_majed_01',
+      collectionKey: 'wallet_transactions',
+      data: {
+        id: 'ksa_tx_majed_01',
+        userId: uidMajed,
+        amount: dbl(350.0),
+        type: 'deposit',
+        method: 'applePay',
+        referenceNumber: 'APAY-KSA-90101',
+        status: 'success',
+        titleAr: 'رصيد تشغيلي للنقل السريع (الخبر - الجبيل)',
+        titleEn: 'Express Courier Operating Deposit',
+        timestamp: ts(ago({ days: 7 })),
+        createdAt: ts(ago({ days: 7 })),
+      },
+    },
+    {
+      docPath: 'wallet_transactions/ksa_tx_majed_02',
+      collectionKey: 'wallet_transactions',
+      data: {
+        id: 'ksa_tx_majed_02',
+        userId: uidMajed,
+        amount: dbl(630.0),
+        type: 'parcelEarning',
+        method: 'applePay',
+        referenceNumber: 'PCL-KSA-90102',
+        status: 'success',
+        titleAr: 'أرباح طرود سريعة: الخبر ← الجبيل والدمام',
+        titleEn: 'Express Parcel Earnings: Khobar -> Jubail & Dammam',
+        timestamp: ts(ago({ hours: 5 })),
+        createdAt: ts(ago({ hours: 5 })),
+      },
+    },
+    // bandar: 150 SAR (frozen/suspended balance)
+    {
+      docPath: 'wallet_transactions/ksa_tx_bandar_01',
+      collectionKey: 'wallet_transactions',
+      data: {
+        id: 'ksa_tx_bandar_01',
+        userId: uidBandar,
+        amount: dbl(150.0),
+        type: 'parcelEarning',
+        method: 'cash',
+        referenceNumber: 'PCL-KSA-95101',
+        status: 'success',
+        titleAr: 'أرباح توصيل سابقة (الحساب قيد المراجعة الإدارية)',
+        titleEn: 'Prior Delivery Earnings (Account Under Admin Review)',
+        timestamp: ts(ago({ days: 4 })),
+        createdAt: ts(ago({ days: 4 })),
+      },
+    },
   ];
 
-  // 16. Live Chat (4 rich multi-message Saudi Arabic chat threads with Google Maps pins)
+  // 16. Live Chat (6 rich multi-message Saudi Arabic chat threads with Google Maps pins)
   const chatKhalidFahadId = canonicalConversationId({
     uidA: uidKhalid,
     uidB: uidFahad,
@@ -2999,6 +3983,18 @@ function buildKsaDataset({ accounts, now = new Date() }) {
     uidB: uidSaud,
     contextType: 'work_request',
     contextId: 'ksa_wr_13_open_omar',
+  });
+  const chatYasserReemId = canonicalConversationId({
+    uidA: uidYasser,
+    uidB: uidReem,
+    contextType: 'ride',
+    contextId: 'ksa_ride_08_mak_mad_live',
+  });
+  const chatMajedKhalidId = canonicalConversationId({
+    uidA: uidMajed,
+    uidB: uidKhalid,
+    contextType: 'parcel',
+    contextId: 'ksa_pcl_06_khb_jub_transit',
   });
 
   const conversationDocs = [
@@ -3104,6 +4100,58 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         lastSenderId: uidSaud,
         createdAt: ts(ago({ hours: 1, minutes: 5 })),
         updatedAt: ts(ago({ minutes: 19 })),
+      },
+    },
+    // Thread 5: yasser <-> reem (VIP Makkah -> Madinah ride & Jeddah logistics)
+    {
+      docPath: `conversations/${chatYasserReemId}`,
+      collectionKey: 'conversations',
+      data: {
+        id: chatYasserReemId,
+        participantIds: [uidYasser, uidReem].sort(),
+        participantNames: {
+          [uidYasser]: 'ياسر الحارثي',
+          [uidReem]: 'ريم العسيري',
+        },
+        unreadCounts: {
+          [uidYasser]: 0,
+          [uidReem]: 1,
+        },
+        contextType: 'ride',
+        contextId: 'ksa_ride_08_mak_mad_live',
+        tripRoute: 'مكة المكرمة ← المدينة المنورة',
+        lastMessage:
+          'تمت مغادرة مكة المكرمة على طريق الهجرة السريع والوصول المتوقع للمنطقة المركزية بالمدينة خلال ساعتين: https://www.google.com/maps/search/?api=1&query=24.4672,39.6111',
+        lastMessageTimestamp: ts(ago({ minutes: 11 })),
+        lastSenderId: uidYasser,
+        createdAt: ts(ago({ hours: 2 })),
+        updatedAt: ts(ago({ minutes: 11 })),
+      },
+    },
+    // Thread 6: majed <-> khalid (Khobar -> Jubail Express Parcel)
+    {
+      docPath: `conversations/${chatMajedKhalidId}`,
+      collectionKey: 'conversations',
+      data: {
+        id: chatMajedKhalidId,
+        participantIds: [uidMajed, uidKhalid].sort(),
+        participantNames: {
+          [uidMajed]: 'ماجد الخالدي',
+          [uidKhalid]: 'م. خالد الحربي',
+        },
+        unreadCounts: {
+          [uidMajed]: 0,
+          [uidKhalid]: 1,
+        },
+        contextType: 'parcel',
+        contextId: 'ksa_pcl_06_khb_jub_transit',
+        tripRoute: 'الخبر ← الجبيل',
+        lastMessage:
+          'تم استلام حقيبة حساسات PLC برمز الاستلام 4428 وأنا الآن على طريق الجبيل السريع، موقع التسليم: https://www.google.com/maps/search/?api=1&query=27.0112,49.6583',
+        lastMessageTimestamp: ts(ago({ minutes: 15 })),
+        lastSenderId: uidMajed,
+        createdAt: ts(ago({ hours: 1, minutes: 30 })),
+        updatedAt: ts(ago({ minutes: 15 })),
       },
     },
   ];
@@ -3270,6 +4318,187 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         text: 'ممتاز أخ عمر، سأكون في الدمام صباحاً بسيارة فورد رينجر وأقدر أغطي توريد واجهة الخبر والجبيل، هذا موقع المستودع: https://www.google.com/maps/search/?api=1&query=26.2794,50.2083',
         timestamp: ts(ago({ minutes: 19 })),
         isRead: false,
+      },
+    },
+
+    // Thread 5 messages (yasser <-> reem)
+    {
+      docPath: `conversations/${chatYasserReemId}/messages/ksa_msg_yr_01`,
+      collectionKey: 'messages',
+      data: {
+        id: 'ksa_msg_yr_01',
+        conversationId: chatYasserReemId,
+        senderId: uidReem,
+        senderName: 'ريم العسيري',
+        text: 'السلام عليكم كابتن ياسر، حجزت مقعدين VIP في رحلة مكة ← المدينة المنورة (رمز الصعود 9042) ومعنا حقيبتان.',
+        timestamp: ts(ago({ hours: 2 })),
+        isRead: true,
+      },
+    },
+    {
+      docPath: `conversations/${chatYasserReemId}/messages/ksa_msg_yr_02`,
+      collectionKey: 'messages',
+      data: {
+        id: 'ksa_msg_yr_02',
+        conversationId: chatYasserReemId,
+        senderId: uidYasser,
+        senderName: 'ياسر الحارثي',
+        text: 'وعليكم السلام أستاذة ريم، أهلاً بكم في الجمس يوكن XL 2025. تم تأكيد المقعدين ومساحة الأمتعة جاهزة بالكامل.',
+        timestamp: ts(ago({ hours: 1, minutes: 15 })),
+        isRead: true,
+      },
+    },
+    {
+      docPath: `conversations/${chatYasserReemId}/messages/ksa_msg_yr_03`,
+      collectionKey: 'messages',
+      data: {
+        id: 'ksa_msg_yr_03',
+        conversationId: chatYasserReemId,
+        senderId: uidYasser,
+        senderName: 'ياسر الحارثي',
+        text: 'تمت مغادرة مكة المكرمة على طريق الهجرة السريع والوصول المتوقع للمنطقة المركزية بالمدينة خلال ساعتين: https://www.google.com/maps/search/?api=1&query=24.4672,39.6111',
+        timestamp: ts(ago({ minutes: 11 })),
+        isRead: false,
+      },
+    },
+
+    // Thread 6 messages (majed <-> khalid)
+    {
+      docPath: `conversations/${chatMajedKhalidId}/messages/ksa_msg_mk_01`,
+      collectionKey: 'messages',
+      data: {
+        id: 'ksa_msg_mk_01',
+        conversationId: chatMajedKhalidId,
+        senderId: uidKhalid,
+        senderName: 'م. خالد الحربي',
+        text: 'أخ ماجد يعطيك العافية، حقيبة حساسات PLC جاهزة في الخبر ومستعجلة لموقع الجبيل الصناعية (كود الاستلام 4428).',
+        timestamp: ts(ago({ hours: 1, minutes: 30 })),
+        isRead: true,
+      },
+    },
+    {
+      docPath: `conversations/${chatMajedKhalidId}/messages/ksa_msg_mk_02`,
+      collectionKey: 'messages',
+      data: {
+        id: 'ksa_msg_mk_02',
+        conversationId: chatMajedKhalidId,
+        senderId: uidMajed,
+        senderName: 'ماجد الخالدي',
+        text: 'أبشر م. خالد، وصلت لنقطة الاستلام في الخبر وتأكدت من تغليف الحقيبة وحمايتها داخل الهايس.',
+        timestamp: ts(ago({ minutes: 48 })),
+        isRead: true,
+      },
+    },
+    {
+      docPath: `conversations/${chatMajedKhalidId}/messages/ksa_msg_mk_03`,
+      collectionKey: 'messages',
+      data: {
+        id: 'ksa_msg_mk_03',
+        conversationId: chatMajedKhalidId,
+        senderId: uidMajed,
+        senderName: 'ماجد الخالدي',
+        text: 'تم استلام حقيبة حساسات PLC برمز الاستلام 4428 وأنا الآن على طريق الجبيل السريع، موقع التسليم: https://www.google.com/maps/search/?api=1&query=27.0112,49.6583',
+        timestamp: ts(ago({ minutes: 15 })),
+        isRead: false,
+      },
+    },
+  ];
+
+  // 16b. Realistic WebRTC Voice Call Logs (voice_calls)
+  const voiceCallDocs = [
+    {
+      docPath: 'voice_calls/ksa_call_01_kf',
+      collectionKey: 'voice_calls',
+      data: {
+        id: 'ksa_call_01_kf',
+        callerId: uidKhalid,
+        callerName: 'م. خالد الحربي',
+        callerPhone: '+966534445566',
+        calleeId: uidFahad,
+        calleeName: 'فهد العتيبي',
+        calleePhone: '+966501112233',
+        contextType: 'ride',
+        contextId: 'ksa_ride_01',
+        tripRoute: 'الرياض ← الدمام',
+        status: 'ended',
+        startedAt: ago({ hours: 1, minutes: 40 }).toISOString(),
+        answeredAt: ago({ hours: 1, minutes: 39, seconds: 52 }).toISOString(),
+        endedAt: ago({ hours: 1, minutes: 35, seconds: 47 }).toISOString(),
+        endedBy: uidKhalid,
+        durationSeconds: 245,
+        createdAt: ts(ago({ hours: 1, minutes: 40 })),
+        updatedAt: ts(ago({ hours: 1, minutes: 35 })),
+      },
+    },
+    {
+      docPath: 'voice_calls/ksa_call_02_so',
+      collectionKey: 'voice_calls',
+      data: {
+        id: 'ksa_call_02_so',
+        callerId: uidOmar,
+        callerName: 'عمر الزهراني',
+        callerPhone: '+966596667788',
+        calleeId: uidSaud,
+        calleeName: 'سعود الدوسري',
+        calleePhone: '+966552223344',
+        contextType: 'work_request',
+        contextId: 'ksa_wr_06_picked_up',
+        tripRoute: 'الدمام ← واجهة الخبر',
+        status: 'ended',
+        startedAt: ago({ hours: 2, minutes: 20 }).toISOString(),
+        answeredAt: ago({ hours: 2, minutes: 19, seconds: 54 }).toISOString(),
+        endedAt: ago({ hours: 2, minutes: 16, seconds: 52 }).toISOString(),
+        endedBy: uidSaud,
+        durationSeconds: 182,
+        createdAt: ts(ago({ hours: 2, minutes: 20 })),
+        updatedAt: ts(ago({ hours: 2, minutes: 16 })),
+      },
+    },
+    {
+      docPath: 'voice_calls/ksa_call_03_yr',
+      collectionKey: 'voice_calls',
+      data: {
+        id: 'ksa_call_03_yr',
+        callerId: uidReem,
+        callerName: 'ريم العسيري',
+        callerPhone: '+966549992233',
+        calleeId: uidYasser,
+        calleeName: 'ياسر الحارثي',
+        calleePhone: '+966558881122',
+        contextType: 'ride',
+        contextId: 'ksa_ride_08_mak_mad_live',
+        tripRoute: 'مكة المكرمة ← المدينة المنورة',
+        status: 'ended',
+        startedAt: ago({ hours: 1, minutes: 5 }).toISOString(),
+        answeredAt: ago({ hours: 1, minutes: 4, seconds: 55 }).toISOString(),
+        endedAt: ago({ hours: 1, minutes: 2, seconds: 41 }).toISOString(),
+        endedBy: uidReem,
+        durationSeconds: 134,
+        createdAt: ts(ago({ hours: 1, minutes: 5 })),
+        updatedAt: ts(ago({ hours: 1, minutes: 2 })),
+      },
+    },
+    {
+      docPath: 'voice_calls/ksa_call_04_mk_missed',
+      collectionKey: 'voice_calls',
+      data: {
+        id: 'ksa_call_04_mk_missed',
+        callerId: uidMajed,
+        callerName: 'ماجد الخالدي',
+        callerPhone: '+966537773344',
+        calleeId: uidKhalid,
+        calleeName: 'م. خالد الحربي',
+        calleePhone: '+966534445566',
+        contextType: 'parcel',
+        contextId: 'ksa_pcl_06_khb_jub_transit',
+        tripRoute: 'الخبر ← الجبيل',
+        status: 'missed',
+        startedAt: ago({ minutes: 52 }).toISOString(),
+        endedAt: ago({ minutes: 51 }).toISOString(),
+        endedBy: uidMajed,
+        durationSeconds: 0,
+        createdAt: ts(ago({ minutes: 52 })),
+        updatedAt: ts(ago({ minutes: 51 })),
       },
     },
   ];
@@ -3688,6 +4917,531 @@ function buildKsaDataset({ accounts, now = new Date() }) {
         updatedAt: ts(ago({ hours: 3 })),
       },
     },
+
+    // Yasser (2 notifications: 1 unread, 1 read)
+    {
+      docPath: 'notifications/ksa_ntf_yasser_01',
+      collectionKey: 'notifications',
+      data: {
+        id: 'ksa_ntf_yasser_01',
+        userId: uidYasser,
+        title: 'تم حجز مقعدين VIP على رحلة مكة ← المدينة المنورة',
+        titleAr: 'تم حجز مقعدين VIP على رحلة مكة ← المدينة المنورة',
+        titleEn: '2 VIP seats booked on Makkah -> Madinah ride',
+        body: 'أكدت ريم العسيري حجز مقعدين (260 ر.س) برمز الصعود 9042.',
+        bodyAr: 'أكدت ريم العسيري حجز مقعدين (260 ر.س) برمز الصعود 9042.',
+        bodyEn: 'Reem Al-Asiri confirmed 2 seats (260 SAR) with boarding OTP 9042.',
+        type: 'booking_confirmed',
+        category: 'rides',
+        targetRoute: '/rides/ksa_ride_08_mak_mad_live',
+        isRead: false,
+        createdAt: ts(ago({ hours: 2 })),
+        updatedAt: ts(ago({ hours: 2 })),
+      },
+    },
+    {
+      docPath: 'notifications/ksa_ntf_yasser_02',
+      collectionKey: 'notifications',
+      data: {
+        id: 'ksa_ntf_yasser_02',
+        userId: uidYasser,
+        title: 'تم استلام إيصال التحويل لتوريد أجهزة الباركود — جدة',
+        titleAr: 'تم استلام إيصال التحويل لتوريد أجهزة الباركود — جدة',
+        titleEn: 'Bank transfer proof submitted for Jeddah barcode scanners',
+        body: 'رفعت ريم العسيري إيصال التحويل البنكي (SNB-2026-51408) لشحنة ميناء جدة.',
+        bodyAr: 'رفعت ريم العسيري إيصال التحويل البنكي (SNB-2026-51408) لشحنة ميناء جدة.',
+        bodyEn: 'Reem Al-Asiri uploaded SNB transfer proof (SNB-2026-51408) for Jeddah Port.',
+        type: 'payment_proof_submitted',
+        category: 'worksite_supply',
+        requestId: 'ksa_wr_14_reem_in_transit',
+        targetRoute: '/work-requests/ksa_wr_14_reem_in_transit',
+        isRead: true,
+        readAt: ts(ago({ hours: 1 })),
+        createdAt: ts(ago({ hours: 2 })),
+        updatedAt: ts(ago({ hours: 1 })),
+      },
+    },
+
+    // Reem (2 notifications: 1 unread, 1 read)
+    {
+      docPath: 'notifications/ksa_ntf_reem_01',
+      collectionKey: 'notifications',
+      data: {
+        id: 'ksa_ntf_reem_01',
+        userId: uidReem,
+        title: 'أجهزة مسح الباركود في الطريق إلى ميناء جدة بوابة 6',
+        titleAr: 'أجهزة مسح الباركود في الطريق إلى ميناء جدة بوابة 6',
+        titleEn: 'Barcode scanners en route to Jeddah Port Gate 6',
+        body: 'ياسر الحارثي في الطريق الآن. رمز التسليم السري: W8V3M6',
+        bodyAr: 'ياسر الحارثي في الطريق الآن. رمز التسليم السري: W8V3M6',
+        bodyEn: 'Yasser Al-Harthi is on the way. Secret handover code: W8V3M6',
+        type: 'status_update',
+        category: 'worksite_supply',
+        requestId: 'ksa_wr_14_reem_in_transit',
+        targetRoute: '/work-requests/ksa_wr_14_reem_in_transit',
+        isRead: false,
+        createdAt: ts(ago({ minutes: 18 })),
+        updatedAt: ts(ago({ minutes: 18 })),
+      },
+    },
+    {
+      docPath: 'notifications/ksa_ntf_reem_02',
+      collectionKey: 'notifications',
+      data: {
+        id: 'ksa_ntf_reem_02',
+        userId: uidReem,
+        title: 'تم فتح مراجعة إدارية لنزاع شحنة الراوتر (الرياض ← جدة)',
+        titleAr: 'تم فتح مراجعة إدارية لنزاع شحنة الراوتر (الرياض ← جدة)',
+        titleEn: 'Admin review opened for Riyadh -> Jeddah router parcel dispute',
+        body: 'تم تجميد المستحقات وتعليق حساب السائق مؤقتاً لحين البت في البلاغ.',
+        bodyAr: 'تم تجميد المستحقات وتعليق حساب السائق مؤقتاً لحين البت في البلاغ.',
+        bodyEn: 'Settlement is held and the courier account is under review pending resolution.',
+        type: 'dispute_opened',
+        category: 'parcels',
+        targetRoute: '/parcels/ksa_pcl_08_ryd_jed_disputed',
+        isRead: true,
+        readAt: ts(ago({ hours: 4 })),
+        createdAt: ts(ago({ hours: 5 })),
+        updatedAt: ts(ago({ hours: 4 })),
+      },
+    },
+
+    // Majed (2 notifications: 1 unread, 1 read)
+    {
+      docPath: 'notifications/ksa_ntf_majed_01',
+      collectionKey: 'notifications',
+      data: {
+        id: 'ksa_ntf_majed_01',
+        userId: uidMajed,
+        title: 'طرد حساسات PLC في الطريق إلى الجبيل الصناعية',
+        titleAr: 'طرد حساسات PLC في الطريق إلى الجبيل الصناعية',
+        titleEn: 'PLC sensors parcel in transit to Jubail Industrial',
+        body: 'تم التحقق من كود الاستلام 4428. اطلب كود التسليم من عمر الزهراني عند الوصول.',
+        bodyAr: 'تم التحقق من كود الاستلام 4428. اطلب كود التسليم من عمر الزهراني عند الوصول.',
+        bodyEn: 'Pickup OTP 4428 verified. Collect delivery OTP from Omar Al-Zahrani on arrival.',
+        type: 'parcel_in_transit',
+        category: 'parcels',
+        targetRoute: '/parcels/ksa_pcl_06_khb_jub_transit',
+        isRead: false,
+        createdAt: ts(ago({ minutes: 15 })),
+        updatedAt: ts(ago({ minutes: 15 })),
+      },
+    },
+    {
+      docPath: 'notifications/ksa_ntf_majed_02',
+      collectionKey: 'notifications',
+      data: {
+        id: 'ksa_ntf_majed_02',
+        userId: uidMajed,
+        title: 'تم إرسال عرضك لتوريد صمامات الجبيل الصناعية',
+        titleAr: 'تم إرسال عرضك لتوريد صمامات الجبيل الصناعية',
+        titleEn: 'Your offer for Jubail pressure valves was submitted',
+        body: 'عرضك بقيمة 90 ر.س قيد المراجعة من عمر الزهراني.',
+        bodyAr: 'عرضك بقيمة 90 ر.س قيد المراجعة من عمر الزهراني.',
+        bodyEn: 'Your 90 SAR delivery offer is under review by Omar Al-Zahrani.',
+        type: 'offer_submitted',
+        category: 'worksite_supply',
+        requestId: 'ksa_wr_15_omar_offers',
+        targetRoute: '/work-requests/ksa_wr_15_omar_offers',
+        isRead: true,
+        readAt: ts(ago({ minutes: 20 })),
+        createdAt: ts(ago({ minutes: 25 })),
+        updatedAt: ts(ago({ minutes: 20 })),
+      },
+    },
+
+    // Bandar (1 unread suspension / moderation alert)
+    {
+      docPath: 'notifications/ksa_ntf_bandar_01',
+      collectionKey: 'notifications',
+      data: {
+        id: 'ksa_ntf_bandar_01',
+        userId: uidBandar,
+        title: 'تنبيه إداري: تم تعليق حسابك مؤقتاً بعد إنذارين',
+        titleAr: 'تنبيه إداري: تم تعليق حسابك مؤقتاً بعد إنذارين',
+        titleEn: 'Admin Notice: Account temporarily suspended (2 strikes)',
+        body: 'يرجى التواصل مع فريق عمليات مشوار السعودية لمراجعة نزاع الطرد (ksa_pcl_08_ryd_jed_disputed).',
+        bodyAr: 'يرجى التواصل مع فريق عمليات مشوار السعودية لمراجعة نزاع الطرد (ksa_pcl_08_ryd_jed_disputed).',
+        bodyEn: 'Please contact Mashwar KSA Operations regarding parcel dispute ksa_pcl_08_ryd_jed_disputed.',
+        type: 'account_suspended',
+        category: 'moderation',
+        targetRoute: '/profile',
+        isRead: false,
+        createdAt: ts(ago({ hours: 6 })),
+        updatedAt: ts(ago({ hours: 6 })),
+      },
+    },
+  ];
+
+  // 18. Admin Notification Center (unread operational alerts in `admin_notifications`)
+  const adminNotificationDocs = [
+    {
+      docPath: 'admin_notifications/ksa_adm_ntf_01_kyc',
+      collectionKey: 'admin_notifications',
+      data: {
+        id: 'ksa_adm_ntf_01_kyc',
+        titleAr: 'طلب توثيق مزود جديد بانتظار المراجعة — نورة الشمري',
+        titleEn: 'New Provider KYC Awaiting Review — Noura Al-Shammari',
+        bodyAr: 'رفعت نورة الشمري (جدة) الهوية الوطنية واستمارة هيونداي سوناتا 2024 للمراجعة.',
+        bodyEn: 'Noura Al-Shammari (Jeddah) submitted National ID and 2024 Hyundai Sonata documents.',
+        category: 'kyc',
+        priority: 'high',
+        isRead: false,
+        targetModuleIndex: 1,
+        targetRecordId: uidNoura,
+        sourceEventKey: `kyc:${uidNoura}`,
+        createdAt: ts(ago({ hours: 4 })),
+      },
+    },
+    {
+      docPath: 'admin_notifications/ksa_adm_ntf_02_dispute_wr',
+      collectionKey: 'admin_notifications',
+      data: {
+        id: 'ksa_adm_ntf_02_dispute_wr',
+        titleAr: 'نزاع توريد مفتوح في ميناء جدة الإسلامي (تجميد ضمان)',
+        titleEn: 'Open Worksite Supply Dispute at Jeddah Islamic Port (Escrow Frozen)',
+        bodyAr: 'فتح م. خالد الحربي نزاعاً على شحنة البورسلان (ksa_wr_11_disputed) بقيمة 905 ر.س.',
+        bodyEn: 'Eng. Khalid Al-Harbi opened a dispute on porcelain tiles order ksa_wr_11_disputed (905 SAR).',
+        category: 'disputes',
+        priority: 'high',
+        isRead: false,
+        targetModuleIndex: 4,
+        targetRecordId: 'ksa_dsp_01_worksite',
+        sourceEventKey: 'dispute:ksa_dsp_01_worksite',
+        createdAt: ts(ago({ hours: 3 })),
+      },
+    },
+    {
+      docPath: 'admin_notifications/ksa_adm_ntf_03_dispute_bandar',
+      collectionKey: 'admin_notifications',
+      data: {
+        id: 'ksa_adm_ntf_03_dispute_bandar',
+        titleAr: 'تعليق سائق بعد إنذارين ونزاع طرد — بندر القحطاني',
+        titleEn: 'Courier Suspended After 2 Strikes & Parcel Dispute — Bandar Al-Qahtani',
+        bodyAr: 'شكوى من ريم العسيري على شحنة الرياض ← جدة (ksa_pcl_08_ryd_jed_disputed) قيد المراجعة.',
+        bodyEn: 'Complaint from Reem Al-Asiri on Riyadh -> Jeddah parcel ksa_pcl_08_ryd_jed_disputed.',
+        category: 'disputes',
+        priority: 'high',
+        isRead: false,
+        targetModuleIndex: 4,
+        targetRecordId: 'ksa_dsp_02_parcel_bandar',
+        sourceEventKey: 'dispute:ksa_dsp_02_parcel_bandar',
+        createdAt: ts(ago({ hours: 5 })),
+      },
+    },
+    {
+      docPath: 'admin_notifications/ksa_adm_ntf_04_finance',
+      collectionKey: 'admin_notifications',
+      data: {
+        id: 'ksa_adm_ntf_04_finance',
+        titleAr: 'إيصال تحويل بنكي جديد بانتظار المطابقة — كافد / ميناء جدة',
+        titleEn: 'New Bank Transfer Proof Pending Verification — Jeddah Port',
+        bodyAr: 'تم رفع إيصال SNB-2026-51408 لطلب أجهزة الباركود (ksa_wr_14_reem_in_transit).',
+        bodyEn: 'Transfer proof SNB-2026-51408 uploaded for barcode scanners order ksa_wr_14_reem_in_transit.',
+        category: 'finance',
+        priority: 'medium',
+        isRead: false,
+        targetModuleIndex: 13,
+        targetRecordId: 'ksa_wr_14_reem_in_transit',
+        sourceEventKey: 'transfer:ksa_wr_14_reem_in_transit',
+        createdAt: ts(ago({ minutes: 35 })),
+      },
+    },
+    {
+      docPath: 'admin_notifications/ksa_adm_ntf_05_inquiry',
+      collectionKey: 'admin_notifications',
+      data: {
+        id: 'ksa_adm_ntf_05_inquiry',
+        titleAr: 'طلب شراكة مستثمر جديد من صفحة الهبوط — Startup Saudi / منشآت',
+        titleEn: 'New Investor Inquiry from Landing Page — Startup Saudi / Monshaat',
+        bodyAr: 'طلب طارق المنصور جلسة عرض ومراجعة النموذج المالي لإطلاق مشوار السعودية.',
+        bodyEn: 'Tariq Al-Mansoor requested a pitch & financial model review for Mashwar KSA.',
+        category: 'inquiries',
+        priority: 'medium',
+        isRead: false,
+        targetModuleIndex: 12,
+        targetRecordId: 'ksa_inq_01_monshaat',
+        sourceEventKey: 'inquiry:ksa_inq_01_monshaat',
+        createdAt: ts(ago({ hours: 2 })),
+      },
+    },
+  ];
+
+  // 19. Disputes (open, underReview, resolved)
+  const disputeDocs = [
+    {
+      docPath: 'disputes/ksa_dsp_01_worksite',
+      collectionKey: 'disputes',
+      data: {
+        id: 'ksa_dsp_01_worksite',
+        type: 'ضمان',
+        category: 'اختلاف مواصفات',
+        complainantId: uidKhalid,
+        complainantName: 'م. خالد الحربي',
+        respondentId: uidFahad,
+        againstName: 'فهد العتيبي',
+        parcelOrRideDetails: 'طلب توريد بلاط بورسلان 60×60 — ميناء جدة الإسلامي (ksa_wr_11_disputed)',
+        description: 'وصول 3 كراتين بدرجة لون مختلفة عن الكود المطلوب في الفاتورة الضريبية.',
+        status: 'open',
+        assignedTo: 'عبدالرحمن المهنا',
+        timeline: [
+          'تم فتح البلاغ من قبل م. خالد الحربي وإرفاق صور الكراتين.',
+          'تم تجميد مبلغ الضمان (ksa_esc_02_frozen) لحين مراجعة الفاتورة مع المورد.',
+        ],
+        resolutionDecision: null,
+        internalNote: 'التواصل مع مستودع السيراميك بجدة لاستبدال الكراتين الثلاثة خلال 24 ساعة.',
+        referenceId: 'ksa_esc_02_frozen',
+        createdAt: ts(ago({ hours: 3 })),
+        updatedAt: ts(ago({ hours: 2 })),
+      },
+    },
+    {
+      docPath: 'disputes/ksa_dsp_02_parcel_bandar',
+      collectionKey: 'disputes',
+      data: {
+        id: 'ksa_dsp_02_parcel_bandar',
+        type: 'طرد',
+        category: 'وصل تالف',
+        complainantId: uidReem,
+        complainantName: 'ريم العسيري',
+        respondentId: uidBandar,
+        againstName: 'بندر القحطاني',
+        parcelOrRideDetails: 'طرد أجهزة راوتر مؤسسية: الرياض ← جدة (ksa_pcl_08_ryd_jed_disputed)',
+        description: 'تأخر في التسليم لأكثر من 9 ساعات مع تلف واضح في الكرتون الخارجي.',
+        status: 'underReview',
+        assignedTo: 'عبدالرحمن المهنا',
+        timeline: [
+          'أبلغت ريم العسيري عن تأخر الشحنة وتلف التغليف الخارجي.',
+          'تم تسجيل الإنذار الثاني وتعليق حساب السائق بندر القحطاني مؤقتاً.',
+        ],
+        resolutionDecision: null,
+        internalNote: 'التحقق من سلامة الأجهزة الداخلية ومراجعة تعويض رسوم الشحن.',
+        referenceId: 'ksa_pcl_08_ryd_jed_disputed',
+        createdAt: ts(ago({ hours: 6 })),
+        updatedAt: ts(ago({ hours: 4 })),
+      },
+    },
+    {
+      docPath: 'disputes/ksa_dsp_03_resolved',
+      collectionKey: 'disputes',
+      data: {
+        id: 'ksa_dsp_03_resolved',
+        type: 'رحلة',
+        category: 'تأخر انطلاق',
+        complainantId: uidSara,
+        complainantName: 'سارة الغامدي',
+        respondentId: uidNoura,
+        againstName: 'نورة الشمري',
+        parcelOrRideDetails: 'رحلة جدة ← مكة المكرمة (تأخر 20 دقيقة بسبب زحام طريق الحرمين)',
+        description: 'تم التوضيح والاتفاق الودي بين الراكبة والكابتن دون أي ضرر مالي.',
+        status: 'resolved',
+        assignedTo: 'عبدالرحمن المهنا',
+        timeline: [
+          'تم تسجيل ملاحظة تأخر 20 دقيقة عند نقطة التجمع.',
+          'تم التواصل مع الطرفين وإغلاق البلاغ بالتراضي.',
+        ],
+        resolutionDecision: 'إغلاق ودي بدون خصم — تحديث تقدير زمن التجمع على التطبيق.',
+        internalNote: 'حالة محلولة ومؤرشفة.',
+        referenceId: 'ksa_ride_02',
+        createdAt: ts(ago({ days: 4 })),
+        updatedAt: ts(ago({ days: 3 })),
+      },
+    },
+  ];
+
+  // 20. Escrow Holds (`escrow_holds`: held, frozen, released)
+  const escrowHoldDocs = [
+    {
+      docPath: 'escrow_holds/ksa_esc_01_held',
+      collectionKey: 'escrow_holds',
+      data: {
+        id: 'ksa_esc_01_held',
+        referenceType: 'worksite_supply',
+        referenceId: 'ksa_wr_08_deliv_pend',
+        requesterId: uidKhalid,
+        providerId: uidSaud,
+        serviceFee: dbl(75.0),
+        itemBudget: dbl(670.0),
+        amount: dbl(745.0),
+        fundingChannel: 'SARIE / Mada',
+        receiptImageUrl: 'https://storage.mashwar.sa/demo/inv_ksa_wr_08.jpg',
+        receiptApproved: true,
+        otpCode: 'T5K9B3',
+        status: 'held',
+        notes: 'توريد طفايات حريق وحساسات دخان — بوابة الدرعية (بانتظار تأكيد الرمز)',
+        createdAt: ts(ago({ hours: 10 })),
+        updatedAt: ts(ago({ minutes: 9 })),
+      },
+    },
+    {
+      docPath: 'escrow_holds/ksa_esc_02_frozen',
+      collectionKey: 'escrow_holds',
+      data: {
+        id: 'ksa_esc_02_frozen',
+        referenceType: 'worksite_supply',
+        referenceId: 'ksa_wr_11_disputed',
+        requesterId: uidKhalid,
+        providerId: uidFahad,
+        serviceFee: dbl(80.0),
+        itemBudget: dbl(825.0),
+        amount: dbl(905.0),
+        fundingChannel: 'SNB Transfer',
+        receiptImageUrl: 'https://storage.mashwar.sa/demo/inv_ksa_wr_11.jpg',
+        receiptApproved: false,
+        otpCode: '0000',
+        status: 'frozen',
+        notes: 'مجمّد بسبب نزاع بلاط البورسلان — ميناء جدة الإسلامي (ksa_dsp_01_worksite)',
+        createdAt: ts(ago({ days: 1, hours: 4 })),
+        updatedAt: ts(ago({ hours: 3 })),
+      },
+    },
+    {
+      docPath: 'escrow_holds/ksa_esc_03_released',
+      collectionKey: 'escrow_holds',
+      data: {
+        id: 'ksa_esc_03_released',
+        referenceType: 'worksite_supply',
+        referenceId: 'ksa_wr_09_comp_bank',
+        requesterId: uidKhalid,
+        providerId: uidSaud,
+        serviceFee: dbl(90.0),
+        itemBudget: dbl(1100.0),
+        amount: dbl(1190.0),
+        fundingChannel: 'Al Rajhi Bank',
+        receiptImageUrl: 'https://storage.mashwar.sa/demo/inv_ksa_wr_09.jpg',
+        receiptApproved: true,
+        otpCode: 'VERIFIED',
+        status: 'released',
+        notes: 'تسوية مكتملة — كابلات طاقة مدرعة 16مم لكافد الرياض',
+        createdAt: ts(ago({ days: 2 })),
+        updatedAt: ts(ago({ days: 1, hours: 18 })),
+      },
+    },
+  ];
+
+  // 21. Investor & Partnership Inquiries (`investor_inquiries`)
+  const investorInquiryDocs = [
+    {
+      docPath: 'investor_inquiries/ksa_inq_01_monshaat',
+      collectionKey: 'investor_inquiries',
+      data: {
+        id: 'ksa_inq_01_monshaat',
+        fullName: 'طارق المنصور / Tariq Al-Mansoor',
+        organization: 'Startup Saudi / Monshaat Venture',
+        email: 'tariq.mansoor@monshaat-demo.sa',
+        phone: '+966551288401',
+        inquiryType: 'جلسة عرض ومراجعة النموذج المالي (Startup Saudi / VC)',
+        notes: 'مراجعة أرقام النمو على محاور الرياض والشرقية وخطة استقطاب مزودي التوريد الميداني.',
+        lang: 'ar',
+        source: 'landing_page',
+        pageUrl: 'https://mashwar-sa.vercel.app/#contact',
+        status: 'new',
+        createdAtIso: ago({ hours: 2 }).toISOString(),
+        createdAt: ts(ago({ hours: 2 })),
+      },
+    },
+    {
+      docPath: 'investor_inquiries/ksa_inq_02_kacst',
+      collectionKey: 'investor_inquiries',
+      data: {
+        id: 'ksa_inq_02_kacst',
+        fullName: 'Nadia Al-Qahtani',
+        organization: 'The Garage / KACST Tech Review',
+        email: 'n.alqahtani@kacst-demo.sa',
+        phone: '+966544547120',
+        inquiryType: 'Request iOS TestFlight / Android APK Build',
+        notes: 'Requested reviewer TestFlight invite and Firebase security rules walk-through.',
+        lang: 'en',
+        source: 'landing_page',
+        pageUrl: 'https://mashwar-sa.vercel.app/#contact',
+        status: 'contacted',
+        createdAtIso: ago({ days: 1, hours: 4 }).toISOString(),
+        createdAt: ts(ago({ days: 1, hours: 4 })),
+      },
+    },
+    {
+      docPath: 'investor_inquiries/ksa_inq_03_b2b',
+      collectionKey: 'investor_inquiries',
+      data: {
+        id: 'ksa_inq_03_b2b',
+        fullName: 'م. خالد العطية',
+        organization: 'شركة المدار للمقاولات - كافد والدرعية',
+        email: 'khaled@almadar-demo.sa',
+        phone: '+966503122901',
+        inquiryType: 'شراكة تجارية وتوريد مواقع في السعودية (B2B Pilot)',
+        notes: 'توريد قطع غيار ومعدات كهربائية يومياً بين الصناعية الثانية وكافد والدرعية.',
+        lang: 'ar',
+        source: 'landing_page',
+        pageUrl: 'https://mashwar-sa.vercel.app/#contact',
+        status: 'new',
+        createdAtIso: ago({ days: 2, hours: 6 }).toISOString(),
+        createdAt: ts(ago({ days: 2, hours: 6 })),
+      },
+    },
+  ];
+
+  // 22. Pre-Launch Early-Access Waitlist (`early_access_waitlist`)
+  const earlyAccessWaitlistDocs = [
+    {
+      docPath: 'early_access_waitlist/ksa_wl_01_riyadh_pm',
+      collectionKey: 'early_access_waitlist',
+      data: {
+        id: 'ksa_wl_01_riyadh_pm',
+        fullName: 'م. سلطان السديري',
+        email: 'sultan.alsudairi@example-ksa.sa',
+        phone: '+966504411223',
+        city: 'الرياض',
+        userCategory: 'business',
+        serviceInterest: 'worksite',
+        consentAccepted: true,
+        lang: 'ar',
+        source: 'landing_waitlist',
+        pageUrl: 'https://mashwar-sa.vercel.app/#waitlist',
+        status: 'waitlisted',
+        createdAtIso: ago({ hours: 6 }).toISOString(),
+        createdAt: ts(ago({ hours: 6 })),
+      },
+    },
+    {
+      docPath: 'early_access_waitlist/ksa_wl_02_jeddah_driver',
+      collectionKey: 'early_access_waitlist',
+      data: {
+        id: 'ksa_wl_02_jeddah_driver',
+        fullName: 'عبدالله الغامدي',
+        email: 'abdullah.ghamdi@example-ksa.sa',
+        phone: '+966556622334',
+        city: 'جدة',
+        userCategory: 'driver',
+        serviceInterest: 'all',
+        consentAccepted: true,
+        lang: 'ar',
+        source: 'landing_waitlist',
+        pageUrl: 'https://mashwar-sa.vercel.app/#waitlist',
+        status: 'waitlisted',
+        createdAtIso: ago({ days: 1, hours: 2 }).toISOString(),
+        createdAt: ts(ago({ days: 1, hours: 2 })),
+      },
+    },
+    {
+      docPath: 'early_access_waitlist/ksa_wl_03_khobar_sender',
+      collectionKey: 'early_access_waitlist',
+      data: {
+        id: 'ksa_wl_03_khobar_sender',
+        fullName: 'Lama Al-Dossary',
+        email: 'lama.dossary@example-ksa.sa',
+        phone: '+966549988776',
+        city: 'الخبر',
+        userCategory: 'sender',
+        serviceInterest: 'parcels',
+        consentAccepted: true,
+        lang: 'en',
+        source: 'landing_waitlist',
+        pageUrl: 'https://mashwar-sa.vercel.app/#waitlist',
+        status: 'waitlisted',
+        createdAtIso: ago({ days: 2 }).toISOString(),
+        createdAt: ts(ago({ days: 2 })),
+      },
+    },
   ];
 
   return {
@@ -3696,8 +5450,18 @@ function buildKsaDataset({ accounts, now = new Date() }) {
       khalidSaud: chatKhalidSaudId,
       saraNoura: chatSaraNouraId,
       omarSaud: chatOmarSaudId,
+      yasserReem: chatYasserReemId,
+      majedKhalid: chatMajedKhalidId,
     },
+    parcelOtps: parcelDocs.map((p) => ({
+      id: p.data.id,
+      route: p.data.route,
+      status: p.data.status,
+      pickupOtp: p.data.pickupOtp,
+      deliveryOtp: p.data.deliveryOtp,
+    })),
     allDocs: [
+      ...platformConfigDocs,
       ...adminStaffDocs,
       ...userDocs,
       ...businessProfileDocs,
@@ -3720,7 +5484,13 @@ function buildKsaDataset({ accounts, now = new Date() }) {
       ...walletTransactionDocs,
       ...conversationDocs,
       ...messageDocs,
+      ...voiceCallDocs,
       ...notificationDocs,
+      ...adminNotificationDocs,
+      ...disputeDocs,
+      ...escrowHoldDocs,
+      ...investorInquiryDocs,
+      ...earlyAccessWaitlistDocs,
     ],
   };
 }
@@ -3756,6 +5526,7 @@ async function commitDataset({ firestoreClient, projectId, allDocs, deleteDocPat
 async function verifyReadback({
   firestoreClient,
   projectId,
+  accountSpecs,
   accounts,
   allDocs,
   chatIds,
@@ -3769,6 +5540,10 @@ async function verifyReadback({
   const uidSara = accounts.sara.uid;
   const uidOmar = accounts.omar.uid;
   const uidTariq = accounts.tariq.uid;
+  const uidYasser = accounts.yasser.uid;
+  const uidReem = accounts.reem.uid;
+  const uidMajed = accounts.majed.uid;
+  const uidBandar = accounts.bandar.uid;
 
   const absentPaths = [
     `provider_profiles/${uidTariq}`,
@@ -3816,6 +5591,18 @@ async function verifyReadback({
     }
   }
 
+  // Verify platform_config/global has maintenanceMode === false
+  const globalCfg = foundByPath.get('platform_config/global');
+  if (!globalCfg || globalCfg.maintenanceMode !== false) {
+    errors.push(`platform_config/global maintenanceMode must be false, got ${globalCfg?.maintenanceMode}`);
+  }
+
+  // Verify admin_staff/{uidAdmin} is active superAdmin
+  const adminStaff = foundByPath.get(`admin_staff/${uidAdmin}`);
+  if (!adminStaff || adminStaff.isActive !== true || adminStaff.role !== 'superAdmin') {
+    errors.push(`admin_staff/${uidAdmin} must be active superAdmin`);
+  }
+
   // Verify Fresh User (tariq.new@mashwar.sa) has ZERO stale/associated documents anywhere
   const freshCheck = await findStaleDocsForFreshAccount({
     firestoreClient,
@@ -3833,7 +5620,7 @@ async function verifyReadback({
     }
   }
 
-  // Verify user profiles readback values
+  // Verify user profiles readback values (all 12 accounts)
   const expectedWallets = [
     ['admin', uidAdmin, 0],
     ['fahad', uidFahad, 1450],
@@ -3843,6 +5630,10 @@ async function verifyReadback({
     ['sara', uidSara, 310],
     ['omar', uidOmar, 920],
     ['tariq', uidTariq, 0],
+    ['yasser', uidYasser, 1850],
+    ['reem', uidReem, 1240],
+    ['majed', uidMajed, 980],
+    ['bandar', uidBandar, 150],
   ];
   for (const [key, uid, expectedBal] of expectedWallets) {
     const u = foundByPath.get(`users/${uid}`);
@@ -3854,6 +5645,7 @@ async function verifyReadback({
   const uNoura = foundByPath.get(`users/${uidNoura}`);
   const uSara = foundByPath.get(`users/${uidSara}`);
   const uTariq = foundByPath.get(`users/${uidTariq}`);
+  const uBandar = foundByPath.get(`users/${uidBandar}`);
   if (!uNoura || uNoura.ladiesOnlyPreference !== true) {
     errors.push(`users/${uidNoura} ladiesOnlyPreference mismatch`);
   }
@@ -3863,6 +5655,9 @@ async function verifyReadback({
   if (!uTariq || uTariq.isVerified !== false || uTariq.completedRides !== 0 || uTariq.completedParcels !== 0) {
     errors.push(`users/${uidTariq} clean-slate fields mismatch`);
   }
+  if (!uBandar || uBandar.accountStatus !== 'suspended' || uBandar.strikesCount !== 2) {
+    errors.push(`users/${uidBandar} moderation/suspended fields mismatch`);
+  }
 
   // Verify provider approval statuses
   const ppFahad = foundByPath.get(`provider_profiles/${uidFahad}`);
@@ -3871,6 +5666,12 @@ async function verifyReadback({
   const pvSaud = foundByPath.get(`provider_verifications/${uidSaud}`);
   const ppNoura = foundByPath.get(`provider_profiles/${uidNoura}`);
   const pvNoura = foundByPath.get(`provider_verifications/${uidNoura}`);
+  const ppYasser = foundByPath.get(`provider_profiles/${uidYasser}`);
+  const pvYasser = foundByPath.get(`provider_verifications/${uidYasser}`);
+  const ppMajed = foundByPath.get(`provider_profiles/${uidMajed}`);
+  const pvMajed = foundByPath.get(`provider_verifications/${uidMajed}`);
+  const ppBandar = foundByPath.get(`provider_profiles/${uidBandar}`);
+  const pvBandar = foundByPath.get(`provider_verifications/${uidBandar}`);
   if (ppFahad?.approvalStatus !== 'approved' || pvFahad?.status !== 'approved') {
     errors.push('fahad provider approval/verification not approved');
   }
@@ -3879,6 +5680,15 @@ async function verifyReadback({
   }
   if (ppNoura?.approvalStatus !== 'pending' || pvNoura?.status !== 'underReview') {
     errors.push('noura provider approval/verification not pending/underReview');
+  }
+  if (ppYasser?.approvalStatus !== 'approved' || pvYasser?.status !== 'approved') {
+    errors.push('yasser provider approval/verification not approved');
+  }
+  if (ppMajed?.approvalStatus !== 'approved' || pvMajed?.status !== 'approved') {
+    errors.push('majed provider approval/verification not approved');
+  }
+  if (ppBandar?.approvalStatus !== 'suspended' || pvBandar?.status !== 'rejected') {
+    errors.push('bandar provider approval/verification not suspended/rejected');
   }
 
   // Verify all 11 work_request statuses exist
@@ -3893,7 +5703,7 @@ async function verifyReadback({
     }
   }
 
-  // Verify all 5 parcel statuses exist
+  // Verify all 6 parcel statuses exist
   const liveParcels = allDocs
     .filter((d) => d.collectionKey === 'parcels')
     .map((d) => foundByPath.get(d.docPath))
@@ -3924,7 +5734,7 @@ async function verifyReadback({
 
   // Verify notification counts per user via live query
   const ntfCounts = {};
-  for (const spec of ACCOUNT_SPECS) {
+  for (const spec of accountSpecs) {
     const uid = accounts[spec.key].uid;
     const paths = await queryDocPathsByField({
       firestoreClient,
@@ -3948,12 +5758,89 @@ async function verifyReadback({
   if (!liveJeddahMsg || !String(liveJeddahMsg.text || '').includes('21.5433,39.1728')) {
     errors.push('Jeddah Google Maps pin message missing or corrupted');
   }
+  const liveMadinahMsg = foundByPath.get(`conversations/${chatIds.yasserReem}/messages/ksa_msg_yr_03`);
+  if (!liveMadinahMsg || !String(liveMadinahMsg.text || '').includes('24.4672,39.6111')) {
+    errors.push('Madinah Google Maps pin message missing or corrupted');
+  }
+  const liveJubailMsg = foundByPath.get(`conversations/${chatIds.majedKhalid}/messages/ksa_msg_mk_03`);
+  if (!liveJubailMsg || !String(liveJubailMsg.text || '').includes('27.0112,49.6583')) {
+    errors.push('Jubail Google Maps pin message missing or corrupted');
+  }
 
   return { countsByCollection, ntfCounts, errors };
 }
 
+function writeCredentialsFile({ outPath, projectId, accountSpecs, accounts, parcelOtps }) {
+  const resolvedPath = path.resolve(outPath);
+  const parentDir = path.dirname(resolvedPath);
+  fs.mkdirSync(parentDir, { recursive: true });
+
+  const lines = [
+    '# MASHWAR Saudi Arabia — Private Demo Credentials',
+    '',
+    `> **CONFIDENTIAL:** Store this file OUTSIDE version control. Generated at \`${new Date().toISOString()}\` for Firebase project \`${projectId}\`.`,
+    '',
+    '## Demo Accounts (12 Personas)',
+    '',
+    '| # | Key | Display Name | Email | Password | Role / Persona | UID |',
+    '| :--- | :--- | :--- | :--- | :--- | :--- | :--- |',
+  ];
+
+  accountSpecs.forEach((spec, idx) => {
+    const acc = accounts[spec.key];
+    lines.push(
+      `| ${idx + 1} | \`${spec.key}\` | ${spec.displayName} | \`${spec.email}\` | \`${spec.password}\` | ${spec.roleSummary} | \`${acc.uid}\` |`,
+    );
+  });
+
+  lines.push(
+    '',
+    '## Active Worksite Handover Codes (Salted SHA-256 Verified)',
+    '',
+    '| Work Request ID | Handover Code |',
+    '| :--- | :--- |',
+  );
+  for (const [reqId, code] of Object.entries(HANDOVER_CODES)) {
+    lines.push(`| \`${reqId}\` | \`${code}\` |`);
+  }
+
+  lines.push(
+    '',
+    '## Route Parcel OTP Codes',
+    '',
+    '| Parcel ID | Corridor | Status | Pickup OTP | Delivery OTP |',
+    '| :--- | :--- | :--- | :--- | :--- |',
+  );
+  for (const p of parcelOtps) {
+    lines.push(`| \`${p.id}\` | ${p.route} | \`${p.status}\` | \`${p.pickupOtp}\` | \`${p.deliveryOtp}\` |`);
+  }
+  lines.push('');
+
+  fs.writeFileSync(resolvedPath, lines.join('\n'), { encoding: 'utf8', mode: 0o600 });
+  return resolvedPath;
+}
+
 async function main() {
   const args = parseArgs(process.argv);
+
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim();
+  const adminPassword = (process.env.SEED_ADMIN_PASSWORD || '').trim();
+  const userPassword = (process.env.SEED_USER_PASSWORD || '').trim();
+
+  if (!args.verifyOnly) {
+    if (!adminPassword) {
+      throw new Error(
+        'Missing required environment variable SEED_ADMIN_PASSWORD. Set SEED_ADMIN_PASSWORD before seeding (not required with --verify-only).',
+      );
+    }
+    if (!userPassword) {
+      throw new Error(
+        'Missing required environment variable SEED_USER_PASSWORD. Set SEED_USER_PASSWORD before seeding (not required with --verify-only).',
+      );
+    }
+  }
+
+  const accountSpecs = buildAccountSpecs({ adminEmail, adminPassword, userPassword });
   const ftLib = resolveFirebaseToolsLib();
 
   const auth = require(path.join(ftLib, 'auth'));
@@ -3978,20 +5865,21 @@ async function main() {
 
   // 0. Optional Auth wipe of legacy/non-KSA demo accounts
   if (args.wipeAuth && !args.verifyOnly) {
-    await wipeLegacyAuthAccounts({ identityClient, projectId: args.projectId });
+    await wipeLegacyAuthAccounts({ identityClient, projectId: args.projectId, accountSpecs });
   } else if (args.wipeAuth && args.verifyOnly) {
     console.log('[WIPE-AUTH] Skipped because --verify-only was passed.');
   }
 
-  // 1. Provision or verify all 8 KSA Firebase Auth accounts
+  // 1. Provision or verify all 12 KSA Firebase Auth accounts
   const accounts = await provisionOrVerifyAccounts({
     identityClient,
     projectId: args.projectId,
     verifyOnly: args.verifyOnly,
+    accountSpecs,
   });
 
-  console.log('\n[AUTH] Provisioned / Verified 8 KSA Firebase Auth Accounts:');
-  for (const spec of ACCOUNT_SPECS) {
+  console.log(`\n[AUTH] Provisioned / Verified ${accountSpecs.length} KSA Firebase Auth Accounts:`);
+  for (const spec of accountSpecs) {
     const a = accounts[spec.key];
     console.log(
       `  - ${a.key.padEnd(8)} | UID: ${a.uid} | ${a.email.padEnd(28)} | Name: ${a.displayName} | Claims: ${JSON.stringify(a.claims)} (${a.action})`,
@@ -4020,12 +5908,26 @@ async function main() {
     console.log(
       `\n[FIRESTORE] Committed ${committed} idempotent operations (${dataset.allDocs.length} upserts, ${deleteDocPaths.length} clean-slate deletes for tariq.new@mashwar.sa).`,
     );
+
+    if (args.outCredentialsPath) {
+      const writtenPath = writeCredentialsFile({
+        outPath: args.outCredentialsPath,
+        projectId: args.projectId,
+        accountSpecs,
+        accounts,
+        parcelOtps: dataset.parcelOtps,
+      });
+      console.log(`\n[CREDENTIALS] Private credentials summary written to: ${writtenPath}`);
+    }
+  } else if (args.outCredentialsPath) {
+    console.log('[CREDENTIALS] Skipped --out-credentials because --verify-only was passed.');
   }
 
   // 4. Full readback verification
   const { countsByCollection, ntfCounts, errors } = await verifyReadback({
     firestoreClient,
     projectId: args.projectId,
+    accountSpecs,
     accounts,
     allDocs: dataset.allDocs,
     chatIds: dataset.chatIds,
@@ -4058,7 +5960,7 @@ async function main() {
   }
 
   console.log(
-    '\n[PASS] All 8 KSA Firebase Auth accounts, custom claims, collections, handover SHA-256 hashes, and tariq.new@mashwar.sa clean-slate invariants verified 100%.',
+    `\n[PASS] All ${accountSpecs.length} KSA Firebase Auth accounts, custom claims, maintenanceMode=false, collections, handover SHA-256 hashes, and tariq.new@mashwar.sa clean-slate invariants verified 100%.`,
   );
 }
 
