@@ -791,7 +791,7 @@ class _MainNavShellState extends State<MainNavShell>
                     ),
                     child: isExtended
                         ? const BrandLogo(fontSize: 24, showEnglish: true)
-                        : const MashwarPinIcon(size: 32),
+                        : MashwarPinIcon(size: 32, isLight: context.isDarkMode),
                   ),
                   trailing: Expanded(
                     child: Align(
@@ -925,7 +925,7 @@ class _MainNavShellState extends State<MainNavShell>
                     children: [
                       Row(
                         children: [
-                          const MashwarPinIcon(size: 18),
+                          MashwarPinIcon(size: 18, isLight: context.isDarkMode),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -1674,7 +1674,7 @@ class _MainNavShellState extends State<MainNavShell>
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const MashwarPinIcon(size: 18),
+            MashwarPinIcon(size: 18, isLight: context.isDarkMode),
             const SizedBox(width: 8),
             Flexible(
               child: Text(

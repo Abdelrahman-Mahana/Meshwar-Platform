@@ -1177,7 +1177,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       const SizedBox(height: 5),
                       Text(
                         '${bidiIsolate(ride.pickupPoint)} · ${bidiIsolate(ride.dropoffPoint)}',
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.cardBody(
                           color: context.mwTextSecondary,
@@ -1257,7 +1257,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                          '${bidiIsolate(ride.departureTime)} · ${bidiIsolate(context.trDate(ride.departureDate))}',
+                          '${bidiIsolate(_localizeClock(ride.departureTime, isAr))} · ${bidiIsolate(context.trDate(ride.departureDate))}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1368,7 +1368,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   size: 36,
                   borderWidth: 1,
                   borderColor: context.mwBorder,
-                  autoCommunityPortrait: true,
+                  autoCommunityPortrait: false,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1823,7 +1823,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   size: 34,
                   borderWidth: 1,
                   borderColor: context.mwBorder,
-                  autoCommunityPortrait: true,
+                  autoCommunityPortrait: false,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -1937,6 +1937,18 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
         ),
       ),
     );
+  }
+
+  /// The fixture stores the departure clock with an Arabic meridiem ("7:30 ص").
+  /// In the English UI that reads as two locales in one chip, so the meridiem
+  /// follows the interface language and nothing else is rewritten.
+  String _localizeClock(String raw, bool isAr) {
+    final t = raw.trim();
+    if (t.isEmpty) return t;
+    if (isAr) {
+      return t.replaceAll('AM', 'ص').replaceAll('PM', 'م');
+    }
+    return t.replaceAll('ص', 'AM').replaceAll('م', 'PM');
   }
 
   Widget _buildEmptyStateCard({

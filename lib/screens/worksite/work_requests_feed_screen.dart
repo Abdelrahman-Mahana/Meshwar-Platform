@@ -239,7 +239,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               title: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const MashwarPinIcon(size: 18),
+                  MashwarPinIcon(size: 18, isLight: context.isDarkMode),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
