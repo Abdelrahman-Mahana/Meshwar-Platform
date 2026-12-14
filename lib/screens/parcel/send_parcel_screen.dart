@@ -437,13 +437,13 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
     final stepTitles = isAr
         ? [
             '1. المسار والمسافر',
-            '2. تفاصيل الطرد أو الغرض',
-            '3. بيانات المستلم وكود الأمان OTP',
+            '2. تفاصيل الطرد',
+            '3. المستلم والرمز',
           ]
         : [
-            '1. Route & Traveler',
-            '2. Parcel Details',
-            '3. Recipient & OTP Security',
+            '1. Route',
+            '2. Parcel',
+            '3. Recipient',
           ];
 
     return Scaffold(
@@ -453,9 +453,9 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(
+          icon:  Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
+            color: context.mwText,
             size: 19,
           ),
           onPressed: () {
@@ -500,7 +500,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                     isAr: isAr,
                   ),
                 ),
-                const Divider(height: 1, color: AppColors.slateBorder),
+                 Divider(height: 1, color: context.mwBorder),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(AppDimens.space16),
@@ -513,7 +513,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 Container(
                   decoration: BoxDecoration(
                     color: context.mwCard,
-                    border: Border(top: BorderSide(color: AppColors.slateBorder)),
+                    border: Border(top: BorderSide(color: context.mwBorder)),
                   ),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                   child: Row(
@@ -521,10 +521,10 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       if (_currentStep > 1) ...[
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.navy,
+                            foregroundColor: context.mwText,
                             backgroundColor: context.mwCard,
-                            side: const BorderSide(
-                              color: AppColors.slateBorder,
+                            side:  BorderSide(
+                              color: context.mwBorder,
                               width: 1.0,
                             ),
                             minimumSize: const Size(88, 50),
@@ -624,7 +624,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
         if (_selectedRide != null) ...[
           MashwarSectionCard(
             borderRadius: 16,
-            borderColor: AppColors.slateBorder,
+            borderColor: context.mwBorder,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -647,7 +647,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           ),
                           Text(
                             '${bidiIsolate(_selectedRide!.driverCar)} · ★ ${bidiIsolate(_selectedRide!.driverRating)}',
-                            style: AppTypography.bodySmall(color: AppColors.textSecondary),
+                            style: AppTypography.bodySmall(color: context.mwTextSecondary),
                           ),
                         ],
                       ),
@@ -658,13 +658,13 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.cobaltSurface,
+                        color: context.mwCardAlt,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.slateBorder),
+                        border: Border.all(color: context.mwBorder),
                       ),
                       child: Text(
                         '${bidiIsolate(_selectedRide!.parcelPrice)} ${isAr ? "ر.س" : "SAR"}',
-                        style: AppTypography.cardTitle(color: AppColors.navy),
+                        style: AppTypography.cardTitle(color: context.mwText),
                       ),
                     ),
                   ],
@@ -673,14 +673,15 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.sand,
+                    color: context.mwCardAlt,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.slateBorder),
+                    border: Border.all(color: context.mwBorder),
                   ),
                   child: MashwarRouteTimeline(
-                    from:
-                        '${context.trCity(_selectedRide!.fromCity)} · ${_selectedRide!.pickupPoint}',
-                    to: '${context.trCity(_selectedRide!.toCity)} · ${_selectedRide!.dropoffPoint}',
+                    from: context.trCity(_selectedRide!.fromCity),
+                    fromDetail: _selectedRide!.pickupPoint,
+                    to: context.trCity(_selectedRide!.toCity),
+                    toDetail: _selectedRide!.dropoffPoint,
                     trailingTop: _selectedRide!.departureTime,
                     compact: true,
                   ),
@@ -691,18 +692,18 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                     alignment: AlignmentDirectional.centerEnd,
                     child: TextButton.icon(
                       onPressed: () => setState(() => _selectedRide = null),
-                      icon: const Icon(
+                      icon:  Icon(
                         Icons.swap_calls_rounded,
                         size: 16,
-                        color: AppColors.navy,
+                        color: context.mwText,
                       ),
                       label: Text(
                         isAr
                             ? 'تغيير المسافر أو إرسال كطلب مفتوح'
                             : 'Change Traveler or Send Open Request',
-                        style: const TextStyle(
+                        style:  TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: AppColors.navy,
+                          color: context.mwText,
                           fontSize: 12.5,
                           fontFamily: 'Cairo',
                         ),
@@ -717,7 +718,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
           // Route Picker Card when no ride was pre-passed
           MashwarSectionCard(
             borderRadius: 16,
-            borderColor: AppColors.slateBorder,
+            borderColor: context.mwBorder,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -729,9 +730,9 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.slateBg,
+                    color: context.mwCardAlt,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.slateBorder),
+                    border: Border.all(color: context.mwBorder),
                   ),
                   child: Row(
                     children: [
@@ -745,15 +746,15 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                               onTap: () =>
                                   _pickCity(isFrom: true, isAr: isAr),
                             ),
-                            const Padding(
+                             Padding(
                               padding: EdgeInsets.symmetric(vertical: 8),
                               child: Divider(
                                 height: 1,
-                                color: AppColors.slateBorder,
+                                color: context.mwBorder,
                               ),
                             ),
                             _RouteSelectorRow(
-                              dotColor: AppColors.navy,
+                              dotColor: context.mwText,
                               isSquare: true,
                               label: isAr ? 'إلى (نقطة التسليم)' : 'Dropoff City',
                               value: context.trCity(_toCity),
@@ -773,14 +774,14 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           decoration: BoxDecoration(
                             color: context.mwCard,
                             shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.slateBorder),
+                            border: Border.all(color: context.mwBorder),
                           ),
                           child: AnimatedRotation(
                             turns: _swapTurns,
                             duration: const Duration(milliseconds: 240),
-                            child: const Icon(
+                            child:  Icon(
                               Icons.swap_vert_rounded,
-                              color: AppColors.navy,
+                              color: context.mwText,
                               size: 20,
                             ),
                           ),
@@ -814,16 +815,16 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
           const SizedBox(height: 8),
           MashwarHoverCard(
             borderRadius: BorderRadius.circular(16),
-            backgroundColor: AppColors.cobaltSurface,
-            borderColor: AppColors.navy.withValues(alpha: 0.3),
-            hoverBorderColor: AppColors.navy,
+            backgroundColor: context.mwCardAlt,
+            borderColor: context.mwText.withValues(alpha: 0.3),
+            hoverBorderColor: context.mwText,
             padding: const EdgeInsets.all(14),
             onTap: () => setState(() => _selectedRide = null),
             child: Row(
               children: [
-                const Icon(
+                 Icon(
                   Icons.radar_rounded,
-                  color: AppColors.navy,
+                  color: context.mwText,
                   size: 21,
                 ),
                 const SizedBox(width: 10),
@@ -838,21 +839,21 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                         style: AppTypography.body().copyWith(
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
-                          color: AppColors.navy,
+                          color: context.mwText,
                         ),
                       ),
                       Text(
                         isAr
                             ? 'يظهر لكل مسافر متجه إلى ${context.trCity(_toCity)} ليستلم الطرد في طريقه'
                             : 'Visible to any verified traveler heading to ${context.trCity(_toCity)}',
-                        style: AppTypography.bodySmall(color: AppColors.textSecondary),
+                        style: AppTypography.bodySmall(color: context.mwTextSecondary),
                       ),
                     ],
                   ),
                 ),
-                const Icon(
+                 Icon(
                   Icons.check_circle_rounded,
-                  color: AppColors.navy,
+                  color: context.mwText,
                   size: 20,
                 ),
               ],
@@ -865,8 +866,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: MashwarHoverCard(
                   borderRadius: BorderRadius.circular(16),
-                  borderColor: AppColors.slateBorder,
-                  hoverBorderColor: AppColors.navy,
+                  borderColor: context.mwBorder,
+                  hoverBorderColor: context.mwText,
                   padding: const EdgeInsets.all(14),
                   onTap: () {
                     setState(() {
@@ -881,8 +882,8 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       Container(
                         width: 38,
                         height: 38,
-                        decoration: const BoxDecoration(
-                          color: AppColors.cobaltSurface,
+                        decoration:  BoxDecoration(
+                          color: context.mwCardAlt,
                           shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,
@@ -890,7 +891,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           traveler.driverName.isNotEmpty
                               ? traveler.driverName[0]
                               : 'T',
-                          style: AppTypography.body(color: AppColors.navy),
+                          style: AppTypography.body(color: context.mwText),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -906,7 +907,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                               '${context.trRoute("${traveler.fromCity} ← ${traveler.toCity}")} · ${bidiIsolate(traveler.departureTime)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.bodySmall(color: AppColors.textSecondary),
+                              style: AppTypography.bodySmall(color: context.mwTextSecondary),
                             ),
                           ],
                         ),
@@ -918,18 +919,18 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.cobaltSurface,
+                          color: context.mwCardAlt,
                           borderRadius: BorderRadius.circular(9),
-                          border: Border.all(color: AppColors.slateBorder),
+                          border: Border.all(color: context.mwBorder),
                         ),
                         child: Text(
                           isAr
                               ? 'اختر (${traveler.parcelPrice} ر.س)'
                               : 'Select (${traveler.parcelPrice} SAR)',
-                          style: const TextStyle(
+                          style:  TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.navy,
+                            color: context.mwText,
                             fontFamily: 'Cairo',
                           ),
                         ),
@@ -997,7 +998,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
       children: [
         MashwarSectionCard(
           borderRadius: 16,
-          borderColor: AppColors.slateBorder,
+          borderColor: context.mwBorder,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1032,13 +1033,13 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color: isSel
-                                    ? AppColors.cobaltSurface
-                                    : Colors.white,
+                                    ? context.mwCardAlt
+                                    : context.mwCard,
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
                                   color: isSel
-                                      ? AppColors.navy
-                                      : AppColors.slateBorder,
+                                      ? context.mwText
+                                      : context.mwBorder,
                                   width: isSel ? 1.4 : 1.0,
                                 ),
                               ),
@@ -1052,13 +1053,13 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                                       Icon(
                                         opt.icon,
                                         size: 19,
-                                        color: AppColors.navy,
+                                        color: context.mwText,
                                       ),
                                       if (isSel)
-                                        const Icon(
+                                         Icon(
                                           Icons.check_circle_rounded,
                                           size: 16,
-                                          color: AppColors.navy,
+                                          color: context.mwText,
                                         ),
                                     ],
                                   ),
@@ -1070,14 +1071,14 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                                     style: AppTypography.body().copyWith(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 13,
-                                      color: AppColors.navy,
+                                      color: context.mwText,
                                     ),
                                   ),
                                   Text(
                                     opt.hint,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.tileCaption(color: AppColors.textSecondary),
+                                    style: AppTypography.tileCaption(color: context.mwTextSecondary),
                                   ),
                                 ],
                               ),
@@ -1102,22 +1103,22 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: _isCustomSize
-                                  ? AppColors.cobaltSurface
-                                  : Colors.white,
+                                  ? context.mwCardAlt
+                                  : context.mwCard,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: _isCustomSize
-                                    ? AppColors.navy
-                                    : AppColors.slateBorder,
+                                    ? context.mwText
+                                    : context.mwBorder,
                                 width: _isCustomSize ? 1.4 : 1.0,
                               ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                 Icon(
                                   Icons.tune_rounded,
                                   size: 19,
-                                  color: AppColors.navy,
+                                  color: context.mwText,
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -1132,23 +1133,23 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                                         style: AppTypography.body().copyWith(
                                           fontWeight: FontWeight.w700,
                                           fontSize: 13,
-                                          color: AppColors.navy,
+                                          color: context.mwText,
                                         ),
                                       ),
                                       Text(
                                         isAr
                                             ? 'مثل: أنبوب طويل، لوحة فنية، طرد بتغليف خاص...'
                                             : 'e.g. Long tube, framed item, special packaging...',
-                                        style: AppTypography.tileCaption(color: AppColors.textSecondary),
+                                        style: AppTypography.tileCaption(color: context.mwTextSecondary),
                                       ),
                                     ],
                                   ),
                                 ),
                                 if (_isCustomSize)
-                                  const Icon(
+                                   Icon(
                                     Icons.check_circle_rounded,
                                     size: 18,
-                                    color: AppColors.navy,
+                                    color: context.mwText,
                                   ),
                               ],
                             ),
@@ -1180,7 +1181,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
         const SizedBox(height: 14),
         MashwarSectionCard(
           borderRadius: 16,
-          borderColor: AppColors.slateBorder,
+          borderColor: context.mwBorder,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1200,12 +1201,12 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       labelStyle: TextStyle(
                         fontSize: 11.5,
                         fontWeight: sel ? FontWeight.w700 : FontWeight.w600,
-                        color: sel ? Colors.white : AppColors.navy,
+                        color: sel ? context.mwPage : context.mwText,
                         fontFamily: 'Cairo',
                       ),
-                      backgroundColor: sel ? AppColors.navy : Colors.white,
+                      backgroundColor: sel ? context.mwText : context.mwCard,
                       side: BorderSide(
-                        color: sel ? AppColors.navy : AppColors.slateBorder,
+                        color: sel ? context.mwText : context.mwBorder,
                       ),
                       onPressed: () => setState(() {
                         _descController.text = preset;
@@ -1215,20 +1216,20 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                   }),
                   ActionChip(
                     key: const ValueKey('parcel_content_other'),
-                    avatar: const Icon(
+                    avatar:  Icon(
                       Icons.edit_outlined,
                       size: 14,
-                      color: AppColors.navy,
+                      color: context.mwText,
                     ),
                     label: Text(isAr ? 'أخرى (وصف مخصص)' : 'Other (Custom)'),
-                    labelStyle: const TextStyle(
+                    labelStyle:  TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.navy,
+                      color: context.mwText,
                       fontFamily: 'Cairo',
                     ),
-                    backgroundColor: AppColors.cobaltSurface,
-                    side: const BorderSide(color: AppColors.slateBorder),
+                    backgroundColor: context.mwCardAlt,
+                    side:  BorderSide(color: context.mwBorder),
                     onPressed: () => setState(() {
                       _descController.clear();
                       _descError = null;
@@ -1295,7 +1296,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
       children: [
         MashwarSectionCard(
           borderRadius: 16,
-          borderColor: AppColors.slateBorder,
+          borderColor: context.mwBorder,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1331,7 +1332,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.tealSurface,
+            color: context.mwCardAlt,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: AppColors.teal.withValues(alpha: 0.32),
@@ -1357,7 +1358,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       style: AppTypography.body().copyWith(
                         fontWeight: FontWeight.w700,
                         fontSize: 14.5,
-                        color: AppColors.navy,
+                        color: context.mwText,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -1366,7 +1367,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           ? 'تتفعّل أكواد الأمان للاستلام والتسليم (OTP) تلقائياً فور موافقة المسافر على طلب الطرد.'
                           : 'Pickup & Delivery OTP handover codes unlock automatically once the carrier approves your parcel request.',
                       style: AppTypography.bodySmall(
-                        color: AppColors.textSecondary,
+                        color: context.mwTextSecondary,
                       ).copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -1387,7 +1388,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
           decoration: BoxDecoration(
             color: context.mwCard,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.slateBorder),
+            border: Border.all(color: context.mwBorder),
           ),
           child: Column(
             children: [
@@ -1397,9 +1398,9 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(
+                         Icon(
                           Icons.shield_outlined,
-                          color: AppColors.navy,
+                          color: context.mwText,
                           size: 19,
                         ),
                         const SizedBox(width: 8),
@@ -1413,7 +1414,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                             style: AppTypography.body().copyWith(
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
-                              color: AppColors.navy,
+                              color: context.mwText,
                             ),
                           ),
                         ),
@@ -1434,7 +1435,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                     },
                     child: Text(
                       isAr ? 'قائمة الممنوعات' : 'Prohibited Items',
-                      style: AppTypography.label(color: AppColors.navy),
+                      style: AppTypography.label(color: context.mwText),
                     ),
                   ),
                 ],
@@ -1453,7 +1454,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       isAr
                           ? 'أقر بأن الطرد مكشوف للمسافر عند الاستلام ولا يحتوي على مواد ممنوعة أو خطرة'
                           : 'I confirm the parcel contains no prohibited or hazardous items',
-                      style: AppTypography.bodySmall(color: AppColors.textSecondary),
+                      style: AppTypography.bodySmall(color: context.mwTextSecondary),
                     ),
                   ),
                 ],
@@ -1467,9 +1468,9 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.sand,
+            color: context.mwCardAlt,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.slateBorder),
+            border: Border.all(color: context.mwBorder),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1483,7 +1484,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                       style: AppTypography.body().copyWith(
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
-                        color: AppColors.navy,
+                        color: context.mwText,
                       ),
                     ),
                     Text(
@@ -1494,14 +1495,14 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           : (isAr
                               ? 'طلب طرد مفتوح على المسار'
                               : 'Open Route Parcel Request'),
-                      style: AppTypography.bodySmall(color: AppColors.textSecondary),
+                      style: AppTypography.bodySmall(color: context.mwTextSecondary),
                     ),
                   ],
                 ),
               ),
               Text(
                 '${bidiIsolate(resolvedFee)} ${isAr ? "ر.س" : "SAR"}',
-                style: AppTypography.sectionTitle(color: AppColors.navy),
+                style: AppTypography.sectionTitle(color: context.mwText),
               ),
             ],
           ),
@@ -1551,7 +1552,7 @@ class _RouteSelectorRow extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: AppTypography.tileCaption(color: AppColors.textSecondary),
+                    style: AppTypography.tileCaption(color: context.mwTextSecondary),
                   ),
                   Text(
                     value,
@@ -1560,9 +1561,9 @@ class _RouteSelectorRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
+             Icon(
               Icons.keyboard_arrow_down_rounded,
-              color: AppColors.textSecondary,
+              color: context.mwTextSecondary,
               size: 18,
             ),
           ],

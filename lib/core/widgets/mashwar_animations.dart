@@ -3,6 +3,7 @@ import '../../data/models/worksite_models.dart';
 import '../constants/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../constants/app_typography.dart';
+import '../localization/bidi_text.dart';
 
 export 'mashwar_skeleton.dart';
 
@@ -290,6 +291,8 @@ class MashwarRouteTimeline extends StatelessWidget {
     this.trailingTop,
     this.trailingBottom,
     this.compact = false,
+    this.fromDetail,
+    this.toDetail,
   });
 
   final String from;
@@ -297,6 +300,8 @@ class MashwarRouteTimeline extends StatelessWidget {
   final String? trailingTop;
   final Widget? trailingBottom;
   final bool compact;
+  final String? fromDetail;
+  final String? toDetail;
 
   @override
   Widget build(BuildContext context) {
@@ -339,11 +344,13 @@ class MashwarRouteTimeline extends StatelessWidget {
                 ),
               ),
               Container(
-                width: 1.6,
+                width: 2.0,
                 height: compact ? 14 : 18,
                 margin: const EdgeInsets.symmetric(vertical: 2),
                 decoration: BoxDecoration(
-                  color: context.mwBorder,
+                  color: context.isDarkMode
+                      ? AppColors.teal.withValues(alpha: 0.34)
+                      : AppColors.teal.withValues(alpha: 0.22),
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),
@@ -384,11 +391,26 @@ class MashwarRouteTimeline extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      from,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textStyle,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          from,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textStyle,
+                        ),
+                        if (fromDetail != null && fromDetail!.trim().isNotEmpty)
+                          Text(
+                            bidiIsolate(fromDetail!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.tileCaption(
+                              color: context.mwTextSecondary,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   if (trailingTop != null && trailingTop!.isNotEmpty) ...[
@@ -411,11 +433,26 @@ class MashwarRouteTimeline extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      to,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textStyle,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          to,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textStyle,
+                        ),
+                        if (toDetail != null && toDetail!.trim().isNotEmpty)
+                          Text(
+                            bidiIsolate(toDetail!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.tileCaption(
+                              color: context.mwTextSecondary,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   if (trailingBottom != null) ...[
@@ -1009,6 +1046,7 @@ class MashwarWizardStepHeader extends StatelessWidget {
               for (var i = 0; i < total; i++) ...[
                 Expanded(
                   child: _buildStepPill(
+                    context,
                     stepNumber: i + 1,
                     title: stepTitles[i],
                     isDone: (i + 1) < activeStep,
@@ -1025,7 +1063,7 @@ class MashwarWizardStepHeader extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: (i + 1) < activeStep
                             ? AppColors.emerald
-                            : AppColors.slateBorder,
+                            : context.mwBorder,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -1040,7 +1078,7 @@ class MashwarWizardStepHeader extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.bodySmall(
-                color: AppColors.textSecondary,
+                color: context.mwTextSecondary,
               ).copyWith(fontSize: 11.5),
             ),
           ],
@@ -1049,28 +1087,29 @@ class MashwarWizardStepHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildStepPill({
+  Widget _buildStepPill(
+    BuildContext context, {
     required int stepNumber,
     required String title,
     required bool isDone,
     required bool isActive,
   }) {
     final bgColor = isActive
-        ? AppColors.cobaltSurface
-        : (isDone ? AppColors.emeraldSurface : Colors.white);
+        ? context.statusFill(AppColors.cobalt)
+        : (isDone ? context.statusFill(AppColors.emerald) : context.mwCard);
     final borderColor = isActive
-        ? AppColors.cobalt.withValues(alpha: 0.45)
+        ? context.statusBorder(AppColors.cobalt)
         : (isDone
-            ? AppColors.emerald.withValues(alpha: 0.35)
-            : AppColors.slateBorder);
+            ? context.statusBorder(AppColors.emerald)
+            : context.mwBorder);
     final badgeBg = isActive
         ? AppColors.cobalt
-        : (isDone ? AppColors.emerald : AppColors.slateBg);
+        : (isDone ? AppColors.emerald : context.mwCardAlt);
     final badgeFg =
-        (isActive || isDone) ? Colors.white : AppColors.textSecondary;
+        (isActive || isDone) ? Colors.white : context.mwTextSecondary;
     final textColor = isActive
-        ? AppColors.navy
-        : (isDone ? AppColors.emerald : AppColors.textSecondary);
+        ? context.mwText
+        : (isDone ? context.mwSuccessInk : context.mwTextSecondary);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
