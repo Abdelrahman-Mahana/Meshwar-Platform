@@ -1107,6 +1107,9 @@ class WorksiteProvider extends ChangeNotifier {
       List<WorkRequest> fetched = const [];
       List<WorkRequest> userScopedFetched = const [];
       Object? fetchError;
+      // Set when the browse query is refused for this account. The board then
+      // shows the user's own and assigned requests instead of a hard error.
+      var browseDenied = false;
       try {
         if (hasActiveRepoFilters) {
           // Fetch filtered browse results AND unfiltered user-scoped requests
@@ -1123,7 +1126,7 @@ class WorksiteProvider extends ChangeNotifier {
         }
         if (uid != null &&
             uid.isNotEmpty &&
-            (hasActiveRepoFilters || fetched.length >= limit)) {
+            (hasActiveRepoFilters || browseDenied || fetched.length >= limit)) {
           final scopedById = <String, WorkRequest>{};
           try {
             final mine = await _worksiteRepo.listRequests(
@@ -1146,9 +1149,19 @@ class WorksiteProvider extends ChangeNotifier {
           userScopedFetched = scopedById.values.toList();
         }
       } catch (err) {
-        fetchError = err;
-        if (!_shouldHydrateRichDemoBaseline) {
-          rethrow;
+        final isPermissionDenied = err is WorksiteRepositoryException &&
+            err.code == 'permission-denied';
+        if (isPermissionDenied) {
+          // A requester who is not an approved provider may not read other
+          // people's requests. That is not something the user can act on, so
+          // it must not become an error screen on their own supply board.
+          browseDenied = true;
+          fetched = const [];
+        } else {
+          fetchError = err;
+          if (!_shouldHydrateRichDemoBaseline) {
+            rethrow;
+          }
         }
       }
 

@@ -161,9 +161,24 @@ class _FirestoreWorksiteStore
           .where('deliveryArea', isEqualTo: cleanArea);
     } else if (status != null) {
       query = query.where('status', isEqualTo: status.value);
+    } else {
+      // Public browse. The security rules only let a signed-in user read
+      // requests they do not own when the request is still open for bids, and
+      // Firestore rules are not filters: a query without this constraint is
+      // refused as a whole with `permission-denied`, which is what the supply
+      // board used to show as "Failed to Load Requests".
+      query = query.where(
+        'status',
+        whereIn: <String>[
+          WorkRequestStatus.open.value,
+          WorkRequestStatus.offerReceived.value,
+        ],
+      );
     }
 
-    query = query.orderBy('createdAt', descending: true).limit(limit);
+    // No orderBy: every where + orderBy pair needs its own composite index,
+    // and listRequests already sorts by createdAt after mapping.
+    query = query.limit(limit);
     final snap = await query.get();
     return snap.docs
         .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))

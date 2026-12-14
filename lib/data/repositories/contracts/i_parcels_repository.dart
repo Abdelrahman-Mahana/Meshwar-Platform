@@ -124,3 +124,13 @@ extension ParcelsRepositoryLiveExtension on IParcelsRepository {
     return Future<bool>.value(true);
   }
 }
+
+/// Optional contract for returning a parcel to the open pool when the trip it
+/// was booked on is cancelled. Kept separate so existing fakes that implement
+/// [IParcelsLiveRepository] keep compiling.
+abstract interface class IParcelsReleaseRepository {
+  Future<bool> releaseParcelForCancelledRide({
+    required String parcelId,
+    String? reason,
+  });
+}

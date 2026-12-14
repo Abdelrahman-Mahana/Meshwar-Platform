@@ -157,6 +157,40 @@ class ParcelModel {
     }
   }
 
+  /// The same parcel back in the open pool: no carrier, no trip, waiting to be
+  /// matched again. Used when the trip it was booked on is cancelled.
+  ParcelModel releasedToPool() => ParcelModel(
+        id: id,
+        senderId: senderId,
+        senderName: senderName,
+        senderPhone: senderPhone,
+        driverId: null,
+        driverName: '',
+        receiverId: receiverId,
+        route: route,
+        fromCity: fromCity,
+        toCity: toCity,
+        stopoverCity: stopoverCity,
+        description: description,
+        size: size,
+        weightKg: weightKg,
+        estimatedValue: estimatedValue,
+        receiverName: receiverName,
+        receiverPhone: receiverPhone,
+        fee: fee,
+        pickupOtp: pickupOtp,
+        deliveryOtp: deliveryOtp,
+        status: ParcelStatusStep.requested,
+        isCancelled: false,
+        isDisputed: isDisputed,
+        rawStatus: 'open',
+        declinedByCarrier: false,
+        createdAt: createdAt,
+        expiresAt: null,
+        rideId: null,
+        trackingToken: trackingToken,
+      );
+
   ParcelModel copyWith({
     String? id,
     String? senderId,

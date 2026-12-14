@@ -64,6 +64,13 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
+    /* Flutter positions platform views from the left. Keep its DOM in LTR
+       so the web renderer and embedded views share the same origin.
+       The document, Flutter locale and iframe contents keep their own direction. */
+    flutter-view {
+      direction: ltr;
+    }
+
     #mashwar-preloader {
       position: fixed;
       inset: 0;
