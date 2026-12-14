@@ -4656,7 +4656,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: context.mwText,
+                                  color: AppColors.teal,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
@@ -4838,7 +4838,7 @@ class _MainNavShellState extends State<MainNavShell> {
       padding: const EdgeInsetsDirectional.only(start: 4, end: 4, bottom: 8),
       child: Text(
         text,
-        style: AppTypography.label(color: const Color(0xFF64748B)).copyWith(
+        style: AppTypography.label(color: context.mwTextSecondary).copyWith(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
         ),
@@ -4943,10 +4943,10 @@ class _MainNavShellState extends State<MainNavShell> {
             ),
             const SizedBox(width: 6),
           ],
-          const Icon(
+          Icon(
             Icons.chevron_right_rounded,
             size: 20,
-            color: Color(0xFF94A3B8),
+            color: context.mwTextSecondary,
           ),
         ],
       ),

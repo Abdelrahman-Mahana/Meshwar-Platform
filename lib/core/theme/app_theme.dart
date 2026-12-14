@@ -445,6 +445,18 @@ class AppTheme {
       ),
       textTheme: darkTextTheme,
       primaryTextTheme: darkTextTheme,
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? Colors.white
+                : MashwarDarkPalette.textSecondary),
+        trackColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? AppColors.teal
+                : MashwarDarkPalette.surfaceAlt),
+        trackOutlineColor: const WidgetStatePropertyAll<Color>(
+            MashwarDarkPalette.border),
+      ),
       appBarTheme: base.appBarTheme.copyWith(
         backgroundColor: MashwarDarkPalette.surface,
         foregroundColor: MashwarDarkPalette.textPrimary,
