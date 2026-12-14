@@ -146,24 +146,35 @@
       map_disclaimer:
         "* المسافات والمسارات المعروضة تقريبية وتوضيحية؛ يتوسع التفعيل الفعلي تدريجياً وفق جاهزية الإطلاق في كل منطقة.",
 
-      /* 06. Authentic Product Showcase */
-      showcase_eyebrow: "لقطات حقيقية من التطبيق قيد الإعداد",
+      /* 06. Interactive Virtual Product Tour */
+      showcase_eyebrow: "جولة تفاعلية حية من داخل التطبيق",
       showcase_title: "نظرة من داخل تطبيق مشوار",
       showcase_subtitle:
-        "تصميم عربي أصيل وواجهة واضحة تجعل الوصول إلى الرحلات والطرود وتوريد المواقع سريعاً دون تعقيد.",
+        "استكشف الشاشات الحقيقية لتطبيق مشوار السعودية واضغط على النقاط التفاعلية لتتعرف على تجربة الرحلات والطرود وتوريد مواقع العمل.",
       showcase_tabs_aria: "شاشات التطبيق",
+      tour_live_label: "جولة تفاعلية • 5 شاشات",
+      tour_play_label: "تشغيل",
+      tour_pause_label: "إيقاف مؤقت",
+      tour_play_aria: "تشغيل الجولة التلقائية",
+      tour_pause_aria: "إيقاف الجولة التلقائية مؤقتاً",
+      tour_prev_aria: "الشاشة السابقة",
+      tour_next_aria: "الشاشة التالية",
+      tour_hint_text: "اضغط على النقاط المضيئة داخل الشاشة لاستكشاف المزايا",
+      tour_swipe_hint: "اسحب الشاشة أو استخدم الأسهم للتنقل",
+      tour_hotspots_aria: "نقاط تفاعلية على شاشة التطبيق",
+      tour_icon_alt: "أيقونة تطبيق مشوار السعودية",
       scr_home_tab: "الشاشة الرئيسية الموحّدة",
       scr_ride_tab: "تفاصيل الرحلة والحجز",
       scr_parcel_tab: "توثيق الطرد برمز OTP",
       scr_worksite_tab: "طلب توريد موقع العمل",
       scr_map_tab: "تحديد الموقع الحي على الخريطة",
-      scr_home_badge: "الواجهة الرئيسية",
-      scr_home_title: "ثلاث خدمات في شاشة واحدة منظمة",
+      scr_home_badge: "الشاشة الرئيسية",
+      scr_home_title: "كل خدماتك في واجهة واحدة واضحة",
       scr_home_desc:
-        "تنقّل بسلاسة بين الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل من نقطة انطلاق واحدة واضحة باللغتين العربية والإنجليزية.",
-      scr_home_p1: "وصول مباشر للخدمات الثلاث دون تشتيت",
-      scr_home_p2: "متابعة سريعة للطلبات والرحلات النشطة",
-      scr_home_p3: "دعم كامل للغة العربية (RTL) والإنجليزية (LTR)",
+        "انتقل بلمسة واحدة بين الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل بواجهة عربية وإنجليزية سلسة.",
+      scr_home_p1: "بحث فوري للمسارات والرحلات المتاحة بين مدن المملكة",
+      scr_home_p2: "عروض وحملات مشوار المخصّصة للركاب والكباتن",
+      scr_home_p3: "3 خدمات متكاملة في شاشة واحدة بدعم كامل للعربية والإنجليزية",
       showcase_cta: "احجز مكانك في الإطلاق المبكر",
 
       /* 07. Trust, Safety & Transparency */
@@ -586,24 +597,35 @@
       map_disclaimer:
         "* Distances and routes shown are approximate and illustrative; live activation rolls out progressively based on regional launch readiness.",
 
-      /* 06. Authentic Product Showcase */
-      showcase_eyebrow: "Real Pre-Launch App Previews",
+      /* 06. Interactive Virtual Product Tour */
+      showcase_eyebrow: "Interactive Live App Walkthrough",
       showcase_title: "Inside the MASHWAR Experience",
       showcase_subtitle:
-        "An authentic bilingual interface engineered to make rides, parcels, and worksite supply effortless without visual clutter.",
+        "Explore real screens from MASHWAR Saudi Arabia and tap the interactive hotspots to see how rides, parcels, and worksite supply work together.",
       showcase_tabs_aria: "App screens",
+      tour_live_label: "Interactive Tour • 5 Screens",
+      tour_play_label: "Play",
+      tour_pause_label: "Pause",
+      tour_play_aria: "Play automated product tour",
+      tour_pause_aria: "Pause automated product tour",
+      tour_prev_aria: "Previous screen",
+      tour_next_aria: "Next screen",
+      tour_hint_text: "Tap the pulsing hotspots on the phone to highlight each feature",
+      tour_swipe_hint: "Swipe the screen or use arrow keys to navigate",
+      tour_hotspots_aria: "Interactive hotspots on the app screen",
+      tour_icon_alt: "MASHWAR Saudi Arabia app icon",
       scr_home_tab: "Unified Home Screen",
       scr_ride_tab: "Ride Details & Booking",
       scr_parcel_tab: "Parcel Dual-OTP Handover",
       scr_worksite_tab: "Worksite Supply Request",
       scr_map_tab: "Live Map Pin Picker",
       scr_home_badge: "Unified Home",
-      scr_home_title: "Three Services in One Organized Screen",
+      scr_home_title: "All Three Services in One Clear Hub",
       scr_home_desc:
-        "Move effortlessly between Shared Rides, Parcel Delivery, and Worksite Supply from one clean bilingual starting point.",
-      scr_home_p1: "Direct access to all three services without clutter",
-      scr_home_p2: "Quick visibility into active trips and orders",
-      scr_home_p3: "Full native Arabic (RTL) and English (LTR) support",
+        "Switch seamlessly between Shared Rides, Route Parcels, and Worksite Supply in a bilingual Arabic & English experience.",
+      scr_home_p1: "Instant route search across major Saudi intercity corridors",
+      scr_home_p2: "Curated MASHWAR offers and campaigns for riders & captains",
+      scr_home_p3: "All 3 services in one screen with native Arabic & English support",
       showcase_cta: "Reserve Your Early-Access Spot",
 
       /* 07. Trust, Safety & Transparency */

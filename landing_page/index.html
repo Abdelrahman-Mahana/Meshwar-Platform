@@ -26,6 +26,7 @@
   <meta name="twitter:image" content="https://mashwar-ksa.vercel.app/landing/assets/mobile/app_home_v25.png" />
 
   <link rel="icon" type="image/png" href="./assets/logos/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/logos/mashwar_icon_512.png" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -639,72 +640,215 @@
     </section>
 
     <!-- ============================================================ -->
-    <!-- 06. AUTHENTIC PRODUCT SHOWCASE (5 Real App Screens)          -->
+    <!-- 06. INTERACTIVE VIRTUAL PRODUCT TOUR (5 Real App Screens)    -->
     <!-- ============================================================ -->
-    <section id="showcase" class="section">
+    <section id="showcase" class="section section--tour">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow" data-i18n="showcase_eyebrow">لقطات حقيقية من التطبيق قيد الإعداد</span>
+          <span class="eyebrow" data-i18n="showcase_eyebrow">جولة تفاعلية حية من داخل التطبيق</span>
           <h2 class="section-title" data-i18n="showcase_title">نظرة من داخل تطبيق مشوار</h2>
           <p class="section-subtitle" data-i18n="showcase_subtitle">
-            تصميم عربي أصيل وواجهة واضحة تجعل الوصول إلى الرحلات والطرود وتوريد المواقع سريعاً دون تعقيد.
+            استكشف الشاشات الحقيقية لتطبيق مشوار السعودية واضغط على النقاط التفاعلية لتتعرف على تجربة الرحلات والطرود وتوريد مواقع العمل.
           </p>
+        </div>
+
+        <!-- Virtual Tour Control Bar -->
+        <div class="tour-toolbar reveal">
+          <div class="tour-toolbar__brand">
+            <img
+              src="./assets/logos/mashwar_icon_512.png"
+              alt="أيقونة تطبيق مشوار السعودية"
+              data-i18n-alt="tour_icon_alt"
+              class="tour-toolbar__icon"
+              width="32"
+              height="32"
+              loading="lazy"
+            />
+            <span class="tour-live-pill">
+              <span class="tour-live-pill__dot" aria-hidden="true"></span>
+              <span data-i18n="tour_live_label">جولة تفاعلية • 5 شاشات</span>
+            </span>
+          </div>
+
+          <div class="tour-controls">
+            <button
+              id="tour-prev-btn"
+              type="button"
+              class="tour-ctrl-btn"
+              aria-label="الشاشة السابقة"
+              data-i18n-aria="tour_prev_aria"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+
+            <span id="tour-step-counter" class="tour-step-counter" aria-live="polite">01 / 05</span>
+
+            <button
+              id="tour-next-btn"
+              type="button"
+              class="tour-ctrl-btn"
+              aria-label="الشاشة التالية"
+              data-i18n-aria="tour_next_aria"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+
+            <button
+              id="tour-play-toggle"
+              type="button"
+              class="tour-play-btn is-playing"
+              aria-pressed="true"
+              aria-label="إيقاف الجولة التلقائية مؤقتاً"
+              title="إيقاف مؤقت"
+            >
+              <svg class="tour-play-btn__icon tour-play-btn__icon--pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1.2" />
+                <rect x="14" y="5" width="4" height="14" rx="1.2" />
+              </svg>
+              <svg class="tour-play-btn__icon tour-play-btn__icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="7 5 19 12 7 19 7 5" />
+              </svg>
+              <span id="tour-play-label" class="tour-play-btn__label" data-i18n="tour_pause_label">إيقاف مؤقت</span>
+            </button>
+          </div>
         </div>
 
         <div class="showcase-grid">
           <!-- Screen Switcher Controls -->
           <div class="showcase-nav reveal" role="tablist" aria-label="شاشات التطبيق" data-i18n-aria="showcase_tabs_aria">
             <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true" data-screen-id="home">
-              <span class="showcase-tab__num">01</span>
-              <span class="showcase-tab__label" data-i18n="scr_home_tab">الشاشة الرئيسية الموحّدة</span>
+              <span class="showcase-tab__row">
+                <span class="showcase-tab__num">01</span>
+                <span class="showcase-tab__label" data-i18n="scr_home_tab">الشاشة الرئيسية الموحّدة</span>
+              </span>
+              <span class="showcase-tab__progress" aria-hidden="true">
+                <span class="showcase-tab__progress-fill"></span>
+              </span>
             </button>
             <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-screen-id="ride">
-              <span class="showcase-tab__num">02</span>
-              <span class="showcase-tab__label" data-i18n="scr_ride_tab">تفاصيل الرحلة والحجز</span>
+              <span class="showcase-tab__row">
+                <span class="showcase-tab__num">02</span>
+                <span class="showcase-tab__label" data-i18n="scr_ride_tab">تفاصيل الرحلة والحجز</span>
+              </span>
+              <span class="showcase-tab__progress" aria-hidden="true">
+                <span class="showcase-tab__progress-fill"></span>
+              </span>
             </button>
             <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-screen-id="parcel">
-              <span class="showcase-tab__num">03</span>
-              <span class="showcase-tab__label" data-i18n="scr_parcel_tab">توثيق الطرد برمز OTP</span>
+              <span class="showcase-tab__row">
+                <span class="showcase-tab__num">03</span>
+                <span class="showcase-tab__label" data-i18n="scr_parcel_tab">توثيق الطرد برمز OTP</span>
+              </span>
+              <span class="showcase-tab__progress" aria-hidden="true">
+                <span class="showcase-tab__progress-fill"></span>
+              </span>
             </button>
             <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-screen-id="worksite">
-              <span class="showcase-tab__num">04</span>
-              <span class="showcase-tab__label" data-i18n="scr_worksite_tab">طلب توريد موقع العمل</span>
+              <span class="showcase-tab__row">
+                <span class="showcase-tab__num">04</span>
+                <span class="showcase-tab__label" data-i18n="scr_worksite_tab">طلب توريد موقع العمل</span>
+              </span>
+              <span class="showcase-tab__progress" aria-hidden="true">
+                <span class="showcase-tab__progress-fill"></span>
+              </span>
             </button>
             <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-screen-id="map">
-              <span class="showcase-tab__num">05</span>
-              <span class="showcase-tab__label" data-i18n="scr_map_tab">تحديد الموقع الحي على الخريطة</span>
+              <span class="showcase-tab__row">
+                <span class="showcase-tab__num">05</span>
+                <span class="showcase-tab__label" data-i18n="scr_map_tab">تحديد الموقع الحي على الخريطة</span>
+              </span>
+              <span class="showcase-tab__progress" aria-hidden="true">
+                <span class="showcase-tab__progress-fill"></span>
+              </span>
             </button>
           </div>
 
-          <!-- Smartphone Preview Frame -->
+          <!-- Interactive Smartphone Stage -->
           <div class="showcase-device reveal">
-            <div class="phone-frame phone-frame--showcase">
-              <div class="phone-frame__notch" aria-hidden="true"></div>
-              <img
-                id="showcase-screen-img"
-                src="./assets/mobile/app_home_v25.png"
-                alt="الشاشة الرئيسية لتطبيق مشوار السعودية"
-                class="phone-frame__screen"
-                width="310"
-                height="640"
-                loading="lazy"
-              />
+            <div id="showcase-stage" class="showcase-stage">
+              <div class="showcase-stage__glow" aria-hidden="true"></div>
+
+              <div id="showcase-phone-frame" class="phone-frame phone-frame--showcase">
+                <span class="phone-frame__side-btn phone-frame__side-btn--power" aria-hidden="true"></span>
+                <span class="phone-frame__side-btn phone-frame__side-btn--vol-up" aria-hidden="true"></span>
+                <span class="phone-frame__side-btn phone-frame__side-btn--vol-down" aria-hidden="true"></span>
+
+                <div class="phone-frame__viewport">
+                  <!-- Realistic iOS Dynamic Island & Status Bar -->
+                  <div class="phone-statusbar" aria-hidden="true" dir="ltr">
+                    <span class="phone-statusbar__time">9:41</span>
+                    <span class="phone-statusbar__island">
+                      <span class="phone-statusbar__camera"></span>
+                    </span>
+                    <span class="phone-statusbar__icons">
+                      <svg class="phone-statusbar__svg" viewBox="0 0 16 12" fill="currentColor">
+                        <rect x="1" y="8" width="2.2" height="3.5" rx="0.6" />
+                        <rect x="4.6" y="6" width="2.2" height="5.5" rx="0.6" />
+                        <rect x="8.2" y="3.8" width="2.2" height="7.7" rx="0.6" />
+                        <rect x="11.8" y="1.5" width="2.2" height="10" rx="0.6" />
+                      </svg>
+                      <svg class="phone-statusbar__svg" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                        <path d="M1.8 4.4a9.5 9.5 0 0 1 12.4 0" />
+                        <path d="M4.4 7.1a5.8 5.8 0 0 1 7.2 0" />
+                        <circle cx="8" cy="10" r="1" fill="currentColor" stroke="none" />
+                      </svg>
+                      <svg class="phone-statusbar__svg phone-statusbar__svg--battery" viewBox="0 0 24 12" fill="none">
+                        <rect x="1" y="2" width="19" height="8" rx="2.2" stroke="currentColor" stroke-width="1.4" />
+                        <rect x="3" y="3.8" width="14.2" height="4.4" rx="1" fill="currentColor" />
+                        <rect x="21" y="4.3" width="2" height="3.4" rx="0.8" fill="currentColor" />
+                      </svg>
+                    </span>
+                  </div>
+
+                  <!-- Active Screen Image -->
+                  <img
+                    id="showcase-screen-img"
+                    src="./assets/mobile/app_home_v25.png"
+                    alt="الشاشة الرئيسية لتطبيق مشوار السعودية"
+                    class="phone-frame__screen"
+                    width="310"
+                    height="640"
+                    loading="lazy"
+                    draggable="false"
+                  />
+
+                  <!-- Dynamic Interactive Tap Hotspots Layer -->
+                  <div id="tour-hotspots-layer" class="tour-hotspots" aria-label="نقاط تفاعلية على شاشة التطبيق" data-i18n-aria="tour_hotspots_aria"></div>
+
+                  <!-- Home Indicator -->
+                  <div class="phone-frame__home-bar" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <p class="tour-stage-hint" data-i18n="tour_hint_text">
+                اضغط على النقاط المضيئة داخل الشاشة لاستكشاف المزايا
+              </p>
             </div>
           </div>
 
           <!-- Active Screen Details -->
           <div class="showcase-details reveal" aria-live="polite">
-            <span id="showcase-screen-badge" class="pill-badge" data-i18n="scr_home_badge">الواجهة الرئيسية</span>
-            <h3 id="showcase-screen-title" class="showcase-details__title" data-i18n="scr_home_title">ثلاث خدمات في شاشة واحدة منظمة</h3>
+            <div class="showcase-details__top">
+              <span id="showcase-screen-badge" class="pill-badge" data-i18n="scr_home_badge">الشاشة الرئيسية</span>
+              <span id="showcase-screen-step-tag" class="showcase-details__step">01 / 05</span>
+            </div>
+            <h3 id="showcase-screen-title" class="showcase-details__title" data-i18n="scr_home_title">كل خدماتك في واجهة واحدة واضحة</h3>
             <p id="showcase-screen-desc" class="showcase-details__desc" data-i18n="scr_home_desc">
-              تنقّل بسلاسة بين الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل من نقطة انطلاق واحدة واضحة باللغتين العربية والإنجليزية.
+              انتقل بلمسة واحدة بين الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل بواجهة عربية وإنجليزية سلسة.
             </p>
-            <ul id="showcase-screen-points" class="feature-list feature-list--lg">
-              <li data-i18n="scr_home_p1">وصول مباشر للخدمات الثلاث دون تشتيت</li>
-              <li data-i18n="scr_home_p2">متابعة سريعة للطلبات والرحلات النشطة</li>
-              <li data-i18n="scr_home_p3">دعم كامل للغة العربية (RTL) والإنجليزية (LTR)</li>
+            <ul id="showcase-screen-points" class="feature-list feature-list--lg feature-list--interactive">
+              <li data-point-index="0" data-i18n="scr_home_p1">بحث فوري للمسارات والرحلات المتاحة بين مدن المملكة</li>
+              <li data-point-index="1" data-i18n="scr_home_p2">عروض وحملات مشوار المخصّصة للركاب والكباتن</li>
+              <li data-point-index="2" data-i18n="scr_home_p3">3 خدمات متكاملة في شاشة واحدة بدعم كامل للعربية والإنجليزية</li>
             </ul>
-            <a href="#early-access" class="btn btn--navy" data-i18n="showcase_cta">احجز مكانك في الإطلاق المبكر</a>
+            <div class="showcase-details__footer">
+              <a href="#early-access" class="btn btn--navy" data-i18n="showcase_cta">احجز مكانك في الإطلاق المبكر</a>
+              <span class="showcase-details__kbd" data-i18n="tour_swipe_hint">اسحب الشاشة أو استخدم الأسهم للتنقل</span>
+            </div>
           </div>
         </div>
       </div>

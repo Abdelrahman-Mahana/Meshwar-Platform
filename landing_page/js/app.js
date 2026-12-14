@@ -296,6 +296,9 @@
     worksite: { ar: "توريد مواقع العمل", en: "Worksite Supply" },
   };
 
+  const SCREEN_ORDER = ["home", "ride", "parcel", "worksite", "map"];
+  const TOUR_DURATION_MS = 5500;
+
   const PRODUCT_SCREENS = {
     home: {
       img: "./assets/mobile/app_home_v25.png",
@@ -314,16 +317,39 @@
       },
       points: {
         ar: [
-          "تبديل فوري بين خدمات مشوار الثلاث دون تعقيد",
-          "وصول سريع للطلبات النشطة والمسارات المتاحة",
-          "دعم كامل للغتين العربية (RTL) والإنجليزية (LTR)",
+          "بحث فوري للمسارات والرحلات المتاحة بين مدن المملكة",
+          "عروض وحملات مشوار المخصّصة للركاب والكباتن",
+          "3 خدمات متكاملة في شاشة واحدة بدعم كامل للعربية والإنجليزية",
         ],
         en: [
-          "One-tap switching across all three MASHWAR services",
-          "Quick access to active trips, parcels, and supply orders",
-          "Native Arabic (RTL) and English (LTR) interface",
+          "Instant route search across major Saudi intercity corridors",
+          "Curated MASHWAR offers and campaigns for riders & captains",
+          "All 3 services in one screen with native Arabic & English support",
         ],
       },
+      hotspots: [
+        {
+          top: 24,
+          left: 50,
+          align: "center",
+          pointIndex: 0,
+          label: { ar: "بحث فوري للمسارات", en: "Instant Route Search" },
+        },
+        {
+          top: 48,
+          left: 28,
+          align: "left",
+          pointIndex: 1,
+          label: { ar: "عروض وحملات مشوار", en: "MASHWAR Offers" },
+        },
+        {
+          top: 74,
+          left: 70,
+          align: "right",
+          pointIndex: 2,
+          label: { ar: "3 خدمات في شاشة واحدة", en: "3 Services in 1 Screen" },
+        },
+      ],
     },
     ride: {
       img: "./assets/mobile/app_ride_details.png",
@@ -337,21 +363,44 @@
         en: "Full Route & Seat Clarity Upfront",
       },
       desc: {
-        ar: "اطّلع على نقاط الانطلاق والوصول وعدد المقاعد المتاحة وبيانات السائق الموثّق قبل تأكيد حجزك.",
-        en: "Review departure timing, pickup points, open seats, and verified driver profiles before booking.",
+        ar: "اطّلع على نقاط الانطلاق والوصول وعدد المقاعد المتاحة وبيانات الكابتن الموثّق قبل تأكيد حجزك.",
+        en: "Review departure timing, pickup points, open seats, and verified captain profiles before booking.",
       },
       points: {
         ar: [
-          "عرض واضح لتوقيت الانطلاق والمقاعد المتاحة",
-          "ملف سائق موثّق ومراجعة تقييمات الأعضاء",
-          "تنسيق مباشر عبر المحادثة والاتصال داخل التطبيق",
+          "مسار واضح بين مدن المملكة مثل الرياض ⇄ جدة بتوقيت دقيق",
+          "كباتن موثّقون مع استعراض بيانات المركبة والتقييمات",
+          "حجز مقعد فوري مع تنسيق مباشر عبر المحادثة داخل التطبيق",
         ],
         en: [
-          "Clear departure schedule and real-time seat availability",
-          "Verified driver profile and community rating visibility",
-          "Private in-app chat and voice coordination",
+          "Clear Saudi highway corridors like Riyadh ⇄ Jeddah with exact timing",
+          "Verified captains with vehicle details and community ratings",
+          "Instant seat booking with private in-app coordination",
         ],
       },
+      hotspots: [
+        {
+          top: 24,
+          left: 52,
+          align: "center",
+          pointIndex: 0,
+          label: { ar: "مسار الرياض ⇄ جدة", en: "Riyadh ⇄ Jeddah Route" },
+        },
+        {
+          top: 50,
+          left: 30,
+          align: "left",
+          pointIndex: 1,
+          label: { ar: "كباتن موثّقون", en: "Verified Captains" },
+        },
+        {
+          top: 77,
+          left: 68,
+          align: "right",
+          pointIndex: 2,
+          label: { ar: "حجز مقعد فوري", en: "Instant Seat Booking" },
+        },
+      ],
     },
     parcel: {
       img: "./assets/mobile/app_parcel_otp.png",
@@ -361,25 +410,48 @@
       },
       badge: { ar: "توصيل الطرود", en: "Route Parcels" },
       title: {
-        ar: "تسليم مؤمّن بكود استلام وتسليم",
+        ar: "تسليم مؤمّن بكود أمان مزدوج OTP",
         en: "Protected Handover With Dual-OTP",
       },
       desc: {
-        ar: "تابع حالة الطرد خطوة بخطوة مع كود استلام وكود تسليم سري يضمنان وصول الأمانة للمستلم الصحيح.",
-        en: "Follow parcel milestones with separate Pickup and Delivery verification codes for accountable handoff.",
+        ar: "تابع حالة الطرد خطوة بخطوة مع كود استلام وكود تسليم سري وتوثيق QR يضمنان وصول الأمانة للمستلم الصحيح.",
+        en: "Follow parcel milestones live with separate Pickup & Delivery OTP codes and QR-verified handoff.",
       },
       points: {
         ar: [
-          "كود استلام وكود تسليم سري لكل طرد",
-          "مشاركة حالة التتبع مع المستلم بسهولة",
-          "توثيق كامل لحالة الطلب من الاستلام حتى الإغلاق",
+          "كود أمان مزدوج OTP لتأكيد الاستلام والتسليم لكل طرد",
+          "تتبع لحظي لحالة الطرد مع مشاركة التحديثات مع المستلم",
+          "استلام موثّق بـ QR وسجل كامل حتى إغلاق الشحنة",
         ],
         en: [
-          "Separate secret Pickup and Delivery OTP codes",
-          "Shareable tracking updates for the recipient",
-          "Complete milestone log from pickup to final handover",
+          "Dual-OTP security codes verifying both pickup and delivery",
+          "Live parcel tracking with shareable recipient status updates",
+          "QR-verified handover with a complete audit trail",
         ],
       },
+      hotspots: [
+        {
+          top: 27,
+          left: 50,
+          align: "center",
+          pointIndex: 0,
+          label: { ar: "كود أمان مزدوج OTP", en: "Dual-OTP Security Code" },
+        },
+        {
+          top: 53,
+          left: 28,
+          align: "left",
+          pointIndex: 1,
+          label: { ar: "تتبع لحظي للطرد", en: "Live Parcel Tracking" },
+        },
+        {
+          top: 76,
+          left: 70,
+          align: "right",
+          pointIndex: 2,
+          label: { ar: "استلام موثّق بـ QR", en: "QR-Verified Handover" },
+        },
+      ],
     },
     worksite: {
       img: "./assets/mobile/app_worksite_supply.png",
@@ -389,25 +461,48 @@
       },
       badge: { ar: "توريد مواقع العمل", en: "Worksite Supply" },
       title: {
-        ar: "عروض شفافة ومراجعة فاتورة المتجر",
-        en: "Transparent Quotes & Store Receipt Checks",
+        ar: "توريد مواقع العمل وعروض شفافة بالريال",
+        en: "Worksite Supply & Verified SAR Quotes",
       },
       desc: {
-        ar: "قارن عروض المنفّذين وراجع صورة المواد وفاتورة الشراء الفعلية قبل التوصيل المباشر إلى موقع العمل.",
-        en: "Compare runner offers and verify item photos alongside the actual store receipt before site delivery.",
+        ar: "قارن عروض المنفّذين بالريال السعودي وراجع صورة المواد والفاتورة الموثّقة قبل التوصيل المباشر إلى موقع العمل.",
+        en: "Compare runner offers in SAR and inspect item photos alongside verified store invoices before site dispatch.",
       },
       points: {
         ar: [
-          "مقارنة عروض المنفّذين وتوقيت الوصول المتوقع",
-          "رفع صورة المواد وفاتورة المحل داخل الطلب للموافقة",
-          "إغلاق الاستلام في الموقع بكود سري وسجل محفوظ",
+          "طلب منظم لتوريد احتياجات مواقع العمل والصيانة الميدانية",
+          "مقارنة شفافة لعروض المنفّذين بالريال السعودي وتوقيت الوصول",
+          "فواتير موثّقة وصور للمواد داخل الطلب قبل إغلاق الاستلام",
         ],
         en: [
-          "Compare runner quotes and expected arrival times",
-          "Inspect actual store invoice and item photos in-app",
-          "Confirm on-site delivery with OTP and saved audit log",
+          "Structured procurement built for active worksites & maintenance",
+          "Transparent SAR quote comparison with clear arrival windows",
+          "Verified store invoices and item photos logged inside the order",
         ],
       },
+      hotspots: [
+        {
+          top: 25,
+          left: 50,
+          align: "center",
+          pointIndex: 0,
+          label: { ar: "توريد مواقع العمل", en: "Worksite Supply Hub" },
+        },
+        {
+          top: 52,
+          left: 28,
+          align: "left",
+          pointIndex: 1,
+          label: { ar: "مقارنة العروض بالريال", en: "Compare SAR Quotes" },
+        },
+        {
+          top: 76,
+          left: 70,
+          align: "right",
+          pointIndex: 2,
+          label: { ar: "فواتير موثّقة", en: "Verified Invoices" },
+        },
+      ],
     },
     map: {
       img: "./assets/mobile/app_live_map_picker.png",
@@ -421,21 +516,44 @@
         en: "Precise Pickup & Drop-Off Mapping",
       },
       desc: {
-        ar: "حدّد موقعك أو اختر نقاط التجمع والتسليم بدقة مباشرة على الخريطة مع وضوح كامل للمسار.",
-        en: "Pin exact pickup, meeting, and drop-off points directly on the map with clear corridor visibility.",
+        ar: "استعرض خريطة السعودية الحية وحدّد نقطتي الانطلاق والوصول مع تقدير فوري للمسافة والوقت.",
+        en: "Explore the live Saudi map, pin exact pickup and drop-off points, and preview distance and ETA instantly.",
       },
       points: {
         ar: [
-          "اختيار سريع لنقاط الالتقاء والتسليم على الخريطة",
-          "رؤية واضحة للمسار بين المدن ومواقع العمل",
-          "تتبع مباشر لحركة الطلب أثناء التنفيذ",
+          "خريطة السعودية الحية بتغطية واضحة للمدن ومواقع المشاريع",
+          "تحديد دقيق لنقطتي الانطلاق والوصول بلمسة واحدة",
+          "تقدير فوري للمسافة والوقت المتوقع قبل تأكيد الطلب",
         ],
         en: [
-          "Fast, accurate pin selection for pickups and drop-offs",
-          "Clear route visualization across cities and worksites",
-          "Live order progress tracking while in transit",
+          "Live Saudi Arabia map covering major cities and site gates",
+          "One-tap pin selection for exact pickup and drop-off points",
+          "Instant distance and ETA estimate before confirming",
         ],
       },
+      hotspots: [
+        {
+          top: 26,
+          left: 50,
+          align: "center",
+          pointIndex: 0,
+          label: { ar: "خريطة السعودية الحية", en: "Live Saudi Map" },
+        },
+        {
+          top: 52,
+          left: 30,
+          align: "left",
+          pointIndex: 1,
+          label: { ar: "تحديد الانطلاق والوصول", en: "Pin Pickup & Drop-Off" },
+        },
+        {
+          top: 77,
+          left: 68,
+          align: "right",
+          pointIndex: 2,
+          label: { ar: "تقدير المسافة والوقت", en: "Distance & ETA" },
+        },
+      ],
     },
   };
 
@@ -912,13 +1030,137 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 5. Authentic Product Showcase (5 Real App Screens)
+   * 5. Interactive Virtual Product Tour (5 Real App Screens)
    * ------------------------------------------------------------------------*/
 
   let showcaseSwapTimer = null;
+  const tourState = {
+    isPlaying: false,
+    isHoverPaused: false,
+    isInView: true,
+    elapsed: 0,
+    lastTick: 0,
+    rafId: null,
+    activeHotspotIdx: 0,
+  };
 
-  function renderProductShowcase(screenId, animateSwap) {
+  function getTourDict(lang) {
+    return (window.MASHWAR_I18N && window.MASHWAR_I18N[lang]) || {};
+  }
+
+  function updateTourPlayButtonUI() {
+    const playBtn = document.getElementById("tour-play-toggle");
+    const playLabel = document.getElementById("tour-play-label");
+    if (!playBtn) return;
+
+    const lang = getLang();
+    const dict = getTourDict(lang);
+    const playing = tourState.isPlaying;
+
+    playBtn.classList.toggle("is-playing", playing);
+    playBtn.setAttribute("aria-pressed", String(playing));
+
+    const labelText = playing
+      ? dict.tour_pause_label || (lang === "en" ? "Pause" : "إيقاف مؤقت")
+      : dict.tour_play_label || (lang === "en" ? "Play" : "تشغيل");
+    const ariaText = playing
+      ? dict.tour_pause_aria || (lang === "en" ? "Pause automated product tour" : "إيقاف الجولة التلقائية مؤقتاً")
+      : dict.tour_play_aria || (lang === "en" ? "Play automated product tour" : "تشغيل الجولة التلقائية");
+
+    if (playLabel) playLabel.textContent = labelText;
+    playBtn.setAttribute("aria-label", ariaText);
+    playBtn.setAttribute("title", ariaText);
+  }
+
+  function setTourProgressFill(pct) {
+    const clamped = Math.max(0, Math.min(100, pct));
+    document.querySelectorAll("[data-screen-id]").forEach((btn) => {
+      const fill = btn.querySelector(".showcase-tab__progress-fill");
+      if (!fill) return;
+      const isActive = btn.getAttribute("data-screen-id") === state.screenId;
+      fill.style.width = isActive ? `${clamped.toFixed(1)}%` : "0%";
+    });
+  }
+
+  function highlightTourPoint(pointIndex) {
+    const idx = Number.isInteger(pointIndex) ? pointIndex : 0;
+    tourState.activeHotspotIdx = idx;
+
+    const hotspotsLayer = document.getElementById("tour-hotspots-layer");
+    if (hotspotsLayer) {
+      hotspotsLayer.querySelectorAll(".tour-hotspot").forEach((btn) => {
+        const isMatch = Number(btn.getAttribute("data-point-index")) === idx;
+        btn.classList.toggle("is-active", isMatch);
+        btn.setAttribute("aria-pressed", String(isMatch));
+      });
+    }
+
+    const pointsEl = document.getElementById("showcase-screen-points");
+    if (pointsEl) {
+      pointsEl.querySelectorAll("li").forEach((li) => {
+        const isMatch = Number(li.getAttribute("data-point-index")) === idx;
+        li.classList.toggle("is-highlighted", isMatch);
+      });
+    }
+  }
+
+  function renderTourHotspots(screen, lang) {
+    const layer = document.getElementById("tour-hotspots-layer");
+    if (!layer) return;
+
+    layer.innerHTML = "";
+    const hotspots = Array.isArray(screen.hotspots) ? screen.hotspots : [];
+    const fragment = document.createDocumentFragment();
+
+    hotspots.forEach((hs, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tour-hotspot" + (idx === 0 ? " is-active" : "");
+      btn.style.top = `${hs.top}%`;
+      btn.style.left = `${hs.left}%`;
+      btn.style.setProperty("--hs-delay", `${idx * 90}ms`);
+      btn.setAttribute("data-align", hs.align || "center");
+      btn.setAttribute("data-point-index", String(hs.pointIndex));
+      btn.setAttribute("aria-pressed", String(idx === 0));
+
+      const labelText = (hs.label && hs.label[lang]) || "";
+      btn.setAttribute("aria-label", labelText);
+
+      const pulse = document.createElement("span");
+      pulse.className = "tour-hotspot__pulse";
+      pulse.setAttribute("aria-hidden", "true");
+
+      const dot = document.createElement("span");
+      dot.className = "tour-hotspot__dot";
+      dot.setAttribute("aria-hidden", "true");
+
+      const chip = document.createElement("span");
+      chip.className = "tour-hotspot__chip";
+      chip.textContent = labelText;
+
+      btn.appendChild(pulse);
+      btn.appendChild(dot);
+      btn.appendChild(chip);
+
+      btn.addEventListener("mouseenter", () => highlightTourPoint(hs.pointIndex));
+      btn.addEventListener("focus", () => highlightTourPoint(hs.pointIndex));
+      btn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        highlightTourPoint(hs.pointIndex);
+      });
+
+      fragment.appendChild(btn);
+    });
+
+    layer.appendChild(fragment);
+  }
+
+  function renderProductShowcase(screenId, animateSwap, direction) {
     const key = PRODUCT_SCREENS[screenId] ? screenId : "home";
+    const prevIdx = SCREEN_ORDER.indexOf(state.screenId);
+    const nextIdx = SCREEN_ORDER.indexOf(key);
+    const dir = direction === -1 || direction === 1 ? direction : nextIdx >= prevIdx ? 1 : -1;
+
     state.screenId = key;
     const screen = PRODUCT_SCREENS[key];
     const lang = getLang();
@@ -929,6 +1171,12 @@
       btn.setAttribute("aria-selected", String(isActive));
       btn.setAttribute("aria-pressed", String(isActive));
     });
+
+    const stepStr = `${String(nextIdx + 1).padStart(2, "0")} / ${String(SCREEN_ORDER.length).padStart(2, "0")}`;
+    const counterEl = document.getElementById("tour-step-counter");
+    const stepTagEl = document.getElementById("showcase-screen-step-tag");
+    if (counterEl) counterEl.textContent = stepStr;
+    if (stepTagEl) stepTagEl.textContent = stepStr;
 
     const imgEl = document.getElementById("showcase-screen-img");
     const badgeEl = document.getElementById("showcase-screen-badge");
@@ -942,12 +1190,18 @@
 
     if (pointsEl) {
       pointsEl.innerHTML = "";
-      (screen.points[lang] || []).forEach((pt) => {
+      (screen.points[lang] || []).forEach((pt, idx) => {
         const li = document.createElement("li");
         li.textContent = pt;
+        li.setAttribute("data-point-index", String(idx));
+        li.addEventListener("mouseenter", () => highlightTourPoint(idx));
+        li.addEventListener("click", () => highlightTourPoint(idx));
         pointsEl.appendChild(li);
       });
     }
+
+    renderTourHotspots(screen, lang);
+    highlightTourPoint(0);
 
     if (imgEl) {
       imgEl.alt = screen.alt[lang];
@@ -955,25 +1209,95 @@
       if (currentSrc !== screen.img) {
         if (animateSwap && !prefersReducedMotion()) {
           if (showcaseSwapTimer) clearTimeout(showcaseSwapTimer);
-          imgEl.classList.add("is-swapping");
-          imgEl.style.opacity = "0.2";
+          const exitClass = dir >= 0 ? "is-exit-next" : "is-exit-prev";
+          imgEl.classList.remove("is-exit-next", "is-exit-prev", "is-swapping");
+          imgEl.classList.add(exitClass);
           showcaseSwapTimer = setTimeout(() => {
             imgEl.setAttribute("src", screen.img);
-            imgEl.style.opacity = "1";
-            imgEl.classList.remove("is-swapping");
+            imgEl.classList.remove("is-exit-next", "is-exit-prev");
             showcaseSwapTimer = null;
-          }, 130);
+          }, 160);
         } else {
+          imgEl.classList.remove("is-exit-next", "is-exit-prev", "is-swapping");
           imgEl.setAttribute("src", screen.img);
-          imgEl.style.opacity = "1";
         }
+      }
+    }
+
+    if (animateSwap) {
+      tourState.elapsed = 0;
+      tourState.lastTick = performance.now();
+      setTourProgressFill(prefersReducedMotion() || !tourState.isPlaying ? 100 : 0);
+    } else if (prefersReducedMotion() || !tourState.isPlaying) {
+      setTourProgressFill(100);
+    }
+
+    updateTourPlayButtonUI();
+  }
+
+  function stepVirtualTour(delta) {
+    const currIdx = SCREEN_ORDER.indexOf(state.screenId);
+    const nextIdx = (currIdx + delta + SCREEN_ORDER.length) % SCREEN_ORDER.length;
+    renderProductShowcase(SCREEN_ORDER[nextIdx], true, delta >= 0 ? 1 : -1);
+  }
+
+  function stopTourLoop() {
+    if (tourState.rafId !== null) {
+      cancelAnimationFrame(tourState.rafId);
+      tourState.rafId = null;
+    }
+  }
+
+  function runTourTick(now) {
+    if (!tourState.isPlaying || prefersReducedMotion()) {
+      tourState.rafId = null;
+      return;
+    }
+
+    if (!tourState.lastTick) tourState.lastTick = now;
+    const dt = Math.min(now - tourState.lastTick, 120);
+    tourState.lastTick = now;
+
+    if (!tourState.isHoverPaused && tourState.isInView && !document.hidden) {
+      tourState.elapsed += dt;
+      if (tourState.elapsed >= TOUR_DURATION_MS) {
+        tourState.elapsed = 0;
+        stepVirtualTour(1);
+      } else {
+        setTourProgressFill((tourState.elapsed / TOUR_DURATION_MS) * 100);
+      }
+    }
+
+    tourState.rafId = requestAnimationFrame(runTourTick);
+  }
+
+  function setTourPlaying(shouldPlay) {
+    const allowed = Boolean(shouldPlay) && !prefersReducedMotion();
+    tourState.isPlaying = allowed;
+    updateTourPlayButtonUI();
+
+    if (allowed) {
+      tourState.lastTick = performance.now();
+      stopTourLoop();
+      tourState.rafId = requestAnimationFrame(runTourTick);
+    } else {
+      stopTourLoop();
+      if (prefersReducedMotion()) {
+        setTourProgressFill(100);
       }
     }
   }
 
   function initProductShowcase() {
+    const section = document.getElementById("showcase");
     const btns = document.querySelectorAll("[data-screen-id]");
-    if (!btns.length) return;
+    if (!section || !btns.length) return;
+
+    const prevBtn = document.getElementById("tour-prev-btn");
+    const nextBtn = document.getElementById("tour-next-btn");
+    const playBtn = document.getElementById("tour-play-toggle");
+    const stage = document.getElementById("showcase-stage");
+    const phoneFrame = document.getElementById("showcase-phone-frame");
 
     btns.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -984,7 +1308,125 @@
       });
     });
 
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => stepVirtualTour(-1));
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => stepVirtualTour(1));
+    }
+
+    if (playBtn) {
+      playBtn.addEventListener("click", () => {
+        if (prefersReducedMotion()) {
+          stepVirtualTour(1);
+          return;
+        }
+        setTourPlaying(!tourState.isPlaying);
+      });
+    }
+
+    // Auto-pause on hover or keyboard focus inside the interactive showcase area
+    const pauseZones = section.querySelectorAll(".showcase-grid, .tour-toolbar");
+    pauseZones.forEach((zone) => {
+      zone.addEventListener("mouseenter", () => {
+        tourState.isHoverPaused = true;
+      });
+      zone.addEventListener("mouseleave", () => {
+        tourState.isHoverPaused = false;
+        tourState.lastTick = performance.now();
+      });
+      zone.addEventListener("focusin", () => {
+        tourState.isHoverPaused = true;
+      });
+      zone.addEventListener("focusout", (event) => {
+        if (!zone.contains(event.relatedTarget)) {
+          tourState.isHoverPaused = false;
+          tourState.lastTick = performance.now();
+        }
+      });
+    });
+
+    // Subtle 3D tilt on desktop hover
+    if (stage && phoneFrame) {
+      stage.addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "mouse" || prefersReducedMotion()) return;
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = (event.clientX - rect.left) / rect.width - 0.5;
+        const ny = (event.clientY - rect.top) / rect.height - 0.5;
+        const tiltY = Math.max(-5, Math.min(5, nx * 10));
+        const tiltX = Math.max(-5, Math.min(5, -ny * 10));
+        phoneFrame.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
+        phoneFrame.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
+      });
+
+      stage.addEventListener("pointerleave", () => {
+        phoneFrame.style.setProperty("--tilt-x", "0deg");
+        phoneFrame.style.setProperty("--tilt-y", "0deg");
+      });
+
+      // Touch swipe navigation on mobile
+      let touchStartX = 0;
+      let touchStartY = 0;
+      stage.addEventListener(
+        "touchstart",
+        (event) => {
+          if (!event.touches || !event.touches.length) return;
+          touchStartX = event.touches[0].clientX;
+          touchStartY = event.touches[0].clientY;
+          tourState.isHoverPaused = true;
+        },
+        { passive: true }
+      );
+
+      stage.addEventListener(
+        "touchend",
+        (event) => {
+          tourState.isHoverPaused = false;
+          tourState.lastTick = performance.now();
+          if (!event.changedTouches || !event.changedTouches.length) return;
+          const dx = event.changedTouches[0].clientX - touchStartX;
+          const dy = event.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            const isRtl = document.documentElement.dir === "rtl";
+            const forward = isRtl ? dx > 0 : dx < 0;
+            stepVirtualTour(forward ? 1 : -1);
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    // Left / Right arrow key navigation when interacting with showcase
+    section.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const tag = (event.target && event.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      event.preventDefault();
+      const isRtl = document.documentElement.dir === "rtl";
+      const forward = isRtl ? event.key === "ArrowLeft" : event.key === "ArrowRight";
+      stepVirtualTour(forward ? 1 : -1);
+    });
+
+    // Pause autoplay when #showcase is scrolled out of view
+    if ("IntersectionObserver" in window) {
+      const tourIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            tourState.isInView = entry.isIntersecting;
+            if (entry.isIntersecting) {
+              tourState.lastTick = performance.now();
+            }
+          });
+        },
+        { threshold: 0.15 }
+      );
+      tourIo.observe(section);
+    }
+
     renderProductShowcase(state.screenId, false);
+    setTourPlaying(!prefersReducedMotion());
   }
 
   /* --------------------------------------------------------------------------
