@@ -33,6 +33,15 @@ class RateTripScreen extends StatefulWidget {
 }
 
 class _RateTripScreenState extends State<RateTripScreen> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiGold = Color(0xFFF5A524);
+  static const Color _saudiBorderLight = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213A58);
+
   int _rating = 5;
   int _selectedTip = 0;
   final Set<String> _selectedCompliments = {};
@@ -125,19 +134,50 @@ class _RateTripScreenState extends State<RateTripScreen> {
         ? (isAr ? _complimentsParcelAr : _complimentsParcelEn)
         : (isAr ? _complimentsRideAr : _complimentsRideEn);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
+        ),
         title: Text(
           isAr ? 'تقييم المشوار' : 'Rate Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: titleColor).copyWith(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: AppColors.navy),
-          onPressed: () => Navigator.of(context).maybePop(),
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: borderColor),
+              ),
+              child: Icon(
+                Icons.close_rounded,
+                color: titleColor,
+                size: 18,
+              ),
+            ),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
         ),
       ),
       body: SafeArea(
@@ -155,9 +195,16 @@ class _RateTripScreenState extends State<RateTripScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                        border: Border.all(color: AppColors.slateBorder),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: borderColor),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _saudiNavy.withValues(alpha: 0.05),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: Column(
                         children: [
@@ -165,9 +212,9 @@ class _RateTripScreenState extends State<RateTripScreen> {
                             key: const ValueKey('rate_trip_driver_avatar'),
                             avatarUrl: null,
                             fullName: widget.driverName,
-                            size: 72,
+                            size: 74,
                             borderWidth: 2,
-                            borderColor: AppColors.slateBorder,
+                            borderColor: _saudiGold.withValues(alpha: 0.6),
                             autoCommunityPortrait: true,
                             showVerifiedBadge: isDriverVerified,
                           ),
@@ -180,7 +227,8 @@ class _RateTripScreenState extends State<RateTripScreen> {
                                   widget.driverName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.title(),
+                                  style: AppTypography.title(color: titleColor)
+                                      .copyWith(fontWeight: FontWeight.w800),
                                 ),
                               ),
                               if (isDriverVerified) ...[
@@ -219,7 +267,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                                         ? Icons.star_rounded
                                         : Icons.star_outline_rounded,
                                     color: isActive
-                                        ? AppColors.gold
+                                        ? _saudiGold
                                         : const Color(0xFFCBD5E1),
                                   ),
                                   onPressed: () =>
@@ -240,8 +288,8 @@ class _RateTripScreenState extends State<RateTripScreen> {
                                         : (isAr
                                             ? 'تحتاج إلى تحسين'
                                             : 'Needs Improvement'),
-                            style: AppTypography.body(color: AppColors.navy)
-                                .copyWith(fontWeight: FontWeight.w700),
+                            style: AppTypography.body(color: titleColor)
+                                .copyWith(fontWeight: FontWeight.w800),
                           ),
                         ],
                       ),
@@ -254,8 +302,8 @@ class _RateTripScreenState extends State<RateTripScreen> {
                       isAr
                           ? 'ما الذي نال إعجابك؟'
                           : 'What did you like the most?',
-                      style: AppTypography.body(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.body(color: titleColor)
+                          .copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 10),
                     Wrap(
@@ -268,15 +316,15 @@ class _RateTripScreenState extends State<RateTripScreen> {
                           selected: isSelected,
                           selectedColor: AppColors.tealSurface,
                           checkmarkColor: AppColors.teal,
-                          backgroundColor: Colors.white,
+                          backgroundColor: surfaceBg,
                           side: BorderSide(
-                            color: isSelected
-                                ? AppColors.teal
-                                : AppColors.slateBorder,
+                            color: isSelected ? AppColors.teal : borderColor,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
                           ),
                           labelStyle: AppTypography.label(
-                            color:
-                                isSelected ? AppColors.teal : AppColors.navy,
+                            color: isSelected ? AppColors.teal : titleColor,
                           ).copyWith(
                             fontWeight: isSelected
                                 ? FontWeight.w700
@@ -302,8 +350,8 @@ class _RateTripScreenState extends State<RateTripScreen> {
                       isAr
                           ? 'إكرامية السائق (اختياري)'
                           : 'Driver Tip (Optional)',
-                      style: AppTypography.body(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.body(color: titleColor)
+                          .copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -317,16 +365,12 @@ class _RateTripScreenState extends State<RateTripScreen> {
                               end: idx < 3 ? 8 : 0,
                             ),
                             child: Material(
-                              color: isSel ? AppColors.navy : Colors.white,
-                              borderRadius: BorderRadius.circular(
-                                AppDimens.radiusButton,
-                              ),
+                              color: isSel ? _saudiNavy : surfaceBg,
+                              borderRadius: BorderRadius.circular(16),
                               child: InkWell(
                                 key: ValueKey('rate_trip_tip_$tip'),
                                 onTap: () => setState(() => _selectedTip = tip),
-                                borderRadius: BorderRadius.circular(
-                                  AppDimens.radiusButton,
-                                ),
+                                borderRadius: BorderRadius.circular(16),
                                 child: Container(
                                   constraints: const BoxConstraints(
                                     minHeight: AppDimens.minTouchTarget,
@@ -337,25 +381,24 @@ class _RateTripScreenState extends State<RateTripScreen> {
                                     vertical: 10,
                                   ),
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(
-                                      AppDimens.radiusButton,
-                                    ),
+                                    borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
-                                      color: isSel
-                                          ? AppColors.navy
-                                          : AppColors.slateBorder,
+                                      color: isSel ? _saudiNavy : borderColor,
                                     ),
                                   ),
-                                  child: Text(
-                                    tip == 0
-                                        ? (isAr ? 'بدون' : 'None')
-                                        : '$tip ${isAr ? "ر.س" : "SAR"}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.label(
-                                      color:
-                                          isSel ? Colors.white : AppColors.navy,
-                                    ).copyWith(fontWeight: FontWeight.w700),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      tip == 0
+                                          ? (isAr ? 'بدون' : 'None')
+                                          : '$tip ${isAr ? "ر.س" : "SAR"}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.label(
+                                        color:
+                                            isSel ? Colors.white : titleColor,
+                                      ).copyWith(fontWeight: FontWeight.w800),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -372,36 +415,30 @@ class _RateTripScreenState extends State<RateTripScreen> {
                       key: const ValueKey('rate_trip_comment_input'),
                       controller: _commentController,
                       maxLines: 3,
-                      style: AppTypography.body(),
+                      style: AppTypography.body(color: titleColor),
                       decoration: InputDecoration(
                         hintText: isAr
                             ? 'أضف ملاحظات أو تعليق للكابتن...'
                             : 'Add notes or comments for driver...',
                         hintStyle: AppTypography.bodySecondary(),
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: surfaceBg,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppDimens.radiusCard,
-                          ),
-                          borderSide: const BorderSide(
-                            color: AppColors.slateBorder,
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: borderColor,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppDimens.radiusCard,
-                          ),
-                          borderSide: const BorderSide(
-                            color: AppColors.slateBorder,
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: borderColor,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppDimens.radiusCard,
-                          ),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: const BorderSide(
-                            color: AppColors.navy,
+                            color: _saudiNavy,
                             width: AppDimens.borderWidthFocused,
                           ),
                         ),

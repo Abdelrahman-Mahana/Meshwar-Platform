@@ -31,6 +31,15 @@ class BookingWaitingScreen extends StatefulWidget {
 }
 
 class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiGold = Color(0xFFF5A524);
+  static const Color _saudiBorderLight = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213A58);
+
   int _secondsLeft = 28 * 60 + 40;
   Timer? _countdownTimer;
   bool _isTimedOut = false;
@@ -184,27 +193,54 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
         ? widget.ride.driverName.trim().split(' ').first
         : (isAr ? 'المسافر' : 'Driver');
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
         ),
         title: Text(
           isAr ? 'طلب حجز قيد التأكيد' : 'Booking Pending',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: titleColor).copyWith(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
         ),
-        leading: IconButton(
-          tooltip: isAr ? 'إغلاق' : 'Close',
-          icon: const Icon(Icons.close_rounded, color: AppColors.navy),
-          onPressed: () {
-            _cancelTimers();
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          },
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            tooltip: isAr ? 'إغلاق' : 'Close',
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: borderColor),
+              ),
+              child: Icon(
+                Icons.close_rounded,
+                color: titleColor,
+                size: 18,
+              ),
+            ),
+            onPressed: () {
+              _cancelTimers();
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+          ),
         ),
       ),
       body: SafeArea(
@@ -213,7 +249,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
             constraints: const BoxConstraints(maxWidth: 640),
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppDimens.space24,
+                horizontal: AppDimens.space20,
                 vertical: AppDimens.space16,
               ),
               child: MashwarFadeSlideIn(
@@ -225,34 +261,47 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(AppDimens.space24),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: AppColors.slateBorder,
+                          color: borderColor,
                           width: AppDimens.borderWidth,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _saudiNavy.withValues(alpha: 0.05),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: Column(
                         children: [
                           Container(
-                            width: 96,
-                            height: 96,
+                            width: 100,
+                            height: 100,
                             decoration: BoxDecoration(
-                              color: AppColors.slateBg,
+                              color: canvasBg,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: AppColors.navy,
-                                width: 2.0,
+                                color: _saudiGold,
+                                width: 2.5,
                               ),
                             ),
                             child: Center(
                               child: Directionality(
                                 textDirection: TextDirection.ltr,
-                                child: Text(
-                                  _formattedTime,
-                                  style: AppTypography.title(
-                                    color: AppColors.navy,
-                                  ).copyWith(fontSize: 22),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    _formattedTime,
+                                    style: AppTypography.title(
+                                      color: titleColor,
+                                    ).copyWith(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -263,8 +312,10 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                                 ? 'بانتظار رد $driverFirstName'
                                 : "Waiting for $driverFirstName's response",
                             textAlign: TextAlign.center,
-                            style: AppTypography.largeTitle().copyWith(
+                            style: AppTypography.largeTitle(color: titleColor)
+                                .copyWith(
                               fontSize: 22,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -284,23 +335,29 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius:
-                            BorderRadius.circular(AppDimens.radiusCard),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: AppColors.slateBorder,
+                          color: borderColor,
                           width: AppDimens.borderWidth,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _saudiNavy.withValues(alpha: 0.04),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: Column(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppColors.slateBg,
-                              borderRadius: BorderRadius.circular(12),
+                              color: canvasBg,
+                              borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: AppColors.slateBorder,
+                                color: borderColor,
                                 width: AppDimens.borderWidth,
                               ),
                             ),
@@ -315,17 +372,17 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                             isAr ? 'الموعد' : 'Schedule',
                             '${context.trDate(widget.ride.departureDate)} · ${widget.ride.departureTime}',
                           ),
-                          const Divider(
+                          Divider(
                             height: 20,
-                            color: AppColors.slateBorder,
+                            color: borderColor,
                           ),
                           _buildRow(
                             isAr ? 'المسافر' : 'Driver',
                             widget.ride.driverName,
                           ),
-                          const Divider(
+                          Divider(
                             height: 20,
-                            color: AppColors.slateBorder,
+                            color: borderColor,
                           ),
                           _buildRow(
                             isAr ? 'المقاعد والإجمالي' : 'Seats & Total',
@@ -364,8 +421,12 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
   }
 
   Widget _buildTimedOutView(bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: canvasBg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppDimens.space24),
@@ -373,22 +434,27 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
             children: [
               const Spacer(flex: 3),
               Container(
-                width: 72,
-                height: 72,
-                decoration: const BoxDecoration(
-                  color: AppColors.warningBg,
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  color: _saudiGold.withValues(alpha: 0.16),
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: _saudiGold.withValues(alpha: 0.4),
+                    width: 1.5,
+                  ),
                 ),
                 child: const Icon(
                   Icons.timer_off_outlined,
                   size: 38,
-                  color: AppColors.warning,
+                  color: AppColors.goldDark,
                 ),
               ),
               const SizedBox(height: AppDimens.space16),
               Text(
                 isAr ? 'انتهت مهلة الانتظار' : 'Time Expired',
-                style: AppTypography.largeTitle(),
+                style: AppTypography.largeTitle(color: titleColor)
+                    .copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
               Text(

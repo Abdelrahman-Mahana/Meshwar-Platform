@@ -28,6 +28,15 @@ import 'booking_waiting_screen.dart';
 import 'cancellation_sheet.dart';
 
 class BookingConfirmationScreen extends StatelessWidget {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiGold = Color(0xFFF5A524);
+  static const Color _saudiBorderLight = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213A58);
+
   const BookingConfirmationScreen({
     super.key,
     required this.ride,
@@ -237,25 +246,51 @@ class BookingConfirmationScreen extends StatelessWidget {
     }
     final otpCode = boardingOtpFor(ride, liveBooking);
     final qrPayload = 'MASHWAR|RIDE|${ride.id}|$otpCode';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
         ),
         title: Text(
           isAr ? 'تأكيد الحجز وبطاقة الصعود' : 'Booking Confirmation',
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.title(color: titleColor).copyWith(
+            fontSize: 17.5,
+            fontWeight: FontWeight.w800,
+          ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: AppColors.navy),
-          onPressed: () =>
-              Navigator.of(context).popUntil((route) => route.isFirst),
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: borderColor),
+              ),
+              child: Icon(
+                Icons.close_rounded,
+                color: titleColor,
+                size: 18,
+              ),
+            ),
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
+          ),
         ),
       ),
       body: SafeArea(
@@ -332,13 +367,19 @@ class BookingConfirmationScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius:
-                            BorderRadius.circular(AppDimens.radiusCard),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: AppColors.slateBorder,
+                          color: borderColor,
                           width: AppDimens.borderWidth,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _saudiNavy.withValues(alpha: 0.04),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -348,9 +389,9 @@ class BookingConfirmationScreen extends StatelessWidget {
                               MashwarUserAvatar(
                                 avatarUrl: null,
                                 fullName: ride.driverName,
-                                size: 44,
-                                borderWidth: 1.0,
-                                borderColor: AppColors.slateBorder,
+                                size: 46,
+                                borderWidth: 1.5,
+                                borderColor: borderColor,
                                 autoCommunityPortrait: true,
                                 showVerifiedBadge: ride.isVerified,
                               ),
@@ -361,8 +402,10 @@ class BookingConfirmationScreen extends StatelessWidget {
                                   children: [
                                     Text(
                                       ride.driverName,
-                                      style: AppTypography.body().copyWith(
-                                        fontWeight: FontWeight.w700,
+                                      style: AppTypography.body(
+                                        color: titleColor,
+                                      ).copyWith(
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
                                     Text(
@@ -372,33 +415,46 @@ class BookingConfirmationScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.star_rounded,
-                                    size: 15,
-                                    color: AppColors.gold,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _saudiGold.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: _saudiGold.withValues(alpha: 0.35),
                                   ),
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    '${ride.driverRating}',
-                                    style: AppTypography.label(
-                                      color: AppColors.navy,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.star_rounded,
+                                      size: 14,
+                                      color: _saudiGold,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      '${ride.driverRating}',
+                                      style: AppTypography.label(
+                                        color: titleColor,
+                                      ).copyWith(fontWeight: FontWeight.w800),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 12),
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppColors.slateBg,
-                              borderRadius: BorderRadius.circular(12),
+                              color: canvasBg,
+                              borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: AppColors.slateBorder,
+                                color: borderColor,
                                 width: AppDimens.borderWidth,
                               ),
                             ),
@@ -570,27 +626,53 @@ class BookingConfirmationScreen extends StatelessWidget {
     final accentColor = isDeclined ? AppColors.danger : AppColors.goldDark;
     final surfaceColor =
         isDeclined ? AppColors.dangerBg : AppColors.goldSurface;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
         ),
         title: Text(
           isDeclined
               ? (isAr ? 'طلب الحجز مرفوض' : 'Booking Declined')
               : (isAr ? 'بانتظار موافقة الكابتن' : 'Awaiting Driver Approval'),
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.title(color: titleColor).copyWith(
+            fontSize: 17.5,
+            fontWeight: FontWeight.w800,
+          ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: AppColors.navy),
-          onPressed: () =>
-              Navigator.of(context).popUntil((route) => route.isFirst),
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: borderColor),
+              ),
+              child: Icon(
+                Icons.close_rounded,
+                color: titleColor,
+                size: 18,
+              ),
+            ),
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
+          ),
         ),
       ),
       body: SafeArea(
@@ -599,17 +681,26 @@ class BookingConfirmationScreen extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 640),
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppDimens.space20),
-              child: Container(
-                key: const ValueKey('booking_confirmation_approval_gate_card'),
-                padding: const EdgeInsets.all(AppDimens.space20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                  border: Border.all(
-                    color: isDeclined ? AppColors.danger : AppColors.slateBorder,
-                    width: AppDimens.borderWidth,
+              child: MashwarFadeSlideIn(
+                duration: const Duration(milliseconds: 240),
+                child: Container(
+                  key: const ValueKey('booking_confirmation_approval_gate_card'),
+                  padding: const EdgeInsets.all(AppDimens.space20),
+                  decoration: BoxDecoration(
+                    color: surfaceBg,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isDeclined ? AppColors.danger : borderColor,
+                      width: AppDimens.borderWidth,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _saudiNavy.withValues(alpha: 0.05),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
                   ),
-                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -708,6 +799,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
             ),
           ),
         ),

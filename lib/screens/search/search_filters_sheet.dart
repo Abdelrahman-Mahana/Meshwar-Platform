@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -13,27 +12,56 @@ import '../../state/rides_provider.dart';
 class SearchFiltersSheet extends StatelessWidget {
   const SearchFiltersSheet({super.key});
 
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiBorderLight = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213A58);
+
   @override
   Widget build(BuildContext context) {
     final rides = context.watch<RidesProvider>();
     final count = rides.filteredRides.length;
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
 
     return Material(
-      color: Colors.white,
+      color: surfaceBg,
       borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(AppDimens.radiusBottomSheet),
+        top: Radius.circular(24),
       ),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.all(AppDimens.space24),
+          padding: const EdgeInsets.fromLTRB(
+            AppDimens.space24,
+            AppDimens.space12,
+            AppDimens.space24,
+            AppDimens.space24,
+          ),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                Center(
+                  child: Container(
+                    width: 42,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: borderColor,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
                 MashwarSheetHeader(
                   title: isAr ? 'الفلاتر والترتيب' : 'Filters & Sort',
                   leadingIcon: Icons.tune_rounded,
@@ -43,10 +71,15 @@ class SearchFiltersSheet extends StatelessWidget {
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(
                     onPressed: rides.resetFilters,
-                    child: Text(
-                      isAr ? 'مسح الكل' : 'Reset All',
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(decoration: TextDecoration.underline),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        isAr ? 'مسح الكل' : 'Reset All',
+                        style: AppTypography.label(color: titleColor).copyWith(
+                          decoration: TextDecoration.underline,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -55,7 +88,8 @@ class SearchFiltersSheet extends StatelessWidget {
                 // Sort
                 Text(
                   isAr ? 'الترتيب' : 'Sort By',
-                  style: AppTypography.label(color: AppColors.navy),
+                  style: AppTypography.label(color: titleColor)
+                      .copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: AppDimens.space8),
                 Wrap(
@@ -79,7 +113,8 @@ class SearchFiltersSheet extends StatelessWidget {
                 // Time Slots
                 Text(
                   isAr ? 'وقت الانطلاق' : 'Departure Time',
-                  style: AppTypography.label(color: AppColors.navy),
+                  style: AppTypography.label(color: titleColor)
+                      .copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: AppDimens.space8),
                 Wrap(
@@ -103,14 +138,14 @@ class SearchFiltersSheet extends StatelessWidget {
                 // Seats Stepper
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
+                    horizontal: 16,
+                    vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.slateBg,
-                    borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                    color: canvasBg,
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: AppColors.slateBorder,
+                      color: borderColor,
                       width: AppDimens.borderWidth,
                     ),
                   ),
@@ -120,7 +155,7 @@ class SearchFiltersSheet extends StatelessWidget {
                       Expanded(
                         child: Text(
                           isAr ? 'المقاعد المطلوبة' : 'Seats Needed',
-                          style: AppTypography.body().copyWith(
+                          style: AppTypography.body(color: titleColor).copyWith(
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
                           ),
@@ -135,14 +170,16 @@ class SearchFiltersSheet extends StatelessWidget {
                                     rides.setSeatsCount(rides.seatsCount - 1)
                                 : null,
                             icon: const Icon(Icons.remove_circle_outline),
-                            color: AppColors.navy,
+                            color: titleColor,
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
                               '${rides.seatsCount}',
-                              style: AppTypography.title().copyWith(
+                              style: AppTypography.title(color: titleColor)
+                                  .copyWith(
                                 fontSize: 16,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
@@ -153,7 +190,7 @@ class SearchFiltersSheet extends StatelessWidget {
                                     rides.setSeatsCount(rides.seatsCount + 1)
                                 : null,
                             icon: const Icon(Icons.add_circle_outline),
-                            color: AppColors.navy,
+                            color: titleColor,
                           ),
                         ],
                       ),
@@ -165,14 +202,14 @@ class SearchFiltersSheet extends StatelessWidget {
                 // Toggle Switches Card
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 4,
+                    horizontal: 16,
+                    vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                    color: surfaceBg,
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: AppColors.slateBorder,
+                      color: borderColor,
                       width: AppDimens.borderWidth,
                     ),
                   ),
@@ -182,8 +219,9 @@ class SearchFiltersSheet extends StatelessWidget {
                         title: isAr ? 'تقبل طرود' : 'Accepts Parcels',
                         value: rides.filterAcceptsParcels,
                         onChanged: (_) => rides.toggleFilterAcceptsParcels(),
+                        titleColor: titleColor,
                       ),
-                      const Divider(height: 1, color: AppColors.slateBorder),
+                      Divider(height: 1, color: borderColor),
                       _buildSwitchTile(
                         title: isAr ? 'للسيدات فقط' : 'Ladies Only',
                         subtitle: isAr
@@ -191,8 +229,9 @@ class SearchFiltersSheet extends StatelessWidget {
                             : 'Available for female passengers only',
                         value: rides.filterLadiesOnly,
                         onChanged: (_) => rides.toggleFilterLadiesOnly(),
+                        titleColor: titleColor,
                       ),
-                      const Divider(height: 1, color: AppColors.slateBorder),
+                      Divider(height: 1, color: borderColor),
                       _buildSwitchTile(
                         title: isAr ? 'حجز تلقائي' : 'Instant Booking',
                         subtitle: isAr
@@ -200,6 +239,7 @@ class SearchFiltersSheet extends StatelessWidget {
                             : 'Without waiting for driver approval',
                         value: rides.filterInstantBooking,
                         onChanged: (_) => rides.toggleFilterInstantBooking(),
+                        titleColor: titleColor,
                       ),
                     ],
                   ),
@@ -226,15 +266,16 @@ class SearchFiltersSheet extends StatelessWidget {
     String? subtitle,
     required bool value,
     required ValueChanged<bool> onChanged,
+    required Color titleColor,
   }) {
     return SwitchListTile.adaptive(
       contentPadding: EdgeInsets.zero,
-      activeTrackColor: AppColors.navy,
+      activeTrackColor: _saudiNavy,
       value: value,
       onChanged: onChanged,
       title: Text(
         title,
-        style: AppTypography.body().copyWith(
+        style: AppTypography.body(color: titleColor).copyWith(
           fontWeight: FontWeight.w700,
           fontSize: 14,
         ),

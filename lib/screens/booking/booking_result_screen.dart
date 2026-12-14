@@ -37,6 +37,14 @@ class BookingResultScreen extends StatefulWidget {
 }
 
 class _BookingResultScreenState extends State<BookingResultScreen> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiBorderLight = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213A58);
+
   @override
   void initState() {
     super.initState();
@@ -109,20 +117,44 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
         ? ride.driverName.trim().split(' ').first
         : (isAr ? 'المسافر' : 'Driver');
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: AppColors.navy),
-          onPressed: () =>
-              Navigator.of(context).popUntil((route) => route.isFirst),
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: borderColor),
+              ),
+              child: Icon(
+                Icons.close_rounded,
+                color: titleColor,
+                size: 18,
+              ),
+            ),
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
+          ),
         ),
       ),
       body: SafeArea(
@@ -192,24 +224,30 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius:
-                            BorderRadius.circular(AppDimens.radiusCard),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: AppColors.slateBorder,
+                          color: borderColor,
                           width: AppDimens.borderWidth,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _saudiNavy.withValues(alpha: 0.04),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppColors.slateBg,
-                              borderRadius: BorderRadius.circular(12),
+                              color: canvasBg,
+                              borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: AppColors.slateBorder,
+                                color: borderColor,
                                 width: AppDimens.borderWidth,
                               ),
                             ),
@@ -371,16 +409,44 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
         ? ride.driverName.trim().split(' ').first
         : (isAr ? 'المسافر' : 'Driver');
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: AppColors.navy),
-          onPressed: () =>
-              Navigator.of(context).popUntil((route) => route.isFirst),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
+        ),
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: borderColor),
+              ),
+              child: Icon(
+                Icons.close_rounded,
+                color: titleColor,
+                size: 18,
+              ),
+            ),
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
+          ),
         ),
       ),
       body: SafeArea(
@@ -429,13 +495,19 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius:
-                            BorderRadius.circular(AppDimens.radiusCard),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: AppColors.slateBorder,
+                          color: borderColor,
                           width: AppDimens.borderWidth,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _saudiNavy.withValues(alpha: 0.04),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -444,14 +516,15 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                             isAr
                                 ? 'رحلات بديلة متاحة الآن:'
                                 : 'Available alternative rides:',
-                            style: AppTypography.label(color: AppColors.navy),
+                            style: AppTypography.label(color: titleColor)
+                                .copyWith(fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: 10),
                           ...alternatives.map(
                             (alt) => Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: InkWell(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(14),
                                 onTap: () {
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
@@ -462,14 +535,14 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
+                                    horizontal: 14,
+                                    vertical: 12,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.slateBg,
-                                    borderRadius: BorderRadius.circular(10),
+                                    color: canvasBg,
+                                    borderRadius: BorderRadius.circular(14),
                                     border: Border.all(
-                                      color: AppColors.slateBorder,
+                                      color: borderColor,
                                       width: AppDimens.borderWidth,
                                     ),
                                   ),
@@ -482,16 +555,23 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                                           '${alt.departureTime} · ${alt.driverName}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: AppTypography.body().copyWith(
-                                            fontWeight: FontWeight.w600,
+                                          style: AppTypography.body(
+                                            color: titleColor,
+                                          ).copyWith(
+                                            fontWeight: FontWeight.w700,
                                             fontSize: 14,
                                           ),
                                         ),
                                       ),
-                                      Text(
-                                        '${alt.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
-                                        style: AppTypography.label(
-                                          color: AppColors.navy,
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          '${alt.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
+                                          style: AppTypography.label(
+                                            color: titleColor,
+                                          ).copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
                                         ),
                                       ),
                                     ],

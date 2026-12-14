@@ -26,6 +26,14 @@ class CancellationSheet extends StatefulWidget {
 }
 
 class _CancellationSheetState extends State<CancellationSheet> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiBorderLight = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213A58);
+
   static const String _otherReasonAr = 'سبب آخر';
   String _selectedReason = 'تغيّرت خطتي';
   final TextEditingController _customReasonController = TextEditingController();
@@ -80,25 +88,43 @@ class _CancellationSheetState extends State<CancellationSheet> {
     final isAr = context.isArabic;
     final reasons = isAr ? _reasonsAr : _reasonsEn;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
 
     if (_isCancelled) {
       return Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppDimens.radiusBottomSheet),
+        decoration: BoxDecoration(
+          color: surfaceBg,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(24),
           ),
         ),
-        padding: const EdgeInsets.all(AppDimens.space24),
+        padding: const EdgeInsets.fromLTRB(
+          AppDimens.space24,
+          AppDimens.space12,
+          AppDimens.space24,
+          AppDimens.space24,
+        ),
         child: SafeArea(
           top: false,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 12),
               Container(
-                width: 64,
-                height: 64,
+                width: 42,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: borderColor,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              Container(
+                width: 68,
+                height: 68,
                 decoration: const BoxDecoration(
                   color: AppColors.teal,
                   shape: BoxShape.circle,
@@ -112,7 +138,8 @@ class _CancellationSheetState extends State<CancellationSheet> {
               const SizedBox(height: 16),
               Text(
                 isAr ? 'تم إلغاء حجزك' : 'Booking Cancelled',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: titleColor)
+                    .copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
               Text(
@@ -137,15 +164,15 @@ class _CancellationSheetState extends State<CancellationSheet> {
     }
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppDimens.radiusBottomSheet),
+      decoration: BoxDecoration(
+        color: surfaceBg,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(24),
         ),
       ),
       padding: EdgeInsets.fromLTRB(
         AppDimens.space24,
-        AppDimens.space20,
+        AppDimens.space12,
         AppDimens.space24,
         AppDimens.space20 + bottomInset,
       ),
@@ -156,6 +183,17 @@ class _CancellationSheetState extends State<CancellationSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: borderColor,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
               MashwarSheetHeader(
                 title: isAr ? 'إلغاء الحجز' : 'Cancel Booking',
                 leadingIcon: Icons.event_busy_rounded,
@@ -182,7 +220,8 @@ class _CancellationSheetState extends State<CancellationSheet> {
 
               Text(
                 isAr ? 'ما سبب الإلغاء؟' : 'Why do you want to cancel?',
-                style: AppTypography.label(color: AppColors.navy),
+                style: AppTypography.label(color: titleColor)
+                    .copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -206,7 +245,7 @@ class _CancellationSheetState extends State<CancellationSheet> {
                 TextField(
                   key: const ValueKey('cancellation_custom_reason_input'),
                   controller: _customReasonController,
-                  style: AppTypography.body(),
+                  style: AppTypography.body(color: titleColor),
                   onChanged: (_) {
                     if (_customReasonError != null) {
                       setState(() => _customReasonError = null);
@@ -218,24 +257,27 @@ class _CancellationSheetState extends State<CancellationSheet> {
                         : 'Enter cancellation reason...',
                     errorText: _customReasonError,
                     filled: true,
-                    fillColor: AppColors.slateBg,
+                    fillColor: canvasBg,
                     isDense: true,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        AppDimens.radiusField,
-                      ),
-                      borderSide: const BorderSide(
-                        color: AppColors.slateBorder,
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: borderColor,
                         width: AppDimens.borderWidth,
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        AppDimens.radiusField,
-                      ),
-                      borderSide: const BorderSide(
-                        color: AppColors.slateBorder,
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: borderColor,
                         width: AppDimens.borderWidth,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(
+                        color: _saudiNavy,
+                        width: AppDimens.borderWidthFocused,
                       ),
                     ),
                   ),

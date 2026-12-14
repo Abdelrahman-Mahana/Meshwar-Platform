@@ -32,6 +32,15 @@ class SearchResultsScreen extends StatefulWidget {
 }
 
 class _SearchResultsScreenState extends State<SearchResultsScreen> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiGold = Color(0xFFF5A524);
+  static const Color _saudiBorderLight = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213A58);
+
   final bool _isOffline = false;
   final bool _hasError = false;
 
@@ -41,6 +50,15 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     final alerts = context.watch<AlertsProvider>();
     final results = rides.filteredRides;
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+    final hasActiveFilters = rides.filterAcceptsParcels ||
+        rides.filterLadiesOnly ||
+        rides.filterInstantBooking ||
+        rides.timeSlot != 'أي وقت';
 
     final hasCorridor =
         rides.fromCity.trim().isNotEmpty && rides.toCity.trim().isNotEmpty;
@@ -53,18 +71,32 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 : (isAr ? 'كل المسارات المتاحة' : 'All Available Routes')));
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-            size: 20,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: borderColor),
+              ),
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: titleColor,
+                size: 17,
+              ),
+            ),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +105,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
               routeTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.title().copyWith(fontSize: 17),
+              style: AppTypography.title(color: titleColor).copyWith(
+                fontSize: 17.5,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             Text(
               '${context.trDate(rides.date)} · ${rides.rideMode == RideMode.seats ? (isAr ? "${rides.seatsCount} ${rides.seatsCount == 1 ? "مقعد" : "مقاعد"}" : "${rides.seatsCount} ${rides.seatsCount == 1 ? "Seat" : "Seats"}") : (isAr ? "توصيل طرد" : "Parcel on Route")}',
@@ -84,17 +119,57 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.tune_rounded, color: AppColors.navy),
-            tooltip: isAr ? 'فلترة' : 'Filters',
-            onPressed: () {
-              showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (_) => const SearchFiltersSheet(),
-              );
-            },
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 10),
+            child: IconButton(
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              tooltip: isAr ? 'فلترة' : 'Filters',
+              icon: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: hasActiveFilters
+                          ? _saudiNavy
+                          : canvasBg,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: hasActiveFilters ? _saudiNavy : borderColor,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.tune_rounded,
+                      color: hasActiveFilters ? Colors.white : titleColor,
+                      size: 18,
+                    ),
+                  ),
+                  if (hasActiveFilters)
+                    PositionedDirectional(
+                      top: -2,
+                      end: -2,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: _saudiGold,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: surfaceBg, width: 1.5),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              onPressed: () {
+                showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (_) => const SearchFiltersSheet(),
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -111,7 +186,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   children: [
                     // Quick Filter Chips Bar
                     Container(
-                      color: Colors.white,
+                      color: surfaceBg,
                       padding: EdgeInsets.symmetric(
                         horizontal: hPad,
                         vertical: 10,
@@ -165,19 +240,22 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.slateBg,
-                                borderRadius: BorderRadius.circular(10),
+                                color: canvasBg,
+                                borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: AppColors.slateBorder,
+                                  color: borderColor,
                                   width: AppDimens.borderWidth,
                                 ),
                               ),
-                              child: Text(
-                                isAr
-                                    ? '${results.length} رحلة متاحة'
-                                    : '${results.length} trips found',
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  isAr
+                                      ? '${results.length} رحلة متاحة'
+                                      : '${results.length} trips found',
+                                  style: AppTypography.label(
+                                    color: titleColor,
+                                  ).copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ),
                             ),
@@ -185,20 +263,27 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                         ],
                       ),
                     ),
-                    const Divider(height: 1, color: AppColors.slateBorder),
+                    Divider(height: 1, color: borderColor),
 
                     // Corridor Map Preview when origin & destination are set
                     if (hasCorridor)
                       Padding(
-                        padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 6),
+                        padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 6),
                         child: Container(
-                          height: 136,
+                          height: 140,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: AppColors.slateBorder,
+                              color: borderColor,
                               width: AppDimens.borderWidth,
                             ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _saudiNavy.withValues(alpha: 0.05),
+                                blurRadius: 14,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
                           ),
                           child: Stack(
                             fit: StackFit.expand,
@@ -208,11 +293,11 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                                 activeFromCity: rides.fromCity,
                                 activeToCity: rides.toCity,
                                 showWaterLabels: false,
-                                borderRadius: 15,
+                                borderRadius: 19,
                               ),
                               PositionedDirectional(
-                                top: 8,
-                                start: 8,
+                                top: 10,
+                                start: 10,
                                 child: FutureBuilder<RouteDetails>(
                                   future: AppRepositories.instance.maps
                                       .getRouteDetails(
@@ -236,15 +321,14 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                                         : (isAr ? '$rem د' : '${rem}m');
                                     return Container(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 5,
+                                        horizontal: 11,
+                                        vertical: 6,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.96),
-                                        borderRadius: BorderRadius.circular(12),
+                                        color: surfaceBg.withValues(alpha: 0.96),
+                                        borderRadius: BorderRadius.circular(14),
                                         border: Border.all(
-                                          color: AppColors.slateBorder,
+                                          color: borderColor,
                                           width: AppDimens.borderWidth,
                                         ),
                                       ),
@@ -253,15 +337,21 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                                         children: [
                                           const Icon(
                                             Icons.alt_route_rounded,
-                                            color: AppColors.navy,
+                                            color: _saudiGold,
                                             size: 14,
                                           ),
                                           const SizedBox(width: 5),
-                                          Text(
-                                            '$distLabel · ~$timeStr',
-                                            style: AppTypography.label(
-                                              color: AppColors.navy,
-                                            ).copyWith(fontSize: 11),
+                                          FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              '$distLabel · ~$timeStr',
+                                              style: AppTypography.label(
+                                                color: titleColor,
+                                              ).copyWith(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -368,12 +458,20 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     final isOwnRide = currentUid != null &&
         currentUid.isNotEmpty &&
         ride.driverId?.trim() == currentUid;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return MashwarFadeSlideIn(
       duration: const Duration(milliseconds: 220),
       offsetY: 8,
       child: MashwarHoverCard(
-        borderColor: AppColors.slateBorder,
-        hoverBorderColor: AppColors.navy,
+        borderRadius: BorderRadius.circular(20),
+        backgroundColor: surfaceBg,
+        borderColor: borderColor,
+        hoverBorderColor: _saudiNavy,
         padding: const EdgeInsets.all(16),
         onTap: () {
           Navigator.of(context).push(
@@ -391,18 +489,23 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
+                          horizontal: 10,
+                          vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.navy,
-                          borderRadius:
-                              BorderRadius.circular(AppDimens.radiusSmall),
+                          color: _saudiNavy,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Text(
-                          ride.departureTime,
-                          style: AppTypography.label(color: Colors.white)
-                              .copyWith(fontSize: 12),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            ride.departureTime,
+                            style: AppTypography.label(color: Colors.white)
+                                .copyWith(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -411,8 +514,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           context.trRoute('${ride.fromCity} ← ${ride.toCity}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.body()
-                              .copyWith(fontWeight: FontWeight.w700),
+                          style: AppTypography.body(color: titleColor).copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ],
@@ -421,45 +525,53 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
+                    horizontal: 11,
+                    vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.slateBg,
-                    borderRadius: BorderRadius.circular(10),
+                    color: _saudiGold.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.slateBorder,
+                      color: _saudiGold.withValues(alpha: 0.4),
                       width: AppDimens.borderWidth,
                     ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        '${ride.pricePerSeat}',
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(fontSize: 17),
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        isAr ? 'ر.س' : 'SAR',
-                        style: AppTypography.label(color: AppColors.navy),
-                      ),
-                    ],
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          '${ride.pricePerSeat}',
+                          style: AppTypography.title(color: titleColor)
+                              .copyWith(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          isAr ? 'ر.س' : 'SAR',
+                          style: AppTypography.label(
+                            color: isDark ? _saudiGold : AppColors.goldDark,
+                          ).copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.slateBg,
-                borderRadius: BorderRadius.circular(12),
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: AppColors.slateBorder,
+                  color: borderColor,
                   width: AppDimens.borderWidth,
                 ),
               ),
@@ -475,9 +587,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 MashwarUserAvatar(
                   avatarUrl: null,
                   fullName: ride.driverName,
-                  size: 38,
-                  borderWidth: 1.0,
-                  borderColor: AppColors.slateBorder,
+                  size: 40,
+                  borderWidth: 1.5,
+                  borderColor: borderColor,
                   autoCommunityPortrait: true,
                 ),
                 const SizedBox(width: 10),
@@ -492,7 +604,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                               ride.driverName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.body()
+                              style: AppTypography.body(color: titleColor)
                                   .copyWith(fontWeight: FontWeight.w700),
                             ),
                           ),
@@ -511,12 +623,13 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           const Icon(
                             Icons.star_rounded,
                             size: 14,
-                            color: AppColors.gold,
+                            color: _saudiGold,
                           ),
                           const SizedBox(width: 2),
                           Text(
                             '${ride.driverRating}',
-                            style: AppTypography.label(color: AppColors.navy),
+                            style: AppTypography.label(color: titleColor)
+                                .copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(width: 5),
                           Flexible(
@@ -539,19 +652,19 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     visualDensity: VisualDensity.compact,
                     tooltip: isAr ? 'محادثة المسافر' : 'Chat Traveler',
                     icon: Container(
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: canvasBg,
                         border: Border.all(
-                          color: AppColors.slateBorder,
+                          color: borderColor,
                           width: AppDimens.borderWidth,
                         ),
-                        borderRadius: BorderRadius.circular(9),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.chat_bubble_outline_rounded,
                         size: 16,
-                        color: AppColors.navy,
+                        color: titleColor,
                       ),
                     ),
                     onPressed: () {
@@ -598,7 +711,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   ),
                 if (ride.acceptsParcels)
                   InkWell(
-                    borderRadius: BorderRadius.circular(AppDimens.radiusSmall),
+                    borderRadius: BorderRadius.circular(10),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -608,36 +721,41 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
+                        horizontal: 9,
+                        vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.slateBg,
-                        borderRadius:
-                            BorderRadius.circular(AppDimens.radiusSmall),
+                        color: canvasBg,
+                        borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: AppColors.slateBorder,
+                          color: borderColor,
                           width: AppDimens.borderWidth,
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.inventory_2_outlined,
                             size: 13,
-                            color: AppColors.navy,
+                            color: titleColor,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
-                            child: Text(
-                              isAr
-                                  ? 'يقبل توصيل طرود (${ride.parcelPrice} ر.س)'
-                                  : 'Parcels OK (${ride.parcelPrice} SAR)',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.label(color: AppColors.navy)
-                                  .copyWith(fontSize: 11),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                isAr
+                                    ? 'يقبل توصيل طرود (${ride.parcelPrice} ر.س)'
+                                    : 'Parcels OK (${ride.parcelPrice} SAR)',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.label(color: titleColor)
+                                    .copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ),
                         ],

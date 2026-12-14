@@ -50,7 +50,45 @@ class ActiveTripScreen extends StatefulWidget {
 }
 
 class _ActiveTripScreenState extends State<ActiveTripScreen> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiGold = Color(0xFFF5A524);
+  static const Color _saudiBorderLight = Color(0xFFDCE4EE);
+  static const Color _saudiBorderDark = Color(0xFF213A58);
+
   late TripTrackingPhase _phase;
+
+  Widget _buildRoundedBackButton(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 10),
+      child: IconButton(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        icon: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: canvasBg,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: borderColor),
+          ),
+          child: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: titleColor,
+            size: 17,
+          ),
+        ),
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -287,25 +325,31 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
     bool isAr,
   ) {
     final isDeclined = booking.status == BookingStatus.cancelled;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
+        ),
         title: Text(
           isDeclined
               ? (isAr ? 'الطلب مرفوض' : 'Request Declined')
               : (isAr ? 'بانتظار موافقة الكابتن' : 'Awaiting Approval'),
-          style: AppTypography.title(),
+          style: AppTypography.title(color: titleColor)
+              .copyWith(fontWeight: FontWeight.w800),
         ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: _buildRoundedBackButton(context),
       ),
       body: SafeArea(
         child: Center(
@@ -313,16 +357,25 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
             constraints: const BoxConstraints(maxWidth: 640),
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppDimens.space16),
-              child: Container(
-                key: const ValueKey('active_trip_approval_gate_card'),
-                padding: const EdgeInsets.all(AppDimens.space20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                  border: Border.all(
-                    color: isDeclined ? AppColors.danger : AppColors.slateBorder,
+              child: MashwarFadeSlideIn(
+                duration: const Duration(milliseconds: 240),
+                child: Container(
+                  key: const ValueKey('active_trip_approval_gate_card'),
+                  padding: const EdgeInsets.all(AppDimens.space20),
+                  decoration: BoxDecoration(
+                    color: surfaceBg,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isDeclined ? AppColors.danger : borderColor,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _saudiNavy.withValues(alpha: 0.05),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
                   ),
-                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -405,6 +458,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                 ),
               ),
             ),
+            ),
           ),
         ),
       ),
@@ -412,12 +466,24 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
   }
 
   Widget _buildDriverIdentityCard(RideModel ride, bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-        border: Border.all(color: AppColors.slateBorder),
+        color: surfaceBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: _saudiNavy.withValues(alpha: 0.04),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -427,7 +493,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
             fullName: ride.driverName,
             size: 48,
             borderWidth: 1.5,
-            borderColor: AppColors.slateBorder,
+            borderColor: borderColor,
             autoCommunityPortrait: true,
             showVerifiedBadge: ride.isVerified,
           ),
@@ -443,19 +509,22 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                         ride.driverName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.body(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w700),
+                        style: AppTypography.body(color: titleColor)
+                            .copyWith(fontWeight: FontWeight.w800),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 7,
-                        vertical: 2,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.goldSurface,
-                        borderRadius: BorderRadius.circular(8),
+                        color: _saudiGold.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: _saudiGold.withValues(alpha: 0.35),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -463,14 +532,14 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                           const Icon(
                             Icons.star_rounded,
                             size: 13,
-                            color: AppColors.goldDark,
+                            color: _saudiGold,
                           ),
                           const SizedBox(width: 2),
                           Text(
                             ride.driverRating.toStringAsFixed(1),
-                            style: AppTypography.label(color: AppColors.navy)
+                            style: AppTypography.label(color: titleColor)
                                 .copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w800,
                               fontSize: 11,
                             ),
                           ),
@@ -492,7 +561,18 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
           IconButton(
             key: const ValueKey('active_trip_quick_call_btn'),
             tooltip: isAr ? 'اتصل بالسائق' : 'Call Driver',
-            icon: const Icon(Icons.phone_in_talk_rounded, color: AppColors.teal),
+            icon: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.tealSurface,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.phone_in_talk_rounded,
+                color: AppColors.teal,
+                size: 20,
+              ),
+            ),
             onPressed: () => _callDriver(context, ride, isAr),
           ),
         ],
@@ -501,27 +581,35 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
   }
 
   Widget _buildGoogleMapsButton(BuildContext context, RideModel ride, bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton.icon(
         key: const ValueKey('active_trip_open_gmaps_btn'),
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.navy,
-          backgroundColor: Colors.white,
-          side: const BorderSide(color: AppColors.slateBorder),
-          minimumSize: const Size(double.infinity, AppDimens.secondaryButtonHeight),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          foregroundColor: titleColor,
+          backgroundColor: surfaceBg,
+          side: BorderSide(color: borderColor, width: 1.2),
+          minimumSize: const Size(double.infinity, AppDimens.minTouchTarget),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+            borderRadius: BorderRadius.circular(16),
           ),
         ),
         onPressed: () => _openGoogleMapsNavigation(context, ride, isAr),
         icon: const Icon(Icons.map_outlined, size: 18, color: AppColors.teal),
-        label: Text(
-          isAr ? 'تكبير خريطة الملاحة داخل التطبيق' : 'Open Live Map In-App',
-          style: AppTypography.button(color: AppColors.navy).copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            isAr ? 'تكبير خريطة الملاحة داخل التطبيق' : 'Open Live Map In-App',
+            style: AppTypography.button(color: titleColor).copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),
@@ -530,23 +618,29 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
 
   // Phase 1: قبل الرحلة
   Widget _buildPreTripView(BuildContext context, RideModel ride, bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
+        ),
         title: Text(
           isAr ? 'الحجز وتفاصيل الرحلة' : 'Booking & Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: titleColor)
+              .copyWith(fontWeight: FontWeight.w800),
         ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: _buildRoundedBackButton(context),
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 12),
@@ -554,10 +648,13 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
               key: const ValueKey('active_trip_live_tab_btn'),
               onPressed: () =>
                   setState(() => _phase = TripTrackingPhase.inTransit),
-              child: Text(
-                isAr ? 'التتبع المباشر' : 'Live Map',
-                style: AppTypography.label(color: AppColors.teal)
-                    .copyWith(fontWeight: FontWeight.w800, fontSize: 13),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  isAr ? 'التتبع المباشر' : 'Live Map',
+                  style: AppTypography.label(color: AppColors.teal)
+                      .copyWith(fontWeight: FontWeight.w800, fontSize: 13),
+                ),
               ),
             ),
           ),
@@ -603,9 +700,16 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [AppColors.navy, Color(0xFF173D61)],
+                          colors: [_saudiNavy, Color(0xFF173D61)],
                         ),
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _saudiNavy.withValues(alpha: 0.16),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: Row(
                         children: [
@@ -659,18 +763,25 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                        border: Border.all(color: AppColors.slateBorder),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: borderColor),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _saudiNavy.withValues(alpha: 0.04),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: Column(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppColors.slateBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.slateBorder),
+                              color: canvasBg,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: borderColor),
                             ),
                             child: MashwarRouteTimeline(
                               from: ride.pickupPoint.isNotEmpty
@@ -697,9 +808,16 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                        border: Border.all(color: AppColors.slateBorder),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: borderColor),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _saudiNavy.withValues(alpha: 0.04),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: MashwarEmbeddedGoogleMap(
                         key: const ValueKey('active_trip_pretrip_embedded_gmap'),
@@ -715,7 +833,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                         enableGps: true,
                         navigationMode: true,
                         height: 260,
-                        borderRadius: 12,
+                        borderRadius: 14,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -817,23 +935,29 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
 
   // Phase 2: أثناء الرحلة
   Widget _buildInTransitView(BuildContext context, RideModel ride, bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
+        ),
         title: Text(
           isAr ? 'رحلتك الآن' : 'Your Ride Now',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: titleColor)
+              .copyWith(fontWeight: FontWeight.w800),
         ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: _buildRoundedBackButton(context),
       ),
       body: SafeArea(
         child: Center(
@@ -844,154 +968,179 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                 horizontal: AppDimens.space16,
                 vertical: AppDimens.space12,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  RideRouteMapView(
-                    ride: ride,
-                    enableGps: true,
-                    navigationMode: true,
-                  ),
-                  const SizedBox(height: 12),
-
-                  // 1-Tap Google Maps Navigation Button
-                  _buildGoogleMapsButton(context, ride, isAr),
-                  const SizedBox(height: 12),
-
-                  // Driver Card with MashwarUserAvatar
-                  _buildDriverIdentityCard(ride, isAr),
-                  const SizedBox(height: 12),
-
-                  // ETA & Distance Card
-                  Container(
-                    padding: const EdgeInsets.all(AppDimens.space16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                      border: Border.all(color: AppColors.slateBorder),
+              child: MashwarFadeSlideIn(
+                duration: const Duration(milliseconds: 240),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RideRouteMapView(
+                      ride: ride,
+                      enableGps: true,
+                      navigationMode: true,
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                isAr
-                                    ? 'الوقت المتوقع للوصول'
-                                    : 'Estimated Arrival',
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.label(
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                isAr ? '8:45 ص' : '8:45 AM',
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.title(
-                                  color: AppColors.teal,
-                                ),
-                              ),
-                            ],
+                    const SizedBox(height: 12),
+
+                    // 1-Tap Google Maps Navigation Button
+                    _buildGoogleMapsButton(context, ride, isAr),
+                    const SizedBox(height: 12),
+
+                    // Driver Card with MashwarUserAvatar
+                    _buildDriverIdentityCard(ride, isAr),
+                    const SizedBox(height: 12),
+
+                    // ETA & Distance Card
+                    Container(
+                      padding: const EdgeInsets.all(AppDimens.space16),
+                      decoration: BoxDecoration(
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: borderColor),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _saudiNavy.withValues(alpha: 0.04),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
                           ),
-                        ),
-                        Container(
-                          width: 1,
-                          height: 32,
-                          margin: const EdgeInsets.symmetric(horizontal: 8),
-                          color: AppColors.slateBorder,
-                        ),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                isAr ? 'المسافة المتبقية' : 'Distance Remaining',
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.label(
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                isAr ? '42 كم' : '42 km',
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.title(
-                                  color: AppColors.navy,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Emergency SOS Strip
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.dangerBg,
-                      borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                      border: Border.all(
-                        color: AppColors.danger.withValues(alpha: 0.35),
+                        ],
                       ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.shield_outlined,
-                          color: AppColors.danger,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            isAr
-                                ? 'طوارئ: مشاركة خط السير المباشر أو طلب نجدة 911'
-                                : 'Emergency SOS: Share live route or call 911',
-                            style: AppTypography.label(color: AppColors.navy),
-                          ),
-                        ),
-                        TextButton(
-                          key: const ValueKey('active_trip_sos_btn'),
-                          onPressed: () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: Colors.white,
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(
-                                    AppDimens.radiusBottomSheet,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              children: [
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    isAr
+                                        ? 'الوقت المتوقع للوصول'
+                                        : 'Estimated Arrival',
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.label(
+                                      color: AppColors.textSecondary,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              builder: (_) => const EmergencySosSheet(),
-                            );
-                          },
-                          child: Text(
-                            isAr ? 'SOS طوارئ' : 'SOS',
-                            style: AppTypography.label(color: AppColors.danger)
-                                .copyWith(fontWeight: FontWeight.w800),
+                                const SizedBox(height: 4),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    isAr ? '8:45 ص' : '8:45 AM',
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.title(
+                                      color: AppColors.teal,
+                                    ).copyWith(fontWeight: FontWeight.w800),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                          Container(
+                            width: 1,
+                            height: 32,
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            color: borderColor,
+                          ),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    isAr
+                                        ? 'المسافة المتبقية'
+                                        : 'Distance Remaining',
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.label(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    isAr ? '42 كم' : '42 km',
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.title(
+                                      color: titleColor,
+                                    ).copyWith(fontWeight: FontWeight.w800),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
+                    const SizedBox(height: 12),
+
+                    // Emergency SOS Strip
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.dangerBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: AppColors.danger.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.shield_outlined,
+                            color: AppColors.danger,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              isAr
+                                  ? 'طوارئ: مشاركة خط السير المباشر أو طلب نجدة 911'
+                                  : 'Emergency SOS: Share live route or call 911',
+                              style: AppTypography.label(color: _saudiNavy),
+                            ),
+                          ),
+                          TextButton(
+                            key: const ValueKey('active_trip_sos_btn'),
+                            onPressed: () {
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.white,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(24),
+                                  ),
+                                ),
+                                builder: (_) => const EmergencySosSheet(),
+                              );
+                            },
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                isAr ? 'SOS طوارئ' : 'SOS',
+                                style:
+                                    AppTypography.label(color: AppColors.danger)
+                                        .copyWith(fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
 
                   MashwarCommunicationBar(
                     chatLabel: isAr ? 'محادثة شات' : 'Chat',
@@ -1042,6 +1191,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                   const SizedBox(height: 16),
                 ],
               ),
+              ),
             ),
           ),
         ),
@@ -1051,23 +1201,29 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
 
   // Phase 3: الرحلة اكتملت
   Widget _buildCompletedView(BuildContext context, RideModel ride, bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+    final borderColor = isDark ? _saudiBorderDark : _saudiBorderLight;
+    final titleColor = isDark ? Colors.white : _saudiNavy;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
+        ),
         title: Text(
           isAr ? 'ملخص الرحلة المكتملة' : 'Completed Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: titleColor)
+              .copyWith(fontWeight: FontWeight.w800),
         ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: _buildRoundedBackButton(context),
       ),
       body: SafeArea(
         child: LayoutBuilder(
@@ -1122,11 +1278,16 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(AppDimens.space16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(
-                              AppDimens.radiusCard,
-                            ),
-                            border: Border.all(color: AppColors.slateBorder),
+                            color: surfaceBg,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: borderColor),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _saudiNavy.withValues(alpha: 0.04),
+                                blurRadius: 14,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
                           ),
                           child: Column(
                             children: [
