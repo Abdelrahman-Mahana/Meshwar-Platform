@@ -217,36 +217,82 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: Text(
-            '#${item.shortRef} · ${item.fullName}',
-            style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
+          title: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: _statusColor(item.status).withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.mark_email_read_outlined,
+                  size: 18,
+                  color: _statusColor(item.status),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      item.fullName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: t.textPrimary,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                      ),
+                    ),
+                    Text(
+                      '#${item.shortRef} · ${_statusLabel(item.status, isAr)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _statusColor(item.status),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          content: SizedBox(
-            width: 540,
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 540),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _kv(
+                    t,
                     isAr ? 'الجهة / الصندوق' : 'Organization',
                     item.organization,
                   ),
-                  _kv(isAr ? 'البريد الإلكتروني' : 'Email', item.email),
+                  _kv(t, isAr ? 'البريد الإلكتروني' : 'Email', item.email),
                   _kv(
+                    t,
                     isAr ? 'الهاتف / واتساب' : 'Phone',
                     item.phone.isEmpty ? '—' : item.phone,
                   ),
-                  _kv(isAr ? 'نوع الطلب' : 'Inquiry Type', item.inquiryType),
+                  _kv(t, isAr ? 'نوع الطلب' : 'Inquiry Type', item.inquiryType),
                   _kv(
+                    t,
                     isAr ? 'المصدر / اللغة' : 'Source / Lang',
                     '${item.source} (${item.lang.toUpperCase()})',
                   ),
                   _kv(
+                    t,
                     isAr ? 'رابط الصفحة' : 'Page URL',
                     item.pageUrl.trim().isEmpty ? '—' : item.pageUrl,
                   ),
-                  _kv(isAr ? 'وقت الإرسال' : 'Submitted', item.createdAtIso),
+                  _kv(t, isAr ? 'وقت الإرسال' : 'Submitted', item.createdAtIso),
                   const SizedBox(height: 8),
                   // Read-Only Visitor Original Message Box
                   Container(
@@ -363,13 +409,16 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                   TextField(
                     controller: noteCtrl,
                     maxLines: 3,
+                    style: TextStyle(color: t.textPrimary, fontSize: 13),
                     decoration: InputDecoration(
                       labelText: isAr
-                          ? 'ملاحظات المتابعة الإدارية (adminNotes)'
-                          : 'Admin Follow-up Notes (adminNotes)',
+                          ? 'ملاحظات المتابعة الإدارية'
+                          : 'Admin Follow-up Notes',
                       hintText: isAr
                           ? 'تُحفظ بشكل مستقل دون المساس برسالة الزائر...'
                           : 'Stored separately without modifying visitor message...',
+                      filled: true,
+                      fillColor: t.surfaceAlt,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -379,6 +428,8 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
               ),
             ),
           ),
+          actionsOverflowButtonSpacing: 8,
+          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
           actions: [
             TextButton.icon(
               style: TextButton.styleFrom(foregroundColor: AppColors.coral),
@@ -440,26 +491,34 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
     });
   }
 
-  Widget _kv(String label, String value) {
+  Widget _kv(AdminThemeTokens t, String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 128,
+            width: 112,
             child: Text(
               label,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: t.textSecondary,
                 fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
+          const SizedBox(width: 8),
           Expanded(
             child: SelectableText(
               value,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+              style: TextStyle(
+                color: t.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+              ),
             ),
           ),
         ],
@@ -487,6 +546,8 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
 
     final contactedCount =
         admin.inquiries.where((inq) => inq.status == 'contacted').length;
+    final archivedCount =
+        admin.inquiries.where((inq) => inq.status == 'archived').length;
 
     return AdminPageBody(
       child: Column(
@@ -666,49 +727,86 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 280,
-                      child: TextField(
-                        controller: _searchCtrl,
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          prefixIcon:
-                              const Icon(Icons.search_rounded, size: 18),
-                          hintText: isAr
-                              ? 'ابحث بالاسم، البريد، الجهة أو #REF'
-                              : 'Search name, email, org or #REF',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isNarrow = constraints.maxWidth < 600;
+                    final searchField = TextField(
+                      controller: _searchCtrl,
+                      style: TextStyle(color: t.textPrimary, fontSize: 13),
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        filled: true,
+                        fillColor: t.surfaceAlt,
+                        prefixIcon:
+                            Icon(Icons.search_rounded, size: 18, color: t.accentPrimary),
+                        suffixIcon: _searchCtrl.text.isNotEmpty
+                            ? IconButton(
+                                tooltip: isAr ? 'مسح البحث' : 'Clear search',
+                                icon: const Icon(Icons.close_rounded, size: 16),
+                                onPressed: () {
+                                  _searchCtrl.clear();
+                                  setState(() {});
+                                },
+                              )
+                            : null,
+                        hintText: isAr
+                            ? 'ابحث بالاسم، البريد، الجهة أو #REF'
+                            : 'Search name, email, org or #REF',
+                        hintStyle: TextStyle(color: t.textSecondary, fontSize: 12.5),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: t.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: t.border),
                         ),
                       ),
-                    ),
-                    Wrap(
+                    );
+                    final filterChips = Wrap(
                       spacing: 6,
                       runSpacing: 6,
                       children: [
                         for (final st in [
-                          {'k': 'all', 'ar': 'الكل', 'en': 'All'},
-                          {'k': 'new', 'ar': 'جديد', 'en': 'New'},
-                          {'k': 'contacted', 'ar': 'تم التواصل', 'en': 'Contacted'},
-                          {'k': 'archived', 'ar': 'مؤرشف', 'en': 'Archived'},
+                          ('all', 'الكل (${admin.inquiries.length})', 'All (${admin.inquiries.length})'),
+                          ('new', 'جديد (${admin.newInquiriesCount})', 'New (${admin.newInquiriesCount})'),
+                          ('contacted', 'تم التواصل ($contactedCount)', 'Contacted ($contactedCount)'),
+                          ('archived', 'مؤرشف ($archivedCount)', 'Archived ($archivedCount)'),
                         ])
                           ChoiceChip(
-                            label: Text(isAr ? st['ar']! : st['en']!),
-                            selected: _statusFilter == st['k'],
+                            label: Text(
+                              isAr ? st.$2 : st.$3,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                            selected: _statusFilter == st.$1,
                             onSelected: (_) =>
-                                setState(() => _statusFilter = st['k']!),
+                                setState(() => _statusFilter = st.$1),
                           ),
                       ],
-                    ),
-                  ],
+                    );
+
+                    if (isNarrow) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          searchField,
+                          const SizedBox(height: 10),
+                          filterChips,
+                        ],
+                      );
+                    }
+                    return Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        SizedBox(width: 300, child: searchField),
+                        filterChips,
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 12),
                 AdminAdaptiveDataView<AdminInvestorInquiry>(
@@ -897,15 +995,19 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                         children: [
                           Row(
                             children: [
-                              Text(
-                                '#${item.shortRef}',
-                                style: TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontWeight: FontWeight.w800,
-                                  color: t.textPrimary,
+                              Expanded(
+                                child: Text(
+                                  '#${item.shortRef}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontWeight: FontWeight.w800,
+                                    color: t.textPrimary,
+                                  ),
                                 ),
                               ),
-                              const Spacer(),
+                              const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
@@ -929,6 +1031,8 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                           const SizedBox(height: 6),
                           Text(
                             '${item.fullName} · ${item.organization}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: t.textPrimary,
                               fontWeight: FontWeight.w700,
@@ -939,6 +1043,8 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                           Text(
                             item.email +
                                 (item.phone.isEmpty ? '' : ' · ${item.phone}'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: t.accentTeal,
                               fontWeight: FontWeight.w600,
