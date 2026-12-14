@@ -1926,10 +1926,10 @@ class _MainNavShellState extends State<MainNavShell> {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? _navActiveTeal : Colors.white,
+          color: selected ? _navActiveTeal : context.mwCard,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? _navActiveTeal : _navTopBorder,
+            color: selected ? _navActiveTeal : context.mwBorder,
           ),
         ),
         child: Row(
@@ -1943,7 +1943,11 @@ class _MainNavShellState extends State<MainNavShell> {
             const SizedBox(width: 6),
             Text(
               label,
-              style: AppTypography.label(color: selected ? AppColors.teal : context.mwTextSecondary).copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w600),
+              style: AppTypography.label(
+                color: selected ? Colors.white : context.mwTextSecondary,
+              ).copyWith(
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              ),
             ),
           ],
         ),
