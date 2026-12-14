@@ -7,6 +7,7 @@ import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/widgets/alert_banner.dart';
+import '../../core/widgets/mashwar_data_text.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_button.dart';
@@ -446,7 +447,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   size: 52,
                   borderWidth: 1.5,
                   borderColor: context.mwBorder,
-                  autoCommunityPortrait: true,
+                  autoCommunityPortrait: false,
                   showVerifiedBadge: liveRide.isVerified,
                 ),
                 const SizedBox(width: AppDimens.space12),
@@ -457,10 +458,10 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                       Row(
                         children: [
                           Flexible(
-                            child: Text(
+                            child: MashwarDataText(
                               liveRide.driverName,
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              alignEnd: false,
                               style: AppTypography.title(color: context.mwText).copyWith(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -488,7 +489,9 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                                 ),
                                 const SizedBox(width: 2),
                                 Text(
-                                  '${liveRide.driverRating}',
+                                  liveRide.driverRatingCount > 0
+                                      ? '${liveRide.driverRating} (${liveRide.driverRatingCount})'
+                                      : '${liveRide.driverRating}',
                                   style:  TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -502,10 +505,9 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      MashwarDataText(
                         liveRide.driverCar,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.bodySmall(
                           color: context.mwTextSecondary,
                         ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),

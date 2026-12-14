@@ -31,6 +31,10 @@ class RideModel {
   final bool isLadiesOnly;
   final bool isInstantBooking;
   final double driverRating;
+
+  /// How many completed trips the rating is based on. 0 means unknown, and
+  /// the card shows the score alone.
+  final int driverRatingCount;
   final String status;
 
   const RideModel({
@@ -59,6 +63,7 @@ class RideModel {
     this.isLadiesOnly = false,
     this.isInstantBooking = false,
     this.driverRating = 4.9,
+    this.driverRatingCount = 0,
     this.status = 'active',
   }) : totalSeats = totalSeats ?? (remainingSeats > 0 ? remainingSeats : 1);
 
@@ -274,6 +279,7 @@ class RideModel {
     bool? isLadiesOnly,
     bool? isInstantBooking,
     double? driverRating,
+    int? driverRatingCount,
     String? status,
   }) {
     return RideModel(
@@ -302,6 +308,7 @@ class RideModel {
       isLadiesOnly: isLadiesOnly ?? this.isLadiesOnly,
       isInstantBooking: isInstantBooking ?? this.isInstantBooking,
       driverRating: driverRating ?? this.driverRating,
+      driverRatingCount: driverRatingCount ?? this.driverRatingCount,
       status: status ?? this.status,
     );
   }
@@ -381,6 +388,7 @@ class RideModel {
       'isLadiesOnly': isLadiesOnly,
       'isInstantBooking': isInstantBooking,
       'driverRating': driverRating.clamp(0.0, 5.0),
+      'driverRatingCount': driverRatingCount < 0 ? 0 : driverRatingCount,
       'status': validStatus,
     };
   }
@@ -417,6 +425,7 @@ class RideModel {
       isLadiesOnly: json['isLadiesOnly'] as bool? ?? false,
       isInstantBooking: json['isInstantBooking'] as bool? ?? false,
       driverRating: (json['driverRating'] as num?)?.toDouble() ?? 4.9,
+      driverRatingCount: (json['driverRatingCount'] as num?)?.toInt() ?? 0,
       status: (json['status'] ?? 'active').toString(),
     );
   }

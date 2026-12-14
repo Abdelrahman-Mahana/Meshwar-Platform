@@ -10,6 +10,7 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_chip.dart';
 import '../../core/widgets/mashwar_user_avatar.dart';
+import '../../core/widgets/mashwar_data_text.dart';
 import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../data/models/board_ad_model.dart';
 import '../../data/models/ride_model.dart';
@@ -1154,18 +1155,16 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                MashwarDataText(
                                   fromCity,
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style:
                                       AppTypography.cardTitle(color: context.mwText),
                                 ),
                                 const SizedBox(height: 8),
-                                Text(
+                                MashwarDataText(
                                   toCity,
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style:
                                       AppTypography.cardTitle(color: context.mwText),
                                 ),
@@ -1175,10 +1174,17 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         ],
                       ),
                       const SizedBox(height: 5),
-                      Text(
-                        '${bidiIsolate(ride.pickupPoint)} · ${bidiIsolate(ride.dropoffPoint)}',
+                      MashwarDataText(
+                        ride.pickupPoint,
                         maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.cardBody(
+                          color: context.mwTextSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      MashwarDataText(
+                        ride.dropoffPoint,
+                        maxLines: 2,
                         style: AppTypography.cardBody(
                           color: context.mwTextSecondary,
                         ),
@@ -1378,10 +1384,10 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       Row(
                         children: [
                           Flexible(
-                            child: Text(
+                            child: MashwarDataText(
                               ride.driverName,
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              alignEnd: false,
                               style: AppTypography.rowTitle(color: context.mwText),
                             ),
                           ),
@@ -1407,12 +1413,21 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                             '${ride.driverRating}',
                             style: AppTypography.label(color: context.mwText),
                           ),
+                          if (ride.driverRatingCount > 0) ...[
+                            const SizedBox(width: 3),
+                            Text(
+                              '(${ride.driverRatingCount})',
+                              style: AppTypography.label(
+                                color: context.mwTextSecondary,
+                              ),
+                            ),
+                          ],
                           const SizedBox(width: 5),
                           Flexible(
-                            child: Text(
-                              '· ${bidiIsolate(ride.driverCar)}',
+                            child: MashwarDataText(
+                              ride.driverCar,
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              alignEnd: false,
                               style: AppTypography.bodySmall(color: context.mwTextSecondary),
                             ),
                           ),

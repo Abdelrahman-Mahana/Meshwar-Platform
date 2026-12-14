@@ -303,7 +303,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                       size: 44,
                                       borderWidth: 1.0,
                                       borderColor: context.mwBorder,
-                                      autoCommunityPortrait: true,
+                                      autoCommunityPortrait: false,
                                       showVerifiedBadge: widget.ride.isVerified,
                                     ),
                                     const SizedBox(width: 12),
