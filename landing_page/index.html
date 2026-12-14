@@ -3,47 +3,101 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مشوار السعودية | رحلات تشاركية، طرود فورية وتوريد مواقع في المملكة</title>
-  <meta name="description" content="مشوار السعودية — منصة موحّدة للرحلات التشاركية بين مدن المملكة، طرود المسار الفورية بكود استلام وتسليم ثنائي، وتوريد مواقع العمل ومشاريع رؤية 2030 عبر أعضاء موثّقين بالهوية الوطنية / الإقامة." />
-  <meta property="og:title" content="مشوار السعودية | MASHWAR Saudi Arabia" />
-  <meta property="og:description" content="مشوارك، طردك، وتوريد موقعك على نفس الطريق وبثقة كاملة عبر محاور المملكة العربية السعودية." />
+  <title>مشوار السعودية | رحلات تشاركية، توصيل طرود، وتوريد مواقع العمل</title>
+  <meta name="description" content="مشوار السعودية — منصة موحّدة قريباً في المملكة العربية السعودية تجمع الرحلات التشاركية بين المدن، وتوصيل الطرود الموثّق، وتوريد احتياجات مواقع العمل عبر شبكة أكثر ذكاءً." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0A2240" />
+  <link rel="canonical" href="https://mashwar-ksa.vercel.app/landing" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="مشوار السعودية | MASHWAR Saudi Arabia" />
+  <meta property="og:title" content="مشوار السعودية | مشوارك أسهل. توصيلك أسرع. وطريقك له قيمة." />
+  <meta property="og:description" content="منصة واحدة تجمع الرحلات التشاركية، وتوصيل الطرود، وتوريد احتياجات مواقع العمل عبر شبكة أكثر ذكاءً في المملكة العربية السعودية. انضم لقائمة انتظار الإطلاق." />
+  <meta property="og:url" content="https://mashwar-ksa.vercel.app/landing" />
   <meta property="og:locale" content="ar_SA" />
-  <meta property="og:image" content="./assets/mobile/app_home_v25.png" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:image" content="https://mashwar-ksa.vercel.app/landing/assets/mobile/app_home_v25.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="مشوار السعودية | MASHWAR Saudi Arabia" />
+  <meta name="twitter:description" content="منصة واحدة للرحلات التشاركية، وتوصيل الطرود، وتوريد مواقع العمل في المملكة العربية السعودية. انضم لقائمة انتظار الإطلاق." />
+  <meta name="twitter:image" content="https://mashwar-ksa.vercel.app/landing/assets/mobile/app_home_v25.png" />
+
   <link rel="icon" type="image/png" href="./assets/logos/favicon.png" />
+
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="./css/styles.css" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "MASHWAR Saudi Arabia",
+        "alternateName": "مشوار السعودية",
+        "url": "https://mashwar-ksa.vercel.app/landing",
+        "logo": "https://mashwar-ksa.vercel.app/landing/assets/logos/mashwar_logo_light_transparent.png",
+        "areaServed": {
+          "@type": "Country",
+          "name": "Saudi Arabia"
+        },
+        "description": "منصة سعودية موحّدة للرحلات التشاركية وتوصيل الطرود وتوريد احتياجات مواقع العمل."
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "MASHWAR Saudi Arabia (مشوار السعودية)",
+        "applicationCategory": "TravelApplication",
+        "operatingSystem": "iOS, Android, Web",
+        "url": "https://mashwar-ksa.vercel.app/landing",
+        "description": "منصة واحدة تجمع الرحلات التشاركية، وتوصيل الطرود، وتوريد احتياجات مواقع العمل عبر شبكة أكثر ذكاءً في المملكة العربية السعودية.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "SAR",
+          "availability": "https://schema.org/PreOrder"
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
+  <a href="#main-content" class="skip-link" data-i18n="skip_to_content">الانتقال إلى المحتوى الرئيسي</a>
+
+  <!-- Scroll Progress Bar -->
   <div class="scroll-progress" aria-hidden="true">
     <div id="scroll-progress-bar" class="scroll-progress__bar"></div>
   </div>
 
-  <!-- 1. Sticky Glassmorphic Header -->
+  <!-- Sticky Frosted Header -->
   <header id="site-header" class="site-header">
     <div class="container nav-wrap">
-      <a href="#hero" class="brand-link" aria-label="MASHWAR Home">
-        <img src="./assets/logos/mashwar_logo_light_transparent.png" alt="MASHWAR Saudi Arabia Logo" />
+      <a href="#hero" class="brand-link" aria-label="مشوار السعودية - الصفحة الرئيسية" data-i18n-aria="nav_brand_aria">
+        <img src="./assets/logos/mashwar_logo_light_transparent.png" alt="شعار مشوار السعودية" width="144" height="40" />
       </a>
 
-      <nav aria-label="Primary Navigation">
+      <nav class="nav-desktop" aria-label="التنقل الرئيسي" data-i18n-aria="nav_main_aria">
         <ul class="nav-links">
           <li><a href="#services" data-i18n="nav_services">الخدمات</a></li>
-          <li><a href="#corridors" data-i18n="nav_corridors">خريطة التوفير</a></li>
           <li><a href="#how-it-works" data-i18n="nav_how">كيف يعمل</a></li>
-          <li><a href="#safety" data-i18n="nav_safety">الأمان</a></li>
-          <li>
-            <a href="/track/" target="_blank" rel="noopener" class="nav-pill-teal" data-live-track-btn data-i18n="nav_track">تتبع طرد</a>
-          </li>
-          <li>
-            <a href="#investors" class="nav-pill-gold" data-i18n="nav_investors">للشركاء والمستثمرين</a>
-          </li>
+          <li><a href="#ksa-map" data-i18n="nav_map">محاور المملكة</a></li>
+          <li><a href="#showcase" data-i18n="nav_showcase">استعراض التطبيق</a></li>
+          <li><a href="#trust" data-i18n="nav_trust">الثقة والأمان</a></li>
+          <li><a href="#faq" data-i18n="nav_faq">الأسئلة الشائعة</a></li>
+          <li><a href="./partners.html" class="nav-link--subtle" data-i18n="nav_partners">للشركاء والأعمال</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <button id="lang-toggle-btn" class="lang-toggle" type="button" aria-label="Switch Language">
+        <button id="lang-toggle-btn" class="lang-toggle" type="button" aria-label="تغيير اللغة إلى الإنجليزية" data-i18n-aria="lang_toggle_aria">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
             <line x1="2" y1="12" x2="22" y2="12" />
@@ -52,10 +106,10 @@
           <span data-i18n="lang_btn">EN</span>
         </button>
 
-        <a href="/" target="_blank" rel="noopener" class="btn btn--gold btn--sm header-cta-desktop" data-live-web-btn data-i18n="nav_cta">افتح تطبيق مشوار</a>
+        <a href="#early-access" class="btn btn--gold btn--sm header-cta-desktop" data-i18n="nav_cta">انضم لقائمة الانتظار</a>
 
-        <button id="mobile-menu-open" class="mobile-menu-btn" type="button" aria-label="Open Navigation Menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <button id="mobile-menu-open" class="mobile-menu-btn" type="button" aria-label="فتح القائمة" aria-controls="mobile-drawer" aria-expanded="false" data-i18n-aria="mobile_open_aria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <line x1="3" y1="6" x2="21" y2="6" />
             <line x1="3" y1="12" x2="21" y2="12" />
             <line x1="3" y1="18" x2="21" y2="18" />
@@ -66,1197 +120,1325 @@
   </header>
 
   <!-- Mobile Navigation Drawer -->
-  <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true">
-    <div class="mobile-drawer__head">
-      <img src="./assets/logos/mashwar_logo_light_transparent.png" alt="MASHWAR" style="height:36px" />
-      <button id="mobile-menu-close" class="mobile-drawer__close" type="button" aria-label="Close Menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-      </button>
-    </div>
-    <div class="mobile-drawer__links">
-      <a href="#services" data-i18n="nav_services">الخدمات</a>
-      <a href="#corridors" data-i18n="nav_corridors">خريطة التوفير</a>
-      <a href="#how-it-works" data-i18n="nav_how">كيف يعمل</a>
-      <a href="#safety" data-i18n="nav_safety">الأمان</a>
-      <a href="/track/" target="_blank" rel="noopener" class="drawer-pill-teal" data-live-track-btn data-i18n="nav_track">تتبع طرد</a>
-      <a href="#investors" class="drawer-pill-gold" data-i18n="nav_investors">للشركاء والمستثمرين</a>
-    </div>
-    <div class="mobile-drawer__cta">
-      <a href="/" target="_blank" rel="noopener" class="btn btn--gold" style="width:100%" data-live-web-btn data-i18n="nav_cta">افتح تطبيق مشوار</a>
+  <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="قائمة التنقل" data-i18n-aria="mobile_drawer_aria">
+    <div class="mobile-drawer__backdrop" data-close-drawer></div>
+    <div class="mobile-drawer__panel">
+      <div class="mobile-drawer__head">
+        <a href="#hero" class="brand-link" aria-label="مشوار السعودية">
+          <img src="./assets/logos/mashwar_logo_light_transparent.png" alt="مشوار السعودية" width="128" height="36" />
+        </a>
+        <button id="mobile-menu-close" class="mobile-drawer__close" type="button" aria-label="إغلاق القائمة" data-i18n-aria="mobile_close_aria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <nav class="mobile-drawer__links" aria-label="روابط الجوال">
+        <a href="#services" data-i18n="nav_services">الخدمات</a>
+        <a href="#how-it-works" data-i18n="nav_how">كيف يعمل</a>
+        <a href="#ksa-map" data-i18n="nav_map">محاور المملكة</a>
+        <a href="#showcase" data-i18n="nav_showcase">استعراض التطبيق</a>
+        <a href="#trust" data-i18n="nav_trust">الثقة والأمان</a>
+        <a href="#faq" data-i18n="nav_faq">الأسئلة الشائعة</a>
+        <a href="./partners.html" data-i18n="nav_partners">للشركاء والأعمال</a>
+      </nav>
+      <div class="mobile-drawer__cta">
+        <a href="#early-access" class="btn btn--gold btn--full" data-i18n="hero_cta_primary">انضم لقائمة انتظار الإطلاق</a>
+      </div>
     </div>
   </div>
 
-  <main>
-    <!-- 2. Hero Section -->
+  <main id="main-content">
+    <!-- ============================================================ -->
+    <!-- 01. HERO SECTION                                             -->
+    <!-- ============================================================ -->
     <section id="hero" class="hero">
-      <div class="hero__skyline-bg" aria-hidden="true"></div>
-      <div class="hero__bg-orb hero__bg-orb--teal" aria-hidden="true"></div>
-      <div class="hero__bg-orb hero__bg-orb--gold" aria-hidden="true"></div>
-      <div class="hero__grid-bg" aria-hidden="true"></div>
+      <div class="hero__backdrop" aria-hidden="true">
+        <img src="./assets/ksa_skyline_hero.jpg" alt="" class="hero__skyline-img" fetchpriority="high" />
+        <div class="hero__scrim"></div>
+        <div class="hero__grid-pattern"></div>
+        <svg class="hero__routes-svg" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="heroGoldLine" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F5A524" stop-opacity="0.1" />
+              <stop offset="50%" stop-color="#F5A524" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#10B981" stop-opacity="0.65" />
+            </linearGradient>
+          </defs>
+          <path d="M90,620 Q420,410 760,460 T1360,190" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
+          <path class="hero__route-flow" d="M90,620 Q420,410 760,460 T1360,190" fill="none" stroke="url(#heroGoldLine)" stroke-width="2.5" />
+          <path d="M210,180 Q580,310 920,210 T1380,520" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.6" />
+          <path class="hero__route-flow hero__route-flow--alt" d="M210,180 Q580,310 920,210 T1380,520" fill="none" stroke="url(#heroGoldLine)" stroke-width="1.8" />
+        </svg>
+      </div>
 
-      <svg class="hero-corridor-svg" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="corGold" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.08" />
-            <stop offset="50%" stop-color="#FBBF24" stop-opacity="0.82" />
-            <stop offset="100%" stop-color="#14B8A6" stop-opacity="0.65" />
-          </linearGradient>
-          <linearGradient id="corTeal" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.72" />
-            <stop offset="100%" stop-color="#0F766E" stop-opacity="0.25" />
-          </linearGradient>
-        </defs>
-        <path d="M100,620 Q420,420 740,460 T1340,200" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2" />
-        <path class="corridor-flow" d="M100,620 Q420,420 740,460 T1340,200" fill="none" stroke="url(#corGold)" stroke-width="2.4" />
-        <path d="M220,170 Q580,290 880,190 T1360,520" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1.8" />
-        <path class="corridor-flow--slow" d="M220,170 Q580,290 880,190 T1360,520" fill="none" stroke="url(#corTeal)" stroke-width="2" />
-        <g fill="#FBBF24">
-          <circle cx="445" cy="485" r="4.5" />
-          <circle class="corridor-node-pulse" cx="445" cy="485" r="14" fill="none" stroke="#FBBF24" stroke-width="1.4" />
-          <circle cx="740" cy="460" r="5.5" />
-          <circle class="corridor-node-pulse" cx="740" cy="460" r="18" fill="none" stroke="#2DD4BF" stroke-width="1.4" />
-          <circle cx="1055" cy="310" r="4.5" />
-          <circle class="corridor-node-pulse" cx="1055" cy="310" r="14" fill="none" stroke="#FBBF24" stroke-width="1.4" />
-        </g>
-      </svg>
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <div class="launch-badge">
+            <span class="launch-badge__dot" aria-hidden="true"></span>
+            <span data-i18n="hero_badge">قريباً في المملكة العربية السعودية</span>
+          </div>
 
+          <h1 class="hero__title" data-i18n="hero_title">مشوارك أسهل. توصيلك أسرع. وطريقك له قيمة.</h1>
+
+          <p class="hero__subtitle" data-i18n="hero_subtitle">
+            منصة واحدة تجمع الرحلات التشاركية، وتوصيل الطرود، وتوريد احتياجات مواقع العمل عبر شبكة أكثر ذكاءً في المملكة العربية السعودية.
+          </p>
+
+          <div class="hero__actions">
+            <a href="#early-access" class="btn btn--gold btn--lg" data-i18n="hero_cta_primary">انضم لقائمة انتظار الإطلاق</a>
+            <a href="#how-it-works" class="btn btn--ghost-light btn--lg" data-i18n="hero_cta_secondary">اكتشف كيف يعمل مشوار</a>
+          </div>
+
+          <ul class="hero__highlights" aria-label="أبرز مزايا المرحلة التمهيدية">
+            <li class="hero__highlight-item">
+              <span class="hero__highlight-icon" aria-hidden="true">✓</span>
+              <span data-i18n="hero_pill_1">3 خدمات متكاملة في تطبيق واحد</span>
+            </li>
+            <li class="hero__highlight-item">
+              <span class="hero__highlight-icon" aria-hidden="true">✓</span>
+              <span data-i18n="hero_pill_2">مصمم لمدن ومحاور المملكة</span>
+            </li>
+            <li class="hero__highlight-item">
+              <span class="hero__highlight-icon" aria-hidden="true">✓</span>
+              <span data-i18n="hero_pill_3">تسجيل مجاني لأولوية الإطلاق</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero__visual">
+          <div class="hero-phone-stage">
+            <div class="hero-float-pill hero-float-pill--top">
+              <span class="hero-float-pill__dot hero-float-pill__dot--gold" aria-hidden="true"></span>
+              <span data-i18n="hero_float_1">رحلات تشاركية • الرياض ↔ الدمام</span>
+            </div>
+
+            <div class="phone-frame phone-frame--hero">
+              <div class="phone-frame__notch" aria-hidden="true"></div>
+              <img
+                src="./assets/mobile/app_home_v25.png"
+                alt="واجهة تطبيق مشوار السعودية الرئيسية"
+                class="phone-frame__screen"
+                width="320"
+                height="650"
+              />
+            </div>
+
+            <div class="hero-float-pill hero-float-pill--bottom">
+              <span class="hero-float-pill__dot hero-float-pill__dot--emerald" aria-hidden="true"></span>
+              <span data-i18n="hero_float_2">توصيل طرود موثّق • توريد مواقع العمل</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 02. PROBLEM WE SOLVE (3 Saudi Scenarios)                     -->
+    <!-- ============================================================ -->
+    <section id="problem" class="section section--soft">
       <div class="container">
-        <div class="hero__layout">
-          <div class="hero__copy">
-            <span class="eyebrow eyebrow--hero">
-              <span class="eyebrow__dot"></span>
-              <span data-i18n="hero_badge">مشوار السعودية v2.5.0 · 13 منطقة · 45 نقطة محورية · 18 محوراً · رؤية 2030</span>
-            </span>
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="problem_eyebrow">التحدي اليومي على طرق المملكة</span>
+          <h2 class="section-title" data-i18n="problem_title">لماذا نحتاج منصة أذكى للتنقل والتوصيل؟</h2>
+          <p class="section-subtitle" data-i18n="problem_subtitle">
+            كل يوم تقطع آلاف المركبات طرق المملكة الرئيسية بمقاعد ومساحات غير مستغلة، بينما يواجه الأفراد والمشاريع تحديات متكررة في السفر والشحن والتوريد.
+          </p>
+        </div>
 
-            <h1 class="hero__title">
-              <span data-i18n="hero_title_1">مشوارك، طردك، وتوريد موقعك</span><br />
-              <span class="highlight-gold" data-i18n="hero_title_2">على نفس الطريق في المملكة وبثقة كاملة.</span>
-            </h1>
-
-            <p class="hero__desc" data-i18n="hero_desc">
-              منصة سعودية متكاملة تربطك بمسافرين ومزوّدين موثّقين بالهوية الوطنية / الإقامة يتجهون عبر نفس مسارك اليومي بين الرياض وجدة والدمام والخبر ومكة والمدينة والجبيل — لتوفير حتى 70% من تكلفة التنقّل، وتوصيل مستنداتك أو مستلزمات مشاريع كافد والدرعية خلال وقت قياسي على خريطة مشوار المباشرة.
+        <div class="grid-3">
+          <article class="card problem-card reveal">
+            <div class="card-icon card-icon--navy" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14l4 4v4a2 2 0 0 1-2 2h-2" />
+                <circle cx="7" cy="17" r="2" />
+                <circle cx="17" cy="17" r="2" />
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="problem_1_title">مقاعد فارغة وتكاليف تنقل متزايدة</h3>
+            <p class="card-text" data-i18n="problem_1_desc">
+              يسافر الكثيرون بين المدن السعودية بمفردهم ويتحملون كامل تكلفة الوقود والرحلة، بينما يبحث ركاب آخرون على نفس المسار عن خيار مريح وواضح وموثوق.
             </p>
+          </article>
 
-            <div class="hero__cta-row">
-              <a href="/" target="_blank" rel="noopener" class="btn btn--gold btn--lg" data-live-web-btn>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="5 3 19 12 5 21 5 3" />
-                </svg>
-                <span data-i18n="hero_cta_primary">جرّب مشوار السعودية الآن</span>
-              </a>
-              <a href="#corridors" class="btn btn--glass btn--lg">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-                <span data-i18n="hero_cta_secondary">احسب توفيرك على الخريطة</span>
-              </a>
+          <article class="card problem-card reveal">
+            <div class="card-icon card-icon--gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
             </div>
+            <h3 class="card-title" data-i18n="problem_2_title">إرسال الطرود العاجلة يستغرق وقتاً طويلاً</h3>
+            <p class="card-text" data-i18n="problem_2_desc">
+              عندما تحتاج لإرسال مستندات أو أغراض شخصية أو قطع غيار إلى مدينة أخرى في نفس اليوم، غالباً ما تعيقك مواعيد الفروع التقليدية أو عدم وضوح وقت الوصول.
+            </p>
+          </article>
 
-            <div class="hero__trust-strip">
-              <div class="hero__trust-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-                <span data-i18n="hero_trust_1">توثيق الهوية الوطنية / الإقامة بلا تفعيل تلقائي</span>
-              </div>
-              <div class="hero__trust-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <span data-i18n="hero_trust_2">اتصال صوتي مباشر داخل التطبيق · HD</span>
-              </div>
-              <div class="hero__trust-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                <span data-i18n="hero_trust_3">كود سري ثنائي + تتبع عام (/track)</span>
-              </div>
+          <article class="card problem-card reveal">
+            <div class="card-icon card-icon--emerald" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+              </svg>
             </div>
-            <div id="live-platform-pulse" class="hero__trust-strip" hidden style="margin-top: 10px; font-size: 0.85rem; opacity: 0.9;"></div>
-          </div>
-
-          <div class="hero__visual">
-            <div class="phone-halo" aria-hidden="true"></div>
-
-            <div class="float-chip float-chip--top">
-              <div class="float-chip__icon float-chip__icon--teal">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-              </div>
-              <div>
-                <div class="float-chip__title" data-i18n="hero_chip_top_title">أعضاء موثّقون بالهوية الوطنية / الإقامة</div>
-                <div class="float-chip__sub" data-i18n="hero_chip_top_sub">مراجعة الهوية والمركبة قبل التفعيل</div>
-              </div>
-            </div>
-
-            <div class="hero-phone-stack">
-              <div class="phone-frame">
-                <div class="phone-frame__island" aria-hidden="true"></div>
-                <div class="phone-frame__screen">
-                  <img id="hero-phone-img" src="./assets/mobile/app_home_hero.png" alt="الشاشة الرئيسية لتطبيق مشوار السعودية v2.5.0" data-i18n-alt="hero_phone_alt" />
-                </div>
-              </div>
-
-              <div class="hero-phone-caption">
-                <span class="hero-phone-caption__badge">
-                  <span class="hero-phone-caption__dot" aria-hidden="true"></span>
-                  <span data-i18n="hero_phone_badge">تطبيق مشوار السعودية v2.5.0 · عربي و EN</span>
-                </span>
-                <span class="hero-phone-caption__text" data-i18n="hero_phone_caption">اتصال صوتي HD · محادثة فورية · تتبع حي</span>
-              </div>
-            </div>
-
-            <div class="float-chip float-chip--bottom">
-              <div class="float-chip__icon float-chip__icon--gold">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-              </div>
-              <div>
-                <div class="float-chip__title" data-i18n="hero_chip_bot_title">تسليم مؤمّن بكود سري</div>
-                <div class="float-chip__sub" data-i18n="hero_chip_bot_sub">مع صورة الفاتورة الفعلية عند التوريد</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4 Animated Platform Scale & Savings KPI Cards (v2.5.0) -->
-        <div class="proof-strip reveal reveal-stagger">
-          <div class="proof-card">
-            <div class="proof-card__kpi-row">
-              <span class="proof-card__kpi num" data-count-to="13">13</span>
-              <span class="proof-card__kpi-unit" data-i18n="proof_1_unit">منطقة سعودية</span>
-            </div>
-            <div class="proof-card__label" data-i18n="proof_1_lbl">تغطية وطنية متكاملة تشمل الرياض ومكة والمدينة والمنطقة الشرقية والقصيم وعسير وتبوك</div>
-          </div>
-          <div class="proof-card">
-            <div class="proof-card__kpi-row">
-              <span class="proof-card__kpi num" data-count-to="45">45</span>
-              <span class="proof-card__kpi-unit" data-i18n="proof_2_unit">نقطة محورية (Geo-Hubs)</span>
-            </div>
-            <div class="proof-card__label" data-i18n="proof_2_lbl">نقاط تجمع واستلام معتمدة في كافد والدرعية وجدة والدمام والخبر والجبيل والصناعية الثانية</div>
-          </div>
-          <div class="proof-card">
-            <div class="proof-card__kpi-row">
-              <span class="proof-card__kpi num" data-count-to="18">18</span>
-              <span class="proof-card__kpi-unit" data-i18n="proof_3_unit">محوراً نشطاً</span>
-            </div>
-            <div class="proof-card__label" data-i18n="proof_3_lbl">محاور يومية بين مدن المملكة ومشاريع رؤية 2030 للرحلات والطرود وتوريد المواقع</div>
-          </div>
-          <div class="proof-card">
-            <div class="proof-card__kpi-row">
-              <span class="proof-card__kpi num" data-count-to="70" data-count-suffix="%">70%</span>
-              <span class="proof-card__kpi-unit" data-i18n="proof_4_unit">توفير على المسار</span>
-            </div>
-            <div class="proof-card__label" data-i18n="proof_4_lbl">توفير حتى 70% مقارنة بالتنقل الفردي مع 0 ر.س رسوم لنشر الطلب ومقارنة العروض</div>
-          </div>
+            <h3 class="card-title" data-i18n="problem_3_title">توقف مواقع العمل بانتظار التوريدات</h3>
+            <p class="card-text" data-i18n="problem_3_desc">
+              تتأثر فرق الصيانة والمقاولات والمشاريع عندما ينقصها صنف أو أداة في الموقع وتضطر لتنسيق عشوائي عبر الاتصالات والرسائل دون تتبع واضح أو توثيق للتسليم.
+            </p>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- 3. Flagship Interactive Live MASHWAR Map + Saudi Arabia Route Savings & Driver Earnings Calculator -->
-    <section id="corridors" class="section section--canvas">
+    <!-- ============================================================ -->
+    <!-- 03. THREE INTEGRATED SERVICES                                -->
+    <!-- ============================================================ -->
+    <section id="services" class="section">
       <div class="container">
-        <div class="section-header reveal">
-          <span class="eyebrow"><span class="eyebrow__dot"></span><span data-i18n="cor_eyebrow">خريطة مشوار المباشرة وحاسبة التوفير بالريال السعودي</span></span>
-          <h2 class="section-title" data-i18n="cor_title">اختر مسارك في المملكة واحسب توفيرك الشهري أو دخلك الإضافي</h2>
-          <p class="section-subtitle" data-i18n="cor_sub">تصفّح المحاور الأكثر حيوية في السعودية على خريطة مشوار المباشرة، وبدّل بين وضع الراكب أو المقاول ووضع السائق أو المندوب لمعرفة الأثر المالي الشهري والسنوي بالريال السعودي (ر.س) بدقة.</p>
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="services_eyebrow">ثلاث خدمات في منظومة واحدة</span>
+          <h2 class="section-title" data-i18n="services_title">حلول مترابطة تخدم الطريق من بدايته لنهايته</h2>
+          <p class="section-subtitle" data-i18n="services_subtitle">
+            يجمع مشوار السعودية بين التنقل التشاركي وتوصيل الطرود وتوريد مواقع العمل ضمن تجربة رقمية موحّدة ومصممة للوضوح والاعتمادية.
+          </p>
         </div>
 
-        <div class="corridor-shell reveal">
-          <!-- Corridor Selector Strip -->
-          <div class="corridor-bar">
-            <div class="corridor-tabs" role="tablist" aria-label="Saudi Arabia Corridors">
-              <button class="corridor-tab is-active" type="button" data-corridor="riyadh_dammam" data-cor-ar="الرياض ↔ الدمام" data-cor-en="Riyadh ↔ Dammam">الرياض ↔ الدمام</button>
-              <button class="corridor-tab" type="button" data-corridor="jeddah_makkah" data-cor-ar="جدة ↔ مكة" data-cor-en="Jeddah ↔ Makkah">جدة ↔ مكة</button>
-              <button class="corridor-tab" type="button" data-corridor="riyadh_jeddah" data-cor-ar="الرياض ↔ جدة" data-cor-en="Riyadh ↔ Jeddah">الرياض ↔ جدة</button>
-              <button class="corridor-tab" type="button" data-corridor="dammam_jubail" data-cor-ar="الدمام ↔ الجبيل الصناعية" data-cor-en="Dammam ↔ Jubail Industrial">الدمام ↔ الجبيل الصناعية</button>
-              <button class="corridor-tab" type="button" data-corridor="riyadh_ind_kafd" data-cor-ar="الصناعية ↔ كافد/الدرعية" data-cor-en="Riyadh Ind. ↔ KAFD/Diriyah">الصناعية ↔ كافد/الدرعية</button>
-            </div>
-          </div>
-
-          <div class="corridor-grid">
-            <!-- Live MASHWAR Map Column -->
-            <div class="map-column">
-              <div class="map-toolbar">
-                <div class="map-style-group" role="group" aria-label="MASHWAR Map Style">
-                  <span class="map-toolbar__label" data-i18n="map_theme_label">نمط الخريطة:</span>
-                  <button class="map-chip is-active" type="button" data-map-style="standard" data-i18n="map_style_standard">قياسي</button>
-                  <button class="map-chip" type="button" data-map-style="light" data-i18n="map_style_light">مشوار الفاتح</button>
-                  <button class="map-chip" type="button" data-map-style="satellite" data-i18n="map_style_satellite">قمر صناعي</button>
-                  <button class="map-chip" type="button" data-map-style="night" data-i18n="map_style_night">ليلي</button>
-                </div>
-                <div class="map-mode-group" role="group" aria-label="Service Mode">
-                  <button class="map-mode-pill is-active" type="button" data-cor-mode="trip" data-i18n="cor_mode_trip">رحلة تشاركية</button>
-                  <button class="map-mode-pill" type="button" data-cor-mode="parcel" data-i18n="cor_mode_parcel">طرد على الطريق</button>
-                  <button class="map-mode-pill" type="button" data-cor-mode="supply" data-i18n="cor_mode_supply">توريد موقع</button>
-                </div>
-              </div>
-
-              <div class="map-viewport">
-                <iframe
-                  id="corridor-live-map"
-                  title="MASHWAR Live Saudi Arabia Corridor Map"
-                  allow="geolocation; fullscreen"
-                  loading="lazy"
-                ></iframe>
-              </div>
-
-              <div class="corridor-route-strip">
-                <div class="route-point">
-                  <span class="route-point__tag" data-i18n="cor_origin_tag">نقطة الانطلاق</span>
-                  <strong id="cor-origin-name" class="route-point__name">الرياض (كافد / العليا)</strong>
-                </div>
-                <div class="route-line">
-                  <span id="cor-dist-badge" class="route-line__badge num">395 كم · ~225 دقيقة</span>
-                </div>
-                <div class="route-point">
-                  <span class="route-point__tag" data-i18n="cor_dest_tag">الوجهة</span>
-                  <strong id="cor-dest-name" class="route-point__name">الدمام والخبر (المنطقة الشرقية)</strong>
-                </div>
-              </div>
-            </div>
-
-            <!-- Interactive Savings / Earnings Calculator Column -->
-            <div class="calc-column">
-              <div class="role-toggle" role="tablist" aria-label="Calculator Role">
-                <button class="role-toggle__btn is-active" type="button" data-calc-role="rider" data-i18n="calc_role_rider">للراكب / المقاول — وفّر شهرياً</button>
-                <button class="role-toggle__btn" type="button" data-calc-role="driver" data-i18n="calc_role_driver">للسائق / المندوب — اربح على طريقك</button>
-              </div>
-
-              <div class="calc-slider-box">
-                <div class="calc-slider-box__head">
-                  <label for="calc-trips-slider" data-i18n="calc_slider_label">عدد الرحلات أو الطلبات شهرياً</label>
-                  <div class="calc-slider-badge">
-                    <span id="calc-trips-val" class="num">16</span>
-                    <span data-i18n="calc_trips_unit">رحلة / شهر</span>
-                  </div>
-                </div>
-                <input id="calc-trips-slider" class="calc-range" type="range" min="1" max="22" value="16" />
-                <div class="calc-presets">
-                  <button type="button" class="calc-preset-chip" data-calc-preset="4" data-i18n="calc_preset_4">4 أسبوعياً</button>
-                  <button type="button" class="calc-preset-chip" data-calc-preset="12" data-i18n="calc_preset_12">12 متوسط</button>
-                  <button type="button" class="calc-preset-chip" data-calc-preset="22" data-i18n="calc_preset_22">22 دوام يومي</button>
-                </div>
-              </div>
-
-              <div class="calc-hero-metric">
-                <span id="calc-monthly-lbl" class="calc-hero-metric__label" data-i18n="calc_kpi_monthly_rider">توفيرك الشهري التقديري</span>
-                <div id="calc-monthly-val" class="calc-hero-metric__val num">3,600 ر.س</div>
-                <div id="calc-monthly-sub" class="calc-hero-metric__sub">95 ر.س عبر مشوار بدلاً من 320 ر.س للتنقّل أو التوصيل الفردي</div>
-              </div>
-
-              <div class="calc-sub-grid">
-                <div class="calc-mini-card">
-                  <span id="calc-annual-lbl" class="calc-mini-card__lbl" data-i18n="calc_kpi_annual_rider">إجمالي التوفير السنوي</span>
-                  <strong id="calc-annual-val" class="calc-mini-card__val num">43,200 ر.س</strong>
-                </div>
-                <div class="calc-mini-card calc-mini-card--eco">
-                  <span class="calc-mini-card__lbl" data-i18n="calc_kpi_co2">انبعاثات CO₂ الموفّرة سنوياً</span>
-                  <strong id="calc-co2-val" class="calc-mini-card__val num">7,008 كجم</strong>
-                </div>
-              </div>
-
-              <div class="calc-benchmark">
-                <span class="calc-benchmark__lbl" data-i18n="calc_kpi_benchmark">متوسط الرحلة على هذا المسار</span>
-                <div class="calc-benchmark__row">
-                  <strong id="calc-benchmark-val" class="num">95 ر.س / طلب</strong>
-                  <span id="calc-benchmark-sub">توفير 225 ر.س في كل رحلة</span>
-                </div>
-              </div>
-
-              <a href="/" target="_blank" rel="noopener" class="btn btn--teal" style="width:100%" data-live-web-btn>
-                <span data-i18n="calc_cta_start">ابدأ بهذا المسار في التطبيق</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Three Core Services with Full-Bleed Editorial Photography -->
-    <section id="services" class="section section--sand">
-      <div class="container">
-        <div class="section-header section-header--center reveal">
-          <span class="eyebrow"><span class="eyebrow__dot"></span><span data-i18n="services_eyebrow">ثلاث خدمات مصمّمة لحركة المملكة اليومية</span></span>
-          <h2 class="section-title" data-i18n="services_title">منصة واحدة تغنيك عن التشتّت بين التطبيقات ومجموعات التواصل</h2>
-          <p class="section-subtitle" data-i18n="services_sub">سواء كنت تتنقّل بين الرياض والدمام أو جدة ومكة، أو تحتاج لإرسال مستند عاجل، أو تدير موقعاً في كافد والدرعية أو الجبيل الصناعية — مشوار ينظّم كل خطوة بوضوح وأمان.</p>
-        </div>
-
-        <div class="services-grid reveal reveal-stagger">
-          <article class="service-card">
+        <div class="grid-3 services-grid">
+          <!-- Service 1: Rides -->
+          <article class="card service-card reveal">
             <div class="service-card__media">
-              <img src="./assets/services/service_rides.jpg" alt="Intercity Shared Rides Across Saudi Arabia" loading="lazy" />
-              <div class="service-card__scrim" aria-hidden="true"></div>
-              <span class="service-card__badge num" data-i18n="srv_1_badge">ابتداءً من 45 ر.س / مقعد</span>
+              <img src="./assets/services/service_rides.jpg" alt="خدمة الرحلات التشاركية بين المدن السعودية" loading="lazy" width="600" height="380" />
+              <span class="service-card__tag service-card__tag--navy" data-i18n="srv_rides_tag">الرحلات التشاركية</span>
             </div>
             <div class="service-card__body">
-              <h3 data-i18n="srv_1_title">الرحلات التشاركية بين المدن</h3>
-              <p data-i18n="srv_1_desc">شارك المقاعد المتاحة في رحلتك بين الرياض وجدة والدمام والخبر ومكة والمدينة والجبيل، أو احجز مقعدك مع سائق موثّق بالهوية الوطنية / الإقامة بتوفير يصل إلى 70%.</p>
-              <ul class="service-bullets">
-                <li data-i18n="srv_1_b1">تصفية مخصّصة لرحلات السيدات فقط ومشاركة المسار مع العائلة</li>
-                <li data-i18n="srv_1_b2">وضوح كامل لتوقيت الانطلاق ونقاط التوقف وتقييم السائق</li>
-                <li data-i18n="srv_1_b3">تتبع حي للرحلة عبر خريطة مشوار المباشرة</li>
+              <h3 class="card-title" data-i18n="srv_rides_title">شارك الطريق بين المدن بمرونة</h3>
+              <p class="card-text" data-i18n="srv_rides_desc">
+                اربط السائقين المسافرين بين مدن المملكة بالركاب المتجهين على نفس المسار، مع تفاصيل واضحة للموعد ونقاط الالتقاء والمقاعد المتاحة.
+              </p>
+              <ul class="feature-list">
+                <li data-i18n="srv_rides_p1">عرض واضح للمسار والوقت وتكلفة المقعد قبل الحجز</li>
+                <li data-i18n="srv_rides_p2">ملفات شخصية موثّقة وتقييمات متبادلة</li>
+                <li data-i18n="srv_rides_p3">يساعد السائقين على تغطية جزء من تكاليف رحلتهم</li>
               </ul>
+              <a href="#how-it-works" class="card-link" data-how-jump="rides" data-i18n="srv_learn_how">شاهد خطوات الخدمة ←</a>
             </div>
           </article>
 
-          <article class="service-card">
+          <!-- Service 2: Parcels -->
+          <article class="card service-card reveal">
             <div class="service-card__media">
-              <img src="./assets/services/service_parcels.jpg" alt="Same-Day Route Parcels and Documents in Saudi Arabia" loading="lazy" />
-              <div class="service-card__scrim" aria-hidden="true"></div>
-              <span class="service-card__badge num" data-i18n="srv_2_badge">35 – 145 ر.س · نفس اليوم</span>
+              <img src="./assets/services/service_parcels.jpg" alt="خدمة توصيل الطرود بين المدن عبر مشوار" loading="lazy" width="600" height="380" />
+              <span class="service-card__tag service-card__tag--gold" data-i18n="srv_parcels_tag">توصيل الطرود</span>
             </div>
             <div class="service-card__body">
-              <h3 data-i18n="srv_2_title">طرود ومستندات على الطريق</h3>
-              <p data-i18n="srv_2_desc">أرسل عقداً رسمياً أو مفاتيح أو غرضاً مهماً إلى مدينة أخرى اليوم عبر مسافر موثّق متجه إلى نفس الوجهة دون تأخير مستودعات الشحن.</p>
-              <ul class="service-bullets">
-                <li data-i18n="srv_2_b1">تسليم مباشر من اليد إلى اليد عبر مسافرين على نفس الطريق</li>
-                <li data-i18n="srv_2_b2">كود استلام رباعي وكود تسليم رباعي لحماية الأمانة</li>
-                <li data-i18n="srv_2_b3">متابعة فورية لموقع الحامل عبر رابط تتبع عام (/track)</li>
+              <h3 class="card-title" data-i18n="srv_parcels_title">أرسل طردك عبر مسار فعلي وبثقة</h3>
+              <p class="card-text" data-i18n="srv_parcels_desc">
+                أرسل الطرود والمستندات والشحنات الخفيفة بين المدن بمتابعة خطوة بخطوة ورموز تحقق ثنائية عند الاستلام والتسليم.
+              </p>
+              <ul class="feature-list">
+                <li data-i18n="srv_parcels_p1">رموز تحقق (OTP) لتوثيق الاستلام والتسليم</li>
+                <li data-i18n="srv_parcels_p2">تحديد الحجم والوجهة ونقطة التسليم بوضوح</li>
+                <li data-i18n="srv_parcels_p3">تحديثات لحالة الطرد حتى وصوله للمستلم</li>
               </ul>
+              <a href="#how-it-works" class="card-link" data-how-jump="parcels" data-i18n="srv_learn_how">شاهد خطوات الخدمة ←</a>
             </div>
           </article>
 
-          <article class="service-card">
+          <!-- Service 3: Worksite Supply -->
+          <article class="card service-card reveal">
             <div class="service-card__media">
-              <img src="./assets/services/service_worksite.jpg" alt="Worksite Supply and Urgent Store Runs in Riyadh KAFD Saudi Arabia" loading="lazy" />
-              <div class="service-card__scrim" aria-hidden="true"></div>
-              <span class="service-card__badge" data-i18n="srv_3_badge">فاتورة المحل + كود سري</span>
+              <img src="./assets/services/service_worksite.jpg" alt="خدمة توريد احتياجات مواقع العمل والمشاريع" loading="lazy" width="600" height="380" />
+              <span class="service-card__tag service-card__tag--emerald" data-i18n="srv_worksite_tag">توريد مواقع العمل</span>
             </div>
             <div class="service-card__body">
-              <h3 data-i18n="srv_3_title">توريد مواقع العمل والمشتريات</h3>
-              <p data-i18n="srv_3_desc">اطلب قطع الغيار أو مواد الكهرباء والسباكة والعدد من الصناعية الثانية بالرياض أو الجبيل لتصل مباشرة إلى موقعك في كافد أو الدرعية أو القدية دون إيقاف فريق العمل.</p>
-              <ul class="service-bullets">
-                <li data-i18n="srv_3_b1">استقبل عروض المنفّذين وقارن السعر ووقت الوصول</li>
-                <li data-i18n="srv_3_b2">مراجعة صورة الغرض وفاتورة المحل الأصلية قبل التحرك</li>
-                <li data-i18n="srv_3_b3">تسوية شفافة عبر مدى / STC Pay / Apple Pay أو نقداً عند الاستلام</li>
+              <h3 class="card-title" data-i18n="srv_worksite_title">توريد منظّم لمواقع المشاريع والصيانة</h3>
+              <p class="card-text" data-i18n="srv_worksite_desc">
+                اطلب احتياجات موقع العمل من مواد ومعدات ومستلزمات ميدانية عبر موردين معتمدين مع توثيق الطلب وموقع التسليم.
+              </p>
+              <ul class="feature-list">
+                <li data-i18n="srv_worksite_p1">تحديد إحداثيات الموقع بدقة لتقليل التأخير</li>
+                <li data-i18n="srv_worksite_p2">تنظيم الطلبات بين مدير الموقع والموردين</li>
+                <li data-i18n="srv_worksite_p3">سجل واضح للطلب وحالة التوريد والتسليم</li>
               </ul>
+              <a href="#how-it-works" class="card-link" data-how-jump="worksite" data-i18n="srv_learn_how">شاهد خطوات الخدمة ←</a>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 5. How MASHWAR Works (3-Step Visual Timeline) -->
-    <section id="how-it-works" class="section section--surface">
+    <!-- ============================================================ -->
+    <!-- 04. HOW MASHWAR WORKS (7 Steps Per Service)                  -->
+    <!-- ============================================================ -->
+    <section id="how-it-works" class="section section--soft">
       <div class="container">
-        <div class="section-header section-header--center reveal">
-          <span class="eyebrow"><span class="eyebrow__dot"></span><span data-i18n="how_eyebrow">ثلاث خطوات سلسة</span></span>
-          <h2 class="section-title" data-i18n="how_title">كيف يعمل مشوار من اللحظة الأولى حتى التسليم؟</h2>
-          <p class="section-subtitle" data-i18n="how_sub">تجربة واضحة ومباشرة صُمّمت لتمنحك السرعة في النشر والاطمئنان الكامل في كل مرحلة.</p>
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="how_eyebrow">تجربة واضحة من البداية للنهاية</span>
+          <h2 class="section-title" data-i18n="how_title">كيف يعمل مشوار؟</h2>
+          <p class="section-subtitle" data-i18n="how_subtitle">
+            اختر الخدمة لتستعرض الخطوات السبع المصممة لتجعل كل رحلة أو شحنة أو طلب توريد سهلاً وموثّقاً.
+          </p>
         </div>
 
-        <div class="timeline-grid reveal reveal-stagger">
-          <div class="timeline-connector" aria-hidden="true"></div>
-
-          <article class="timeline-step">
-            <div class="timeline-step__top">
-              <span class="timeline-step__num num">01</span>
-              <div class="timeline-step__icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              </div>
-            </div>
-            <h3 data-i18n="how_s1_title">انشر طلبك أو رحلتك في 30 ثانية</h3>
-            <p data-i18n="how_s1_desc">حدّد نقطة الانطلاق والوجهة على خريطة مشوار المباشرة، واختر نوع الخدمة والوقت المناسب مجاناً دون أي رسوم نشر.</p>
-          </article>
-
-          <article class="timeline-step">
-            <div class="timeline-step__top">
-              <span class="timeline-step__num num">02</span>
-              <div class="timeline-step__icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
-              </div>
-            </div>
-            <h3 data-i18n="how_s2_title">اختر عرضاً من عضو موثّق بالهوية الوطنية / الإقامة</h3>
-            <p data-i18n="how_s2_desc">استعرض العروض وتقييمات الأعضاء وبيانات المركبة، وتواصل مباشرة عبر المحادثة الداخلية الآمنة دون كشف رقمك الشخصي.</p>
-          </article>
-
-          <article class="timeline-step">
-            <div class="timeline-step__top">
-              <span class="timeline-step__num num">03</span>
-              <div class="timeline-step__icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-              </div>
-            </div>
-            <h3 data-i18n="how_s3_title">تابع حياً على الخريطة واستلم بكود سري</h3>
-            <p data-i18n="how_s3_desc">شاهد حركة المركبة لحظة بلحظة على المسار، وراجع فاتورة الشراء إن وجدت، ثم أغلق الطلب بكود التسليم السري الثنائي.</p>
-          </article>
+        <div class="tabs-bar reveal" role="tablist" aria-label="اختر الخدمة" data-i18n-aria="how_tabs_aria">
+          <button type="button" class="tab-pill is-active" role="tab" aria-selected="true" data-how-tab="rides" data-i18n="tab_rides">
+            الرحلات التشاركية
+          </button>
+          <button type="button" class="tab-pill" role="tab" aria-selected="false" data-how-tab="parcels" data-i18n="tab_parcels">
+            توصيل الطرود
+          </button>
+          <button type="button" class="tab-pill" role="tab" aria-selected="false" data-how-tab="worksite" data-i18n="tab_worksite">
+            توريد مواقع العمل
+          </button>
         </div>
+
+        <ol id="how-steps-grid" class="steps-grid" aria-live="polite">
+          <li class="step-card">
+            <span class="step-card__num">01</span>
+            <h3 class="step-card__title" data-i18n="how_r_1_t">اختر المسار والمدينة</h3>
+            <p class="step-card__desc" data-i18n="how_r_1_d">حدد مدينة الانطلاق والوجهة وتاريخ السفر المناسب لك.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-card__num">02</span>
+            <h3 class="step-card__title" data-i18n="how_r_2_t">استعرض الرحلات المتاحة</h3>
+            <p class="step-card__desc" data-i18n="how_r_2_d">قارن بين الرحلات حسب التوقيت ونقاط الالتقاء وتفاصيل المركبة.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-card__num">03</span>
+            <h3 class="step-card__title" data-i18n="how_r_3_t">راجع ملف السائق والتفاصيل</h3>
+            <p class="step-card__desc" data-i18n="how_r_3_d">اطلع على حالة التوثيق والتقييمات والمقاعد المتاحة وتكلفة المقعد.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-card__num">04</span>
+            <h3 class="step-card__title" data-i18n="how_r_4_t">أرسل طلب الحجز</h3>
+            <p class="step-card__desc" data-i18n="how_r_4_d">احجز مقعدك بخطوة بسيطة وانتظر تأكيد السائق داخل التطبيق.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-card__num">05</span>
+            <h3 class="step-card__title" data-i18n="how_r_5_t">تأكيد نقطة الالتقاء</h3>
+            <p class="step-card__desc" data-i18n="how_r_5_d">نسّق نقطة التجمع وموعد الانطلاق بوضوح عبر قنوات التطبيق.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-card__num">06</span>
+            <h3 class="step-card__title" data-i18n="how_r_6_t">انطلق وتابع رحلتك</h3>
+            <p class="step-card__desc" data-i18n="how_r_6_d">سافر براحة مع متابعة حالة الرحلة حتى الوصول للوجهة.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-card__num">07</span>
+            <h3 class="step-card__title" data-i18n="how_r_7_t">تأكيد الوصول والتقييم</h3>
+            <p class="step-card__desc" data-i18n="how_r_7_d">أنهِ الرحلة وشارك تقييمك لتعزيز جودة وثقة المجتمع.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <!-- 6. Everyday Saudi Stories -->
-    <section id="stories" class="section section--canvas">
+    <!-- ============================================================ -->
+    <!-- 05. INTERACTIVE SAUDI ARABIA MAP (Illustrative Visualization)-->
+    <!-- ============================================================ -->
+    <section id="ksa-map" class="section section--dark">
       <div class="container">
-        <div class="section-header reveal">
-          <span class="eyebrow"><span class="eyebrow__dot"></span><span data-i18n="stories_eyebrow">من واقع الحركة اليومية في المملكة</span></span>
-          <h2 class="section-title" data-i18n="stories_title">مواقف حقيقية يختصر فيها مشوار الوقت والتكلفة</h2>
-          <p class="section-subtitle" data-i18n="stories_sub">أمثلة واقعية من محاور الرياض وجدة ومكة والدمام والجبيل ومشاريع رؤية 2030 توضّح كيف يندمج مشوار بسلاسة في يومك.</p>
+        <div class="section-head section-head--light reveal">
+          <span class="eyebrow eyebrow--gold" data-i18n="map_eyebrow">تصور توضيحي لمحاور المملكة</span>
+          <h2 class="section-title" data-i18n="map_title">شبكة الطرق التي يربطها مشوار</h2>
+          <p class="section-subtitle" data-i18n="map_subtitle">
+            استكشف المحاور السعودية الرئيسية المخطط لخدمتها عند الإطلاق التدريجي. هذه الخريطة التفاعلية تصور توضيحي للمسارات والمدن المستهدفة.
+          </p>
         </div>
 
-        <div class="stories-grid reveal reveal-stagger">
-          <article class="story-card">
-            <div class="story-card__meta">
-              <span class="story-tag story-tag--gold num" data-i18n="st_1_tag">الصناعية الثانية ↔ كافد والدرعية · 40 دقيقة</span>
-              <span class="story-role" data-i18n="st_1_role">مهندس موقع في مشروع كافد بالرياض</span>
-            </div>
-            <h3 data-i18n="st_1_title">توريد قاطع كهربائي عاجل دون تعطيل الورشة</h3>
-            <p data-i18n="st_1_desc">نقص قاطع كهربائي رئيسي كاد يوقف عمل الفريق لبقية اليوم. نشر المهندس الطلب على مشوار، تلقّى عرضاً من منفّذ قريب من الصناعية الثانية، راجع صورة الفاتورة من المتجر، واستلم القطعة في الموقع بكود سري خلال 40 دقيقة.</p>
-            <div class="story-outcome num" data-i18n="st_1_stat">60 ر.س · حفظ يوم عمل كامل</div>
-          </article>
-
-          <article class="story-card">
-            <div class="story-card__meta">
-              <span class="story-tag story-tag--teal num" data-i18n="st_2_tag">الدمام ↔ الجبيل الصناعية · يومياً</span>
-              <span class="story-role" data-i18n="st_2_role">مهندس يتنقّل يومياً على طريق الجبيل</span>
-            </div>
-            <h3 data-i18n="st_2_title">خفض تكلفة التنقل الشهري بنسبة 70%</h3>
-            <p data-i18n="st_2_desc">بدلاً من إنفاق أكثر من 3,100 ر.س شهرياً على تنقّلات فردية بين الدمام والجبيل الصناعية، يشارك المقعد مع موثّقين يعملون في الهيئة الملكية بتكلفة 55 ر.س للرحلة وبمواعيد ثابتة ومريحة.</p>
-            <div class="story-outcome num" data-i18n="st_2_stat">توفير 2,240 ر.س شهرياً</div>
-          </article>
-
-          <article class="story-card">
-            <div class="story-card__meta">
-              <span class="story-tag story-tag--navy num" data-i18n="st_3_tag">جدة ↔ مكة المكرمة · 55 دقيقة</span>
-              <span class="story-role" data-i18n="st_3_role">مكتب استشارات هندسية في جدة</span>
-            </div>
-            <h3 data-i18n="st_3_title">تسليم أصل عقد ومستندات قبل إغلاق الدوام</h3>
-            <p data-i18n="st_3_desc">احتاج المكتب لتوصيل أصل عقد موقّع من جدة إلى مكة المكرمة خلال ساعة واحدة. سُلّم المظروف لمسافر موثّق بكود استلام، وتمت متابعته حياً عبر /track حتى تسليمه للمستلم بكود التسليم خلال 55 دقيقة.</p>
-            <div class="story-outcome num" data-i18n="st_3_stat">45 ر.س · تسليم مضمون في نفس الساعة</div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. Consumer App Walkthrough (5 Consumer Screens ONLY) -->
-    <section id="showcase" class="section section--sand">
-      <div class="container">
-        <div class="section-header reveal">
-          <span class="eyebrow"><span class="eyebrow__dot"></span><span data-i18n="showcase_eyebrow">جولة داخل تطبيق مشوار</span></span>
-          <h2 class="section-title" data-i18n="showcase_title">تصميم عصري واضح يضع الخريطة والأمان في متناول يدك</h2>
-          <p class="section-subtitle" data-i18n="showcase_sub">تعرّف على أبرز 5 شاشات في تجربة المستخدم اليومية — من اختيار المسار والموقع على الخريطة وحتى إغلاق التسليم بكود سري.</p>
+        <!-- Service Filter Pills -->
+        <div class="map-filters reveal" role="group" aria-label="تصفية حسب الخدمة" data-i18n-aria="map_filter_aria">
+          <button type="button" class="filter-chip is-active" data-map-service="all" data-i18n="map_filter_all">جميع الخدمات</button>
+          <button type="button" class="filter-chip" data-map-service="rides" data-i18n="tab_rides">الرحلات التشاركية</button>
+          <button type="button" class="filter-chip" data-map-service="parcels" data-i18n="tab_parcels">توصيل الطرود</button>
+          <button type="button" class="filter-chip" data-map-service="worksite" data-i18n="tab_worksite">توريد مواقع العمل</button>
         </div>
 
-        <div class="showcase-split reveal">
-          <div class="screen-tabs" role="tablist" aria-label="Consumer App Screens">
-            <button class="screen-tab is-active" type="button" data-screen-idx="0">
-              <div>
-                <div class="screen-tab__title" data-i18n="sc_1_t">الشاشة الرئيسية الموحّدة</div>
-                <div class="screen-tab__desc" data-i18n="sc_1_d">تنقّل بسلاسة بين الرحلات التشاركية والطرود وتوريد المواقع من شاشة واحدة واضحة.</div>
-              </div>
-              <span class="screen-tab__badge" data-i18n="sc_1_b">الرئيسية</span>
-            </button>
+        <div class="map-layout">
+          <!-- Interactive SVG Map Canvas -->
+          <div class="map-stage reveal">
+            <div class="map-stage__badge" data-i18n="map_illustrative_label">تصور توضيحي قبل الإطلاق</div>
 
-            <button class="screen-tab" type="button" data-screen-idx="1">
-              <div>
-                <div class="screen-tab__title" data-i18n="sc_2_t">خريطة مشوار وتحديد المواقع</div>
-                <div class="screen-tab__desc" data-i18n="sc_2_d">حدّد موقعك الحالي أو اختر نقطتي الانطلاق والوصول بدقة مباشرة على الخريطة.</div>
-              </div>
-              <span class="screen-tab__badge" data-i18n="sc_2_b">الخريطة</span>
-            </button>
-
-            <button class="screen-tab" type="button" data-screen-idx="2">
-              <div>
-                <div class="screen-tab__title" data-i18n="sc_3_t">تفاصيل الرحلة والمقاعد</div>
-                <div class="screen-tab__desc" data-i18n="sc_3_d">اطّلع على المسار الكامل، عدد المقاعد المتاحة، وتقييم السائق الموثّق قبل الحجز.</div>
-              </div>
-              <span class="screen-tab__badge" data-i18n="sc_3_b">الرحلات</span>
-            </button>
-
-            <button class="screen-tab" type="button" data-screen-idx="3">
-              <div>
-                <div class="screen-tab__title" data-i18n="sc_4_t">تتبع الطرود بكود سري ثنائي</div>
-                <div class="screen-tab__desc" data-i18n="sc_4_d">متابعة حية على الخريطة مع كود استلام وكود تسليم لضمان وصول الأمانة بأمان.</div>
-              </div>
-              <span class="screen-tab__badge" data-i18n="sc_4_b">الطرود</span>
-            </button>
-
-            <button class="screen-tab" type="button" data-screen-idx="4">
-              <div>
-                <div class="screen-tab__title" data-i18n="sc_5_t">توريد المواقع ومراجعة الفاتورة</div>
-                <div class="screen-tab__desc" data-i18n="sc_5_d">قارن عروض المنفّذين، راجع صورة فاتورة المحل، وأكّد التسليم بثقة تامة.</div>
-              </div>
-              <span class="screen-tab__badge" data-i18n="sc_5_b">التوريد</span>
-            </button>
-          </div>
-
-          <div class="showcase-phone-stage">
-            <div class="phone-device-stage">
-              <div class="phone-device-stage__island" aria-hidden="true"></div>
-              <div class="phone-device-stage__inner">
-                <img id="mobile-screen-img" src="./assets/mobile/app_home_hero.png" alt="استعراض شاشات تطبيق مشوار السعودية" data-i18n-alt="showcase_phone_alt" />
-              </div>
-            </div>
-
-            <div class="carousel-controls">
-              <button id="showcase-prev" class="carousel-arrow" type="button" aria-label="الشاشة السابقة" data-i18n-aria="sc_prev">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-              </button>
-              <div class="carousel-dots" role="tablist" aria-label="Slide Dots">
-                <button class="carousel-dot is-active" type="button" data-screen-dot="0" aria-label="Slide 1"></button>
-                <button class="carousel-dot" type="button" data-screen-dot="1" aria-label="Slide 2"></button>
-                <button class="carousel-dot" type="button" data-screen-dot="2" aria-label="Slide 3"></button>
-                <button class="carousel-dot" type="button" data-screen-dot="3" aria-label="Slide 4"></button>
-                <button class="carousel-dot" type="button" data-screen-dot="4" aria-label="Slide 5"></button>
-              </div>
-              <button id="showcase-next" class="carousel-arrow" type="button" aria-label="الشاشة التالية" data-i18n-aria="sc_next">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. Trust, Safety & Neutral Market Comparison -->
-    <section id="safety" class="section section--surface">
-      <div class="container">
-        <div class="section-header reveal">
-          <span class="eyebrow"><span class="eyebrow__dot"></span><span data-i18n="safety_eyebrow">الأمان والموثوقية والشفافية</span></span>
-          <h2 class="section-title" data-i18n="safety_title">لماذا مشوار السعودية؟ حماية حقيقية في كل خطوة على الطريق</h2>
-          <p class="section-subtitle" data-i18n="safety_sub">صُمّمت طبقة الثقة في مشوار لتتوافق مع خصوصية المجتمع السعودي ونظام حماية البيانات الشخصية وتمنح الراكب والمرسل والمقاول راحة بال كاملة.</p>
-        </div>
-
-        <!-- Bespoke Inline SVG MASHWAR Trust Shield Card (Zero Maroon!) -->
-        <div class="trust-shield-banner reveal">
-          <div class="trust-shield-banner__art" aria-hidden="true">
-            <svg class="mw-trust-shield-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MASHWAR Trust Shield">
+            <svg id="ksa-map-svg" class="ksa-map-svg" viewBox="0 0 640 500" role="img" aria-label="خريطة توضيحية لمحاور المملكة العربية السعودية">
               <defs>
-                <linearGradient id="mwShieldBg" x1="20" y1="20" x2="240" y2="240" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#0B1F33"/>
-                  <stop offset="100%" stop-color="#11324D"/>
+                <linearGradient id="ksaLandFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#133156" />
+                  <stop offset="100%" stop-color="#0B1E38" />
                 </linearGradient>
-                <linearGradient id="mwShieldEdge" x1="55" y1="30" x2="205" y2="230" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#2DD4BF"/>
-                  <stop offset="52%" stop-color="#14B8A6"/>
-                  <stop offset="100%" stop-color="#F59E0B"/>
-                </linearGradient>
-                <linearGradient id="mwShieldInner" x1="130" y1="54" x2="130" y2="208" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.28"/>
-                  <stop offset="100%" stop-color="#0F766E" stop-opacity="0.06"/>
-                </linearGradient>
-                <linearGradient id="mwCheckGold" x1="94" y1="108" x2="168" y2="152" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FDE68A"/>
-                  <stop offset="55%" stop-color="#F59E0B"/>
-                  <stop offset="100%" stop-color="#D97706"/>
-                </linearGradient>
+                <filter id="routeGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
               </defs>
-              <circle cx="130" cy="130" r="118" fill="url(#mwShieldBg)" stroke="rgba(45,212,191,0.22)" stroke-width="1.5"/>
-              <circle cx="130" cy="130" r="96" stroke="rgba(45,212,191,0.16)" stroke-width="1.2" stroke-dasharray="5 7"/>
-              <circle cx="130" cy="130" r="76" stroke="rgba(245,158,11,0.20)" stroke-width="1.2"/>
-              <path d="M130 34L198 62V124C198 169 169 204 130 222C91 204 62 169 62 124V62L130 34Z" fill="#081827" stroke="url(#mwShieldEdge)" stroke-width="4.5" stroke-linejoin="round"/>
-              <path d="M130 49L184 71V122C184 159 160 188 130 204C100 188 76 159 76 122V71L130 49Z" fill="url(#mwShieldInner)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
-              <path d="M98 128L120 150L164 104" stroke="url(#mwCheckGold)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="130" cy="34" r="5" fill="#2DD4BF"/>
-              <circle cx="62" cy="124" r="4" fill="#F59E0B"/>
-              <circle cx="198" cy="124" r="4" fill="#F59E0B"/>
+
+              <!-- Stylized Saudi Arabia Peninsula Silhouette -->
+              <path
+                class="ksa-outline"
+                d="M112,92 L205,72 L308,118 L398,132 L456,168 L508,218 L548,266 L562,332 L494,376 L396,410 L292,434 L224,422 L182,366 L144,296 L114,226 L94,158 Z"
+                fill="url(#ksaLandFill)"
+                stroke="rgba(245, 165, 36, 0.28)"
+                stroke-width="1.6"
+              />
+
+              <!-- Corridors (6 verified Saudi routes) -->
+              <g class="ksa-routes">
+                <!-- Riyadh - Jeddah -->
+                <path
+                  class="map-route-path is-active"
+                  data-svg-route="riyadh-jeddah"
+                  d="M366,238 Q272,262 178,282"
+                  fill="none"
+                  filter="url(#routeGlow)"
+                />
+                <!-- Riyadh - Dammam -->
+                <path
+                  class="map-route-path"
+                  data-svg-route="riyadh-dammam"
+                  d="M366,238 Q426,220 478,208"
+                  fill="none"
+                  filter="url(#routeGlow)"
+                />
+                <!-- Makkah - Madinah -->
+                <path
+                  class="map-route-path"
+                  data-svg-route="makkah-madinah"
+                  d="M198,296 Q178,248 188,200"
+                  fill="none"
+                  filter="url(#routeGlow)"
+                />
+                <!-- Riyadh - Qassim -->
+                <path
+                  class="map-route-path"
+                  data-svg-route="riyadh-qassim"
+                  d="M366,238 Q338,204 312,178"
+                  fill="none"
+                  filter="url(#routeGlow)"
+                />
+                <!-- Dammam - Jubail -->
+                <path
+                  class="map-route-path"
+                  data-svg-route="dammam-jubail"
+                  d="M478,208 Q472,188 462,172"
+                  fill="none"
+                  filter="url(#routeGlow)"
+                />
+                <!-- Jeddah - Makkah -->
+                <path
+                  class="map-route-path"
+                  data-svg-route="jeddah-makkah"
+                  d="M178,282 Q188,290 198,296"
+                  fill="none"
+                  filter="url(#routeGlow)"
+                />
+              </g>
+
+              <!-- City Nodes (8 cities) -->
+              <g class="ksa-cities">
+                <g class="map-city is-active" data-svg-city="riyadh" transform="translate(366,238)" tabindex="0" role="button" aria-label="الرياض">
+                  <circle class="map-city__halo" r="14" />
+                  <circle class="map-city__dot" r="6" />
+                  <text class="map-city__label" x="0" y="-16" text-anchor="middle" data-i18n="city_riyadh">الرياض</text>
+                </g>
+
+                <g class="map-city is-active" data-svg-city="jeddah" transform="translate(178,282)" tabindex="0" role="button" aria-label="جدة">
+                  <circle class="map-city__halo" r="13" />
+                  <circle class="map-city__dot" r="5.5" />
+                  <text class="map-city__label" x="-26" y="4" text-anchor="end" data-i18n="city_jeddah">جدة</text>
+                </g>
+
+                <g class="map-city" data-svg-city="dammam" transform="translate(478,208)" tabindex="0" role="button" aria-label="الدمام">
+                  <circle class="map-city__halo" r="12" />
+                  <circle class="map-city__dot" r="5.5" />
+                  <text class="map-city__label" x="18" y="-4" text-anchor="start" data-i18n="city_dammam">الدمام</text>
+                </g>
+
+                <g class="map-city" data-svg-city="khobar" transform="translate(490,224)" tabindex="0" role="button" aria-label="الخبر">
+                  <circle class="map-city__halo" r="10" />
+                  <circle class="map-city__dot" r="4.5" />
+                  <text class="map-city__label" x="16" y="14" text-anchor="start" data-i18n="city_khobar">الخبر</text>
+                </g>
+
+                <g class="map-city" data-svg-city="makkah" transform="translate(198,296)" tabindex="0" role="button" aria-label="مكة المكرمة">
+                  <circle class="map-city__halo" r="12" />
+                  <circle class="map-city__dot" r="5" />
+                  <text class="map-city__label" x="14" y="18" text-anchor="start" data-i18n="city_makkah">مكة</text>
+                </g>
+
+                <g class="map-city" data-svg-city="madinah" transform="translate(188,200)" tabindex="0" role="button" aria-label="المدينة المنورة">
+                  <circle class="map-city__halo" r="12" />
+                  <circle class="map-city__dot" r="5" />
+                  <text class="map-city__label" x="-16" y="-8" text-anchor="end" data-i18n="city_madinah">المدينة</text>
+                </g>
+
+                <g class="map-city" data-svg-city="jubail" transform="translate(462,172)" tabindex="0" role="button" aria-label="الجبيل">
+                  <circle class="map-city__halo" r="11" />
+                  <circle class="map-city__dot" r="4.5" />
+                  <text class="map-city__label" x="14" y="-8" text-anchor="start" data-i18n="city_jubail">الجبيل</text>
+                </g>
+
+                <g class="map-city" data-svg-city="qassim" transform="translate(312,178)" tabindex="0" role="button" aria-label="القصيم">
+                  <circle class="map-city__halo" r="11" />
+                  <circle class="map-city__dot" r="4.5" />
+                  <text class="map-city__label" x="0" y="-14" text-anchor="middle" data-i18n="city_qassim">القصيم</text>
+                </g>
+              </g>
             </svg>
           </div>
-          <div class="trust-shield-banner__content">
-            <span class="shield-kicker" data-i18n="shield_badge">درع ثقة مشوار السعودية</span>
-            <h3 data-i18n="shield_title">كل معاملة محمية بأربع ركائز عملية واضحة</h3>
-            <p data-i18n="shield_desc">لا رسوم مخفية ولا مخاطرة في التسليم: هوية وطنية / إقامة مراجعة، تتبع حي على الخريطة، كود سري ثنائي لإغلاق التسليم، وتسوية مباشرة عبر مدى / STC Pay / Apple Pay.</p>
 
-            <div class="safety-pillars-grid">
-              <article class="safety-pillar">
-                <div class="safety-pillar__icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2"/><path d="M15 12h2"/><path d="M7 16h10"/></svg>
-                </div>
-                <div>
-                  <h4 data-i18n="sp_1_t">توثيق الهوية الوطنية / الإقامة بلا تفعيل تلقائي</h4>
-                  <p data-i18n="sp_1_d">مراجعة بشرية إلزامية لكل هوية وطنية أو إقامة (10 أرقام) ومركبة قبل التفعيل، مع حظر التفعيل التلقائي.</p>
-                </div>
-              </article>
+          <!-- Route Selector & Detail Panel -->
+          <div class="map-sidebar reveal">
+            <div class="route-buttons" role="group" aria-label="اختر محوراً" data-i18n-aria="map_routes_aria">
+              <button type="button" class="route-btn is-active" data-route-id="riyadh-jeddah" data-i18n="route_riyadh_jeddah">الرياض ↔ جدة</button>
+              <button type="button" class="route-btn" data-route-id="riyadh-dammam" data-i18n="route_riyadh_dammam">الرياض ↔ الدمام</button>
+              <button type="button" class="route-btn" data-route-id="makkah-madinah" data-i18n="route_makkah_madinah">مكة ↔ المدينة</button>
+              <button type="button" class="route-btn" data-route-id="riyadh-qassim" data-i18n="route_riyadh_qassim">الرياض ↔ القصيم</button>
+              <button type="button" class="route-btn" data-route-id="dammam-jubail" data-i18n="route_dammam_jubail">الدمام ↔ الجبيل</button>
+              <button type="button" class="route-btn" data-route-id="jeddah-makkah" data-i18n="route_jeddah_makkah">جدة ↔ مكة</button>
+            </div>
 
-              <article class="safety-pillar">
-                <div class="safety-pillar__icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                </div>
-                <div>
-                  <h4 data-i18n="sp_2_t">كود استلام وتسليم ثنائي (Dual-OTP)</h4>
-                  <p data-i18n="sp_2_d">لا يُغلق أي طرد أو طلب توريد إلا بعد مطابقة كود التسليم السري لدى المستلم الفعلي.</p>
-                </div>
-              </article>
+            <div class="map-info-card" aria-live="polite">
+              <div class="map-info-card__head">
+                <span class="map-info-card__eyebrow" data-i18n="map_detail_eyebrow">تفاصيل المحور التوضيحية</span>
+                <h3 id="map-route-title" class="map-info-card__title" data-i18n="route_riyadh_jeddah">الرياض ↔ جدة</h3>
+              </div>
 
-              <article class="safety-pillar">
-                <div class="safety-pillar__icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              <dl class="map-metrics">
+                <div class="map-metric">
+                  <dt data-i18n="map_lbl_distance">المسافة التقريبية</dt>
+                  <dd id="map-route-distance">~950 كم</dd>
                 </div>
-                <div>
-                  <h4 data-i18n="sp_3_t">تتبع GPS حي وزر طوارئ 911</h4>
-                  <p data-i18n="sp_3_d">مشاركة فورية للمسار الحي مع العائلة أو فريق العمل، مع زر اتصال مباشر بالعمليات الأمنية الموحّدة 911.</p>
+                <div class="map-metric">
+                  <dt data-i18n="map_lbl_highway">المحور الرئيسي</dt>
+                  <dd id="map-route-highway">طريق الرياض – الطائف – مكة (الطريق السريع 40)</dd>
                 </div>
-              </article>
+              </dl>
 
-              <article class="safety-pillar">
-                <div class="safety-pillar__icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+              <div class="map-services-block">
+                <span class="map-services-block__label" data-i18n="map_lbl_services">الخدمات المخططة على المحور</span>
+                <div id="map-route-services" class="map-services-tags">
+                  <span class="tag-pill" data-i18n="tab_rides">الرحلات التشاركية</span>
+                  <span class="tag-pill" data-i18n="tab_parcels">توصيل الطرود</span>
+                  <span class="tag-pill" data-i18n="tab_worksite">توريد مواقع العمل</span>
                 </div>
-                <div>
-                  <h4 data-i18n="sp_4_t">تسوية عبر مدى / STC Pay / Apple Pay</h4>
-                  <p data-i18n="sp_4_d">مراجعة صورة الفاتورة الفعلية من المحل مع خيارات دفع مرنة عبر مدى أو STC Pay أو Apple Pay أو الدفع عند الاستلام.</p>
-                </div>
-              </article>
+              </div>
+
+              <p id="map-route-note" class="map-info-card__note" data-i18n="map_default_note">
+                محور رئيسي يربط المنطقة الوسطى بالغربية بحركة يومية مستمرة للأفراد والشحنات.
+              </p>
+
+              <p class="map-disclaimer" data-i18n="map_disclaimer">
+                * المسافات والمسارات المعروضة تقريبية وتوضيحية؛ يتوسع التفعيل الفعلي تدريجياً وفق جاهزية الإطلاق في كل منطقة.
+              </p>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- v2.5.0 Flagship Platform Capabilities Grid -->
-        <div class="v25-showcase reveal">
-          <div class="v25-showcase__head">
-            <div>
-              <span class="eyebrow"><span class="eyebrow__dot"></span><span data-i18n="v25_eyebrow">إصدار مشوار v2.5.0 · قدرات الجيل الجديد</span></span>
-              <h3 class="v25-showcase__title" data-i18n="v25_title">اتصال صوتي HD، محادثة بمستوى واتساب، وتتبع عام للضيوف بدون حساب</h3>
+    <!-- ============================================================ -->
+    <!-- 06. AUTHENTIC PRODUCT SHOWCASE (5 Real App Screens)          -->
+    <!-- ============================================================ -->
+    <section id="showcase" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="showcase_eyebrow">لقطات حقيقية من التطبيق قيد الإعداد</span>
+          <h2 class="section-title" data-i18n="showcase_title">نظرة من داخل تطبيق مشوار</h2>
+          <p class="section-subtitle" data-i18n="showcase_subtitle">
+            تصميم عربي أصيل وواجهة واضحة تجعل الوصول إلى الرحلات والطرود وتوريد المواقع سريعاً دون تعقيد.
+          </p>
+        </div>
+
+        <div class="showcase-grid">
+          <!-- Screen Switcher Controls -->
+          <div class="showcase-nav reveal" role="tablist" aria-label="شاشات التطبيق" data-i18n-aria="showcase_tabs_aria">
+            <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true" data-screen-id="home">
+              <span class="showcase-tab__num">01</span>
+              <span class="showcase-tab__label" data-i18n="scr_home_tab">الشاشة الرئيسية الموحّدة</span>
+            </button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-screen-id="ride">
+              <span class="showcase-tab__num">02</span>
+              <span class="showcase-tab__label" data-i18n="scr_ride_tab">تفاصيل الرحلة والحجز</span>
+            </button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-screen-id="parcel">
+              <span class="showcase-tab__num">03</span>
+              <span class="showcase-tab__label" data-i18n="scr_parcel_tab">توثيق الطرد برمز OTP</span>
+            </button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-screen-id="worksite">
+              <span class="showcase-tab__num">04</span>
+              <span class="showcase-tab__label" data-i18n="scr_worksite_tab">طلب توريد موقع العمل</span>
+            </button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-screen-id="map">
+              <span class="showcase-tab__num">05</span>
+              <span class="showcase-tab__label" data-i18n="scr_map_tab">تحديد الموقع الحي على الخريطة</span>
+            </button>
+          </div>
+
+          <!-- Smartphone Preview Frame -->
+          <div class="showcase-device reveal">
+            <div class="phone-frame phone-frame--showcase">
+              <div class="phone-frame__notch" aria-hidden="true"></div>
+              <img
+                id="showcase-screen-img"
+                src="./assets/mobile/app_home_v25.png"
+                alt="الشاشة الرئيسية لتطبيق مشوار السعودية"
+                class="phone-frame__screen"
+                width="310"
+                height="640"
+                loading="lazy"
+              />
             </div>
-            <a href="/track/" target="_blank" rel="noopener" class="btn btn--teal btn--sm" data-live-track-btn>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </div>
+
+          <!-- Active Screen Details -->
+          <div class="showcase-details reveal" aria-live="polite">
+            <span id="showcase-screen-badge" class="pill-badge" data-i18n="scr_home_badge">الواجهة الرئيسية</span>
+            <h3 id="showcase-screen-title" class="showcase-details__title" data-i18n="scr_home_title">ثلاث خدمات في شاشة واحدة منظمة</h3>
+            <p id="showcase-screen-desc" class="showcase-details__desc" data-i18n="scr_home_desc">
+              تنقّل بسلاسة بين الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل من نقطة انطلاق واحدة واضحة باللغتين العربية والإنجليزية.
+            </p>
+            <ul id="showcase-screen-points" class="feature-list feature-list--lg">
+              <li data-i18n="scr_home_p1">وصول مباشر للخدمات الثلاث دون تشتيت</li>
+              <li data-i18n="scr_home_p2">متابعة سريعة للطلبات والرحلات النشطة</li>
+              <li data-i18n="scr_home_p3">دعم كامل للغة العربية (RTL) والإنجليزية (LTR)</li>
+            </ul>
+            <a href="#early-access" class="btn btn--navy" data-i18n="showcase_cta">احجز مكانك في الإطلاق المبكر</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 07. TRUST, SAFETY & TRANSPARENCY                             -->
+    <!-- ============================================================ -->
+    <section id="trust" class="section section--soft">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="trust_eyebrow">الثقة والأمان والشفافية</span>
+          <h2 class="section-title" data-i18n="trust_title">آليات عملية صُممت لحماية كل طرف</h2>
+          <p class="section-subtitle" data-i18n="trust_subtitle">
+            نركز على خطوات واضحة وقابلة للتحقق داخل التطبيق لضمان تجربة آمنة وشفافة للركاب والسائقين والمرسلين والموردين.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card trust-card reveal">
+            <div class="card-icon card-icon--emerald" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <polyline points="9 12 11 14 15 10" />
               </svg>
-              <span data-i18n="v25_track_btn">تتبع طردك الآن (/track)</span>
-            </a>
-          </div>
-
-          <div class="v25-grid reveal-stagger">
-            <article class="v25-card">
-              <div class="v25-card__top">
-                <div class="v25-card__icon v25-card__icon--teal">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                </div>
-                <span class="v25-card__badge" data-i18n="v25_c1_b">WebRTC HD</span>
-              </div>
-              <h4 data-i18n="v25_c1_t">اتصال صوتي مباشر داخل التطبيق · HD</h4>
-              <p data-i18n="v25_c1_d">تواصل صوتياً بنقاء عالٍ عبر WebRTC مباشرة داخل مشوار مع السائق أو المنفّذ دون كشف رقم جوالك الشخصي.</p>
-            </article>
-
-            <article class="v25-card">
-              <div class="v25-card__top">
-                <div class="v25-card__icon v25-card__icon--gold">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><polyline points="9 11 11 13 15 9"/></svg>
-                </div>
-                <span class="v25-card__badge" data-i18n="v25_c2_b">قراءة فورية + مرفقات</span>
-              </div>
-              <h4 data-i18n="v25_c2_t">محادثة فورية بمستوى واتساب</h4>
-              <p data-i18n="v25_c2_d">علامات استلام وقراءة حقيقية، إرسال صور الطرود وفواتير المحلات، ومشاركة المرفقات والموقع بسلاسة داخل الطلب.</p>
-            </article>
-
-            <article class="v25-card">
-              <div class="v25-card__top">
-                <div class="v25-card__icon v25-card__icon--teal">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                </div>
-                <span class="v25-card__badge num">/track/</span>
-              </div>
-              <h4 data-i18n="v25_c3_t">تتبع عام للطرود للضيوف</h4>
-              <p data-i18n="v25_c3_d">شارك رابط تتبع عاماً مع المستلم أو مدير الموقع لمتابعة مسار الطرد وحالته لحظة بلحظة من أي متصفح دون تسجيل.</p>
-              <a href="/track/" target="_blank" rel="noopener" class="v25-card__link" data-live-track-btn data-i18n="v25_c3_cta">افتح صفحة التتبع العام ←</a>
-            </article>
-
-            <article class="v25-card">
-              <div class="v25-card__top">
-                <div class="v25-card__icon v25-card__icon--navy">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-                </div>
-                <span class="v25-card__badge" data-i18n="v25_c4_b">5-Role RBAC</span>
-              </div>
-              <h4 data-i18n="v25_c4_t">توثيق هوية صارم وقيادة عمليات بـ 5 أدوار</h4>
-              <p data-i18n="v25_c4_d">سياسة Zero-Auto-Verify لمراجعة الهوية الوطنية والإقامة، مع بوابة عمليات مؤسسية بخمسة أدوار مستقلة وسجل تدقيق كامل.</p>
-            </article>
-          </div>
-        </div>
-
-        <!-- Neutral Market Comparison Matrix (ZERO Competitor Names) -->
-        <div class="comparison-block reveal">
-          <div class="comparison-block__head">
-            <h3 data-i18n="cmp_title">مقارنة موضوعية مع البدائل اليومية في السعودية</h3>
-            <p data-i18n="cmp_sub">أين يقع مشوار السعودية مقارنة بخيارات التنقل والشحن التقليدية ومجموعات التواصل غير المنظمة.</p>
-          </div>
-          <div class="matrix-wrap">
-            <table class="matrix-table">
-              <thead>
-                <tr>
-                  <th data-i18n="mtx_h_feat">الميزة اليومية</th>
-                  <th class="col-mashwar" data-i18n="mtx_h_m">مشوار السعودية (MASHWAR)</th>
-                  <th data-i18n="mtx_h_u">تطبيقات التاكسي الفردي</th>
-                  <th data-i18n="mtx_h_c">شركات الشحن التقليدية</th>
-                  <th data-i18n="mtx_h_w">مجموعات الواتساب غير المنظمة</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td data-i18n="mtx_r1">مشاركة تكلفة التنقل بين مدن المملكة</td>
-                  <td class="col-mashwar"><span class="status-pill status-pill--yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="mtx_r1_m">أساسي · توفير حتى 70%</span></span></td>
-                  <td><span class="status-pill status-pill--warn" data-i18n="mtx_r1_u">أجرة فردية كاملة</span></td>
-                  <td><span class="status-pill status-pill--no" data-i18n="mtx_r1_c">غير متاح</span></td>
-                  <td><span class="status-pill status-pill--no" data-i18n="mtx_r1_w">عشوائي بلا تنظيم</span></td>
-                </tr>
-                <tr>
-                  <td data-i18n="mtx_r2">توصيل مستندات وقطع غيار في نفس اليوم</td>
-                  <td class="col-mashwar"><span class="status-pill status-pill--yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="mtx_r2_m">مباشر مع مسافرين على المسار</span></span></td>
-                  <td><span class="status-pill status-pill--warn" data-i18n="mtx_r2_u">مكلف للمسافات الطويلة</span></td>
-                  <td><span class="status-pill status-pill--no" data-i18n="mtx_r2_c">24–72 ساعة عبر مخازن الفرز</span></td>
-                  <td><span class="status-pill status-pill--no" data-i18n="mtx_r2_w">دون تتبع أو التزام</span></td>
-                </tr>
-                <tr>
-                  <td data-i18n="mtx_r3">مراجعة الهوية الوطنية / الإقامة والمركبة</td>
-                  <td class="col-mashwar"><span class="status-pill status-pill--yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="mtx_r3_m">مراجعة قبل التفعيل</span></span></td>
-                  <td><span class="status-pill status-pill--warn" data-i18n="mtx_r3_u">لسيارات الأجرة فقط</span></td>
-                  <td><span class="status-pill status-pill--warn" data-i18n="mtx_r3_c">لمندوبي الشركات فقط</span></td>
-                  <td><span class="status-pill status-pill--no" data-i18n="mtx_r3_w">لا يوجد توثيق</span></td>
-                </tr>
-                <tr>
-                  <td data-i18n="mtx_r4">كود تسليم سري + صورة فاتورة المحل</td>
-                  <td class="col-mashwar"><span class="status-pill status-pill--yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="mtx_r4_m">مدمج في الطرود والتوريد</span></span></td>
-                  <td><span class="status-pill status-pill--no" data-i18n="mtx_r4_u">غير متاح</span></td>
-                  <td><span class="status-pill status-pill--warn" data-i18n="mtx_r4_c">توقيع تقليدي فقط</span></td>
-                  <td><span class="status-pill status-pill--no" data-i18n="mtx_r4_w">غير متاح</span></td>
-                </tr>
-                <tr>
-                  <td data-i18n="mtx_r5">خريطة مباشرة للمسار والزحمة داخل التطبيق</td>
-                  <td class="col-mashwar"><span class="status-pill status-pill--yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="mtx_r5_m">مدمجة حياً في كل رحلة وطلب</span></span></td>
-                  <td><span class="status-pill status-pill--warn" data-i18n="mtx_r5_u">للرحلات فقط</span></td>
-                  <td><span class="status-pill status-pill--warn" data-i18n="mtx_r5_c">تحديثات نصية متأخرة</span></td>
-                  <td><span class="status-pill status-pill--no" data-i18n="mtx_r5_w">مشاركة موقع يدوية</span></td>
-                </tr>
-                <tr>
-                  <td data-i18n="mtx_r6">اتصال صوتي HD ومحادثة خاصة + طوارئ 911</td>
-                  <td class="col-mashwar"><span class="status-pill status-pill--yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="mtx_r6_m">اتصال HD + محادثة + طوارئ 911</span></span></td>
-                  <td><span class="status-pill status-pill--yes" data-i18n="mtx_r6_u">متاح</span></td>
-                  <td><span class="status-pill status-pill--no" data-i18n="mtx_r6_c">غير متاح</span></td>
-                  <td><span class="status-pill status-pill--no" data-i18n="mtx_r6_w">الأرقام مكشوفة للجميع</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Driver & Runner Partner CTA Band -->
-        <div class="driver-cta-band reveal">
-          <div class="driver-cta-band__media">
-            <img src="./assets/posters/driver_promo.jpg" alt="MASHWAR Verified Drivers and Supply Runners in Saudi Arabia" loading="lazy" />
-          </div>
-          <div class="driver-cta-band__body">
-            <span class="eyebrow eyebrow--hero"><span class="eyebrow__dot"></span><span data-i18n="driver_cta_eyebrow">للأفراد والسائقين ومنفّذي التوريد في المملكة</span></span>
-            <h3 data-i18n="driver_cta_t">تتنقّل بين مدن السعودية أو تعمل في التوريد؟ حوّل مسارك إلى دخل إضافي</h3>
-            <p data-i18n="driver_cta_d">استثمر المقاعد الشاغرة في سيارتك أو قدّم عروض توريد على نفس طريقك اليومي بين الرياض وجدة والدمام والخبر ومكة والجبيل بتسوية مباشرة وشفافة.</p>
-            <div class="driver-cta-badges">
-              <span class="driver-pill" data-i18n="driver_cta_b1">تسوية مباشرة عبر مدى / STC Pay بالريال السعودي</span>
-              <span class="driver-pill" data-i18n="driver_cta_b2">مرونة كاملة في اختيار الطلبات</span>
-              <span class="driver-pill" data-i18n="driver_cta_b3">توثيق سريع عبر الهوية الوطنية / الإقامة</span>
             </div>
-            <div>
-              <button type="button" class="btn btn--gold" data-contact-track="1" data-i18n="driver_cta_btn">سجّل كسائق أو منفّذ معتمد</button>
+            <h3 class="card-title" data-i18n="trust_1_t">توثيق الحسابات والسائقين</h3>
+            <p class="card-text" data-i18n="trust_1_d">
+              تمر حسابات السائقين ومقدمي التوريد بخطوات مراجعة وتوثيق داخل التطبيق قبل تفعيل تقديم الخدمة عند الإطلاق.
+            </p>
+          </article>
+
+          <article class="card trust-card reveal">
+            <div class="card-icon card-icon--gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="trust_2_t">رموز تحقق للاستلام والتسليم</h3>
+            <p class="card-text" data-i18n="trust_2_d">
+              تعتمد خدمة الطرود على رموز تأكيد ثنائية (OTP) لضمان توثيق تسليم الشحنة للشخص المقصود بدقة.
+            </p>
+          </article>
+
+          <article class="card trust-card reveal">
+            <div class="card-icon card-icon--navy" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="trust_3_t">وضوح التفاصيل قبل التأكيد</h3>
+            <p class="card-text" data-i18n="trust_3_d">
+              تظهر تفاصيل المسار والموعد ونقاط التسليم والتكلفة المتوقعة بوضوح قبل إتمام أي حجز أو طلب.
+            </p>
+          </article>
+
+          <article class="card trust-card reveal">
+            <div class="card-icon card-icon--navy" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="trust_4_t">تتبع واضح لحالة الطلب</h3>
+            <p class="card-text" data-i18n="trust_4_d">
+              تحديثات منظّمة لمراحل الرحلة أو الشحنة أو التوريد لتبقى على اطلاع دون الحاجة لاتصالات متكررة.
+            </p>
+          </article>
+
+          <article class="card trust-card reveal">
+            <div class="card-icon card-icon--gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="trust_5_t">تقييمات متبادلة ومراجعة بلاغات</h3>
+            <p class="card-text" data-i18n="trust_5_d">
+              نظام تقييم متبادل بعد إتمام الخدمة مع مسار واضح للدعم ومراجعة الملاحظات والنزاعات.
+            </p>
+          </article>
+
+          <article class="card trust-card reveal">
+            <div class="card-icon card-icon--emerald" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7 4v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V7l7-4z" />
+                <path d="M9 12h6" />
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="trust_6_t">احترام خصوصية بياناتك</h3>
+            <p class="card-text" data-i18n="trust_6_d">
+              في قائمة الانتظار نطلب فقط بيانات التواصل الأساسية اللازمة لإشعارك بالإطلاق، ولا نطلب أي أرقام هوية أو مستندات حساسة هنا.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 08. WHO IS MASHWAR FOR (5 User Categories)                   -->
+    <!-- ============================================================ -->
+    <section id="audience" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="aud_eyebrow">لمن صُمم مشوار؟</span>
+          <h2 class="section-title" data-i18n="aud_title">اختر دورك وانضم لقائمة الإطلاق المبكر</h2>
+          <p class="section-subtitle" data-i18n="aud_subtitle">
+            اضغط على الفئة التي تمثلك للانتقال مباشرة إلى نموذج قائمة الانتظار مع تحديد فئتك تلقائياً.
+          </p>
+        </div>
+
+        <div class="audience-grid">
+          <button type="button" class="card audience-card reveal" data-select-category="passenger">
+            <span class="audience-card__badge" data-i18n="aud_passenger_badge">مسافر</span>
+            <h3 class="card-title" data-i18n="aud_passenger_t">الركاب والمسافرون</h3>
+            <p class="card-text" data-i18n="aud_passenger_d">
+              ابحث عن رحلات تشاركية منظمة بين المدن بتفاصيل واضحة ومقاعد متاحة على نفس مسارك.
+            </p>
+            <span class="audience-card__action" data-i18n="aud_select_cta">سجّل كمسافر ←</span>
+          </button>
+
+          <button type="button" class="card audience-card audience-card--featured reveal" data-select-category="driver">
+            <div class="audience-card__thumb">
+              <img src="./assets/posters/driver_promo.jpg" alt="سائقو مشوار السعودية" loading="lazy" width="400" height="200" />
+            </div>
+            <span class="audience-card__badge audience-card__badge--gold" data-i18n="aud_driver_badge">سائق</span>
+            <h3 class="card-title" data-i18n="aud_driver_t">السائقون وأصحاب المركبات</h3>
+            <p class="card-text" data-i18n="aud_driver_d">
+              استفد من المقاعد والمساحات الفارغة في رحلاتك المعتادة بين المدن لتخفيف تكاليف الطريق.
+            </p>
+            <span class="audience-card__action" data-i18n="aud_driver_cta">سجّل كسائق ←</span>
+          </button>
+
+          <button type="button" class="card audience-card reveal" data-select-category="sender">
+            <span class="audience-card__badge" data-i18n="aud_sender_badge">مرسل</span>
+            <h3 class="card-title" data-i18n="aud_sender_t">مرسلو الطرود والأفراد</h3>
+            <p class="card-text" data-i18n="aud_sender_d">
+              أرسل أغراضك ومستنداتك بين المدن بمتابعة واضحة وتأكيد استلام وتسليم عبر رمز التحقق.
+            </p>
+            <span class="audience-card__action" data-i18n="aud_sender_cta">سجّل كمرسل ←</span>
+          </button>
+
+          <button type="button" class="card audience-card reveal" data-select-category="supplier">
+            <span class="audience-card__badge audience-card__badge--emerald" data-i18n="aud_supplier_badge">مورد</span>
+            <h3 class="card-title" data-i18n="aud_supplier_t">الموردون ومزودو المواد</h3>
+            <p class="card-text" data-i18n="aud_supplier_d">
+              استقبل طلبات توريد منظمة لمواقع العمل والمشاريع القريبة منك بإحداثيات دقيقة.
+            </p>
+            <span class="audience-card__action" data-i18n="aud_supplier_cta">سجّل كمورد ←</span>
+          </button>
+
+          <button type="button" class="card audience-card reveal" data-select-category="business">
+            <span class="audience-card__badge" data-i18n="aud_business_badge">أعمال</span>
+            <h3 class="card-title" data-i18n="aud_business_t">الشركات والمقاولون</h3>
+            <p class="card-text" data-i18n="aud_business_d">
+              نسّق التوريدات العاجلة والطرود التشغيلية لفرقك الميدانية من منصة واحدة موثّقة.
+            </p>
+            <span class="audience-card__action" data-i18n="aud_business_cta">سجّل كشركة ←</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 09. REALISTIC USE CASES (3 Clearly Labeled Illustrative)     -->
+    <!-- ============================================================ -->
+    <section id="use-cases" class="section section--soft">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="uc_eyebrow">أمثلة توضيحية لسيناريوهات الاستخدام</span>
+          <h2 class="section-title" data-i18n="uc_title">كيف يظهر أثر مشوار في يومك؟</h2>
+          <p class="section-subtitle" data-i18n="uc_subtitle">
+            أمثلة عملية توضيحية لكيفية استفادة الأفراد والشركات من المنصة عند تفعيلها في مدن المملكة.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card usecase-card reveal">
+            <span class="usecase-card__label" data-i18n="uc_1_label">مثال توضيحي • رحلات تشاركية</span>
+            <h3 class="card-title" data-i18n="uc_1_title">موظف يتنقل أسبوعياً بين الرياض والدمام</h3>
+            <p class="card-text" data-i18n="uc_1_desc">
+              ينشر السائق موعد رحلته الصباحية وعدد المقاعد المتاحة، فيحجز معه راكبان على نفس الطريق مع وضوح نقطة الالتقاء والتكلفة المشتركة قبل الانطلاق.
+            </p>
+          </article>
+
+          <article class="card usecase-card reveal">
+            <span class="usecase-card__label" data-i18n="uc_2_label">مثال توضيحي • توصيل طرود</span>
+            <h3 class="card-title" data-i18n="uc_2_title">إرسال مستندات أو قطعة غيار من جدة إلى مكة</h3>
+            <p class="card-text" data-i18n="uc_2_desc">
+              بدلاً من تأجيل الإرسال لليوم التالي، يطلب المرسل توصيل الطرد عبر مسار نشط، ويُوثّق التسليم عند الوصول برمز تحقق (OTP) خاص بالمستلم.
+            </p>
+          </article>
+
+          <article class="card usecase-card reveal">
+            <span class="usecase-card__label" data-i18n="uc_3_label">مثال توضيحي • توريد مواقع العمل</span>
+            <h3 class="card-title" data-i18n="uc_3_title">طلب مستلزمات عاجلة لموقع صيانة في الجبيل</h3>
+            <p class="card-text" data-i18n="uc_3_desc">
+              يحدد مشرف الموقع الأصناف المطلوبة وموقع البوابة على الخريطة، فيتلقى المورد الطلب ويصل إلى الموقع مباشرة مع تحديث حالة التسليم في التطبيق.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 10. WHY MASHWAR                                              -->
+    <!-- ============================================================ -->
+    <section id="why-mashwar" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="why_eyebrow">ما الذي يميز مشوار؟</span>
+          <h2 class="section-title" data-i18n="why_title">منصة واحدة صُممت لواقع الطرق السعودية</h2>
+        </div>
+
+        <div class="grid-4">
+          <article class="card why-card reveal">
+            <span class="why-card__num">01</span>
+            <h3 class="card-title" data-i18n="why_1_t">تطبيق واحد بدل التشتت</h3>
+            <p class="card-text" data-i18n="why_1_d">
+              يجمع الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل ضمن حساب واحد وتجربة متسقة.
+            </p>
+          </article>
+
+          <article class="card why-card reveal">
+            <span class="why-card__num">02</span>
+            <h3 class="card-title" data-i18n="why_2_t">قيمة أكبر لنفس الطريق</h3>
+            <p class="card-text" data-i18n="why_2_d">
+              يحوّل المسافات المقطوعة يومياً بين المدن إلى شبكة مرنة تخدم المسافر والمرسل والسائق.
+            </p>
+          </article>
+
+          <article class="card why-card reveal">
+            <span class="why-card__num">03</span>
+            <h3 class="card-title" data-i18n="why_3_t">هوية وتجربة سعودية أصيلة</h3>
+            <p class="card-text" data-i18n="why_3_d">
+              مبني باللغة العربية أولاً مع دعم كامل للإنجليزية ومراعاة طبيعة المدن والمحاور السعودية.
+            </p>
+          </article>
+
+          <article class="card why-card reveal">
+            <span class="why-card__num">04</span>
+            <h3 class="card-title" data-i18n="why_4_t">بساطة وشفافية في كل خطوة</h3>
+            <p class="card-text" data-i18n="why_4_d">
+              بدون وعود مبالغ فيها أو خطوات معقدة؛ كل تفصيل واضح قبل التأكيد وحتى إتمام التسليم.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 11. FAQ ACCORDION (10 Honest Pre-Launch Q&As)                -->
+    <!-- ============================================================ -->
+    <section id="faq" class="section section--soft">
+      <div class="container container--narrow">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="faq_eyebrow">الأسئلة الشائعة</span>
+          <h2 class="section-title" data-i18n="faq_title">إجابات واضحة حول الإطلاق والخدمات</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item reveal">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq_1_q">ما هي منصة مشوار السعودية؟</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              <p data-i18n="faq_1_a">
+                مشوار السعودية منصة رقمية موحّدة قيد الإعداد للإطلاق في المملكة، تجمع ثلاث خدمات مترابطة: الرحلات التشاركية بين المدن، وتوصيل الطرود الموثّق، وتوريد احتياجات مواقع العمل.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq_2_q">هل التطبيق متاح للتحميل حالياً؟</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              <p data-i18n="faq_2_a">
+                نحن حالياً في مرحلة ما قبل الإطلاق والاستعداد للتشغيل التجريبي. يمكنك التسجيل في قائمة الانتظار لتصلك دعوة الإطلاق المبكر فور إتاحة التطبيق.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq_3_q">ما هي المدن السعودية المستهدفة في الإطلاق؟</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              <p data-i18n="faq_3_a">
+                نخطط لإطلاق تدريجي يبدأ بالمحاور والمدن الرئيسية مثل الرياض، جدة، الدمام، الخبر، مكة، المدينة، الجبيل، والقصيم، مع التوسع لاحقاً وفق الطلب وجاهزية التشغيل.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq_4_q">هل التسجيل في قائمة الانتظار مجاني؟</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              <p data-i18n="faq_4_a">
+                نعم، التسجيل في قائمة انتظار الإطلاق مجاني بالكامل ولا يترتب عليه أي التزام مالي.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq_5_q">كيف تعمل خدمة الرحلات التشاركية في مشوار؟</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              <p data-i18n="faq_5_a">
+                ينشر السائق تفاصيل رحلته بين المدن والمقاعد المتاحة، ويستعرض الركاب الرحلات المناسبة ويحجزون مقعدهم بوضوح في الوقت ونقطة الالتقاء والتكلفة قبل الانطلاق.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq_6_q">كيف يتم توثيق تسليم الطرود؟</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              <p data-i18n="faq_6_a">
+                تستخدم خدمة توصيل الطرود رموز تحقق (OTP) عند الاستلام والتسليم مع متابعة واضحة لحالة الطلب، لتوثيق وصول الطرد للشخص المقصود.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq_7_q">كيف تستفيد مواقع العمل والمقاولون من خدمة التوريد؟</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              <p data-i18n="faq_7_a">
+                تتيح الخدمة لمديري المواقع طلب المستلزمات والمواد الميدانية وتحديد موقع التسليم الدقيق على الخريطة، مع ربطهم بموردين معتمدين ومتابعة حالة التوريد.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq_8_q">كيف يمكنني التسجيل كسائق أو مورد قبل الإطلاق؟</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              <p data-i18n="faq_8_a">
+                اختر فئة «سائق» أو «مورد» في نموذج قائمة الانتظار أدناه، وسنتواصل معك فور فتح باب التوثيق وتفعيل الحسابات في مدينتك.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq_9_q">هل أحتاج لتقديم رقم الهوية أو وثائق الآن؟</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              <p data-i18n="faq_9_a">
+                لا على الإطلاق. قائمة الانتظار تجمع فقط معلومات التواصل الأساسية ومدينتك والخدمة التي تهمك. أما خطوات التوثيق فتتم لاحقاً داخل التطبيق الرسمي عند الإطلاق.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq_10_q">كيف يمكن للشركات أو الشركاء التواصل مع فريق مشوار؟</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              <p data-i18n="faq_10_a">
+                يمكن للشركات ومشغلي الأساطيل والشركاء استخدام نموذج طلبات الشراكة في أسفل الصفحة أو زيارة صفحة الشركاء والأعمال المخصصة للتواصل المباشر مع الفريق.
+              </p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 9. Dedicated Executive Room — For Partners, Contractors & Investors -->
-    <section id="investors" class="section section--executive">
+    <!-- ============================================================ -->
+    <!-- 12. PRE-LAUNCH WAITLIST FORM (#early-access)                 -->
+    <!-- ============================================================ -->
+    <section id="early-access" class="section section--waitlist">
       <div class="container">
-        <div class="exec-header reveal">
-          <div>
-            <span class="eyebrow eyebrow--gold"><span class="eyebrow__dot"></span><span data-i18n="exec_eyebrow">غرفة الشركاء والمستثمرين · رؤية 2030</span></span>
-            <h2 class="section-title" data-i18n="exec_title">للشركاء والمقاولين والمستثمرين</h2>
-            <p class="section-subtitle" data-i18n="exec_sub">نظرة تنفيذية متكاملة على نموذج الأعمال السعودي لـ 36 شهراً، بوابة قيادة العمليات، وخارطة الإطلاق والتشغيل الميداني في الرياض والمملكة.</p>
-          </div>
-        </div>
-
-        <div class="exec-tabs reveal" role="tablist" aria-label="Executive Room Sections">
-          <button class="exec-tab is-active" type="button" data-exec-tab="financials" data-i18n="exec_tab_1">النموذج المالي واقتصاديات المحاور</button>
-          <button class="exec-tab" type="button" data-exec-tab="operations" data-i18n="exec_tab_2">بوابة قيادة العمليات</button>
-          <button class="exec-tab" type="button" data-exec-tab="roadmap" data-i18n="exec_tab_3">خارطة إطلاق الرياض والمؤسس</button>
-        </div>
-
-        <!-- Executive Tab 1: Financial Model & Corridor Unit Economics -->
-        <div id="exec-panel-financials" class="exec-panel is-active">
-          <div class="market-cards">
-            <article class="market-card">
-              <div class="market-card__tier" data-i18n="tam_tier">السوق الكلي القابل للاستحواذ في السعودية (TAM)</div>
-              <div id="kpi-tam-val" class="market-card__val num">$1,850.00M</div>
-              <p class="market-card__sub" data-i18n="tam_sub">95 مليون رحلة تنقّل بين المدن + 45 مليون عملية طرود وتوريد مواقع لمشاريع رؤية 2030 في المملكة.</p>
-            </article>
-            <article class="market-card market-card--teal">
-              <div class="market-card__tier" data-i18n="sam_tier">السوق المستهدف في المحاور الأولى (SAM)</div>
-              <div id="kpi-sam-val" class="market-card__val num">$407.00M</div>
-              <p class="market-card__sub" data-i18n="sam_sub">22% تبنٍّ رقمي عبر المحاور السعودية الرئيسية (الرياض، جدة، الدمام، مكة، الجبيل، كافد، الدرعية، نيوم).</p>
-            </article>
-            <article class="market-card market-card--gold">
-              <div class="market-card__tier" data-i18n="som_tier">الحصة المستهدفة في السنة الثالثة (SOM)</div>
-              <div id="kpi-som-val" class="market-card__val num">$3.02M GMV</div>
-              <p id="kpi-som-sub" class="market-card__sub">18 محوراً تنفّذ 330,162 معاملة سنوياً + 348 حساب شركات (صافي إيراد $695.8K).</p>
-            </article>
+        <div class="waitlist-shell reveal">
+          <div class="waitlist-info">
+            <span class="eyebrow eyebrow--gold" data-i18n="ea_eyebrow">قائمة انتظار الإطلاق المبكر</span>
+            <h2 class="section-title" data-i18n="ea_title">كن من أوائل مستخدمي مشوار</h2>
+            <p class="waitlist-info__desc" data-i18n="ea_subtitle">
+              سجّل بياناتك الأساسية لتصلك دعوة الإطلاق المبكر فور تفعيل الخدمة في مدينتك، سواء كنت مسافراً أو سائقاً أو مرسلاً أو مورداً أو ممثل شركة.
+            </p>
+            <ul class="waitlist-perks">
+              <li data-i18n="ea_perk_1">إشعار مباشر فور الإطلاق في مدينتك</li>
+              <li data-i18n="ea_perk_2">أولوية الانضمام للتجربة المبكرة للسائقين والموردين</li>
+              <li data-i18n="ea_perk_3">لا رسائل مزعجة ولا نطلب أي مستندات حساسة هنا</li>
+            </ul>
           </div>
 
-          <div class="finance-controls-bar">
-            <div class="finance-controls-group">
-              <span class="control-label" data-i18n="ctrl_scenario">السيناريو:</span>
-              <div class="pill-switch">
-                <button class="is-active" type="button" data-scenario="base" data-i18n="scen_base">الأساسي (Base)</button>
-                <button type="button" data-scenario="stress" data-i18n="scen_stress">متحفّظ (-30% حجم)</button>
+          <div class="waitlist-form-card">
+            <form id="early-access-form" class="form-grid" novalidate>
+              <!-- Hidden Honeypot -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="ea-website">Website</label>
+                <input id="ea-website" name="website" type="text" tabindex="-1" autocomplete="off" />
               </div>
-            </div>
-            <div class="finance-controls-group">
-              <span class="control-label" data-i18n="ctrl_currency">العملة:</span>
-              <div class="pill-switch">
-                <button class="is-active" type="button" data-currency="USD" data-i18n="curr_usd">دولار ($)</button>
-                <button type="button" data-currency="SAR" data-i18n="curr_sar">ريال سعودي (ر.س @ 3.75)</button>
-              </div>
-            </div>
-          </div>
 
-          <div class="charts-grid">
-            <div class="chart-card">
-              <div class="chart-card__head">
-                <div>
-                  <h3 data-i18n="ch1_title">تطور حجم التعاملات (GMV) وصافي الإيرادات (Q1–Q12)</h3>
-                  <p data-i18n="ch1_sub">مرّر المؤشر فوق أي ربع سنة لاستعراض التفاصيل وعدد المحاور والمعاملات.</p>
-                </div>
-                <div class="chart-legend">
-                  <span class="legend-item"><span class="legend-swatch" style="background:#0B1F33"></span><span data-i18n="ch1_leg_gmv">إجمالي التعاملات (GMV)</span></span>
-                  <span class="legend-item"><span class="legend-swatch" style="background:#F59E0B"></span><span data-i18n="ch1_leg_rev">صافي إيرادات المنصة</span></span>
-                </div>
+              <div class="form-field">
+                <label for="ea-name" class="form-label" data-i18n="ea_lbl_name">الاسم الكامل *</label>
+                <input
+                  id="ea-name"
+                  name="fullName"
+                  type="text"
+                  class="form-input"
+                  required
+                  minlength="2"
+                  maxlength="120"
+                  autocomplete="name"
+                  placeholder="مثال: عبدالله العتيبي"
+                  data-i18n-placeholder="ea_ph_name"
+                />
               </div>
-              <div class="svg-chart-scroll">
-                <div id="chart-gmv-revenue" class="svg-chart-wrap"></div>
-              </div>
-            </div>
 
-            <div class="chart-card">
-              <div class="chart-card__head">
-                <div>
-                  <h3 data-i18n="ch2_title">توزيع إيرادات السنة الثالثة</h3>
-                  <p data-i18n="ch2_sub">توازن الإيرادات بين الرحلات التشاركية، طرود المسار، توريد المواقع، وباقات الشركات.</p>
-                </div>
+              <div class="form-field">
+                <label for="ea-email" class="form-label" data-i18n="ea_lbl_email">البريد الإلكتروني *</label>
+                <input
+                  id="ea-email"
+                  name="email"
+                  type="email"
+                  class="form-input"
+                  required
+                  maxlength="160"
+                  autocomplete="email"
+                  dir="ltr"
+                  placeholder="name@example.com"
+                  data-i18n-placeholder="ea_ph_email"
+                />
               </div>
-              <div class="donut-layout">
-                <div id="chart-rev-donut" class="svg-chart-wrap" style="display:flex;justify-content:center"></div>
-                <div id="chart-rev-bars" class="donut-bars"></div>
-              </div>
-            </div>
 
-            <div class="chart-card chart-card--full">
-              <div class="chart-card__head">
-                <div>
-                  <h3 data-i18n="ch3_title">الرصيد النقدي، نقطة التعادل ودفعات التمويل</h3>
-                  <p data-i18n="ch3_sub">إدارة نقدية منضبطة تحافظ على هامش أمان أعلى من $72K حتى بلوغ التعادل التشغيلي في الشهر 21.</p>
-                </div>
-                <div class="chart-legend">
-                  <span class="legend-item"><span class="legend-swatch" style="background:#0F766E"></span><span data-i18n="ch3_leg_cash">الرصيد النقدي الختامي</span></span>
-                  <span class="legend-item"><span class="legend-swatch" style="background:#0B1F33"></span><span data-i18n="ch3_leg_ebitda">الربح التشغيلي الشهري (EBITDA)</span></span>
-                  <span class="legend-item"><span class="legend-swatch" style="background:#F59E0B"></span><span data-i18n="ch3_leg_tranches">دفعات التمويل ($450K)</span></span>
-                </div>
+              <div class="form-field">
+                <label for="ea-phone" class="form-label" data-i18n="ea_lbl_phone">رقم الجوال (اختياري)</label>
+                <input
+                  id="ea-phone"
+                  name="phone"
+                  type="tel"
+                  class="form-input"
+                  maxlength="30"
+                  autocomplete="tel"
+                  dir="ltr"
+                  placeholder="+966 5X XXX XXXX"
+                  data-i18n-placeholder="ea_ph_phone"
+                />
               </div>
-              <div class="svg-chart-scroll">
-                <div id="chart-cash-runway" class="svg-chart-wrap"></div>
+
+              <div class="form-field">
+                <label for="ea-city" class="form-label" data-i18n="ea_lbl_city">المدينة *</label>
+                <select id="ea-city" name="city" class="form-select" required>
+                  <option value="" data-i18n="ea_opt_city_default">اختر مدينتك</option>
+                  <option value="Riyadh" data-i18n="city_riyadh">الرياض</option>
+                  <option value="Jeddah" data-i18n="city_jeddah">جدة</option>
+                  <option value="Dammam" data-i18n="city_dammam">الدمام</option>
+                  <option value="Al Khobar" data-i18n="city_khobar">الخبر</option>
+                  <option value="Makkah" data-i18n="city_makkah">مكة المكرمة</option>
+                  <option value="Madinah" data-i18n="city_madinah">المدينة المنورة</option>
+                  <option value="Jubail" data-i18n="city_jubail">الجبيل</option>
+                  <option value="Qassim" data-i18n="city_qassim">القصيم</option>
+                  <option value="Abha" data-i18n="city_abha">أبها</option>
+                  <option value="Other" data-i18n="city_other">مدينة أخرى في المملكة</option>
+                </select>
               </div>
-            </div>
-          </div>
 
-          <div class="simulator-card">
-            <div>
-              <h3 class="simulator-card__title" data-i18n="sim_title">محاكي اقتصاديات المحاور التفاعلي</h3>
-              <p class="simulator-card__sub" data-i18n="sim_sub">اضبط عدد المحاور والطلبات اليومية وحسابات الشركات لمعاينة الأثر السنوي الفوري.</p>
-              <div class="simulator-sliders">
-                <div class="slider-group">
-                  <div class="slider-group__head">
-                    <label for="sim-corridors" data-i18n="sim_s1">عدد المحاور النشطة</label>
-                    <span id="sim-corridors-val" class="slider-group__val num">18</span>
-                  </div>
-                  <input id="sim-corridors" type="range" min="1" max="30" value="18" />
-                </div>
-                <div class="slider-group">
-                  <div class="slider-group__head">
-                    <label for="sim-orders" data-i18n="sim_s2">متوسط الطلبات اليومية لكل محور</label>
-                    <span id="sim-orders-val" class="slider-group__val num">65</span>
-                  </div>
-                  <input id="sim-orders" type="range" min="15" max="150" value="65" />
-                </div>
-                <div class="slider-group">
-                  <div class="slider-group__head">
-                    <label for="sim-b2b" data-i18n="sim_s3">حسابات الشركات والمقاولين (B2B)</label>
-                    <span id="sim-b2b-val" class="slider-group__val num">348</span>
-                  </div>
-                  <input id="sim-b2b" type="range" min="0" max="600" step="12" value="348" />
-                </div>
+              <div class="form-field">
+                <label for="ea-category" class="form-label" data-i18n="ea_lbl_category">فئة الاستخدام *</label>
+                <select id="ea-category" name="userCategory" class="form-select" required>
+                  <option value="" data-i18n="ea_opt_cat_default">اختر الفئة</option>
+                  <option value="passenger" data-i18n="cat_passenger">مسافر / راكب</option>
+                  <option value="driver" data-i18n="cat_driver">سائق / صاحب مركبة</option>
+                  <option value="sender" data-i18n="cat_sender">مرسل طرود</option>
+                  <option value="supplier" data-i18n="cat_supplier">مورد / مزود مواد</option>
+                  <option value="business" data-i18n="cat_business">شركة / مقاول</option>
+                  <option value="partner" data-i18n="cat_partner">شريك استراتيجي</option>
+                </select>
               </div>
-            </div>
 
-            <div class="simulator-outputs">
-              <div class="sim-kpi">
-                <div class="sim-kpi__label" data-i18n="sim_o1">إجمالي التعاملات السنوي (GMV)</div>
-                <div id="sim-gmv-out" class="sim-kpi__val num">$3.04M</div>
+              <div class="form-field">
+                <label for="ea-service" class="form-label" data-i18n="ea_lbl_service">الخدمة التي تهمك *</label>
+                <select id="ea-service" name="serviceInterest" class="form-select" required>
+                  <option value="" data-i18n="ea_opt_srv_default">اختر الخدمة</option>
+                  <option value="rides" data-i18n="tab_rides">الرحلات التشاركية</option>
+                  <option value="parcels" data-i18n="tab_parcels">توصيل الطرود</option>
+                  <option value="worksite" data-i18n="tab_worksite">توريد مواقع العمل</option>
+                  <option value="all" data-i18n="srv_all">جميع الخدمات</option>
+                </select>
               </div>
-              <div class="sim-kpi">
-                <div class="sim-kpi__label" data-i18n="sim_o2">إجمالي إيرادات المنصة السنوية</div>
-                <div id="sim-rev-out" class="sim-kpi__val num">$761.6K</div>
+
+              <div class="form-field form-field--full">
+                <label class="checkbox-label">
+                  <input id="ea-consent" name="consentAccepted" type="checkbox" required />
+                  <span data-i18n="ea_consent">
+                    أوافق على تسجيل بياناتي لإشعاري عند إطلاق مشوار السعودية ووفق سياسة الخصوصية.
+                  </span>
+                </label>
               </div>
-              <div class="sim-kpi">
-                <div class="sim-kpi__label" data-i18n="sim_o3">العائد الموزّع على السائقين والمنفّذين</div>
-                <div id="sim-driver-out" class="sim-kpi__val num" style="color:#2DD4BF">$2.60M</div>
+
+              <div class="form-field form-field--full">
+                <button id="ea-submit-btn" type="submit" class="btn btn--gold btn--lg btn--full" data-i18n="ea_submit">
+                  سجّلني في قائمة انتظار الإطلاق
+                </button>
               </div>
-              <div class="sim-kpi">
-                <div class="sim-kpi__label" data-i18n="sim_o4">حصة إيرادات الشركات المتكررة</div>
-                <div id="sim-b2b-pct-out" class="sim-kpi__val num" style="color:#FFFFFF">43.3%</div>
+
+              <!-- Status Banners -->
+              <div id="ea-status-success" class="form-status form-status--success form-field--full" role="status" aria-live="polite">
+                <span data-i18n="ea_success_msg">تم تسجيلك بنجاح في قائمة انتظار مشوار السعودية!</span>
+                <strong id="ea-status-ref" class="form-status__ref"></strong>
               </div>
-            </div>
-          </div>
 
-          <div class="table-wrap">
-            <table class="fin-table">
-              <thead id="fin-table-head"></thead>
-              <tbody id="fin-table-body"></tbody>
-            </table>
-          </div>
-
-          <div class="tranches-grid">
-            <article class="tranche-card">
-              <span class="tranche-card__tag" data-i18n="tr1_t">الدفعة 1 · الشهر 1 (30%)</span>
-              <div id="tranche-amt-1" class="tranche-card__amt num">$135,000 (30%)</div>
-              <p class="tranche-card__desc" data-i18n="tr1_d">تأسيس الكيان في الرياض، تسجيل العلامة التجارية، تفعيل البنية التشغيلية السحابية ورسائل +966، وتعيين مهندس Backend أول.</p>
-            </article>
-            <article class="tranche-card">
-              <span class="tranche-card__tag" data-i18n="tr2_t">الدفعة 2 · الشهر 7 (35%)</span>
-              <div id="tranche-amt-2" class="tranche-card__amt num">$157,500 (35%)</div>
-              <p class="tranche-card__desc" data-i18n="tr2_d">تعيين قائد العمليات ومراجعة الهوية الوطنية والإقامة، استكمال التراخيص وتكامل مدى / STC Pay / Apple Pay، وتوسيع شبكة السائقين في المملكة.</p>
-            </article>
-            <article class="tranche-card">
-              <span class="tranche-card__tag" data-i18n="tr3_t">الدفعة 3 · الشهر 13 (35%)</span>
-              <div id="tranche-amt-3" class="tranche-card__amt num">$157,500 (35%)</div>
-              <p class="tranche-card__desc" data-i18n="tr3_d">إطلاق باقات المقاولين وشركات مشاريع رؤية 2030 (B2B)، التوسع إلى 18 محوراً، وبلوغ نقطة التعادل التشغيلي في الشهر 21.</p>
-            </article>
-          </div>
-        </div>
-
-        <!-- Executive Tab 2: Operations Command Portal -->
-        <div id="exec-panel-operations" class="exec-panel">
-          <div class="ops-showcase">
-            <div class="ops-showcase__head">
-              <div>
-                <h3 data-i18n="ops_title">بوابة قيادة العمليات وحوكمة الصلاحيات</h3>
-                <p data-i18n="ops_desc">منظومة إدارية مستقلة مخصّصة لفرق التشغيل في الرياض تمنح رؤية لحظية لحركة المحاور، مراجعة طلبات التوثيق بالهوية الوطنية والإقامة، ومتابعة التسويات والنزاعات بصلاحيات مؤسسية دقيقة.</p>
-              </div>
-              <div class="ops-actions">
-                <a href="/admin/" target="_blank" rel="noopener" class="btn btn--gold btn--sm" data-live-admin-btn data-i18n="ops_btn_launch">معاينة بوابة العمليات (/admin)</a>
-                <button type="button" class="btn btn--glass btn--sm" data-contact-track="3" data-i18n="ops_btn_brief">اطلب جلسة عرض تنفيذية</button>
-              </div>
-            </div>
-
-            <div class="browser-frame">
-              <div class="browser-frame__bar">
-                <div class="browser-dots"><span></span><span></span><span></span></div>
-                <div class="browser-url">https://admin.mashwar.sa/dashboard</div>
-                <div></div>
-              </div>
-              <div class="browser-frame__viewport">
-                <img src="./assets/web/admin_command_live.png" alt="MASHWAR Saudi Arabia Operations Command Portal Preview" loading="lazy" />
-              </div>
-            </div>
-
-            <div class="ops-caps-grid">
-              <article class="ops-cap-card">
-                <h4 data-i18n="ops_c1_t">حوكمة صلاحيات متعددة الأدوار (RBAC)</h4>
-                <p data-i18n="ops_c1_d">فصل واضح بين صلاحيات الإدارة العليا، مراجعة الهويات، الدعم الميداني، والمالية مع سجل تدقيق كامل.</p>
-              </article>
-              <article class="ops-cap-card">
-                <h4 data-i18n="ops_c2_t">مراقبة المحاور والازدحام حياً</h4>
-                <p data-i18n="ops_c2_d">خريطة عمليات مركزية لمتابعة الطلبات النشطة وتوازن العرض والطلب عبر محاور الرياض وجدة والدمام والجبيل.</p>
-              </article>
-              <article class="ops-cap-card">
-                <h4 data-i18n="ops_c3_t">طابور مراجعة الهوية وإيصالات التوريد</h4>
-                <p data-i18n="ops_c3_d">تدقيق سريع لوثائق الهوية الوطنية والإقامة والمركبات ومراجعة إيصالات مدى والتحويل البنكي وفواتير المواقع.</p>
-              </article>
-            </div>
-          </div>
-        </div>
-
-        <!-- Executive Tab 3: Riyadh Launch Roadmap & Founder -->
-        <div id="exec-panel-roadmap" class="exec-panel">
-          <div class="roadmap-panel">
-            <h3 class="roadmap-panel__title" data-i18n="road_title">خارطة التنفيذ في الرياض والمملكة (12 شهراً)</h3>
-            <div class="roadmap-grid">
-              <article class="roadmap-card">
-                <span class="roadmap-card__tag num" data-i18n="road_q1_tag">الربع الأول (M1–M3)</span>
-                <h4 data-i18n="road_q1_t">التأسيس والانطلاق المؤسسي في الرياض</h4>
-                <p data-i18n="road_q1_d">تسجيل الكيان في الرياض، العلامة التجارية، وتفعيل منظومة التحقق السعودية وتشغيل محوري الرياض–الدمام وجدة–مكة.</p>
-              </article>
-              <article class="roadmap-card">
-                <span class="roadmap-card__tag num" data-i18n="road_q2_tag">الربع الثاني (M4–M6)</span>
-                <h4 data-i18n="road_q2_t">كثافة المحاور وشبكة المنفّذين</h4>
-                <p data-i18n="road_q2_d">توسيع شبكة السائقين والمنفّذين الموثّقين على محاور الرياض–جدة والدمام–الجبيل والصناعية الثانية–كافد/الدرعية.</p>
-              </article>
-              <article class="roadmap-card">
-                <span class="roadmap-card__tag num" data-i18n="road_q3_tag">الربع الثالث (M7–M9)</span>
-                <h4 data-i18n="road_q3_t">شراكات المقاولين ومشاريع رؤية 2030 (B2B)</h4>
-                <p data-i18n="road_q3_d">إطلاق حسابات التوريد السريع لشركات المقاولات والورش في كافد والدرعية والقدية والجبيل الصناعية بعقود شهرية.</p>
-              </article>
-              <article class="roadmap-card">
-                <span class="roadmap-card__tag num" data-i18n="road_q4_tag">الربع الرابع (M10–M12)</span>
-                <h4 data-i18n="road_q4_t">التغطية الوطنية لـ 13 منطقة سعودية</h4>
-                <p data-i18n="road_q4_d">تغطية شاملة لـ 18 محوراً رئيسياً في المملكة وربط المدن الكبرى بمشاريع نيوم والبحر الأحمر والقصيم وعسير.</p>
-              </article>
-            </div>
-          </div>
-
-          <div class="founder-spotlight">
-            <div>
-              <span class="eyebrow eyebrow--gold"><span class="eyebrow__dot"></span><span data-i18n="fnd_eyebrow">المؤسس والفريق المستهدف في الرياض</span></span>
-              <h3 class="founder-spotlight__name" data-i18n="fnd_name">عبدالرحمن مهنا — المؤسس ومهندس المنظومة</h3>
-              <p class="founder-spotlight__role" data-i18n="fnd_role">بناء متكامل للمنتج والتقنية · قيادة الإطلاق والتشغيل الميداني في الرياض</p>
-              <p class="founder-spotlight__bio" data-i18n="fnd_bio">صمّم وبنى منظومة مشوار بالكامل داخلياً قبل أي جولة تمويل — من تطبيق المستخدم ومحرك الخريطة المباشرة وحتى بوابة قيادة العمليات والحوكمة الأمنية — بالتزام كامل لقيادة الإطلاق والتشغيل الميداني في المملكة العربية السعودية.</p>
-              <div class="founder-badges">
-                <span class="founder-badge" data-i18n="fnd_b1">تفرغ كامل لبناء وتوسيع مشوار السعودية</span>
-                <span class="founder-badge" data-i18n="fnd_b2">قيادة التشغيل الميداني من الرياض</span>
-                <span class="founder-badge" data-i18n="fnd_b3">ملكية تقنية كاملة 100% داخلياً</span>
-              </div>
-            </div>
-
-            <div class="ksa-hires-grid">
-              <div class="hire-role-card">
-                <span class="hire-role-card__title" data-i18n="hire_1_t">مهندس أنظمة سحابية وأمن معلومات أول</span>
-                <span class="hire-role-card__phase" data-i18n="hire_1_p">المرحلة 1 · الشهر 2</span>
-              </div>
-              <div class="hire-role-card">
-                <span class="hire-role-card__title" data-i18n="hire_2_t">قائد العمليات ومراجعة الهويات بالرياض</span>
-                <span class="hire-role-card__phase" data-i18n="hire_2_p">المرحلة 2 · الشهر 7</span>
-              </div>
-              <div class="hire-role-card">
-                <span class="hire-role-card__title" data-i18n="hire_3_t">قائد نمو قطاع المقاولين ومشاريع رؤية 2030 (B2B)</span>
-                <span class="hire-role-card__phase" data-i18n="hire_3_p">المرحلة 3 · الشهر 13</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 10. Universal Live Firebase Contact Form -->
-    <section id="contact" class="section section--canvas">
-      <div class="container">
-        <div class="section-header section-header--center reveal">
-          <span class="eyebrow"><span class="eyebrow__dot"></span><span data-i18n="contact_eyebrow">ابدأ مع مشوار السعودية اليوم</span></span>
-          <h2 class="section-title" data-i18n="contact_title">تواصل معنا أو انضم إلى الإطلاق في المملكة</h2>
-          <p class="section-subtitle" data-i18n="contact_sub">سواء رغبت في تجربة التطبيق المبكرة، أو الانضمام كسائق أو منفّذ توريد، أو إطلاق شراكة لمواقع شركتك، أو طلب عرض المستثمرين — اترك بياناتك وسيتواصل معك فريق مشوار السعودية مباشرة.</p>
-        </div>
-
-        <div class="contact-layout reveal">
-          <div class="access-panel">
-            <h3 data-i18n="access_card_t">افتح تطبيق مشوار الآن أو اطلب نسخة الموبايل</h3>
-            <p data-i18n="access_card_d">يمكنك استكشاف تطبيق الويب الحي مباشرة من المتصفح، أو التسجيل لاستلام دعوة TestFlight لـ iOS ونسخة Android فور جاهزية دفعتك.</p>
-
-            <div class="access-buttons">
-              <a href="/" target="_blank" rel="noopener" class="access-btn access-btn--primary" data-live-web-btn>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                <span>
-                  <span class="access-btn__sub" data-i18n="access_web_sub">تجربة فورية من المتصفح</span>
-                  <span class="access-btn__title" data-i18n="access_web_t">افتح تطبيق مشوار السعودية</span>
-                </span>
-              </a>
-
-              <button type="button" class="access-btn" data-contact-track="0">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.68-.82 1.14-1.97 1.01-3.12-.98.04-2.16.65-2.86 1.47-.63.73-1.18 1.9-1.03 3.02 1.09.08 2.2-.55 2.88-1.37z"/></svg>
-                <span>
-                  <span class="access-btn__sub" data-i18n="access_ios_sub">دعوة تجربة مبكرة</span>
-                  <span class="access-btn__title" data-i18n="access_ios_t">تطبيق iOS (TestFlight)</span>
-                </span>
-              </button>
-
-              <button type="button" class="access-btn" data-contact-track="0">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20.5v-17c0-.59.34-1.11.84-1.35L13.69 12l-9.85 9.85c-.5-.24-.84-.76-.84-1.35m13.81-5.38L6.05 21.34l8.49-8.49 2.27 2.27m3.35-4.31c.34.27.54.68.54 1.19 0 .5-.2.91-.54 1.19l-2.06 1.22-2.5-2.5 2.5-2.5 2.06 1.4M6.05 2.66l10.76 6.22-2.27 2.27-8.49-8.49z"/></svg>
-                <span>
-                  <span class="access-btn__sub" data-i18n="access_and_sub">نسخة تجربة مباشرة</span>
-                  <span class="access-btn__title" data-i18n="access_and_t">تطبيق Android</span>
-                </span>
-              </button>
-            </div>
-
-            <div class="direct-contact-strip">
-              <strong>MASHWAR Saudi Arabia</strong>
-              <a href="mailto:info@mashwar.sa">info@mashwar.sa</a>
-              <a href="https://www.linkedin.com/in/abdelrahman-mahana/" target="_blank" rel="noopener">LinkedIn</a>
-            </div>
-          </div>
-
-          <div class="contact-form-card">
-            <h3 data-i18n="form_title">نموذج التواصل المباشر</h3>
-            <p class="contact-form-card__sub" data-i18n="form_sub">تصلك رسالة تأكيد مرجعية مباشرة، ويتابع فريق العمليات في الرياض طلبك خلال 24 ساعة.</p>
-
-            <form id="investor-form">
-              <div class="form-grid">
-                <div class="form-field">
-                  <label for="inv-name" data-i18n="f_name">الاسم الكامل</label>
-                  <input id="inv-name" type="text" required placeholder="مثال: فهد العتيبي" data-i18n-placeholder="f_ph_name" />
-                </div>
-                <div class="form-field">
-                  <label for="inv-org" data-i18n="f_org">الشركة / الجهة (أو فرد)</label>
-                  <input id="inv-org" type="text" required placeholder="مثال: فرد / شركة مقاولات / جهة استثمارية" data-i18n-placeholder="f_ph_org" />
-                </div>
-                <div class="form-field">
-                  <label for="inv-email" data-i18n="f_email">البريد الإلكتروني</label>
-                  <input id="inv-email" type="email" required placeholder="name@company.sa" data-i18n-placeholder="f_ph_email" />
-                </div>
-                <div class="form-field">
-                  <label for="inv-phone" data-i18n="f_phone">رقم الجوال أو واتساب (اختياري)</label>
-                  <input id="inv-phone" type="tel" dir="ltr" maxlength="30" placeholder="+966 50 000 0000" data-i18n-placeholder="f_ph_phone" />
-                </div>
-                <div class="form-field form-field--full">
-                  <label for="inv-interest" data-i18n="f_interest">مسار التواصل</label>
-                  <select id="inv-interest">
-                    <option value="early_access" data-i18n="f_opt_1">تجربة التطبيق المبكرة (Early Access)</option>
-                    <option value="driver_runner" data-i18n="f_opt_2">الانضمام كسائق أو منفّذ توريد (Driver &amp; Runner)</option>
-                    <option value="b2b_worksite" data-i18n="f_opt_3">شراكة توريد للمواقع والشركات (B2B Worksite Pilot)</option>
-                    <option value="investor_briefing" data-i18n="f_opt_4">طلب عرض المستثمرين (Investor Briefing)</option>
-                  </select>
-                </div>
-                <div class="form-field form-field--full">
-                  <label for="inv-notes" data-i18n="f_notes">تفاصيل إضافية أو ملاحظات</label>
-                  <textarea id="inv-notes" placeholder="اذكر مسارك المعتاد بين مدن المملكة أو نوع الشراكة المطلوبة..." data-i18n-placeholder="f_ph_notes"></textarea>
-                </div>
-              </div>
-              <input id="inv-website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;opacity:0;pointer-events:none" />
-              <div style="margin-top:16px">
-                <button id="investor-submit-btn" class="btn btn--teal btn--lg" type="submit" style="width:100%" data-i18n="f_submit">إرسال طلب التواصل</button>
-              </div>
-              <div id="investor-form-status" class="form-status" role="status">
-                <span data-i18n="f_success">تم استلام طلبك وحفظه بنجاح! سيتواصل معك فريق مشوار السعودية قريباً، ويمكنك أيضاً مراسلتنا مباشرة على info@mashwar.sa.</span>
-                <strong id="investor-form-ref" style="margin-inline-start:6px"></strong>
-              </div>
-              <div id="investor-form-error" class="form-status form-status--error" role="alert"></div>
+              <div id="ea-status-error" class="form-status form-status--error form-field--full" role="alert" aria-live="assertive"></div>
             </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 13. COMPACT PARTNERSHIPS & BUSINESS BAND                     -->
+    <!-- ============================================================ -->
+    <section id="partners-band" class="section section--compact">
+      <div class="container">
+        <div class="partners-band reveal">
+          <div class="partners-band__copy">
+            <span class="eyebrow" data-i18n="pb_eyebrow">للشركات والأساطيل والشركاء</span>
+            <h2 class="partners-band__title" data-i18n="pb_title">هل تمثل شركة أو موردًا أو جهة راغبة في الشراكة؟</h2>
+            <p class="partners-band__desc" data-i18n="pb_desc">
+              نرحب بالتواصل مع شركات المقاولات، الموردين، مشغلي الأساطيل، والشركاء الاستراتيجيين للاستعداد لمرحلة الإطلاق.
+            </p>
+          </div>
+          <div class="partners-band__actions">
+            <button type="button" class="btn btn--navy" data-open-modal="partnership-modal" data-i18n="pb_cta_modal">
+              تواصل للشراكات
+            </button>
+            <a href="./partners.html" class="btn btn--outline" data-i18n="pb_cta_page">
+              صفحة الشركاء والمستثمرين
+            </a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-wrap">
-      <div class="footer-brand">
-        <img src="./assets/logos/mashwar_logo_light_transparent.png" alt="MASHWAR Saudi Arabia" style="height:34px" />
-        <div>
-          <div class="footer-note" data-i18n="footer_note">مشوار السعودية (MASHWAR KSA) — رحلات تشاركية، طرود المسار وتوريد مواقع العمل في المملكة العربية السعودية.</div>
-          <div class="footer-rights" data-i18n="footer_rights">© 2026 مشوار السعودية · جميع الحقوق محفوظة</div>
+  <!-- ============================================================ -->
+  <!-- 14. PROFESSIONAL FOOTER                                      -->
+  <!-- ============================================================ -->
+  <footer id="site-footer" class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#hero" class="brand-link" aria-label="مشوار السعودية">
+            <img src="./assets/logos/mashwar_logo_light_transparent.png" alt="مشوار السعودية" width="144" height="40" loading="lazy" />
+          </a>
+          <p class="footer-brand__desc" data-i18n="footer_desc">
+            مشوار السعودية — منصة موحّدة قريباً في المملكة العربية السعودية للرحلات التشاركية وتوصيل الطرود وتوريد احتياجات مواقع العمل.
+          </p>
+          <span class="footer-status-pill" data-i18n="hero_badge">قريباً في المملكة العربية السعودية</span>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col__title" data-i18n="footer_col_platform">المنصة</h3>
+          <ul class="footer-links">
+            <li><a href="#services" data-i18n="nav_services">الخدمات</a></li>
+            <li><a href="#how-it-works" data-i18n="nav_how">كيف يعمل</a></li>
+            <li><a href="#ksa-map" data-i18n="nav_map">محاور المملكة</a></li>
+            <li><a href="#showcase" data-i18n="nav_showcase">استعراض التطبيق</a></li>
+            <li><a href="#trust" data-i18n="nav_trust">الثقة والأمان</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col__title" data-i18n="footer_col_connect">التواصل والشراكات</h3>
+          <ul class="footer-links">
+            <li><a href="#early-access" data-i18n="nav_cta">انضم لقائمة الانتظار</a></li>
+            <li><a href="#faq" data-i18n="nav_faq">الأسئلة الشائعة</a></li>
+            <li><a href="./partners.html" data-i18n="nav_partners">للشركاء والأعمال</a></li>
+            <li><button type="button" class="footer-link-btn" data-open-modal="partnership-modal" data-i18n="pb_cta_modal">تواصل للشراكات</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col__title" data-i18n="footer_col_legal">السياسات</h3>
+          <ul class="footer-links">
+            <li><button type="button" class="footer-link-btn" data-open-modal="privacy-modal" data-i18n="legal_privacy">سياسة الخصوصية</button></li>
+            <li><button type="button" class="footer-link-btn" data-open-modal="terms-modal" data-i18n="legal_terms">شروط الاستخدام</button></li>
+          </ul>
         </div>
       </div>
-      <div class="footer-links">
-        <a href="#services" data-i18n="nav_services">الخدمات</a>
-        <a href="#corridors" data-i18n="nav_corridors">خريطة التوفير</a>
-        <a href="#how-it-works" data-i18n="nav_how">كيف يعمل</a>
-        <a href="#safety" data-i18n="nav_safety">الأمان</a>
-        <a href="/track/" target="_blank" rel="noopener" data-live-track-btn data-i18n="nav_track">تتبع طرد</a>
-        <a href="#investors" data-i18n="nav_investors">للشركاء والمستثمرين</a>
+
+      <div class="footer-bottom">
+        <p data-i18n="footer_copy">© 2026 مشوار السعودية (MASHWAR Saudi Arabia). جميع الحقوق محفوظة.</p>
+        <p class="footer-bottom__note" data-i18n="footer_prelaunch_note">صفحة تعريفية لمرحلة ما قبل الإطلاق — المملكة العربية السعودية.</p>
       </div>
     </div>
   </footer>
 
-  <!-- Chart Tooltip -->
-  <div id="chart-tooltip" class="chart-tooltip" role="tooltip"></div>
+  <!-- Sticky Mobile CTA Bar (< 768px after scrolling past hero) -->
+  <div id="sticky-mobile-cta" class="sticky-mobile-cta" aria-hidden="true">
+    <a href="#early-access" class="btn btn--gold btn--full" data-i18n="hero_cta_primary">انضم لقائمة انتظار الإطلاق</a>
+  </div>
 
-  <script src="./js/financial-data.js"></script>
-  <script src="./js/i18n.js"></script>
-  <script src="./js/charts.js"></script>
-  <script src="./js/app.js"></script>
+  <!-- ============================================================ -->
+  <!-- MODALS: Partnership, Privacy, Terms                          -->
+  <!-- ============================================================ -->
+  <div id="partnership-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="partnership-modal-title">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog">
+      <div class="modal__head">
+        <h2 id="partnership-modal-title" class="modal__title" data-i18n="part_modal_title">طلب شراكة أو تواصل أعمال</h2>
+        <button type="button" class="modal__close" data-close-modal aria-label="إغلاق" data-i18n-aria="modal_close_aria">×</button>
+      </div>
+      <div class="modal__body">
+        <p class="modal__intro" data-i18n="part_modal_desc">
+          شاركنا نبذة عن جهتك ونوع التعاون المقترح وسيتواصل معك فريق مشوار السعودية.
+        </p>
+
+        <form id="partnership-form" class="form-grid" novalidate>
+          <div class="hp-field" aria-hidden="true">
+            <label for="part-website">Website</label>
+            <input id="part-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="form-field">
+            <label for="part-name" class="form-label" data-i18n="part_lbl_name">الاسم الكامل *</label>
+            <input id="part-name" name="fullName" type="text" class="form-input" required minlength="2" maxlength="120" placeholder="الاسم الكامل" data-i18n-placeholder="part_ph_name" />
+          </div>
+
+          <div class="form-field">
+            <label for="part-org" class="form-label" data-i18n="part_lbl_org">الجهة / الشركة *</label>
+            <input id="part-org" name="organization" type="text" class="form-input" required maxlength="140" placeholder="اسم الشركة أو المؤسسة" data-i18n-placeholder="part_ph_org" />
+          </div>
+
+          <div class="form-field">
+            <label for="part-email" class="form-label" data-i18n="part_lbl_email">البريد الإلكتروني الرسمي *</label>
+            <input id="part-email" name="email" type="email" class="form-input" required maxlength="160" dir="ltr" placeholder="name@company.sa" data-i18n-placeholder="part_ph_email" />
+          </div>
+
+          <div class="form-field">
+            <label for="part-phone" class="form-label" data-i18n="part_lbl_phone">رقم التواصل (اختياري)</label>
+            <input id="part-phone" name="phone" type="tel" class="form-input" maxlength="30" dir="ltr" placeholder="+966 5X XXX XXXX" data-i18n-placeholder="ea_ph_phone" />
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="part-type" class="form-label" data-i18n="part_lbl_type">نوع الشراكة *</label>
+            <select id="part-type" name="inquiryType" class="form-select" required>
+              <option value="" data-i18n="part_opt_default">اختر نوع الشراكة</option>
+              <option value="worksite_supplier" data-i18n="part_opt_supplier">مورد مواد ومستلزمات مواقع العمل</option>
+              <option value="corporate_contractor" data-i18n="part_opt_contractor">شركة مقاولات أو تشغيل ميداني</option>
+              <option value="fleet_partner" data-i18n="part_opt_fleet">شريك أسطول أو نقل</option>
+              <option value="strategic_investor" data-i18n="part_opt_investor">شراكة استراتيجية / استثمار</option>
+              <option value="other" data-i18n="part_opt_other">استفسار أعمال آخر</option>
+            </select>
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="part-notes" class="form-label" data-i18n="part_lbl_notes">تفاصيل إضافية (اختياري)</label>
+            <textarea id="part-notes" name="notes" class="form-textarea" rows="3" maxlength="800" placeholder="اذكر المدن المستهدفة أو نطاق التعاون..." data-i18n-placeholder="part_ph_notes"></textarea>
+          </div>
+
+          <div class="form-field form-field--full">
+            <button id="part-submit-btn" type="submit" class="btn btn--gold btn--full" data-i18n="part_submit">إرسال طلب الشراكة</button>
+          </div>
+
+          <div id="part-status-success" class="form-status form-status--success form-field--full" role="status" aria-live="polite">
+            <span data-i18n="part_success_msg">تم استلام طلب الشراكة بنجاح، وسيتواصل معك فريقنا قريباً.</span>
+            <strong id="part-status-ref" class="form-status__ref"></strong>
+          </div>
+          <div id="part-status-error" class="form-status form-status--error form-field--full" role="alert" aria-live="assertive"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacy-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--legal">
+      <div class="modal__head">
+        <h2 id="privacy-modal-title" class="modal__title" data-i18n="legal_privacy">سياسة الخصوصية</h2>
+        <button type="button" class="modal__close" data-close-modal aria-label="إغلاق" data-i18n-aria="modal_close_aria">×</button>
+      </div>
+      <div class="modal__body legal-copy">
+        <p data-i18n="privacy_p1">
+          تحترم منصة مشوار السعودية خصوصية زوارها ومسجلي قائمة انتظار الإطلاق. نجمع في هذه الصفحة فقط البيانات التي تدخلها طوعاً مثل الاسم، والبريد الإلكتروني، ورقم الجوال الاختياري، والمدينة، وفئة الاستخدام والخدمة المهتم بها.
+        </p>
+        <p data-i18n="privacy_p2">
+          تُستخدم هذه البيانات حصراً لإرسال تحديثات الإطلاق المبكر أو للرد على طلبات الشراكة والأعمال، ولا نبيع بياناتك أو نشاركها لأغراض تسويقية خارجية.
+        </p>
+        <p data-i18n="privacy_p3">
+          لا تطلب صفحة قائمة الانتظار أي أرقام هوية وطنية أو إقامة أو مستندات مالية أو حساسة.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms of Use Modal -->
+  <div id="terms-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--legal">
+      <div class="modal__head">
+        <h2 id="terms-modal-title" class="modal__title" data-i18n="legal_terms">شروط الاستخدام</h2>
+        <button type="button" class="modal__close" data-close-modal aria-label="إغلاق" data-i18n-aria="modal_close_aria">×</button>
+      </div>
+      <div class="modal__body legal-copy">
+        <p data-i18n="terms_p1">
+          تهدف هذه الصفحة إلى التعريف بمنصة مشوار السعودية في مرحلة ما قبل الإطلاق وإتاحة التسجيل في قائمة الانتظار أو تقديم طلبات الشراكة.
+        </p>
+        <p data-i18n="terms_p2">
+          جميع المسارات والسيناريوهات واللقطات المعروضة هي لأغراض التوضيح والتعريف بالمنتج، وقد تتطور تفاصيل الخدمات ومواعيد التفعيل التدريجي في مدن المملكة عند الإطلاق الرسمي.
+        </p>
+        <p data-i18n="terms_p3">
+          التسجيل في قائمة الانتظار لا يمثل التزاماً تعاقدياً أو اشتراكاً مدفوعاً، وتخضع الخدمات التشغيلية الفعلية لشروط وأحكام التطبيق الرسمي عند إتاحته.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Root -->
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts (Strict Contract Order) -->
+  <script src="./js/i18n.js" defer></script>
+  <script src="./js/app.js" defer></script>
   <script type="module" src="./js/firebase-contact.js"></script>
 </body>
 </html>

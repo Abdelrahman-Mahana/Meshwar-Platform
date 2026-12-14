@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الشركاء والأعمال والمستثمرون | مشوار السعودية</title>
+  <meta name="description" content="صفحة الشركاء والأعمال والمستثمرين لمنصة مشوار السعودية — منظومة موحّدة للرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل في المملكة العربية السعودية." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0A2240" />
+  <link rel="canonical" href="https://mashwar-ksa.vercel.app/landing/partners.html" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="مشوار السعودية | MASHWAR Saudi Arabia" />
+  <meta property="og:title" content="الشركاء والأعمال والمستثمرون | مشوار السعودية" />
+  <meta property="og:description" content="تواصل مع فريق مشوار السعودية لفرص الشراكة التشغيلية، وتوريد مواقع العمل، والتعاون المؤسسي والاستثماري." />
+  <meta property="og:url" content="https://mashwar-ksa.vercel.app/landing/partners.html" />
+  <meta property="og:locale" content="ar_SA" />
+  <meta property="og:image" content="https://mashwar-ksa.vercel.app/landing/assets/mobile/app_home_v25.png" />
+
+  <link rel="icon" type="image/png" href="./assets/logos/favicon.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="page-partners">
+  <a href="#main-content" class="skip-link" data-i18n="skip_to_content">الانتقال إلى المحتوى الرئيسي</a>
+
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress" aria-hidden="true">
+    <div id="scroll-progress-bar" class="scroll-progress__bar"></div>
+  </div>
+
+  <!-- Sticky Frosted Header -->
+  <header id="site-header" class="site-header">
+    <div class="container nav-wrap">
+      <a href="./index.html" class="brand-link" aria-label="العودة إلى الرئيسية - مشوار السعودية" data-i18n-aria="nav_brand_aria">
+        <img src="./assets/logos/mashwar_logo_light_transparent.png" alt="شعار مشوار السعودية" width="144" height="40" />
+      </a>
+
+      <nav class="nav-desktop" aria-label="التنقل الرئيسي" data-i18n-aria="nav_main_aria">
+        <ul class="nav-links">
+          <li><a href="./index.html" data-i18n="p_nav_home">الرئيسية</a></li>
+          <li><a href="#overview" data-i18n="p_nav_overview">نظرة على المنصة</a></li>
+          <li><a href="#tracks" data-i18n="p_nav_tracks">مسارات الشراكة</a></li>
+          <li><a href="#partner-inquiry" data-i18n="p_nav_contact">تواصل معنا</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="lang-toggle-btn" class="lang-toggle" type="button" aria-label="تغيير اللغة" data-i18n-aria="lang_toggle_aria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          <span data-i18n="lang_btn">EN</span>
+        </button>
+
+        <a href="./index.html#early-access" class="btn btn--gold btn--sm header-cta-desktop" data-i18n="nav_cta">انضم لقائمة الانتظار</a>
+
+        <button id="mobile-menu-open" class="mobile-menu-btn" type="button" aria-label="فتح القائمة" aria-controls="mobile-drawer" aria-expanded="false" data-i18n-aria="mobile_open_aria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="قائمة التنقل" data-i18n-aria="mobile_drawer_aria">
+    <div class="mobile-drawer__backdrop" data-close-drawer></div>
+    <div class="mobile-drawer__panel">
+      <div class="mobile-drawer__head">
+        <a href="./index.html" class="brand-link" aria-label="مشوار السعودية">
+          <img src="./assets/logos/mashwar_logo_light_transparent.png" alt="مشوار السعودية" width="128" height="36" />
+        </a>
+        <button id="mobile-menu-close" class="mobile-drawer__close" type="button" aria-label="إغلاق القائمة" data-i18n-aria="mobile_close_aria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <nav class="mobile-drawer__links" aria-label="روابط الجوال">
+        <a href="./index.html" data-i18n="p_nav_home">الرئيسية</a>
+        <a href="#overview" data-i18n="p_nav_overview">نظرة على المنصة</a>
+        <a href="#tracks" data-i18n="p_nav_tracks">مسارات الشراكة</a>
+        <a href="#partner-inquiry" data-i18n="p_nav_contact">تواصل معنا</a>
+      </nav>
+      <div class="mobile-drawer__cta">
+        <a href="./index.html#early-access" class="btn btn--gold btn--full" data-i18n="hero_cta_primary">انضم لقائمة انتظار الإطلاق</a>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- Partners Hero -->
+    <section class="hero hero--compact">
+      <div class="hero__backdrop" aria-hidden="true">
+        <img src="./assets/ksa_skyline_hero.jpg" alt="" class="hero__skyline-img" />
+        <div class="hero__scrim"></div>
+        <div class="hero__grid-pattern"></div>
+      </div>
+
+      <div class="container hero__compact-inner">
+        <div class="launch-badge">
+          <span class="launch-badge__dot" aria-hidden="true"></span>
+          <span data-i18n="p_hero_badge">الشراكات والأعمال والمستثمرون</span>
+        </div>
+        <h1 class="hero__title" data-i18n="p_hero_title">شراكة لبناء شبكة تنقل وتوصيل وتوريد أذكى في المملكة</h1>
+        <p class="hero__subtitle" data-i18n="p_hero_subtitle">
+          نعمل في مشوار السعودية على إطلاق منصة موحّدة تربط الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل، ونرحب بالشركاء التشغيليين والموردين والمستثمرين المهتمين بالمرحلة التأسيسية.
+        </p>
+        <div class="hero__actions">
+          <a href="#partner-inquiry" class="btn btn--gold btn--lg" data-i18n="p_hero_cta">قدّم طلب شراكة أو اجتماع تعريفي</a>
+          <a href="./index.html" class="btn btn--ghost-light btn--lg" data-i18n="p_hero_back">العودة لصفحة المنتج</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform Architecture Overview -->
+    <section id="overview" class="section section--soft">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="p_ov_eyebrow">رؤية المنصة</span>
+          <h2 class="section-title" data-i18n="p_ov_title">بنية واحدة لثلاث حالات استخدام متكاملة</h2>
+          <p class="section-subtitle" data-i18n="p_ov_subtitle">
+            بدلاً من بناء تطبيق منفصل لكل خدمة، يوحّد مشوار السعودية العرض والطلب والتوثيق والتتبع عبر محاور المدن والمشاريع السعودية.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card reveal">
+            <span class="pill-badge" data-i18n="srv_rides_tag">الرحلات التشاركية</span>
+            <h3 class="card-title" data-i18n="p_ov_1_t">استثمار السعة الفارغة بين المدن</h3>
+            <p class="card-text" data-i18n="p_ov_1_d">
+              ربط السائقين المسافرين بين المدن بالركاب عبر تجربة حجز واضحة وملفات موثّقة وتقييمات متبادلة.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <span class="pill-badge" data-i18n="srv_parcels_tag">توصيل الطرود</span>
+            <h3 class="card-title" data-i18n="p_ov_2_t">نقل موثّق برموز استلام وتسليم</h3>
+            <p class="card-text" data-i18n="p_ov_2_d">
+              توصيل الطرود والمستندات بين المدن مع رموز تحقق ثنائية (OTP) ومتابعة واضحة لمراحل التسليم.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <span class="pill-badge" data-i18n="srv_worksite_tag">توريد مواقع العمل</span>
+            <h3 class="card-title" data-i18n="p_ov_3_t">ربط مواقع المشاريع بالموردين</h3>
+            <p class="card-text" data-i18n="p_ov_3_d">
+              تنظيم طلبات التوريد الميداني للمقاولين وفرق الصيانة مع تحديد دقيق لإحداثيات الموقع ومتابعة التنفيذ.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Partnership Tracks -->
+    <section id="tracks" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="p_tracks_eyebrow">مسارات التعاون</span>
+          <h2 class="section-title" data-i18n="p_tracks_title">كيف نعمل مع الشركاء قبل الإطلاق؟</h2>
+        </div>
+
+        <div class="grid-3">
+          <article class="card reveal">
+            <h3 class="card-title" data-i18n="p_track_1_t">الموردون ومزودو المواد</h3>
+            <p class="card-text" data-i18n="p_track_1_d">
+              تجهيز كتالوجات التوريد الميداني ونطاق التغطية الجغرافي للمشاركة في التشغيل التجريبي لخدمة توريد المواقع.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <h3 class="card-title" data-i18n="p_track_2_t">الشركات والمقاولون والأساطيل</h3>
+            <p class="card-text" data-i18n="p_track_2_d">
+              برامج تجريبية مخصصة لفرق الصيانة والمشاريع والطرود التشغيلية بين الفروع والمواقع الميدانية.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <h3 class="card-title" data-i18n="p_track_3_t">الشركاء الاستراتيجيون والمستثمرون</h3>
+            <p class="card-text" data-i18n="p_track_3_d">
+              جلسات تعريفية مباشرة مع الفريق المؤسس لاستعراض المنتج الحي وخطة الإطلاق التدريجي في المملكة.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Direct Partnership & Investor Inquiry Form -->
+    <section id="partner-inquiry" class="section section--waitlist">
+      <div class="container">
+        <div class="waitlist-shell reveal">
+          <div class="waitlist-info">
+            <span class="eyebrow eyebrow--gold" data-i18n="p_form_eyebrow">تواصل مباشر</span>
+            <h2 class="section-title" data-i18n="part_modal_title">طلب شراكة أو تواصل أعمال</h2>
+            <p class="waitlist-info__desc" data-i18n="part_modal_desc">
+              شاركنا نبذة عن جهتك ونوع التعاون المقترح وسيتواصل معك فريق مشوار السعودية.
+            </p>
+            <ul class="waitlist-perks">
+              <li data-i18n="p_form_p1">عرض توضيحي مباشر للتطبيق ولوحة التشغيل</li>
+              <li data-i18n="p_form_p2">مناقشة نطاق التغطية والمدن المستهدفة</li>
+              <li data-i18n="p_form_p3">تواصل مباشر مع فريق التأسيس والتشغيل</li>
+            </ul>
+          </div>
+
+          <div class="waitlist-form-card">
+            <form id="partnership-form" class="form-grid" novalidate>
+              <div class="hp-field" aria-hidden="true">
+                <label for="part-website">Website</label>
+                <input id="part-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="form-field">
+                <label for="part-name" class="form-label" data-i18n="part_lbl_name">الاسم الكامل *</label>
+                <input id="part-name" name="fullName" type="text" class="form-input" required minlength="2" maxlength="120" placeholder="الاسم الكامل" data-i18n-placeholder="part_ph_name" />
+              </div>
+
+              <div class="form-field">
+                <label for="part-org" class="form-label" data-i18n="part_lbl_org">الجهة / الشركة *</label>
+                <input id="part-org" name="organization" type="text" class="form-input" required maxlength="140" placeholder="اسم الشركة أو المؤسسة" data-i18n-placeholder="part_ph_org" />
+              </div>
+
+              <div class="form-field">
+                <label for="part-email" class="form-label" data-i18n="part_lbl_email">البريد الإلكتروني الرسمي *</label>
+                <input id="part-email" name="email" type="email" class="form-input" required maxlength="160" dir="ltr" placeholder="name@company.sa" data-i18n-placeholder="part_ph_email" />
+              </div>
+
+              <div class="form-field">
+                <label for="part-phone" class="form-label" data-i18n="part_lbl_phone">رقم التواصل (اختياري)</label>
+                <input id="part-phone" name="phone" type="tel" class="form-input" maxlength="30" dir="ltr" placeholder="+966 5X XXX XXXX" data-i18n-placeholder="ea_ph_phone" />
+              </div>
+
+              <div class="form-field form-field--full">
+                <label for="part-type" class="form-label" data-i18n="part_lbl_type">نوع الشراكة *</label>
+                <select id="part-type" name="inquiryType" class="form-select" required>
+                  <option value="" data-i18n="part_opt_default">اختر نوع الشراكة</option>
+                  <option value="worksite_supplier" data-i18n="part_opt_supplier">مورد مواد ومستلزمات مواقع العمل</option>
+                  <option value="corporate_contractor" data-i18n="part_opt_contractor">شركة مقاولات أو تشغيل ميداني</option>
+                  <option value="fleet_partner" data-i18n="part_opt_fleet">شريك أسطول أو نقل</option>
+                  <option value="strategic_investor" data-i18n="part_opt_investor">شراكة استراتيجية / استثمار</option>
+                  <option value="other" data-i18n="part_opt_other">استفسار أعمال آخر</option>
+                </select>
+              </div>
+
+              <div class="form-field form-field--full">
+                <label for="part-notes" class="form-label" data-i18n="part_lbl_notes">تفاصيل إضافية (اختياري)</label>
+                <textarea id="part-notes" name="notes" class="form-textarea" rows="4" maxlength="800" placeholder="اذكر المدن المستهدفة أو نطاق التعاون..." data-i18n-placeholder="part_ph_notes"></textarea>
+              </div>
+
+              <div class="form-field form-field--full">
+                <button id="part-submit-btn" type="submit" class="btn btn--gold btn--lg btn--full" data-i18n="part_submit">إرسال طلب الشراكة</button>
+              </div>
+
+              <div id="part-status-success" class="form-status form-status--success form-field--full" role="status" aria-live="polite">
+                <span data-i18n="part_success_msg">تم استلام طلب الشراكة بنجاح، وسيتواصل معك فريقنا قريباً.</span>
+                <strong id="part-status-ref" class="form-status__ref"></strong>
+              </div>
+              <div id="part-status-error" class="form-status form-status--error form-field--full" role="alert" aria-live="assertive"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="site-footer" class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="./index.html" class="brand-link" aria-label="مشوار السعودية">
+            <img src="./assets/logos/mashwar_logo_light_transparent.png" alt="مشوار السعودية" width="144" height="40" loading="lazy" />
+          </a>
+          <p class="footer-brand__desc" data-i18n="footer_desc">
+            مشوار السعودية — منصة موحّدة قريباً في المملكة العربية السعودية للرحلات التشاركية وتوصيل الطرود وتوريد احتياجات مواقع العمل.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col__title" data-i18n="footer_col_platform">المنصة</h3>
+          <ul class="footer-links">
+            <li><a href="./index.html" data-i18n="p_nav_home">الرئيسية</a></li>
+            <li><a href="./index.html#services" data-i18n="nav_services">الخدمات</a></li>
+            <li><a href="./index.html#how-it-works" data-i18n="nav_how">كيف يعمل</a></li>
+            <li><a href="./index.html#early-access" data-i18n="nav_cta">انضم لقائمة الانتظار</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col__title" data-i18n="footer_col_legal">السياسات</h3>
+          <ul class="footer-links">
+            <li><button type="button" class="footer-link-btn" data-open-modal="privacy-modal" data-i18n="legal_privacy">سياسة الخصوصية</button></li>
+            <li><button type="button" class="footer-link-btn" data-open-modal="terms-modal" data-i18n="legal_terms">شروط الاستخدام</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p data-i18n="footer_copy">© 2026 مشوار السعودية (MASHWAR Saudi Arabia). جميع الحقوق محفوظة.</p>
+        <p class="footer-bottom__note" data-i18n="footer_prelaunch_note">صفحة تعريفية لمرحلة ما قبل الإطلاق — المملكة العربية السعودية.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacy-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--legal">
+      <div class="modal__head">
+        <h2 id="privacy-modal-title" class="modal__title" data-i18n="legal_privacy">سياسة الخصوصية</h2>
+        <button type="button" class="modal__close" data-close-modal aria-label="إغلاق" data-i18n-aria="modal_close_aria">×</button>
+      </div>
+      <div class="modal__body legal-copy">
+        <p data-i18n="privacy_p1">
+          تحترم منصة مشوار السعودية خصوصية زوارها ومسجلي قائمة انتظار الإطلاق. نجمع في هذه الصفحة فقط البيانات التي تدخلها طوعاً مثل الاسم، والبريد الإلكتروني، ورقم الجوال الاختياري، والمدينة، وفئة الاستخدام والخدمة المهتم بها.
+        </p>
+        <p data-i18n="privacy_p2">
+          تُستخدم هذه البيانات حصراً لإرسال تحديثات الإطلاق المبكر أو للرد على طلبات الشراكة والأعمال، ولا نبيع بياناتك أو نشاركها لأغراض تسويقية خارجية.
+        </p>
+        <p data-i18n="privacy_p3">
+          لا تطلب صفحة قائمة الانتظار أي أرقام هوية وطنية أو إقامة أو مستندات مالية أو حساسة.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms of Use Modal -->
+  <div id="terms-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--legal">
+      <div class="modal__head">
+        <h2 id="terms-modal-title" class="modal__title" data-i18n="legal_terms">شروط الاستخدام</h2>
+        <button type="button" class="modal__close" data-close-modal aria-label="إغلاق" data-i18n-aria="modal_close_aria">×</button>
+      </div>
+      <div class="modal__body legal-copy">
+        <p data-i18n="terms_p1">
+          تهدف هذه الصفحة إلى التعريف بمنصة مشوار السعودية في مرحلة ما قبل الإطلاق وإتاحة التسجيل في قائمة الانتظار أو تقديم طلبات الشراكة.
+        </p>
+        <p data-i18n="terms_p2">
+          جميع المسارات والسيناريوهات واللقطات المعروضة هي لأغراض التوضيح والتعريف بالمنتج، وقد تتطور تفاصيل الخدمات ومواعيد التفعيل التدريجي في مدن المملكة عند الإطلاق الرسمي.
+        </p>
+        <p data-i18n="terms_p3">
+          التسجيل في قائمة الانتظار لا يمثل التزاماً تعاقدياً أو اشتراكاً مدفوعاً، وتخضع الخدمات التشغيلية الفعلية لشروط وأحكام التطبيق الرسمي عند إتاحته.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Root -->
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts (Strict Contract Order) -->
+  <script src="./js/i18n.js" defer></script>
+  <script src="./js/app.js" defer></script>
+  <script type="module" src="./js/firebase-contact.js"></script>
+</body>
+</html>
