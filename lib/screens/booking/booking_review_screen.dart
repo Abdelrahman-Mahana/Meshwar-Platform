@@ -321,10 +321,20 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            '${bidiIsolate(widget.ride.driverName)} · ${bidiIsolate(context.trDate(widget.ride.departureDate))} · ${bidiIsolate(widget.ride.departureTime)}',
+                                            bidiIsolate(widget.ride.driverName),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.bodySmall(),
+                                            style: AppTypography.bodySmall(
+                                              color: context.mwTextSecondary,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${bidiIsolate(context.trDate(widget.ride.departureDate))} · ${bidiIsolate(widget.ride.departureTime)}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.bodySmall(
+                                              color: context.mwTextSecondary,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -430,7 +440,9 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                       key: const ValueKey(
                                         'booking_seats_count_text',
                                       ),
-                                      style: AppTypography.title(),
+                                      style: AppTypography.title(
+                                        color: context.mwText,
+                                      ),
                                     ),
                                   ),
                                   _buildCounterButton(
@@ -580,6 +592,8 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                     children: [
                       MashwarButton(
                         key: const ValueKey('booking_confirm_submit_btn'),
+                        backgroundColor: AppColors.teal,
+                        foregroundColor: Colors.white,
                         text: isOwnRide
                             ? (isAr ? 'رحلتك الخاصة' : 'Your Own Trip')
                             : isExpired
@@ -694,7 +708,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
             style: isBold
                 ? AppTypography.title(color: context.mwText)
                     .copyWith(fontSize: 16.5)
-                : AppTypography.body(),
+                : AppTypography.body(color: context.mwText),
           ),
         ),
       ],
