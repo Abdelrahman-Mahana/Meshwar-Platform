@@ -218,7 +218,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
           decoration: BoxDecoration(
             color: const Color(0xFFF3F3F4),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE5E5EA), width: 0.8),
+            border: Border.all(color: context.mwBorder, width: 0.8),
           ),
           child: Row(
             children: [
@@ -392,7 +392,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 ? const Color(0xFF1E2833)
                 : const Color(0xFFF4F6F8),
             borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-            border: Border.all(color: const Color(0xFFE5E5EA), width: 0.8),
+            border: Border.all(color: context.mwBorder, width: 0.8),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -573,7 +573,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                             color: Colors.white.withValues(alpha: 0.95),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: const Color(0xFFE5E5EA),
+                              color: context.mwBorder,
                               width: 0.8,
                             ),
                             boxShadow: [
@@ -710,7 +710,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
           decoration: BoxDecoration(
             color: context.mwCard,
             borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-            border: Border.all(color: const Color(0xFFE5E5EA), width: 0.8),
+            border: Border.all(color: context.mwBorder, width: 0.8),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -763,7 +763,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 isHighlighted: _perspective == RoutePerspective.driver,
                 roleTag: _perspective == RoutePerspective.driver ? (isAr ? 'بداية خط السير' : 'Start Point') : null,
                 icon: Icons.trip_origin_rounded,
-                iconColor: AppColors.navy,
+                iconColor: context.mwTealInk,
                 isFirst: true,
               ),
 
@@ -1093,16 +1093,16 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   Container(
                     width: 2,
                     height: 10,
-                    color: const Color(0xFFE5E5EA),
+                    color: context.mwBorder,
                   ),
                 Container(
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: isHighlighted ? iconColor.withValues(alpha: 0.15) : const Color(0xFFF3F3F4),
+                    color: isHighlighted ? iconColor.withValues(alpha: 0.15) : context.mwCardAlt,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isHighlighted ? iconColor : const Color(0xFFCBD5E1),
+                      color: isHighlighted ? iconColor : context.mwBorder,
                       width: 1.5,
                     ),
                   ),
@@ -1114,7 +1114,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   Expanded(
                     child: Container(
                       width: 2,
-                      color: const Color(0xFFE5E5EA),
+                      color: context.mwBorder,
                     ),
                   ),
               ],
@@ -1140,18 +1140,18 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                           children: [
                             Text(
                               title,
-                              style: AppTypography.cardBody(color: isHighlighted ? AppColors.navy : const Color(0xFF334155)),
+                              style: AppTypography.cardBody(color: isHighlighted ? context.mwText : context.mwTextSecondary),
                             ),
                             if (roleTag != null)
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                 decoration: BoxDecoration(
-                                  color: isHighlighted ? iconColor.withValues(alpha: 0.12) : const Color(0xFFF1F5F9),
+                                  color: isHighlighted ? iconColor.withValues(alpha: 0.14) : context.mwCardAlt,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   roleTag,
-                                  style: AppTypography.tileCaption(color: iconColor),
+                                  style: AppTypography.tileCaption(color: isHighlighted ? context.mwTealInk : context.mwTextSecondary),
                                 ),
                               ),
                           ],
@@ -1160,27 +1160,27 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                       const SizedBox(width: 6),
                       Text(
                         time,
-                        style: AppTypography.tileCaption(color: Color(0xFF64748B)),
+                        style: AppTypography.tileCaption(color: context.mwTextSecondary),
                       ),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(
                     location,
-                    style: AppTypography.bodySmall(color: isHighlighted ? AppColors.navy : const Color(0xFF475569)),
+                    style: AppTypography.bodySmall(color: isHighlighted ? context.mwText : context.mwTextSecondary),
                   ),
                   if (note != null) ...[
                     const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
+                        color: context.mwCardAlt,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+                        border: Border.all(color: context.mwBorder, width: 0.8),
                       ),
                       child: Text(
                         note,
-                        style: AppTypography.tileCaption(color: Color(0xFF64748B)).copyWith(height: 1.3),
+                        style: AppTypography.tileCaption(color: context.mwTextSecondary).copyWith(height: 1.3),
                       ),
                     ),
                   ],
