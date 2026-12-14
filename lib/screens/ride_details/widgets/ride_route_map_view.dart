@@ -222,7 +222,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: const Color(0xFFF3F3F4),
+            color: context.mwCardAlt,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: context.mwBorder, width: 0.8),
           ),
