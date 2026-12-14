@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/services/google_maps_service.dart';
 import '../localization/app_strings.dart';
+import '../theme/app_theme.dart';
 import 'mashwar_embedded_google_map_stub.dart'
     if (dart.library.js_interop) 'mashwar_embedded_google_map_web.dart'
     as impl;
@@ -119,6 +120,7 @@ class MashwarEmbeddedGoogleMap extends StatelessWidget {
   String resolveLiveMapUrl({
     required bool isArabic,
     String? overrideChannelId,
+    bool isDark = false,
   }) {
     final cleanOrigin = origin?.trim() ?? '';
     final cleanDest = destination?.trim() ?? '';
@@ -135,7 +137,9 @@ class MashwarEmbeddedGoogleMap extends StatelessWidget {
       lat: lat,
       lng: lng,
       mode: effectiveMode,
-      style: effectiveStylePreset,
+      style: stylePreset == null && !satellite && isDark
+          ? MashwarMapStylePreset.night
+          : effectiveStylePreset,
       showTraffic: showTraffic,
       isArabic: isArabic,
       distanceKm: distanceKm,
@@ -186,7 +190,10 @@ class MashwarEmbeddedGoogleMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = context.isArabic;
-    final liveMapUrl = resolveLiveMapUrl(isArabic: isArabic);
+    final liveMapUrl = resolveLiveMapUrl(
+      isArabic: isArabic,
+      isDark: context.isDarkMode,
+    );
 
     return impl.buildPlatformEmbeddedGoogleMap(
       embedUrl: liveMapUrl,

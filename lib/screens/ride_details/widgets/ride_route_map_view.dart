@@ -96,6 +96,12 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
   @override
   void initState() {
     super.initState();
+    if (Theme.of(context).brightness == Brightness.dark) {
+      // The raster basemap has no dark variant without a keyed provider, so a
+      // dark theme opens on the vector schematic, which has a dark palette.
+      _stylePreset = MashwarMapStylePreset.night;
+      _useLiveMap = false;
+    }
     _perspective = widget.initialPerspective;
     _routeDetails = GoogleMapsService.estimateRouteSync(
       widget.ride.fromCity,
@@ -256,9 +262,9 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   key: const ValueKey('ride_map_mode_toggle'),
                   padding: const EdgeInsets.all(2.5),
                   decoration: BoxDecoration(
-                    color: AppColors.slateBg,
+                    color: context.mwCardAlt,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.slateBorder),
+                    border: Border.all(color: context.mwBorder),
                   ),
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -481,7 +487,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                     Flexible(
                                       child: Text(
                                         '${bidiIsolate(_distanceKm(isAr))} · ${bidiIsolate(_durationFormatted(isAr))}',
-                                        style: AppTypography.tileCaption(color: AppColors.navy),
+                                        style: AppTypography.tileCaption(
+                                        color: context.mwText),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -496,7 +503,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.95),
+                                color: context.mwCard.withValues(alpha: 0.95),
                                 borderRadius: BorderRadius.circular(20),
                                 boxShadow: [
                                   BoxShadow(
@@ -570,7 +577,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.95),
+                            color: context.mwCard.withValues(alpha: 0.95),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: context.mwBorder,
@@ -593,8 +600,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                 size: 16,
                                 color:
                                     _perspective == RoutePerspective.passenger
-                                        ? AppColors.teal
-                                        : AppColors.navy,
+                                        ? context.mwTealInk
+                                        : context.mwText,
                               ),
                               const SizedBox(width: 6),
                               Expanded(
@@ -606,7 +613,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                       : (isAr
                                           ? 'مسار الطريق السريع ومحطات التجمع'
                                           : 'Highway route & stops'),
-                                  style: AppTypography.tileCaption(color: AppColors.navy),
+                                  style: AppTypography.tileCaption(
+                                      color: context.mwText),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -814,7 +822,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
+          color: isSelected ? context.mwCard : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           boxShadow: isSelected
               ? [
@@ -831,13 +839,15 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.navy : const Color(0xFFE5E5EA),
+                color: isSelected
+                    ? AppColors.teal
+                    : context.mwCardAlt,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
                 icon,
                 size: 16,
-                color: isSelected ? Colors.white : AppColors.textSecondary,
+                color: isSelected ? Colors.white : context.mwTextSecondary,
               ),
             ),
             const SizedBox(width: 8),
@@ -848,13 +858,19 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 children: [
                   Text(
                     title,
-                    style: AppTypography.bodySmall(color: isSelected ? AppColors.navy : AppColors.textSecondary),
+                    style: AppTypography.bodySmall(
+                        color: isSelected
+                            ? context.mwText
+                            : context.mwTextSecondary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     subtitle,
-                    style: AppTypography.tileCaption(color: isSelected ? AppColors.teal : AppColors.textSecondary),
+                    style: AppTypography.tileCaption(
+                        color: isSelected
+                            ? context.mwTealInk
+                            : context.mwTextSecondary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
