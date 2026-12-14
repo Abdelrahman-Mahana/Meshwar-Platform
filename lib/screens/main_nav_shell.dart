@@ -1649,7 +1649,7 @@ class _MainNavShellState extends State<MainNavShell> {
                 isAr ? 'نشاطي' : 'My Activity',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.largeTitle(color: AppColors.navy),
+                style: AppTypography.largeTitle(color: context.mwText),
               ),
             ),
           ],
@@ -2024,7 +2024,9 @@ class _MainNavShellState extends State<MainNavShell> {
                               'activity_empty_publish_trip_btn',
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.navy,
+                              backgroundColor: context.isDarkMode
+                                  ? AppColors.teal
+                                  : AppColors.navy,
                               foregroundColor: Colors.white,
                               elevation: 0,
                               padding: const EdgeInsets.symmetric(
@@ -2051,7 +2053,7 @@ class _MainNavShellState extends State<MainNavShell> {
                             ),
                             style: OutlinedButton.styleFrom(
                               backgroundColor: context.mwCard,
-                              foregroundColor: AppColors.navy,
+                              foregroundColor: context.mwText,
                               side: BorderSide(
                                   color: context.mwBorder),
                               padding: const EdgeInsets.symmetric(
@@ -2077,7 +2079,7 @@ class _MainNavShellState extends State<MainNavShell> {
                             key: const ValueKey('activity_empty_supply_btn'),
                             style: OutlinedButton.styleFrom(
                               backgroundColor: context.mwCard,
-                              foregroundColor: AppColors.navy,
+                              foregroundColor: context.mwText,
                               side: BorderSide(
                                   color: context.mwBorder),
                               padding: const EdgeInsets.symmetric(
@@ -2123,11 +2125,11 @@ class _MainNavShellState extends State<MainNavShell> {
 
   ButtonStyle get _activitySecondaryBtnStyle => OutlinedButton.styleFrom(
         backgroundColor: context.mwCard,
-        foregroundColor: AppColors.navy,
+        foregroundColor: context.mwText,
         side: BorderSide(color: _navTopBorder),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-        textStyle: AppTypography.label(color: AppColors.navy),
+        textStyle: AppTypography.label(color: context.mwText),
       );
 
   Widget _buildActivityCategoryTag(String label) {
@@ -2212,7 +2214,9 @@ class _MainNavShellState extends State<MainNavShell> {
               : (rides.lastError ??
                   (isAr ? 'تعذّر إلغاء الرحلة' : 'Failed to cancel trip')),
         ),
-        backgroundColor: ok ? AppColors.navy : const Color(0xFFB91C1C),
+        backgroundColor: ok
+            ? (context.isDarkMode ? AppColors.teal : AppColors.navy)
+            : const Color(0xFFB91C1C),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -2265,7 +2269,9 @@ class _MainNavShellState extends State<MainNavShell> {
               : (board.lastError ??
                   (isAr ? 'تعذّر إلغاء الإعلان' : 'Failed to cancel ad')),
         ),
-        backgroundColor: ok ? AppColors.navy : const Color(0xFFB91C1C),
+        backgroundColor: ok
+            ? (context.isDarkMode ? AppColors.teal : AppColors.navy)
+            : const Color(0xFFB91C1C),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -3242,14 +3248,14 @@ class _MainNavShellState extends State<MainNavShell> {
             '${parcel.description}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.cardBody(),
+            style: AppTypography.cardBody(color: context.mwTextSecondary),
           ),
           if (showSenderLockedOtpHint) ...[
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.slateBg,
+                color: context.mwCardAlt,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: context.mwBorder),
               ),
@@ -3300,24 +3306,24 @@ class _MainNavShellState extends State<MainNavShell> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: AppColors.slateBg,
+                      color: context.mwCardAlt,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: context.mwBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.copy_rounded,
                           size: 13,
-                          color: AppColors.navy,
+                          color: context.mwText,
                         ),
                         const SizedBox(width: 5),
                         Text(
                           isAr
                               ? 'كود الاستلام: ${parcel.pickupOtp}'
                               : 'Pickup OTP: ${parcel.pickupOtp}',
-                          style: AppTypography.label(color: AppColors.navy),
+                          style: AppTypography.label(color: context.mwText),
                         ),
                       ],
                     ),
@@ -3344,7 +3350,9 @@ class _MainNavShellState extends State<MainNavShell> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: AppColors.tealSurface,
+                        color: context.isDarkMode
+                            ? AppColors.teal.withValues(alpha: 0.18)
+                            : AppColors.tealSurface,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: AppColors.teal.withValues(alpha: 0.25),
@@ -3353,17 +3361,18 @@ class _MainNavShellState extends State<MainNavShell> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.copy_rounded,
                             size: 13,
-                            color: AppColors.teal,
+                            color: context.mwTealInk,
                           ),
                           const SizedBox(width: 5),
                           Text(
                             isAr
                                 ? 'كود التسليم: $deliveryOtp'
                                 : 'Delivery OTP: $deliveryOtp',
-                            style: AppTypography.label(color: AppColors.teal),
+                            style: AppTypography.label(
+                                color: context.mwTealInk),
                           ),
                         ],
                       ),
@@ -3446,7 +3455,9 @@ class _MainNavShellState extends State<MainNavShell> {
                                             : 'Failed to decline parcel request')),
                               ),
                               backgroundColor: ok
-                                  ? AppColors.navy
+                                  ? (context.isDarkMode
+                                      ? AppColors.teal
+                                      : AppColors.navy)
                                   : const Color(0xFFB91C1C),
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -4151,7 +4162,7 @@ class _MainNavShellState extends State<MainNavShell> {
                               : 'Ready for handover — open the request to share the code'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(color: AppColors.navy),
+                      style: AppTypography.label(color: context.mwText),
                     ),
                   ),
                   Icon(
@@ -4177,7 +4188,7 @@ class _MainNavShellState extends State<MainNavShell> {
                         ? myOffer.proposedFeeMinor
                         : req.effectiveTotalMinor)
                     .format(isArabic: isAr),
-                style: AppTypography.rowTitle(color: AppColors.navy),
+                style: AppTypography.rowTitle(color: context.mwText),
               ),
               if (!isClosedRunnerOffer)
                 Wrap(
@@ -4296,12 +4307,12 @@ class _MainNavShellState extends State<MainNavShell> {
               unreadCount > 0
                   ? Icons.notifications_active_rounded
                   : Icons.notifications_none_rounded,
-              color: AppColors.navy,
+              color: context.mwText,
               badgeCount: unreadCount,
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.settings_outlined, color: AppColors.navy),
+            icon: Icon(Icons.settings_outlined, color: context.mwText),
             tooltip: isAr ? 'الإعدادات' : 'Settings',
             onPressed: () {
               Navigator.of(context).push(
@@ -4389,8 +4400,11 @@ class _MainNavShellState extends State<MainNavShell> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: isVerifiedIdentity
-                                            ? AppColors.tealSurface
-                                            : AppColors.slateBg,
+                                            ? (context.isDarkMode
+                                                ? AppColors.teal
+                                                    .withValues(alpha: 0.18)
+                                                : AppColors.tealSurface)
+                                            : context.mwCardAlt,
                                         borderRadius: BorderRadius.circular(8),
                                         border: Border.all(
                                           color: isVerifiedIdentity
@@ -4414,7 +4428,7 @@ class _MainNavShellState extends State<MainNavShell> {
                               const SizedBox(width: 10),
                               OutlinedButton(
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.navy,
+                                  foregroundColor: context.mwText,
                                   backgroundColor: context.mwCardAlt,
                                   side: BorderSide(
                                     color: context.mwBorder,
@@ -4440,7 +4454,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 child: Text(
                                   isAr ? 'عرض الملف' : 'Profile',
                                   style:
-                                      AppTypography.label(color: AppColors.navy),
+                                      AppTypography.label(color: context.mwText),
                                 ),
                               ),
                             ],
@@ -4494,7 +4508,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_driver_rides_tile'),
                         icon: Icons.directions_car_outlined,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr
                             ? 'رحلاتي المنشورة'
                             : 'My Published Trips',
@@ -4513,7 +4527,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_board_ads_tile'),
                         icon: Icons.route_outlined,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr
                             ? 'طلبات السفر والطرود'
                             : 'Trip & Parcel Requests',
@@ -4590,7 +4604,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_messages_tile'),
                         icon: Icons.chat_bubble_outline_rounded,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr ? 'المحادثات والرسائل' : 'Messages',
                         badge: (context.watch<ChatProvider?>()
                                         ?.totalUnreadCount ??
@@ -4625,14 +4639,14 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_notifications_tile'),
                         icon: Icons.notifications_none_rounded,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr ? 'الإشعارات' : 'Notifications',
                         badge: unreadCount > 0
                             ? Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: AppColors.navy,
+                                  color: context.mwText,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
@@ -4665,7 +4679,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_settings_tile'),
                         icon: Icons.tune_rounded,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr
                             ? 'الإعدادات واللغة'
                             : 'Settings & Language',
@@ -4681,7 +4695,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_help_support_tile'),
                         icon: Icons.support_agent_rounded,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr ? 'المساعدة والدعم' : 'Help & Support',
                         onTap: () {
                           Navigator.of(context).push(
@@ -4693,7 +4707,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuDivider(),
                       _buildMenuItem(
                         icon: Icons.description_outlined,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr
                             ? 'الشروط القانونية والخصوصية'
                             : 'Legal Terms & Privacy',
@@ -4851,7 +4865,7 @@ class _MainNavShellState extends State<MainNavShell> {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.title(color: AppColors.navy),
+          style: AppTypography.title(color: context.mwText),
         ),
         const SizedBox(height: 2),
         Text(
@@ -4885,7 +4899,7 @@ class _MainNavShellState extends State<MainNavShell> {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: AppColors.slateBg,
+          color: context.mwCardAlt,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: context.mwBorder.withValues(alpha: 0.75),
@@ -4895,7 +4909,7 @@ class _MainNavShellState extends State<MainNavShell> {
       ),
       title: Text(
         title,
-        style: AppTypography.rowTitle(color: AppColors.navy),
+        style: AppTypography.rowTitle(color: context.mwText),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -4908,13 +4922,13 @@ class _MainNavShellState extends State<MainNavShell> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.slateBg,
+                color: context.mwCardAlt,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: context.mwBorder),
               ),
               child: Text(
                 trailingText,
-                style: AppTypography.tileCaption(color: AppColors.navy),
+                style: AppTypography.tileCaption(color: context.mwText),
               ),
             ),
             const SizedBox(width: 6),
@@ -4957,13 +4971,13 @@ class _MainNavShellState extends State<MainNavShell> {
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.slateBg,
+                          color: context.mwCardAlt,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: context.mwBorder),
                         ),
                         child: Text(
                           n,
-                          style: AppTypography.bodySmall(color: AppColors.navy),
+                          style: AppTypography.bodySmall(color: context.mwText),
                         ),
                       ),
                     ),

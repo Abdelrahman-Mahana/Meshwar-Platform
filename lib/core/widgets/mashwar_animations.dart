@@ -319,9 +319,13 @@ class MashwarRouteTimeline extends StatelessWidget {
                 width: 12,
                 height: 12,
                 decoration: BoxDecoration(
-                  color: AppColors.tealSurface,
+                  color: context.isDarkMode
+                      ? AppColors.teal.withValues(alpha: 0.22)
+                      : AppColors.tealSurface,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.teal.withValues(alpha: 0.35), width: 1),
+                  border: Border.all(
+                      color: AppColors.teal.withValues(alpha: 0.35),
+                      width: 1),
                 ),
                 child: Center(
                   child: Container(
@@ -339,7 +343,7 @@ class MashwarRouteTimeline extends StatelessWidget {
                 height: compact ? 14 : 18,
                 margin: const EdgeInsets.symmetric(vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFCBD5E1),
+                  color: context.mwBorder,
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),
@@ -347,7 +351,9 @@ class MashwarRouteTimeline extends StatelessWidget {
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                  color: AppColors.navy,
+                  color: context.isDarkMode
+                      ? context.mwTextSecondary
+                      : AppColors.navy,
                   borderRadius: BorderRadius.circular(2.5),
                 ),
                 child: Center(
