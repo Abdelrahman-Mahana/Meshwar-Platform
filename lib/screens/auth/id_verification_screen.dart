@@ -15,6 +15,7 @@ import '../../data/services/media_upload_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
 import '../permissions/location_permission_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 class IdVerificationScreen extends StatefulWidget {
   final bool isOnboarding;
@@ -1065,7 +1066,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                 borderRadius: BorderRadius.circular(AppDimens.radiusSmall),
               ),
               child: Text(
-                '${uploadResult.fileName} · ${uploadResult.formattedSize}',
+                '${bidiIsolate(uploadResult.fileName)} · ${bidiIsolate(uploadResult.formattedSize)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.label(color: AppColors.navy),

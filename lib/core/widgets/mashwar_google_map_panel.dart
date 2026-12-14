@@ -10,6 +10,7 @@ import '../constants/app_typography.dart';
 import '../localization/app_strings.dart';
 import 'mashwar_embedded_google_map.dart';
 import 'qatar_live_map_canvas.dart';
+import '../../core/localization/bidi_text.dart';
 
 String _formatMapDuration(int minutes, bool isAr) {
   final hours = minutes ~/ 60;
@@ -1137,7 +1138,7 @@ class _MashwarGoogleMapPanelState extends State<MashwarGoogleMapPanel> {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      '$distanceLabel · $etaLabel',
+                      '${bidiIsolate(distanceLabel)} · ${bidiIsolate(etaLabel)}',
                       style: AppTypography.label(color: AppColors.navy).copyWith(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,

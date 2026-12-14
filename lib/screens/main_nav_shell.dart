@@ -56,6 +56,7 @@ import 'worksite/create_work_request_screen.dart';
 import 'worksite/provider_profile_screen.dart';
 import 'worksite/work_request_details_screen.dart';
 import 'worksite/work_requests_feed_screen.dart';
+import '../core/localization/bidi_text.dart';
 
 /// Clean 5-Tab International Navigation Shell for MASHWAR:
 /// 1. `الرئيسية` / `Home` (`HomeScreen`)
@@ -3253,7 +3254,7 @@ class _MainNavShellState extends State<MainNavShell> {
           ),
           const SizedBox(height: 6),
           Text(
-            '${parcel.description}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
+            '${bidiIsolate(parcel.description)}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.cardBody(color: context.mwTextSecondary),
@@ -3399,7 +3400,7 @@ class _MainNavShellState extends State<MainNavShell> {
             runSpacing: 8,
             children: [
               Text(
-                '${parcel.fee} ${isAr ? "ر.س" : "SAR"}',
+                '${bidiIsolate(parcel.fee)} ${isAr ? "ر.س" : "SAR"}',
                 style: AppTypography.cardMoney(),
               ),
               if (isDisputedParcel || isDelivered)
@@ -4628,7 +4629,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  '${context.watch<ChatProvider?>()?.totalUnreadCount ?? 0}',
+                                  '${bidiIsolate(context.watch<ChatProvider?>()?.totalUnreadCount ?? 0)}',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 11,

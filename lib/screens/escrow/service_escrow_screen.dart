@@ -20,6 +20,7 @@ import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
 import '../chat/chat_screen.dart';
 import '../safety/safety_screens.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// Bilateral Anti-Fraud & Smart Service Escrow Screen ("نظام ضمان مشوار لحفظ حق الطرفين").
 class ServiceEscrowScreen extends StatefulWidget {
@@ -423,7 +424,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                       if (ad != null) ...[
                         const Divider(height: 24, color: AppColors.slateBorder),
                         Text(
-                          '${ad.displaySubTag(isAr)} · ${context.trRoute(ad.route)}',
+                          '${bidiIsolate(ad.displaySubTag(isAr))} · ${bidiIsolate(context.trRoute(ad.route))}',
                           style: AppTypography.body(color: AppColors.navy)
                               .copyWith(fontWeight: FontWeight.w700),
                         ),
@@ -527,7 +528,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    '${ad.displaySubTag(isAr)} · ${context.trRoute(ad.route)} ($totalLocked ${isAr ? "ر.س" : "SAR"})',
+                    '${bidiIsolate(ad.displaySubTag(isAr))} · ${bidiIsolate(context.trRoute(ad.route))} (${bidiIsolate(totalLocked)} ${isAr ? "ر.س" : "SAR"})',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodySmall(

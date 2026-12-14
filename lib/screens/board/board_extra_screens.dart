@@ -24,6 +24,7 @@ import '../escrow/service_escrow_screen.dart';
 import '../safety/safety_screens.dart';
 import 'make_offer_sheet.dart';
 import 'post_ad_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 Future<void> _openBoardRouteInGoogleMaps(
   BuildContext context, {
@@ -583,7 +584,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${ad.timeText} · ${ad.description}',
+                  '${bidiIsolate(ad.timeText)} · ${bidiIsolate(ad.description)}',
                   style: AppTypography.bodySecondary(),
                 ),
                 const Divider(height: 20, color: AppColors.slateBorder),
@@ -1098,7 +1099,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                   style: AppTypography.bodySecondary(),
                 ),
                 Text(
-                  '$price ${isAr ? "ر.س" : "SAR"}',
+                  '${bidiIsolate(price)} ${isAr ? "ر.س" : "SAR"}',
                   style: AppTypography.title(color: AppColors.navy),
                 ),
               ],
@@ -2132,7 +2133,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '$price ${isAr ? "ر.س" : "SAR"}',
+                  '${bidiIsolate(price)} ${isAr ? "ر.س" : "SAR"}',
                   style: AppTypography.title(color: AppColors.navy),
                 ),
               ],

@@ -21,6 +21,7 @@ import '../booking/booking_review_screen.dart';
 import '../chat/chat_screen.dart';
 import '../parcel/send_parcel_screen.dart';
 import 'widgets/ride_route_map_view.dart';
+import '../../core/localization/bidi_text.dart';
 
 enum RideDetailsState {
   available,
@@ -213,7 +214,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${liveRide.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
+                                  '${bidiIsolate(liveRide.pricePerSeat)} ${isAr ? "ر.س" : "SAR"}',
                                   style: AppTypography.title(
                                     color: AppColors.navy,
                                   ).copyWith(

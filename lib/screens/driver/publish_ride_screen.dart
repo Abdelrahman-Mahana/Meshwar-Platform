@@ -25,6 +25,7 @@ import '../auth/id_verification_screen.dart';
 import '../home/city_search_modal.dart';
 import '../home/date_time_picker_sheet.dart';
 import 'driver_onboarding_screens.dart';
+import '../../core/localization/bidi_text.dart';
 
 class PublishRideScreen extends StatefulWidget {
   const PublishRideScreen({super.key});
@@ -1302,7 +1303,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                 children: ['15', '25', '35', '50', '75', '120'].map((val) {
                   final sel = _priceController.text.trim() == val;
                   return ActionChip(
-                    label: Text('$val ${isAr ? "ر.س" : "SAR"}'),
+                    label: Text('${bidiIsolate(val)} ${isAr ? "ر.س" : "SAR"}'),
                     labelStyle: TextStyle(
                       fontSize: 11.5,
                       fontWeight: sel ? FontWeight.w700 : FontWeight.w600,
@@ -1466,7 +1467,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   children: ['15', '25', '40', '60'].map((fee) {
                     final sel = _parcelFeeController.text.trim() == fee;
                     return ActionChip(
-                      label: Text('$fee ${isAr ? "ر.س" : "SAR"}'),
+                      label: Text('${bidiIsolate(fee)} ${isAr ? "ر.س" : "SAR"}'),
                       labelStyle: TextStyle(
                         fontSize: 11.5,
                         fontWeight: sel ? FontWeight.w700 : FontWeight.w600,

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_typography.dart';
 import 'mashwar_button.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// Deterministic, zero-dependency, 100% offline-ready QR matrix widget for
 /// MASHWAR handover verification codes (Worksite Supply, Route Parcels, Escrow).
@@ -46,13 +47,13 @@ class MashwarQrMatrixWidget extends StatelessWidget {
 
     if (!showFrame) {
       return Semantics(
-        label: 'QR Code $data',
+        label: 'QR Code ${bidiIsolate(data)}',
         child: qrCanvas,
       );
     }
 
     return Semantics(
-      label: 'QR Code $data',
+      label: 'QR Code ${bidiIsolate(data)}',
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(

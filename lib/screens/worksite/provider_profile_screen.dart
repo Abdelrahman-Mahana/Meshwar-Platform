@@ -14,6 +14,7 @@ import '../../data/models/worksite_models.dart';
 import '../../data/services/media_upload_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/worksite_provider.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// Provider / Business Profile Setup, 10-digit Saudi National ID / Iqama Verification,
 /// Real Approval Badge (`pending`/`approved`/`rejected`/`suspended`),
@@ -1117,7 +1118,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${uploaded.fileName} · ${uploaded.formattedSize}',
+                    '${bidiIsolate(uploaded.fileName)} · ${bidiIsolate(uploaded.formattedSize)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.label(color: AppColors.navy),
@@ -1295,11 +1296,11 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${AppStrings.translateCity(site.municipality, isArabic: isAr)} · ${site.zoneOrStreet}',
+                      '${bidiIsolate(AppStrings.translateCity(site.municipality, isArabic: isAr))} · ${bidiIsolate(site.zoneOrStreet)}',
                       style: AppTypography.bodySmall(color: AppColors.navy),
                     ),
                     Text(
-                      '${site.siteContactName} · ${site.siteContactPhone}',
+                      '${bidiIsolate(site.siteContactName)} · ${bidiIsolate(site.siteContactPhone)}',
                       style: AppTypography.bodySmall(color: AppColors.textSecondary),
                     ),
                   ],
@@ -1352,7 +1353,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     style: AppTypography.rowTitle(color: AppColors.navy),
                   ),
                   subtitle:
-                      Text('${job.pickupLocation} → ${job.dropoffWorksite}'),
+                      Text('${bidiIsolate(job.pickupLocation)} → ${bidiIsolate(job.dropoffWorksite)}'),
                   trailing: Text(
                     job.effectiveTotalMinor.format(isArabic: isAr),
                     style: AppTypography.label(color: AppColors.teal),

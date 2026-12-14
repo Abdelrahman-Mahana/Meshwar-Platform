@@ -50,6 +50,7 @@ import '../worksite/create_work_request_screen.dart';
 import '../worksite/work_request_details_screen.dart';
 import '../worksite/work_requests_feed_screen.dart';
 import 'city_search_modal.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// MASHWAR Flagship Home Screen — Human-crafted, calm, high-utility Saudi Arabia workspace.
 ///
@@ -2665,7 +2666,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: AppTypography.cardPrice(color: context.isDarkMode ? context.mwText : _inkDark),
                       ),
                       Text(
-                        '/ $priceUnit',
+                        '/ ${bidiIsolate(priceUnit)}',
                         style: AppTypography.tileCaption(color: _mutedSlate),
                       ),
                     ],
@@ -2710,7 +2711,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (ride.driverRating > 0) ...[
                           const SizedBox(width: 6),
                           Text(
-                            '${ride.driverRating.toStringAsFixed(1)} ★',
+                            '${bidiIsolate(ride.driverRating.toStringAsFixed(1))} ★',
                             style: AppTypography.tileCaption(color: _mutedSlate),
                           ),
                         ],
@@ -3113,7 +3114,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(width: 8),
             Text(
-              '${_activePromoPage + 1} / ${posters.length}',
+              '${bidiIsolate(_activePromoPage + 1)} / ${bidiIsolate(posters.length)}',
               style: AppTypography.label(
                 color: context.isDarkMode ? context.mwTextSecondary : _mutedSlate,
               ),

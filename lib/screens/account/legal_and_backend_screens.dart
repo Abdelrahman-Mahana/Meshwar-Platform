@@ -23,6 +23,7 @@ import '../../data/services/google_maps_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
 import '../system/system_screens.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// 1. Legal Terms, Saudi PDPL Data Privacy & Regulatory Boundaries Screen
 class LegalComplianceScreen extends StatelessWidget {
@@ -1394,7 +1395,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                   Directionality(
                     textDirection: TextDirection.ltr,
                     child: Text(
-                      '(${route.originLat!.toStringAsFixed(4)}, ${route.originLng!.toStringAsFixed(4)}) → (${route.destLat!.toStringAsFixed(4)}, ${route.destLng!.toStringAsFixed(4)})',
+                      '(${bidiIsolate(route.originLat!.toStringAsFixed(4))}, ${bidiIsolate(route.originLng!.toStringAsFixed(4))}) → (${bidiIsolate(route.destLat!.toStringAsFixed(4))}, ${bidiIsolate(route.destLng!.toStringAsFixed(4))})',
                       style: const TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 11,

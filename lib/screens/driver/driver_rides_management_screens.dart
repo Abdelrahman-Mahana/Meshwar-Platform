@@ -26,6 +26,7 @@ import '../board/board_extra_screens.dart';
 import '../chat/chat_screen.dart';
 import '../safety/safety_screens.dart';
 import 'publish_ride_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 String _buildGoogleMapsDirectionsUrl({
   required String origin,
@@ -2445,7 +2446,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                           ),
                                           const SizedBox(height: 8),
                                           Text(
-                                            '${r['seats']} ${isAr ? "مقعد" : "seat"} · ${isAr ? "الموعد" : "Departure"}: ${r['timeLeft']}',
+                                            '${bidiIsolate(r['seats'])} ${isAr ? "مقعد" : "seat"} · ${isAr ? "الموعد" : "Departure"}: ${bidiIsolate(r['timeLeft'])}',
                                             style: AppTypography.bodySecondary(),
                                           ),
                                           const SizedBox(height: 12),
@@ -2454,7 +2455,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                '${r['price']} ${isAr ? "ر.س" : "SAR"}',
+                                                '${bidiIsolate(r['price'])} ${isAr ? "ر.س" : "SAR"}',
                                                 style: AppTypography.cardPrice(
                                                   color: AppColors.teal,
                                                 ),
@@ -2752,7 +2753,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                   MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Text(
-                                                  '${p['fee']} ${isAr ? "ر.س" : "SAR"}',
+                                                  '${bidiIsolate(p['fee'])} ${isAr ? "ر.س" : "SAR"}',
                                                   style: AppTypography.cardPrice(
                                                   color: AppColors.teal,
                                                 ),
@@ -3547,7 +3548,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${p.description} · ${p.size.name}',
+                      '${bidiIsolate(p.description)} · ${bidiIsolate(p.size.name)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.rowTitle(color: AppColors.navy),

@@ -23,6 +23,7 @@ import '../../state/rides_provider.dart';
 import '../home/city_search_modal.dart';
 import 'parcel_tracking_screen.dart';
 import 'prohibited_items_sheet.dart';
+import '../../core/localization/bidi_text.dart';
 
 class SendParcelScreen extends StatefulWidget {
   const SendParcelScreen({
@@ -97,7 +98,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
             ? widget.initialToCity!.trim()
             : 'جدة');
     _proposedFeeController = TextEditingController(
-      text: '${widget.ride?.parcelPrice ?? 25}',
+      text: '${bidiIsolate(widget.ride?.parcelPrice ?? 25)}',
     );
   }
 
@@ -645,7 +646,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                             style: AppTypography.title(),
                           ),
                           Text(
-                            '${_selectedRide!.driverCar} · ★ ${_selectedRide!.driverRating}',
+                            '${bidiIsolate(_selectedRide!.driverCar)} · ★ ${bidiIsolate(_selectedRide!.driverRating)}',
                             style: AppTypography.bodySmall(color: AppColors.textSecondary),
                           ),
                         ],
@@ -662,7 +663,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                         border: Border.all(color: AppColors.slateBorder),
                       ),
                       child: Text(
-                        '${_selectedRide!.parcelPrice} ${isAr ? "ر.س" : "SAR"}',
+                        '${bidiIsolate(_selectedRide!.parcelPrice)} ${isAr ? "ر.س" : "SAR"}',
                         style: AppTypography.cardTitle(color: AppColors.navy),
                       ),
                     ),
@@ -902,7 +903,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                               style: AppTypography.rowTitle(),
                             ),
                             Text(
-                              '${context.trRoute("${traveler.fromCity} ← ${traveler.toCity}")} · ${traveler.departureTime}',
+                              '${context.trRoute("${traveler.fromCity} ← ${traveler.toCity}")} · ${bidiIsolate(traveler.departureTime)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.bodySmall(color: AppColors.textSecondary),
@@ -1499,7 +1500,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                 ),
               ),
               Text(
-                '$resolvedFee ${isAr ? "ر.س" : "SAR"}',
+                '${bidiIsolate(resolvedFee)} ${isAr ? "ر.س" : "SAR"}',
                 style: AppTypography.sectionTitle(color: AppColors.navy),
               ),
             ],

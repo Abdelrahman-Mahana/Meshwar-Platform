@@ -15,6 +15,7 @@ import '../../data/repositories/app_repositories.dart';
 import '../../data/repositories/contracts/i_maps_repository.dart';
 import '../../data/services/google_maps_service.dart';
 import '../../state/admin_provider.dart';
+import '../../core/localization/bidi_text.dart';
 
 class CitySearchModal extends StatefulWidget {
   const CitySearchModal({
@@ -775,7 +776,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                               style: AppTypography.body(),
                             ),
                             subtitle: Text(
-                              '$localizedRegion · $localizedType',
+                              '${bidiIsolate(localizedRegion)} · ${bidiIsolate(localizedType)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.label(

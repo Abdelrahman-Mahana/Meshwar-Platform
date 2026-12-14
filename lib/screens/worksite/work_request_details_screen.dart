@@ -26,6 +26,7 @@ import '../../state/worksite_provider.dart';
 import '../chat/chat_screen.dart';
 import 'create_work_request_screen.dart';
 import 'provider_profile_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// Complete Worksite Request Details, Offers, Fulfillment, Handover Verification,
 /// Manual Transfer Proof, Audit Timeline, Rating, Dispute, and Quick Reorder screen.
@@ -2099,7 +2100,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                                 style: AppTypography.bodySecondary(color: AppColors.navy),
                               ),
                               Text(
-                                '${evt.actorRole} · $timeStr',
+                                '${bidiIsolate(evt.actorRole)} · ${bidiIsolate(timeStr)}',
                                 style: AppTypography.label(
                                     color: AppColors.textSecondary),
                               ),
@@ -2440,7 +2441,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                '${uploadedInvoice!.fileName} (${uploadedInvoice!.formattedSize})',
+                                '${bidiIsolate(uploadedInvoice!.fileName)} (${bidiIsolate(uploadedInvoice!.formattedSize)})',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.label(color: AppColors.navy),
@@ -2996,7 +2997,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                '${uploadedProof!.fileName} (${uploadedProof!.formattedSize})',
+                                '${bidiIsolate(uploadedProof!.fileName)} (${bidiIsolate(uploadedProof!.formattedSize)})',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.label(color: AppColors.navy),

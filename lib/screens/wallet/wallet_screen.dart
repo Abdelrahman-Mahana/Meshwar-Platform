@@ -11,6 +11,7 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
+import '../../core/localization/bidi_text.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -376,7 +377,7 @@ class _WalletScreenState extends State<WalletScreen> {
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    '$amount ${isAr ? 'ر.س' : 'SAR'}',
+                                    '${bidiIsolate(amount)} ${bidiIsolate(isAr ? 'ر.س' : 'SAR')}',
                                     style: AppTypography.cardMeta(color: isSel ? Colors.white : AppColors.navy),
                                   ),
                                 ),

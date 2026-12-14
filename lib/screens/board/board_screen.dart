@@ -16,6 +16,7 @@ import '../chat/chat_screen.dart';
 import 'board_extra_screens.dart';
 import 'make_offer_sheet.dart';
 import 'post_ad_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 class BoardScreen extends StatefulWidget {
   const BoardScreen({
@@ -368,7 +369,7 @@ class _BoardScreenState extends State<BoardScreen> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
-                            '${activeMyAdsCount + sentOffersCount}',
+                            '${bidiIsolate(activeMyAdsCount + sentOffersCount)}',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10.5,
@@ -1080,7 +1081,7 @@ class _BoardScreenState extends State<BoardScreen> {
                               ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 110),
                                 child: Text(
-                                  ' · ${context.trDate(ad.timeAgo)}',
+                                  ' · ${bidiIsolate(context.trDate(ad.timeAgo))}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.bodySmall(color: AppColors.textSecondary),

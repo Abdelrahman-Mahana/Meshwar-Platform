@@ -23,6 +23,7 @@ import '../../data/repositories/implementations/firebase/firebase_parcels_reposi
 import '../../data/services/media_upload_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/parcels_provider.dart';
+import '../../core/localization/bidi_text.dart';
 
 enum DisputePhase {
   open, // فتح نزاع
@@ -559,7 +560,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
-          '${isAr ? "بلاغ" : "Report"} ${widget.reportId}',
+          '${isAr ? "بلاغ" : "Report"} ${bidiIsolate(widget.reportId)}',
           style: AppTypography.title(),
         ),
         leading: IconButton(

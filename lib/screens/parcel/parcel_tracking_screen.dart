@@ -23,6 +23,7 @@ import '../../state/rides_provider.dart';
 import '../chat/chat_screen.dart';
 import 'parcel_dispute_screen.dart';
 import 'pickup_code_dialog.dart';
+import '../../core/localization/bidi_text.dart';
 
 class ParcelTrackingScreen extends StatefulWidget {
   const ParcelTrackingScreen({super.key, required this.parcel});
@@ -668,7 +669,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${liveParcel.sizeLabel(isAr)} · ${liveParcel.weightKg} ${isAr ? "كجم" : "kg"} · ${liveParcel.fee} ${isAr ? "ر.س" : "SAR"}',
+                                  '${bidiIsolate(liveParcel.sizeLabel(isAr))} · ${bidiIsolate(liveParcel.weightKg)} ${isAr ? "كجم" : "kg"} · ${bidiIsolate(liveParcel.fee)} ${isAr ? "ر.س" : "SAR"}',
                                   style: AppTypography.label(color: AppColors.navy),
                                 ),
                               ],

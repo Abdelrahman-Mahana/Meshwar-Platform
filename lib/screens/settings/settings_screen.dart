@@ -24,6 +24,7 @@ import '../auth/welcome_screen.dart';
 import '../safety/safety_screens.dart';
 import '../vehicle/vehicle_registration_screen.dart';
 import '../wallet/wallet_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// Clean, minimalist MASHWAR Settings screen.
 /// Implements pure white surfaces, soft neutral icon containers, indented hairlines,
@@ -412,7 +413,7 @@ class SettingsScreen extends StatelessWidget {
                             border: Border.all(color: AppColors.teal.withValues(alpha: 0.28), width: 0.9),
                           ),
                           child: Text(
-                            '${user.walletBalance.toStringAsFixed(0)} ${isAr ? 'ر.س' : 'SAR'}',
+                            '${bidiIsolate(user.walletBalance.toStringAsFixed(0))} ${bidiIsolate(isAr ? 'ر.س' : 'SAR')}',
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -609,7 +610,7 @@ class SettingsScreen extends StatelessWidget {
                               border: Border.all(color: AppColors.teal.withValues(alpha: 0.28), width: 0.9),
                             ),
                             child: Text(
-                              '${alerts.alerts.where((a) => a.isActive).length} ${isAr ? 'نشط' : 'active'}',
+                              '${bidiIsolate(alerts.alerts.where((a) => a.isActive).length)} ${bidiIsolate(isAr ? 'نشط' : 'active')}',
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,

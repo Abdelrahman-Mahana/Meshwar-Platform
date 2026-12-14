@@ -26,6 +26,7 @@ import '../chat/chat_screen.dart';
 import '../ride_details/widgets/ride_route_map_view.dart';
 import '../safety/safety_screens.dart';
 import 'rate_trip_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 enum TripTrackingPhase {
   preTrip, // قبل الرحلة
@@ -583,7 +584,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${context.trDate(ride.departureDate)}${isAr ? "، " : ", "}${context.trDate(ride.departureTime)}',
+                            '${bidiIsolate(context.trDate(ride.departureDate))}${isAr ? "، " : ", "}${bidiIsolate(context.trDate(ride.departureTime))}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodySecondary(),

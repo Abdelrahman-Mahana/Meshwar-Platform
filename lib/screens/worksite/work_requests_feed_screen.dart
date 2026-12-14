@@ -16,6 +16,7 @@ import '../../state/auth_provider.dart';
 import '../../state/worksite_provider.dart';
 import 'create_work_request_screen.dart';
 import 'work_request_details_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// Worksite Supply Open & Active Requests Feed (`Tab 2: Requests / الطلبات`).
 ///
@@ -1090,7 +1091,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          '${catMeta.title(isArabic: isAr)} · $areaLabel',
+                          '${bidiIsolate(catMeta.title(isArabic: isAr))} · ${bidiIsolate(areaLabel)}',
                           style: AppTypography.label(color: AppColors.textSecondary),
                         ),
                         Container(

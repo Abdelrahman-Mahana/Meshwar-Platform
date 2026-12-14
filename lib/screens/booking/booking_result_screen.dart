@@ -20,6 +20,7 @@ import '../chat/chat_screen.dart';
 import '../ride_details/ride_details_screen.dart';
 import '../trip/active_trip_screen.dart';
 import 'booking_confirmation_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 class BookingResultScreen extends StatefulWidget {
   const BookingResultScreen({
@@ -480,7 +481,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          '${alt.departureTime} · ${alt.driverName}',
+                                          '${bidiIsolate(alt.departureTime)} · ${bidiIsolate(alt.driverName)}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: AppTypography.body().copyWith(
@@ -490,7 +491,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                                         ),
                                       ),
                                       Text(
-                                        '${alt.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
+                                        '${bidiIsolate(alt.pricePerSeat)} ${isAr ? "ر.س" : "SAR"}',
                                         style: AppTypography.label(
                                           color: AppColors.navy,
                                         ),

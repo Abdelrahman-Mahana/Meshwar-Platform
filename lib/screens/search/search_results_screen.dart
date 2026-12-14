@@ -24,6 +24,7 @@ import '../chat/chat_screen.dart';
 import '../parcel/send_parcel_screen.dart';
 import '../ride_details/ride_details_screen.dart';
 import 'search_filters_sheet.dart';
+import '../../core/localization/bidi_text.dart';
 
 class SearchResultsScreen extends StatefulWidget {
   const SearchResultsScreen({super.key});
@@ -77,7 +78,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
               style: AppTypography.title().copyWith(fontSize: 17),
             ),
             Text(
-              '${context.trDate(rides.date)} · ${rides.rideMode == RideMode.seats ? (isAr ? "${rides.seatsCount} ${rides.seatsCount == 1 ? "مقعد" : "مقاعد"}" : "${rides.seatsCount} ${rides.seatsCount == 1 ? "Seat" : "Seats"}") : (isAr ? "توصيل طرد" : "Parcel on Route")}',
+              '${bidiIsolate(context.trDate(rides.date))} · ${rides.rideMode == RideMode.seats ? (isAr ? "${rides.seatsCount} ${rides.seatsCount == 1 ? "مقعد" : "مقاعد"}" : "${rides.seatsCount} ${rides.seatsCount == 1 ? "Seat" : "Seats"}") : (isAr ? "توصيل طرد" : "Parcel on Route")}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.label(color: AppColors.textSecondary),
@@ -259,7 +260,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                                           ),
                                           const SizedBox(width: 5),
                                           Text(
-                                            '$distLabel · ~$timeStr',
+                                            '${bidiIsolate(distLabel)} · ~${bidiIsolate(timeStr)}',
                                             style: AppTypography.label(
                                               color: AppColors.navy,
                                             ).copyWith(fontSize: 11),
@@ -522,7 +523,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           const SizedBox(width: 5),
                           Flexible(
                             child: Text(
-                              '· ${ride.driverCar}',
+                              '· ${bidiIsolate(ride.driverCar)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.label(

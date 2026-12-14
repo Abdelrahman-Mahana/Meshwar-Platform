@@ -16,6 +16,7 @@ import '../../data/models/ride_model.dart';
 import '../../state/auth_provider.dart';
 import '../../state/rides_provider.dart';
 import 'booking_waiting_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 class BookingReviewScreen extends StatefulWidget {
   const BookingReviewScreen({
@@ -320,7 +321,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            '${widget.ride.driverName} · ${context.trDate(widget.ride.departureDate)} · ${widget.ride.departureTime}',
+                                            '${bidiIsolate(widget.ride.driverName)} · ${bidiIsolate(context.trDate(widget.ride.departureDate))} · ${bidiIsolate(widget.ride.departureTime)}',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTypography.bodySmall(),

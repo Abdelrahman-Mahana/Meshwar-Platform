@@ -24,6 +24,7 @@ import '../driver/publish_ride_screen.dart';
 import '../home/city_search_modal.dart';
 import '../parcel/send_parcel_screen.dart';
 import '../ride_details/ride_details_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 class TripsAndParcelsHubScreen extends StatefulWidget {
   const TripsAndParcelsHubScreen({
@@ -1113,7 +1114,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${ride.pickupPoint} · ${ride.dropoffPoint}',
+                        '${bidiIsolate(ride.pickupPoint)} · ${bidiIsolate(ride.dropoffPoint)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.cardBody(
@@ -1128,7 +1129,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '${ride.pricePerSeat} ${isAr ? 'ر.س' : 'SAR'}',
+                      '${bidiIsolate(ride.pricePerSeat)} ${bidiIsolate(isAr ? 'ر.س' : 'SAR')}',
                       style: AppTypography.cardPrice(),
                     ),
                     Text(
@@ -1194,7 +1195,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                          '${ride.departureTime} · ${context.trDate(ride.departureDate)}',
+                          '${bidiIsolate(ride.departureTime)} · ${bidiIsolate(context.trDate(ride.departureDate))}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1347,7 +1348,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                           const SizedBox(width: 5),
                           Flexible(
                             child: Text(
-                              '· ${ride.driverCar}',
+                              '· ${bidiIsolate(ride.driverCar)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.bodySmall(color: context.mwTextSecondary),
@@ -1725,7 +1726,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '${ad.priceOrBudget} ${isAr ? 'ر.س' : 'SAR'}',
+                      '${bidiIsolate(ad.priceOrBudget)} ${bidiIsolate(isAr ? 'ر.س' : 'SAR')}',
                       style: AppTypography.cardPrice(),
                     ),
                     Text(
@@ -1788,7 +1789,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                         ],
                       ),
                       Text(
-                        '${context.trDate(ad.timeAgo)} · ★ ${ad.authorRating}',
+                        '${bidiIsolate(context.trDate(ad.timeAgo))} · ★ ${bidiIsolate(ad.authorRating)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.tileCaption(color: context.mwTextSecondary),

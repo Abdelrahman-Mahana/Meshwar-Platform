@@ -12,6 +12,7 @@ import '../../core/widgets/mashwar_chip.dart';
 import '../../state/alerts_provider.dart';
 import '../../state/rides_provider.dart';
 import '../search/search_results_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 class MyAlertsScreen extends StatelessWidget {
   const MyAlertsScreen({super.key});
@@ -466,7 +467,7 @@ class MyAlertsScreen extends StatelessWidget {
                                                 ),
                                                 const SizedBox(height: 8),
                                                 Text(
-                                                  '${context.trDate(alert.dateRange)} · $categoryLabel',
+                                                  '${bidiIsolate(context.trDate(alert.dateRange))} · ${bidiIsolate(categoryLabel)}',
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,

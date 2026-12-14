@@ -18,6 +18,7 @@ import '../../state/auth_provider.dart';
 import '../../state/worksite_provider.dart';
 import 'provider_profile_screen.dart';
 import 'work_request_details_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// 3-step validated Worksite Supply Request creation screen (P0 + Quick Reorder prefill).
 ///
@@ -1388,7 +1389,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                               style: AppTypography.label(color: AppColors.navy),
                             ),
                             Text(
-                              '${_uploadedReferencePhoto!.formattedSize} · ${_uploadedReferencePhoto!.mimeType}',
+                              '${bidiIsolate(_uploadedReferencePhoto!.formattedSize)} · ${bidiIsolate(_uploadedReferencePhoto!.mimeType)}',
                               style: AppTypography.tileCaption(color: AppColors.textSecondary),
                             ),
                           ],
@@ -1580,7 +1581,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                     return ChoiceChip(
                       key: ValueKey('saved_site_chip_${site.id}'),
                       label: Text(
-                        '${site.label} (${AppStrings.translateCity(site.municipality, isArabic: isAr)})',
+                        '${bidiIsolate(site.label)} (${bidiIsolate(AppStrings.translateCity(site.municipality, isArabic: isAr))})',
                       ),
                       selected: isSelected,
                       selectedColor: AppColors.navy,

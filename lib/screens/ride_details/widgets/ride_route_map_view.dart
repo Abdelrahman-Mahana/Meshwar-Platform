@@ -327,7 +327,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
             const SizedBox(width: 6),
             Tooltip(
               message:
-                  '${isAr ? 'طبقة الخريطة' : 'Map Layer'}: ${_rideMapStyleLabel(_stylePreset, isAr)}',
+                  '${bidiIsolate(isAr ? 'طبقة الخريطة' : 'Map Layer')}: ${bidiIsolate(_rideMapStyleLabel(_stylePreset, isAr))}',
               child: InkWell(
                 key: const ValueKey('ride_map_satellite_btn'),
                 borderRadius: BorderRadius.circular(10),
@@ -480,7 +480,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                     const SizedBox(width: 4),
                                     Flexible(
                                       child: Text(
-                                        '${_distanceKm(isAr)} · ${_durationFormatted(isAr)}',
+                                        '${bidiIsolate(_distanceKm(isAr))} · ${bidiIsolate(_durationFormatted(isAr))}',
                                         style: AppTypography.tileCaption(color: AppColors.navy),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -647,7 +647,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 230),
                     child: Text(
-                      '${_distanceKm(isAr)} · ${_durationFormatted(isAr)} · ${_highwayName(isAr)}',
+                      '${bidiIsolate(_distanceKm(isAr))} · ${bidiIsolate(_durationFormatted(isAr))} · ${bidiIsolate(_highwayName(isAr))}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label(color: AppColors.navy),
@@ -1653,7 +1653,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
               style: AppTypography.cardTitle(),
             ),
             Text(
-              '${widget.ride.fromCity} ↔ ${widget.ride.toCity}',
+              '${bidiIsolate(widget.ride.fromCity)} ↔ ${bidiIsolate(widget.ride.toCity)}',
               style: AppTypography.tileCaption(color: AppColors.textSecondary),
             ),
           ],
@@ -1841,7 +1841,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${widget.distance} · ${widget.duration}',
+                              '${bidiIsolate(widget.distance)} · ${bidiIsolate(widget.duration)}',
                               style: AppTypography.label(color: AppColors.teal),
                             ),
                           ],

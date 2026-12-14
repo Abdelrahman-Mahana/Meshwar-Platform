@@ -41,6 +41,7 @@ import '../trips/trips_and_parcels_hub_screen.dart';
 import '../wallet/wallet_screen.dart';
 import '../worksite/provider_profile_screen.dart';
 import '../worksite/work_request_details_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 // الملف الشخصي للمستخدم (Unified International 3-Service User Profile Screen)
 class UserProfileScreen extends StatelessWidget {
@@ -499,7 +500,7 @@ class UserProfileScreen extends StatelessWidget {
                                     Border.all(color: AppColors.slateBorder),
                               ),
                               child: Text(
-                                '${site.label} · ${AppStrings.translateCity(site.municipality, isArabic: isAr)}',
+                                '${bidiIsolate(site.label)} · ${bidiIsolate(AppStrings.translateCity(site.municipality, isArabic: isAr))}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.tileCaption(color: AppColors.navy),
@@ -1711,7 +1712,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${req.pickupLocation} → ${req.dropoffWorksite}',
+                  '${bidiIsolate(req.pickupLocation)} → ${bidiIsolate(req.dropoffWorksite)}',
                   style: AppTypography.bodySmall(),
                 ),
                 const SizedBox(height: 8),

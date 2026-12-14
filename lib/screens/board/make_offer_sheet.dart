@@ -21,6 +21,7 @@ import '../chat/chat_screen.dart';
 import '../escrow/service_escrow_screen.dart';
 import '../safety/safety_screens.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../core/localization/bidi_text.dart';
 
 class MakeOfferSheet extends StatefulWidget {
   const MakeOfferSheet({super.key, required this.ad});
@@ -43,7 +44,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
   void initState() {
     super.initState();
     _priceController = TextEditingController(
-      text: '${widget.ad.myOfferPrice ?? widget.ad.priceOrBudget}',
+      text: '${bidiIsolate(widget.ad.myOfferPrice ?? widget.ad.priceOrBudget)}',
     );
     final defaultNote = widget.ad.type == BoardAdType.parcelRequest
         ? 'أقدر أستلم الطرد وأوصّله في موعد رحلتي'
@@ -871,7 +872,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                                       ).copyWith(fontWeight: FontWeight.w700),
                                     ),
                                     Text(
-                                      '★ ${currentAd.authorRating} · ${currentAd.tripCount} ${isAr ? "رحلة/طلب" : "trips"} · ${context.trDate(currentAd.timeAgo)}',
+                                      '★ ${bidiIsolate(currentAd.authorRating)} · ${bidiIsolate(currentAd.tripCount)} ${isAr ? "رحلة/طلب" : "trips"} · ${bidiIsolate(context.trDate(currentAd.timeAgo))}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.label(
@@ -1041,7 +1042,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
               ),
               const SizedBox(width: 8),
               Text(
-                '${ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
+                '${bidiIsolate(ad.priceOrBudget)} ${isAr ? "ر.س" : "SAR"}',
                 style: AppTypography.title(color: AppColors.navy),
               ),
             ],
@@ -1063,7 +1064,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${ad.estimatedItemCost} ${isAr ? "ر.س" : "SAR"}',
+                  '${bidiIsolate(ad.estimatedItemCost)} ${isAr ? "ر.س" : "SAR"}',
                   style: AppTypography.body(color: AppColors.teal)
                       .copyWith(fontWeight: FontWeight.w700),
                 ),

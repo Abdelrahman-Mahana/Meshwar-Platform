@@ -12,6 +12,7 @@ import '../../state/auth_provider.dart';
 import '../../state/chat_provider.dart';
 import '../../state/settings_provider.dart';
 import 'chat_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// Real-time cross-account Messages / Conversations Inbox backed by [ChatProvider].
 class MessagesInboxScreen extends StatefulWidget {
@@ -571,7 +572,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                                         .isNotEmpty) ...[
                                                       const SizedBox(height: 2),
                                                       Text(
-                                                        '$contextLabel · ${conv.tripRoute}',
+                                                        '${bidiIsolate(contextLabel)} · ${bidiIsolate(conv.tripRoute)}',
                                                         maxLines: 1,
                                                         overflow: TextOverflow
                                                             .ellipsis,
