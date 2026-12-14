@@ -31,8 +31,8 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   static const Color _deepNavy = Color(0xFF0A2240);
-  static const Color _saudiEmerald = Color(0xFF006C35);
-  static const Color _emeraldBright = Color(0xFF10B981);
+  static const Color _saudiEmerald = Color(0xFFF5A524);
+  static const Color _emeraldBright = Color(0xFFF7B928);
   static const Color _lightCanvas = Color(0xFFF4F7FB);
   static const Color _darkCanvas = Color(0xFF0A1626);
   static const Color _softBorder = Color(0xFFDCE4EE);
@@ -226,8 +226,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   end: Alignment.bottomRight,
                   colors: [
                     Color(0xFF0A2240),
-                    Color(0xFF0D3648),
-                    Color(0xFF006C35),
+                    Color(0xFF163558),
+                    Color(0xFF0A2240),
                   ],
                 ),
               ),
@@ -258,8 +258,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 begin: isAr ? Alignment.centerRight : Alignment.centerLeft,
                 end: isAr ? Alignment.centerLeft : Alignment.centerRight,
                 colors: [
-                  _deepNavy.withValues(alpha: 0.52),
-                  _saudiEmerald.withValues(alpha: 0.14),
+                  _deepNavy.withValues(alpha: 0.48),
+                  _deepNavy.withValues(alpha: 0.12),
                   Colors.transparent,
                 ],
               ),
@@ -792,7 +792,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     onTap: () => _openPhoneAuth(auth),
                   ),
                 ),
-                SizedBox(width: isCompact ? 10 : 12),
+                SizedBox(width: isCompact ? 8 : 10),
                 Expanded(
                   child: _buildChoiceCard(
                     key: emailKey,
@@ -867,7 +867,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         borderRadius: BorderRadius.circular(18),
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: isCompact ? 10 : 12,
+            horizontal: isCompact ? 8 : 10,
             vertical: isCompact ? 13 : 16,
           ),
           decoration: BoxDecoration(
@@ -887,38 +887,45 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: isCompact ? 18 : 20,
-                    color: iconColor,
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Icon(
+                      icon,
+                      size: isCompact ? 18 : 20,
+                      color: iconColor,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
                       title,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
                       style: AppTypography.button(color: fg).copyWith(
-                        fontSize: isCompact ? 12.5 : 14,
+                        fontSize: isCompact ? 13 : 14.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 5),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySmall(color: subtitleColor).copyWith(
-                  fontSize: isCompact ? 10.5 : 11.5,
-                  fontWeight: FontWeight.w500,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.center,
+                child: Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: AppTypography.bodySmall(color: subtitleColor).copyWith(
+                    fontSize: isCompact ? 11 : 12,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -1029,7 +1036,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Widget _buildTrustBadge({required bool isAr, required bool isDark}) {
     final textColor =
         isDark ? Colors.white.withValues(alpha: 0.76) : const Color(0xFF64748B);
-    final iconColor = isDark ? _emeraldBright : _saudiEmerald;
+    final iconColor =
+        isDark ? Colors.white.withValues(alpha: 0.76) : const Color(0xFF64748B);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -1134,8 +1142,8 @@ class _HeroWaveAndPinsPainter extends CustomPainter {
   final Color canvasColor;
   final bool isDark;
 
-  static const Color _saudiEmerald = Color(0xFF006C35);
-  static const Color _emeraldBright = Color(0xFF10B981);
+  static const Color _saudiEmerald = Color(0xFFF5A524);
+  static const Color _emeraldBright = Color(0xFFF7B928);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1278,8 +1286,8 @@ class _SaudiBackdropCanvasPainter extends CustomPainter {
   final bool isDark;
 
   static const Color _navy = Color(0xFF0A2240);
-  static const Color _saudiEmerald = Color(0xFF006C35);
-  static const Color _emeraldBright = Color(0xFF10B981);
+  static const Color _saudiEmerald = Color(0xFFF5A524);
+  static const Color _emeraldBright = Color(0xFFF7B928);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1306,10 +1314,10 @@ class _SaudiBackdropCanvasPainter extends CustomPainter {
     canvas.drawLine(Offset(w, h * 0.32), Offset(w * 0.78, h * 0.54), gridPaint);
     canvas.drawLine(Offset(w, h * 0.46), Offset(w * 0.82, h * 0.68), gridPaint);
 
-    // Subtle floating emerald-tinted map pins near the canvas edges
+    // Subtle floating slate-gray map pins near the canvas edges (matching mockup)
     final pinColor = isDark
-        ? _emeraldBright.withValues(alpha: 0.24)
-        : _saudiEmerald.withValues(alpha: 0.22);
+        ? Colors.white.withValues(alpha: 0.16)
+        : const Color(0xFF8FA1B5).withValues(alpha: 0.52);
 
     _drawWatermarkPin(canvas, Offset(w * 0.055, h * 0.45), 9.0, pinColor);
     _drawWatermarkPin(canvas, Offset(w * 0.945, h * 0.38), 8.0, pinColor);
