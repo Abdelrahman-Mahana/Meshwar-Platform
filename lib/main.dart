@@ -37,6 +37,7 @@ import 'state/rides_provider.dart';
 import 'state/settings_provider.dart';
 import 'state/worksite_provider.dart';
 import 'widgets/mashwar_call_overlay_host.dart';
+import 'screens/booking/dev_booking_review_route.dart';
 
 /// Initializes backend wiring for MASHWAR according to [AppEnvironment].
 ///
@@ -653,6 +654,8 @@ class _MashwarAppState extends State<MashwarApp> {
             routes: {
               '/admin': (_) => const AdminShell(),
               '/admin-login': (_) => const AdminLoginScreen(),
+              if (const bool.fromEnvironment('USE_DEV_MOCKS'))
+                '/dev/booking-review': (_) => const DevBookingReviewRoute(),
             },
             onUnknownRoute: (settings) => MaterialPageRoute(
               settings: settings,
