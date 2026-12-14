@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_dimens.dart';
 import '../constants/app_typography.dart';
+import '../theme/app_theme.dart';
 import '../localization/app_strings.dart';
 import '../../state/settings_provider.dart';
 
@@ -39,35 +40,36 @@ class AlertBanner extends StatelessWidget {
     late final Color bgColor;
     late final Color borderColor;
     late final IconData iconData;
+    final bool isDark = context.isDarkMode;
 
     switch (type) {
       case AlertBannerType.success:
         accentColor = AppColors.teal;
-        bgColor = AppColors.successBg;
+        bgColor = isDark ? AppColors.teal.withValues(alpha: 0.14) : AppColors.successBg;
         borderColor = AppColors.teal.withValues(alpha: 0.24);
         iconData = Icons.check_circle_outline_rounded;
         break;
       case AlertBannerType.warning:
         accentColor = AppColors.warning;
-        bgColor = AppColors.warningBg;
+        bgColor = isDark ? AppColors.gold.withValues(alpha: 0.13) : AppColors.warningBg;
         borderColor = AppColors.warning.withValues(alpha: 0.26);
         iconData = Icons.schedule_rounded;
         break;
       case AlertBannerType.danger:
         accentColor = AppColors.danger;
-        bgColor = AppColors.dangerBg;
+        bgColor = isDark ? AppColors.danger.withValues(alpha: 0.14) : AppColors.dangerBg;
         borderColor = AppColors.danger.withValues(alpha: 0.26);
         iconData = Icons.error_outline_rounded;
         break;
       case AlertBannerType.offline:
-        accentColor = AppColors.textSecondary;
-        bgColor = AppColors.slateBg;
-        borderColor = AppColors.slateBorder;
+        accentColor = context.mwTextSecondary;
+        bgColor = context.mwCardAlt;
+        borderColor = context.mwBorder;
         iconData = Icons.wifi_off_rounded;
         break;
       case AlertBannerType.info:
         accentColor = AppColors.info;
-        bgColor = AppColors.infoBg;
+        bgColor = isDark ? AppColors.info.withValues(alpha: 0.14) : AppColors.infoBg;
         borderColor = AppColors.info.withValues(alpha: 0.22);
         iconData = Icons.info_outline_rounded;
         break;
@@ -124,7 +126,7 @@ class AlertBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   displayMessage,
-                  style: AppTypography.bodySecondary(color: AppColors.navy)
+                  style: AppTypography.bodySecondary(color: context.mwText)
                       .copyWith(
                     height: 1.42,
                   ),
