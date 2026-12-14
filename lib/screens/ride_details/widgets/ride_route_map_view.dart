@@ -659,7 +659,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      '${bidiIsolate(_distanceKm(isAr))} · ${bidiIsolate(_durationFormatted(isAr))} · ${bidiIsolate(_highwayName(isAr))}',
+                      '${bidiIsolate(_highwayName(isAr))}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label(color: context.mwText),
@@ -1286,20 +1286,6 @@ class _AccurateRouteMapPainter extends CustomPainter {
     for (double y = 22; y < h; y += 36) {
       canvas.drawLine(Offset(0, y), Offset(w, y), gridPaint);
     }
-
-    // Lush Saudi urban greenery & park patches
-    final parkPaint = Paint()
-      ..color = isSatellite
-          ? AppColors.teal.withValues(alpha: 0.14)
-          : const Color(0xFFDDF0E2);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.10, h * 0.58, w * 0.14, h * 0.18), const Radius.circular(14)),
-      parkPaint,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(w * 0.46, h * 0.25), width: w * 0.12, height: h * 0.12),
-      parkPaint,
-    );
 
     // 2. Arabian Gulf / Red Sea Coastline Filled Polygon
     final gulfWater = Path()
