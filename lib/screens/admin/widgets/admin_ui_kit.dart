@@ -41,6 +41,7 @@ class AdminThemeTokens {
   Color get accentTeal => isDark ? const Color(0xFF2DD4BF) : AppColors.teal;
   Color get accentCoral => isDark ? const Color(0xFFF87171) : AppColors.coral;
   Color get tableHeaderBg => isDark ? const Color(0xFF14273D) : const Color(0xFFF4F7FB);
+  Color get selectedRowBg => isDark ? const Color(0xFF1B3048) : const Color(0xFFF1F5F9);
 }
 
 /// Responsive layout wrapper & padding scaler across 320px Mobile -> 1920px+ Wide Desktop.
@@ -1309,6 +1310,120 @@ class AdminDocumentThumbnailCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Reusable contextual multi-row selection toolbar replacing normal filter pills
+/// whenever one or more table/card rows are selected.
+class AdminSelectionToolbar extends StatelessWidget {
+  final int selectedCount;
+  final bool isArabic;
+  final VoidCallback onClearSelection;
+  final List<Widget> actions;
+
+  const AdminSelectionToolbar({
+    super.key,
+    required this.selectedCount,
+    required this.isArabic,
+    required this.onClearSelection,
+    required this.actions,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AdminThemeTokens.of(context);
+    final Color surfaceColor =
+        t.isDark ? const Color(0xFF1A2F47) : const Color(0xFFEEF2F6);
+    final Color borderColor =
+        t.isDark ? const Color(0xFF2D4C6E) : const Color(0xFFCBD5E1);
+    final Color pillBg =
+        t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy;
+    final Color pillFg =
+        t.isDark ? AdminThemeTokens.deepNavy : Colors.white;
+
+    return Container(
+      key: const ValueKey('admin_selection_toolbar'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderColor, width: 1),
+      ),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: pillBg,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 14,
+                      color: pillFg,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      isArabic
+                          ? 'تم تحديد $selectedCount عنصر'
+                          : '$selectedCount selected',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: pillFg,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: t.textSecondary,
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: BorderSide(color: borderColor.withValues(alpha: 0.7)),
+                  ),
+                ),
+                onPressed: onClearSelection,
+                icon: const Icon(Icons.close_rounded, size: 15),
+                label: Text(
+                  isArabic ? 'إلغاء التحديد' : 'Clear Selection',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (actions.isNotEmpty)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: actions,
+            ),
+        ],
       ),
     );
   }

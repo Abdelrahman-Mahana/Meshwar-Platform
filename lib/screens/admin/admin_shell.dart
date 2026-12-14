@@ -137,588 +137,29 @@ class _AdminShellState extends State<AdminShell> {
     );
   }
 
-  void _showNotificationsDialog(BuildContext context, AdminProvider admin, bool isAr) {
-    final pendingDrivers =
-        admin.driverRequests.where((r) => r.status == 'قيد المراجعة').length;
-    final openDisputes =
-        admin.disputes.where((d) => d.status == 'مفتوح').length;
-    final pendingSupplyKyc = admin.pendingVerificationsCount;
-    final pendingTransferProofs = admin.pendingPaymentProofsCount;
-    final supplyTotal = pendingSupplyKyc + pendingTransferProofs;
-    final newInquiries = admin.newInquiriesCount;
-    final heldEscrows = admin.escrowItems
-        .where(
-          (e) =>
-              e.status == 'frozen' ||
-              e.status == 'disputed' ||
-              e.status == 'held' ||
-              e.status == 'pending' ||
-              e.status == 'receipt_pending',
-        )
-        .length;
-    final totalActiveAlerts =
-        pendingDrivers + openDisputes + supplyTotal + newInquiries + heldEscrows;
-    final recentAudits = admin.auditLogs.take(4).toList();
-
-    final alertItems = <({
-      IconData icon,
-      Color color,
-      String badge,
-      String title,
-      String subtitle,
-      int targetModule,
-    })>[
-      if (pendingDrivers > 0)
-        (
-          icon: Icons.verified_user_rounded,
-          color: const Color(0xFFD97706),
-          badge: '$pendingDrivers',
-          title: isAr
-              ? 'طلبات توثيق السائقين (KYC)'
-              : 'Pending Driver KYC',
-          subtitle: isAr
-              ? '$pendingDrivers طلب بانتظار مراجعة الهوية الوطنية / الإقامة والرخصة'
-              : '$pendingDrivers requests awaiting Saudi ID / Iqama & license review',
-          targetModule: 1,
-        ),
-      if (openDisputes > 0)
-        (
-          icon: Icons.report_problem_rounded,
-          color: AppColors.coral,
-          badge: '$openDisputes',
-          title: isAr ? 'البلاغات والنزاعات المفتوحة' : 'Open Disputes',
-          subtitle: isAr
-              ? '$openDisputes نزاع مفتوح يتطلب مراجعة وحسماً فورياً'
-              : '$openDisputes open disputes requiring immediate arbitration',
-          targetModule: 4,
-        ),
-      if (supplyTotal > 0)
-        (
-          icon: Icons.engineering_rounded,
-          color: AppColors.teal,
-          badge: '$supplyTotal',
-          title: isAr
-              ? 'توريد المواقع وإيصالات التحويل'
-              : 'Worksite Supply KYC & Transfer Proofs',
-          subtitle: isAr
-              ? '$pendingSupplyKyc توثيق مزود · $pendingTransferProofs إيصال تحويل بانتظار الاعتماد'
-              : '$pendingSupplyKyc supplier KYC · $pendingTransferProofs transfer proofs pending',
-          targetModule: 13,
-        ),
-      if (newInquiries > 0)
-        (
-          icon: Icons.mark_email_unread_rounded,
-          color: const Color(0xFF4F46E5),
-          badge: '$newInquiries',
-          title: isAr
-              ? 'رسائل واستفسارات الموقع الجديدة'
-              : 'New Website Inquiries',
-          subtitle: isAr
-              ? '$newInquiries رسالة جديدة لطلبات المعاينة والشراكات والمستثمرين'
-              : '$newInquiries new demo, partnership & investor leads',
-          targetModule: 12,
-        ),
-      if (heldEscrows > 0)
-        (
-          icon: Icons.account_balance_wallet_rounded,
-          color: AdminThemeTokens.saudiEmerald,
-          badge: '$heldEscrows',
-          title: isAr
-              ? 'التسويات والمبالغ المعلّقة'
-              : 'Held & Frozen Escrows',
-          subtitle: isAr
-              ? '$heldEscrows تسوية مالية معلّقة أو مجمّدة بانتظار الإفراج'
-              : '$heldEscrows held or frozen settlements awaiting action',
-          targetModule: 10,
-        ),
-    ];
-
-    showDialog<void>(
-      context: context,
-      builder: (ctx) {
-        final t = AdminThemeTokens.of(ctx);
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560, maxHeight: 680),
-            child: Container(
-              decoration: BoxDecoration(
-                color: t.surface,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: t.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: t.isDark ? 0.45 : 0.18),
-                    blurRadius: 28,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Header
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 12, 14),
-                    decoration: BoxDecoration(
-                      color: t.isDark ? const Color(0xFF0D1B2C) : AdminThemeTokens.deepNavy,
-                      border: Border(bottom: BorderSide(color: t.border)),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: AdminThemeTokens.warmGold.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(
-                              color: AdminThemeTokens.warmGold.withValues(alpha: 0.45),
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.notifications_active_rounded,
-                            color: AdminThemeTokens.warmGold,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      isAr
-                                          ? 'مركز الإشعارات والعمليات'
-                                          : 'Admin Notification Center',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: totalActiveAlerts > 0
-                                          ? AppColors.coral
-                                          : AdminThemeTokens.saudiEmeraldBright,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      '$totalActiveAlerts',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                isAr
-                                    ? 'انتقل بنقرة واحدة لأي تنبيه أو أرسل إشعاراً جماعياً فورياً'
-                                    : '1-tap jump to active alerts or send an instant broadcast',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFFCBD5E1),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: isAr ? 'إغلاق' : 'Close',
-                          icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
-                          onPressed: () => Navigator.of(ctx).pop(),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Quick Broadcast CTA Banner
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                    child: Material(
-                      color: t.isDark
-                          ? AdminThemeTokens.warmGold
-                          : AdminThemeTokens.deepNavy,
-                      borderRadius: BorderRadius.circular(12),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.of(ctx).pop();
-                          _showQuickBroadcastDialog(context, admin, isAr);
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: t.isDark
-                                      ? AdminThemeTokens.deepNavy.withValues(alpha: 0.14)
-                                      : AdminThemeTokens.warmGold.withValues(alpha: 0.22),
-                                  borderRadius: BorderRadius.circular(9),
-                                ),
-                                child: Icon(
-                                  Icons.campaign_rounded,
-                                  size: 18,
-                                  color: t.isDark
-                                      ? AdminThemeTokens.deepNavy
-                                      : AdminThemeTokens.warmGold,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      isAr
-                                          ? 'إرسال إشعار جماعي فوري'
-                                          : 'Send Instant Quick Broadcast',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: t.isDark
-                                            ? AdminThemeTokens.deepNavy
-                                            : Colors.white,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                    Text(
-                                      isAr
-                                          ? 'بث تنبيه مباشر لجميع المستخدمين أو السائقين من أي صفحة'
-                                          : 'Notify all users, drivers, or verified members from any view',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: t.isDark
-                                            ? AdminThemeTokens.deepNavy.withValues(alpha: 0.78)
-                                            : const Color(0xFFCBD5E1),
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Icon(
-                                Icons.send_rounded,
-                                size: 17,
-                                color: t.isDark
-                                    ? AdminThemeTokens.deepNavy
-                                    : AdminThemeTokens.warmGold,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Scrollable Body: Operational Alerts + Recent Audit Events
-                  Flexible(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            isAr ? 'التنبيهات التشغيلية الحية' : 'Live Operational Alerts',
-                            style: TextStyle(
-                              color: t.textSecondary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          if (alertItems.isEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-                              decoration: BoxDecoration(
-                                color: t.surfaceAlt,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: AdminThemeTokens.saudiEmeraldBright.withValues(alpha: 0.35),
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 44,
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: AdminThemeTokens.saudiEmeraldBright.withValues(alpha: 0.16),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.check_circle_rounded,
-                                      color: AdminThemeTokens.saudiEmeraldBright,
-                                      size: 26,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    isAr
-                                        ? 'لا توجد تنبيهات معلّقة — كل الأنظمة تعمل بكفاءة'
-                                        : 'No pending alerts — all systems operating smoothly',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: t.textPrimary,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          else
-                            for (int i = 0; i < alertItems.length; i++) ...[
-                              _buildNotificationAlertRow(
-                                t: t,
-                                icon: alertItems[i].icon,
-                                color: alertItems[i].color,
-                                badge: alertItems[i].badge,
-                                title: alertItems[i].title,
-                                subtitle: alertItems[i].subtitle,
-                                onTap: () {
-                                  Navigator.of(ctx).pop();
-                                  _navigateToModule(alertItems[i].targetModule, admin, isAr);
-                                },
-                              ),
-                              if (i < alertItems.length - 1) const SizedBox(height: 8),
-                            ],
-
-                          if (recentAudits.isNotEmpty) ...[
-                            const SizedBox(height: 16),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  isAr ? 'أحدث أحداث سجل التدقيق' : 'Recent Audit Events',
-                                  style: TextStyle(
-                                    color: t.textSecondary,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.3,
-                                  ),
-                                ),
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                    visualDensity: VisualDensity.compact,
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                  ),
-                                  onPressed: () {
-                                    Navigator.of(ctx).pop();
-                                    _navigateToModule(7, admin, isAr);
-                                  },
-                                  child: Text(
-                                    isAr ? 'عرض السجل الكامل' : 'Full Audit Log',
-                                    style: TextStyle(
-                                      color: t.accentPrimary,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              decoration: BoxDecoration(
-                                color: t.surfaceAlt,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: t.border),
-                              ),
-                              child: Column(
-                                children: [
-                                  for (int i = 0; i < recentAudits.length; i++) ...[
-                                    InkWell(
-                                      onTap: () {
-                                        Navigator.of(ctx).pop();
-                                        _navigateToModule(7, admin, isAr);
-                                      },
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 9,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Icon(
-                                              Icons.history_rounded,
-                                              size: 16,
-                                              color: t.accentTeal,
-                                            ),
-                                            const SizedBox(width: 9),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Text(
-                                                    recentAudits[i].action,
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      color: t.textPrimary,
-                                                      fontSize: 12,
-                                                      fontWeight: FontWeight.w700,
-                                                    ),
-                                                  ),
-                                                  Text(
-                                                    '${recentAudits[i].actor} · ${recentAudits[i].target}',
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      color: t.textSecondary,
-                                                      fontSize: 10.5,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              recentAudits[i].time,
-                                              style: TextStyle(
-                                                color: t.textSecondary,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    if (i < recentAudits.length - 1)
-                                      Divider(height: 1, color: t.border),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+  ({String groupAr, String groupEn}) _resolveGroupForModule(int index) {
+    for (final g in _sidebarGroups) {
+      if (g.indices.contains(index)) {
+        return (groupAr: g.groupAr, groupEn: g.groupEn);
+      }
+    }
+    return (
+      groupAr: _sidebarGroups.first.groupAr,
+      groupEn: _sidebarGroups.first.groupEn,
     );
   }
 
-  Widget _buildNotificationAlertRow({
-    required AdminThemeTokens t,
-    required IconData icon,
-    required Color color,
-    required String badge,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: t.surfaceAlt,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: t.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        hoverColor: color.withValues(alpha: t.isDark ? 0.14 : 0.06),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: t.isDark ? 0.22 : 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: color.withValues(alpha: 0.35)),
-                ),
-                child: Icon(icon, color: color, size: 19),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: t.textPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12.5,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: t.textSecondary,
-                        fontSize: 11,
-                        height: 1.25,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  badge,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded, color: t.textSecondary, size: 18),
-            ],
-          ),
-        ),
+  void _showNotificationsDialog(BuildContext context, AdminProvider admin, bool isAr) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => _AdminNotificationCenterDialog(
+        isAr: isAr,
+        onNavigateToModule: (moduleIndex) {
+          _navigateToModule(moduleIndex, admin, isAr);
+        },
+        onOpenQuickBroadcast: () {
+          _showQuickBroadcastDialog(context, admin, isAr);
+        },
       ),
     );
   }
@@ -1811,18 +1252,15 @@ class _AdminShellState extends State<AdminShell> {
               e.status == 'receipt_pending',
         )
         .length;
-    final totalAlertsCount =
-        pendingDriversCount +
-        openDisputesCount +
-        admin.pendingVerificationsCount +
-        admin.newInquiriesCount +
-        admin.pendingPaymentProofsCount;
+    final unreadNotifsCount = admin.unreadAdminNotificationsCount;
 
     final currentMod = AdminProvider.modulesCatalog.firstWhere(
       (m) => m.index == _selectedIndex,
       orElse: () => AdminProvider.modulesCatalog.first,
     );
     final currentTitle = isAr ? currentMod.titleAr : currentMod.titleEn;
+    final currentGroup = _resolveGroupForModule(_selectedIndex);
+    final currentGroupLabel = isAr ? currentGroup.groupAr : currentGroup.groupEn;
 
     return CallbackShortcuts(
       bindings: {
@@ -1907,10 +1345,10 @@ class _AdminShellState extends State<AdminShell> {
                         ),
                         IconButton(
                           visualDensity: VisualDensity.compact,
-                          tooltip: isAr ? 'التنبيهات' : 'Alerts',
+                          tooltip: isAr ? 'التنبيهات' : 'Notifications',
                           icon: Badge(
-                            label: Text('$totalAlertsCount'),
-                            isLabelVisible: totalAlertsCount > 0,
+                            label: Text('$unreadNotifsCount'),
+                            isLabelVisible: unreadNotifsCount > 0,
                             child: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 20),
                           ),
                           onPressed: () => _showNotificationsDialog(context, admin, isAr),
@@ -2191,13 +1629,36 @@ class _AdminShellState extends State<AdminShell> {
                                           Icon(_moduleIcons[_selectedIndex] ?? Icons.dashboard_rounded,
                                               color: t.accentPrimary, size: 20),
                                           const SizedBox(width: 8),
-                                          Text(
-                                            currentTitle,
-                                            style: TextStyle(
-                                              fontSize: isMobile ? 14 : 17,
-                                              fontWeight: FontWeight.w800,
-                                              color: t.textPrimary,
-                                            ),
+                                          Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                isAr
+                                                    ? 'مشوار · قيادة العمليات › $currentGroupLabel › $currentTitle'
+                                                    : 'MASHWAR · Operations Command › $currentGroupLabel › $currentTitle',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 10.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: t.textSecondary,
+                                                  height: 1.15,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 1),
+                                              Text(
+                                                currentTitle,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: t.textPrimary,
+                                                  height: 1.2,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                           if (!isMobile) ...[
                                             const SizedBox(width: 14),
@@ -2287,10 +1748,10 @@ class _AdminShellState extends State<AdminShell> {
                                             ),
                                           if (!isMobile)
                                             IconButton(
-                                              tooltip: isAr ? 'التنبيهات' : 'Alerts',
+                                              tooltip: isAr ? 'التنبيهات' : 'Notifications',
                                               icon: Badge(
-                                                label: Text('$totalAlertsCount'),
-                                                isLabelVisible: totalAlertsCount > 0,
+                                                label: Text('$unreadNotifsCount'),
+                                                isLabelVisible: unreadNotifsCount > 0,
                                                 child: Icon(Icons.notifications_none_rounded, color: t.textPrimary, size: 20),
                                               ),
                                               onPressed: () => _showNotificationsDialog(context, admin, isAr),
@@ -2396,9 +1857,19 @@ class _AdminShellState extends State<AdminShell> {
                             ),
                           ),
 
-                        // Active Screen Content
+                        // Active Screen Content (Reduced-motion-safe smooth page transition)
                         Expanded(
-                          child: _getSelectedView(admin, isAr, t),
+                          child: AnimatedSwitcher(
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : const Duration(milliseconds: 180),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            child: KeyedSubtree(
+                              key: ValueKey<String>('admin_module_$_selectedIndex'),
+                              child: _getSelectedView(admin, isAr, t),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -2407,6 +1878,770 @@ class _AdminShellState extends State<AdminShell> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-featured Enterprise Admin Notification Center modal bound to live
+/// `AdminProvider.adminNotifications` with category filtering, priority badges,
+/// relative timestamps, 1-tap Read/Unread, Mark All Read, Dismiss, and jump-to-module.
+class _AdminNotificationCenterDialog extends StatefulWidget {
+  final bool isAr;
+  final ValueChanged<int> onNavigateToModule;
+  final VoidCallback onOpenQuickBroadcast;
+
+  const _AdminNotificationCenterDialog({
+    required this.isAr,
+    required this.onNavigateToModule,
+    required this.onOpenQuickBroadcast,
+  });
+
+  @override
+  State<_AdminNotificationCenterDialog> createState() =>
+      _AdminNotificationCenterDialogState();
+}
+
+class _AdminNotificationCenterDialogState
+    extends State<_AdminNotificationCenterDialog> {
+  String _selectedFilter = 'all';
+
+  IconData _categoryIcon(String category) {
+    switch (category) {
+      case 'orders':
+        return Icons.engineering_rounded;
+      case 'kyc':
+        return Icons.verified_user_rounded;
+      case 'disputes':
+        return Icons.report_problem_rounded;
+      case 'finance':
+        return Icons.account_balance_wallet_rounded;
+      case 'inquiries':
+        return Icons.mark_email_unread_rounded;
+      default:
+        return Icons.notifications_active_rounded;
+    }
+  }
+
+  Color _categoryColor(String category, AdminThemeTokens t) {
+    switch (category) {
+      case 'orders':
+        return AppColors.teal;
+      case 'kyc':
+        return const Color(0xFFD97706);
+      case 'disputes':
+        return AppColors.coral;
+      case 'finance':
+        return t.accentSaudiEmerald;
+      case 'inquiries':
+        return const Color(0xFF4F46E5);
+      default:
+        return AdminThemeTokens.warmGold;
+    }
+  }
+
+  ({String label, Color color}) _priorityMeta(String priority, bool isAr) {
+    switch (priority) {
+      case 'high':
+        return (
+          label: isAr ? 'عاجل' : 'Urgent',
+          color: AppColors.coral,
+        );
+      case 'medium':
+        return (
+          label: isAr ? 'متوسط' : 'Medium',
+          color: const Color(0xFFD97706),
+        );
+      default:
+        return (
+          label: isAr ? 'عادي' : 'Normal',
+          color: AdminThemeTokens.saudiEmeraldBright,
+        );
+    }
+  }
+
+  String _formatRelativeTime(DateTime createdAt, bool isAr) {
+    final diff = DateTime.now().difference(createdAt);
+    if (diff.inSeconds < 60) {
+      return isAr ? 'الآن' : 'Just now';
+    }
+    if (diff.inMinutes < 60) {
+      final m = diff.inMinutes;
+      return isAr ? 'منذ $m د' : '${m}m ago';
+    }
+    if (diff.inHours < 24) {
+      final h = diff.inHours;
+      return isAr ? 'منذ $h س' : '${h}h ago';
+    }
+    final d = diff.inDays;
+    return isAr ? 'منذ $d ي' : '${d}d ago';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AdminThemeTokens.of(context);
+    final admin = context.watch<AdminProvider>();
+    final isAr = widget.isAr;
+
+    final allItems = admin.adminNotifications;
+    final unreadCount = admin.unreadAdminNotificationsCount;
+    final isLoading = admin.isNotificationsLoading;
+    final errorText = admin.notificationsError;
+
+    final filteredItems = allItems.where((item) {
+      if (_selectedFilter == 'all') return true;
+      if (_selectedFilter == 'unread') return !item.isRead;
+      return item.category == _selectedFilter;
+    }).toList();
+
+    final filters = <({String key, String ar, String en, int? count})>[
+      (key: 'all', ar: 'الكل', en: 'All', count: allItems.length),
+      (key: 'unread', ar: 'غير مقروءة', en: 'Unread', count: unreadCount),
+      (
+        key: 'orders',
+        ar: 'الطلبات والتوريد',
+        en: 'Orders & Supply',
+        count: allItems.where((e) => e.category == 'orders').length,
+      ),
+      (
+        key: 'kyc',
+        ar: 'التوثيق',
+        en: 'KYC',
+        count: allItems.where((e) => e.category == 'kyc').length,
+      ),
+      (
+        key: 'disputes',
+        ar: 'النزاعات',
+        en: 'Disputes',
+        count: allItems.where((e) => e.category == 'disputes').length,
+      ),
+      (
+        key: 'finance',
+        ar: 'المالية',
+        en: 'Finance',
+        count: allItems.where((e) => e.category == 'finance').length,
+      ),
+      (
+        key: 'inquiries',
+        ar: 'الاستفسارات',
+        en: 'Inquiries',
+        count: allItems.where((e) => e.category == 'inquiries').length,
+      ),
+    ];
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 620, maxHeight: 720),
+        child: Container(
+          decoration: BoxDecoration(
+            color: t.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: t.border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: t.isDark ? 0.48 : 0.20),
+                blurRadius: 30,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Header with unread count badge + Mark All Read button
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 14, 10, 12),
+                decoration: BoxDecoration(
+                  color: t.isDark
+                      ? const Color(0xFF0D1B2C)
+                      : AdminThemeTokens.deepNavy,
+                  border: Border(bottom: BorderSide(color: t.border)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: AdminThemeTokens.warmGold.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: AdminThemeTokens.warmGold.withValues(alpha: 0.45),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.notifications_active_rounded,
+                            color: AdminThemeTokens.warmGold,
+                            size: 19,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      isAr
+                                          ? 'مركز الإشعارات والعمليات'
+                                          : 'Admin Notification Center',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 14.5,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: unreadCount > 0
+                                          ? AppColors.coral
+                                          : AdminThemeTokens.saudiEmeraldBright,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      '$unreadCount',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w900,
+                                        fontFeatures: [FontFeature.tabularFigures()],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                isAr
+                                    ? 'متابعة حية للأحداث التشغيلية مع القراءة والأرشفة الفورية'
+                                    : 'Real-time operational feed with instant read & archive controls',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFFCBD5E1),
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: isAr ? 'إغلاق' : 'Close',
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.white70,
+                            size: 20,
+                          ),
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            foregroundColor: unreadCount > 0
+                                ? AdminThemeTokens.warmGold
+                                : Colors.white38,
+                            backgroundColor: Colors.white.withValues(alpha: 0.08),
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(9),
+                              side: BorderSide(
+                                color: unreadCount > 0
+                                    ? AdminThemeTokens.warmGold.withValues(alpha: 0.45)
+                                    : Colors.white12,
+                              ),
+                            ),
+                          ),
+                          onPressed: unreadCount > 0
+                              ? () => admin.markAllAdminNotificationsRead()
+                              : null,
+                          icon: const Icon(Icons.done_all_rounded, size: 15),
+                          label: Text(
+                            isAr ? 'تحديد الكل كمقروء' : 'Mark All Read',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            foregroundColor: AdminThemeTokens.deepNavy,
+                            backgroundColor: AdminThemeTokens.warmGold,
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            widget.onOpenQuickBroadcast();
+                          },
+                          icon: const Icon(Icons.campaign_rounded, size: 15),
+                          label: Text(
+                            isAr ? 'إشعار جماعي فوري' : 'Quick Broadcast',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              // Category Filter Pills
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: t.surfaceAlt,
+                  border: Border(bottom: BorderSide(color: t.border)),
+                ),
+                child: SizedBox(
+                  height: 34,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    itemCount: filters.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 6),
+                    itemBuilder: (_, idx) {
+                      final f = filters[idx];
+                      return AdminFilterPill(
+                        label: isAr ? f.ar : f.en,
+                        count: f.count,
+                        selected: _selectedFilter == f.key,
+                        onTap: () => setState(() => _selectedFilter = f.key),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
+              // Error Banner (if any)
+              if (errorText != null && errorText.trim().isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  color: AppColors.coral.withValues(alpha: t.isDark ? 0.20 : 0.10),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.coral,
+                        size: 17,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          errorText,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: t.textPrimary,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              // Body: Loading / Empty / Scrollable Notification List
+              Flexible(
+                child: isLoading && allItems.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              color: t.accentPrimary,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              isAr
+                                  ? 'جارٍ تحميل الإشعارات الحية...'
+                                  : 'Loading live notifications...',
+                              style: TextStyle(
+                                color: t.textSecondary,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : filteredItems.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 42,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: AdminThemeTokens.saudiEmeraldBright
+                                        .withValues(alpha: 0.15),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.check_circle_rounded,
+                                    color: AdminThemeTokens.saudiEmeraldBright,
+                                    size: 28,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  _selectedFilter == 'unread'
+                                      ? (isAr
+                                          ? 'لا توجد إشعارات غير مقروءة — كل شيء مقروء'
+                                          : 'All caught up — no unread notifications')
+                                      : (isAr
+                                          ? 'لا توجد إشعارات في هذا التصنيف حالياً'
+                                          : 'No notifications in this category'),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: t.textPrimary,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  isAr
+                                      ? 'ستظهر التنبيهات الجديدة تلقائياً فور وصولها من النظام'
+                                      : 'New operational alerts will appear here automatically',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: t.textSecondary,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.all(14),
+                            itemCount: filteredItems.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 8),
+                            itemBuilder: (_, index) {
+                              final item = filteredItems[index];
+                              return _buildNotificationCard(
+                                context: context,
+                                item: item,
+                                admin: admin,
+                                t: t,
+                                isAr: isAr,
+                              );
+                            },
+                          ),
+              ),
+
+              // Footer
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                decoration: BoxDecoration(
+                  color: t.surfaceAlt,
+                  border: Border(top: BorderSide(color: t.border)),
+                ),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      isAr
+                          ? 'عرض ${filteredItems.length} من ${allItems.length} إشعار'
+                          : 'Showing ${filteredItems.length} of ${allItems.length} notifications',
+                      style: TextStyle(
+                        color: t.textSecondary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (admin.canAccessMenu(7))
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        ),
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          widget.onNavigateToModule(7);
+                        },
+                        icon: Icon(Icons.history_rounded, size: 14, color: t.accentPrimary),
+                        label: Text(
+                          isAr ? 'سجل التدقيق الكامل' : 'Full Audit Log',
+                          style: TextStyle(
+                            color: t.accentPrimary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNotificationCard({
+    required BuildContext context,
+    required AdminNotificationItem item,
+    required AdminProvider admin,
+    required AdminThemeTokens t,
+    required bool isAr,
+  }) {
+    final catColor = _categoryColor(item.category, t);
+    final catIcon = _categoryIcon(item.category);
+    final priority = _priorityMeta(item.priority, isAr);
+    final isUnread = !item.isRead;
+    final title = isAr ? item.titleAr : item.titleEn;
+    final body = isAr ? item.bodyAr : item.bodyEn;
+    final relTime = _formatRelativeTime(item.createdAt, isAr);
+
+    final Color cardBg = isUnread
+        ? (t.isDark
+            ? const Color(0xFF162C46)
+            : const Color(0xFFF6FAFF))
+        : t.surfaceAlt;
+    final Color cardBorder = isUnread
+        ? catColor.withValues(alpha: t.isDark ? 0.55 : 0.35)
+        : t.border;
+
+    return Material(
+      color: cardBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: cardBorder, width: isUnread ? 1.1 : 0.9),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          if (isUnread) {
+            admin.markAdminNotificationRead(item.id, isRead: true);
+          }
+          Navigator.of(context).pop();
+          widget.onNavigateToModule(item.targetModuleIndex);
+        },
+        hoverColor: catColor.withValues(alpha: t.isDark ? 0.14 : 0.06),
+        child: Stack(
+          children: [
+            if (isUnread)
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                child: Container(
+                  width: 3.5,
+                  color: catColor,
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: catColor.withValues(alpha: t.isDark ? 0.22 : 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: catColor.withValues(alpha: 0.32),
+                      ),
+                    ),
+                    child: Icon(catIcon, color: catColor, size: 18),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            if (isUnread) ...[
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: catColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                            Expanded(
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: t.textPrimary,
+                                  fontWeight: isUnread ? FontWeight.w800 : FontWeight.w700,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          body,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: t.textSecondary,
+                            fontSize: 11,
+                            height: 1.3,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: priority.color.withValues(
+                                  alpha: t.isDark ? 0.20 : 0.11,
+                                ),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: priority.color.withValues(alpha: 0.38),
+                                  width: 0.7,
+                                ),
+                              ),
+                              child: Text(
+                                priority.label,
+                                style: TextStyle(
+                                  color: priority.color,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.schedule_rounded,
+                                  size: 11,
+                                  color: t.textSecondary,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  relTime,
+                                  style: TextStyle(
+                                    color: t.textSecondary,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                        padding: EdgeInsets.zero,
+                        tooltip: isUnread
+                            ? (isAr ? 'تحديد كمقروء' : 'Mark as read')
+                            : (isAr ? 'تحديد كغير مقروء' : 'Mark as unread'),
+                        icon: Icon(
+                          isUnread
+                              ? Icons.mark_email_read_outlined
+                              : Icons.mark_email_unread_outlined,
+                          size: 17,
+                          color: isUnread ? t.accentTeal : t.textSecondary,
+                        ),
+                        onPressed: () => admin.markAdminNotificationRead(
+                          item.id,
+                          isRead: isUnread,
+                        ),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                        padding: EdgeInsets.zero,
+                        tooltip: isAr ? 'أرشفة / إخفاء' : 'Dismiss / Archive',
+                        icon: Icon(
+                          Icons.archive_outlined,
+                          size: 17,
+                          color: t.textSecondary,
+                        ),
+                        onPressed: () => admin.dismissAdminNotification(item.id),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

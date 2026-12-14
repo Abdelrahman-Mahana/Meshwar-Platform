@@ -474,9 +474,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         Expanded(
                           child: Text(
                             isAr ? 'حركة الطلبات والتسويات الأسبوعية (ر.س)' : 'Weekly Order Volume & Settlements (SAR)',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           '${admin.kpiNetPlatformCommissionQar.toStringAsFixed(1)} ${isAr ? "ر.س صافي" : "SAR Net"}',
                           style: TextStyle(color: t.accentTeal, fontWeight: FontWeight.w800, fontSize: 12),
@@ -683,7 +686,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 distanceKm: previewRoute.distanceKm,
                                 durationMinutes: previewRoute.durationMinutes,
                                 highway: previewHighway,
-                                activeProviders: previewCorridor?.activeProviders ?? 12,
+                                activeProviders: previewCorridor?.activeProviders ?? 0,
                               ),
                       ),
                     ),
@@ -737,10 +740,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 Expanded(
                                   child: Text(
                                     isAr ? svc.nameAr : svc.nameEn,
+                                    maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(color: t.textPrimary, fontSize: 12, fontWeight: FontWeight.w700),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 Text(
                                   '${svc.activeOrdersCount} (${svc.commissionPct.toStringAsFixed(0)}%)',
                                   style: TextStyle(color: t.textSecondary, fontSize: 11, fontWeight: FontWeight.w700),
@@ -751,7 +756,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(6),
                               child: LinearProgressIndicator(
-                                value: (svc.activeOrdersCount / 100.0).clamp(0.08, 1.0),
+                                value: svc.activeOrdersCount <= 0
+                                    ? 0.0
+                                    : (svc.activeOrdersCount / 100.0).clamp(0.08, 1.0),
                                 minHeight: 7,
                                 backgroundColor: t.surfaceMuted,
                                 valueColor: AlwaysStoppedAnimation(Color(svc.accentHex)),
@@ -802,8 +809,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
-                              child: Text(c.routeLabel(isAr), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w700, fontSize: 12)),
+                              child: Text(
+                                c.routeLabel(isAr),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w700, fontSize: 12),
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             Text('${c.conversionPct.toStringAsFixed(0)}% · ${c.incentiveMultiplier.toStringAsFixed(2)}x', style: TextStyle(color: t.accentTeal, fontSize: 11, fontWeight: FontWeight.bold)),
                           ],
                         ),
@@ -905,10 +918,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ),
           Row(
             children: [
-              _tacticalNode(origin, AdminThemeTokens.saudiEmeraldBright),
+              Flexible(
+                child: _tacticalNode(origin, AdminThemeTokens.saudiEmeraldBright),
+              ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -939,7 +954,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   ),
                 ),
               ),
-              _tacticalNode(destination, AdminThemeTokens.warmGold),
+              Flexible(
+                child: _tacticalNode(destination, AdminThemeTokens.warmGold),
+              ),
             ],
           ),
           Wrap(
