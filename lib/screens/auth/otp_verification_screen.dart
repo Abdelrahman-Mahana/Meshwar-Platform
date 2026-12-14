@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -180,9 +181,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         isEmailMode ? widget.email! : _formatMaskedPhone(auth.phoneNumber);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -265,7 +266,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
                   Text(
                     isAr ? 'أدخل رمز التحقق' : 'Enter Code',
-                    style: AppTypography.largeTitle(),
+                    style: AppTypography.largeTitle(color: context.mwText),
                   ),
                   const SizedBox(height: 6),
 
@@ -349,7 +350,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       children: [
         Text(
           isAr ? 'أرسلنا رمزاً من 6 أرقام إلى ' : 'We sent a 6-digit code to ',
-          style: AppTypography.bodySecondary(),
+          style: AppTypography.bodySecondary(color: context.mwText),
         ),
         Directionality(
           textDirection: TextDirection.ltr,
@@ -410,7 +411,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               maxLength: 6,
               cursorColor: Colors.transparent,
               showCursor: false,
-              style: const TextStyle(color: Colors.transparent, fontSize: 16),
+              style: AppTypography.body(color: Colors.transparent),
               enableInteractiveSelection: true,
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹]')),
@@ -450,7 +451,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   isAr
                       ? 'إعادة إرسال الرمز بعد 00:${auth.resendCountdown.toString().padLeft(2, "0")}'
                       : 'Resend code in 00:${auth.resendCountdown.toString().padLeft(2, "0")}',
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
               ],
             )
@@ -512,9 +513,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       child: Text(
         char,
         textAlign: TextAlign.center,
-        style: AppTypography.title(
-          color: hasError ? AppColors.danger : AppColors.navy,
-        ).copyWith(fontSize: 21),
+        style: AppTypography.title(color: hasError ? AppColors.danger : AppColors.navy),
       ),
     );
   }

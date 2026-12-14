@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -14,6 +15,7 @@ import '../../data/repositories/app_repositories.dart';
 import '../../data/repositories/contracts/i_maps_repository.dart';
 import '../../data/services/google_maps_service.dart';
 import '../../state/admin_provider.dart';
+import '../../core/localization/bidi_text.dart';
 
 class CitySearchModal extends StatefulWidget {
   const CitySearchModal({
@@ -226,9 +228,9 @@ class _CitySearchModalState extends State<CitySearchModal> {
 
     if (_showCustomMeetingPoint) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: context.mwCard,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
           leading: IconButton(
@@ -240,7 +242,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
           ),
           title: Text(
             isAr ? 'نقطة التقاء مخصصة' : 'Custom Meeting Point',
-            style: AppTypography.title(),
+            style: AppTypography.title(color: context.mwText),
           ),
         ),
         body: SafeArea(
@@ -253,7 +255,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                   isAr
                       ? 'اكتب بالتفصيل نقطة الانطلاق أو الوصول التي تناسبك'
                       : 'Type the exact pickup or dropoff point that suits you',
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
                 const SizedBox(height: AppDimens.space16),
                 MashwarTextField(
@@ -281,12 +283,12 @@ class _CitySearchModalState extends State<CitySearchModal> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        title: Text(context.tr(widget.title), style: AppTypography.title()),
+        title: Text(context.tr(widget.title), style: AppTypography.title(color: context.mwText)),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded, color: AppColors.navy),
           onPressed: () => Navigator.of(context).pop(),
@@ -297,7 +299,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
           children: [
             // Search & Any-City Direct Input
             Container(
-              color: Colors.white,
+              color: context.mwCard,
               padding: const EdgeInsets.fromLTRB(
                 AppDimens.space16,
                 8,
@@ -313,9 +315,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     textInputAction: TextInputAction.done,
                     onChanged: _filterList,
                     onSubmitted: (_) => _confirmTypedDestination(),
-                    style: AppTypography.body(color: AppColors.navy).copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.body(color: AppColors.navy),
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: AppColors.slateBg,
@@ -411,20 +411,13 @@ class _CitySearchModalState extends State<CitySearchModal> {
                                           : 'Use "$typedQuery" directly',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.body(
-                                        color: AppColors.navy,
-                                      ).copyWith(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 13.5,
-                                      ),
+                                      style: AppTypography.cardMeta(color: AppColors.navy),
                                     ),
                                     Text(
                                       isAr
                                           ? 'تأكيد فوري لأي مدينة أو نقطة التقاء بنقرة واحدة'
                                           : '1-tap confirm custom city or destination',
-                                      style: AppTypography.label(
-                                        color: AppColors.cobalt,
-                                      ).copyWith(fontSize: 11),
+                                      style: AppTypography.tileCaption(color: AppColors.cobalt),
                                     ),
                                   ],
                                 ),
@@ -472,7 +465,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
 
             // Quick Transit, Airport & Hub Chips
             Container(
-              color: Colors.white,
+              color: context.mwCard,
               padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -518,8 +511,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                       ),
                       label: Text(
                         isAr ? 'أخرى (مكان مخصص)' : 'Other (Custom)',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w800),
+                        style: AppTypography.label(color: AppColors.navy),
                       ),
                       backgroundColor: AppColors.tealSurface,
                       side: BorderSide(
@@ -536,7 +528,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
 
             // Quick Live GPS, Pick on Map & Custom Meeting Point
             Material(
-              color: Colors.white,
+              color: context.mwCard,
               child: Column(
                 children: [
                   ListTile(
@@ -555,8 +547,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     ),
                     title: Text(
                       isAr ? 'استخدم موقعي الحالي' : 'Use Current Location',
-                      style: AppTypography.body()
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.body(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr
@@ -603,8 +594,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     ),
                     title: Text(
                       isAr ? 'اختر على الخريطة' : 'Pick on Map',
-                      style: AppTypography.body()
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.body(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr
@@ -650,14 +640,13 @@ class _CitySearchModalState extends State<CitySearchModal> {
                     ),
                     title: Text(
                       isAr ? 'نقطة التقاء مخصصة' : 'Custom Meeting Point',
-                      style: AppTypography.body()
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.body(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr
                           ? 'حدد شارعاً أو معلماً مميزاً أو بوابة'
                           : 'Specify landmark, street, or gate',
-                      style: AppTypography.label(),
+                      style: AppTypography.label(color: context.mwText),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right_rounded,
@@ -685,8 +674,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                           : (isAr
                               ? 'نتائج البحث الجغرافي (${_filtered.length})'
                               : 'Matching Locations (${_filtered.length})'),
-                      style: AppTypography.label(color: AppColors.textSecondary)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.label(color: AppColors.textSecondary),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -701,11 +689,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                       const SizedBox(width: 4),
                       Text(
                         isAr ? 'دليل السعودية والخليج' : 'Saudi Arabia & GCC Directory',
-                        style: AppTypography.label(color: AppColors.teal)
-                            .copyWith(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.tileCaption(color: AppColors.teal),
                       ),
                     ],
                   ),
@@ -733,8 +717,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                                   ? 'اضغط لتأكيد "$typedQuery" كوجهة مخصصة'
                                   : 'Tap below to confirm "$typedQuery"',
                               textAlign: TextAlign.center,
-                              style: AppTypography.body(color: AppColors.navy)
-                                  .copyWith(fontWeight: FontWeight.w700),
+                              style: AppTypography.body(color: AppColors.navy),
                             ),
                             const SizedBox(height: 12),
                             MashwarButton(
@@ -790,11 +773,10 @@ class _CitySearchModalState extends State<CitySearchModal> {
                             ),
                             title: Text(
                               localizedName,
-                              style: AppTypography.body()
-                                  .copyWith(fontWeight: FontWeight.w700),
+                              style: AppTypography.body(color: context.mwText),
                             ),
                             subtitle: Text(
-                              '$localizedRegion · $localizedType',
+                              '${bidiIsolate(localizedRegion)} · ${bidiIsolate(localizedType)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.label(
@@ -847,13 +829,9 @@ class _CitySearchModalState extends State<CitySearchModal> {
       avatar: Icon(icon, size: 14, color: AppColors.cobalt),
       label: Text(
         label,
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-          color: AppColors.navy,
-        ),
+        style: AppTypography.tileCaption(color: AppColors.navy),
       ),
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       side: const BorderSide(color: AppColors.slateBorder, width: 0.9),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       onPressed: () => Navigator.of(context).pop(label),

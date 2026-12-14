@@ -20,6 +20,8 @@ import '../../state/board_provider.dart';
 import '../chat/chat_screen.dart';
 import '../escrow/service_escrow_screen.dart';
 import '../safety/safety_screens.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../core/localization/bidi_text.dart';
 
 class MakeOfferSheet extends StatefulWidget {
   const MakeOfferSheet({super.key, required this.ad});
@@ -42,7 +44,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
   void initState() {
     super.initState();
     _priceController = TextEditingController(
-      text: '${widget.ad.myOfferPrice ?? widget.ad.priceOrBudget}',
+      text: '${bidiIsolate(widget.ad.myOfferPrice ?? widget.ad.priceOrBudget)}',
     );
     final defaultNote = widget.ad.type == BoardAdType.parcelRequest
         ? 'أقدر أستلم الطرد وأوصّله في موعد رحلتي'
@@ -223,8 +225,8 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: context.mwCard,
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(AppDimens.radiusBottomSheet),
               ),
@@ -452,14 +454,14 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           const SizedBox(height: 12),
                           Text(
                             isAr ? 'تم رفض عرضك' : 'Your offer was declined',
-                            style: AppTypography.largeTitle(),
+                            style: AppTypography.largeTitle(color: context.mwText),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             isAr
                                 ? 'لم يتم قبول عرضك لهذا الإعلان. يمكنك تصفح طلبات أخرى وتقديم عرض جديد.'
                                 : 'Your offer was not accepted for this listing. Browse other requests to submit a new offer.',
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 24),
@@ -486,14 +488,14 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                             isAr
                                 ? 'انتهت صلاحية هذا الإعلان'
                                 : 'This listing has closed',
-                            style: AppTypography.largeTitle(),
+                            style: AppTypography.largeTitle(color: context.mwText),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             isAr
                                 ? 'اختار صاحب الطلب عرضاً آخر أو انتهى الموعد.'
                                 : 'Author chose another offer or schedule passed.',
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 24),
@@ -597,7 +599,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                                 : (isAr
                                     ? 'قدّم عرضك لـ ${currentAd.authorName}'
                                     : 'Make Offer to ${currentAd.authorName}'),
-                            style: AppTypography.title(),
+                            style: AppTypography.title(color: context.mwText),
                           ),
                         ),
                         IconButton(
@@ -870,7 +872,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                                       ).copyWith(fontWeight: FontWeight.w700),
                                     ),
                                     Text(
-                                      '★ ${currentAd.authorRating} · ${currentAd.tripCount} ${isAr ? "رحلة/طلب" : "trips"} · ${context.trDate(currentAd.timeAgo)}',
+                                      '★ ${bidiIsolate(currentAd.authorRating)} · ${bidiIsolate(currentAd.tripCount)} ${isAr ? "رحلة/طلب" : "trips"} · ${bidiIsolate(context.trDate(currentAd.timeAgo))}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.label(
@@ -958,7 +960,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                 key: const ValueKey('make_offer_open_gmaps_btn'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.navy,
-                  backgroundColor: Colors.white,
+                  backgroundColor: context.mwCard,
                   side: const BorderSide(color: AppColors.slateBorder),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -1007,14 +1009,14 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
               Expanded(
                 child: Text(
                   ad.timeText,
-                  style: AppTypography.body()
+                  style: AppTypography.body(color: context.mwText)
                       .copyWith(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(ad.description, style: AppTypography.bodySecondary()),
+          Text(ad.description, style: AppTypography.bodySecondary(color: context.mwText)),
           if (ad.notes != null && ad.notes!.trim().isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
@@ -1040,7 +1042,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
               ),
               const SizedBox(width: 8),
               Text(
-                '${ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
+                '${bidiIsolate(ad.priceOrBudget)} ${isAr ? "ر.س" : "SAR"}',
                 style: AppTypography.title(color: AppColors.navy),
               ),
             ],
@@ -1062,7 +1064,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${ad.estimatedItemCost} ${isAr ? "ر.س" : "SAR"}',
+                  '${bidiIsolate(ad.estimatedItemCost)} ${isAr ? "ر.س" : "SAR"}',
                   style: AppTypography.body(color: AppColors.teal)
                       .copyWith(fontWeight: FontWeight.w700),
                 ),

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_dimens.dart';
 import '../constants/app_typography.dart';
+import '../theme/app_theme.dart';
 import '../localization/app_strings.dart';
 import '../../state/settings_provider.dart';
 
@@ -38,18 +39,20 @@ class _MashwarChipState extends State<MashwarChip> {
     final bool selected = widget.isSelected;
     final bool interactive = widget.onTap != null;
 
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     final Color bgColor = selected
-        ? AppColors.navy
-        : (_isHovered && interactive ? AppColors.slateBg : Colors.white);
+        ? (isDark ? AppColors.teal : AppColors.navy)
+        : (_isHovered && interactive ? context.mwCardAlt : context.mwCard);
 
     final Color borderColor = selected
-        ? AppColors.navy
+        ? (isDark ? AppColors.teal : AppColors.navy)
         : (_isHovered && interactive
-            ? AppColors.navy.withValues(alpha: 0.28)
-            : AppColors.slateBorder);
+            ? AppColors.teal.withValues(alpha: 0.45)
+            : context.mwBorder);
 
     final Color contentColor =
-        selected ? Colors.white : AppColors.textPrimary;
+        selected ? Colors.white : context.mwText;
 
     final borderRadius = BorderRadius.circular(AppDimens.radiusChip);
 
@@ -92,7 +95,7 @@ class _MashwarChipState extends State<MashwarChip> {
                 IconTheme.merge(
                   data: IconThemeData(
                     size: 16,
-                    color: selected ? Colors.white : AppColors.textSecondary,
+                    color: selected ? Colors.white : context.mwTextSecondary,
                   ),
                   child: widget.icon!,
                 ),

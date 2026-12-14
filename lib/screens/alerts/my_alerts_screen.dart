@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -11,6 +12,7 @@ import '../../core/widgets/mashwar_chip.dart';
 import '../../state/alerts_provider.dart';
 import '../../state/rides_provider.dart';
 import '../search/search_results_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 class MyAlertsScreen extends StatelessWidget {
   const MyAlertsScreen({super.key});
@@ -86,10 +88,7 @@ class MyAlertsScreen extends StatelessWidget {
                     // From City
                     Text(
                       isAr ? 'من مدينة' : 'From City',
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -156,10 +155,7 @@ class MyAlertsScreen extends StatelessWidget {
                     // To City
                     Text(
                       isAr ? 'إلى مدينة' : 'To City',
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -226,10 +222,7 @@ class MyAlertsScreen extends StatelessWidget {
                     // Preferred Time
                     Text(
                       isAr ? 'الموعد المفضل' : 'Preferred Time',
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -248,10 +241,7 @@ class MyAlertsScreen extends StatelessWidget {
                     // Alert Category
                     Text(
                       isAr ? 'نوع التنبيه' : 'Alert Type',
-                      style: AppTypography.label(color: AppColors.navy).copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: AppColors.navy),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -388,9 +378,9 @@ class MyAlertsScreen extends StatelessWidget {
     final isAr = context.isArabic;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -400,7 +390,7 @@ class MyAlertsScreen extends StatelessWidget {
         ),
         title: Text(
           isAr ? 'تنبيهاتي' : 'My Alerts',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -477,15 +467,13 @@ class MyAlertsScreen extends StatelessWidget {
                                                 ),
                                                 const SizedBox(height: 8),
                                                 Text(
-                                                  '${context.trDate(alert.dateRange)} · $categoryLabel',
+                                                  '${bidiIsolate(context.trDate(alert.dateRange))} · ${bidiIsolate(categoryLabel)}',
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
-                                                  style: AppTypography.bodySecondary(
-                                                    color: alert.isExpiredAt()
+                                                  style: AppTypography.cardBody(color: alert.isExpiredAt()
                                                         ? AppColors.textSecondary
-                                                        : AppColors.navy,
-                                                  ).copyWith(fontSize: 13),
+                                                        : AppColors.navy),
                                                 ),
                                               ],
                                             ),
@@ -594,16 +582,10 @@ class MyAlertsScreen extends StatelessWidget {
                                                             : (isAr
                                                                 ? 'بانتظار رحلة مطابقة'
                                                                 : 'Watching route'),
-                                                        style: AppTypography.label(
-                                                          color: matchCount > 0
+                                                        style: AppTypography.tileCaption(color: matchCount > 0
                                                               ? AppColors.teal
                                                               : AppColors
-                                                                  .textSecondary,
-                                                        ).copyWith(
-                                                          fontSize: 11,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                        ),
+                                                                  .textSecondary),
                                                       ),
                                                     ),
                                                   ),
@@ -682,7 +664,7 @@ class MyAlertsScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   isAr ? 'لا توجد تنبيهات مسجلة' : 'No Active Alerts',
-                  style: AppTypography.title(),
+                  style: AppTypography.title(color: context.mwText),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -690,7 +672,7 @@ class MyAlertsScreen extends StatelessWidget {
                       ? 'عند البحث عن رحلة وعدم توفرها حالياً، يمكنك إنشاء تنبيه وسنبلّغك فور إضافتها'
                       : 'Create a route alert and we will notify you as soon as a matching trip is posted',
                   textAlign: TextAlign.center,
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
                 const SizedBox(height: 20),
                 MashwarButton(

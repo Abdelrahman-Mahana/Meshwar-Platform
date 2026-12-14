@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -23,6 +24,7 @@ import '../chat/chat_screen.dart';
 import '../parcel/send_parcel_screen.dart';
 import '../ride_details/ride_details_screen.dart';
 import 'search_filters_sheet.dart';
+import '../../core/localization/bidi_text.dart';
 
 class SearchResultsScreen extends StatefulWidget {
   const SearchResultsScreen({super.key});
@@ -53,9 +55,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 : (isAr ? 'كل المسارات المتاحة' : 'All Available Routes')));
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -73,10 +75,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
               routeTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.title().copyWith(fontSize: 17),
+              style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
             ),
             Text(
-              '${context.trDate(rides.date)} · ${rides.rideMode == RideMode.seats ? (isAr ? "${rides.seatsCount} ${rides.seatsCount == 1 ? "مقعد" : "مقاعد"}" : "${rides.seatsCount} ${rides.seatsCount == 1 ? "Seat" : "Seats"}") : (isAr ? "توصيل طرد" : "Parcel on Route")}',
+              '${bidiIsolate(context.trDate(rides.date))} · ${rides.rideMode == RideMode.seats ? (isAr ? "${rides.seatsCount} ${rides.seatsCount == 1 ? "مقعد" : "مقاعد"}" : "${rides.seatsCount} ${rides.seatsCount == 1 ? "Seat" : "Seats"}") : (isAr ? "توصيل طرد" : "Parcel on Route")}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.label(color: AppColors.textSecondary),
@@ -111,7 +113,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   children: [
                     // Quick Filter Chips Bar
                     Container(
-                      color: Colors.white,
+                      color: context.mwCard,
                       padding: EdgeInsets.symmetric(
                         horizontal: hPad,
                         vertical: 10,
@@ -258,7 +260,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                                           ),
                                           const SizedBox(width: 5),
                                           Text(
-                                            '$distLabel · ~$timeStr',
+                                            '${bidiIsolate(distLabel)} · ~${bidiIsolate(timeStr)}',
                                             style: AppTypography.label(
                                               color: AppColors.navy,
                                             ).copyWith(fontSize: 11),
@@ -411,7 +413,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           context.trRoute('${ride.fromCity} ← ${ride.toCity}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.body()
+                          style: AppTypography.body(color: context.mwText)
                               .copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -492,7 +494,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                               ride.driverName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.body()
+                              style: AppTypography.body(color: context.mwText)
                                   .copyWith(fontWeight: FontWeight.w700),
                             ),
                           ),
@@ -521,7 +523,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           const SizedBox(width: 5),
                           Flexible(
                             child: Text(
-                              '· ${ride.driverCar}',
+                              '· ${bidiIsolate(ride.driverCar)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.label(
@@ -541,7 +543,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     icon: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         border: Border.all(
                           color: AppColors.slateBorder,
                           width: AppDimens.borderWidth,
@@ -683,7 +685,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 isAr
                     ? 'لا توجد رحلات مطابقة حالياً'
                     : 'No matching rides right now',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
               const SizedBox(height: 8),
               Text(
@@ -695,7 +697,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                         ? 'جرّب توسيع الفلاتر أو إنشاء تنبيه للمسار المطلوب'
                         : 'Try clearing filters or setting a route alert'),
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const SizedBox(height: AppDimens.space24),
               MashwarButton(
@@ -719,7 +721,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                             ? 'تم تفعيل تنبيه المسار بنجاح'
                             : 'Route alert activated',
                       ),
-                      backgroundColor: AppColors.teal,
+                      backgroundColor: context.isDarkMode ? AppColors.tealDark : AppColors.teal,
                     ),
                   );
                 },
@@ -758,7 +760,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 isAr
                     ? 'حدث خطأ أثناء تحميل النتائج'
                     : 'Error loading search results',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
               const SizedBox(height: 16),
               MashwarButton(

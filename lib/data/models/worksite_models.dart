@@ -134,13 +134,31 @@ class MoneyMinor implements Comparable<MoneyMinor> {
   /// - `15000` with `forceDecimals: true` -> `'150.00 QAR'` / `'150.00 ر.ق'`
   /// - `15000` with `forceDecimals: false` -> `'150 QAR'` / `'150 ر.ق'`
   /// - `15050` -> `'150.50 QAR'` / `'150.50 ر.ق'`
+  /// Groups the integer part in threes so a five-figure cap reads as
+  /// 12,500 rather than 12500. Display only: [toDecimalString] stays raw for
+  /// parsing and for anything written back to storage.
+  static String _groupThousands(String digits) {
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
+      buffer.write(digits[i]);
+    }
+    return buffer.toString();
+  }
+
   String format({
     bool isArabic = false,
     bool forceDecimals = false,
   }) {
-    final amountStr = toDecimalString(
+    final raw = toDecimalString(
       alwaysShowDecimals: forceDecimals || remainderMinor != 0,
     );
+    final parts = raw.split('.');
+    final isNegative = parts.first.startsWith('-');
+    final grouped = _groupThousands(parts.first.replaceFirst('-', ''));
+    final amountStr = parts.length > 1
+        ? '${isNegative ? '-' : ''}$grouped.${parts[1]}'
+        : '${isNegative ? '-' : ''}$grouped';
     final unit = isArabic ? 'ر.س' : currency;
     return '$amountStr $unit';
   }

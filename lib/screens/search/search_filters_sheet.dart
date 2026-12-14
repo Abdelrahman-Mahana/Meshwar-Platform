@@ -9,6 +9,7 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_chip.dart';
 import '../../state/rides_provider.dart';
+import '../../../core/theme/app_theme.dart';
 
 class SearchFiltersSheet extends StatelessWidget {
   const SearchFiltersSheet({super.key});
@@ -120,7 +121,7 @@ class SearchFiltersSheet extends StatelessWidget {
                       Expanded(
                         child: Text(
                           isAr ? 'المقاعد المطلوبة' : 'Seats Needed',
-                          style: AppTypography.body().copyWith(
+                          style: AppTypography.body(color: context.mwText).copyWith(
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
                           ),
@@ -141,7 +142,7 @@ class SearchFiltersSheet extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
                               '${rides.seatsCount}',
-                              style: AppTypography.title().copyWith(
+                              style: AppTypography.title(color: context.mwText).copyWith(
                                 fontSize: 16,
                               ),
                             ),
@@ -169,7 +170,7 @@ class SearchFiltersSheet extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.mwCard,
                     borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                     border: Border.all(
                       color: AppColors.slateBorder,

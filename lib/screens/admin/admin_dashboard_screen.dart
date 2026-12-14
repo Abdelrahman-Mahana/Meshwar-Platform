@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_embedded_google_map.dart';
 import '../../core/widgets/mashwar_google_map_panel.dart';
@@ -71,7 +72,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         isAr
                             ? 'مشوار السعودية · قيادة العمليات · 3 خدمات رئيسية · $worksiteTotal طلب توريد · ${admin.corridors.length} محور بالمملكة'
                             : 'MASHWAR KSA · Operations Command · 3 Core Pillars · $worksiteTotal Supply Orders · ${admin.corridors.length} KSA Corridors',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5),
+                        style: AppTypography.label(color: Colors.white),
                       ),
                     ),
                   ],
@@ -127,12 +128,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             color: AdminThemeTokens.saudiEmerald,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Text(
+                          child: Text(
                             'KSA · v2.5.0',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w900,
+                            style: AppTypography.tileCaption(color: Colors.white).copyWith(
                               letterSpacing: 0.3,
                             ),
                           ),
@@ -143,11 +141,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             isAr
                                 ? 'جاهزية المنصة والقدرات التشغيلية الحية'
                                 : 'Live Platform Readiness & Capabilities',
-                            style: TextStyle(
-                              color: t.textPrimary,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13.5,
-                            ),
+                            style: AppTypography.cardTitle(color: t.textPrimary),
                           ),
                         ),
                       ],
@@ -171,10 +165,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               isAr ? 'جميع الأنظمة مستقرة' : 'All Systems Operational',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
+                              style: AppTypography.tileCaption(
                                 color: t.isDark ? const Color(0xFF34D399) : const Color(0xFF047857),
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
@@ -363,7 +355,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               children: [
                 Text(
                   isAr ? 'مهام تحتاج مراجعتك الآن:' : 'Needs Your Review:',
-                  style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 13),
+                  style: AppTypography.cardMeta(color: t.textPrimary),
                 ),
                 Wrap(
                   spacing: 8,
@@ -380,7 +372,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     _quickActionBtn(
                       icon: Icons.mark_email_unread_rounded,
                       label: isAr ? 'رسائل الموقع ($newInquiriesCount)' : 'Inquiries ($newInquiriesCount)',
-                      color: AppColors.navy,
+                      color: t.isDark ? const Color(0xFF93C5FD) : AppColors.navy,
                       onTap: () => widget.onJumpToModule?.call(12),
                     ),
                     _quickActionBtn(
@@ -416,12 +408,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         Expanded(
                           child: Text(
                             isAr ? 'حركة الطلبات والتسويات الأسبوعية (ر.س)' : 'Weekly Order Volume & Settlements (SAR)',
-                            style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
+                            style: AppTypography.cardTitle(color: t.textPrimary),
                           ),
                         ),
                         Text(
                           '${admin.kpiNetPlatformCommissionQar.toStringAsFixed(1)} ${isAr ? "ر.س صافي" : "SAR Net"}',
-                          style: TextStyle(color: t.accentTeal, fontWeight: FontWeight.w800, fontSize: 12),
+                          style: AppTypography.cardMoney(color: t.accentTeal),
                         ),
                       ],
                     ),
@@ -449,7 +441,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       children: [
                         Text(
                           isAr ? 'خريطة حركة المحاور الحية (السعودية)' : 'Live KSA Corridor Traffic Map',
-                          style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
+                          style: AppTypography.cardTitle(color: t.textPrimary),
                         ),
                         Wrap(
                           spacing: 4,
@@ -465,14 +457,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 _useLiveMap
                                     ? (isAr ? 'مخطط' : 'Schematic')
                                     : (isAr ? 'خريطة حية' : 'Live Map'),
-                                style: const TextStyle(fontSize: 12),
+                                
                               ),
                             ),
                             TextButton(
                               onPressed: () => widget.onJumpToModule?.call(9),
                               child: Text(
                                 isAr ? 'كل المحاور' : 'Corridors',
-                                style: const TextStyle(fontSize: 12),
+                                
                               ),
                             ),
                           ],
@@ -488,9 +480,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           ChoiceChip(
                             label: Text(
                               isAr ? 'شاحنة توريد' : 'Supply',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                              style: AppTypography.label(
                                 color: _previewMode == MashwarMapVehicleMode.supply
                                     ? Colors.white
                                     : t.textPrimary,
@@ -504,9 +494,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           ChoiceChip(
                             label: Text(
                               isAr ? 'رحلة سيارة' : 'Trip Car',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                              style: AppTypography.label(
                                 color: _previewMode == MashwarMapVehicleMode.trip
                                     ? Colors.white
                                     : t.textPrimary,
@@ -520,9 +508,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           FilterChip(
                             label: Text(
                               isAr ? 'الزحمة الحية' : 'Traffic',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                              style: AppTypography.label(
                                 color: _showTraffic ? Colors.white : t.textPrimary,
                               ),
                             ),
@@ -533,7 +519,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           ),
                           ActionChip(
                             avatar: const Icon(Icons.open_in_full_rounded, size: 13),
-                            label: Text(isAr ? 'تكبير' : 'Expand', style: const TextStyle(fontSize: 11)),
+                            label: Text(isAr ? 'تكبير' : 'Expand', style: AppTypography.tileCaption(color: t.textPrimary)),
                             onPressed: () => openMashwarInAppMap(
                               context,
                               titleAr: 'محور الرياض ← جدة',
@@ -613,7 +599,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   children: [
                     Text(
                       isAr ? 'توزيع الطلبات حسب خطوط الخدمة' : 'Order Volume Across Service Lines',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
+                      style: AppTypography.cardTitle(color: t.textPrimary),
                     ),
                     const SizedBox(height: 14),
                     for (final svc in admin.servicesCatalog) ...[
@@ -629,12 +615,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                   child: Text(
                                     isAr ? svc.nameAr : svc.nameEn,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: t.textPrimary, fontSize: 12, fontWeight: FontWeight.w700),
+                                    style: AppTypography.rowTitle(color: t.textPrimary),
                                   ),
                                 ),
                                 Text(
                                   '${svc.activeOrdersCount} (${svc.commissionPct.toStringAsFixed(0)}%)',
-                                  style: TextStyle(color: t.textSecondary, fontSize: 11, fontWeight: FontWeight.w700),
+                                  style: AppTypography.label(color: t.textSecondary),
                                 ),
                               ],
                             ),
@@ -662,7 +648,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   children: [
                     Text(
                       isAr ? 'أداء محاور السفر والإمداد الرئيسية' : 'Key Corridor Performance',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
+                      style: AppTypography.cardTitle(color: t.textPrimary),
                     ),
                     const SizedBox(height: 12),
                     AdminAdaptiveDataView(
@@ -676,7 +662,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       ],
                       buildRow: (c) => DataRow(
                         cells: [
-                          DataCell(Text(c.routeLabel(isAr), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
+                          DataCell(Text(c.routeLabel(isAr), style: AppTypography.rowTitle())),
                           DataCell(Text('${c.openRequests}')),
                           DataCell(Text('${c.conversionPct.toStringAsFixed(0)}%', style: TextStyle(color: t.accentTeal, fontWeight: FontWeight.bold))),
                           DataCell(Text('${c.incentiveMultiplier.toStringAsFixed(2)}x', style: const TextStyle(fontWeight: FontWeight.bold))),
@@ -693,9 +679,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
-                              child: Text(c.routeLabel(isAr), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w700, fontSize: 12)),
+                              child: Text(c.routeLabel(isAr), style: AppTypography.rowTitle(color: t.textPrimary)),
                             ),
-                            Text('${c.conversionPct.toStringAsFixed(0)}% · ${c.incentiveMultiplier.toStringAsFixed(2)}x', style: TextStyle(color: t.accentTeal, fontSize: 11, fontWeight: FontWeight.bold)),
+                            Text('${c.conversionPct.toStringAsFixed(0)}% · ${c.incentiveMultiplier.toStringAsFixed(2)}x', style: AppTypography.label(color: t.accentTeal)),
                           ],
                         ),
                       ),
@@ -738,7 +724,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       ),
       child: Text(
         text,
-        style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 11),
+        style: AppTypography.tileCaption(color: color),
       ),
     );
   }
@@ -800,11 +786,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           badgeText,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: accentColor,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: AppTypography.tileCaption(color: accentColor),
                         ),
                       ),
                     ),
@@ -816,22 +798,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: t.textPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: AppTypography.cardMeta(color: t.textPrimary),
               ),
               const SizedBox(height: 3),
               Text(
                 subtitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: t.textSecondary,
-                  fontSize: 10.5,
+                style: AppTypography.bodySmall(color: t.textSecondary).copyWith(
                   height: 1.35,
-                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -870,11 +845,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.tileCaption(color: color),
                 ),
               ),
             ],

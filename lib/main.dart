@@ -37,6 +37,7 @@ import 'state/rides_provider.dart';
 import 'state/settings_provider.dart';
 import 'state/worksite_provider.dart';
 import 'widgets/mashwar_call_overlay_host.dart';
+import 'screens/booking/dev_booking_review_route.dart';
 
 /// Initializes backend wiring for MASHWAR according to [AppEnvironment].
 ///
@@ -627,6 +628,8 @@ class _MashwarAppState extends State<MashwarApp> {
                 : 'MASHWAR | Shared Trips, Parcels & Smart Supply',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: settings.themeMode,
             locale: settings.locale,
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: const [
@@ -651,6 +654,8 @@ class _MashwarAppState extends State<MashwarApp> {
             routes: {
               '/admin': (_) => const AdminShell(),
               '/admin-login': (_) => const AdminLoginScreen(),
+              if (const bool.fromEnvironment('USE_DEV_MOCKS'))
+                '/dev/booking-review': (_) => const DevBookingReviewRoute(),
             },
             onUnknownRoute: (settings) => MaterialPageRoute(
               settings: settings,
@@ -747,7 +752,7 @@ class ServiceUnavailableScreen extends StatelessWidget {
                           ? 'تعذّر الاتصال بخدمات Firebase أو التحقق من إعدادات البيئة التشغيلية. لا يمكن تشغيل البيانات التجريبية في هذا الوضع.'
                           : 'Unable to initialize Firebase services or verify runtime configuration. Local mock data is disabled in this environment.',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space12),
                     Container(
@@ -874,7 +879,7 @@ class MashwarNotFoundScreen extends StatelessWidget {
                           ? 'الرابط الذي حاولت الوصول إليه غير متوفر أو تم نقله.'
                           : 'The route you requested does not exist or has been moved.',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     if (routeName != null && routeName!.trim().isNotEmpty) ...[
                       const SizedBox(height: AppDimens.space10),

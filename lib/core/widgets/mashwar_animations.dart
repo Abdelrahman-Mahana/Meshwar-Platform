@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../data/models/worksite_models.dart';
 import '../constants/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../constants/app_typography.dart';
+import '../localization/bidi_text.dart';
 
 export 'mashwar_skeleton.dart';
 
@@ -289,6 +291,8 @@ class MashwarRouteTimeline extends StatelessWidget {
     this.trailingTop,
     this.trailingBottom,
     this.compact = false,
+    this.fromDetail,
+    this.toDetail,
   });
 
   final String from;
@@ -296,10 +300,12 @@ class MashwarRouteTimeline extends StatelessWidget {
   final String? trailingTop;
   final Widget? trailingBottom;
   final bool compact;
+  final String? fromDetail;
+  final String? toDetail;
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = AppTypography.body(color: AppColors.navy).copyWith(
+    final textStyle = AppTypography.body(color: context.mwText).copyWith(
       fontSize: compact ? 13 : 14.5,
       fontWeight: FontWeight.w800,
       height: 1.2,
@@ -318,9 +324,13 @@ class MashwarRouteTimeline extends StatelessWidget {
                 width: 12,
                 height: 12,
                 decoration: BoxDecoration(
-                  color: AppColors.tealSurface,
+                  color: context.isDarkMode
+                      ? AppColors.teal.withValues(alpha: 0.22)
+                      : AppColors.tealSurface,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.teal.withValues(alpha: 0.35), width: 1),
+                  border: Border.all(
+                      color: AppColors.teal.withValues(alpha: 0.35),
+                      width: 1),
                 ),
                 child: Center(
                   child: Container(
@@ -334,11 +344,13 @@ class MashwarRouteTimeline extends StatelessWidget {
                 ),
               ),
               Container(
-                width: 1.6,
+                width: 2.0,
                 height: compact ? 14 : 18,
                 margin: const EdgeInsets.symmetric(vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFCBD5E1),
+                  color: context.isDarkMode
+                      ? AppColors.teal.withValues(alpha: 0.34)
+                      : AppColors.teal.withValues(alpha: 0.22),
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),
@@ -346,8 +358,15 @@ class MashwarRouteTimeline extends StatelessWidget {
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                  color: AppColors.navy,
+                  color: context.isDarkMode
+                      ? context.mwCardAlt
+                      : AppColors.navy,
                   borderRadius: BorderRadius.circular(2.5),
+                  border: context.isDarkMode
+                      ? Border.all(
+                          color: AppColors.teal.withValues(alpha: 0.45),
+                          width: 1)
+                      : null,
                 ),
                 child: Center(
                   child: Container(
@@ -372,11 +391,26 @@ class MashwarRouteTimeline extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      from,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textStyle,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          from,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textStyle,
+                        ),
+                        if (fromDetail != null && fromDetail!.trim().isNotEmpty)
+                          Text(
+                            bidiIsolate(fromDetail!),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.tileCaption(
+                              color: context.mwTextSecondary,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   if (trailingTop != null && trailingTop!.isNotEmpty) ...[
@@ -387,7 +421,7 @@ class MashwarRouteTimeline extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.end,
-                        style: AppTypography.label(color: AppColors.textSecondary).copyWith(
+                        style: AppTypography.label(color: context.mwTextSecondary).copyWith(
                           fontSize: 11,
                         ),
                       ),
@@ -399,11 +433,26 @@ class MashwarRouteTimeline extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      to,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textStyle,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          to,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textStyle,
+                        ),
+                        if (toDetail != null && toDetail!.trim().isNotEmpty)
+                          Text(
+                            bidiIsolate(toDetail!),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.tileCaption(
+                              color: context.mwTextSecondary,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   if (trailingBottom != null) ...[
@@ -491,7 +540,7 @@ class MashwarSectionCard extends StatelessWidget {
     this.margin,
     this.borderRadius = 18.0,
     this.borderColor,
-    this.backgroundColor = Colors.white,
+    this.backgroundColor,
     this.onTap,
   });
 
@@ -500,7 +549,7 @@ class MashwarSectionCard extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
   final double borderRadius;
   final Color? borderColor;
-  final Color backgroundColor;
+  final Color? backgroundColor;
   final VoidCallback? onTap;
 
   @override
@@ -519,11 +568,11 @@ class MashwarSectionCard extends StatelessWidget {
         ],
       ),
       child: Material(
-        color: backgroundColor,
+        color: backgroundColor ?? context.mwCard,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(
-            color: borderColor ?? const Color(0xFFE5E7EB),
+            color: borderColor ?? context.mwBorder,
             width: 0.9,
           ),
         ),
@@ -599,7 +648,7 @@ class MashwarSheetHeader extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.title().copyWith(fontSize: 17),
+                    style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
                   ),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
                     const SizedBox(height: 2),
@@ -607,7 +656,7 @@ class MashwarSheetHeader extends StatelessWidget {
                       subtitle!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySecondary().copyWith(fontSize: 12),
+                      style: AppTypography.bodySecondary(color: context.mwText).copyWith(fontSize: 12),
                     ),
                   ],
                 ],
@@ -653,8 +702,9 @@ class MashwarCommunicationBar extends StatelessWidget {
           child: _ActionPill(
             icon: Icons.chat_bubble_outline_rounded,
             label: chatLabel,
-            bgColor: AppColors.navy,
-            fgColor: Colors.white,
+            bgColor: context.mwCardAlt,
+            fgColor: context.mwText,
+            borderColor: context.mwBorder,
             onTap: onChat,
           ),
         ),
@@ -663,9 +713,9 @@ class MashwarCommunicationBar extends StatelessWidget {
           child: _ActionPill(
             icon: Icons.phone_in_talk_rounded,
             label: callLabel,
-            bgColor: AppColors.tealSurface,
-            fgColor: AppColors.teal,
-            borderColor: AppColors.teal.withValues(alpha: 0.3),
+            bgColor: AppColors.teal,
+            fgColor: Colors.white,
+            borderColor: AppColors.teal,
             onTap: onCall,
           ),
         ),
@@ -675,9 +725,9 @@ class MashwarCommunicationBar extends StatelessWidget {
             child: _ActionPill(
               icon: Icons.share_outlined,
               label: shareLabel,
-              bgColor: AppColors.goldSurface,
-              fgColor: AppColors.navy,
-              borderColor: AppColors.gold.withValues(alpha: 0.45),
+              bgColor: context.mwGoldFill,
+              fgColor: context.mwGoldInk,
+              borderColor: context.mwGoldBorder,
               onTap: onShare!,
             ),
           ),
@@ -784,7 +834,7 @@ class MashwarThreeStepsBanner extends StatelessWidget {
         title: isAr ? 'حدّد وجهتك أو طلبك' : 'Post Your Route or Request',
         icon: Icons.route_rounded,
         accent: AppColors.navy,
-        surface: AppColors.sand,
+        surface: context.mwCardAlt,
       ),
       (
         numLabel: '2',
@@ -808,7 +858,7 @@ class MashwarThreeStepsBanner extends StatelessWidget {
         vertical: compact ? 10 : 12,
       ),
       decoration: BoxDecoration(
-        color: AppColors.sand,
+        color: context.mwCardAlt,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.gold.withValues(alpha: 0.32)),
       ),
@@ -983,9 +1033,9 @@ class MashwarWizardStepHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
+        color: context.mwCardAlt,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.slateBorder),
+        border: Border.all(color: context.mwBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -996,6 +1046,7 @@ class MashwarWizardStepHeader extends StatelessWidget {
               for (var i = 0; i < total; i++) ...[
                 Expanded(
                   child: _buildStepPill(
+                    context,
                     stepNumber: i + 1,
                     title: stepTitles[i],
                     isDone: (i + 1) < activeStep,
@@ -1012,7 +1063,7 @@ class MashwarWizardStepHeader extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: (i + 1) < activeStep
                             ? AppColors.emerald
-                            : AppColors.slateBorder,
+                            : context.mwBorder,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -1027,7 +1078,7 @@ class MashwarWizardStepHeader extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.bodySmall(
-                color: AppColors.textSecondary,
+                color: context.mwTextSecondary,
               ).copyWith(fontSize: 11.5),
             ),
           ],
@@ -1036,28 +1087,29 @@ class MashwarWizardStepHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildStepPill({
+  Widget _buildStepPill(
+    BuildContext context, {
     required int stepNumber,
     required String title,
     required bool isDone,
     required bool isActive,
   }) {
     final bgColor = isActive
-        ? AppColors.cobaltSurface
-        : (isDone ? AppColors.emeraldSurface : Colors.white);
+        ? context.statusFill(AppColors.cobalt)
+        : (isDone ? context.statusFill(AppColors.emerald) : context.mwCard);
     final borderColor = isActive
-        ? AppColors.cobalt.withValues(alpha: 0.45)
+        ? context.statusBorder(AppColors.cobalt)
         : (isDone
-            ? AppColors.emerald.withValues(alpha: 0.35)
-            : AppColors.slateBorder);
+            ? context.statusBorder(AppColors.emerald)
+            : context.mwBorder);
     final badgeBg = isActive
         ? AppColors.cobalt
-        : (isDone ? AppColors.emerald : AppColors.slateBg);
+        : (isDone ? AppColors.emerald : context.mwCardAlt);
     final badgeFg =
-        (isActive || isDone) ? Colors.white : AppColors.textSecondary;
+        (isActive || isDone) ? Colors.white : context.mwTextSecondary;
     final textColor = isActive
-        ? AppColors.navy
-        : (isDone ? AppColors.emerald : AppColors.textSecondary);
+        ? context.mwText
+        : (isDone ? context.mwSuccessInk : context.mwTextSecondary);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
@@ -1182,7 +1234,7 @@ class MashwarFamilyCommuteArt extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        color: AppColors.sand,
+        color: context.mwCardAlt,
         child: CustomPaint(
           painter: _FamilyCommutePainter(),
         ),
@@ -1317,8 +1369,8 @@ class MashwarHoverCard extends StatefulWidget {
     required this.child,
     this.onTap,
     this.borderRadius = const BorderRadius.all(Radius.circular(18)),
-    this.backgroundColor = Colors.white,
-    this.borderColor = AppColors.borderDisabled,
+    this.backgroundColor,
+    this.borderColor,
     this.hoverBorderColor = AppColors.navy,
     this.padding = EdgeInsets.zero,
   });
@@ -1326,9 +1378,9 @@ class MashwarHoverCard extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
   final BorderRadius borderRadius;
-  final Color backgroundColor;
-  final Color borderColor;
-  final Color hoverBorderColor;
+  final Color? backgroundColor;
+  final Color? borderColor;
+  final Color? hoverBorderColor;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -1353,8 +1405,8 @@ class _MashwarHoverCardState extends State<MashwarHoverCard> {
   Widget build(BuildContext context) {
     final activeHover = _isHovered && widget.onTap != null;
     final resolvedBorder = activeHover
-        ? widget.hoverBorderColor.withValues(alpha: 0.65)
-        : widget.borderColor;
+        ? (widget.hoverBorderColor ?? AppColors.teal).withValues(alpha: 0.65)
+        : (widget.borderColor ?? context.mwBorder);
 
     return MouseRegion(
       cursor:
@@ -1369,7 +1421,7 @@ class _MashwarHoverCardState extends State<MashwarHoverCard> {
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
-            color: widget.backgroundColor,
+            color: widget.backgroundColor ?? context.mwCard,
             borderRadius: widget.borderRadius,
             border: Border.all(color: resolvedBorder, width: 1.1),
             boxShadow: [
@@ -1445,6 +1497,43 @@ class MashwarWorksiteStatusStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A request nobody has offered on yet has no progress to draw: six dots
+    // with the first one filled reads as one step of six done, when in fact
+    // nothing has happened. Say what is happening instead.
+    if (status == WorkRequestStatus.open) {
+      return Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 10 : 12,
+          vertical: compact ? 8 : 10,
+        ),
+        decoration: BoxDecoration(
+          color: context.mwCardAlt,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: context.mwBorder),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.hourglass_top_rounded,
+              size: compact ? 15 : 17,
+              color: AppColors.textSecondary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                isAr
+                    ? 'بانتظار أول عرض من الموردين القريبين من موقعك'
+                    : 'Waiting for the first offer from suppliers near your worksite',
+                style: AppTypography.label(
+                  color: AppColors.textSecondary,
+                ).copyWith(fontWeight: FontWeight.w600, height: 1.35),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     if (status == WorkRequestStatus.cancelled ||
         status == WorkRequestStatus.disputed) {
       final isCancelled = status == WorkRequestStatus.cancelled;
@@ -1540,9 +1629,9 @@ class MashwarWorksiteStatusStepper extends StatelessWidget {
         vertical: compact ? 8 : 11,
       ),
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
+        color: context.mwCardAlt,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.slateBorder),
+        border: Border.all(color: context.mwBorder),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

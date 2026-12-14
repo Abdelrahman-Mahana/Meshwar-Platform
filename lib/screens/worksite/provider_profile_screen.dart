@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -13,6 +14,7 @@ import '../../data/models/worksite_models.dart';
 import '../../data/services/media_upload_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/worksite_provider.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// Provider / Business Profile Setup, 10-digit Saudi National ID / Iqama Verification,
 /// Real Approval Badge (`pending`/`approved`/`rejected`/`suspended`),
@@ -374,9 +376,9 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
         .toList();
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -388,10 +390,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           isAr
               ? 'ملف المزود ومواقع العمل'
               : 'Provider Verification & Worksites',
-          style: AppTypography.title().copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -424,8 +423,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                       ),
                       child: Text(
                         _localMessage!,
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w700),
+                        style: AppTypography.label(color: AppColors.navy),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -472,7 +470,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
       key: const ValueKey('provider_status_summary_card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -492,19 +490,14 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     isAr
                         ? 'حالة اعتماد المزود (National ID)'
                         : 'Provider National ID Approval Status',
-                    style: AppTypography.bodySmall(
-                      color: AppColors.textSecondary,
-                    ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                    style: AppTypography.bodySmall(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     profile?.fullName.isNotEmpty == true
                         ? profile!.fullName
                         : (isAr ? 'ملف مزود التوريد' : 'Supply Provider Profile'),
-                    style: AppTypography.title().copyWith(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.title(color: context.mwText),
                   ),
                 ],
               ),
@@ -528,8 +521,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 isAr
                     ? 'سبب الرفض: ${profile.rejectionReason}'
                     : 'Rejection reason: ${profile.rejectionReason}',
-                style: AppTypography.label(color: AppColors.danger)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.label(color: AppColors.danger),
               ),
             ),
           ],
@@ -543,14 +535,11 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                   children: [
                     Text(
                       '$completedCount',
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+                      style: AppTypography.title(color: AppColors.navy),
                     ),
                     Text(
                       isAr ? 'مهام مكتملة' : 'Completed Jobs',
-                      style: AppTypography.bodySmall(
-                        color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                      style: AppTypography.bodySmall(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -563,14 +552,11 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                       hasRating
                           ? '${profile.rating.toStringAsFixed(1)} ★'
                           : '—',
-                      style: AppTypography.title(color: AppColors.teal)
-                          .copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+                      style: AppTypography.title(color: AppColors.teal),
                     ),
                     Text(
                       isAr ? 'التقييم الفعلي' : 'Verified Rating',
-                      style: AppTypography.bodySmall(
-                        color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                      style: AppTypography.bodySmall(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -603,10 +589,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               isAr
                   ? '1. بيانات المنشأة / مزود التوريد والمركبة'
                   : '1. Provider / Business & Vehicle Details',
-              style: AppTypography.title().copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppTypography.title(color: context.mwText),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -654,8 +637,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             const SizedBox(height: 14),
             Text(
               isAr ? 'مناطق الخدمة في السعودية' : 'Service Areas in Saudi Arabia',
-              style: AppTypography.label(color: AppColors.navy)
-                  .copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+              style: AppTypography.cardMeta(color: AppColors.navy),
             ),
             const SizedBox(height: 6),
             Wrap(
@@ -668,7 +650,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     label: Text(AppStrings.translateCity(area, isArabic: isAr)),
                     selected: sel,
                     selectedColor: AppColors.cobaltSurface,
-                    backgroundColor: Colors.white,
+                    backgroundColor: context.mwCard,
                     checkmarkColor: AppColors.navy,
                     side: BorderSide(
                       color: sel ? AppColors.navy : AppColors.slateBorder,
@@ -728,7 +710,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                       fontFamily: 'Cairo',
                     ),
                   ),
-                  backgroundColor: AppColors.slateBg,
+                  backgroundColor: context.mwPage,
                   side: const BorderSide(color: AppColors.slateBorder),
                   onPressed: () => setState(
                     () => _showCustomAreaInput = !_showCustomAreaInput,
@@ -776,8 +758,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             const SizedBox(height: 12),
             Text(
               isAr ? 'تخصصات التوريد' : 'Supply Specialties',
-              style: AppTypography.label(color: AppColors.navy)
-                  .copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+              style: AppTypography.cardMeta(color: AppColors.navy),
             ),
             const SizedBox(height: 6),
             Wrap(
@@ -790,7 +771,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     label: Text(isAr ? sp.$2 : sp.$3),
                     selected: sel,
                     selectedColor: AppColors.cobaltSurface,
-                    backgroundColor: Colors.white,
+                    backgroundColor: context.mwCard,
                     checkmarkColor: AppColors.navy,
                     side: BorderSide(
                       color: sel ? AppColors.navy : AppColors.slateBorder,
@@ -849,7 +830,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                       fontFamily: 'Cairo',
                     ),
                   ),
-                  backgroundColor: AppColors.slateBg,
+                  backgroundColor: context.mwPage,
                   side: const BorderSide(color: AppColors.slateBorder),
                   onPressed: () => setState(
                     () =>
@@ -902,8 +883,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 isAr
                     ? 'متاح لاستقبال طلبات التوريد'
                     : 'Available for Worksite Supply Jobs',
-                style: AppTypography.bodySecondary(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700, fontSize: 13.5),
+                style: AppTypography.cardMeta(color: AppColors.navy),
               ),
               value: _isAvailable,
               onChanged: (v) => setState(() => _isAvailable = v),
@@ -913,7 +893,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               key: const ValueKey('save_provider_profile_btn'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.navy,
-                backgroundColor: Colors.white,
+                backgroundColor: context.mwCard,
                 side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
                 minimumSize: const Size(double.infinity, 48),
                 shape: RoundedRectangleBorder(
@@ -925,8 +905,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                   : () => _handleSaveProfile(provider, auth, isAr),
               child: Text(
                 isAr ? 'حفظ ملف المزود' : 'Save Provider Profile',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                style: AppTypography.rowTitle(color: AppColors.navy),
               ),
             ),
           ],
@@ -943,7 +922,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -954,18 +933,14 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             isAr
                 ? '2. توثيق الهوية الوطنية / الإقامة (10 أرقام)'
                 : '2. National ID / Iqama (10-Digit ID) Verification',
-            style: AppTypography.title().copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppTypography.title(color: context.mwText),
           ),
           const SizedBox(height: 4),
           Text(
             isAr
                 ? 'يُراجع فريق العمليات بيانات الهوية الوطنية / الإقامة لاعتماد حسابك كمزود توريد مؤهل لتقديم العروض.'
                 : 'Operations staff review your 10-digit National ID / Iqama before enabling offer submissions.',
-            style: AppTypography.bodySmall(color: AppColors.textSecondary)
-                .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+            style: AppTypography.bodySmall(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
           Directionality(
@@ -1086,7 +1061,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           key: ValueKey(uploadBtnKey),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.navy,
-            backgroundColor: Colors.white,
+            backgroundColor: context.mwCard,
             side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             shape: RoundedRectangleBorder(
@@ -1111,8 +1086,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             isUploading
                 ? (isAr ? 'جاري الرفع...' : 'Uploading...')
                 : buttonLabel,
-            style: AppTypography.label(color: AppColors.navy)
-                .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+            style: AppTypography.label(color: AppColors.navy),
           ),
         ),
         if (uploaded != null) ...[
@@ -1144,11 +1118,10 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${uploaded.fileName} · ${uploaded.formattedSize}',
+                    '${bidiIsolate(uploaded.fileName)} · ${bidiIsolate(uploaded.formattedSize)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.label(color: AppColors.navy)
-                        .copyWith(fontWeight: FontWeight.w800),
+                    style: AppTypography.label(color: AppColors.navy),
                   ),
                 ),
               ],
@@ -1240,7 +1213,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
       key: const ValueKey('saved_worksites_section'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1255,16 +1228,13 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             children: [
               Text(
                 isAr ? 'مواقع العمل المحفوظة' : 'Saved Worksites',
-                style: AppTypography.title().copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.title(color: context.mwText),
               ),
               OutlinedButton.icon(
                 key: const ValueKey('add_saved_worksite_btn'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.navy,
-                  backgroundColor: Colors.white,
+                  backgroundColor: context.mwCard,
                   side: const BorderSide(
                     color: AppColors.slateBorder,
                     width: 1.0,
@@ -1283,8 +1253,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     size: 16, color: AppColors.navy),
                 label: Text(
                   isAr ? 'إضافة موقع' : 'Add Worksite',
-                  style: AppTypography.label(color: AppColors.navy)
-                      .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                  style: AppTypography.label(color: AppColors.navy),
                 ),
               ),
             ],
@@ -1295,8 +1264,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               isAr
                   ? 'لم تقم بحفظ أي مواقع عمل بعد. أضف مشاريعك المتكررة للطلب بضغطة واحدة.'
                   : 'No saved worksites yet. Save active project sites for 1-tap request creation.',
-              style: AppTypography.bodySmall(color: AppColors.textSecondary)
-                  .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+              style: AppTypography.bodySmall(color: AppColors.textSecondary),
             )
           else
             ...sites.map(
@@ -1317,11 +1285,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                       children: [
                         Text(
                           site.label,
-                          style: AppTypography.body(color: AppColors.navy)
-                              .copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14.5,
-                          ),
+                          style: AppTypography.rowTitle(color: AppColors.navy),
                         ),
                         if (site.isDefault)
                           MashwarBadge(
@@ -1332,14 +1296,12 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${AppStrings.translateCity(site.municipality, isArabic: isAr)} · ${site.zoneOrStreet}',
+                      '${bidiIsolate(AppStrings.translateCity(site.municipality, isArabic: isAr))} · ${bidiIsolate(site.zoneOrStreet)}',
                       style: AppTypography.bodySmall(color: AppColors.navy),
                     ),
                     Text(
-                      '${site.siteContactName} · ${site.siteContactPhone}',
-                      style: AppTypography.bodySmall(
-                        color: AppColors.textSecondary,
-                      ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                      '${bidiIsolate(site.siteContactName)} · ${bidiIsolate(site.siteContactPhone)}',
+                      style: AppTypography.bodySmall(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -1370,10 +1332,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               isAr
                   ? 'سجل مهام التوريد المكتملة (${completedJobs.length})'
                   : 'Completed Supply Jobs (${completedJobs.length})',
-              style: AppTypography.title().copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppTypography.title(color: context.mwText),
             ),
             const SizedBox(height: 10),
             if (completedJobs.isEmpty)
@@ -1381,8 +1340,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 isAr
                     ? 'لا توجد مهام مكتملة مسجلة في هذه الجلسة بعد.'
                     : 'No completed supply jobs recorded yet.',
-                style: AppTypography.bodySmall(color: AppColors.textSecondary)
-                    .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                style: AppTypography.bodySmall(color: AppColors.textSecondary),
               )
             else
               ...completedJobs.map(
@@ -1392,15 +1350,13 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                       color: AppColors.teal),
                   title: Text(
                     job.title,
-                    style: AppTypography.body(color: AppColors.navy)
-                        .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
+                    style: AppTypography.rowTitle(color: AppColors.navy),
                   ),
                   subtitle:
-                      Text('${job.pickupLocation} → ${job.dropoffWorksite}'),
+                      Text('${bidiIsolate(job.pickupLocation)} → ${bidiIsolate(job.dropoffWorksite)}'),
                   trailing: Text(
                     job.effectiveTotalMinor.format(isArabic: isAr),
-                    style: AppTypography.label(color: AppColors.teal)
-                        .copyWith(fontWeight: FontWeight.w700),
+                    style: AppTypography.label(color: AppColors.teal),
                   ),
                 ),
               ),
@@ -1423,10 +1379,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
       fillColor: AppColors.slateBg,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      labelStyle: AppTypography.label(color: AppColors.navy).copyWith(
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-      ),
+      labelStyle: AppTypography.cardMeta(color: AppColors.navy),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppDimens.radiusField),
         borderSide: const BorderSide(color: AppColors.slateBorder, width: 1.0),
@@ -1458,7 +1411,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setModalState) {
@@ -1476,10 +1429,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                   children: [
                     Text(
                       isAr ? 'إضافة موقع عمل محفوظ' : 'Add Saved Worksite',
-                      style: AppTypography.title().copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 12),
                     if (modalErr != null) ...[

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../constants/app_dimens.dart';
 import '../constants/app_typography.dart';
 import '../localization/app_strings.dart';
@@ -24,6 +25,8 @@ class MashwarButton extends StatelessWidget {
     this.icon,
     this.width,
     this.height = AppDimens.minTouchTarget,
+    this.backgroundColor,
+    this.foregroundColor,
   });
 
   final String text;
@@ -33,6 +36,8 @@ class MashwarButton extends StatelessWidget {
   final Widget? icon;
   final double? width;
   final double height;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -61,14 +66,14 @@ class MashwarButton extends StatelessWidget {
         break;
 
       case MashwarButtonVariant.secondary:
-        bgColor = isDisabled && !isLoading ? AppColors.slateBg : Colors.white;
+        bgColor = isDisabled && !isLoading ? context.mwCardAlt : context.mwCard;
         fgColor = isDisabled && !isLoading
-            ? AppColors.textSecondary.withValues(alpha: 0.65)
-            : AppColors.navy;
+            ? context.mwTextSecondary.withValues(alpha: 0.65)
+            : context.mwText;
         borderSide = BorderSide(
           color: isDisabled && !isLoading
-              ? AppColors.slateBorder.withValues(alpha: 0.75)
-              : AppColors.slateBorder,
+              ? context.mwBorder.withValues(alpha: 0.75)
+              : context.mwBorder,
           width: AppDimens.borderWidth,
         );
         labelWeight = FontWeight.w600;
@@ -78,8 +83,8 @@ class MashwarButton extends StatelessWidget {
       case MashwarButtonVariant.text:
         bgColor = Colors.transparent;
         fgColor = isDisabled && !isLoading
-            ? AppColors.textSecondary.withValues(alpha: 0.65)
-            : AppColors.navy;
+            ? context.mwTextSecondary.withValues(alpha: 0.65)
+            : context.mwTealInk;
         labelWeight = FontWeight.w600;
         labelSize = 14;
         break;
@@ -112,6 +117,13 @@ class MashwarButton extends StatelessWidget {
         break;
     }
 
+    final effectiveBg = (backgroundColor != null && !isNonInteractive)
+        ? backgroundColor!
+        : bgColor;
+    final effectiveFg = (backgroundColor != null && !isNonInteractive)
+        ? (foregroundColor ?? fgColor)
+        : fgColor;
+
     final borderRadius = BorderRadius.circular(AppDimens.radiusButton);
     final bool isLightSurface = variant == MashwarButtonVariant.secondary ||
         variant == MashwarButtonVariant.text ||
@@ -131,13 +143,13 @@ class MashwarButton extends StatelessWidget {
             height: 18,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(fgColor),
+              valueColor: AlwaysStoppedAnimation<Color>(effectiveFg),
             ),
           )
         else ...[
           if (icon != null) ...[
             IconTheme.merge(
-              data: IconThemeData(size: 18, color: fgColor),
+              data: IconThemeData(size: 18, color: effectiveFg),
               child: icon!,
             ),
             const SizedBox(width: AppDimens.space8),
@@ -149,7 +161,7 @@ class MashwarButton extends StatelessWidget {
                 displayLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.button(color: fgColor).copyWith(
+                style: AppTypography.button(color: effectiveFg).copyWith(
                   fontSize: labelSize,
                   fontWeight: labelWeight,
                 ),
@@ -167,7 +179,7 @@ class MashwarButton extends StatelessWidget {
         minHeight: height,
       ),
       child: Material(
-        color: bgColor,
+        color: effectiveBg,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: borderRadius,

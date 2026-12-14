@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -126,14 +127,14 @@ class _RateTripScreenState extends State<RateTripScreen> {
         : (isAr ? _complimentsRideAr : _complimentsRideEn);
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'تقييم المشوار' : 'Rate Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded, color: AppColors.navy),
@@ -155,7 +156,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -180,7 +181,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                                   widget.driverName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.title(),
+                                  style: AppTypography.title(color: context.mwText),
                                 ),
                               ),
                               if (isDriverVerified) ...[
@@ -198,7 +199,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                               widget.route,
                               isArabic: isAr,
                             ),
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                           ),
                           const SizedBox(height: 16),
 
@@ -268,7 +269,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                           selected: isSelected,
                           selectedColor: AppColors.tealSurface,
                           checkmarkColor: AppColors.teal,
-                          backgroundColor: Colors.white,
+                          backgroundColor: context.mwCard,
                           side: BorderSide(
                             color: isSelected
                                 ? AppColors.teal
@@ -372,12 +373,12 @@ class _RateTripScreenState extends State<RateTripScreen> {
                       key: const ValueKey('rate_trip_comment_input'),
                       controller: _commentController,
                       maxLines: 3,
-                      style: AppTypography.body(),
+                      style: AppTypography.body(color: context.mwText),
                       decoration: InputDecoration(
                         hintText: isAr
                             ? 'أضف ملاحظات أو تعليق للكابتن...'
                             : 'Add notes or comments for driver...',
-                        hintStyle: AppTypography.bodySecondary(),
+                        hintStyle: AppTypography.bodySecondary(color: context.mwText),
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(

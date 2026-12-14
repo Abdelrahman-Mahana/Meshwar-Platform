@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../data/models/worksite_models.dart';
 import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
 import 'widgets/admin_ui_kit.dart';
+import '../../core/theme/app_theme.dart';
 
 final RegExp _saudiIdRegex = RegExp(r'^[12]\d{9}$');
 
@@ -63,30 +65,30 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
     }
   }
 
-  Color _paymentStatusColor(PaymentSettlementStatus status) {
+  Color _paymentStatusColor(PaymentSettlementStatus status, AdminThemeTokens t) {
     switch (status) {
       case PaymentSettlementStatus.verifiedSettled:
-        return AppColors.teal;
+        return t.accentTeal;
       case PaymentSettlementStatus.transferProofSubmitted:
-        return AppColors.gold;
+        return t.isDark ? AppColors.gold : AppColors.goldDark;
       case PaymentSettlementStatus.disputed:
-        return AppColors.coral;
+        return t.accentCoral;
       case PaymentSettlementStatus.unpaid:
-        return AppColors.textSecondary;
+        return t.textSecondary;
     }
   }
 
-  Color _requestStatusColor(WorkRequestStatus status) {
+  Color _requestStatusColor(WorkRequestStatus status, AdminThemeTokens t) {
     switch (status) {
       case WorkRequestStatus.completed:
-        return AppColors.teal;
+        return t.accentTeal;
       case WorkRequestStatus.disputed:
       case WorkRequestStatus.cancelled:
-        return AppColors.coral;
+        return t.accentCoral;
       case WorkRequestStatus.deliveredPendingConfirmation:
-        return AppColors.gold;
+        return t.isDark ? AppColors.gold : AppColors.goldDark;
       default:
-        return AppColors.info;
+        return t.isDark ? t.textPrimary : AppColors.info;
     }
   }
 
@@ -147,28 +149,20 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                         isAr
                             ? 'عمليات التوريد الميداني ومزودو المواقع (السعودية)'
                             : 'KSA Worksite Supply Ops & Provider KYC',
-                        style: TextStyle(
-                          color: t.textPrimary,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                        ),
+                        style: AppTypography.cardTitle(color: t.textPrimary),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         isAr
                             ? '${Firebase.apps.isNotEmpty ? 'متصل بالسجلات الحية' : (admin.isDevMockMode ? 'وضع المعاينة المحلية' : 'بانتظار الجلسة السحابية')} · مراجعة الهوية الوطنية / الإقامة (10 أرقام) والتحويلات'
                             : '${Firebase.apps.isNotEmpty ? 'Live Cloud Connected' : (admin.isDevMockMode ? 'Local Preview Queue' : 'Cloud Session Required')} · Saudi National ID / Iqama (10-digit) & Settlement Ops',
-                        style: TextStyle(color: t.textSecondary, fontSize: 12),
+                        style: AppTypography.bodySmall(color: t.textSecondary),
                       ),
                       if (admin.worksiteSyncStatus != null) ...[
                         const SizedBox(height: 6),
                         Text(
                           admin.worksiteSyncStatus!,
-                          style: TextStyle(
-                            color: t.accentTeal,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
+                          style: AppTypography.label(color: t.accentTeal),
                         ),
                       ],
                     ],
@@ -176,6 +170,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
+                    textStyle: AppTypography.label(color: context.mwText),
                     backgroundColor: AppColors.teal,
                     foregroundColor: Colors.white,
                   ),
@@ -194,7 +189,6 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                       : const Icon(Icons.cloud_sync_rounded, size: 17),
                   label: Text(
                     isAr ? 'مزامنة السجلات الحية' : 'Sync Live Records',
-                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
               ],
@@ -346,11 +340,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: isSel ? Colors.white : t.textPrimary,
-                    fontSize: 12.5,
-                    fontWeight: isSel ? FontWeight.w800 : FontWeight.w600,
-                  ),
+                  style: AppTypography.segmentLabel(selected: isSel, density: TypeDensity.ultraCompact, color: isSel ? Colors.white : t.textPrimary),
                 ),
               ),
             ],
@@ -359,6 +349,23 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
       ),
     );
   }
+
+  TextStyle _filterLabel(BuildContext context, bool selected) {
+    final theme = Theme.of(context);
+    if (theme.brightness == Brightness.dark) {
+      return AppTypography.label(
+        color: selected
+            ? theme.colorScheme.onSecondaryContainer
+            : theme.colorScheme.onSurfaceVariant,
+      );
+    }
+    return AppTypography.label(
+      color: selected ? Colors.white : AppColors.navy,
+    );
+  }
+
+  Color? _filterCheckmark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.light ? Colors.white : null;
 
   Widget _buildProvidersTab(
     BuildContext context,
@@ -395,7 +402,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                 child: TextField(
                   controller: _providerSearchCtrl,
                   onChanged: (_) => setState(() {}),
-                  style: TextStyle(color: t.textPrimary, fontSize: 13),
+                  style: AppTypography.cardBody(color: t.textPrimary),
                   decoration: InputDecoration(
                     isDense: true,
                     prefixIcon: const Icon(Icons.search_rounded, size: 18),
@@ -424,6 +431,8 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   ])
                     ChoiceChip(
                       label: Text(isAr ? st['ar']! : st['en']!),
+                      labelStyle: _filterLabel(context, _providerStatusFilter == st['k']),
+                      checkmarkColor: _filterCheckmark(context),
                       selected: _providerStatusFilter == st['k'],
                       onSelected: (_) =>
                           setState(() => _providerStatusFilter = st['k']!),
@@ -468,16 +477,13 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                             p.fullName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
+                            style: AppTypography.label(color: t.textPrimary),
                           ),
                           Text(
                             p.phone,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: t.textSecondary, fontSize: 10.5),
+                            style: AppTypography.tileCaption(color: t.textSecondary),
                           ),
                         ],
                       ),
@@ -517,7 +523,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                             '${p.vehicleType ?? '—'} · ${p.vehiclePlate ?? '—'}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 11.5),
+                            style: AppTypography.bodySmall(color: t.textPrimary),
                           ),
                           Text(
                             p.serviceMunicipalities.isEmpty
@@ -526,7 +532,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style:
-                                TextStyle(color: t.textSecondary, fontSize: 10.5),
+                                AppTypography.tileCaption(color: t.textSecondary),
                           ),
                         ],
                       ),
@@ -535,11 +541,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   DataCell(
                     Text(
                       '$docCount/4',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: docCount >= 3 ? t.accentTeal : AppColors.warning,
-                      ),
+                      style: AppTypography.label(color: docCount >= 3 ? t.accentTeal : (t.isDark ? AppColors.gold : AppColors.warning)),
                     ),
                   ),
                   DataCell(
@@ -551,6 +553,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   DataCell(
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
+                        textStyle: AppTypography.label(color: context.mwText),
                         backgroundColor: AppColors.navy,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
@@ -562,7 +565,6 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                           _openProviderReviewModal(context, rec, isAr),
                       child: Text(
                         isAr ? 'مراجعة' : 'Review KYC',
-                        style: const TextStyle(fontSize: 11.5),
                       ),
                     ),
                   ),
@@ -606,27 +608,19 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     const SizedBox(height: 6),
                     Text(
                       '${isAr ? 'الهوية / الإقامة' : 'ID / Iqama'}: ${p.qidNumber ?? '—'} ${qidValid ? '✓' : '(!)'} · ${p.phone}',
-                      style: TextStyle(
-                        color: qidValid ? t.textSecondary : AppColors.coral,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: AppTypography.label(color: qidValid ? t.textSecondary : t.accentCoral),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${p.vehicleType ?? '—'} · ${p.vehiclePlate ?? '—'}',
-                      style: TextStyle(color: t.textSecondary, fontSize: 11.5),
+                      style: AppTypography.bodySmall(color: t.textSecondary),
                     ),
                     if (p.rejectionReason != null &&
                         p.rejectionReason!.trim().isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
                         p.rejectionReason!,
-                        style: const TextStyle(
-                          color: AppColors.coral,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: AppTypography.label(color: t.accentCoral),
                       ),
                     ],
                     const SizedBox(height: 8),
@@ -634,6 +628,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                       alignment: AlignmentDirectional.centerEnd,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
+                          textStyle: AppTypography.label(color: context.mwText),
                           backgroundColor: AppColors.navy,
                           foregroundColor: Colors.white,
                         ),
@@ -641,7 +636,6 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                             _openProviderReviewModal(context, rec, isAr),
                         child: Text(
                           isAr ? 'مراجعة الهوية والمستندات' : 'Inspect Saudi ID & Decide',
-                          style: const TextStyle(fontSize: 12),
                         ),
                       ),
                     ),
@@ -700,7 +694,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                 child: TextField(
                   controller: _requestSearchCtrl,
                   onChanged: (_) => setState(() {}),
-                  style: TextStyle(color: t.textPrimary, fontSize: 13),
+                  style: AppTypography.cardBody(color: t.textPrimary),
                   decoration: InputDecoration(
                     isDense: true,
                     prefixIcon: const Icon(Icons.search_rounded, size: 18),
@@ -729,6 +723,8 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   ])
                     ChoiceChip(
                       label: Text(isAr ? f['ar']! : f['en']!),
+                      labelStyle: _filterLabel(context, _requestFilter == f['k']),
+                      checkmarkColor: _filterCheckmark(context),
                       selected: _requestFilter == f['k'],
                       onSelected: (_) =>
                           setState(() => _requestFilter = f['k']!),
@@ -750,8 +746,8 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
               DataColumn(label: Text(isAr ? 'إدارة' : 'Action')),
             ],
             buildRow: (req) {
-              final stColor = _requestStatusColor(req.status);
-              final payColor = _paymentStatusColor(req.paymentSettlementStatus);
+              final stColor = _requestStatusColor(req.status, t);
+              final payColor = _paymentStatusColor(req.paymentSettlementStatus, t);
               return DataRow(
                 cells: [
                   DataCell(
@@ -765,17 +761,14 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                             '${req.id} · ${req.title}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
+                            style: AppTypography.label(color: t.textPrimary),
                           ),
                           Text(
                             req.municipality,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style:
-                                TextStyle(color: t.textSecondary, fontSize: 10.5),
+                                AppTypography.tileCaption(color: t.textSecondary),
                           ),
                         ],
                       ),
@@ -788,7 +781,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                         '${req.requesterName}\n→ ${req.assignedProviderName ?? (isAr ? 'بانتظار عرض' : 'Unassigned')}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11),
+                        style: AppTypography.tileCaption(color: t.textPrimary),
                       ),
                     ),
                   ),
@@ -813,11 +806,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                       ),
                       child: Text(
                         req.status.label(isArabic: isAr),
-                        style: TextStyle(
-                          color: stColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.label(color: stColor),
                       ),
                     ),
                   ),
@@ -837,11 +826,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                           ),
                           child: Text(
                             req.paymentSettlementStatus.label(isArabic: isAr),
-                            style: TextStyle(
-                              color: payColor,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.label(color: payColor),
                           ),
                         ),
                         if (req.paymentReference != null &&
@@ -859,10 +844,10 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   ),
                   DataCell(
                     OutlinedButton(
+                      style: OutlinedButton.styleFrom(textStyle: AppTypography.label(color: context.mwText)),
                       onPressed: () => _openWorkRequestModal(context, req, isAr),
                       child: Text(
                         isAr ? 'مراجعة / سداد' : 'Inspect',
-                        style: const TextStyle(fontSize: 12),
                       ),
                     ),
                   ),
@@ -870,8 +855,8 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
               );
             },
             buildMobileCard: (ctx, req) {
-              final stColor = _requestStatusColor(req.status);
-              final payColor = _paymentStatusColor(req.paymentSettlementStatus);
+              final stColor = _requestStatusColor(req.status, t);
+              final payColor = _paymentStatusColor(req.paymentSettlementStatus, t);
               return Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -912,11 +897,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                           ),
                           child: Text(
                             req.status.label(isArabic: isAr),
-                            style: TextStyle(
-                              color: stColor,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: AppTypography.label(color: stColor),
                           ),
                         ),
                       ],
@@ -924,16 +905,12 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     const SizedBox(height: 6),
                     Text(
                       req.title,
-                      style: TextStyle(
-                        color: t.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
+                      style: AppTypography.cardMeta(color: t.textPrimary),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${req.municipality} · ${req.effectiveTotalMinor.format(isArabic: isAr)}',
-                      style: TextStyle(color: t.textSecondary, fontSize: 11.5),
+                      style: AppTypography.bodySmall(color: t.textSecondary),
                     ),
                     const SizedBox(height: 6),
                     Wrap(
@@ -952,11 +929,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                           ),
                           child: Text(
                             req.paymentSettlementStatus.label(isArabic: isAr),
-                            style: TextStyle(
-                              color: payColor,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.label(color: payColor),
                           ),
                         ),
                         if (req.paymentReference != null &&
@@ -976,6 +949,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                       alignment: AlignmentDirectional.centerEnd,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
+                          textStyle: AppTypography.label(color: context.mwText),
                           backgroundColor: AppColors.navy,
                           foregroundColor: Colors.white,
                         ),
@@ -983,7 +957,6 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                             _openWorkRequestModal(context, req, isAr),
                         child: Text(
                           isAr ? 'مراجعة الطلب والسداد' : 'Moderate & Verify',
-                          style: const TextStyle(fontSize: 12),
                         ),
                       ),
                     ),
@@ -1038,7 +1011,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                 child: TextField(
                   controller: _auditSearchCtrl,
                   onChanged: (_) => setState(() {}),
-                  style: TextStyle(color: t.textPrimary, fontSize: 13),
+                  style: AppTypography.cardBody(color: t.textPrimary),
                   decoration: InputDecoration(
                     isDense: true,
                     prefixIcon: const Icon(Icons.search_rounded, size: 18),
@@ -1063,10 +1036,13 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     label: Text(
                       isAr ? 'عمليات التوريد والمصادقة فقط' : 'Worksite & Auth Only',
                     ),
+                    labelStyle: _filterLabel(context, _auditWorksiteOnly),
+                    checkmarkColor: _filterCheckmark(context),
                     selected: _auditWorksiteOnly,
                     onSelected: (v) => setState(() => _auditWorksiteOnly = v),
                   ),
                   OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(textStyle: AppTypography.label(color: context.mwText)),
                     onPressed: () {
                       final payload = const JsonEncoder.withIndent('  ')
                           .convert(filtered.map((e) => e.toJson()).toList());
@@ -1081,7 +1057,6 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     icon: const Icon(Icons.download_rounded, size: 16),
                     label: Text(
                       isAr ? 'تصدير JSON' : 'Export JSON',
-                      style: const TextStyle(fontSize: 12),
                     ),
                   ),
                 ],
@@ -1101,15 +1076,12 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
             ],
             buildRow: (log) => DataRow(
               cells: [
-                DataCell(Text(log.time, style: const TextStyle(fontSize: 11.5))),
-                DataCell(Text(log.actor, style: const TextStyle(fontSize: 12))),
+                DataCell(Text(log.time, style: AppTypography.bodySmall(color: t.textPrimary))),
+                DataCell(Text(log.actor, style: AppTypography.bodySmall(color: t.textPrimary))),
                 DataCell(
                   Text(
                     log.action,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                    ),
+                    style: AppTypography.label(color: t.textPrimary),
                   ),
                 ),
                 DataCell(
@@ -1121,11 +1093,7 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                 DataCell(
                   Text(
                     log.beforeAfter,
-                    style: TextStyle(
-                      color: t.accentTeal,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                    ),
+                    style: AppTypography.label(color: t.accentTeal),
                   ),
                 ),
               ],
@@ -1145,32 +1113,24 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                       Expanded(
                         child: Text(
                           log.action,
-                          style: TextStyle(
-                            color: t.textPrimary,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                          ),
+                          style: AppTypography.tileTitle(color: t.textPrimary),
                         ),
                       ),
                       Text(
                         log.time,
-                        style: TextStyle(color: t.textSecondary, fontSize: 11),
+                        style: AppTypography.tileCaption(color: t.textSecondary),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${log.actor} · ${log.target}',
-                    style: TextStyle(color: t.textSecondary, fontSize: 11),
+                    style: AppTypography.tileCaption(color: t.textSecondary),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     log.beforeAfter,
-                    style: TextStyle(
-                      color: t.accentTeal,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                    ),
+                    style: AppTypography.label(color: t.accentTeal),
                   ),
                 ],
               ),
@@ -1308,10 +1268,7 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
                   isAr
                       ? 'مستندات التحقق المرفوعة (اضغط على الصورة للتكبير):'
                       : 'KYC Documents (Tap thumbnail to zoom):',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12.5,
-                  ),
+                  style: AppTypography.tileTitle(color: Theme.of(context).colorScheme.onSurface),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -1354,10 +1311,10 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
                               '${doc.label}: ${doc.url}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'monospace',
                                 fontSize: 10.5,
-                                color: AppColors.textSecondary,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -1457,19 +1414,13 @@ class _ProviderKycReviewDialogState extends State<_ProviderKycReviewDialog> {
             width: 135,
             child: Text(
               k,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-              ),
+              style: AppTypography.bodySmall(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ),
           Expanded(
             child: Text(
               v,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
-              ),
+              style: AppTypography.label(color: Theme.of(context).colorScheme.onSurface),
             ),
           ),
         ],
@@ -1585,10 +1536,7 @@ class _WorkRequestModerationDialogState
               children: [
                 Text(
                   req.title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                  ),
+                  style: AppTypography.cardTitle(color: Theme.of(context).colorScheme.onSurface),
                 ),
                 const SizedBox(height: 8),
                 _kv(isAr ? 'الطالب' : 'Requester', req.requesterName),
@@ -1617,10 +1565,7 @@ class _WorkRequestModerationDialogState
                     isAr
                         ? 'إيصال التحويل المرفق (اضغط للتكبير):'
                         : 'Transfer Proof Image (Tap to zoom):',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                    ),
+                    style: AppTypography.label(color: Theme.of(context).colorScheme.onSurface),
                   ),
                   const SizedBox(height: 6),
                   AdminDocumentThumbnailCard(
@@ -1653,10 +1598,7 @@ class _WorkRequestModerationDialogState
                   isAr
                       ? 'التحقق من السداد والمرجع البنكي:'
                       : 'Pilot Payment Settlement Verification:',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                  ),
+                  style: AppTypography.tileTitle(color: Theme.of(context).colorScheme.onSurface),
                 ),
                 const SizedBox(height: 8),
                 if (req.paymentSettlementStatus ==
@@ -1681,11 +1623,7 @@ class _WorkRequestModerationDialogState
                             isAr
                                 ? 'تم التحقق والتسوية (غير قابل للتعديل) · مرجع: ${req.paymentReference ?? '—'}'
                                 : 'Verified & Settled (Immutable) · Ref: ${req.paymentReference ?? '—'}',
-                            style: const TextStyle(
-                              color: AppColors.teal,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
+                            style: AppTypography.label(color: AppColors.teal),
                           ),
                         ),
                       ],
@@ -1726,10 +1664,7 @@ class _WorkRequestModerationDialogState
                 // Dispute / Cancellation Moderation
                 Text(
                   isAr ? 'إدارة النزاعات والحالة:' : 'Dispute & Status Moderation:',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                  ),
+                  style: AppTypography.tileTitle(color: Theme.of(context).colorScheme.onSurface),
                 ),
                 const SizedBox(height: 8),
                 if (isDisputed) ...[
@@ -1792,6 +1727,7 @@ class _WorkRequestModerationDialogState
                     if (isDisputed)
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
+                          textStyle: AppTypography.label(color: context.mwText),
                           backgroundColor: AppColors.navy,
                           foregroundColor: Colors.white,
                         ),
@@ -1850,19 +1786,13 @@ class _WorkRequestModerationDialogState
             width: 130,
             child: Text(
               k,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-              ),
+              style: AppTypography.bodySmall(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ),
           Expanded(
             child: Text(
               v,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
-              ),
+              style: AppTypography.label(color: Theme.of(context).colorScheme.onSurface),
             ),
           ),
         ],

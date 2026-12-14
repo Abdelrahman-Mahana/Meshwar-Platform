@@ -702,7 +702,7 @@ void main() {
           find.byKey(const ValueKey('activity_trip_ride_drv_pub_01')),
           findsOneWidget,
         );
-        expect(find.text('رحلتي المنشورة (كابتن)'), findsOneWidget);
+        expect(find.text('رحلة منشورة (كابتن)'), findsOneWidget);
         expect(find.text('طلب جديد (1)'), findsOneWidget);
         expect(
           find.text('طلبات جديدة: 1 · ركاب مؤكدون: 0'),
@@ -839,7 +839,7 @@ void main() {
         await tester.tap(find.text('نشاطي').first);
         await tester.pumpAndSettle();
 
-        expect(find.text('مقعد محجوز'), findsOneWidget);
+        expect(find.text('حجز مقعد'), findsOneWidget);
         expect(find.text('بانتظار الموافقة'), findsOneWidget);
 
         await tester.tap(
@@ -1007,7 +1007,7 @@ void main() {
           find.byKey(const ValueKey('activity_action_needed_banner')),
           findsOneWidget,
         );
-        expect(find.text('طلب طرد وارد لك (ناقل)'), findsNWidgets(2));
+        expect(find.text('طلب طرد وارد (ناقل)'), findsNWidgets(2));
         expect(
           find.byKey(
             ValueKey('activity_parcel_accept_${incomingAcceptParcel.id}'),
@@ -1031,7 +1031,7 @@ void main() {
         await tester.tap(acceptBtn);
         await tester.pumpAndSettle();
 
-        expect(find.text('طرد قيد النقل (بصفتك ناقلاً)'), findsOneWidget);
+        expect(find.text('طرد قيد النقل (ناقل)'), findsOneWidget);
         expect(find.text('إدارة التسليم و OTP'), findsOneWidget);
         expect(find.textContaining('7391'), findsNothing);
         expect(find.textContaining('8462'), findsNothing);
@@ -1172,7 +1172,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // While status == requested, Sender sees Sent Parcel + locked OTP notice (no plain-text OTP)
-        expect(find.text('طرد أرسلته'), findsOneWidget);
+        expect(find.text('طرد مرسل'), findsOneWidget);
         expect(
           find.text('رموز الاستلام والتسليم مقفلة حتى موافقة الناقل'),
           findsOneWidget,
@@ -1323,7 +1323,7 @@ void main() {
           find.byKey(const ValueKey('activity_action_needed_banner')),
           findsOneWidget,
         );
-        expect(find.text('إعلاني المنشور'), findsOneWidget);
+        expect(find.text('إعلان منشور'), findsOneWidget);
         expect(find.text('2 عرض وارد'), findsOneWidget);
 
         await tester.tap(
@@ -1505,7 +1505,7 @@ void main() {
           find.byKey(const ValueKey('activity_ad_ad_offer_accepted_01')),
           findsOneWidget,
         );
-        expect(find.text('عرض مرسل مني'), findsOneWidget);
+        expect(find.text('عرض مرسل'), findsOneWidget);
         expect(find.text('متطابق'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('activity_ad_chat_ad_offer_accepted_01')),
@@ -1728,7 +1728,7 @@ void main() {
           find.byKey(ValueKey('activity_card_${openReq.id}')),
           findsOneWidget,
         );
-        expect(find.text('عرض توريد مرسل مني'), findsOneWidget);
+        expect(find.text('عرض توريد مرسل'), findsOneWidget);
         expect(find.text('بانتظار موافقة المقاول'), findsOneWidget);
         expect(find.text('متابعة عرضي'), findsOneWidget);
 
@@ -1872,7 +1872,7 @@ void main() {
           find.byKey(const ValueKey('activity_action_needed_banner')),
           findsOneWidget,
         );
-        expect(find.text('طلب توريد خاص بي'), findsWidgets);
+        expect(find.text('طلب توريد'), findsWidgets);
         expect(find.text('1 عروض واردة'), findsOneWidget);
         expect(find.text('مراجعة العروض (1)'), findsOneWidget);
 

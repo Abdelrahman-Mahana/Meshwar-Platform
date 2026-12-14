@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/mashwar_animations.dart';
@@ -23,6 +24,7 @@ import '../auth/welcome_screen.dart';
 import '../safety/safety_screens.dart';
 import '../vehicle/vehicle_registration_screen.dart';
 import '../wallet/wallet_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// Clean, minimalist MASHWAR Settings screen.
 /// Implements pure white surfaces, soft neutral icon containers, indented hairlines,
@@ -38,8 +40,8 @@ class SettingsScreen extends StatelessWidget {
       isScrollControlled: true,
       builder: (ctx) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: context.mwCard,
             borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
           ),
           padding: const EdgeInsets.symmetric(horizontal: AppDimens.space20, vertical: AppDimens.space16),
@@ -62,7 +64,7 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: AppDimens.space16),
                   Text(
                     isAr ? 'اختر لغة التطبيق' : 'Select App Language',
-                    style: AppTypography.title(),
+                    style: AppTypography.title(color: context.mwText),
                   ),
                   const SizedBox(height: AppDimens.space16),
 
@@ -87,14 +89,14 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       title: Text(
                         isAr ? 'لغة الهاتف الافتراضية' : 'System Default Language',
-                        style: AppTypography.body().copyWith(
+                        style: AppTypography.body(color: context.mwText).copyWith(
                           fontWeight: settings.isFollowingSystem ? FontWeight.w800 : FontWeight.w600,
                           color: settings.isFollowingSystem ? AppColors.navy : AppColors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         isAr ? 'يتبع لغة الجهاز تلقائياً' : 'Follows phone settings automatically',
-                        style: AppTypography.label(color: AppColors.textSecondary).copyWith(fontSize: 11),
+                        style: AppTypography.tileCaption(color: AppColors.textSecondary),
                       ),
                       trailing: settings.isFollowingSystem
                           ? const Icon(Icons.check_circle_rounded, color: AppColors.teal, size: 22)
@@ -128,17 +130,13 @@ class SettingsScreen extends StatelessWidget {
                         child: Center(
                           child: Text(
                             'AR',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
-                              color: (!settings.isFollowingSystem && isAr) ? Colors.white : AppColors.navy,
-                            ),
+                            style: AppTypography.cardMeta(color: (!settings.isFollowingSystem && isAr) ? Colors.white : AppColors.navy),
                           ),
                         ),
                       ),
                       title: Text(
                         'العربية (السعودية)',
-                        style: AppTypography.body().copyWith(
+                        style: AppTypography.body(color: context.mwText).copyWith(
                           fontWeight: (!settings.isFollowingSystem && isAr) ? FontWeight.w800 : FontWeight.w600,
                           color: (!settings.isFollowingSystem && isAr) ? AppColors.navy : AppColors.textPrimary,
                         ),
@@ -175,17 +173,13 @@ class SettingsScreen extends StatelessWidget {
                         child: Center(
                           child: Text(
                             'EN',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
-                              color: (!settings.isFollowingSystem && !isAr) ? Colors.white : AppColors.navy,
-                            ),
+                            style: AppTypography.cardMeta(color: (!settings.isFollowingSystem && !isAr) ? Colors.white : AppColors.navy),
                           ),
                         ),
                       ),
                       title: Text(
                         'English (United States)',
-                        style: AppTypography.body().copyWith(
+                        style: AppTypography.body(color: context.mwText).copyWith(
                           fontWeight: (!settings.isFollowingSystem && !isAr) ? FontWeight.w800 : FontWeight.w600,
                           color: (!settings.isFollowingSystem && !isAr) ? AppColors.navy : AppColors.textPrimary,
                         ),
@@ -221,7 +215,7 @@ class SettingsScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -236,7 +230,7 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               isAr ? 'تسجيل الخروج' : 'Log Out',
-              style: AppTypography.title().copyWith(fontSize: 18),
+              style: AppTypography.title(color: context.mwText),
             ),
           ],
         ),
@@ -244,7 +238,7 @@ class SettingsScreen extends StatelessWidget {
           isAr
               ? 'هل أنت متأكد من رغبتك في تسجيل الخروج من حساب مشوار؟'
               : 'Are you sure you want to log out of your MASHWAR account?',
-          style: AppTypography.bodySecondary().copyWith(fontSize: 13),
+          style: AppTypography.cardBody(color: context.mwText),
         ),
         actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         actions: [
@@ -252,7 +246,7 @@ class SettingsScreen extends StatelessWidget {
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(
               isAr ? 'إلغاء' : 'Cancel',
-              style: AppTypography.body().copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+              style: AppTypography.body(color: context.mwText).copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
             ),
           ),
           ElevatedButton(
@@ -295,21 +289,21 @@ class SettingsScreen extends StatelessWidget {
     final user = auth.user;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: context.mwBorder),
         ),
         title: Text(
           isAr ? 'الإعدادات' : 'Settings',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.navy),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: context.mwText),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -321,9 +315,10 @@ class SettingsScreen extends StatelessWidget {
             final accountGroup = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildSectionHeader(isAr ? 'الحساب والتوثيق' : 'Account & Verification'),
+                _buildSectionHeader(context, isAr ? 'الحساب والتوثيق' : 'Account & Verification'),
                 _buildCardGroup([
                   _buildSettingsTile(
+                    context,
                     icon: Icons.badge_outlined,
                     iconColor: AppColors.teal,
                     title: isAr ? 'توثيق الهوية الوطنية / الإقامة' : 'National ID / Iqama Verification',
@@ -380,6 +375,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   _buildIndentedDivider(),
                   _buildSettingsTile(
+                    context,
                     icon: Icons.directions_car_filled_outlined,
                     iconColor: AppColors.navy,
                     title: isAr ? 'بيانات سيارتي ورخص القيادة' : 'My Vehicle & Driver Licenses',
@@ -399,6 +395,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   _buildIndentedDivider(),
                   _buildSettingsTile(
+                    context,
                     icon: Icons.account_balance_wallet_outlined,
                     iconColor: AppColors.teal,
                     title: isAr ? 'محفظة مشوار وطرق الدفع' : 'Wallet & Payment Methods',
@@ -416,7 +413,7 @@ class SettingsScreen extends StatelessWidget {
                             border: Border.all(color: AppColors.teal.withValues(alpha: 0.28), width: 0.9),
                           ),
                           child: Text(
-                            '${user.walletBalance.toStringAsFixed(0)} ${isAr ? 'ر.س' : 'SAR'}',
+                            '${bidiIsolate(user.walletBalance.toStringAsFixed(0))} ${bidiIsolate(isAr ? 'ر.س' : 'SAR')}',
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -442,6 +439,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   _buildIndentedDivider(),
                   _buildSettingsTile(
+                    context,
                     icon: Icons.emergency_outlined,
                     iconColor: AppColors.navy,
                     title: isAr ? 'جهات الاتصال في حالات الطوارئ' : 'Emergency Contacts (SOS)',
@@ -468,9 +466,10 @@ class SettingsScreen extends StatelessWidget {
             final preferencesGroup = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildSectionHeader(isAr ? 'التفضيلات وتجربة السفر' : 'Preferences & Trip Comfort'),
+                _buildSectionHeader(context, isAr ? 'التفضيلات وتجربة السفر' : 'Preferences & Trip Comfort'),
                 _buildCardGroup([
                   _buildSettingsTile(
+                    context,
                     icon: Icons.language_rounded,
                     iconColor: AppColors.navy,
                     title: isAr ? 'لغة التطبيق' : 'App Language',
@@ -483,18 +482,15 @@ class SettingsScreen extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
                           decoration: BoxDecoration(
-                            color: AppColors.slateBg,
+                            color: context.mwCardAlt,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.slateBorder, width: 1.0),
+                            border: Border.all(color: context.mwBorder, width: 1.0),
                           ),
                           child: Text(
                             settings.isFollowingSystem
                                 ? (isAr ? 'لغة الهاتف' : 'System')
                                 : (isAr ? 'العربية' : 'English'),
-                            style: AppTypography.label(color: AppColors.navy).copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11.5,
-                            ),
+                            style: AppTypography.tileCaption(color: context.mwText),
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -511,23 +507,58 @@ class SettingsScreen extends StatelessWidget {
               ],
             );
 
+            final appearanceGroup = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSectionHeader(context, isAr ? 'المظهر' : 'Appearance'),
+                _buildCardGroup([
+                  _buildThemeOptionTile(
+                    context,
+                    settings,
+                    ThemeMode.system,
+                    Icons.brightness_auto_rounded,
+                    isAr ? 'حسب إعداد الهاتف' : 'Follow device',
+                    isAr ? 'يتغير مع الوضع الليلي في الهاتف' : 'Matches your phone setting',
+                  ),
+                  _buildIndentedDivider(),
+                  _buildThemeOptionTile(
+                    context,
+                    settings,
+                    ThemeMode.light,
+                    Icons.light_mode_rounded,
+                    isAr ? 'فاتح' : 'Light',
+                    isAr ? 'خلفيات فاتحة دائمًا' : 'Always light',
+                  ),
+                  _buildIndentedDivider(),
+                  _buildThemeOptionTile(
+                    context,
+                    settings,
+                    ThemeMode.dark,
+                    Icons.dark_mode_rounded,
+                    isAr ? 'غامق' : 'Dark',
+                    isAr ? 'خلفيات غامقة دائمًا' : 'Always dark',
+                  ),
+                ]),
+              ],
+            );
+
             final notificationsGroup = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildSectionHeader(isAr ? 'إشعارات التطبيق الذكية' : 'Smart Notifications'),
+                _buildSectionHeader(context, isAr ? 'إشعارات التطبيق الذكية' : 'Smart Notifications'),
                 _buildCardGroup([
                   SwitchListTile.adaptive(
                     activeTrackColor: AppColors.teal,
                     value: settings.ridesNotifications,
                     onChanged: settings.setRidesNotifications,
-                    secondary: _buildSwitchIconBox(Icons.notifications_active_outlined),
+                    secondary: _buildSwitchIconBox(context, Icons.notifications_active_outlined),
                     title: Text(
                       isAr ? 'تنبيهات الرحلات' : 'Ride Alerts',
-                      style: AppTypography.body(color: AppColors.navy).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: AppTypography.rowTitle(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr ? 'إشعارات مواعيد الرحلات وتأكيد الحجز وتذكير السفر' : 'Departure reminders & booking confirmations',
-                      style: AppTypography.label(color: AppColors.textSecondary).copyWith(fontSize: 11.5),
+                      style: AppTypography.label(color: AppColors.textSecondary),
                     ),
                   ),
                   _buildIndentedDivider(),
@@ -535,14 +566,14 @@ class SettingsScreen extends StatelessWidget {
                     activeTrackColor: AppColors.teal,
                     value: settings.parcelsNotifications,
                     onChanged: settings.setParcelsNotifications,
-                    secondary: _buildSwitchIconBox(Icons.inventory_2_outlined),
+                    secondary: _buildSwitchIconBox(context, Icons.inventory_2_outlined),
                     title: Text(
                       isAr ? 'تحديثات الشحن والطرود' : 'Parcel Shipping Updates',
-                      style: AppTypography.body(color: AppColors.navy).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: AppTypography.rowTitle(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr ? 'إشعارات كود الاستلام ولحظات حركة الطرد حتى التسليم' : 'Pickup OTP & parcel transit milestones',
-                      style: AppTypography.label(color: AppColors.textSecondary).copyWith(fontSize: 11.5),
+                      style: AppTypography.label(color: AppColors.textSecondary),
                     ),
                   ),
                   _buildIndentedDivider(),
@@ -550,18 +581,19 @@ class SettingsScreen extends StatelessWidget {
                     activeTrackColor: AppColors.teal,
                     value: settings.boardNotifications,
                     onChanged: settings.setBoardNotifications,
-                    secondary: _buildSwitchIconBox(Icons.radar_rounded),
+                    secondary: _buildSwitchIconBox(context, Icons.radar_rounded),
                     title: Text(
                       isAr ? 'عروض اللوحة المجتمعية القريبة' : 'Community Board Near Me',
-                      style: AppTypography.body(color: AppColors.navy).copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: AppTypography.rowTitle(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr ? 'تنبيه فوري عند نشر طلب مشوار أو طرد في نطاق 50 كم' : 'Alerts when a request is posted within 50 km',
-                      style: AppTypography.label(color: AppColors.textSecondary).copyWith(fontSize: 11.5),
+                      style: AppTypography.label(color: AppColors.textSecondary),
                     ),
                   ),
                   _buildIndentedDivider(),
                   _buildSettingsTile(
+                    context,
                     icon: Icons.add_alert_rounded,
                     iconColor: AppColors.navy,
                     title: isAr ? 'تنبيهاتي للمسارات المتابعة' : 'My Monitored Route Alerts',
@@ -578,7 +610,7 @@ class SettingsScreen extends StatelessWidget {
                               border: Border.all(color: AppColors.teal.withValues(alpha: 0.28), width: 0.9),
                             ),
                             child: Text(
-                              '${alerts.alerts.where((a) => a.isActive).length} ${isAr ? 'نشط' : 'active'}',
+                              '${bidiIsolate(alerts.alerts.where((a) => a.isActive).length)} ${bidiIsolate(isAr ? 'نشط' : 'active')}',
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -607,9 +639,10 @@ class SettingsScreen extends StatelessWidget {
             final supportLegalGroup = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildSectionHeader(isAr ? 'الدعم والشروط القانونية' : 'Support & Legal'),
+                _buildSectionHeader(context, isAr ? 'الدعم والشروط القانونية' : 'Support & Legal'),
                 _buildCardGroup([
                   _buildSettingsTile(
+                    context,
                     icon: Icons.support_agent_rounded,
                     iconColor: AppColors.navy,
                     title: isAr ? 'مركز المساعدة والدعم المباشر 24/7' : 'Help & Support 24/7',
@@ -629,6 +662,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   _buildIndentedDivider(),
                   _buildSettingsTile(
+                    context,
                     icon: Icons.description_outlined,
                     iconColor: AppColors.navy,
                     title: isAr ? 'شروط الخدمة وسياسة الخصوصية' : 'Terms of Service & Privacy',
@@ -648,6 +682,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   _buildIndentedDivider(),
                   _buildSettingsTile(
+                    context,
                     icon: Icons.verified_outlined,
                     iconColor: AppColors.teal,
                     title: isAr
@@ -668,6 +703,7 @@ class SettingsScreen extends StatelessWidget {
                   if (AppEnvironment.useDevMocks) ...[
                     _buildIndentedDivider(),
                     _buildSettingsTile(
+                      context,
                       icon: Icons.admin_panel_settings_outlined,
                       iconColor: AppColors.navy,
                       title: isAr ? 'لوحة التحكم المركزية والـ DevOps' : 'Central Admin & DevOps Portal',
@@ -693,6 +729,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     _buildIndentedDivider(),
                     _buildSettingsTile(
+                      context,
                       icon: Icons.developer_mode_rounded,
                       iconColor: AppColors.navy,
                       title: isAr ? 'جاهزية الخادم وحالة النظام' : 'Backend & System Diagnostics',
@@ -713,6 +750,7 @@ class SettingsScreen extends StatelessWidget {
                   ],
                   _buildIndentedDivider(),
                   _buildSettingsTile(
+                    context,
                     icon: Icons.delete_outline_rounded,
                     iconColor: AppColors.danger,
                     title: isAr ? 'حذف الحساب نهائياً' : 'Delete Account Permanently',
@@ -755,6 +793,8 @@ class SettingsScreen extends StatelessWidget {
                                   accountGroup,
                                   const SizedBox(height: AppDimens.space20),
                                   preferencesGroup,
+                                  const SizedBox(height: AppDimens.space20),
+                                  appearanceGroup,
                                 ],
                               ),
                             ),
@@ -775,6 +815,8 @@ class SettingsScreen extends StatelessWidget {
                         accountGroup,
                         const SizedBox(height: AppDimens.space20),
                         preferencesGroup,
+                        const SizedBox(height: AppDimens.space20),
+                        appearanceGroup,
                         const SizedBox(height: AppDimens.space20),
                         notificationsGroup,
                         const SizedBox(height: AppDimens.space20),
@@ -798,7 +840,7 @@ class SettingsScreen extends StatelessWidget {
                           children: [
                             Text(
                               'مشوار MASHWAR v2.5.0',
-                              style: AppTypography.label(color: AppColors.textSecondary).copyWith(fontWeight: FontWeight.w600),
+                              style: AppTypography.label(color: AppColors.textSecondary),
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -820,16 +862,16 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSwitchIconBox(IconData icon) {
+  Widget _buildSwitchIconBox(BuildContext context, IconData icon) {
     return Container(
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
+        color: context.mwCardAlt,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.slateBorder.withValues(alpha: 0.75)),
+        border: Border.all(color: context.mwBorder.withValues(alpha: 0.75)),
       ),
-      child: Icon(icon, color: AppColors.navy, size: 19),
+      child: Icon(icon, color: context.mwText, size: 19),
     );
   }
 
@@ -847,9 +889,9 @@ class SettingsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppDimens.space16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.slateBorder, width: 1.0),
+        border: Border.all(color: context.mwBorder, width: 1.0),
         boxShadow: [
           BoxShadow(
             color: AppColors.navy.withValues(alpha: 0.03),
@@ -879,8 +921,7 @@ class SettingsScreen extends StatelessWidget {
                     Flexible(
                       child: Text(
                         user.fullName,
-                        style: AppTypography.body(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w700, fontSize: 16),
+                        style: AppTypography.title(color: AppColors.navy),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -893,7 +934,7 @@ class SettingsScreen extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   contactSubtitle,
-                  style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+                  style: AppTypography.bodySmall(color: context.mwTextSecondary),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -917,7 +958,7 @@ class SettingsScreen extends StatelessWidget {
           OutlinedButton(
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.navy,
-              backgroundColor: AppColors.slateBg,
+              backgroundColor: context.mwPage,
               side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -931,8 +972,7 @@ class SettingsScreen extends StatelessWidget {
             },
             child: Text(
               isAr ? 'تعديل' : 'Edit',
-              style: AppTypography.label(color: AppColors.navy)
-                  .copyWith(fontSize: 12, fontWeight: FontWeight.w700),
+              style: AppTypography.label(color: context.mwText),
             ),
           ),
         ],
@@ -940,12 +980,12 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8, right: 4, left: 4),
       child: Text(
         title,
-        style: AppTypography.label(color: const Color(0xFF64748B)).copyWith(
+        style: AppTypography.label(color: context.mwTextSecondary).copyWith(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
         ),
@@ -964,7 +1004,8 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSettingsTile({
+  Widget _buildSettingsTile(
+    BuildContext context, {
     required IconData icon,
     required Color iconColor,
     required String title,
@@ -986,15 +1027,59 @@ class SettingsScreen extends StatelessWidget {
       ),
       title: Text(
         title,
-        style: AppTypography.body(color: AppColors.navy)
-            .copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+        style: AppTypography.rowTitle(
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
       ),
       subtitle: Text(
         subtitle,
-        style: AppTypography.label(color: AppColors.textSecondary).copyWith(fontSize: 11.5),
+        style: AppTypography.label(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
       trailing: trailing,
       onTap: onTap,
+    );
+  }
+
+  Widget _buildThemeOptionTile(
+    BuildContext context,
+    SettingsProvider settings,
+    ThemeMode mode,
+    IconData icon,
+    String title,
+    String hint,
+  ) {
+    final selected = settings.themeMode == mode;
+    return ListTile(
+      key: ValueKey<String>('theme_mode_${mode.name}'),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: context.mwCardAlt,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: context.mwBorder.withValues(alpha: 0.75)),
+        ),
+        child: Icon(icon, color: AppColors.teal, size: 19),
+      ),
+      title: Text(
+        title,
+        style: AppTypography.rowTitle(color: Theme.of(context).colorScheme.onSurface),
+      ),
+      subtitle: Text(
+        hint,
+        style: AppTypography.label(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
+      trailing: Icon(
+        selected
+            ? Icons.radio_button_checked_rounded
+            : Icons.radio_button_unchecked_rounded,
+        color: selected ? AppColors.teal : context.mwTextSecondary,
+        size: 20,
+      ),
+      onTap: () => settings.setThemeMode(mode),
     );
   }
 

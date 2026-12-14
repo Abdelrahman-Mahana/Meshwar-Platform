@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -24,7 +25,7 @@ Widget _buildSystemStateScaffold({
   Widget? topBanner,
 }) {
   return Scaffold(
-    backgroundColor: AppColors.slateBg,
+    backgroundColor: context.mwPage,
     body: SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
@@ -49,7 +50,7 @@ Widget _buildSystemStateScaffold({
                         width: double.infinity,
                         padding: const EdgeInsets.all(AppDimens.space24),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.mwCard,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(color: AppColors.slateBorder),
                         ),
@@ -87,13 +88,13 @@ Widget _buildSystemStateScaffold({
                             Text(
                               title,
                               textAlign: TextAlign.center,
-                              style: AppTypography.largeTitle(),
+                              style: AppTypography.largeTitle(color: context.mwText),
                             ),
                             const SizedBox(height: AppDimens.space8),
                             Text(
                               subtitle,
                               textAlign: TextAlign.center,
-                              style: AppTypography.bodySecondary(),
+                              style: AppTypography.bodySecondary(color: context.mwText),
                             ),
                             const SizedBox(height: AppDimens.space24),
                             ...actions,

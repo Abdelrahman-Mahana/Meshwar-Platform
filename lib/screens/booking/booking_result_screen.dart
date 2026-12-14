@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -19,6 +20,7 @@ import '../chat/chat_screen.dart';
 import '../ride_details/ride_details_screen.dart';
 import '../trip/active_trip_screen.dart';
 import 'booking_confirmation_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 class BookingResultScreen extends StatefulWidget {
   const BookingResultScreen({
@@ -110,9 +112,9 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
         : (isAr ? 'المسافر' : 'Driver');
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
@@ -158,7 +160,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                     Text(
                       isAr ? 'تم تأكيد حجزك' : 'Booking Confirmed',
                       textAlign: TextAlign.center,
-                      style: AppTypography.largeTitle(),
+                      style: AppTypography.largeTitle(color: context.mwText),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -166,7 +168,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                           ? '$driverFirst وافق على طلبك'
                           : '$driverFirst accepted your request',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space20),
 
@@ -192,7 +194,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius:
                             BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(
@@ -372,9 +374,9 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
         : (isAr ? 'المسافر' : 'Driver');
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -412,7 +414,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                         ? 'تعذر قبول الحجز هذه المرة'
                         : 'Driver Unavailable',
                     textAlign: TextAlign.center,
-                    style: AppTypography.largeTitle(),
+                    style: AppTypography.largeTitle(color: context.mwText),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -420,7 +422,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                         ? 'اعتذر $driverFirst عن قبول المقعد. تتوفر رحلات بديلة جاهزة للحجز الفوري أدناه.'
                         : '$driverFirst could not take this booking. Check available alternatives below.',
                     textAlign: TextAlign.center,
-                    style: AppTypography.bodySecondary(),
+                    style: AppTypography.bodySecondary(color: context.mwText),
                   ),
                   const SizedBox(height: 24),
 
@@ -429,7 +431,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius:
                             BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(
@@ -479,17 +481,17 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          '${alt.departureTime} · ${alt.driverName}',
+                                          '${bidiIsolate(alt.departureTime)} · ${bidiIsolate(alt.driverName)}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: AppTypography.body().copyWith(
+                                          style: AppTypography.body(color: context.mwText).copyWith(
                                             fontWeight: FontWeight.w600,
                                             fontSize: 14,
                                           ),
                                         ),
                                       ),
                                       Text(
-                                        '${alt.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
+                                        '${bidiIsolate(alt.pricePerSeat)} ${isAr ? "ر.س" : "SAR"}',
                                         style: AppTypography.label(
                                           color: AppColors.navy,
                                         ),
@@ -538,8 +540,8 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
             value,
             textAlign: TextAlign.end,
             style: isBold
-                ? AppTypography.body().copyWith(fontWeight: FontWeight.w700)
-                : AppTypography.body(),
+                ? AppTypography.body(color: context.mwText).copyWith(fontWeight: FontWeight.w700)
+                : AppTypography.body(color: context.mwText),
           ),
         ),
       ],

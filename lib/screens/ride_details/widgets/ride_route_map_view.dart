@@ -1,6 +1,9 @@
 import 'dart:math' as math;
+import '../../../core/widgets/mashwar_data_text.dart';
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/bidi_text.dart';
 import '../../../core/constants/app_dimens.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../core/localization/app_strings.dart';
@@ -11,6 +14,7 @@ import '../../../data/models/ride_model.dart';
 import '../../../data/repositories/app_repositories.dart';
 import '../../../data/repositories/contracts/i_maps_repository.dart';
 import '../../../data/services/google_maps_service.dart';
+import '../../../core/theme/app_motion.dart';
 
 enum RoutePerspective {
   passenger, // منظور الراكب: تركيز على نقطة ركوبك ونزولك ومسافة المشي
@@ -94,6 +98,12 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
   @override
   void initState() {
     super.initState();
+    if (Theme.of(context).brightness == Brightness.dark) {
+      // The raster basemap has no dark variant without a keyed provider, so a
+      // dark theme opens on the vector schematic, which has a dark palette.
+      _stylePreset = MashwarMapStylePreset.night;
+      _useLiveMap = false;
+    }
     _perspective = widget.initialPerspective;
     _routeDetails = GoogleMapsService.estimateRouteSync(
       widget.ride.fromCity,
@@ -207,16 +217,22 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
 
-    return Column(
+    // The map block settles in once when the screen opens: the route, the
+    // pins and the corridor bar arrive together rather than snapping on.
+    return MashwarFadeSlideIn(
+      duration: MashwarMotion.emphasized,
+      curve: MashwarMotion.emphasizedCurve,
+      offsetY: 14,
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 1. Perspective Switcher Tabs (منظور الراكب vs منظور السائق)
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: const Color(0xFFF3F3F4),
+            color: context.mwCardAlt,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE5E5EA), width: 0.8),
+            border: Border.all(color: context.mwBorder, width: 0.8),
           ),
           child: Row(
             children: [
@@ -254,9 +270,9 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   key: const ValueKey('ride_map_mode_toggle'),
                   padding: const EdgeInsets.all(2.5),
                   decoration: BoxDecoration(
-                    color: AppColors.slateBg,
+                    color: context.mwCardAlt,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.slateBorder),
+                    border: Border.all(color: context.mwBorder),
                   ),
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -303,13 +319,13 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
                     color: (_useLiveMap && _showTraffic)
-                        ? AppColors.tealSurface
-                        : AppColors.slateBg,
+                        ? context.mwCardAlt
+                        : context.mwCardAlt,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: (_useLiveMap && _showTraffic)
                           ? AppColors.teal.withValues(alpha: 0.45)
-                          : AppColors.slateBorder,
+                          : context.mwBorder,
                     ),
                   ),
                   child: Icon(
@@ -317,7 +333,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                     size: 16,
                     color: (_useLiveMap && _showTraffic)
                         ? AppColors.tealDark
-                        : AppColors.navy,
+                        : context.mwText,
                   ),
                 ),
               ),
@@ -325,7 +341,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
             const SizedBox(width: 6),
             Tooltip(
               message:
-                  '${isAr ? 'طبقة الخريطة' : 'Map Layer'}: ${_rideMapStyleLabel(_stylePreset, isAr)}',
+                  '${bidiIsolate(isAr ? 'طبقة الخريطة' : 'Map Layer')}: ${bidiIsolate(_rideMapStyleLabel(_stylePreset, isAr))}',
               child: InkWell(
                 key: const ValueKey('ride_map_satellite_btn'),
                 borderRadius: BorderRadius.circular(10),
@@ -337,13 +353,13 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
                     color: _stylePreset != MashwarMapStylePreset.standard
-                        ? AppColors.tealSurface
-                        : AppColors.slateBg,
+                        ? context.mwCardAlt
+                        : context.mwCardAlt,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: _stylePreset != MashwarMapStylePreset.standard
                           ? AppColors.teal.withValues(alpha: 0.45)
-                          : AppColors.slateBorder,
+                          : context.mwBorder,
                     ),
                   ),
                   child: Icon(
@@ -351,7 +367,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                     size: 16,
                     color: _stylePreset != MashwarMapStylePreset.standard
                         ? AppColors.tealDark
-                        : AppColors.navy,
+                        : context.mwText,
                   ),
                 ),
               ),
@@ -366,14 +382,14 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 child: Container(
                   padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
-                    color: AppColors.slateBg,
+                    color: context.mwCardAlt,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.slateBorder),
+                    border: Border.all(color: context.mwBorder),
                   ),
-                  child: const Icon(
+                  child:  Icon(
                     Icons.fullscreen_rounded,
                     size: 16,
-                    color: AppColors.navy,
+                    color: context.mwText,
                   ),
                 ),
               ),
@@ -390,7 +406,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 ? const Color(0xFF1E2833)
                 : const Color(0xFFF4F6F8),
             borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-            border: Border.all(color: const Color(0xFFE5E5EA), width: 0.8),
+            border: Border.all(color: context.mwBorder, width: 0.8),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -430,8 +446,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                               painter: _AccurateRouteMapPainter(
                                 perspective: _perspective,
                                 isSatellite: _isDarkSchematic,
-                                fromCity: widget.ride.fromCity,
-                                toCity: widget.ride.toCity,
+                                fromCity: context.trCity(widget.ride.fromCity),
+                                toCity: context.trCity(widget.ride.toCity),
                                 pickupPoint: widget.ride.pickupPoint,
                                 dropoffPoint: widget.ride.dropoffPoint,
                                 isAr: isAr,
@@ -457,7 +473,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.95),
+                                  color: context.mwCard.withValues(alpha: 0.95),
                                   borderRadius: BorderRadius.circular(20),
                                   boxShadow: [
                                     BoxShadow(
@@ -478,13 +494,9 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                     const SizedBox(width: 4),
                                     Flexible(
                                       child: Text(
-                                        '${_distanceKm(isAr)} · ${_durationFormatted(isAr)}',
-                                        style: AppTypography.label(
-                                          color: AppColors.navy,
-                                        ).copyWith(
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                        '${bidiIsolate(_distanceKm(isAr))} · ${bidiIsolate(_durationFormatted(isAr))}',
+                                        style: AppTypography.tileCaption(
+                                            color: context.mwTextSecondary),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -499,7 +511,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.95),
+                                color: context.mwCard.withValues(alpha: 0.95),
                                 borderRadius: BorderRadius.circular(20),
                                 boxShadow: [
                                   BoxShadow(
@@ -521,12 +533,9 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    isAr ? 'سالك' : 'Clear',
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.navy,
-                                    ),
+                                    isAr ? 'الطرق سالكة' : 'Roads clear',
+                                    style: AppTypography.tileCaption(
+                                        color: context.mwTextSecondary),
                                   ),
                                 ],
                               ),
@@ -577,12 +586,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.95),
+                            color: context.mwCard.withValues(alpha: 0.95),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: const Color(0xFFE5E5EA),
-                              width: 0.8,
-                            ),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withValues(alpha: 0.06),
@@ -600,24 +605,21 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                                 size: 16,
                                 color:
                                     _perspective == RoutePerspective.passenger
-                                        ? AppColors.teal
-                                        : AppColors.navy,
+                                        ? context.mwTealInk
+                                        : context.mwText,
                               ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
                                   _perspective == RoutePerspective.passenger
                                       ? (isAr
-                                          ? 'نقطة الركوب محددة بدقة'
-                                          : 'Pickup spot calibrated')
+                                          ? 'ستلتقي بسائقك هنا'
+                                          : 'You meet your driver here')
                                       : (isAr
                                           ? 'مسار الطريق السريع ومحطات التجمع'
                                           : 'Highway route & stops'),
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.navy,
-                                  ),
+                                  style: AppTypography.tileCaption(
+                                      color: context.mwTextSecondary),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -636,9 +638,9 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.slateBorder),
+            border: Border.all(color: context.mwBorder),
           ),
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -655,17 +657,12 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                     color: AppColors.teal,
                   ),
                   const SizedBox(width: 6),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 230),
+                  Flexible(
                     child: Text(
-                      '${_distanceKm(isAr)} · ${_durationFormatted(isAr)} · ${_highwayName(isAr)}',
-                      maxLines: 1,
+                      '${bidiIsolate(_highwayName(isAr))}',
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: context.mwText),
                     ),
                   ),
                 ],
@@ -673,9 +670,9 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
               OutlinedButton.icon(
                 key: const ValueKey('ride_map_open_gmaps_btn'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.navy,
-                  backgroundColor: AppColors.slateBg,
-                  side: const BorderSide(color: AppColors.slateBorder),
+                  foregroundColor: context.mwTealInk,
+                  backgroundColor: context.mwCardAlt,
+                  side: BorderSide(color: context.mwBorder),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 8,
@@ -707,10 +704,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 ),
                 label: Text(
                   isAr ? 'عرض المسار ملء الشاشة' : 'Full-Screen Route Map',
-                  style: AppTypography.label(color: AppColors.navy).copyWith(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: AppTypography.label(color: context.mwText),
                 ),
               ),
             ],
@@ -726,9 +720,9 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
         Container(
           padding: const EdgeInsets.all(AppDimens.space16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-            border: Border.all(color: const Color(0xFFE5E5EA), width: 0.8),
+            border: Border.all(color: context.mwBorder, width: 0.8),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -739,12 +733,12 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(Icons.timeline_rounded, size: 18, color: AppColors.navy),
+                         Icon(Icons.timeline_rounded, size: 18, color: context.mwText),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             isAr ? 'المسار ومحطات التوقف' : 'Route & Waypoints',
-                            style: AppTypography.title().copyWith(fontSize: 14),
+                            style: AppTypography.cardMeta(color: context.mwText),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -766,7 +760,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                     ),
                     label: Text(
                       _isRouteExpanded ? (isAr ? 'طي' : 'Collapse') : (isAr ? 'عرض التفاصيل' : 'Details'),
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.teal),
+                      style: AppTypography.label(color: AppColors.teal),
                     ),
                   ),
                 ],
@@ -775,20 +769,23 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
 
               // Milestone Timeline
               _buildMilestoneItem(
-                time: '${widget.ride.departureTime} (-15 د)',
+                time:
+                    '${localizeClock(widget.ride.departureTime, isAr)} (${isAr ? "-15 د" : "-15 min"})',
                 title: isAr ? 'انطلاق السائق' : 'Driver Departure',
-                location: isAr ? '${widget.ride.fromCity} (وسط المدينة)' : '${widget.ride.fromCity} Center',
+                location: isAr
+                    ? '${bidiIsolate(widget.ride.fromCity)} (وسط المدينة)'
+                    : '${bidiIsolate(context.trCity(widget.ride.fromCity))} Center',
                 isHighlighted: _perspective == RoutePerspective.driver,
                 roleTag: _perspective == RoutePerspective.driver ? (isAr ? 'بداية خط السير' : 'Start Point') : null,
                 icon: Icons.trip_origin_rounded,
-                iconColor: AppColors.navy,
+                iconColor: context.mwTealInk,
                 isFirst: true,
               ),
 
               _buildMilestoneItem(
-                time: widget.ride.departureTime,
+                time: localizeClock(widget.ride.departureTime, isAr),
                 title: isAr ? 'نقطة ركوب الراكب' : 'Passenger Pickup Spot',
-                location: widget.ride.pickupPoint,
+                location: bidiIsolate(widget.ride.pickupPoint),
                 isHighlighted: _perspective == RoutePerspective.passenger,
                 roleTag: isAr ? 'مكان تجمعك الدقيق' : 'Your Calibrated Spot',
                 note: _perspective == RoutePerspective.passenger
@@ -803,7 +800,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
               _buildMilestoneItem(
                 time: isAr ? 'الوقت المقدر' : 'Estimated Arrival',
                 title: isAr ? 'نقطة نزول الراكب' : 'Passenger Dropoff Spot',
-                location: widget.ride.dropoffPoint,
+                location: bidiIsolate(widget.ride.dropoffPoint),
                 isHighlighted: true,
                 roleTag: isAr ? 'وجهة الوصول' : 'Destination',
                 note: isAr ? 'بجوار محطة المترو أو الدوار الرئيسي لتسهيل استكمال مشوارك' : 'Close to main Metro exit for connection',
@@ -815,6 +812,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
           ),
         ),
       ],
+    ),
     );
   }
 
@@ -832,7 +830,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
+          color: isSelected ? context.mwCard : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           boxShadow: isSelected
               ? [
@@ -849,13 +847,15 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.navy : const Color(0xFFE5E5EA),
+                color: isSelected
+                    ? AppColors.teal
+                    : context.mwCardAlt,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
                 icon,
                 size: 16,
-                color: isSelected ? Colors.white : AppColors.textSecondary,
+                color: isSelected ? Colors.white : context.mwTextSecondary,
               ),
             ),
             const SizedBox(width: 8),
@@ -866,21 +866,19 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                      color: isSelected ? AppColors.navy : AppColors.textSecondary,
-                    ),
+                    style: AppTypography.bodySmall(
+                        color: isSelected
+                            ? context.mwText
+                            : context.mwTextSecondary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     subtitle,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: isSelected ? AppColors.teal : AppColors.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: AppTypography.tileCaption(
+                        color: isSelected
+                            ? context.mwTealInk
+                            : context.mwTextSecondary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -905,12 +903,12 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         decoration: BoxDecoration(
-          color: selected ? Colors.white : Colors.transparent,
+          color: selected ? context.mwCard : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppColors.navy.withValues(alpha: 0.06),
+                    color: context.mwText.withValues(alpha: 0.06),
                     blurRadius: 4,
                     offset: const Offset(0, 1),
                   ),
@@ -923,17 +921,13 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
             Icon(
               icon,
               size: 13.5,
-              color: selected ? AppColors.teal : AppColors.textSecondary,
+              color: selected ? context.mwTealInk : context.mwTextSecondary,
             ),
             const SizedBox(width: 4),
             Text(
               label,
-              style: AppTypography.label(
-                color: selected ? AppColors.navy : AppColors.textSecondary,
-              ).copyWith(
-                fontSize: 10.5,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-              ),
+              style: AppTypography.tileCaption(
+                  color: selected ? context.mwText : context.mwTextSecondary),
             ),
           ],
         ),
@@ -949,15 +943,18 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: Colors.white.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(20),
+        color: context.mwCardAlt,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: context.mwBorder),
+        ),
         elevation: 2,
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: Icon(icon, size: 18, color: AppColors.navy),
+            child: Icon(icon, size: 18, color: context.mwText),
           ),
         ),
       ),
@@ -969,9 +966,10 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF0FDF4),
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-          border: Border.all(color: const Color(0xFFBBF7D0), width: 0.8),
+          border: Border.all(
+              color: context.statusBorder(AppColors.success), width: 0.8),
         ),
         child: Row(
           children: [
@@ -979,10 +977,10 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFDCFCE7),
+                color: context.statusFill(AppColors.success),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.directions_walk_rounded, color: Color(0xFF15803D), size: 20),
+              child: Icon(Icons.directions_walk_rounded, color: context.mwSuccessInk, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -991,15 +989,28 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 children: [
                   Text(
                     isAr ? 'إرشادات الراكب للوصول لمكان التجمع' : 'Passenger Boarding Instructions',
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF14532D)),
+                    style: AppTypography.cardMeta(color: context.mwSuccessInk),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    isAr
-                        ? 'مكان الركوب: "${widget.ride.pickupPoint}". على بُعد 350 متر من مركز التجمع. يُرجى التواجد قبل الموعد بـ 5 دقائق.'
-                        : 'Pickup: "${widget.ride.pickupPoint}". 350m from hub. Please arrive 5 minutes prior.',
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF166534)),
-                  ),
+                  if (isAr)
+                    Text(
+                      'مكان الركوب: "${bidiIsolate(widget.ride.pickupPoint)}". على بُعد 350 متر من مركز التجمع. يُرجى التواجد قبل الموعد بـ 5 دقائق.',
+                      style: AppTypography.tileCaption(color: context.mwTextSecondary),
+                    )
+                  else ...[
+                    // English chrome with an Arabic address: the value gets its
+                    // own right-aligned line instead of being quoted mid-sentence.
+                    MashwarDataText(
+                      widget.ride.pickupPoint,
+                      maxLines: 2,
+                      style: AppTypography.tileCaption(color: context.mwTextSecondary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '350 m from the hub. Please arrive 5 minutes prior.',
+                      style: AppTypography.tileCaption(color: context.mwTextSecondary),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1010,9 +1021,9 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF0F9FF),
+          color: context.statusFill(AppColors.info),
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-          border: Border.all(color: const Color(0xFFBAE6FD), width: 0.8),
+          border: Border.all(color: context.statusBorder(AppColors.info), width: 0.8),
         ),
         child: Row(
           children: [
@@ -1020,10 +1031,10 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFE0F2FE),
+                color: context.statusFill(AppColors.info),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.alt_route_rounded, color: Color(0xFF0369A1), size: 20),
+              child: Icon(Icons.alt_route_rounded, color: context.mwInfoInk, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -1032,14 +1043,14 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                 children: [
                   Text(
                     isAr ? 'إرشادات القيادة ومسار السائق' : 'Driver Route & Pickups',
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF075985)),
+                    style: AppTypography.cardMeta(color: context.mwInfoInk),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     isAr
                         ? 'المسار الموصى به: ${_highwayName(true)}. نقطة التوقف المحددة لالتقاط الراكب بمساحة ركن سهلة وآمنة.'
                         : 'Recommended corridor: ${_highwayName(false)}. Clear pull-over bay for safe passenger boarding.',
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF0C4A6E)),
+                    style: AppTypography.tileCaption(color: context.mwTextSecondary),
                   ),
                 ],
               ),
@@ -1124,16 +1135,16 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   Container(
                     width: 2,
                     height: 10,
-                    color: const Color(0xFFE5E5EA),
+                    color: context.mwBorder,
                   ),
                 Container(
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: isHighlighted ? iconColor.withValues(alpha: 0.15) : const Color(0xFFF3F3F4),
+                    color: isHighlighted ? iconColor.withValues(alpha: 0.15) : context.mwCardAlt,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isHighlighted ? iconColor : const Color(0xFFCBD5E1),
+                      color: isHighlighted ? iconColor : context.mwBorder,
                       width: 1.5,
                     ),
                   ),
@@ -1145,7 +1156,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   Expanded(
                     child: Container(
                       width: 2,
-                      color: const Color(0xFFE5E5EA),
+                      color: context.mwBorder,
                     ),
                   ),
               ],
@@ -1171,22 +1182,18 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                           children: [
                             Text(
                               title,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: isHighlighted ? FontWeight.w800 : FontWeight.w600,
-                                color: isHighlighted ? AppColors.navy : const Color(0xFF334155),
-                              ),
+                              style: AppTypography.cardBody(color: isHighlighted ? context.mwText : context.mwTextSecondary),
                             ),
                             if (roleTag != null)
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                 decoration: BoxDecoration(
-                                  color: isHighlighted ? iconColor.withValues(alpha: 0.12) : const Color(0xFFF1F5F9),
+                                  color: isHighlighted ? iconColor.withValues(alpha: 0.14) : context.mwCardAlt,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   roleTag,
-                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: iconColor),
+                                  style: AppTypography.tileCaption(color: context.mwTextSecondary),
                                 ),
                               ),
                           ],
@@ -1195,31 +1202,27 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                       const SizedBox(width: 6),
                       Text(
                         time,
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+                        style: AppTypography.tileCaption(color: context.mwTextSecondary),
                       ),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(
                     location,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: isHighlighted ? AppColors.navy : const Color(0xFF475569),
-                    ),
+                    style: AppTypography.bodySmall(color: isHighlighted ? context.mwText : context.mwTextSecondary),
                   ),
                   if (note != null) ...[
                     const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
+                        color: context.mwCardAlt,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+                        border: Border.all(color: context.mwBorder, width: 0.8),
                       ),
                       child: Text(
                         note,
-                        style: const TextStyle(fontSize: 10, color: Color(0xFF64748B), height: 1.3),
+                        style: AppTypography.tileCaption(color: context.mwTextSecondary).copyWith(height: 1.3),
                       ),
                     ),
                   ],
@@ -1283,20 +1286,6 @@ class _AccurateRouteMapPainter extends CustomPainter {
     for (double y = 22; y < h; y += 36) {
       canvas.drawLine(Offset(0, y), Offset(w, y), gridPaint);
     }
-
-    // Lush Saudi urban greenery & park patches
-    final parkPaint = Paint()
-      ..color = isSatellite
-          ? AppColors.teal.withValues(alpha: 0.14)
-          : const Color(0xFFDDF0E2);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.10, h * 0.58, w * 0.14, h * 0.18), const Radius.circular(14)),
-      parkPaint,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(w * 0.46, h * 0.25), width: w * 0.12, height: h * 0.12),
-      parkPaint,
-    );
 
     // 2. Arabian Gulf / Red Sea Coastline Filled Polygon
     final gulfWater = Path()
@@ -1553,14 +1542,9 @@ class _AccurateRouteMapPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
-          color: (isOrigin || isDest)
+        style: AppTypography.tileCaption(color: (isOrigin || isDest)
               ? Colors.white
-              : (isDark ? Colors.white : AppColors.navy),
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
-          fontFamily: 'Cairo',
-        ),
+              : (isDark ? Colors.white : AppColors.navy)),
       ),
       textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
     )..layout();
@@ -1684,9 +1668,9 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
     final isAr = context.isArabic;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Column(
@@ -1694,16 +1678,16 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
           children: [
             Text(
               isAr ? 'الخريطة الكاملة للمسار' : 'Full Route Map',
-              style: AppTypography.title().copyWith(fontSize: 16),
+              style: AppTypography.cardTitle(color: context.mwText),
             ),
             Text(
-              '${widget.ride.fromCity} ↔ ${widget.ride.toCity}',
-              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              '${bidiIsolate(widget.ride.fromCity)} ↔ ${bidiIsolate(widget.ride.toCity)}',
+              style: AppTypography.tileCaption(color: context.mwTextSecondary),
             ),
           ],
         ),
         leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: AppColors.navy),
+          icon:  Icon(Icons.close_rounded, color: context.mwText),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
@@ -1712,7 +1696,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
               Icons.traffic_rounded,
               color: (_useLiveMap && _showTraffic)
                   ? AppColors.teal
-                  : AppColors.navy,
+                  : context.mwText,
             ),
             tooltip: _showTraffic
                 ? (isAr ? 'إخفاء الزحمة الحية' : 'Hide Live Traffic')
@@ -1725,7 +1709,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
           IconButton(
             icon: Icon(
               _useLiveMap ? Icons.timeline_rounded : Icons.map_rounded,
-              color: AppColors.navy,
+              color: context.mwText,
             ),
             tooltip: _useLiveMap
                 ? (isAr ? 'عرض المخطط التفاعلي' : 'View Schematic')
@@ -1738,7 +1722,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
               _rideMapStyleIcon(_stylePreset),
               color: _stylePreset != MashwarMapStylePreset.standard
                   ? AppColors.teal
-                  : AppColors.navy,
+                  : context.mwText,
             ),
             tooltip:
                 '${isAr ? 'طبقة الخريطة' : 'Map Layer'}: ${_rideMapStyleLabel(_stylePreset, isAr)}',
@@ -1749,7 +1733,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
           ),
           if (!_useLiveMap)
             IconButton(
-              icon: const Icon(Icons.center_focus_strong_rounded, color: AppColors.navy),
+              icon:  Icon(Icons.center_focus_strong_rounded, color: context.mwText),
               tooltip: isAr ? 'إعادة ضبط المنظور' : 'Recenter',
               onPressed: () => _transformController.value = Matrix4.identity(),
             ),
@@ -1781,11 +1765,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
                           child: Center(
                             child: Text(
                               isAr ? 'منظور الراكب' : 'Passenger View',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: _currentPerspective == RoutePerspective.passenger ? FontWeight.bold : FontWeight.normal,
-                                color: _currentPerspective == RoutePerspective.passenger ? AppColors.navy : AppColors.textSecondary,
-                              ),
+                              style: AppTypography.bodySmall(color: _currentPerspective == RoutePerspective.passenger ? context.mwText : context.mwTextSecondary),
                             ),
                           ),
                         ),
@@ -1803,11 +1783,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
                           child: Center(
                             child: Text(
                               isAr ? 'منظور السائق' : 'Driver View',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: _currentPerspective == RoutePerspective.driver ? FontWeight.bold : FontWeight.normal,
-                                color: _currentPerspective == RoutePerspective.driver ? AppColors.navy : AppColors.textSecondary,
-                              ),
+                              style: AppTypography.bodySmall(color: _currentPerspective == RoutePerspective.driver ? context.mwText : context.mwTextSecondary),
                             ),
                           ),
                         ),
@@ -1853,8 +1829,8 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
                                 painter: _AccurateRouteMapPainter(
                                   perspective: _currentPerspective,
                                   isSatellite: _isDarkSchematic,
-                                  fromCity: widget.ride.fromCity,
-                                  toCity: widget.ride.toCity,
+                                  fromCity: context.trCity(widget.ride.fromCity),
+                                  toCity: context.trCity(widget.ride.toCity),
                                   pickupPoint: widget.ride.pickupPoint,
                                   dropoffPoint: widget.ride.dropoffPoint,
                                   isAr: isAr,
@@ -1871,8 +1847,8 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
             // Bottom Floating Route Summary Card
             Container(
               padding: const EdgeInsets.all(AppDimens.space16),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: context.mwCard,
                 border: Border(top: BorderSide(color: Color(0xFFE5E5EA), width: 0.8)),
               ),
               child: Column(
@@ -1887,14 +1863,14 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
                           children: [
                             Text(
                               widget.highway,
-                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppColors.navy),
+                              style: AppTypography.cardMeta(color: context.mwText),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${widget.distance} · ${widget.duration}',
-                              style: const TextStyle(fontSize: 12, color: AppColors.teal, fontWeight: FontWeight.bold),
+                              '${bidiIsolate(widget.distance)} · ${bidiIsolate(widget.duration)}',
+                              style: AppTypography.label(color: AppColors.teal),
                             ),
                           ],
                         ),
@@ -1903,7 +1879,10 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
                       ElevatedButton.icon(
                         key: const ValueKey('ride_fullscreen_open_gmaps_btn'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.navy,
+                          backgroundColor:
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? AppColors.teal
+                                  : AppColors.navy,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

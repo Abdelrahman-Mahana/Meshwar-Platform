@@ -127,7 +127,7 @@ class _DriverEarningsCalculatorCardState
     return Container(
       key: const ValueKey('driver_earnings_calculator_card'),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppTheme.gulfCardRadius),
         border: Border.all(color: AppTheme.gulfBorder),
         boxShadow: [

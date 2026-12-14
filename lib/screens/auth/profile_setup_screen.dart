@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/mashwar_animations.dart';
@@ -329,9 +330,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         auth.user.fullName.trim().length >= 2;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -393,7 +394,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                       width: 38,
                                       height: 38,
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
+                                        color: context.mwCard,
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
                                           color: AppColors.teal
@@ -450,14 +451,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
                               Text(
                                 isAr ? 'ما اسمك؟' : "What's your name?",
-                                style: AppTypography.largeTitle(),
+                                style: AppTypography.largeTitle(color: context.mwText),
                               ),
                               const SizedBox(height: 6),
                               Text(
                                 isAr
                                     ? 'أدخل بياناتك كما تظهر في الهوية الوطنية أو الإقامة لتسهيل طلب الخدمات والمشاوير وتوثيق الضمان بين الطرفين.'
                                     : 'Enter your name as shown on your National ID or Iqama so service providers and requesters can verify you safely.',
-                                style: AppTypography.bodySecondary(),
+                                style: AppTypography.bodySecondary(color: context.mwText),
                               ),
 
                               if (_submitError != null) ...[
@@ -651,7 +652,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: context.mwCard,
                                   borderRadius: BorderRadius.circular(
                                     AppDimens.radiusField,
                                   ),
@@ -847,7 +848,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                                         ? 'اختياري · لمشاركة مسار رحلتك مع قريب أو زميل موثوق'
                                                         : 'Optional · Share live trip routes with a trusted contact',
                                                     style:
-                                                        AppTypography.bodySmall(),
+                                                        AppTypography.bodySmall(color: context.mwText),
                                                   ),
                                                 ],
                                               ),
@@ -933,8 +934,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     horizontal: AppDimens.space24,
                     vertical: 14,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: context.mwCard,
                     border: Border(
                       top: BorderSide(
                         color: AppColors.slateBorder,
@@ -1117,7 +1118,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           const SizedBox(height: 4),
           Text(
             helperText,
-            style: AppTypography.bodySmall(),
+            style: AppTypography.bodySmall(color: context.mwText),
           ),
         ],
       ],
@@ -1205,7 +1206,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           const SizedBox(height: 4),
           Text(
             helperText,
-            style: AppTypography.bodySmall(),
+            style: AppTypography.bodySmall(color: context.mwText),
           ),
         ],
       ],

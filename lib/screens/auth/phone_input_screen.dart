@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -108,9 +109,9 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
     final hasError = _errorText != null && _errorText!.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -192,14 +193,14 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
 
                   Text(
                     isAr ? 'أدخل رقم جوالك' : 'Enter your mobile number',
-                    style: AppTypography.largeTitle(),
+                    style: AppTypography.largeTitle(color: context.mwText),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     isAr
                         ? 'سنرسل لك رمز تحقق عبر رسالة SMS'
                         : 'We will send you a verification code via SMS',
-                    style: AppTypography.bodySecondary(),
+                    style: AppTypography.bodySecondary(color: context.mwText),
                   ),
                   const SizedBox(height: AppDimens.space20),
 
@@ -281,7 +282,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
       duration: const Duration(milliseconds: 150),
       constraints: const BoxConstraints(minHeight: 54),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusField),
         border: Border.all(
           color: borderColor,
@@ -314,8 +315,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
                   const SizedBox(width: 6),
                   Text(
                     '+966',
-                    style: AppTypography.body(color: AppColors.navy)
-                        .copyWith(fontWeight: FontWeight.w700, fontSize: 14),
+                    style: AppTypography.cardMeta(color: AppColors.navy),
                   ),
                 ],
               ),
@@ -336,11 +336,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
                 textInputAction: TextInputAction.done,
                 maxLength: 9,
                 onSubmitted: (_) => _handleSubmit(isAr),
-                style: AppTypography.body(color: AppColors.navy).copyWith(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                ),
+                style: AppTypography.cardPrice(color: AppColors.navy).copyWith(letterSpacing: 1.2),
                 decoration: InputDecoration(
                   counterText: '',
                   hintText: '55 234 5678',
@@ -483,7 +479,7 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
             isAr
                 ? 'رقم جوال سعودي (STC / Mobily / Zain) يبدأ بـ 5 (9 أرقام)'
                 : 'Saudi mobile (STC / Mobily / Zain) starting with 5 (9 digits)',
-            style: AppTypography.bodySmall(),
+            style: AppTypography.bodySmall(color: context.mwText),
           ),
         ),
       ],

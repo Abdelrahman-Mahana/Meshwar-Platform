@@ -10,6 +10,7 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_chip.dart';
 import '../../state/rides_provider.dart';
+import '../../../core/theme/app_theme.dart';
 
 class CancellationSheet extends StatefulWidget {
   const CancellationSheet({
@@ -66,8 +67,12 @@ class _CancellationSheetState extends State<CancellationSheet> {
     final resolvedReason = _selectedReason == _otherReasonAr
         ? _customReasonController.text.trim()
         : _selectedReason;
+    // Tag the reason so the history card can tell "the passenger withdrew"
+    // apart from "the driver refused". The chip text alone carries no
+    // machine-readable signal, so every self-cancellation used to be
+    // labelled as a decline in My Activity.
     Provider.of<RidesProvider?>(context, listen: false)
-        ?.cancelBooking(reason: resolvedReason);
+        ?.cancelBooking(reason: 'passenger_cancelled:$resolvedReason');
     setState(() {
       _customReasonError = null;
       _isCancelled = true;
@@ -83,8 +88,8 @@ class _CancellationSheetState extends State<CancellationSheet> {
 
     if (_isCancelled) {
       return Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: context.mwCard,
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppDimens.radiusBottomSheet),
           ),
@@ -112,7 +117,7 @@ class _CancellationSheetState extends State<CancellationSheet> {
               const SizedBox(height: 16),
               Text(
                 isAr ? 'تم إلغاء حجزك' : 'Booking Cancelled',
-                style: AppTypography.title(),
+                style: AppTypography.title(color: context.mwText),
               ),
               const SizedBox(height: 8),
               Text(
@@ -120,7 +125,7 @@ class _CancellationSheetState extends State<CancellationSheet> {
                     ? 'تم إشعار السائق بإلغاء مقعدك وإتاحته للمسافرين الآخرين'
                     : 'We notified the driver and released your seat',
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const SizedBox(height: 24),
               MashwarButton(
@@ -137,8 +142,8 @@ class _CancellationSheetState extends State<CancellationSheet> {
     }
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: context.mwCard,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimens.radiusBottomSheet),
         ),
@@ -175,7 +180,7 @@ class _CancellationSheetState extends State<CancellationSheet> {
                   isAr
                       ? 'الإلغاء مجاني طالما تم قبل الرحلة بوقت كافٍ'
                       : 'Free cancellation when done ahead of time',
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
                 const SizedBox(height: AppDimens.space16),
               ],
@@ -206,7 +211,7 @@ class _CancellationSheetState extends State<CancellationSheet> {
                 TextField(
                   key: const ValueKey('cancellation_custom_reason_input'),
                   controller: _customReasonController,
-                  style: AppTypography.body(),
+                  style: AppTypography.body(color: context.mwText),
                   onChanged: (_) {
                     if (_customReasonError != null) {
                       setState(() => _customReasonError = null);

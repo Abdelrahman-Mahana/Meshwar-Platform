@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -22,6 +23,7 @@ import '../../state/rides_provider.dart';
 import '../chat/chat_screen.dart';
 import 'parcel_dispute_screen.dart';
 import 'pickup_code_dialog.dart';
+import '../../core/localization/bidi_text.dart';
 
 class ParcelTrackingScreen extends StatefulWidget {
   const ParcelTrackingScreen({super.key, required this.parcel});
@@ -89,7 +91,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -137,10 +139,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                               isAr
                                   ? 'تم نسخ رابط التتبع للمستلم'
                                   : 'Recipient Tracking Link Copied',
-                              style: AppTypography.title().copyWith(
-                                fontSize: 16.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.title(color: context.mwText),
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -168,12 +167,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                       textDirection: TextDirection.ltr,
                       child: SelectableText(
                         shareUrl,
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(
-                          fontFamily: 'monospace',
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: AppTypography.label(color: AppColors.navy).copyWith(fontFamily: 'monospace'),
                       ),
                     ),
                   ),
@@ -312,7 +306,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -341,7 +335,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                           : (isAr
                               ? 'تأكيد التسليم للمستلم (كود التسليم)'
                               : 'Verify Delivery OTP'),
-                      style: AppTypography.title().copyWith(fontSize: 18),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -352,7 +346,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                           : (isAr
                               ? 'اطلب كود التسليم المكون من 4 أرقام من المستلم (${parcel.receiverName}) لتوثيق إتمام التسليم.'
                               : 'Ask the recipient (${parcel.receiverName}) for the 4-digit delivery OTP to complete delivery.'),
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 16),
                     Directionality(
@@ -370,8 +364,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         textAlign: TextAlign.center,
-                        style: AppTypography.largeTitle(color: AppColors.navy)
-                            .copyWith(letterSpacing: 10, fontSize: 24),
+                        style: AppTypography.largeTitle(color: AppColors.navy).copyWith(letterSpacing: 10),
                         decoration: InputDecoration(
                           counterText: '',
                           hintText: '• • • •',
@@ -399,8 +392,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                         ),
                         child: Text(
                           errorMsg!,
-                          style: AppTypography.label(color: AppColors.danger)
-                              .copyWith(fontWeight: FontWeight.w700),
+                          style: AppTypography.label(color: AppColors.danger),
                         ),
                       ),
                     ],
@@ -570,17 +562,14 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
         : null;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'تتبع الطرد وكود الأمان' : 'Parcel Tracking & OTP',
-          style: AppTypography.title().copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -665,10 +654,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                               children: [
                                 Text(
                                   context.trRoute(liveParcel.route),
-                                  style: AppTypography.title().copyWith(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: AppTypography.title(color: context.mwText),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
@@ -679,22 +665,12 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                           : (isAr
                                               ? 'طلب مفتوح على المسار · بانتظار مسافر متجه'
                                               : 'Open Route Request · Matching Traveler')),
-                                  style: AppTypography.bodySmall(
-                                    color: AppColors.textSecondary,
-                                  ).copyWith(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                                  style: AppTypography.bodySmall(color: AppColors.textSecondary),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${liveParcel.sizeLabel(isAr)} · ${liveParcel.weightKg} ${isAr ? "كجم" : "kg"} · ${liveParcel.fee} ${isAr ? "ر.س" : "SAR"}',
-                                  style: AppTypography.label(
-                                    color: AppColors.navy,
-                                  ).copyWith(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  '${bidiIsolate(liveParcel.sizeLabel(isAr))} · ${bidiIsolate(liveParcel.weightKg)} ${isAr ? "كجم" : "kg"} · ${bidiIsolate(liveParcel.fee)} ${isAr ? "ر.س" : "SAR"}',
+                                  style: AppTypography.label(color: AppColors.navy),
                                 ),
                               ],
                             ),
@@ -829,10 +805,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                     isAr
                                         ? 'بانتظار موافقة المسافر'
                                         : 'Waiting for Carrier Approval',
-                                    style: AppTypography.title().copyWith(
-                                      fontSize: 15.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    style: AppTypography.cardTitle(color: context.mwText),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
@@ -853,6 +826,10 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     ] else if (!isDisputed &&
                         currentStatus.index >=
                             ParcelStatusStep.accepted.index &&
+                        // Codes are single-use. Once the parcel is delivered
+                        // they are spent, and showing them again invites the
+                        // sender to read them out to somebody.
+                        currentStatus != ParcelStatusStep.delivered &&
                         (currentStatus == ParcelStatusStep.accepted ||
                             deliveryDigits != null)) ...[
                       MashwarSectionCard(
@@ -876,10 +853,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                         : 'Handover & Delivery OTP Codes',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.title().copyWith(
-                                      fontSize: 15.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    style: AppTypography.cardTitle(color: context.mwText),
                                   ),
                                 ),
                                 if (currentStatus == ParcelStatusStep.accepted)
@@ -895,9 +869,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                     },
                                     child: Text(
                                       isAr ? 'تكبير الكود' : 'Expand',
-                                      style: AppTypography.label(
-                                        color: AppColors.navy,
-                                      ).copyWith(fontWeight: FontWeight.w700),
+                                      style: AppTypography.label(color: AppColors.navy),
                                     ),
                                   ),
                               ],
@@ -943,7 +915,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                   key: const ValueKey('parcel_scan_qr_btn'),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.navy,
-                                    backgroundColor: Colors.white,
+                                    backgroundColor: context.mwCard,
                                     side: const BorderSide(
                                       color: AppColors.slateBorder,
                                       width: 1.0,
@@ -1000,9 +972,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                   ),
                                   label: Text(
                                     isAr ? 'مسح QR للتحقق' : 'Scan QR',
-                                    style: AppTypography.label(
-                                      color: AppColors.navy,
-                                    ).copyWith(fontWeight: FontWeight.w700),
+                                    style: AppTypography.label(color: AppColors.navy),
                                   ),
                                 ),
                                 OutlinedButton.icon(
@@ -1010,7 +980,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                       'parcel_handover_contingency_btn'),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.navy,
-                                    backgroundColor: Colors.white,
+                                    backgroundColor: context.mwCard,
                                     side: const BorderSide(
                                       color: AppColors.slateBorder,
                                       width: 1.0,
@@ -1058,9 +1028,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                     isAr
                                         ? 'البطارية فصلت أو الكاميرا معطّلة؟ حلول بديلة'
                                         : 'Dead battery / broken camera? Fallbacks',
-                                    style: AppTypography.label(
-                                      color: AppColors.navy,
-                                    ).copyWith(fontWeight: FontWeight.w700),
+                                    style: AppTypography.label(color: AppColors.navy),
                                   ),
                                 ),
                               ],
@@ -1080,10 +1048,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                         children: [
                           Text(
                             isAr ? 'مراحل تتبع الشحنة' : 'Shipment Progress',
-                            style: AppTypography.title().copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.title(color: context.mwText),
                           ),
                           const SizedBox(height: 12),
                           _buildTimelineStep(
@@ -1181,8 +1146,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                 isAr
                     ? 'تم التحقق من كود التسليم وإكمال توصيل هذا الطرد بنجاح.'
                     : 'Delivery OTP verified and parcel delivery completed.',
-                style: AppTypography.body(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.body(color: AppColors.navy),
               ),
             ),
           ],
@@ -1210,10 +1174,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                   isAr
                       ? 'إجراءات المسافر الناقل (توثيق OTP)'
                       : 'Carrier Actions & OTP Verification',
-                  style: AppTypography.title().copyWith(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.cardTitle(color: context.mwText),
                 ),
               ),
             ],
@@ -1318,7 +1279,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     key: const ValueKey('carrier_decline_parcel_btn'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.danger,
-                      backgroundColor: Colors.white,
+                      backgroundColor: context.mwCard,
                       side: const BorderSide(color: AppColors.danger),
                       minimumSize: const Size(0, AppDimens.secondaryButtonHeight),
                       shape: RoundedRectangleBorder(
@@ -1371,8 +1332,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     icon: const Icon(Icons.close_rounded, size: 18),
                     label: Text(
                       isAr ? 'رفض الطلب' : 'Decline Request',
-                      style: AppTypography.button(color: AppColors.danger)
-                          .copyWith(fontSize: 13.5),
+                      style: AppTypography.cardBody(color: AppColors.danger),
                     ),
                   ),
                 ),
@@ -1434,8 +1394,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
         Text(
           label,
           textAlign: TextAlign.center,
-          style: AppTypography.label(color: AppColors.textSecondary)
-              .copyWith(fontSize: 11.5),
+          style: AppTypography.tileCaption(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 10),
         Directionality(
@@ -1469,8 +1428,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                       alignment: Alignment.center,
                       child: Text(
                         digit,
-                        style: AppTypography.title(color: Colors.white)
-                            .copyWith(fontSize: 19),
+                        style: AppTypography.largeTitle(color: Colors.white),
                       ),
                     );
                   }),
@@ -1493,7 +1451,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     icon: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -1741,7 +1699,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
             padding: const EdgeInsets.only(top: 2),
             child: Text(
               label,
-              style: AppTypography.body().copyWith(
+              style: AppTypography.body(color: context.mwText).copyWith(
                 fontWeight: isDone ? FontWeight.w700 : FontWeight.w500,
                 color: isDone ? AppColors.navy : AppColors.textSecondary,
               ),
@@ -1759,9 +1717,9 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
   }) {
     final cleanReason = declineReason?.trim() ?? '';
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1792,7 +1750,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     : (isAr
                         ? 'تعذّر قبول الطرد من هذا المسافر'
                         : 'Traveler could not take parcel'),
-                style: AppTypography.largeTitle(),
+                style: AppTypography.largeTitle(color: context.mwText),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -1807,7 +1765,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                             ? 'يمكنك اختيار مسافر آخر على نفس المسار بضغطة واحدة.'
                             : 'You can pick another traveler heading along the same route.')),
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const Spacer(flex: 4),
               MashwarButton(
@@ -1827,9 +1785,9 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
   Widget _buildExpiredView(bool isAr, {required bool isCarrier}) {
     return Scaffold(
       key: const ValueKey('parcel_expired_view'),
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1854,7 +1812,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               const SizedBox(height: 16),
               Text(
                 isAr ? 'انتهى موعد طلب الطرد' : 'Parcel Request Expired',
-                style: AppTypography.largeTitle(),
+                style: AppTypography.largeTitle(color: context.mwText),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -1867,7 +1825,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                         ? 'انتهى موعد هذا الطلب دون تأكيد ناقل. يمكنك إرسال طلب جديد على مسار نشط.'
                         : 'This request expired before carrier confirmation. You can create a new parcel request.'),
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const Spacer(flex: 4),
               MashwarButton(
@@ -1884,9 +1842,9 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
 
   Widget _buildCancelledView(bool isAr, {bool isCarrier = false}) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1911,7 +1869,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               const SizedBox(height: 16),
               Text(
                 isAr ? 'تم إلغاء طلب الشحن' : 'Shipping Request Cancelled',
-                style: AppTypography.largeTitle(),
+                style: AppTypography.largeTitle(color: context.mwText),
               ),
               const SizedBox(height: 8),
               Text(
@@ -1923,7 +1881,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                         ? 'ألغيت طلب الشحن بنجاح ولم يتم احتساب أي رسوم.'
                         : 'You cancelled the parcel request with zero charges.'),
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const Spacer(flex: 4),
               MashwarButton(
@@ -1955,7 +1913,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
     return Container(
       padding: const EdgeInsets.all(AppDimens.space16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1975,10 +1933,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                   isAr
                       ? 'مشاركة التتبع المباشر مع المستلم'
                       : 'Live Tracking for Recipient',
-                  style: AppTypography.title().copyWith(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.cardTitle(color: context.mwText),
                 ),
               ),
               Container(
@@ -1989,12 +1944,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                 ),
                 child: Text(
                   isAr ? 'رابط مباشر' : 'Web Link',
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.navy,
-                    fontFamily: 'Cairo',
-                  ),
+                  style: AppTypography.tileCaption(color: AppColors.navy),
                 ),
               ),
             ],
@@ -2004,12 +1954,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
             isAr
                 ? 'شارك رابط التتبع مع المستلم لمتابعة حالة الطرد وموعد الوصول لحظياً.'
                 : 'Share a live tracking link with the recipient to follow real-time ETA.',
-            style: AppTypography.bodySmall(color: AppColors.textSecondary)
-                .copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              height: 1.4,
-            ),
+            style: AppTypography.bodySmall(color: AppColors.textSecondary).copyWith(height: 1.4),
           ),
           if (showSenderShareLinkButton) ...[
             const SizedBox(height: 12),
@@ -2062,7 +2007,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.navy,
-                backgroundColor: Colors.white,
+                backgroundColor: context.mwCard,
                 side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 shape: RoundedRectangleBorder(
@@ -2078,12 +2023,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                 isAr
                     ? 'إرسال رابط التتبع عبر واتساب'
                     : 'Send Tracking Link via WhatsApp',
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.navy,
-                  fontFamily: 'Cairo',
-                ),
+                style: AppTypography.label(color: AppColors.navy),
               ),
               onPressed: () => _shareRecipientTrackingLink(
                 context,

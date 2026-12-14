@@ -10,6 +10,7 @@ import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_onboarding_shell.dart';
 import '../../state/settings_provider.dart';
 import '../main_nav_shell.dart';
+import '../../core/theme/app_theme.dart';
 
 class NotificationPermissionScreen extends StatelessWidget {
   const NotificationPermissionScreen({super.key});
@@ -184,7 +185,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                                     ? 'لا تفوّت أي تحديث'
                                     : "Don't miss any update",
                                 textAlign: TextAlign.center,
-                                style: AppTypography.largeTitle().copyWith(
+                                style: AppTypography.largeTitle(color: context.mwText).copyWith(
                                   fontSize: 24,
                                 ),
                               ),
@@ -194,7 +195,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                                     ? 'سنبلغك فوراً بقبول حجوزاتك، عروض تنفيذ طلباتك، اعتماد الفواتير، وأكواد التسليم الآمنة بدون رسائل ترويجية مزعجة.'
                                     : 'Receive timely updates for booking confirmations, offers, receipts & secure handover codes — zero promotional spam.',
                                 textAlign: TextAlign.center,
-                                style: AppTypography.bodySecondary(),
+                                style: AppTypography.bodySecondary(color: context.mwText),
                               ),
                             ],
                           ),

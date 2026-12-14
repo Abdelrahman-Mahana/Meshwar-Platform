@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -250,7 +251,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -268,9 +269,9 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
     final activeError = _validationError ?? auth.localizedError(isArabic: isAr);
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         toolbarHeight: 48,
         surfaceTintColor: Colors.transparent,
@@ -302,7 +303,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: AppColors.slateBorder,
@@ -346,7 +347,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           : (isAr
                               ? 'تسجيل الدخول بالبريد الإلكتروني'
                               : 'Sign In with Email'),
-                      style: AppTypography.largeTitle().copyWith(fontSize: 22),
+                      style: AppTypography.largeTitle(color: context.mwText),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -357,7 +358,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           : (isAr
                               ? 'أدخل بريدك الإلكتروني وكلمة المرور للوصول إلى رحلاتك وطرودك وطلباتك.'
                               : 'Enter your email address and password to access your trips, parcels, and requests.'),
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 16),
 
@@ -398,11 +399,9 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                                 child: Center(
                                   child: Text(
                                     isAr ? 'تسجيل الدخول' : 'Sign In',
-                                    style: AppTypography.label(
-                                      color: !_isRegister
+                                    style: AppTypography.cardBody(color: !_isRegister
                                           ? Colors.white
-                                          : AppColors.textSecondary,
-                                    ).copyWith(fontSize: 13),
+                                          : AppColors.textSecondary),
                                   ),
                                 ),
                               ),
@@ -431,11 +430,9 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                                 child: Center(
                                   child: Text(
                                     isAr ? 'إنشاء حساب' : 'Create Account',
-                                    style: AppTypography.label(
-                                      color: _isRegister
+                                    style: AppTypography.cardBody(color: _isRegister
                                           ? Colors.white
-                                          : AppColors.textSecondary,
-                                    ).copyWith(fontSize: 13),
+                                          : AppColors.textSecondary),
                                   ),
                                 ),
                               ),
@@ -530,7 +527,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         inputFormatters: [
                           LengthLimitingTextInputFormatter(120),
                         ],
-                        style: AppTypography.body(),
+                        style: AppTypography.body(color: context.mwText),
                         decoration: _buildFieldDecoration(
                           hintText: isAr ? 'م. فهد العتيبي' : 'Fahad Al-Otaibi',
                           prefixIcon: Icons.person_outline_rounded,
@@ -559,7 +556,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           inputFormatters: [
                             LengthLimitingTextInputFormatter(20),
                           ],
-                          style: AppTypography.body(),
+                          style: AppTypography.body(color: context.mwText),
                           decoration: _buildFieldDecoration(
                             hintText: '55 234 5678',
                             prefixIcon: Icons.phone_iphone_rounded,
@@ -588,7 +585,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         inputFormatters: [
                           LengthLimitingTextInputFormatter(100),
                         ],
-                        style: AppTypography.body(),
+                        style: AppTypography.body(color: context.mwText),
                         decoration: _buildFieldDecoration(
                           hintText: 'name@mashwar.sa',
                           prefixIcon: Icons.mail_outline_rounded,
@@ -621,7 +618,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         onSubmitted: !_isRegister
                             ? (_) => _handleSubmit(context, isAr)
                             : null,
-                        style: AppTypography.body(),
+                        style: AppTypography.body(color: context.mwText),
                         decoration: _buildFieldDecoration(
                           hintText: '••••••••',
                           prefixIcon: Icons.lock_outline_rounded,
@@ -663,7 +660,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           ],
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) => _handleSubmit(context, isAr),
-                          style: AppTypography.body(),
+                          style: AppTypography.body(color: context.mwText),
                           decoration: _buildFieldDecoration(
                             hintText: '••••••••',
                             prefixIcon: Icons.lock_reset_rounded,
@@ -764,7 +761,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                             ? 'ملاحظة: تسجيل الدخول عبر رسائل SMS معطّل حالياً لحين ربط مزود رسائل معتمد.'
                             : 'Note: SMS OTP login is disabled until an SMS provider is configured.',
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySmall(),
+                        style: AppTypography.bodySmall(color: context.mwText),
                       ),
                   ],
                 ),
@@ -905,8 +902,7 @@ class _ForgotPasswordBottomSheetState
                   Expanded(
                     child: Text(
                       isAr ? 'استعادة كلمة المرور' : 'Reset Password',
-                      style: AppTypography.title(color: AppColors.navy)
-                          .copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+                      style: AppTypography.title(color: AppColors.navy),
                     ),
                   ),
                   IconButton(
@@ -963,7 +959,7 @@ class _ForgotPasswordBottomSheetState
                   isAr
                       ? 'أدخل بريدك الإلكتروني وسنرسل لك رابطاً فورياً لإعادة تعيين كلمة المرور.'
                       : 'Enter your email address and we will send you a password reset link.',
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
                 const SizedBox(height: 14),
 
@@ -1017,7 +1013,7 @@ class _ForgotPasswordBottomSheetState
                     inputFormatters: [
                       LengthLimitingTextInputFormatter(100),
                     ],
-                    style: AppTypography.body(),
+                    style: AppTypography.body(color: context.mwText),
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: Colors.white,

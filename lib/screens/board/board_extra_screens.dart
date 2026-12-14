@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -23,6 +24,7 @@ import '../escrow/service_escrow_screen.dart';
 import '../safety/safety_screens.dart';
 import 'make_offer_sheet.dart';
 import 'post_ad_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 Future<void> _openBoardRouteInGoogleMaps(
   BuildContext context, {
@@ -141,9 +143,9 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
     final completedAds = boardProvider.myAds.where(isMyAdDone).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -156,7 +158,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
         ),
         title: Text(
           isAr ? 'إعلاناتي وعروضي' : 'My Ads & Offers',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           IconButton(
@@ -185,7 +187,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -295,7 +297,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
             const SizedBox(height: 12),
             Text(
               isAr ? 'لا توجد إعلانات نشطة حالياً' : 'No active ads right now',
-              style: AppTypography.bodySecondary(),
+              style: AppTypography.bodySecondary(color: context.mwText),
             ),
             const SizedBox(height: 16),
             MashwarButton(
@@ -436,7 +438,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
               isAr
                   ? 'لم تقدّم أي عروض بعد على إعلانات اللوحة'
                   : 'You have not sent any offers yet',
-              style: AppTypography.bodySecondary(),
+              style: AppTypography.bodySecondary(color: context.mwText),
               textAlign: TextAlign.center,
             ),
           ],
@@ -514,7 +516,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
           child: Container(
             padding: const EdgeInsets.all(AppDimens.space16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.mwCard,
               borderRadius: BorderRadius.circular(AppDimens.radiusCard),
               border: Border.all(
                 color: (isCompletedDeal || isMatchedDeal)
@@ -582,8 +584,8 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${ad.timeText} · ${ad.description}',
-                  style: AppTypography.bodySecondary(),
+                  '${bidiIsolate(ad.timeText)} · ${bidiIsolate(ad.description)}',
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
                 const Divider(height: 20, color: AppColors.slateBorder),
                 Wrap(
@@ -778,7 +780,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
       return Center(
         child: Text(
           isAr ? 'لا توجد إعلانات منتهية' : 'No completed ads',
-          style: AppTypography.bodySecondary(),
+          style: AppTypography.bodySecondary(color: context.mwText),
         ),
       );
     }
@@ -949,7 +951,7 @@ class _MyBoardAdsScreenState extends State<MyBoardAdsScreen> {
                   compact: true,
                 ),
                 const SizedBox(height: 8),
-                Text(details, style: AppTypography.bodySecondary()),
+                Text(details, style: AppTypography.bodySecondary(color: context.mwText)),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1072,7 +1074,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -1086,7 +1088,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
           children: [
             Text(
               isAr ? 'اعتماد عرض $driverName؟' : 'Accept offer from $driverName?',
-              style: AppTypography.title(),
+              style: AppTypography.title(color: context.mwText),
             ),
             const SizedBox(height: 12),
             Row(
@@ -1094,10 +1096,10 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
               children: [
                 Text(
                   isAr ? 'السعر المتفق عليه' : 'Agreed Price',
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
                 Text(
-                  '$price ${isAr ? "ر.س" : "SAR"}',
+                  '${bidiIsolate(price)} ${isAr ? "ر.س" : "SAR"}',
                   style: AppTypography.title(color: AppColors.navy),
                 ),
               ],
@@ -1108,7 +1110,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
               children: [
                 Text(
                   isAr ? 'الموعد' : 'Schedule',
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
                 Text(
                   time,
@@ -1133,7 +1135,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                     : (isAr
                         ? 'سيتم إغلاق باقي العروض وفتح المحادثة المباشرة مع $driverName.'
                         : 'Other offers will close and direct chat with $driverName will remain active.'),
-                style: AppTypography.bodySmall(),
+                style: AppTypography.bodySmall(color: context.mwText),
               ),
             ),
             const SizedBox(height: 16),
@@ -1260,7 +1262,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
 
     if (_accepted) {
       return Scaffold(
-        backgroundColor: AppColors.slateBg,
+        backgroundColor: context.mwPage,
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
@@ -1269,7 +1271,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(color: AppColors.slateBorder),
                 ),
@@ -1306,7 +1308,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                         isAr
                             ? 'اتفقت مع $_selectedDriverName'
                             : 'Agreed with $_selectedDriverName',
-                        style: AppTypography.largeTitle(),
+                        style: AppTypography.largeTitle(color: context.mwText),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 6),
@@ -1319,7 +1321,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                 ? 'المسار: $routeText'
                                 : 'Route: $routeText'),
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySecondary(),
+                        style: AppTypography.bodySecondary(color: context.mwText),
                       ),
                       const SizedBox(height: 24),
                       if (!isCompleted &&
@@ -1487,9 +1489,9 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
     final headerTo = headerParts.length > 1 ? headerParts.last : routeText;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1502,7 +1504,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
         ),
         title: Text(
           isAr ? 'العروض على طلبك' : 'Offers on your Request',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           if (liveAd != null && isAuthor && !isCompleted && !isCancelled)
@@ -1565,7 +1567,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(
                           AppDimens.radiusCard,
                         ),
@@ -1733,7 +1735,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                   ),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.navy,
-                                    backgroundColor: Colors.white,
+                                    backgroundColor: context.mwCard,
                                     side: const BorderSide(
                                       color: AppColors.slateBorder,
                                     ),
@@ -1876,7 +1878,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                       child: Container(
                                         padding: const EdgeInsets.all(24),
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
+                                          color: context.mwCard,
                                           borderRadius: BorderRadius.circular(
                                             AppDimens.radiusCard,
                                           ),
@@ -1898,7 +1900,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                                   ? 'لا توجد عروض واردة بعد'
                                                   : 'No offers received yet',
                                               textAlign: TextAlign.center,
-                                              style: AppTypography.title()
+                                              style: AppTypography.title(color: context.mwText)
                                                   .copyWith(fontSize: 16),
                                             ),
                                             const SizedBox(height: 6),
@@ -1908,7 +1910,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                                                   : 'Offers from verified travelers and providers on this corridor will appear here automatically.',
                                               textAlign: TextAlign.center,
                                               style:
-                                                  AppTypography.bodySecondary(),
+                                                  AppTypography.bodySecondary(color: context.mwText),
                                             ),
                                             const SizedBox(height: 16),
                                             MashwarButton(
@@ -2087,7 +2089,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
           border: Border.all(
             color: status == 'accepted'
@@ -2121,7 +2123,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                         style: AppTypography.body(color: AppColors.navy)
                             .copyWith(fontWeight: FontWeight.w700),
                       ),
-                      Text(stats, style: AppTypography.bodySecondary()),
+                      Text(stats, style: AppTypography.bodySecondary(color: context.mwText)),
                       Text(
                         time,
                         style: AppTypography.bodySmall(color: AppColors.navy),
@@ -2131,7 +2133,7 @@ class _BoardAdOffersScreenState extends State<BoardAdOffersScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '$price ${isAr ? "ر.س" : "SAR"}',
+                  '${bidiIsolate(price)} ${isAr ? "ر.س" : "SAR"}',
                   style: AppTypography.title(color: AppColors.navy),
                 ),
               ],
@@ -2397,7 +2399,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
               ? '${targetRide.departureDate} · ${targetRide.departureTime}'
               : (isAr ? 'الجمعة 9:00 ص' : 'Fri 9:00 AM'));
       return Scaffold(
-        backgroundColor: AppColors.slateBg,
+        backgroundColor: context.mwPage,
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
@@ -2406,7 +2408,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(color: AppColors.slateBorder),
                 ),
@@ -2422,7 +2424,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
                       const SizedBox(height: 16),
                       Text(
                         isAr ? 'تم تحديث موعد الرحلة' : 'Schedule Updated',
-                        style: AppTypography.largeTitle(),
+                        style: AppTypography.largeTitle(color: context.mwText),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -2434,7 +2436,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
                                 ? 'تم تأكيد استمرار حجزك على الموعد الجديد ($scheduleText).'
                                 : 'Your booking is confirmed for the updated schedule ($scheduleText).'),
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySecondary(),
+                        style: AppTypography.bodySecondary(color: context.mwText),
                       ),
                       const SizedBox(height: 24),
                       MashwarButton(
@@ -2455,7 +2457,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
 
     if (_state == 2) {
       return Scaffold(
-        backgroundColor: AppColors.slateBg,
+        backgroundColor: context.mwPage,
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
@@ -2464,7 +2466,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(color: AppColors.slateBorder),
                 ),
@@ -2480,7 +2482,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
                       const SizedBox(height: 16),
                       Text(
                         isAr ? 'تم إلغاء حجزك' : 'Booking Cancelled',
-                        style: AppTypography.largeTitle(),
+                        style: AppTypography.largeTitle(color: context.mwText),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -2488,7 +2490,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
                             ? 'لا يوجد أي أثر على معدل إلغائك لأن السائق هو من عدّل الموعد.'
                             : 'Zero impact on cancellation rate because driver rescheduled.',
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySecondary(),
+                        style: AppTypography.bodySecondary(color: context.mwText),
                       ),
                       const SizedBox(height: 24),
                       MashwarButton(
@@ -2506,9 +2508,9 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -2523,7 +2525,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
           isDriverOwner
               ? (isAr ? 'تعديل موعد الرحلة' : 'Reschedule Ride')
               : (isAr ? 'تغيير موعد الرحلة' : 'Ride Rescheduled'),
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -2612,7 +2614,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                 border: Border.all(color: AppColors.slateBorder),
               ),
@@ -2633,7 +2635,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
               key: const ValueKey('driver_reschedule_picker_card'),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                 border: Border.all(color: AppColors.teal.withValues(alpha: 0.35)),
               ),
@@ -2642,7 +2644,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
                 children: [
                   Text(
                     isAr ? 'اختر الموعد الجديد للانطلاق' : 'Pick New Departure Schedule',
-                    style: AppTypography.title().copyWith(fontSize: 16),
+                    style: AppTypography.title(color: context.mwText).copyWith(fontSize: 16),
                   ),
                   const SizedBox(height: 12),
                   InkWell(
@@ -2806,7 +2808,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                 border: Border.all(color: AppColors.slateBorder),
               ),
@@ -2868,7 +2870,7 @@ class _RescheduleRideScreenState extends State<RescheduleRideScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: AppTypography.bodySecondary()),
+        Text(label, style: AppTypography.bodySecondary(color: context.mwText)),
         Flexible(
           child: Text(
             value,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/mashwar_animations.dart';
@@ -11,6 +12,7 @@ import '../../state/auth_provider.dart';
 import '../../state/chat_provider.dart';
 import '../../state/settings_provider.dart';
 import 'chat_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// Real-time cross-account Messages / Conversations Inbox backed by [ChatProvider].
 class MessagesInboxScreen extends StatefulWidget {
@@ -83,9 +85,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         isAr ? 'ابدأ المحادثة...' : 'Start conversation...',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTypography.bodySecondary(
-          color: AppColors.textSecondary,
-        ).copyWith(fontSize: 13),
+        style: AppTypography.cardBody(color: context.mwText),
       );
     }
 
@@ -120,10 +120,9 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
               displayLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.bodySecondary(
+              style: AppTypography.cardBody(
                 color: isUnread ? AppColors.navy : AppColors.textSecondary,
               ).copyWith(
-                fontSize: 13,
                 fontWeight: isUnread ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
@@ -136,10 +135,9 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
       raw,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: AppTypography.bodySecondary(
+      style: AppTypography.cardBody(
         color: isUnread ? AppColors.navy : AppColors.textSecondary,
       ).copyWith(
-        fontSize: 13,
         fontWeight: isUnread ? FontWeight.w600 : FontWeight.w400,
       ),
     );
@@ -159,20 +157,16 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? _accentTeal : Colors.white,
+          color: selected ? _accentTeal : context.mwCard,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? _accentTeal : _cardBorder,
+            color: selected ? _accentTeal : context.mwBorder,
           ),
         ),
         child: Text(
           label,
           style: AppTypography.label(
-            color: selected ? Colors.white : AppColors.navy,
-          ).copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
+              color: selected ? Colors.white : context.mwText),
         ),
       ),
     );
@@ -208,24 +202,24 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
     }).toList(growable: false);
 
     return Scaffold(
-      backgroundColor: _canvasBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: _cardBorder),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: context.mwBorder),
         ),
         automaticallyImplyLeading: !widget.embeddedInTab,
         leading: widget.embeddedInTab
             ? null
             : IconButton(
                 tooltip: isAr ? 'رجوع' : 'Back',
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: AppColors.navy,
+                  color: context.mwText,
                 ),
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -237,10 +231,9 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                 isAr ? 'المحادثات' : 'Messages',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(
+                style: AppTypography.title(color: context.mwText).copyWith(
                   fontSize: 18.5,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
                 ),
               ),
             ),
@@ -268,7 +261,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
           IconButton(
             key: const ValueKey('messages_inbox_refresh_btn'),
             tooltip: isAr ? 'تحديث' : 'Refresh',
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.navy),
+            icon: Icon(Icons.refresh_rounded, color: context.mwTextSecondary),
             onPressed: () => chat?.refresh(),
           ),
         ],
@@ -301,16 +294,16 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                               children: [
                                 Container(
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
+                                    color: context.mwCard,
                                     borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: _cardBorder),
+                                    border: Border.all(color: context.mwBorder),
                                   ),
                                   child: TextField(
                                     key: const ValueKey('inbox_search_input'),
                                     controller: _searchController,
                                     onChanged: (val) =>
                                         setState(() => _searchQuery = val),
-                                    style: AppTypography.body().copyWith(
+                                    style: AppTypography.body(color: context.mwText).copyWith(
                                       fontSize: 13.5,
                                       color: AppColors.navy,
                                     ),
@@ -318,8 +311,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                       hintText: isAr
                                           ? 'ابحث بالاسم أو المسار أو الرسالة...'
                                           : 'Search by name, route, or message...',
-                                      hintStyle: AppTypography.bodySecondary()
-                                          .copyWith(fontSize: 13),
+                                      hintStyle: AppTypography.cardBody(color: context.mwText),
                                       prefixIcon: const Icon(
                                         Icons.search_rounded,
                                         color: AppColors.textSecondary,
@@ -405,11 +397,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                                 : (isAr
                                                     ? 'لا توجد نتائج مطابقة للبحث'
                                                     : 'No matching conversations'),
-                                            style: AppTypography.body(
-                                              color: AppColors.navy,
-                                            ).copyWith(
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                            style: AppTypography.body(color: AppColors.navy),
                                           ),
                                         ],
                                       ),
@@ -450,7 +438,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                           key: ValueKey(
                                             'inbox_thread_${conv.id}',
                                           ),
-                                          backgroundColor: Colors.white,
+                                          backgroundColor: context.mwCard,
                                           borderColor: isUnread
                                               ? _accentTeal.withValues(
                                                   alpha: 0.42,
@@ -583,17 +571,13 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                                         .isNotEmpty) ...[
                                                       const SizedBox(height: 2),
                                                       Text(
-                                                        '$contextLabel · ${conv.tripRoute}',
+                                                        '${bidiIsolate(contextLabel)} · ${bidiIsolate(conv.tripRoute)}',
                                                         maxLines: 1,
                                                         overflow: TextOverflow
                                                             .ellipsis,
                                                         style:
                                                             AppTypography.label(
                                                           color: _accentTeal,
-                                                        ).copyWith(
-                                                          fontSize: 11.5,
-                                                          fontWeight:
-                                                              FontWeight.w600,
                                                         ),
                                                       ),
                                                     ],
@@ -673,7 +657,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: _cardBorder),
           ),
@@ -684,12 +668,12 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: _tealTint,
+                  color: context.statusFill(AppColors.teal),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.chat_bubble_outline_rounded,
-                  color: _accentTeal,
+                  color: context.mwTealInk,
                   size: 28,
                 ),
               ),
@@ -697,19 +681,21 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
               Text(
                 isAr ? 'لا توجد محادثات بعد' : 'No conversations yet',
                 textAlign: TextAlign.center,
-                style: AppTypography.title().copyWith(
+                style: AppTypography.title(color: context.mwText).copyWith(
                   fontSize: 16.5,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
+                  color: context.mwText,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 isAr
-                    ? 'ستظهر هنا رسائلك المباشرة مع السائقين وأصحاب الطلبات والمزودين بشكل فوري.'
-                    : 'Your direct chats with travelers, requesters, and providers appear here in real time.',
+                    ? 'تُفتح المحادثة هنا بعد تأكيد مقعد أو الاتفاق على مهمة.'
+                    : 'A chat opens here once a seat or a job is agreed.',
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary().copyWith(
+                style: AppTypography.bodySecondary(
+                  color: context.mwTextSecondary,
+                ).copyWith(
                   fontSize: 13,
                   height: 1.5,
                 ),

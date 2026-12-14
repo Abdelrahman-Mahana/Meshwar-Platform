@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -239,9 +240,9 @@ class BookingConfirmationScreen extends StatelessWidget {
     final qrPayload = 'MASHWAR|RIDE|${ride.id}|$otpCode';
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
@@ -250,7 +251,7 @@ class BookingConfirmationScreen extends StatelessWidget {
         ),
         title: Text(
           isAr ? 'تأكيد الحجز وبطاقة الصعود' : 'Booking Confirmation',
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
         ),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded, color: AppColors.navy),
@@ -292,7 +293,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                     Text(
                       isAr ? 'تم تأكيد حجزك' : 'Booking Confirmed',
                       textAlign: TextAlign.center,
-                      style: AppTypography.largeTitle(),
+                      style: AppTypography.largeTitle(color: context.mwText),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -300,7 +301,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                           ? 'مقعدك محجوز — اعرض رمز QR أو كود OTP عند الالتقاء'
                           : 'Your seat is reserved — present QR or OTP at pickup',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space20),
 
@@ -332,7 +333,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius:
                             BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(
@@ -361,13 +362,13 @@ class BookingConfirmationScreen extends StatelessWidget {
                                   children: [
                                     Text(
                                       ride.driverName,
-                                      style: AppTypography.body().copyWith(
+                                      style: AppTypography.body(color: context.mwText).copyWith(
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                     Text(
                                       ride.driverCar,
-                                      style: AppTypography.bodySmall(),
+                                      style: AppTypography.bodySmall(color: context.mwText),
                                     ),
                                   ],
                                 ),
@@ -572,9 +573,9 @@ class BookingConfirmationScreen extends StatelessWidget {
         isDeclined ? AppColors.dangerBg : AppColors.goldSurface;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
@@ -585,7 +586,7 @@ class BookingConfirmationScreen extends StatelessWidget {
           isDeclined
               ? (isAr ? 'طلب الحجز مرفوض' : 'Booking Declined')
               : (isAr ? 'بانتظار موافقة الكابتن' : 'Awaiting Driver Approval'),
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
         ),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded, color: AppColors.navy),
@@ -603,7 +604,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                 key: const ValueKey('booking_confirmation_approval_gate_card'),
                 padding: const EdgeInsets.all(AppDimens.space20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(
                     color: isDeclined ? AppColors.danger : AppColors.slateBorder,
@@ -640,7 +641,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                               ? 'طلبك بانتظار موافقة الكابتن'
                               : 'Waiting for Driver Approval'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.largeTitle().copyWith(fontSize: 20),
+                      style: AppTypography.largeTitle(color: context.mwText).copyWith(fontSize: 20),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -652,7 +653,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                               ? 'يظهر رمز الصعود QR وكود OTP والتتبع المباشر تلقائياً فور موافقة الكابتن على طلبك.'
                               : 'Your boarding QR code, 4-digit OTP, and live trip tracking will unlock automatically once the driver approves your request.'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space16),
                     _buildRow(

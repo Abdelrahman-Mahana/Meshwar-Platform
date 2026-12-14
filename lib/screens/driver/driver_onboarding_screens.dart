@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -33,9 +34,9 @@ class DriverOnboardingScreen extends StatelessWidget {
     final isAr = settings?.isArabic ?? context.isArabic;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -105,7 +106,7 @@ class DriverOnboardingScreen extends StatelessWidget {
                                   ? 'اربح من طريقك ومقاعدك وخدماتك اليومية'
                                   : 'Earn from routes, errands & empty seats',
                               textAlign: TextAlign.center,
-                              style: AppTypography.largeTitle(),
+                              style: AppTypography.largeTitle(color: context.mwText),
                             ),
                             const SizedBox(height: 8),
                             Text(
@@ -113,14 +114,14 @@ class DriverOnboardingScreen extends StatelessWidget {
                                   ? 'نفّذ طلبات الشراء بالفاتورة، توريد مواقع العمل، توصيل الطرود أو شارك مقاعدك بتسوية مباشرة وموثّقة بـ OTP.'
                                   : 'Fulfill shopping errands, worksite supplies, daily commutes or empty seats with direct OTP-verified settlement.',
                               textAlign: TextAlign.center,
-                              style: AppTypography.bodySecondary(),
+                              style: AppTypography.bodySecondary(color: context.mwText),
                             ),
                             const SizedBox(height: AppDimens.space20),
 
                             Container(
                               padding: const EdgeInsets.all(AppDimens.space20),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: context.mwCard,
                                 borderRadius: BorderRadius.circular(
                                   AppDimens.radiusCard,
                                 ),
@@ -568,9 +569,9 @@ class _DriverVerificationStepsScreenState
     }
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -582,7 +583,7 @@ class _DriverVerificationStepsScreenState
         ),
         title: Text(
           isAr ? 'توثيق السائق' : 'Driver Verification',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -609,7 +610,7 @@ class _DriverVerificationStepsScreenState
                                     isAr
                                         ? '$completedSteps من 5 خطوات'
                                         : '$completedSteps of 5 steps completed',
-                                    style: AppTypography.title()
+                                    style: AppTypography.title(color: context.mwText)
                                         .copyWith(fontSize: 16),
                                   ),
                                 ),
@@ -645,7 +646,7 @@ class _DriverVerificationStepsScreenState
                             const SizedBox(height: AppDimens.space20),
 
                             Material(
-                              color: Colors.white,
+                              color: context.mwCard,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
                                   AppDimens.radiusCard,
@@ -823,7 +824,7 @@ class _DriverVerificationStepsScreenState
       ),
       title: Text(
         title,
-        style: AppTypography.body().copyWith(fontWeight: FontWeight.w600),
+        style: AppTypography.body(color: context.mwText).copyWith(fontWeight: FontWeight.w600),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -952,9 +953,9 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
     final isAr = settings?.isArabic ?? context.isArabic;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -966,7 +967,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
         ),
         title: Text(
           isAr ? 'بيانات السيارة' : 'Car Specifications',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -983,7 +984,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(
                           AppDimens.radiusCard,
                         ),
@@ -1029,7 +1030,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                           TextField(
                             key: const ValueKey('driver_car_model_input'),
                             controller: _modelController,
-                            style: AppTypography.body(),
+                            style: AppTypography.body(color: context.mwText),
                             decoration: InputDecoration(
                               filled: true,
                               fillColor: AppColors.slateBg,
@@ -1089,7 +1090,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                           TextField(
                             key: const ValueKey('driver_car_color_input'),
                             controller: _colorController,
-                            style: AppTypography.body(),
+                            style: AppTypography.body(color: context.mwText),
                             decoration: InputDecoration(
                               filled: true,
                               fillColor: AppColors.slateBg,
@@ -1121,7 +1122,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                           TextField(
                             key: const ValueKey('driver_car_plate_input'),
                             controller: _plateController,
-                            style: AppTypography.body(),
+                            style: AppTypography.body(color: context.mwText),
                             decoration: InputDecoration(
                               filled: true,
                               fillColor: AppColors.slateBg,
@@ -1148,7 +1149,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(
                           AppDimens.radiusCard,
                         ),
@@ -1160,7 +1161,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                           Expanded(
                             child: Text(
                               isAr ? 'عدد المقاعد للركاب' : 'Passenger Seats',
-                              style: AppTypography.body(),
+                              style: AppTypography.body(color: context.mwText),
                             ),
                           ),
                           Row(
@@ -1177,7 +1178,7 @@ class _DriverCarDetailsScreenState extends State<DriverCarDetailsScreen> {
                               ),
                               Text(
                                 '$_seatsCount',
-                                style: AppTypography.title(),
+                                style: AppTypography.title(color: context.mwText),
                               ),
                               IconButton(
                                 onPressed: _seatsCount < 6
@@ -1359,9 +1360,9 @@ class DriverStatusScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1383,7 +1384,7 @@ class DriverStatusScreen extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(AppDimens.space24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -1410,13 +1411,13 @@ class DriverStatusScreen extends StatelessWidget {
                           Text(
                             title,
                             textAlign: TextAlign.center,
-                            style: AppTypography.largeTitle(),
+                            style: AppTypography.largeTitle(color: context.mwText),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             subtitle,
                             textAlign: TextAlign.center,
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                           ),
                           if (reason != null) ...[
                             const SizedBox(height: AppDimens.space16),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../data/models/admin_platform_models.dart';
 import '../../state/admin_provider.dart';
@@ -27,6 +28,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   }
 
   void _editSetting(BuildContext context, AdminSystemSetting setting, bool isAr) {
+    final t = AdminThemeTokens.of(context);
     final controller = TextEditingController(text: setting.value);
     final admin = context.read<AdminProvider>();
 
@@ -39,9 +41,9 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(isAr ? setting.nameAr : setting.nameEn, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+            Text(isAr ? setting.nameAr : setting.nameEn, style: AppTypography.rowTitle(color: t.textPrimary)),
             const SizedBox(height: 4),
-            Text(isAr ? setting.descriptionAr : setting.descriptionEn, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(isAr ? setting.descriptionAr : setting.descriptionEn, style: AppTypography.bodySmall(color: t.textSecondary)),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
@@ -249,11 +251,11 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                       children: [
                         Text(
                           isAr ? 'شريط التنبيهات المباشر لتطبيق المستخدمين (Live Broadcast)' : 'Consumer App Live Broadcast Banner',
-                          style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
+                          style: AppTypography.cardTitle(color: t.textPrimary),
                         ),
                         Text(
                           isAr ? 'يظهر مباشرةً أعلى الشاشة الرئيسية لكل المستخدمين في المملكة' : 'Displays instantly at the top of the MASHWAR KSA Home screen',
-                          style: TextStyle(color: t.textSecondary, fontSize: 12),
+                          style: AppTypography.bodySmall(color: t.textSecondary),
                         ),
                       ],
                     ),
@@ -273,7 +275,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _bannerArCtrl,
-                  style: TextStyle(color: t.textPrimary, fontSize: 13),
+                  style: AppTypography.cardBody(color: t.textPrimary),
                   decoration: InputDecoration(
                     labelText: isAr ? 'رسالة البث بالعربية' : 'Arabic Broadcast Message',
                     filled: true,
@@ -284,7 +286,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _bannerEnCtrl,
-                  style: TextStyle(color: t.textPrimary, fontSize: 13),
+                  style: AppTypography.cardBody(color: t.textPrimary),
                   decoration: InputDecoration(
                     labelText: isAr ? 'رسالة البث بالإنجليزية' : 'English Broadcast Message',
                     filled: true,
@@ -373,7 +375,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   children: [
                     Text(
                       isAr ? 'معاملات التشغيل وقواعد المطابقة والضمان' : 'Operational Thresholds & Matching Parameters',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800, fontSize: 15),
+                      style: AppTypography.cardTitle(color: t.textPrimary),
                     ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.add_rounded, size: 17),
@@ -409,7 +411,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                           ),
                         ),
                       ),
-                      DataCell(Text(isAr ? setting.descriptionAr : setting.descriptionEn, style: const TextStyle(fontSize: 12))),
+                      DataCell(Text(isAr ? setting.descriptionAr : setting.descriptionEn, style: AppTypography.bodySmall(color: t.textPrimary))),
                       DataCell(
                         IconButton(
                           icon: Icon(Icons.edit_outlined, color: t.accentTeal, size: 20),
@@ -437,7 +439,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text(isAr ? setting.descriptionAr : setting.descriptionEn, style: TextStyle(color: t.textSecondary, fontSize: 11)),
+                        Text(isAr ? setting.descriptionAr : setting.descriptionEn, style: AppTypography.tileCaption(color: t.textSecondary)),
                         Align(
                           alignment: AlignmentDirectional.centerEnd,
                           child: TextButton(

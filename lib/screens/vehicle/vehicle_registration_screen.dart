@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -274,14 +275,14 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
     final bool isRejected = idStatus == IdVerificationStatus.rejected;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'بيانات سيارتي ورخص القيادة' : 'Vehicle & Driver Licenses',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -306,7 +307,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(
                           color: isVehicleApproved
@@ -369,8 +370,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                                         : 'Unverified Vehicle'),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.title()
-                                            .copyWith(fontSize: 15),
+                                        style: AppTypography.body(color: context.mwText),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -442,9 +442,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                             Expanded(
                               child: Text(
                                 _validationError!,
-                                style: AppTypography.label(
-                                  color: AppColors.danger,
-                                ).copyWith(fontWeight: FontWeight.w700),
+                                style: AppTypography.label(color: AppColors.danger),
                               ),
                             ),
                           ],
@@ -457,14 +455,14 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     // Car Details Section
                     Text(
                       isAr ? 'مواصفات المركبة' : 'Vehicle Specifications',
-                      style: AppTypography.title().copyWith(fontSize: 16),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space12),
 
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -475,8 +473,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                             isAr
                                 ? 'اختر الطراز أو حدّد أخرى (طراز مخصص)'
                                 : 'Select Model or Other (Custom)',
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(fontWeight: FontWeight.w700),
+                            style: AppTypography.label(color: AppColors.navy),
                           ),
                           const SizedBox(height: 8),
                           Wrap(
@@ -531,8 +528,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                             isAr
                                 ? 'اختر اللون أو حدّد أخرى (لون مخصص)'
                                 : 'Select Color or Other (Custom)',
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(fontWeight: FontWeight.w700),
+                            style: AppTypography.label(color: AppColors.navy),
                           ),
                           const SizedBox(height: 8),
                           Wrap(
@@ -587,14 +583,13 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     // Executive Saudi Arabia License Plate Card
                     Text(
                       isAr ? 'لوحة المركبة السعودية' : 'Saudi Arabia License Plate',
-                      style: AppTypography.body(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.body(color: AppColors.navy),
                     ),
                     const SizedBox(height: AppDimens.space8),
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.navy, width: 1.4),
                       ),
@@ -622,8 +617,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                 ),
                                 Text(
                                   'السعودية',
-                                  style: AppTypography.label(color: Colors.white)
-                                      .copyWith(fontWeight: FontWeight.w800),
+                                  style: AppTypography.label(color: Colors.white),
                                 ),
                               ],
                             ),
@@ -662,7 +656,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                   controller: _plateNumbersController,
                                   textAlign: TextAlign.center,
                                   keyboardType: TextInputType.number,
-                                  style: AppTypography.largeTitle().copyWith(
+                                  style: AppTypography.largeTitle(color: context.mwText).copyWith(
                                     fontSize: 22,
                                     letterSpacing: 3,
                                   ),
@@ -683,12 +677,12 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     // Capacities & Features
                     Text(
                       isAr ? 'المقاعد والراحة' : 'Comfort & Capacity',
-                      style: AppTypography.title().copyWith(fontSize: 16),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space12),
 
                     Material(
-                      color: Colors.white,
+                      color: context.mwCard,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         side: const BorderSide(color: AppColors.slateBorder),
@@ -703,8 +697,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                               isAr
                                   ? 'عدد المقاعد المتاحة للركاب'
                                   : 'Available Seats',
-                              style: AppTypography.body()
-                                  .copyWith(fontWeight: FontWeight.w600),
+                              style: AppTypography.body(color: context.mwText),
                             ),
                             const SizedBox(height: 10),
                             Wrap(
@@ -737,14 +730,9 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                       child: Center(
                                         child: Text(
                                           count == 6 ? '5+' : '$count',
-                                          style: AppTypography.body(
-                                            color: isSel
+                                          style: AppTypography.rowTitle(color: isSel
                                                 ? Colors.white
-                                                : AppColors.navy,
-                                          ).copyWith(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 14,
-                                          ),
+                                                : AppColors.navy),
                                         ),
                                       ),
                                     ),
@@ -765,7 +753,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                 isAr
                                     ? 'تكييف هواء يعمل بكفاءة'
                                     : 'Air Conditioning (A/C)',
-                                style: AppTypography.body(),
+                                style: AppTypography.body(color: context.mwText),
                               ),
                             ),
                             const Divider(
@@ -782,7 +770,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                 isAr
                                     ? 'مساحة شنطة كافية للطرود والحقائب'
                                     : 'Large Trunk for Parcels & Luggage',
-                                style: AppTypography.body(),
+                                style: AppTypography.body(color: context.mwText),
                               ),
                             ),
                           ],
@@ -795,7 +783,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     // Licenses Upload
                     Text(
                       isAr ? 'الرخص الرسمية' : 'Official Licenses',
-                      style: AppTypography.title().copyWith(fontSize: 16),
+                      style: AppTypography.title(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space12),
 
@@ -867,18 +855,17 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
       children: [
         Text(
           label,
-          style: AppTypography.label(color: AppColors.navy)
-              .copyWith(fontWeight: FontWeight.w700),
+          style: AppTypography.label(color: AppColors.navy),
         ),
         const SizedBox(height: 6),
         TextField(
           key: fieldKey,
           controller: controller,
           onChanged: onChanged,
-          style: AppTypography.body(),
+          style: AppTypography.body(color: context.mwText),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: AppTypography.bodySecondary(),
+            hintStyle: AppTypography.bodySecondary(color: context.mwText),
             filled: true,
             fillColor: AppColors.slateBg,
             border: OutlineInputBorder(
@@ -915,7 +902,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
       child: Container(
         padding: const EdgeInsets.all(AppDimens.space16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
           border: Border.all(
             color: isApproved
@@ -954,8 +941,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
             Expanded(
               child: Text(
                 title,
-                style: AppTypography.body()
-                    .copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+                style: AppTypography.rowTitle(color: context.mwText),
               ),
             ),
             MashwarBadge(

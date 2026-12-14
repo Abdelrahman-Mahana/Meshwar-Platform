@@ -8,10 +8,14 @@ import 'package:provider/provider.dart';
 
 import '../core/config/app_environment.dart';
 import '../core/constants/app_colors.dart';
+import '../core/theme/app_theme.dart';
 import '../core/constants/app_dimens.dart';
 import '../core/constants/app_typography.dart';
 import '../core/localization/app_strings.dart';
+import '../core/utils/trip_time_label.dart';
+import '../core/utils/date_label.dart';
 import '../core/widgets/brand_logo.dart';
+import '../core/widgets/mashwar_data_text.dart';
 import '../core/widgets/mashwar_animations.dart';
 import '../core/widgets/mashwar_badge.dart';
 import '../core/widgets/mashwar_button.dart';
@@ -47,11 +51,14 @@ import 'parcel/parcel_tracking_screen.dart';
 import 'parcel/send_parcel_screen.dart';
 import 'settings/settings_screen.dart';
 import 'trip/active_trip_screen.dart';
+import 'trip/rate_trip_screen.dart';
 import 'trips/trips_and_parcels_hub_screen.dart';
 import 'worksite/create_work_request_screen.dart';
 import 'worksite/provider_profile_screen.dart';
 import 'worksite/work_request_details_screen.dart';
 import 'worksite/work_requests_feed_screen.dart';
+import '../core/localization/bidi_text.dart';
+import '../../core/theme/app_motion.dart';
 
 /// Clean 5-Tab International Navigation Shell for MASHWAR:
 /// 1. `الرئيسية` / `Home` (`HomeScreen`)
@@ -85,8 +92,17 @@ class MainNavShell extends StatefulWidget {
   State<MainNavShell> createState() => _MainNavShellState();
 }
 
-class _MainNavShellState extends State<MainNavShell> {
+class _MainNavShellState extends State<MainNavShell>
+    with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
+
+  /// Drives the short rise-and-fade on a tab change. It only wraps the tab
+  /// stack, so page state is preserved across switches.
+  late final AnimationController _tabMotion = AnimationController(
+    vsync: this,
+    duration: MashwarMotion.standard,
+    value: 1,
+  );
 
   // Unified Explore Tab state (0 = Trips & Parcels, 1 = Supply & Tasks)
   int _exploreSectionIndex = 0;
@@ -154,6 +170,9 @@ class _MainNavShellState extends State<MainNavShell> {
     if (!mounted) return;
     final nextIndex = index.clamp(0, 4);
     final wasOnActivity = _currentIndex == 2;
+    if (nextIndex != _currentIndex) {
+      _tabMotion.forward(from: 0);
+    }
     setState(() => _currentIndex = nextIndex);
     if (nextIndex == 2 && !wasOnActivity) {
       final auth = context.read<AuthProvider?>();
@@ -289,6 +308,7 @@ class _MainNavShellState extends State<MainNavShell> {
 
   @override
   void dispose() {
+    _tabMotion.dispose();
     _activityClockTimer?.cancel();
     _activityClockTimer = null;
     _fallbackWorksiteProvider?.dispose();
@@ -298,10 +318,19 @@ class _MainNavShellState extends State<MainNavShell> {
     super.dispose();
   }
 
-  static const Color _navActiveTeal = Color(0xFF0D9488);
-  static const Color _navActivePillBg = Color(0xFFEBF7F5);
-  static const Color _navInactiveSlate = Color(0xFF64748B);
-  static const Color _navTopBorder = Color(0xFFE6EDF2);
+  Color get _navActiveTeal =>
+      context.isDarkMode ? AppColors.teal : const Color(0xFF0D9488);
+  /// Teal used as ink on the selected nav item: the fill colour is too dark
+  /// to read against its own tinted pill on the dark surface.
+  Color get _navActiveInk =>
+      context.isDarkMode ? context.mwTealInk : AppColors.teal;
+  Color get _navActivePillBg => context.isDarkMode
+      ? AppColors.teal.withValues(alpha: 0.18)
+      : const Color(0xFFEBF7F5);
+  Color get _navInactiveSlate =>
+      context.isDarkMode ? context.mwTextSecondary : const Color(0xFF64748B);
+  Color get _navTopBorder =>
+      context.isDarkMode ? context.mwBorder : const Color(0xFFE6EDF2);
 
   Widget _buildIconWithBadge(
     IconData icon, {
@@ -360,7 +389,7 @@ class _MainNavShellState extends State<MainNavShell> {
       ),
       child: _buildIconWithBadge(
         icon,
-        color: active ? _navActiveTeal : _navInactiveSlate,
+        color: active ? context.mwTealInk : context.mwTextSecondary,
         badgeCount: badgeCount,
       ),
     );
@@ -381,7 +410,7 @@ class _MainNavShellState extends State<MainNavShell> {
         fullName: user.fullName.isNotEmpty ? user.fullName : 'م',
         size: 24,
         borderWidth: active ? 1.8 : 1.2,
-        borderColor: active ? _navActiveTeal : AppColors.slateBorder,
+        borderColor: active ? _navActiveTeal : context.mwBorder,
       );
       if (badgeCount > 0) {
         coreIcon = Stack(
@@ -417,7 +446,7 @@ class _MainNavShellState extends State<MainNavShell> {
     } else {
       coreIcon = _buildIconWithBadge(
         active ? Icons.person_rounded : Icons.person_outline_rounded,
-        color: active ? _navActiveTeal : _navInactiveSlate,
+        color: active ? context.mwTealInk : context.mwTextSecondary,
         badgeCount: badgeCount,
       );
     }
@@ -634,12 +663,12 @@ class _MainNavShellState extends State<MainNavShell> {
       NavigationRailDestination(
         icon: _buildIconWithBadge(
           Icons.assignment_outlined,
-          color: _navInactiveSlate,
+          color: context.mwTextSecondary,
           badgeCount: activityBadgeCount,
         ),
         selectedIcon: _buildIconWithBadge(
           Icons.assignment_rounded,
-          color: _navActiveTeal,
+          color: _navActiveInk,
           badgeCount: activityBadgeCount,
         ),
         label: Text(isAr ? 'نشاطي' : 'My Activity'),
@@ -647,12 +676,12 @@ class _MainNavShellState extends State<MainNavShell> {
       NavigationRailDestination(
         icon: _buildIconWithBadge(
           Icons.chat_bubble_outline_rounded,
-          color: _navInactiveSlate,
+          color: context.mwTextSecondary,
           badgeCount: unreadMessagesCount,
         ),
         selectedIcon: _buildIconWithBadge(
           Icons.chat_bubble_rounded,
-          color: _navActiveTeal,
+          color: _navActiveInk,
           badgeCount: unreadMessagesCount,
         ),
         label: Text(isAr ? 'الرسائل' : 'Messages'),
@@ -731,7 +760,7 @@ class _MainNavShellState extends State<MainNavShell> {
 
         if (isWide) {
           return Scaffold(
-            backgroundColor: AppColors.slateBg,
+            backgroundColor: context.mwCardAlt,
             body: Row(
               children: [
                 NavigationRail(
@@ -740,23 +769,22 @@ class _MainNavShellState extends State<MainNavShell> {
                   extended: isExtended,
                   minWidth: 84,
                   minExtendedWidth: 236,
-                  backgroundColor: Colors.white,
+                  backgroundColor: context.mwCard,
                   indicatorColor: _navActivePillBg,
                   indicatorShape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                   selectedIconTheme:
-                      const IconThemeData(color: _navActiveTeal, size: 22),
-                  unselectedIconTheme: const IconThemeData(
-                      color: _navInactiveSlate, size: 21),
-                  selectedLabelTextStyle: AppTypography.body().copyWith(
+                      IconThemeData(color: _navActiveInk, size: 22),
+                  unselectedIconTheme: IconThemeData(
+                      color: context.mwTextSecondary, size: 21),
+                  selectedLabelTextStyle: AppTypography.body(color: context.mwText).copyWith(
                     fontWeight: FontWeight.w700,
-                    color: _navActiveTeal,
+                    color: _navActiveInk,
                     fontSize: 12.5,
                   ),
-                  unselectedLabelTextStyle: AppTypography.bodySecondary(
-                    color: _navInactiveSlate,
-                  ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
+                  unselectedLabelTextStyle:
+                      AppTypography.bodySmall(color: context.mwTextSecondary),
                   leading: Padding(
                     padding: EdgeInsets.symmetric(
                       vertical: 20,
@@ -764,7 +792,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     ),
                     child: isExtended
                         ? const BrandLogo(fontSize: 24, showEnglish: true)
-                        : const MashwarPinIcon(size: 32),
+                        : MashwarPinIcon(size: 32, isLight: context.isDarkMode),
                   ),
                   trailing: Expanded(
                     child: Align(
@@ -775,10 +803,10 @@ class _MainNavShellState extends State<MainNavShell> {
                         child: isExtended
                             ? OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.navy,
-                                  backgroundColor: Colors.white,
-                                  side: const BorderSide(
-                                      color: AppColors.slateBorder),
+                                  foregroundColor: context.mwText,
+                                  backgroundColor: context.mwCard,
+                                  side: BorderSide(
+                                      color: context.mwBorder),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 14, vertical: 10),
                                   shape: RoundedRectangleBorder(
@@ -797,8 +825,8 @@ class _MainNavShellState extends State<MainNavShell> {
                               )
                             : IconButton(
                                 tooltip: isAr ? 'English' : 'العربية',
-                                icon: const Icon(Icons.language_rounded,
-                                    color: AppColors.navy),
+                                icon: Icon(Icons.language_rounded,
+                                    color: context.mwText),
                                 onPressed: () => settings.toggleLanguage(),
                               ),
                       ),
@@ -806,10 +834,10 @@ class _MainNavShellState extends State<MainNavShell> {
                   ),
                   destinations: railDestinations,
                 ),
-                const VerticalDivider(
+                VerticalDivider(
                   width: 1,
                   thickness: 1,
-                  color: AppColors.slateBorder,
+                  color: context.mwBorder,
                 ),
                 Expanded(
                   child: IndexedStack(
@@ -823,14 +851,27 @@ class _MainNavShellState extends State<MainNavShell> {
         }
 
         return Scaffold(
-          body: IndexedStack(
-            index: safeIndex,
-            children: pages,
+          body: AnimatedBuilder(
+            animation: _tabMotion,
+            builder: (context, child) {
+              final t = MashwarMotion.enter.transform(_tabMotion.value);
+              return Opacity(
+                opacity: 0.88 + 0.12 * t,
+                child: Transform.translate(
+                  offset: Offset(0, (1 - t) * MashwarMotion.riseDistance),
+                  child: child,
+                ),
+              );
+            },
+            child: IndexedStack(
+              index: safeIndex,
+              children: pages,
+            ),
           ),
           bottomNavigationBar: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: const Border(
+              color: context.mwCard,
+              border: Border(
                 top: BorderSide(color: _navTopBorder, width: 1.0),
               ),
               boxShadow: [
@@ -844,13 +885,11 @@ class _MainNavShellState extends State<MainNavShell> {
             child: BottomNavigationBar(
               currentIndex: safeIndex,
               onTap: setTab,
-              selectedLabelStyle: AppTypography.label(color: _navActiveTeal)
-                  .copyWith(fontWeight: FontWeight.w700, fontSize: 11),
-              unselectedLabelStyle: AppTypography.label(color: _navInactiveSlate)
-                  .copyWith(fontWeight: FontWeight.w500, fontSize: 11),
-              selectedItemColor: _navActiveTeal,
-              unselectedItemColor: _navInactiveSlate,
-              backgroundColor: Colors.white,
+              selectedLabelStyle: AppTypography.tileCaption(color: AppColors.teal),
+              unselectedLabelStyle: AppTypography.tileCaption(color: context.mwTextSecondary),
+              selectedItemColor: AppColors.teal,
+              unselectedItemColor: context.mwTextSecondary,
+              backgroundColor: context.mwCard,
               elevation: 0,
               type: BottomNavigationBarType.fixed,
               items: bottomItems,
@@ -868,13 +907,13 @@ class _MainNavShellState extends State<MainNavShell> {
     return Column(
       children: [
         Container(
-          color: Colors.white,
+          color: context.mwCard,
           child: SafeArea(
             bottom: false,
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: context.mwCard,
                 border: Border(
                   bottom: BorderSide(color: _navTopBorder, width: 1),
                 ),
@@ -887,18 +926,14 @@ class _MainNavShellState extends State<MainNavShell> {
                     children: [
                       Row(
                         children: [
-                          const MashwarPinIcon(size: 18),
+                          MashwarPinIcon(size: 18, isLight: context.isDarkMode),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               isAr ? 'استكشف' : 'Explore',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.title(color: AppColors.navy)
-                                  .copyWith(
-                                fontSize: 19.5,
-                                fontWeight: FontWeight.w800,
-                              ),
+                              style: AppTypography.largeTitle(color: context.mwText),
                             ),
                           ),
                         ],
@@ -907,7 +942,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: context.isDarkMode ? context.mwCardAlt : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(
@@ -978,7 +1013,7 @@ class _MainNavShellState extends State<MainNavShell> {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           decoration: BoxDecoration(
-            color: selected ? Colors.white : Colors.transparent,
+            color: selected ? context.mwCard : Colors.transparent,
             borderRadius: BorderRadius.circular(11),
             boxShadow: selected
                 ? [
@@ -996,7 +1031,7 @@ class _MainNavShellState extends State<MainNavShell> {
               Icon(
                 icon,
                 size: 16,
-                color: selected ? _navActiveTeal : _navInactiveSlate,
+                color: selected ? context.mwTealInk : context.mwTextSecondary,
               ),
               const SizedBox(width: 6),
               Flexible(
@@ -1005,7 +1040,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.label(
-                    color: selected ? AppColors.navy : _navInactiveSlate,
+                    color: selected ? context.mwTealInk : context.mwTextSecondary,
                   ).copyWith(
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                     fontSize: 12.5,
@@ -1632,25 +1667,22 @@ class _MainNavShellState extends State<MainNavShell> {
         : completedCards;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwCardAlt,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const MashwarPinIcon(size: 18),
+            MashwarPinIcon(size: 18, isLight: context.isDarkMode),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 isAr ? 'نشاطي' : 'My Activity',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title(color: AppColors.navy).copyWith(
-                  fontSize: 19.5,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: AppTypography.largeTitle(color: context.mwText),
               ),
             ),
           ],
@@ -1663,12 +1695,12 @@ class _MainNavShellState extends State<MainNavShell> {
               icon: Container(
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: context.mwCardAlt,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: _navTopBorder),
                 ),
                 child: worksite.isLoading
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
@@ -1676,10 +1708,10 @@ class _MainNavShellState extends State<MainNavShell> {
                           color: _navActiveTeal,
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         Icons.refresh_rounded,
                         size: 18,
-                        color: AppColors.navy,
+                        color: context.mwTextSecondary,
                       ),
               ),
               onPressed: worksite.isLoading
@@ -1706,7 +1738,7 @@ class _MainNavShellState extends State<MainNavShell> {
               children: [
                 // Segment Switch + 4 Service Filter Pills
                 Container(
-                  color: Colors.white,
+                  color: context.mwCard,
                   padding: const EdgeInsets.fromLTRB(
                       AppDimens.space16, 8, AppDimens.space16, 12),
                   child: Column(
@@ -1715,7 +1747,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: context.isDarkMode ? context.mwCardAlt : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(
@@ -1731,7 +1763,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                       const EdgeInsets.symmetric(vertical: 9),
                                   decoration: BoxDecoration(
                                     color: _isActiveOrders
-                                        ? Colors.white
+                                        ? context.mwCard
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(11),
                                     boxShadow: _isActiveOrders
@@ -1754,7 +1786,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.bodySecondary(
                                         color: _isActiveOrders
-                                            ? _navActiveTeal
+                                            ? context.mwTealInk
                                             : _navInactiveSlate,
                                       ).copyWith(
                                         fontWeight: _isActiveOrders
@@ -1857,7 +1889,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: _navTopBorder),
+                Divider(height: 1, color: _navTopBorder),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 260),
@@ -1927,10 +1959,10 @@ class _MainNavShellState extends State<MainNavShell> {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? _navActiveTeal : Colors.white,
+          color: selected ? _navActiveTeal : context.mwCard,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? _navActiveTeal : _navTopBorder,
+            color: selected ? _navActiveTeal : context.mwBorder,
           ),
         ),
         child: Row(
@@ -1945,10 +1977,9 @@ class _MainNavShellState extends State<MainNavShell> {
             Text(
               label,
               style: AppTypography.label(
-                color: selected ? Colors.white : AppColors.navy,
+                color: selected ? Colors.white : context.mwTextSecondary,
               ).copyWith(
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                fontSize: 12,
               ),
             ),
           ],
@@ -1982,7 +2013,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   key: const ValueKey('activity_empty_state_card'),
                   padding: const EdgeInsets.all(AppDimens.space24),
                   borderRadius: 16,
-                  borderColor: AppColors.slateBorder,
+                  borderColor: context.mwBorder,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -2004,10 +2035,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 ? 'لا يوجد سجل مكتمل بعد'
                                 : 'No Completed History Yet'),
                         textAlign: TextAlign.center,
-                        style: AppTypography.title().copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.title(color: context.mwText),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -2019,7 +2047,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 ? 'ستظهر هنا جميع رحلاتك وطرودك وطلبات التوريد المكتملة مع فواتيرها وسجلها فور إتمامها.'
                                 : 'Your completed trips, delivered parcels, and fulfilled supply requests will appear here automatically.'),
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySecondary()
+                        style: AppTypography.bodySecondary(color: context.mwText)
                             .copyWith(fontSize: 13, height: 1.45),
                       ),
                       const SizedBox(height: 16),
@@ -2033,7 +2061,9 @@ class _MainNavShellState extends State<MainNavShell> {
                               'activity_empty_publish_trip_btn',
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.navy,
+                              backgroundColor: context.isDarkMode
+                                  ? AppColors.teal
+                                  : AppColors.navy,
                               foregroundColor: Colors.white,
                               elevation: 0,
                               padding: const EdgeInsets.symmetric(
@@ -2059,10 +2089,10 @@ class _MainNavShellState extends State<MainNavShell> {
                               'activity_empty_send_parcel_btn',
                             ),
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: AppColors.navy,
-                              side: const BorderSide(
-                                  color: AppColors.slateBorder),
+                              backgroundColor: context.mwCard,
+                              foregroundColor: context.mwText,
+                              side: BorderSide(
+                                  color: context.mwBorder),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 14, vertical: 10),
                               shape: RoundedRectangleBorder(
@@ -2085,10 +2115,10 @@ class _MainNavShellState extends State<MainNavShell> {
                           OutlinedButton.icon(
                             key: const ValueKey('activity_empty_supply_btn'),
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: AppColors.navy,
-                              side: const BorderSide(
-                                  color: AppColors.slateBorder),
+                              backgroundColor: context.mwCard,
+                              foregroundColor: context.mwText,
+                              side: BorderSide(
+                                  color: context.mwBorder),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 14, vertical: 10),
                               shape: RoundedRectangleBorder(
@@ -2127,38 +2157,29 @@ class _MainNavShellState extends State<MainNavShell> {
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-        textStyle: AppTypography.label(color: Colors.white).copyWith(
-          fontWeight: FontWeight.w700,
-          fontSize: 12.5,
-        ),
+        textStyle: AppTypography.label(color: Colors.white),
       );
 
   ButtonStyle get _activitySecondaryBtnStyle => OutlinedButton.styleFrom(
-        backgroundColor: Colors.white,
-        foregroundColor: AppColors.navy,
-        side: const BorderSide(color: _navTopBorder),
+        backgroundColor: context.mwCard,
+        foregroundColor: context.mwText,
+        side: BorderSide(color: _navTopBorder),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-        textStyle: AppTypography.label(color: AppColors.navy).copyWith(
-          fontWeight: FontWeight.w700,
-          fontSize: 12.5,
-        ),
+        textStyle: AppTypography.label(color: context.mwText),
       );
 
   Widget _buildActivityCategoryTag(String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: context.mwCardAlt,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: _navTopBorder),
       ),
       child: Text(
         label,
-        style: AppTypography.label(color: AppColors.textSecondary).copyWith(
-          fontWeight: FontWeight.w700,
-          fontSize: 11.5,
-        ),
+        style: AppTypography.tileCaption(color: context.mwTextSecondary),
       ),
     );
   }
@@ -2166,6 +2187,8 @@ class _MainNavShellState extends State<MainNavShell> {
   bool _isPassengerCancelledReason(String? rawReason) {
     final r = (rawReason ?? '').trim().toLowerCase();
     if (r.isEmpty) return false;
+    // Reasons written by the cancellation sheet are tagged at the source.
+    if (r.startsWith('passenger_cancelled:')) return true;
     if (r.contains('reject') ||
         r.contains('decline') ||
         r == 'no_show' ||
@@ -2228,7 +2251,9 @@ class _MainNavShellState extends State<MainNavShell> {
               : (rides.lastError ??
                   (isAr ? 'تعذّر إلغاء الرحلة' : 'Failed to cancel trip')),
         ),
-        backgroundColor: ok ? AppColors.navy : const Color(0xFFB91C1C),
+        backgroundColor: ok
+            ? (context.isDarkMode ? AppColors.teal : AppColors.navy)
+            : const Color(0xFFB91C1C),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -2281,7 +2306,9 @@ class _MainNavShellState extends State<MainNavShell> {
               : (board.lastError ??
                   (isAr ? 'تعذّر إلغاء الإعلان' : 'Failed to cancel ad')),
         ),
-        backgroundColor: ok ? AppColors.navy : const Color(0xFFB91C1C),
+        backgroundColor: ok
+            ? (context.isDarkMode ? AppColors.teal : AppColors.navy)
+            : const Color(0xFFB91C1C),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -2341,7 +2368,7 @@ class _MainNavShellState extends State<MainNavShell> {
           : ValueKey('activity_orphan_booking_${booking.id}'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _navTopBorder),
       ),
@@ -2358,8 +2385,8 @@ class _MainNavShellState extends State<MainNavShell> {
                 booking.status == BookingStatus.confirmed ||
                         booking.status == BookingStatus.active ||
                         booking.status == BookingStatus.completed
-                    ? (isAr ? 'مقعد محجوز' : 'Booked Seat')
-                    : (isAr ? 'طلب حجز مقعد' : 'Seat Booking Request'),
+                    ? (isAr ? 'حجز مقعد' : 'Seat booking')
+                    : (isAr ? 'طلب مقعد' : 'Seat request'),
               ),
               MashwarBadge(
                 type: badgeType,
@@ -2384,13 +2411,13 @@ class _MainNavShellState extends State<MainNavShell> {
                 isAr
                     ? '${booking.seats} مقاعد · ${booking.totalPrice} ر.س'
                     : '${booking.seats} seats · ${booking.totalPrice} SAR',
-                style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+                style: AppTypography.bodySmall(color: context.mwText),
               ),
               if (canCancelBooking)
                 OutlinedButton(
                   key: ValueKey('activity_booking_cancel_${booking.id}'),
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: context.mwCard,
                     foregroundColor: const Color(0xFFB91C1C),
                     side: const BorderSide(color: Color(0xFFFECACA)),
                     padding: const EdgeInsets.symmetric(
@@ -2463,9 +2490,9 @@ class _MainNavShellState extends State<MainNavShell> {
       return OutlinedButton.icon(
         key: key,
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.navy,
-          backgroundColor: Colors.white,
-          side: BorderSide(color: AppColors.gold.withValues(alpha: 0.55)),
+          foregroundColor: context.mwText,
+          backgroundColor: context.mwCard,
+          side: BorderSide(color: context.mwGoldBorder),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -2474,13 +2501,10 @@ class _MainNavShellState extends State<MainNavShell> {
           ),
         ),
         onPressed: onTap,
-        icon: Icon(icon, size: 15, color: AppColors.navy),
+        icon: Icon(icon, size: 15, color: context.mwGoldInk),
         label: Text(
           label,
-          style: AppTypography.label(color: AppColors.navy).copyWith(
-            fontWeight: FontWeight.w700,
-            fontSize: 12,
-          ),
+          style: AppTypography.label(color: context.mwGoldInk),
         ),
       );
     }
@@ -2489,9 +2513,9 @@ class _MainNavShellState extends State<MainNavShell> {
       key: const ValueKey('activity_action_needed_banner'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: context.mwGoldFill,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.gold.withValues(alpha: 0.55)),
+        border: Border.all(color: context.mwGoldBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2505,10 +2529,10 @@ class _MainNavShellState extends State<MainNavShell> {
                   color: AppColors.gold.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(9),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.notification_important_rounded,
                   size: 18,
-                  color: Color(0xFF92400E),
+                  color: context.mwGoldInk,
                 ),
               ),
               const SizedBox(width: 10),
@@ -2520,18 +2544,15 @@ class _MainNavShellState extends State<MainNavShell> {
                       isAr
                           ? 'تحتاج إجراءك الآن ($total)'
                           : 'Needs Your Action ($total)',
-                      style: AppTypography.body(color: AppColors.navy).copyWith(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13.5,
-                      ),
+                      style: AppTypography.cardMeta(color: context.mwText),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       isAr
                           ? 'لديك طلبات أو عروض واردة بانتظار قبولك أو رفضك لفتح الخطوة التالية.'
                           : 'Incoming requests or offers are waiting for your explicit approval.',
-                      style: AppTypography.bodySecondary().copyWith(
-                        fontSize: 12,
+                      style: AppTypography.bodySmall(
+                        color: context.mwTextSecondary,
                       ),
                     ),
                   ],
@@ -2706,6 +2727,22 @@ class _MainNavShellState extends State<MainNavShell> {
         return;
       }
       if (isTerminalOrExpiredTrip) {
+        // A finished trip should end somewhere. The passenger rating is the
+        // one action left after the ride, and it is also the only path that
+        // collects the rating the profile already displays.
+        if (ride.isCompleted && !isDeclined) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => RateTripScreen(
+                rideId: ride.id,
+                driverName: ride.driverName,
+                route:
+                    '${context.trCity(ride.fromCity)} → ${context.trCity(ride.toCity)}',
+                isVerified: ride.isVerified,
+              ),
+            ),
+          );
+        }
         return;
       }
       if (isPending && booking != null) {
@@ -2843,9 +2880,9 @@ class _MainNavShellState extends State<MainNavShell> {
                     _buildActivityCategoryTag(
                       isPublished
                           ? (isAr
-                              ? 'رحلتي المنشورة (كابتن)'
-                              : 'My Published Trip')
-                          : (isAr ? 'مقعد محجوز' : 'Booked Seat'),
+                              ? 'رحلة منشورة (كابتن)'
+                              : 'Published trip')
+                          : (isAr ? 'حجز مقعد' : 'Seat booking'),
                     ),
                     statusBadge,
                   ],
@@ -2857,7 +2894,7 @@ class _MainNavShellState extends State<MainNavShell> {
           MashwarRouteTimeline(
             from: context.trCity(ride.fromCity),
             to: context.trCity(ride.toCity),
-            trailingTop: '${ride.departureDate} · ${ride.departureTime}',
+            trailingTop: tripDateLabel(ride, isArabic: isAr),
             compact: true,
           ),
           if (isPublished && (pendingCount > 0 || confirmedCount > 0)) ...[
@@ -2866,12 +2903,12 @@ class _MainNavShellState extends State<MainNavShell> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: pendingCount > 0
-                    ? const Color(0xFFFFFBEB)
-                    : const Color(0xFFF8FAFC),
+                    ? context.mwGoldFill
+                    : context.mwCardAlt,
                 borderRadius: BorderRadius.circular(9),
                 border: Border.all(
                   color: pendingCount > 0
-                      ? AppColors.gold.withValues(alpha: 0.45)
+                      ? context.mwGoldBorder
                       : _navTopBorder,
                 ),
               ),
@@ -2879,15 +2916,12 @@ class _MainNavShellState extends State<MainNavShell> {
                 isAr
                     ? 'طلبات جديدة: $pendingCount · ركاب مؤكدون: $confirmedCount'
                     : 'New requests: $pendingCount · Confirmed: $confirmedCount',
-                style: AppTypography.label(color: AppColors.navy).copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
+                style: AppTypography.label(color: context.mwText),
               ),
             ),
           ],
           const SizedBox(height: 12),
-          const Divider(height: 1, color: _navTopBorder),
+          Divider(height: 1, color: _navTopBorder),
           const SizedBox(height: 12),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -2903,17 +2937,18 @@ class _MainNavShellState extends State<MainNavShell> {
                     fullName: ride.driverName,
                     size: 28,
                     borderWidth: 1.2,
-                    borderColor: AppColors.slateBorder,
+                    borderColor: context.mwBorder,
                     autoCommunityPortrait: true,
                   ),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      '${ride.driverName} · ${ride.pricePerSeat} ${isAr ? "ر.س" : "SAR"}',
+                      isAr
+                          ? '${ride.driverName} · ${ride.pricePerSeat} ر.س للمقعد'
+                          : '${ride.driverName} · ${ride.pricePerSeat} SAR per seat',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.body(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700, fontSize: 13.5),
+                      style: AppTypography.cardMeta(color: context.mwText),
                     ),
                   ),
                 ],
@@ -3003,7 +3038,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       OutlinedButton(
                         key: ValueKey('activity_trip_cancel_${ride.id}'),
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: Colors.white,
+                          backgroundColor: context.mwCard,
                           foregroundColor: const Color(0xFFB91C1C),
                           side: const BorderSide(color: Color(0xFFFECACA)),
                           padding: const EdgeInsets.symmetric(
@@ -3136,22 +3171,22 @@ class _MainNavShellState extends State<MainNavShell> {
     if (isCarrier) {
       if (isDisputedParcel) {
         roleCategoryLabel =
-            isAr ? 'شحنة قيد المراجعة (ناقل)' : 'Parcel Under Review';
+            isAr ? 'شحنة قيد المراجعة' : 'Parcel under review';
       } else if (isDeclinedOrCancelledOrExpired) {
         roleCategoryLabel =
-            isAr ? 'طلب طرد (بصفتك ناقلاً)' : 'Parcel Request (Carrier)';
+            isAr ? 'طلب طرد (ناقل)' : 'Parcel request';
       } else if (isDelivered) {
         roleCategoryLabel =
-            isAr ? 'طرد تم توصيله (ناقل)' : 'Delivered Parcel';
+            isAr ? 'طرد تم توصيله' : 'Delivered parcel';
       } else if (parcel.status == ParcelStatusStep.requested) {
         roleCategoryLabel =
-            isAr ? 'طلب طرد وارد لك (ناقل)' : 'Incoming Parcel Request';
+            isAr ? 'طلب طرد وارد (ناقل)' : 'Incoming parcel request';
       } else {
         roleCategoryLabel =
-            isAr ? 'طرد قيد النقل (بصفتك ناقلاً)' : 'Carrying Parcel';
+            isAr ? 'طرد قيد النقل (ناقل)' : 'Carrying parcel';
       }
     } else {
-      roleCategoryLabel = isAr ? 'طرد أرسلته' : 'Sent Parcel';
+      roleCategoryLabel = isAr ? 'طرد مرسل' : 'Sent parcel';
     }
 
     String parcelStatusLabel;
@@ -3190,6 +3225,12 @@ class _MainNavShellState extends State<MainNavShell> {
         ),
       );
     }
+
+    final endpoints = _parcelEndpoints(parcel);
+    final requestedDate = shortDateLabel(parcel.createdAt, isArabic: isAr);
+    final requestedLabel = requestedDate == null
+        ? null
+        : (isAr ? 'طُلب $requestedDate' : 'Requested $requestedDate');
 
     return MashwarHoverCard(
       key: ValueKey('activity_parcel_${parcel.id}'),
@@ -3232,36 +3273,37 @@ class _MainNavShellState extends State<MainNavShell> {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            parcel.description,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.title(color: AppColors.navy).copyWith(
-              fontSize: 15.5,
-              fontWeight: FontWeight.w800,
-            ),
+          // Same anatomy as a trip card: the route is the headline and the
+          // detail sits under it, so a parcel row scans like every other row
+          // in this list.
+          MashwarRouteTimeline(
+            from: context.trCity(endpoints.from),
+            to: context.trCity(endpoints.to),
+            trailingTop: requestedLabel,
+            compact: true,
           ),
-          const SizedBox(height: 4),
-          Text(
-            '${context.trRoute(parcel.route)}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
-            style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+          const SizedBox(height: 6),
+          MashwarDataText(
+            '${parcel.description}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
+            maxLines: 2,
+            style: AppTypography.cardBody(color: context.mwTextSecondary),
           ),
           if (showSenderLockedOtpHint) ...[
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.slateBg,
+                color: context.mwCardAlt,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.slateBorder),
+                border: Border.all(color: context.mwBorder),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.lock_clock_outlined,
                     size: 14,
-                    color: AppColors.textSecondary,
+                    color: context.mwTextSecondary,
                   ),
                   const SizedBox(width: 6),
                   Flexible(
@@ -3269,9 +3311,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       isAr
                           ? 'رموز الاستلام والتسليم مقفلة حتى موافقة الناقل'
                           : 'OTP codes locked until carrier accepts',
-                      style: AppTypography.label(
-                        color: AppColors.textSecondary,
-                      ).copyWith(fontWeight: FontWeight.w600),
+                      style: AppTypography.label(color: context.mwTextSecondary,),
                     ),
                   ),
                 ],
@@ -3295,7 +3335,7 @@ class _MainNavShellState extends State<MainNavShell> {
                               ? 'تم نسخ كود الاستلام: ${parcel.pickupOtp}'
                               : 'Pickup OTP copied: ${parcel.pickupOtp}',
                         ),
-                        backgroundColor: AppColors.teal,
+                        backgroundColor: context.isDarkMode ? AppColors.tealDark : AppColors.teal,
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
@@ -3304,25 +3344,24 @@ class _MainNavShellState extends State<MainNavShell> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: AppColors.slateBg,
+                      color: context.mwCardAlt,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.slateBorder),
+                      border: Border.all(color: context.mwBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.copy_rounded,
                           size: 13,
-                          color: AppColors.navy,
+                          color: context.mwText,
                         ),
                         const SizedBox(width: 5),
                         Text(
                           isAr
                               ? 'كود الاستلام: ${parcel.pickupOtp}'
                               : 'Pickup OTP: ${parcel.pickupOtp}',
-                          style: AppTypography.label(color: AppColors.navy)
-                              .copyWith(fontWeight: FontWeight.w700),
+                          style: AppTypography.label(color: context.mwText),
                         ),
                       ],
                     ),
@@ -3340,7 +3379,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 ? 'تم نسخ كود التسليم: $deliveryOtp'
                                 : 'Delivery OTP copied: $deliveryOtp',
                           ),
-                          backgroundColor: AppColors.teal,
+                          backgroundColor: context.isDarkMode ? AppColors.tealDark : AppColors.teal,
                           behavior: SnackBarBehavior.floating,
                         ),
                       );
@@ -3349,7 +3388,9 @@ class _MainNavShellState extends State<MainNavShell> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: AppColors.tealSurface,
+                        color: context.isDarkMode
+                            ? AppColors.teal.withValues(alpha: 0.18)
+                            : AppColors.tealSurface,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: AppColors.teal.withValues(alpha: 0.25),
@@ -3358,18 +3399,18 @@ class _MainNavShellState extends State<MainNavShell> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.copy_rounded,
                             size: 13,
-                            color: AppColors.teal,
+                            color: context.mwTealInk,
                           ),
                           const SizedBox(width: 5),
                           Text(
                             isAr
                                 ? 'كود التسليم: $deliveryOtp'
                                 : 'Delivery OTP: $deliveryOtp',
-                            style: AppTypography.label(color: AppColors.teal)
-                                .copyWith(fontWeight: FontWeight.w700),
+                            style: AppTypography.label(
+                                color: context.mwTealInk),
                           ),
                         ],
                       ),
@@ -3379,7 +3420,7 @@ class _MainNavShellState extends State<MainNavShell> {
             ),
           ],
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.slateBorder),
+          Divider(height: 1, color: context.mwBorder),
           const SizedBox(height: 10),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -3388,9 +3429,8 @@ class _MainNavShellState extends State<MainNavShell> {
             runSpacing: 8,
             children: [
               Text(
-                '${parcel.fee} ${isAr ? "ر.س" : "SAR"}',
-                style: AppTypography.body(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
+                '${bidiIsolate(parcel.fee)} ${isAr ? "ر.س" : "SAR"}',
+                style: AppTypography.cardMoney(color: context.mwText),
               ),
               if (isDisputedParcel || isDelivered)
                 OutlinedButton(
@@ -3418,7 +3458,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       OutlinedButton(
                         key: ValueKey('activity_parcel_decline_${parcel.id}'),
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: Colors.white,
+                          backgroundColor: context.mwCard,
                           foregroundColor: const Color(0xFFB91C1C),
                           side: const BorderSide(color: Color(0xFFFECACA)),
                           padding: const EdgeInsets.symmetric(
@@ -3453,7 +3493,9 @@ class _MainNavShellState extends State<MainNavShell> {
                                             : 'Failed to decline parcel request')),
                               ),
                               backgroundColor: ok
-                                  ? AppColors.navy
+                                  ? (context.isDarkMode
+                                      ? AppColors.teal
+                                      : AppColors.navy)
                                   : const Color(0xFFB91C1C),
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -3710,8 +3752,8 @@ class _MainNavShellState extends State<MainNavShell> {
                   children: [
                     _buildActivityCategoryTag(
                       isAuthor
-                          ? (isAr ? 'إعلاني المنشور' : 'My Posted Ad')
-                          : (isAr ? 'عرض مرسل مني' : 'My Sent Offer'),
+                          ? (isAr ? 'إعلان منشور' : 'Posted ad')
+                          : (isAr ? 'عرض مرسل' : 'Sent offer'),
                     ),
                     Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,
@@ -3720,12 +3762,16 @@ class _MainNavShellState extends State<MainNavShell> {
                       children: [
                         statusBadge,
                         Text(
-                          '${(!isAuthor ? ad.myOfferPrice : null) ?? ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
-                          style: AppTypography.body(color: AppColors.navy)
-                              .copyWith(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14.5,
+                          _moneyWithCaption(
+                            amount: ((!isAuthor ? ad.myOfferPrice : null) ??
+                                    ad.priceOrBudget)
+                                .toString(),
+                            caption: isAuthor
+                                ? (isAr ? 'الميزانية' : 'Budget')
+                                : (isAr ? 'عرضي' : 'My offer'),
+                            isArabic: isAr,
                           ),
+                          style: AppTypography.cardMoney(color: context.mwText),
                         ),
                       ],
                     ),
@@ -3746,11 +3792,11 @@ class _MainNavShellState extends State<MainNavShell> {
             ad.description,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+            style: AppTypography.cardBody(color: context.mwText),
           ),
           if (isMatchedDeal) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: _navTopBorder),
+            Divider(height: 1, color: _navTopBorder),
             const SizedBox(height: 12),
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -3830,7 +3876,7 @@ class _MainNavShellState extends State<MainNavShell> {
             ),
           ] else if (isAuthor && !isTerminalAuthorAd) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: AppColors.slateBorder),
+            Divider(height: 1, color: context.mwBorder),
             const SizedBox(height: 10),
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -3841,7 +3887,7 @@ class _MainNavShellState extends State<MainNavShell> {
                   OutlinedButton(
                     key: ValueKey('activity_ad_cancel_${ad.id}'),
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white,
+                      backgroundColor: context.mwCard,
                       foregroundColor: const Color(0xFFB91C1C),
                       side: const BorderSide(color: Color(0xFFFECACA)),
                       padding: const EdgeInsets.symmetric(
@@ -3877,7 +3923,7 @@ class _MainNavShellState extends State<MainNavShell> {
             ),
           ] else if (!isAuthor && !isClosedOffererAd) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: AppColors.slateBorder),
+            Divider(height: 1, color: context.mwBorder),
             const SizedBox(height: 10),
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -3984,10 +4030,10 @@ class _MainNavShellState extends State<MainNavShell> {
                     req.status == WorkRequestStatus.inTransit)));
 
     final roleCategoryLabel = isMyReq
-        ? (isAr ? 'طلب توريد خاص بي' : 'My Supply Request')
+        ? (isAr ? 'طلب توريد' : 'Supply request')
         : (isAssignedRunner
-            ? (isAr ? 'مهمة توريد مسندة إليك' : 'Assigned Supply Job')
-            : (isAr ? 'عرض توريد مرسل مني' : 'My Supply Offer'));
+            ? (isAr ? 'مهمة توريد مسندة' : 'مهمة توريد مسندة')
+            : (isAr ? 'عرض توريد مرسل' : 'Supply offer'));
 
     Widget statusBadge;
     if (isExpiredUnassigned &&
@@ -4095,10 +4141,12 @@ class _MainNavShellState extends State<MainNavShell> {
           const SizedBox(height: 12),
           Text(
             req.title,
-            style: AppTypography.title(color: AppColors.navy).copyWith(
-              fontSize: 15.5,
-              fontWeight: FontWeight.w800,
-            ),
+            // Same headline treatment as the other activity cards: two lines,
+            // then ellipsis, so one long item name cannot push the status
+            // stepper and the buttons off the card.
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.cardTitle(color: context.mwText),
           ),
           const SizedBox(height: 8),
           MashwarRouteTimeline(
@@ -4130,7 +4178,7 @@ class _MainNavShellState extends State<MainNavShell> {
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.verified_user_outlined,
                     size: 16,
                     color: _navActiveTeal,
@@ -4148,20 +4196,24 @@ class _MainNavShellState extends State<MainNavShell> {
                                   ? 'Handover ready — open details to share 6-char code'
                                   : 'Handover ready — enter 6-char code to complete'))
                           : (isAr
-                              ? 'رمز التسليم السري نشط في تفاصيل الطلب'
-                              : '6-char handover code active in request details'),
+                              ? 'جاهز للتسليم — افتح الطلب وشارك رمز التسليم'
+                              : 'Ready for handover — open the request to share the code'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.label(color: context.mwText),
                     ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: _navActiveTeal,
                   ),
                 ],
               ),
             ),
           ],
           const SizedBox(height: 12),
-          const Divider(height: 1, color: _navTopBorder),
+          Divider(height: 1, color: _navTopBorder),
           const SizedBox(height: 12),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -4174,8 +4226,7 @@ class _MainNavShellState extends State<MainNavShell> {
                         ? myOffer.proposedFeeMinor
                         : req.effectiveTotalMinor)
                     .format(isArabic: isAr),
-                style: AppTypography.body(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700, fontSize: 14.5),
+                style: AppTypography.rowTitle(color: context.mwText),
               ),
               if (!isClosedRunnerOffer)
                 Wrap(
@@ -4267,18 +4318,18 @@ class _MainNavShellState extends State<MainNavShell> {
     final parcelsCount = parcels.parcels.length;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwCardAlt,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
+        bottom: PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+          child: Divider(height: 1, color: context.mwBorder),
         ),
         title: Text(
           isAr ? 'حسابي' : 'Account',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           IconButton(
@@ -4294,12 +4345,12 @@ class _MainNavShellState extends State<MainNavShell> {
               unreadCount > 0
                   ? Icons.notifications_active_rounded
                   : Icons.notifications_none_rounded,
-              color: AppColors.navy,
+              color: context.mwText,
               badgeCount: unreadCount,
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.settings_outlined, color: AppColors.navy),
+            icon: Icon(Icons.settings_outlined, color: context.mwText),
             tooltip: isAr ? 'الإعدادات' : 'Settings',
             onPressed: () {
               Navigator.of(context).push(
@@ -4328,7 +4379,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     MashwarSectionCard(
                       padding: const EdgeInsets.all(20),
                       borderRadius: 16,
-                      borderColor: AppColors.slateBorder,
+                      borderColor: context.mwBorder,
                       child: Column(
                         children: [
                           Row(
@@ -4340,7 +4391,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                 fullName: displayName,
                                 size: 60,
                                 borderWidth: 1.5,
-                                borderColor: AppColors.slateBorder,
+                                borderColor: context.mwBorder,
                                 showCameraBadge: true,
                                 onTap: () =>
                                     pickAndSaveCurrentUserAvatar(context),
@@ -4357,11 +4408,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                             displayName,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.title()
-                                                .copyWith(
-                                              fontSize: 17.5,
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                            style: AppTypography.title(color: context.mwText),
                                           ),
                                         ),
                                         if (isVerifiedIdentity) ...[
@@ -4380,8 +4427,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                         contactSubtitle,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.bodySecondary()
-                                            .copyWith(fontSize: 12.5),
+                                        style: AppTypography.bodySmall(color: context.mwText),
                                       ),
                                     ],
                                     const SizedBox(height: 6),
@@ -4392,27 +4438,27 @@ class _MainNavShellState extends State<MainNavShell> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: isVerifiedIdentity
-                                            ? AppColors.tealSurface
-                                            : AppColors.slateBg,
+                                            ? (context.isDarkMode
+                                                ? AppColors.teal
+                                                    .withValues(alpha: 0.18)
+                                                : AppColors.tealSurface)
+                                            : context.mwCardAlt,
                                         borderRadius: BorderRadius.circular(8),
                                         border: Border.all(
                                           color: isVerifiedIdentity
                                               ? AppColors.teal
                                                   .withValues(alpha: 0.25)
-                                              : AppColors.slateBorder,
+                                              : context.mwBorder,
                                         ),
                                       ),
                                       child: Text(
                                         statusLabel,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.label(
+                                        style: AppTypography.tileCaption(
                                           color: isVerifiedIdentity
-                                              ? AppColors.teal
-                                              : AppColors.textSecondary,
-                                        ).copyWith(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
+                                              ? context.mwTealInk
+                                              : context.mwTextSecondary,
                                         ),
                                       ),
                                     ),
@@ -4422,10 +4468,10 @@ class _MainNavShellState extends State<MainNavShell> {
                               const SizedBox(width: 10),
                               OutlinedButton(
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.navy,
-                                  backgroundColor: AppColors.slateBg,
-                                  side: const BorderSide(
-                                    color: AppColors.slateBorder,
+                                  foregroundColor: context.mwText,
+                                  backgroundColor: context.mwCardAlt,
+                                  side: BorderSide(
+                                    color: context.mwBorder,
                                   ),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 12,
@@ -4448,17 +4494,13 @@ class _MainNavShellState extends State<MainNavShell> {
                                 child: Text(
                                   isAr ? 'عرض الملف' : 'Profile',
                                   style:
-                                      AppTypography.label(color: AppColors.navy)
-                                          .copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12,
-                                  ),
+                                      AppTypography.label(color: context.mwText),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 16),
-                          const Divider(height: 1, color: AppColors.slateBorder),
+                          Divider(height: 1, color: context.mwBorder),
                           const SizedBox(height: 14),
                           Row(
                             children: [
@@ -4506,7 +4548,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_driver_rides_tile'),
                         icon: Icons.directions_car_outlined,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr
                             ? 'رحلاتي المنشورة'
                             : 'My Published Trips',
@@ -4525,7 +4567,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_board_ads_tile'),
                         icon: Icons.route_outlined,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr
                             ? 'طلبات السفر والطرود'
                             : 'Trip & Parcel Requests',
@@ -4602,7 +4644,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_messages_tile'),
                         icon: Icons.chat_bubble_outline_rounded,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr ? 'المحادثات والرسائل' : 'Messages',
                         badge: (context.watch<ChatProvider?>()
                                         ?.totalUnreadCount ??
@@ -4616,7 +4658,7 @@ class _MainNavShellState extends State<MainNavShell> {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  '${context.watch<ChatProvider?>()?.totalUnreadCount ?? 0}',
+                                  '${bidiIsolate(context.watch<ChatProvider?>()?.totalUnreadCount ?? 0)}',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 11,
@@ -4637,14 +4679,14 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_notifications_tile'),
                         icon: Icons.notifications_none_rounded,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr ? 'الإشعارات' : 'Notifications',
                         badge: unreadCount > 0
                             ? Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: AppColors.navy,
+                                  color: AppColors.teal,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
@@ -4677,7 +4719,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_settings_tile'),
                         icon: Icons.tune_rounded,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr
                             ? 'الإعدادات واللغة'
                             : 'Settings & Language',
@@ -4693,7 +4735,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuItem(
                         key: const ValueKey('account_help_support_tile'),
                         icon: Icons.support_agent_rounded,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr ? 'المساعدة والدعم' : 'Help & Support',
                         onTap: () {
                           Navigator.of(context).push(
@@ -4705,7 +4747,7 @@ class _MainNavShellState extends State<MainNavShell> {
                       _buildMenuDivider(),
                       _buildMenuItem(
                         icon: Icons.description_outlined,
-                        iconColor: AppColors.navy,
+                        iconColor: context.mwText,
                         title: isAr
                             ? 'الشروط القانونية والخصوصية'
                             : 'Legal Terms & Privacy',
@@ -4723,7 +4765,7 @@ class _MainNavShellState extends State<MainNavShell> {
                         key: const ValueKey('mvp_logout_btn'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.danger,
-                          backgroundColor: Colors.white,
+                          backgroundColor: context.mwCard,
                           side: BorderSide(
                             color: AppColors.danger.withValues(alpha: 0.28),
                             width: 1.0,
@@ -4767,11 +4809,7 @@ class _MainNavShellState extends State<MainNavShell> {
                               ),
                         label: Text(
                           isAr ? 'تسجيل الخروج' : 'Log Out',
-                          style: AppTypography.body(color: AppColors.danger)
-                              .copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppTypography.rowTitle(color: AppColors.danger),
                         ),
                       ),
                     ),
@@ -4830,7 +4868,7 @@ class _MainNavShellState extends State<MainNavShell> {
       padding: const EdgeInsetsDirectional.only(start: 4, end: 4, bottom: 8),
       child: Text(
         text,
-        style: AppTypography.label(color: const Color(0xFF64748B)).copyWith(
+        style: AppTypography.label(color: context.mwTextSecondary).copyWith(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
         ),
@@ -4840,10 +4878,10 @@ class _MainNavShellState extends State<MainNavShell> {
 
   Widget _buildAccountGroupCard(List<Widget> children) {
     return Material(
-      color: Colors.white,
+      color: context.mwCard,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+        side: BorderSide(color: context.mwBorder, width: 1.0),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(children: children),
@@ -4851,12 +4889,12 @@ class _MainNavShellState extends State<MainNavShell> {
   }
 
   Widget _buildMenuDivider() {
-    return const Divider(
+    return Divider(
       height: 1,
       thickness: 1,
       indent: 64,
       endIndent: 16,
-      color: AppColors.slateBorder,
+      color: context.mwBorder,
     );
   }
 
@@ -4867,27 +4905,21 @@ class _MainNavShellState extends State<MainNavShell> {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.title(color: AppColors.navy).copyWith(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTypography.title(color: context.mwText),
         ),
         const SizedBox(height: 2),
         Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.label(color: AppColors.textSecondary).copyWith(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTypography.tileCaption(color: context.mwTextSecondary),
         ),
       ],
     );
   }
 
   Widget _buildStatDivider() {
-    return Container(width: 1, height: 26, color: AppColors.slateBorder);
+    return Container(width: 1, height: 26, color: context.mwBorder);
   }
 
   Widget _buildMenuItem({
@@ -4907,20 +4939,17 @@ class _MainNavShellState extends State<MainNavShell> {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: AppColors.slateBg,
+          color: context.mwCardAlt,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: AppColors.slateBorder.withValues(alpha: 0.75),
+            color: context.mwBorder.withValues(alpha: 0.75),
           ),
         ),
         child: Icon(icon, color: iconColor, size: 19),
       ),
       title: Text(
         title,
-        style: AppTypography.body(color: AppColors.navy).copyWith(
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-        ),
+        style: AppTypography.rowTitle(color: context.mwText),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -4933,24 +4962,21 @@ class _MainNavShellState extends State<MainNavShell> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.slateBg,
+                color: context.mwCardAlt,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.slateBorder),
+                border: Border.all(color: context.mwBorder),
               ),
               child: Text(
                 trailingText,
-                style: AppTypography.label(color: AppColors.navy).copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11.5,
-                ),
+                style: AppTypography.tileCaption(color: context.mwText),
               ),
             ),
             const SizedBox(width: 6),
           ],
-          const Icon(
+          Icon(
             Icons.chevron_right_rounded,
             size: 20,
-            color: Color(0xFF94A3B8),
+            color: context.mwTextSecondary,
           ),
         ],
       ),
@@ -4962,7 +4988,7 @@ class _MainNavShellState extends State<MainNavShell> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       builder: (sheetCtx) {
         return SafeArea(
           child: Padding(
@@ -4976,7 +5002,7 @@ class _MainNavShellState extends State<MainNavShell> {
                     isAr
                         ? 'الشروط القانونية والإفصاحات التنظيمية'
                         : 'Platform Scope & Legal Disclosures',
-                    style: AppTypography.title().copyWith(fontSize: 18),
+                    style: AppTypography.title(color: context.mwText),
                   ),
                   const SizedBox(height: 12),
                   ...notices.map(
@@ -4985,13 +5011,13 @@ class _MainNavShellState extends State<MainNavShell> {
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.slateBg,
+                          color: context.mwCardAlt,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.slateBorder),
+                          border: Border.all(color: context.mwBorder),
                         ),
                         child: Text(
                           n,
-                          style: AppTypography.bodySmall(color: AppColors.navy),
+                          style: AppTypography.bodySmall(color: context.mwText),
                         ),
                       ),
                     ),
@@ -5019,4 +5045,41 @@ class _MainNavShellState extends State<MainNavShell> {
       },
     );
   }
+}
+
+/// Origin and destination for a parcel card.
+///
+/// Rows written before parcels stored the two cities separately only carry a
+/// combined route string ("الرياض ← الدمام"), so fall back to splitting it
+/// rather than showing an empty rail.
+({String from, String to}) _parcelEndpoints(ParcelModel parcel) {
+  final fromRaw = parcel.fromCity?.trim() ?? '';
+  final toRaw = parcel.toCity?.trim() ?? '';
+  if (fromRaw.isNotEmpty && toRaw.isNotEmpty) {
+    return (from: fromRaw, to: toRaw);
+  }
+  final parts = parcel.route
+      .split(RegExp(r'←|→|↔|-'))
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toList();
+  if (parts.length >= 2) {
+    return (from: parts.first, to: parts.last);
+  }
+  return (
+    from: fromRaw.isNotEmpty ? fromRaw : (toRaw.isNotEmpty ? toRaw : ''),
+    to: toRaw.isNotEmpty ? toRaw : fromRaw,
+  );
+}
+
+/// "Budget 150 SAR" / "عرضي 150 ر.س": a card header should say what a number
+/// is, not leave a bare figure next to a status badge.
+String _moneyWithCaption({
+  required String amount,
+  required String caption,
+  required bool isArabic,
+}) {
+  final clean = amount.trim();
+  if (clean.isEmpty) return '';
+  return '$caption $clean ${isArabic ? "ر.س" : "SAR"}';
 }

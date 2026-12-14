@@ -112,7 +112,7 @@ class _AdminShellState extends State<AdminShell> {
             Expanded(
               child: Text(
                 isAr ? 'الإشعارات والعمليات العاجلة' : 'Operations Alerts',
-                style: AppTypography.title().copyWith(fontSize: 16),
+                style: AppTypography.cardTitle(color: Theme.of(ctx).colorScheme.onSurface),
               ),
             ),
           ],
@@ -128,11 +128,11 @@ class _AdminShellState extends State<AdminShell> {
               ),
               title: Text(
                 isAr ? '$pendingDrivers طلبات توثيق معلقة' : '$pendingDrivers pending driver verifications',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: AppTypography.cardMeta(color: Theme.of(ctx).colorScheme.onSurface),
               ),
               subtitle: Text(
                 isAr ? 'بحاجة لمراجعة الهوية الوطنية / الإقامة ورخص القيادة' : 'Requires Saudi ID / Iqama & license checks',
-                style: const TextStyle(fontSize: 11),
+                style: AppTypography.tileCaption(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
               ),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () {
@@ -149,11 +149,11 @@ class _AdminShellState extends State<AdminShell> {
               ),
               title: Text(
                 isAr ? '$openDisputes بلاغات مفتوحة · $frozenEscrows تسوية معلّقة' : '$openDisputes open disputes · $frozenEscrows held settlements',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: AppTypography.cardMeta(color: Theme.of(ctx).colorScheme.onSurface),
               ),
               subtitle: Text(
                 isAr ? 'تتطلب مراجعة وحسماً عبر التسوية والتحكيم' : 'Requires arbitration & settlement review',
-                style: const TextStyle(fontSize: 11),
+                style: AppTypography.tileCaption(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
               ),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () {
@@ -172,11 +172,11 @@ class _AdminShellState extends State<AdminShell> {
                 isAr
                     ? '${admin.pendingVerificationsCount} توثيق مزود توريد · ${admin.pendingPaymentProofsCount} إيصال تحويل'
                     : '${admin.pendingVerificationsCount} pending supply KYC · ${admin.pendingPaymentProofsCount} transfer proofs',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: AppTypography.cardMeta(color: Theme.of(ctx).colorScheme.onSurface),
               ),
               subtitle: Text(
                 isAr ? 'عمليات التوريد الميداني والتحقق من الدفع' : 'Worksite Supply Ops & Settlement Review',
-                style: const TextStyle(fontSize: 11),
+                style: AppTypography.tileCaption(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
               ),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () {
@@ -195,11 +195,11 @@ class _AdminShellState extends State<AdminShell> {
                 isAr
                     ? '${admin.newInquiriesCount} رسائل جديدة من صفحة الموقع'
                     : '${admin.newInquiriesCount} new landing page inquiries',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: AppTypography.cardMeta(color: Theme.of(ctx).colorScheme.onSurface),
               ),
               subtitle: Text(
                 isAr ? 'طلبات المعاينة والشراكات والمستثمرين' : 'Demo requests, partnerships & investor leads',
-                style: const TextStyle(fontSize: 11),
+                style: AppTypography.tileCaption(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
               ),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () {
@@ -354,9 +354,9 @@ class _AdminShellState extends State<AdminShell> {
     }
   }
 
-  PopupMenuItem<AdminRole> _buildRoleMenuItem(AdminRole role, bool isAr, AdminRole currentRole) {
+  PopupMenuItem<AdminRole> _buildRoleMenuItem(AdminRole role, bool isAr, AdminRole currentRole, AdminThemeTokens t) {
     final isSel = role == currentRole;
-    final roleColor = _getRoleColor(role);
+    final roleColor = _getRoleColor(role, onDark: t.isDark);
     String desc;
     switch (role) {
       case AdminRole.superAdmin:
@@ -400,7 +400,7 @@ class _AdminShellState extends State<AdminShell> {
                     color: isSel ? roleColor : null,
                   ),
                 ),
-                Text(desc, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                Text(desc, style: AppTypography.tileCaption(color: t.textSecondary)),
               ],
             ),
           ),
@@ -608,11 +608,7 @@ class _AdminShellState extends State<AdminShell> {
                                 Flexible(
                                   child: Text(
                                     _getRoleLabel(admin.activeRole, isAr),
-                                    style: TextStyle(
-                                      color: roleColor,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                                    style: AppTypography.tileCaption(density: TypeDensity.ultraCompact, color: roleColor),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
@@ -674,12 +670,10 @@ class _AdminShellState extends State<AdminShell> {
                               padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
                               child: Text(
                                 groupName,
-                                style: const TextStyle(
-                                  color: Color(0xFF64748B),
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.5,
-                                ),
+                                style: AppTypography.tileCaption(
+                                  color: const Color(0xFF94A3B8),
+                                  density: TypeDensity.ultraCompact,
+                                ).copyWith(letterSpacing: 0.5),
                               ),
                             ),
                           Padding(
@@ -745,14 +739,14 @@ class _AdminShellState extends State<AdminShell> {
                                           title,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
+                                          style: AppTypography.segmentLabel(
+                                            selected: isSelected,
+                                            density: TypeDensity.ultraCompact,
                                             color: isSelected
                                                 ? Colors.white
                                                 : canAccess
                                                     ? const Color(0xFFCDD6DF)
                                                     : const Color(0xFF6C8299),
-                                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                            fontSize: 12.5,
                                           ),
                                         ),
                                         trailing: Row(
@@ -767,11 +761,7 @@ class _AdminShellState extends State<AdminShell> {
                                                 ),
                                                 child: Text(
                                                   '$badgeCount',
-                                                  style: TextStyle(
-                                                    color: badgeText,
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w800,
-                                                  ),
+                                                  style: AppTypography.tileCaption(density: TypeDensity.ultraCompact, color: badgeText),
                                                 ),
                                               ),
                                             if (!canAccess) ...[
@@ -842,7 +832,7 @@ class _AdminShellState extends State<AdminShell> {
                           leading: const Icon(Icons.public_rounded, color: Colors.white70, size: 19),
                           title: Text(
                             isAr ? 'صفحة مشوار التعريفية' : 'Public Landing Page',
-                            style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                            style: AppTypography.label(color: Colors.white70),
                           ),
                           onTap: () async {
                             try {
@@ -865,7 +855,7 @@ class _AdminShellState extends State<AdminShell> {
                             admin.isDarkMode
                                 ? (isAr ? 'الوضع الفاتح القياسي' : 'Light Workspace')
                                 : (isAr ? 'الوضع الليلي NOC' : 'Dark NOC Mode'),
-                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                            style: AppTypography.label(color: Colors.white),
                           ),
                           onTap: admin.toggleDarkMode,
                         ),
@@ -875,7 +865,7 @@ class _AdminShellState extends State<AdminShell> {
                           leading: const Icon(Icons.language_rounded, color: AppColors.teal, size: 19),
                           title: Text(
                             isAr ? 'English (US)' : 'العربية (السعودية)',
-                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                            style: AppTypography.label(color: Colors.white),
                           ),
                           onTap: () => settings.setLocale(isAr ? const Locale('en', 'US') : const Locale('ar', 'SA')),
                         ),
@@ -885,7 +875,7 @@ class _AdminShellState extends State<AdminShell> {
                           leading: const Icon(Icons.logout_rounded, color: AppColors.coral, size: 19),
                           title: Text(
                             isAr ? 'تسجيل الخروج' : 'Log Out',
-                            style: const TextStyle(color: Colors.white, fontSize: 12),
+                            style: AppTypography.bodySmall(color: Colors.white),
                           ),
                           onTap: () => admin.logout(),
                         ),
@@ -944,12 +934,10 @@ class _AdminShellState extends State<AdminShell> {
           SizedBox(width: compact ? 5 : 6),
           Text(
             roleLabel,
-            style: TextStyle(
+            style: AppTypography.tileCaption(
               color: roleColor,
-              fontSize: compact ? 10.5 : 11.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.1,
-            ),
+              density: compact ? TypeDensity.ultraCompact : TypeDensity.compact,
+            ).copyWith(letterSpacing: 0.1),
           ),
           if (admin.canSwitchRoleLocally)
             Icon(
@@ -980,7 +968,7 @@ class _AdminShellState extends State<AdminShell> {
       },
       itemBuilder: (ctx) => [
         for (final role in AdminRole.values)
-          _buildRoleMenuItem(role, isAr, admin.activeRole),
+          _buildRoleMenuItem(role, isAr, admin.activeRole, t),
       ],
       child: pill,
     );
@@ -1283,11 +1271,7 @@ class _AdminShellState extends State<AdminShell> {
                                                     ),
                                                     child: Text(
                                                       periods[i],
-                                                      style: TextStyle(
-                                                        fontSize: 10.5,
-                                                        fontWeight: FontWeight.w700,
-                                                        color: isSel ? Colors.white : t.textPrimary,
-                                                      ),
+                                                      style: AppTypography.tileCaption(density: TypeDensity.ultraCompact, color: isSel ? Colors.white : t.textPrimary),
                                                     ),
                                                   ),
                                                 );
@@ -1347,11 +1331,7 @@ class _AdminShellState extends State<AdminShell> {
                                           const SizedBox(width: 8),
                                           Text(
                                             currentTitle,
-                                            style: TextStyle(
-                                              fontSize: isMobile ? 14 : 17,
-                                              fontWeight: FontWeight.w800,
-                                              color: t.textPrimary,
-                                            ),
+                                            style: AppTypography.sectionTitle(color: t.textPrimary),
                                           ),
                                           if (!isMobile) ...[
                                             const SizedBox(width: 14),
@@ -1372,7 +1352,7 @@ class _AdminShellState extends State<AdminShell> {
                                                     const SizedBox(width: 6),
                                                     Text(
                                                       isAr ? 'بحث سريع (Ctrl+K)' : 'Quick Jump (Ctrl+K)',
-                                                      style: TextStyle(color: t.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+                                                      style: AppTypography.tileCaption(color: t.textSecondary),
                                                     ),
                                                   ],
                                                 ),
@@ -1433,11 +1413,7 @@ class _AdminShellState extends State<AdminShell> {
                                                           ),
                                                           child: Text(
                                                             periods[i],
-                                                            style: TextStyle(
-                                                              fontSize: 11,
-                                                              fontWeight: FontWeight.w700,
-                                                              color: isSel ? Colors.white : t.textPrimary,
-                                                            ),
+                                                            style: AppTypography.tileCaption(color: isSel ? Colors.white : t.textPrimary),
                                                           ),
                                                         ),
                                                       );
@@ -1502,11 +1478,7 @@ class _AdminShellState extends State<AdminShell> {
                                         child: Center(
                                           child: Text(
                                             isAr ? m.shortAr : m.shortEn,
-                                            style: TextStyle(
-                                              color: isSel ? Colors.white : t.textPrimary,
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                            style: AppTypography.label(color: isSel ? Colors.white : t.textPrimary),
                                           ),
                                         ),
                                       ),

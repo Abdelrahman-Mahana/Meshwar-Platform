@@ -4,10 +4,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/utils/trip_stop_planner.dart';
+import '../../core/utils/trip_time_label.dart';
 import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_button.dart';
@@ -24,6 +26,7 @@ import '../board/board_extra_screens.dart';
 import '../chat/chat_screen.dart';
 import '../safety/safety_screens.dart';
 import 'publish_ride_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 String _buildGoogleMapsDirectionsUrl({
   required String origin,
@@ -165,10 +168,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                       : 'Combined Journey & Multi-Stop Planner',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.title().copyWith(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.cardTitle(color: context.mwText),
                 ),
               ),
             ],
@@ -219,9 +219,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                         isAr ? 'إجمالي العائد' : 'Gross Earnings',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.label(
-                          color: AppColors.textSecondary,
-                        ).copyWith(fontSize: 11),
+                        style: AppTypography.tileCaption(color: AppColors.textSecondary),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -230,11 +228,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                             : '${_formatPlannerAmount(plan.grossEarningsQar)} SAR',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title(color: AppColors.navy)
-                            .copyWith(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: AppTypography.cardTitle(color: AppColors.navy),
                       ),
                     ],
                   ),
@@ -261,11 +255,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                         isAr ? 'الصافي بعد الرسوم' : 'Net Earnings',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.label(color: AppColors.teal)
-                            .copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.tileCaption(color: AppColors.teal),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -274,11 +264,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                             : '${_formatPlannerAmount(plan.netEarningsQar)} SAR',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.title(color: AppColors.teal)
-                            .copyWith(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: AppTypography.cardTitle(color: AppColors.teal),
                       ),
                     ],
                   ),
@@ -355,11 +341,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style:
-                                    AppTypography.body(color: AppColors.navy)
-                                        .copyWith(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                    AppTypography.cardMeta(color: AppColors.navy),
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -377,11 +359,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                               ),
                               child: Text(
                                 typeTag,
-                                style: AppTypography.label(color: accent)
-                                    .copyWith(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                style: AppTypography.tileCaption(color: accent),
                               ),
                             ),
                           ],
@@ -396,9 +374,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                                     : '${stop.subtitle} · ${stop.statusLabel}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.bodySecondary().copyWith(
-                                  fontSize: 11.5,
-                                ),
+                                style: AppTypography.tileCaption(color: context.mwText),
                               ),
                             ),
                             if (stop.payoutQar > 0) ...[
@@ -407,12 +383,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
                                 isAr
                                     ? '+${_formatPlannerAmount(stop.payoutQar)} ر.س'
                                     : '+${_formatPlannerAmount(stop.payoutQar)} SAR',
-                                style: AppTypography.label(
-                                  color: AppColors.teal,
-                                ).copyWith(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                                style: AppTypography.tileCaption(color: AppColors.teal),
                               ),
                             ],
                           ],
@@ -450,10 +421,7 @@ class _DriverCombinedStopPlannerCard extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             label,
-            style: AppTypography.label(color: textColor).copyWith(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppTypography.tileCaption(color: textColor),
           ),
         ],
       ),
@@ -528,10 +496,7 @@ class _RouteCompatibilityChipsWrap extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             text,
-            style: AppTypography.label(color: fg).copyWith(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppTypography.tileCaption(color: fg),
           ),
         ],
       ),
@@ -703,24 +668,20 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                       isAr
                           ? 'إجمالي العوائد التشاركية المحسوبة'
                           : 'Computed Shared Mobility Earnings',
-                      style: AppTypography.label(color: AppColors.teal).copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: AppColors.teal),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       isAr ? '$formattedEarnings ر.س' : '$formattedEarnings SAR',
                       key: const ValueKey('driver_analytics_earnings_value'),
-                      style: AppTypography.largeTitle(color: AppColors.navy).copyWith(
-                        fontSize: 27,
-                      ),
+                      style: AppTypography.largeTitle(color: context.mwText),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       isAr
                           ? 'وفّرت نحو ${stats.fuelSavedPercent}% من تكاليف الوقود والتشغيل عبر مشاركة المقاعد والطرود.'
                           : 'Offset ~${stats.fuelSavedPercent}% of fuel & trip costs via shared seats and route parcels.',
-                      style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+                      style: AppTypography.cardBody(color: context.mwText),
                     ),
                   ],
                 ),
@@ -781,7 +742,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: AppTypography.title().copyWith(fontSize: 16),
+              style: AppTypography.cardTitle(color: context.mwText),
             ),
           ),
           const SizedBox(height: 2),
@@ -790,9 +751,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.label(color: AppColors.textSecondary).copyWith(
-              fontSize: 10.5,
-            ),
+            style: AppTypography.tileCaption(color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -911,9 +870,9 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -931,7 +890,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
         ),
         title: Text(
           isAr ? 'رحلاتي كسائق' : 'My Driver Trips',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           IconButton(
@@ -997,11 +956,8 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                         : 'Computed Earnings: $formattedMonthly SAR',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.body(color: AppColors.navy)
-                                        .copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14.5,
-                                    ),
+                                    style: AppTypography.cardMoney(
+                                        color: AppColors.navy),
                                   ),
                                   Text(
                                     isAr
@@ -1054,12 +1010,10 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                     : 'Upcoming (${upcomingRides.length})',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.label(
-                                  color:
-                                      _isUpcoming ? Colors.white : AppColors.navy,
-                                ).copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
+                                style: AppTypography.cardMeta(
+                                  color: _isUpcoming
+                                      ? Colors.white
+                                      : AppColors.navy,
                                 ),
                               ),
                             ),
@@ -1083,14 +1037,9 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                     : 'Past (${pastRides.length})',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.label(
-                                  color: !_isUpcoming
+                                style: AppTypography.cardMeta(color: !_isUpcoming
                                       ? Colors.white
-                                      : AppColors.navy,
-                                ).copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                ),
+                                      : AppColors.navy),
                               ),
                             ),
                           ),
@@ -1110,7 +1059,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                       ? 'لا توجد رحلات قادمة حالياً. انشر رحلتك الجديدة أدناه.'
                                       : 'No upcoming driver trips. Post a new ride below.',
                                   textAlign: TextAlign.center,
-                                  style: AppTypography.bodySecondary(),
+                                  style: AppTypography.bodySecondary(color: context.mwText),
                                 ),
                               )
                             : ListView.separated(
@@ -1127,8 +1076,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                     toCity: context.trCity(ride.toCity),
                                     rawOrigin: ride.fromCity,
                                     rawDest: ride.toCity,
-                                    date:
-                                        '${context.trDate(ride.departureDate)} · ${ride.departureTime}',
+                                    date: tripDateLabel(ride, isArabic: isAr),
                                     stats: isAr
                                         ? '${ride.remainingSeats} مقاعد متاحة · ${ride.pricePerSeat} ر.س/مقعد'
                                         : '${ride.remainingSeats} seats left · ${ride.pricePerSeat} SAR/seat',
@@ -1203,7 +1151,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                   isAr
                                       ? 'لا توجد رحلات سابقة مسجلة'
                                       : 'No past trips recorded yet',
-                                  style: AppTypography.bodySecondary(),
+                                  style: AppTypography.bodySecondary(color: context.mwText),
                                 ),
                               )
                             : ListView.separated(
@@ -1224,8 +1172,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                     toCity: context.trCity(ride.toCity),
                                     rawOrigin: ride.fromCity,
                                     rawDest: ride.toCity,
-                                    date:
-                                        '${context.trDate(ride.departureDate)} · ${ride.departureTime}',
+                                    date: tripDateLabel(ride, isArabic: isAr),
                                     stats: isCancelled
                                         ? (isAr ? 'تم إلغاء الرحلة' : 'Cancelled')
                                         : isExpired
@@ -1324,17 +1271,14 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                 date,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySecondary().copyWith(fontSize: 13),
+                style: AppTypography.cardBody(color: context.mwText),
               ),
               const SizedBox(height: 4),
               Text(
                 stats,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.label(color: AppColors.teal).copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12.5,
-                ),
+                style: AppTypography.label(color: AppColors.teal),
               ),
               const SizedBox(height: 12),
               const Divider(height: 1, color: AppColors.slateBorder),
@@ -1361,8 +1305,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                         icon: const Icon(Icons.people_outline_rounded, size: 15),
                         label: Text(
                           isAr ? 'الطلبات' : 'Requests',
-                          style: AppTypography.label(color: Colors.white)
-                              .copyWith(fontWeight: FontWeight.w700),
+                          style: AppTypography.label(color: Colors.white),
                         ),
                       ),
                     ),
@@ -1385,8 +1328,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                             size: 16),
                         label: Text(
                           isAr ? 'قائمة الركاب والانطلاق' : 'Roster & Start',
-                          style: AppTypography.label(color: Colors.white)
-                              .copyWith(fontWeight: FontWeight.w700),
+                          style: AppTypography.label(color: Colors.white),
                         ),
                       ),
                     ),
@@ -1408,8 +1350,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                         icon: const Icon(Icons.navigation_rounded, size: 16),
                         label: Text(
                           isAr ? 'متابعة الرحلة' : 'Follow Trip',
-                          style: AppTypography.label(color: Colors.white)
-                              .copyWith(fontWeight: FontWeight.w700),
+                          style: AppTypography.label(color: Colors.white),
                         ),
                       ),
                     ),
@@ -1438,8 +1379,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                       ),
                       label: Text(
                         isAr ? 'خريطة المسار' : 'Google Maps',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w600),
+                        style: AppTypography.label(color: AppColors.navy),
                       ),
                     ),
                   ),
@@ -1464,8 +1404,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                         ),
                         label: Text(
                           isAr ? 'تعديل الموعد' : 'Reschedule',
-                          style: AppTypography.label(color: AppColors.navy)
-                              .copyWith(fontWeight: FontWeight.w600),
+                          style: AppTypography.label(color: AppColors.navy),
                         ),
                       ),
                     ),
@@ -1490,8 +1429,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                         ),
                         label: Text(
                           isAr ? 'إتمام' : 'Complete',
-                          style: AppTypography.label(color: AppColors.teal)
-                              .copyWith(fontWeight: FontWeight.w700),
+                          style: AppTypography.label(color: AppColors.teal),
                         ),
                       ),
                     ),
@@ -1511,8 +1449,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                         onPressed: onCancel,
                         child: Text(
                           isAr ? 'إلغاء' : 'Cancel',
-                          style: AppTypography.label(color: AppColors.danger)
-                              .copyWith(fontWeight: FontWeight.w600),
+                          style: AppTypography.label(color: AppColors.danger),
                         ),
                       ),
                     ),
@@ -2281,15 +2218,12 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: AppTypography.bodySecondary()),
+          Text(label, style: AppTypography.bodySecondary(color: context.mwText)),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: AppTypography.body(color: AppColors.navy).copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-              ),
+              style: AppTypography.rowTitle(color: AppColors.navy),
             ),
           ),
         ],
@@ -2307,9 +2241,9 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
     final journeyPlan = _buildRequestsJourneyPlan(context, refRide, isAr);
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -2327,7 +2261,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
         ),
         title: Text(
           isAr ? 'الطلبات الواردة' : 'Incoming Requests',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       bottomNavigationBar: _buildRosterSummaryBar(context, isAr),
@@ -2368,12 +2302,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                     : 'Bookings (${_rideRequests.length})',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.label(
-                                  color: _tab == 0 ? Colors.white : AppColors.navy,
-                                ).copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                ),
+                                style: AppTypography.cardMeta(color: _tab == 0 ? Colors.white : AppColors.navy),
                               ),
                             ),
                           ),
@@ -2397,12 +2326,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                     : 'Parcels (${_parcelRequests.length})',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.label(
-                                  color: _tab == 1 ? Colors.white : AppColors.navy,
-                                ).copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                ),
+                                style: AppTypography.cardMeta(color: _tab == 1 ? Colors.white : AppColors.navy),
                               ),
                             ),
                           ),
@@ -2420,7 +2344,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                   isAr
                                       ? 'لا توجد طلبات حجز معلقة حالياً'
                                       : 'No pending booking requests',
-                                  style: AppTypography.bodySecondary(),
+                                  style: AppTypography.bodySecondary(color: context.mwText),
                                 ),
                               )
                             : ListView(
@@ -2443,7 +2367,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                           isAr
                                               ? 'لا توجد طلبات حجز معلقة حالياً'
                                               : 'No pending booking requests',
-                                          style: AppTypography.bodySecondary(),
+                                          style: AppTypography.bodySecondary(color: context.mwText),
                                         ),
                                       ),
                                     ),
@@ -2489,8 +2413,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                   passengerName,
                                                   maxLines: 1,
                                                   overflow: TextOverflow.ellipsis,
-                                                  style: AppTypography.title()
-                                                      .copyWith(fontSize: 15.5),
+                                                  style: AppTypography.cardTitle(color: context.mwText),
                                                 ),
                                               ),
                                               MashwarBadge(
@@ -2523,8 +2446,8 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                           ),
                                           const SizedBox(height: 8),
                                           Text(
-                                            '${r['seats']} ${isAr ? "مقعد" : "seat"} · ${isAr ? "الموعد" : "Departure"}: ${r['timeLeft']}',
-                                            style: AppTypography.bodySecondary(),
+                                            '${bidiIsolate(r['seats'])} ${isAr ? "مقعد" : "seat"} · ${isAr ? "الموعد" : "Departure"}: ${bidiIsolate(r['timeLeft'])}',
+                                            style: AppTypography.bodySecondary(color: context.mwText),
                                           ),
                                           const SizedBox(height: 12),
                                           Row(
@@ -2532,10 +2455,10 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                '${r['price']} ${isAr ? "ر.س" : "SAR"}',
-                                                style: AppTypography.title(
+                                                '${bidiIsolate(r['price'])} ${isAr ? "ر.س" : "SAR"}',
+                                                style: AppTypography.cardPrice(
                                                   color: AppColors.teal,
-                                                ).copyWith(fontSize: 17),
+                                                ),
                                               ),
                                               Flexible(
                                                 child: Wrap(
@@ -2722,7 +2645,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                   isAr
                                       ? 'لا توجد طلبات طرود معلقة حالياً'
                                       : 'No pending parcel requests',
-                                  style: AppTypography.bodySecondary(),
+                                  style: AppTypography.bodySecondary(color: context.mwText),
                                 ),
                               )
                             : ListView(
@@ -2745,7 +2668,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                           isAr
                                               ? 'لا توجد طلبات طرود معلقة حالياً'
                                               : 'No pending parcel requests',
-                                          style: AppTypography.bodySecondary(),
+                                          style: AppTypography.bodySecondary(color: context.mwText),
                                         ),
                                       ),
                                     ),
@@ -2802,8 +2725,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                 Expanded(
                                                   child: Text(
                                                     senderName,
-                                                    style: AppTypography.title()
-                                                        .copyWith(fontSize: 15.5),
+                                                    style: AppTypography.cardTitle(color: context.mwText),
                                                   ),
                                                 ),
                                               ],
@@ -2818,7 +2740,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                             Text(
                                               p['desc'] as String,
                                               style:
-                                                  AppTypography.bodySecondary(),
+                                                  AppTypography.bodySecondary(color: context.mwText),
                                             ),
                                             const SizedBox(height: 10),
                                             _RouteCompatibilityChipsWrap(
@@ -2831,10 +2753,10 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                                   MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Text(
-                                                  '${p['fee']} ${isAr ? "ر.س" : "SAR"}',
-                                                  style: AppTypography.title(
-                                                    color: AppColors.teal,
-                                                  ).copyWith(fontSize: 17),
+                                                  '${bidiIsolate(p['fee'])} ${isAr ? "ر.س" : "SAR"}',
+                                                  style: AppTypography.cardPrice(
+                                                  color: AppColors.teal,
+                                                ),
                                                 ),
                                                 const SizedBox(width: 8),
                                                 Flexible(
@@ -3128,7 +3050,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                   isAr
                       ? 'متاح بعد 15 دقيقة من موعد الالتقاء. سيتم تسجيل عدم الحضور وإتاحة المقعد.'
                       : 'Available 15 mins past meetup time. Seat will be released immediately.',
-                  style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+                  style: AppTypography.bodySmall(color: context.mwText),
                 ),
               ),
               const SizedBox(height: 18),
@@ -3377,9 +3299,9 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -3397,7 +3319,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
         ),
         title: Text(
           isAr ? 'قائمة الرحلة' : 'Pre-Trip Manifest',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           IconButton(
@@ -3438,14 +3360,14 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                           isAr
                               ? 'الركاب ($passengerCount)'
                               : 'Passengers ($passengerCount)',
-                          style: AppTypography.title().copyWith(fontSize: 16),
+                          style: AppTypography.title(color: context.mwText),
                         ),
                         const SizedBox(height: 8),
                         if (passengerCount == 0)
                           _buildEmptyCard(
                             isAr
-                                ? 'لا يوجد ركاب مؤكدون حالياً في القائمة'
-                                : 'No confirmed passengers in manifest',
+                                ? 'لم يحجز أي راكب بعد'
+                                : 'No passengers have booked yet',
                           )
                         else if (showMockPassengers)
                           ..._mockPassengers.map((p) {
@@ -3516,7 +3438,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                           isAr
                               ? 'الطرود (${liveParcels.length})'
                               : 'Parcels (${liveParcels.length})',
-                          style: AppTypography.title().copyWith(fontSize: 16),
+                          style: AppTypography.title(color: context.mwText),
                         ),
                         const SizedBox(height: 8),
                         if (liveParcels.isEmpty)
@@ -3582,7 +3504,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.slateBorder),
       ),
-      child: Text(message, style: AppTypography.bodySecondary()),
+      child: Text(message, style: AppTypography.bodySecondary(color: context.mwText)),
     );
   }
 
@@ -3626,19 +3548,16 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${p.description} · ${p.size.name}',
+                      '${bidiIsolate(p.description)} · ${bidiIsolate(p.size.name)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.body(color: AppColors.navy).copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14.5,
-                      ),
+                      style: AppTypography.rowTitle(color: AppColors.navy),
                     ),
                     Text(
                       isAr
                           ? 'تسليم إلى ${p.receiverName}'
                           : 'Deliver to ${p.receiverName}',
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                   ],
                 ),
@@ -3712,17 +3631,13 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.body(color: AppColors.navy).copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14.5,
-                      ),
+                      style: AppTypography.rowTitle(color: AppColors.navy),
                     ),
                     Text(
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySecondary()
-                          .copyWith(fontSize: 12.5),
+                      style: AppTypography.bodySmall(color: context.mwText),
                     ),
                   ],
                 ),
@@ -3790,8 +3705,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                     ),
                     child: Text(
                       isAr ? 'كود الصعود: $otpCode' : 'Boarding code: $otpCode',
-                      style: AppTypography.label(color: AppColors.teal)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.label(color: AppColors.teal),
                     ),
                   ),
                 if (onNoShow != null)
@@ -3799,8 +3713,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                     onPressed: onNoShow,
                     child: Text(
                       isAr ? 'لم يحضر' : 'No Show',
-                      style: AppTypography.label(color: AppColors.danger)
-                          .copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.label(color: AppColors.danger),
                     ),
                   ),
               ],
@@ -3994,9 +3907,9 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -4014,7 +3927,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
         ),
         title: Text(
           isAr ? 'الرحلة جارية' : 'In Transit (Driver)',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -4062,9 +3975,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
                                         : '${context.trCity(origin)} → ${context.trCity(destination)}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.body(
-                                      color: AppColors.navy,
-                                    ).copyWith(fontWeight: FontWeight.w700),
+                                    style: AppTypography.body(color: AppColors.navy),
                                   ),
                                   Text(
                                     isAr
@@ -4072,7 +3983,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
                                         : '$onBoardPassengers passengers on board · ${parcels.length} parcels',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.bodySecondary(),
+                                    style: AppTypography.bodySecondary(color: context.mwText),
                                   ),
                                 ],
                               ),
@@ -4135,7 +4046,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
                               isAr
                                   ? 'لا توجد طرود للتسليم في هذه الرحلة'
                                   : 'No parcels to deliver on this trip',
-                              style: AppTypography.bodySecondary(),
+                              style: AppTypography.bodySecondary(color: context.mwText),
                             ),
                           )
                         else
@@ -4215,10 +4126,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
                       : 'Parcel to deliver: ${p.description} → ${p.receiverName}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14.5,
-                  ),
+                  style: AppTypography.rowTitle(color: AppColors.navy),
                 ),
                 Text(
                   delivered
@@ -4228,7 +4136,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
                       : (isAr
                           ? 'اطلب الرمز عند الالتقاء'
                           : 'Verify recipient OTP code'),
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
               ],
             ),

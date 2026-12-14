@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -19,6 +20,7 @@ import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
 import '../chat/chat_screen.dart';
 import '../safety/safety_screens.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// Bilateral Anti-Fraud & Smart Service Escrow Screen ("نظام ضمان مشوار لحفظ حق الطرفين").
 class ServiceEscrowScreen extends StatefulWidget {
@@ -158,7 +160,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
@@ -169,7 +171,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                 isAr
                     ? 'تجميد الضمان وفتح نزاع محايد'
                     : 'Freeze Escrow & Dispute Arbitration',
-                style: AppTypography.title().copyWith(fontSize: 16),
+                style: AppTypography.title(color: context.mwText).copyWith(fontSize: 16),
               ),
             ),
           ],
@@ -178,7 +180,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
           isAr
               ? 'عند تفعيل التجميد، يوقف مشوار تحويل أي مبلغ من الضمان فوراً لحين مراجعة سجل الدردشة، صورة الفاتورة، وإحداثيات GPS لكلا الطرفين خلال 2 ساعة.'
               : 'Freezing immediately pauses all Escrow transfers while MASHWAR Trust & Safety audits chat logs, receipt photos, and GPS trail within 2 hours.',
-          style: AppTypography.bodySecondary(),
+          style: AppTypography.bodySecondary(color: context.mwText),
         ),
         actions: [
           TextButton(
@@ -232,9 +234,9 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     final totalLocked = serviceFee + itemBudget;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Row(
@@ -253,7 +255,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                     : 'Direct Settlement & Handover Protection',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(fontSize: 17),
+                style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
               ),
             ),
           ],
@@ -357,9 +359,9 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     BoardAdModel? ad,
   ) {
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -374,7 +376,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
           isAr
               ? 'التسوية المباشرة وتوثيق التسليم'
               : 'Direct Settlement & Handover',
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.title(color: context.mwText).copyWith(fontSize: 17),
         ),
       ),
       body: SafeArea(
@@ -387,7 +389,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.mwCard,
                     borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                     border: Border.all(color: AppColors.slateBorder),
                   ),
@@ -407,7 +409,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                               isAr
                                   ? 'نموذج التسوية المباشرة المعتمد في السعودية'
                                   : 'Saudi Arabia Direct Settlement & Verified Handover',
-                              style: AppTypography.title().copyWith(fontSize: 16),
+                              style: AppTypography.title(color: context.mwText).copyWith(fontSize: 16),
                             ),
                           ),
                         ],
@@ -417,12 +419,12 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                         isAr
                             ? 'لا يحتفظ مشوار بأموال المستخدمين في محافظ مسبقة الدفع أو حسابات ضمان مالي. تتم التسوية مباشرة بين الطرفين نقداً عند الاستلام (COD) أو بتحويل بنكي مباشر موثّق بإيصال الفاتورة وكود التسليم OTP.'
                             : 'MASHWAR does not hold customer funds in prepaid wallets or escrow custody. Settlement happens directly between parties via Cash on Delivery (COD) or direct bank transfer backed by receipt proof and server-verified handover OTP.',
-                        style: AppTypography.bodySecondary(),
+                        style: AppTypography.bodySecondary(color: context.mwText),
                       ),
                       if (ad != null) ...[
                         const Divider(height: 24, color: AppColors.slateBorder),
                         Text(
-                          '${ad.displaySubTag(isAr)} · ${context.trRoute(ad.route)}',
+                          '${bidiIsolate(ad.displaySubTag(isAr))} · ${bidiIsolate(context.trRoute(ad.route))}',
                           style: AppTypography.body(color: AppColors.navy)
                               .copyWith(fontWeight: FontWeight.w700),
                         ),
@@ -440,7 +442,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                           isAr
                               ? 'لا يوجد طلب مرتبط حالياً. افتح تفاصيل طلب التوريد أو الطرد النشط للتحقق من كود التسليم الرسمي.'
                               : 'No active order linked. Open your active Worksite Supply request or Parcel tracking screen to verify the official handover OTP.',
-                          style: AppTypography.bodySmall(),
+                          style: AppTypography.bodySmall(color: context.mwText),
                         ),
                       ],
                     ],
@@ -526,7 +528,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    '${ad.displaySubTag(isAr)} · ${context.trRoute(ad.route)} ($totalLocked ${isAr ? "ر.س" : "SAR"})',
+                    '${bidiIsolate(ad.displaySubTag(isAr))} · ${bidiIsolate(context.trRoute(ad.route))} (${bidiIsolate(totalLocked)} ${isAr ? "ر.س" : "SAR"})',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodySmall(
@@ -656,7 +658,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -667,7 +669,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
             isAr
                 ? 'كيف نضمن حق الطرفين ومنع النصب؟'
                 : 'How Both Parties Are Protected',
-            style: AppTypography.title().copyWith(fontSize: 15.5),
+            style: AppTypography.title(color: context.mwText).copyWith(fontSize: 15.5),
           ),
           const SizedBox(height: 10),
           Container(
@@ -736,7 +738,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                         const SizedBox(height: 2),
                         Text(
                           pt.$3,
-                          style: AppTypography.bodySmall(),
+                          style: AppTypography.bodySmall(color: context.mwText),
                         ),
                       ],
                     ),
@@ -791,7 +793,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -975,7 +977,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -995,7 +997,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                   isAr
                       ? 'مراحل التنفيذ الموثّقة خطوة بخطوة'
                       : '5-Stage Anti-Fraud Execution',
-                  style: AppTypography.title().copyWith(fontSize: 15.5),
+                  style: AppTypography.title(color: context.mwText).copyWith(fontSize: 15.5),
                 ),
               ),
             ],
@@ -1088,7 +1090,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -1122,7 +1124,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                                     : 'Item matches agreed specs'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySmall(),
+                            style: AppTypography.bodySmall(color: context.mwText),
                           ),
                         ],
                       ),
@@ -1221,7 +1223,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.mwCard,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: AppColors.teal.withValues(alpha: 0.3),
@@ -1307,7 +1309,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                       key: const ValueKey('escrow_open_gmaps_btn'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(color: AppColors.slateBorder),
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         shape: RoundedRectangleBorder(
@@ -1403,7 +1405,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.mwCard,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: AppColors.slateBorder),
                         ),
@@ -1490,7 +1492,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.mwCard,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: AppColors.slateBorder),
                         ),
@@ -1664,7 +1666,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                             },
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.navy,
-                              backgroundColor: Colors.white,
+                              backgroundColor: context.mwCard,
                               side: const BorderSide(
                                 color: AppColors.slateBorder,
                               ),
@@ -1744,7 +1746,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                 ),
                 Text(
                   subtitle,
-                  style: AppTypography.bodySmall(),
+                  style: AppTypography.bodySmall(color: context.mwText),
                 ),
               ],
             ),
@@ -1759,7 +1761,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -1775,7 +1777,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.slateBorder),
       ),

@@ -7,6 +7,7 @@ import '../../core/widgets/mashwar_badge.dart';
 import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
 import 'widgets/admin_ui_kit.dart';
+import '../../core/theme/app_theme.dart';
 
 bool _isUserVerified(AdminUserItem user) {
   final q = user.qidStatus.trim();
@@ -108,11 +109,7 @@ Future<void> _showDirectNotificationDialog(
             isAr
                 ? 'إرسال إشعار مباشر · ${user.fullName}'
                 : 'Send Direct Notification · ${user.fullName}',
-            style: TextStyle(
-              color: t.textPrimary,
-              fontWeight: FontWeight.w800,
-              fontSize: 15,
-            ),
+            style: AppTypography.cardTitle(color: t.textPrimary),
           ),
           content: SizedBox(
             width: 480,
@@ -168,11 +165,7 @@ Future<void> _showDirectNotificationDialog(
                     const SizedBox(height: 10),
                     Text(
                       errorMsg!,
-                      style: const TextStyle(
-                        color: AppColors.coral,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: AppColors.coral),
                     ),
                   ],
                 ],
@@ -362,7 +355,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                     hintText: isAr
                         ? 'بحث بالاسم أو رقم الجوال...'
                         : 'Search by name or mobile number...',
-                    hintStyle: TextStyle(color: t.textSecondary, fontSize: 13),
+                    hintStyle: AppTypography.cardBody(color: t.textSecondary),
                     prefixIcon: Icon(Icons.search_rounded, color: t.accentPrimary),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
@@ -395,11 +388,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                   children: [
                     Text(
                       isAr ? 'تصفية:' : 'Filters:',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                        color: t.textPrimary,
-                      ),
+                      style: AppTypography.label(color: t.textPrimary),
                     ),
                     for (final r in roleFilters)
                       ChoiceChip(
@@ -459,12 +448,10 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                                   user.fullName.isNotEmpty
                                       ? user.fullName[0]
                                       : (isAr ? 'ع' : 'U'),
-                                  style: TextStyle(
+                                  style: AppTypography.label(
                                     color: user.role.contains('سائق')
-                                        ? AppColors.navy
+                                        ? t.accentPrimary
                                         : t.textPrimary,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
                                   ),
                                 ),
                               ),
@@ -479,12 +466,10 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                                   ),
                                   Text(
                                     _localizeQidStatus(user.qidStatus, isAr),
-                                    style: TextStyle(
-                                      fontSize: 10,
+                                    style: AppTypography.tileCaption(
                                       color: isVerified
                                           ? t.accentTeal
                                           : t.textSecondary,
-                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ],
@@ -501,10 +486,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                         DataCell(
                           Text(
                             _localizeUserRole(user.role, isAr),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.label(color: context.mwText),
                           ),
                         ),
                         DataCell(
@@ -591,7 +573,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                           const SizedBox(height: 6),
                           Text(
                             '${_localizeUserRole(user.role, isAr)} · ${_localizeQidStatus(user.qidStatus, isAr)} · ${user.maskedPhone} · ${user.walletBalanceQar.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
-                            style: TextStyle(color: t.textSecondary, fontSize: 12),
+                            style: AppTypography.bodySmall(color: t.textSecondary),
                           ),
                           const SizedBox(height: 8),
                           Wrap(
@@ -645,7 +627,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                           isAr
                               ? 'الأرقام مخفية جزئياً لحماية الخصوصية بموجب نظام حماية البيانات الشخصية السعودي (PDPL).'
                               : 'Phone numbers partially masked under Saudi Personal Data Protection Law (PDPL).',
-                          style: TextStyle(color: t.textSecondary, fontSize: 11),
+                          style: AppTypography.tileCaption(color: t.textSecondary),
                         ),
                       ),
                     ],
@@ -702,11 +684,7 @@ class _UserDetailModalState extends State<_UserDetailModal> {
             verify
                 ? (isAr ? 'تأكيد توثيق الحساب' : 'Confirm Account Verification')
                 : (isAr ? 'تأكيد إلغاء التوثيق' : 'Confirm Revoke Verification'),
-            style: TextStyle(
-              color: t.textPrimary,
-              fontWeight: FontWeight.w800,
-              fontSize: 15,
-            ),
+            style: AppTypography.cardTitle(color: t.textPrimary),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -720,7 +698,7 @@ class _UserDetailModalState extends State<_UserDetailModal> {
                     : (isAr
                         ? 'سيتم إلغاء شارة التوثيق لحساب "${widget.user.fullName}" وإشعار المستخدم مباشرةً.'
                         : 'This revokes Saudi ID / Iqama verification for "${widget.user.fullName}" and notifies them immediately.'),
-                style: TextStyle(color: t.textSecondary, fontSize: 12.5),
+                style: AppTypography.cardBody(color: t.textSecondary),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -843,11 +821,7 @@ class _UserDetailModalState extends State<_UserDetailModal> {
                       widget.user.fullName.isNotEmpty
                           ? widget.user.fullName[0]
                           : (isAr ? 'ع' : 'U'),
-                      style: const TextStyle(
-                        color: AppColors.navy,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 17,
-                      ),
+                      style: AppTypography.title(color: AppColors.navy),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -857,8 +831,7 @@ class _UserDetailModalState extends State<_UserDetailModal> {
                       children: [
                         Text(
                           widget.user.fullName,
-                          style: AppTypography.title(color: t.textPrimary)
-                              .copyWith(fontSize: 16),
+                          style: AppTypography.title(color: t.textPrimary),
                         ),
                         Text(
                           '${_localizeUserRole(widget.user.role, isAr)} · ${_localizeQidStatus(widget.user.qidStatus, isAr)}',
@@ -922,11 +895,7 @@ class _UserDetailModalState extends State<_UserDetailModal> {
                           isAr
                               ? 'مستندات الهوية الوطنية / الإقامة (10 أرقام) والتحقق'
                               : 'Saudi National ID / Iqama (10-digit) & Verification',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 12.5,
-                            color: t.textPrimary,
-                          ),
+                          style: AppTypography.cardMeta(color: t.textPrimary),
                         ),
                         if (!isVerified)
                           ElevatedButton.icon(
@@ -1032,11 +1001,7 @@ class _UserDetailModalState extends State<_UserDetailModal> {
                       isAr
                           ? 'تسوية / شحن رصيد المحفظة (موجب للإيداع، سالب للخصم)'
                           : 'Wallet Reconciliation (+ credit / - deduction, Audit Logged)',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                        color: t.textPrimary,
-                      ),
+                      style: AppTypography.label(color: t.textPrimary),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -1314,16 +1279,12 @@ class _UserDetailModalState extends State<_UserDetailModal> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(k, style: TextStyle(color: t.textSecondary, fontSize: 13)),
+          Text(k, style: AppTypography.cardBody(color: t.textSecondary)),
           Flexible(
             child: Text(
               v,
               textAlign: TextAlign.end,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-                color: t.textPrimary,
-              ),
+              style: AppTypography.cardMeta(color: t.textPrimary),
             ),
           ),
         ],

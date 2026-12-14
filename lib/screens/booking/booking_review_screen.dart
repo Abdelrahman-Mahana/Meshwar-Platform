@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -15,6 +16,7 @@ import '../../data/models/ride_model.dart';
 import '../../state/auth_provider.dart';
 import '../../state/rides_provider.dart';
 import 'booking_waiting_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 class BookingReviewScreen extends StatefulWidget {
   const BookingReviewScreen({
@@ -213,23 +215,23 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
+        bottom:  PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+          child: Divider(height: 1, color: context.mwBorder),
         ),
         title: Text(
           isAr ? 'مراجعة الحجز' : 'Booking Review',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
-          icon: const Icon(
+          icon:  Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
+            color: context.mwText,
             size: 20,
           ),
           onPressed: () => Navigator.of(context).pop(),
@@ -281,12 +283,12 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(AppDimens.space16),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: context.mwCard,
                               borderRadius: BorderRadius.circular(
                                 AppDimens.radiusCard,
                               ),
                               border: Border.all(
-                                color: AppColors.slateBorder,
+                                color: context.mwBorder,
                                 width: AppDimens.borderWidth,
                               ),
                             ),
@@ -300,8 +302,8 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                       fullName: widget.ride.driverName,
                                       size: 44,
                                       borderWidth: 1.0,
-                                      borderColor: AppColors.slateBorder,
-                                      autoCommunityPortrait: true,
+                                      borderColor: context.mwBorder,
+                                      autoCommunityPortrait: false,
                                       showVerifiedBadge: widget.ride.isVerified,
                                     ),
                                     const SizedBox(width: 12),
@@ -314,15 +316,25 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                             context.trRoute(
                                               '${widget.ride.fromCity} ← ${widget.ride.toCity}',
                                             ),
-                                            style: AppTypography.title()
+                                            style: AppTypography.title(color: context.mwText)
                                                 .copyWith(fontSize: 16),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            '${widget.ride.driverName} · ${context.trDate(widget.ride.departureDate)} · ${widget.ride.departureTime}',
+                                            bidiIsolate(widget.ride.driverName),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.bodySmall(),
+                                            style: AppTypography.bodySmall(
+                                              color: context.mwTextSecondary,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${bidiIsolate(context.trDate(widget.ride.departureDate))} · ${bidiIsolate(widget.ride.departureTime)}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.bodySmall(
+                                              color: context.mwTextSecondary,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -333,7 +345,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.goldSurface,
+                                        color: context.mwGoldFill,
                                         borderRadius: BorderRadius.circular(
                                           AppDimens.radiusSmall,
                                         ),
@@ -343,7 +355,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                             ? 'يتطلب موافقة الكابتن'
                                             : 'Approval Required',
                                         style: AppTypography.label(
-                                          color: AppColors.goldDark,
+                                          color: context.mwGoldInk,
                                         ).copyWith(fontSize: 11),
                                       ),
                                     ),
@@ -353,10 +365,10 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: AppColors.slateBg,
+                                    color: context.mwCardAlt,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: AppColors.slateBorder,
+                                      color: context.mwBorder,
                                       width: AppDimens.borderWidth,
                                     ),
                                   ),
@@ -379,11 +391,11 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                             vertical: 14,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius:
                                 BorderRadius.circular(AppDimens.radiusCard),
                             border: Border.all(
-                              color: AppColors.slateBorder,
+                              color: context.mwBorder,
                               width: AppDimens.borderWidth,
                             ),
                           ),
@@ -396,7 +408,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                   children: [
                                     Text(
                                       isAr ? 'عدد المقاعد' : 'Number of Seats',
-                                      style: AppTypography.body().copyWith(
+                                      style: AppTypography.body(color: context.mwText).copyWith(
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -404,7 +416,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                       isAr
                                           ? 'المتاح: ${liveRide.remainingSeats} · $unitPrice ر.س للمقعد'
                                           : 'Available: ${liveRide.remainingSeats} · $unitPrice SAR / seat',
-                                      style: AppTypography.bodySmall(),
+                                      style: AppTypography.bodySmall(color: context.mwText),
                                     ),
                                   ],
                                 ),
@@ -428,7 +440,9 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                       key: const ValueKey(
                                         'booking_seats_count_text',
                                       ),
-                                      style: AppTypography.title(),
+                                      style: AppTypography.title(
+                                        color: context.mwText,
+                                      ),
                                     ),
                                   ),
                                   _buildCounterButton(
@@ -450,11 +464,11 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                         Container(
                           padding: const EdgeInsets.all(AppDimens.space16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius:
                                 BorderRadius.circular(AppDimens.radiusCard),
                             border: Border.all(
-                              color: AppColors.slateBorder,
+                              color: context.mwBorder,
                               width: AppDimens.borderWidth,
                             ),
                           ),
@@ -463,7 +477,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                             children: [
                               Text(
                                 isAr ? 'وسيلة الدفع' : 'Payment Method',
-                                style: AppTypography.body().copyWith(
+                                style: AppTypography.body(color: context.mwText).copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -493,11 +507,11 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                     ? 'تحويل مباشر بين الطرفين عند الصعود والالتقاء'
                                     : 'Direct peer-to-peer transfer at meetup',
                               ),
-                              const Padding(
+                               Padding(
                                 padding: EdgeInsets.symmetric(vertical: 14),
                                 child: Divider(
                                   height: 1,
-                                  color: AppColors.slateBorder,
+                                  color: context.mwBorder,
                                 ),
                               ),
                               _buildRow(
@@ -522,7 +536,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                             vertical: 12,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.tealSurface,
+                            color: context.mwCardAlt,
                             borderRadius:
                                 BorderRadius.circular(AppDimens.radiusCard),
                             border: Border.all(
@@ -532,9 +546,9 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                               Icon(
                                 Icons.verified_user_rounded,
-                                color: AppColors.teal,
+                                color: context.mwTealInk,
                                 size: 20,
                               ),
                               const SizedBox(width: 10),
@@ -544,7 +558,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                       ? 'أمان مؤكد: ستحصل فوراً على رمز QR قابل للمسح وكود OTP من 4 أرقام لتأكيد ركوبك، مع اتجاهات نقطة الالتقاء على Google Maps.'
                                       : 'Verified Handover: Receive a scannable QR pass and 4-digit OTP code to confirm boarding, plus Google Maps pickup directions.',
                                   style: AppTypography.bodySmall(
-                                    color: AppColors.navy,
+                                    color: context.mwText,
                                   ),
                                 ),
                               ),
@@ -564,11 +578,11 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                     AppDimens.space16,
                     AppDimens.space16,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: context.mwCard,
                     border: Border(
                       top: BorderSide(
-                        color: AppColors.slateBorder,
+                        color: context.mwBorder,
                         width: AppDimens.borderWidth,
                       ),
                     ),
@@ -578,6 +592,8 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                     children: [
                       MashwarButton(
                         key: const ValueKey('booking_confirm_submit_btn'),
+                        backgroundColor: AppColors.teal,
+                        foregroundColor: Colors.white,
                         text: isOwnRide
                             ? (isAr ? 'رحلتك الخاصة' : 'Your Own Trip')
                             : isExpired
@@ -606,7 +622,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                                 ? 'الدفع نقداً للسائق بعد الركوب · إلغاء مجاني قبل الموعد'
                                 : 'Pay cash to driver after boarding · Free cancellation'),
                         style: AppTypography.label(
-                          color: AppColors.textSecondary,
+                          color: context.mwTextSecondary,
                         ),
                       ),
                     ],
@@ -635,10 +651,10 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.slateBg : Colors.white,
+          color: isSelected ? context.mwCardAlt : context.mwCard,
           borderRadius: BorderRadius.circular(AppDimens.radiusField),
           border: Border.all(
-            color: isSelected ? AppColors.navy : AppColors.slateBorder,
+            color: isSelected ? context.mwTealInk : context.mwBorder,
             width: isSelected
                 ? AppDimens.borderWidthFocused
                 : AppDimens.borderWidth,
@@ -646,7 +662,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: AppColors.navy),
+            Icon(icon, size: 20, color: context.mwText),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -654,14 +670,14 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                 children: [
                   Text(
                     title,
-                    style: AppTypography.body(color: AppColors.navy).copyWith(
+                    style: AppTypography.body(color: context.mwText).copyWith(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     subtitle,
-                    style: AppTypography.bodySmall(),
+                    style: AppTypography.bodySmall(color: context.mwText),
                   ),
                 ],
               ),
@@ -671,7 +687,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
                   ? Icons.radio_button_checked_rounded
                   : Icons.radio_button_off_rounded,
               size: 20,
-              color: isSelected ? AppColors.navy : AppColors.textSecondary,
+              color: isSelected ? context.mwTealInk : context.mwTextSecondary,
             ),
           ],
         ),
@@ -683,16 +699,16 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: AppTypography.label(color: AppColors.textSecondary)),
+        Text(label, style: AppTypography.label(color: context.mwTextSecondary)),
         const SizedBox(width: 12),
         Flexible(
           child: Text(
             value,
             textAlign: TextAlign.end,
             style: isBold
-                ? AppTypography.title(color: AppColors.navy)
+                ? AppTypography.title(color: context.mwText)
                     .copyWith(fontSize: 16.5)
-                : AppTypography.body(),
+                : AppTypography.body(color: context.mwText),
           ),
         ),
       ],
@@ -707,11 +723,11 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
   }) {
     return Material(
       key: buttonKey,
-      color: enabled ? Colors.white : AppColors.slateBg,
+      color: enabled ? context.mwCardAlt : context.mwPage,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimens.radiusSmall),
-        side: const BorderSide(
-          color: AppColors.slateBorder,
+        side:  BorderSide(
+          color: context.mwBorder,
           width: AppDimens.borderWidth,
         ),
       ),
@@ -723,7 +739,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
           child: Icon(
             icon,
             size: 20,
-            color: enabled ? AppColors.navy : AppColors.textSecondary,
+            color: enabled ? context.mwText : context.mwTextSecondary,
           ),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import '../theme/app_theme.dart';
 import 'brand_logo.dart';
 import 'mashwar_animations.dart';
 
@@ -139,10 +140,8 @@ class MashwarCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF0C1A2A) : Colors.white;
-    final borderColor =
-        isDark ? const Color(0xFF1E334B) : const Color(0xFFE2E8F0);
+    final cardBg = context.mwCard;
+    final borderColor = context.mwBorder;
     final lineFractions = <double>[1.0, 0.82, 0.62, 0.74, 0.5];
 
     return Container(
@@ -151,7 +150,7 @@ class MashwarCardSkeleton extends StatelessWidget {
         color: cardBg,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: borderColor),
-        boxShadow: isDark
+        boxShadow: context.isDarkMode
             ? null
             : [
                 BoxShadow(

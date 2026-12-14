@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -204,9 +205,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
             : 'Resend Verification Email');
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         toolbarHeight: 48,
         surfaceTintColor: Colors.transparent,
@@ -238,7 +239,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: AppColors.slateBorder,
@@ -273,7 +274,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     Text(
                       isAr ? 'تأكيد البريد الإلكتروني' : 'Verify Your Email',
                       textAlign: TextAlign.center,
-                      style: AppTypography.largeTitle().copyWith(fontSize: 22),
+                      style: AppTypography.largeTitle(color: context.mwText).copyWith(fontSize: 22),
                     ),
                     const SizedBox(height: 10),
                     Text(
@@ -281,7 +282,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                           ? 'أرسلنا رسالة تأكيد إلى ${widget.email}. افتح بريدك (أو الرسائل غير المرغوب فيها Spam) واضغط رابط التفعيل ثم اضغط الزر أدناه للدخول مباشرة.'
                           : 'We sent a verification email to ${widget.email}. Open your inbox (or Spam folder), tap the verification link, then tap the button below to continue.',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary().copyWith(
+                      style: AppTypography.bodySecondary(color: context.mwText).copyWith(
                         height: 1.55,
                       ),
                     ),

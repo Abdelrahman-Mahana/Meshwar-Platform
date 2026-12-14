@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -650,14 +651,14 @@ class _PostAdScreenState extends State<PostAdScreen> {
         : ['1. Service Type', '2. Route & Time', '3. Details & Publish'];
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'انشر إعلان على اللوحة' : 'Post Ad on Board',
-          style: AppTypography.title().copyWith(
+          style: AppTypography.title(color: context.mwText).copyWith(
             fontSize: 17,
             fontWeight: FontWeight.w700,
           ),
@@ -679,7 +680,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  color: Colors.white,
+                  color: context.mwCard,
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
                   child: MashwarWizardStepHeader(
                     currentStep: _visualStep,
@@ -774,7 +775,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                           isAr
                               ? '1. ما الذي ترغب في نشره؟'
                               : '1. What would you like to post?',
-                          style: AppTypography.title().copyWith(
+                          style: AppTypography.title(color: context.mwText).copyWith(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -783,7 +784,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                         Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: AppColors.slateBorder),
                           ),
@@ -873,7 +874,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                           isAr
                               ? '2. المسار والموعد المفضل'
                               : '2. Route & Schedule',
-                          style: AppTypography.title().copyWith(
+                          style: AppTypography.title(color: context.mwText).copyWith(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -952,7 +953,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                           isAr
                               ? '3. التفاصيل والميزانية المقترحة'
                               : '3. Details & Proposed Budget',
-                          style: AppTypography.title().copyWith(
+                          style: AppTypography.title(color: context.mwText).copyWith(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -967,7 +968,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: AppColors.slateBorder),
                           ),
@@ -987,7 +988,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                                       isAr
                                           ? 'توثيق التسليم وإثبات الفاتورة'
                                           : 'OTP Handover & Receipt Verification',
-                                      style: AppTypography.title().copyWith(
+                                      style: AppTypography.title(color: context.mwText).copyWith(
                                         fontWeight: FontWeight.w700,
                                         fontSize: 15,
                                         color: AppColors.navy,
@@ -1098,7 +1099,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           border: const Border(top: BorderSide(color: AppColors.slateBorder)),
           boxShadow: [
             BoxShadow(
@@ -1365,7 +1366,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                             item['title'] as String,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.title().copyWith(
+                            style: AppTypography.title(color: context.mwText).copyWith(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: AppColors.navy,
@@ -1419,7 +1420,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.mwCard,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.slateBorder),
           ),
@@ -1770,7 +1771,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.slateBorder),
         ),
@@ -1779,7 +1780,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
           children: [
             Text(
               isAr ? 'مواصفات الأمانة أو الطرد' : 'Parcel Specifications',
-              style: AppTypography.title().copyWith(
+              style: AppTypography.title(color: context.mwText).copyWith(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -1822,7 +1823,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.slateBorder),
         ),
@@ -1833,7 +1834,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
               isAr
                   ? 'تفاصيل المعاملة والأوراق الرسمية'
                   : 'Official Errand Details',
-              style: AppTypography.title().copyWith(
+              style: AppTypography.title(color: context.mwText).copyWith(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -1896,7 +1897,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.mwCard,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.slateBorder),
         ),
@@ -1905,7 +1906,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
           children: [
             Text(
               isAr ? 'تفاصيل البضاعة والتوريد' : 'Commercial Cargo Details',
-              style: AppTypography.title().copyWith(
+              style: AppTypography.title(color: context.mwText).copyWith(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -1954,7 +1955,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -2096,7 +2097,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -2223,7 +2224,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
       '${_fromController.text.trim()} ← ${_toController.text.trim()}',
     );
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -2233,7 +2234,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
               child: Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: AppColors.slateBorder),
                 ),
@@ -2258,7 +2259,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                       isAr
                           ? 'تم نشر إعلانك بنجاح!'
                           : 'Published Successfully!',
-                      style: AppTypography.largeTitle().copyWith(fontSize: 22),
+                      style: AppTypography.largeTitle(color: context.mwText).copyWith(fontSize: 22),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
@@ -2267,7 +2268,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                           ? 'طلبك أو عرضك على مسار ($routeText) متاح الآن للمسافرين والمنفذين.'
                           : 'Your listing on ($routeText) is now live for travelers and providers.',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 22),
                     MashwarButton(

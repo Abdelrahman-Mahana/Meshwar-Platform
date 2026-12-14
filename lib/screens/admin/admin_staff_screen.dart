@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../state/admin_provider.dart';
@@ -192,6 +193,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
     AdminStaffMember staff,
     bool isAr,
   ) {
+    final t = AdminThemeTokens.of(context);
     AdminRole selectedRole = staff.role;
     bool isActive = staff.isActive;
     final admin = context.read<AdminProvider>();
@@ -216,10 +218,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
               children: [
                 Text(
                   '${isAr ? "البريد:" : "Email:"} ${staff.email}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
+                  style: AppTypography.cardBody(color: t.textSecondary),
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<AdminRole>(
@@ -251,10 +250,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(
                     isAr ? 'الحساب نشط' : 'Active Account',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
+                    style: AppTypography.cardMeta(color: t.textPrimary),
                   ),
                   value: isActive,
                   activeThumbColor: AppColors.teal,
@@ -349,11 +345,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                   isAr
                       ? 'إدارة فريق العمل (${admin.staff.length} موظفين) و 5 مستويات RBAC'
                       : 'Staff Directory (${admin.staff.length}) & 5-Tier RBAC',
-                  style: TextStyle(
-                    color: t.textPrimary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                  ),
+                  style: AppTypography.cardTitle(color: t.textPrimary),
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
@@ -417,10 +409,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                   DataCell(
                     Text(
                       isAr ? s.roleTitleAr : s.roleTitleEn,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(color: t.textPrimary),
                     ),
                   ),
                   DataCell(
@@ -479,7 +468,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '${s.email} · ${isAr ? s.roleTitleAr : s.roleTitleEn}',
-                      style: TextStyle(color: t.textSecondary, fontSize: 11),
+                      style: AppTypography.tileCaption(color: t.textSecondary),
                     ),
                     if (s.role != AdminRole.superAdmin)
                       Align(
@@ -506,11 +495,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                   isAr
                       ? 'مصفوفة الصلاحيات التفصيلية (14 وحدة × 5 أدوار)'
                       : 'Interactive RBAC Matrix (14 Modules × 5 Roles)',
-                  style: TextStyle(
-                    color: t.textPrimary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                  ),
+                  style: AppTypography.cardTitle(color: t.textPrimary),
                 ),
                 const SizedBox(height: 12),
                 SingleChildScrollView(
@@ -579,11 +564,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                           DataCell(
                             Text(
                               isAr ? m.titleAr : m.titleEn,
-                              style: TextStyle(
-                                color: t.textPrimary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTypography.label(color: t.textPrimary),
                             ),
                           ),
                           for (final role in AdminRole.values)

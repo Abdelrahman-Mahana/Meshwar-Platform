@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -22,6 +23,7 @@ import '../../data/repositories/implementations/firebase/firebase_parcels_reposi
 import '../../data/services/media_upload_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/parcels_provider.dart';
+import '../../core/localization/bidi_text.dart';
 
 enum DisputePhase {
   open, // فتح نزاع
@@ -306,14 +308,14 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
     final reasons = isAr ? _reasonsAr : _reasonsEn;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'بلاغ عن الطرد' : 'Parcel Dispute',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           tooltip: isAr ? 'رجوع' : 'Back',
@@ -341,7 +343,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -350,7 +352,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                         children: [
                           Text(
                             isAr ? 'ما المشكلة التي حدثت؟' : 'What issue occurred?',
-                            style: AppTypography.title().copyWith(fontSize: 17),
+                            style: AppTypography.title(color: context.mwText),
                           ),
                           const SizedBox(height: 12),
 
@@ -421,7 +423,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
 
                     // Real Photo Upload Proof Box
                     Material(
-                      color: Colors.white,
+                      color: context.mwCard,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         side: BorderSide(
@@ -552,14 +554,14 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
   // Phase 2: قيد المراجعة
   Widget _buildUnderReviewView(bool isAr) {
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
-          '${isAr ? "بلاغ" : "Report"} ${widget.reportId}',
-          style: AppTypography.title(),
+          '${isAr ? "بلاغ" : "Report"} ${bidiIsolate(widget.reportId)}',
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           tooltip: isAr ? 'رجوع' : 'Back',
@@ -598,7 +600,7 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(AppDimens.space16),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: context.mwCard,
                                 borderRadius: BorderRadius.circular(
                                   AppDimens.radiusCard,
                                 ),
@@ -674,8 +676,8 @@ class _ParcelDisputeScreenState extends State<ParcelDisputeScreen> {
             value,
             textAlign: TextAlign.end,
             style: isBold
-                ? AppTypography.body().copyWith(fontWeight: FontWeight.w700)
-                : AppTypography.body(),
+                ? AppTypography.body(color: context.mwText)
+                : AppTypography.body(color: context.mwText),
           ),
         ),
       ],

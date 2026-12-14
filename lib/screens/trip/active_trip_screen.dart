@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -25,6 +26,7 @@ import '../chat/chat_screen.dart';
 import '../ride_details/widgets/ride_route_map_view.dart';
 import '../safety/safety_screens.dart';
 import 'rate_trip_screen.dart';
+import '../../core/localization/bidi_text.dart';
 
 enum TripTrackingPhase {
   preTrip, // قبل الرحلة
@@ -288,16 +290,16 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
   ) {
     final isDeclined = booking.status == BookingStatus.cancelled;
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
           isDeclined
               ? (isAr ? 'الطلب مرفوض' : 'Request Declined')
               : (isAr ? 'بانتظار موافقة الكابتن' : 'Awaiting Approval'),
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -317,7 +319,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                 key: const ValueKey('active_trip_approval_gate_card'),
                 padding: const EdgeInsets.all(AppDimens.space20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(
                     color: isDeclined ? AppColors.danger : AppColors.slateBorder,
@@ -357,7 +359,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                               ? 'التتبع المباشر مغلق حتى موافقة الكابتن'
                               : 'Live Tracking Locked Until Approved'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.title().copyWith(fontSize: 18),
+                      style: AppTypography.title(color: context.mwText).copyWith(fontSize: 18),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -369,7 +371,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                               ? 'يُفتح التتبع المباشر والخريطة ورمز الصعود تلقائياً بمجرد قبول الكابتن لطلبك.'
                               : 'Live map tracking, boarding pass, and trip actions will unlock as soon as the driver approves your request.'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 16),
                     _buildRow(
@@ -415,7 +417,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.slateBorder),
       ),
@@ -484,7 +486,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                   ride.driverCar,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
               ],
             ),
@@ -507,7 +509,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
         key: const ValueKey('active_trip_open_gmaps_btn'),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.navy,
-          backgroundColor: Colors.white,
+          backgroundColor: context.mwCard,
           side: const BorderSide(color: AppColors.slateBorder),
           minimumSize: const Size(double.infinity, AppDimens.secondaryButtonHeight),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -531,14 +533,14 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
   // Phase 1: قبل الرحلة
   Widget _buildPreTripView(BuildContext context, RideModel ride, bool isAr) {
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'الحجز وتفاصيل الرحلة' : 'Booking & Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -582,10 +584,10 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${context.trDate(ride.departureDate)}${isAr ? "، " : ", "}${context.trDate(ride.departureTime)}',
+                            '${bidiIsolate(context.trDate(ride.departureDate))}${isAr ? "، " : ", "}${bidiIsolate(context.trDate(ride.departureTime))}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -659,7 +661,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -697,7 +699,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(color: AppColors.slateBorder),
                       ),
@@ -818,14 +820,14 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
   // Phase 2: أثناء الرحلة
   Widget _buildInTransitView(BuildContext context, RideModel ride, bool isAr) {
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'رحلتك الآن' : 'Your Ride Now',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -866,7 +868,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppDimens.space16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -971,7 +973,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                             showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
-                              backgroundColor: Colors.white,
+                              backgroundColor: context.mwCard,
                               shape: const RoundedRectangleBorder(
                                 borderRadius: BorderRadius.vertical(
                                   top: Radius.circular(
@@ -1052,14 +1054,14 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
   // Phase 3: الرحلة اكتملت
   Widget _buildCompletedView(BuildContext context, RideModel ride, bool isAr) {
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
           isAr ? 'ملخص الرحلة المكتملة' : 'Completed Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           icon: const Icon(
@@ -1105,7 +1107,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                         const SizedBox(height: 16),
                         Text(
                           isAr ? 'وصلت بالسلامة!' : 'Arrived Safely!',
-                          style: AppTypography.largeTitle(),
+                          style: AppTypography.largeTitle(color: context.mwText),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -1113,7 +1115,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                               ? 'رحلتك مع ${ride.driverName.split(' ').first} اكتملت بنجاح.'
                               : 'Your ride with ${ride.driverName.split(' ').first} has completed successfully.',
                           textAlign: TextAlign.center,
-                          style: AppTypography.bodySecondary(),
+                          style: AppTypography.bodySecondary(color: context.mwText),
                         ),
                         const SizedBox(height: 20),
 
@@ -1122,7 +1124,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(AppDimens.space16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius: BorderRadius.circular(
                               AppDimens.radiusCard,
                             ),
@@ -1157,7 +1159,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                                         ),
                                         Text(
                                           ride.driverCar,
-                                          style: AppTypography.bodySmall(),
+                                          style: AppTypography.bodySmall(color: context.mwText),
                                         ),
                                       ],
                                     ),
@@ -1262,8 +1264,8 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
             value,
             textAlign: TextAlign.end,
             style: isBold
-                ? AppTypography.body().copyWith(fontWeight: FontWeight.w700)
-                : AppTypography.body(),
+                ? AppTypography.body(color: context.mwText).copyWith(fontWeight: FontWeight.w700)
+                : AppTypography.body(color: context.mwText),
           ),
         ),
       ],

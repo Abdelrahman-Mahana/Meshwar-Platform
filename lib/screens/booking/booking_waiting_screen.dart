@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -185,9 +186,9 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
         : (isAr ? 'المسافر' : 'Driver');
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
@@ -196,7 +197,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
         ),
         title: Text(
           isAr ? 'طلب حجز قيد التأكيد' : 'Booking Pending',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         leading: IconButton(
           tooltip: isAr ? 'إغلاق' : 'Close',
@@ -225,7 +226,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(AppDimens.space24),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: AppColors.slateBorder,
@@ -263,7 +264,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                                 ? 'بانتظار رد $driverFirstName'
                                 : "Waiting for $driverFirstName's response",
                             textAlign: TextAlign.center,
-                            style: AppTypography.largeTitle().copyWith(
+                            style: AppTypography.largeTitle(color: context.mwText).copyWith(
                               fontSize: 22,
                             ),
                           ),
@@ -273,7 +274,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                                 ? 'سنبلغك فور قبول الطلب وإصدار رمز الصعود QR و OTP. في حال انتهاء المهلة يُلغى الطلب تلقائياً.'
                                 : 'We will notify you as soon as they confirm and issue your QR & OTP pass. Request expires automatically if unanswered.',
                             textAlign: TextAlign.center,
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                           ),
                         ],
                       ),
@@ -284,7 +285,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                     Container(
                       padding: const EdgeInsets.all(AppDimens.space16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.mwCard,
                         borderRadius:
                             BorderRadius.circular(AppDimens.radiusCard),
                         border: Border.all(
@@ -365,7 +366,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
 
   Widget _buildTimedOutView(bool isAr) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppDimens.space24),
@@ -388,7 +389,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
               const SizedBox(height: AppDimens.space16),
               Text(
                 isAr ? 'انتهت مهلة الانتظار' : 'Time Expired',
-                style: AppTypography.largeTitle(),
+                style: AppTypography.largeTitle(color: context.mwText),
               ),
               const SizedBox(height: 8),
               Text(
@@ -396,7 +397,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                     ? 'لم يتمكن المسافر من الرد خلال المهلة المحددة. يمكنك اختيار رحلة أخرى متاحة فوراً.'
                     : "Driver didn't respond in time. Try finding another available ride.",
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const Spacer(flex: 4),
               MashwarButton(
@@ -428,7 +429,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: AppTypography.body(),
+            style: AppTypography.body(color: context.mwText),
           ),
         ),
       ],

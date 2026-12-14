@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../constants/app_dimens.dart';
 import '../constants/app_typography.dart';
 
@@ -114,23 +115,23 @@ class _MashwarTextFieldState extends State<MashwarTextField> {
     late final double borderWidth;
 
     if (!widget.enabled) {
-      bgColor = AppColors.slateBg;
+      bgColor = context.mwCardAlt;
       borderColor = AppColors.slateBorder.withValues(alpha: 0.75);
       borderWidth = AppDimens.borderWidth;
     } else if (hasError) {
-      bgColor = Colors.white;
+      bgColor = context.mwCard;
       borderColor = AppColors.danger;
       borderWidth =
           _isFocused ? AppDimens.borderWidthFocused : AppDimens.borderWidthError;
     } else if (_isFocused) {
-      bgColor = Colors.white;
+      bgColor = context.mwCard;
       borderColor = AppColors.navy;
       borderWidth = AppDimens.borderWidthFocused;
     } else {
-      bgColor = Colors.white;
+      bgColor = context.mwCard;
       borderColor = _isHovered
           ? AppColors.navy.withValues(alpha: 0.32)
-          : AppColors.slateBorder;
+          : context.mwBorder;
       borderWidth = AppDimens.borderWidth;
     }
 

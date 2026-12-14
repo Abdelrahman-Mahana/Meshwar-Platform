@@ -9,6 +9,7 @@ import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_onboarding_shell.dart';
 import '../../core/widgets/qatar_live_map_canvas.dart';
 import 'notification_permission_screen.dart';
+import '../../core/theme/app_theme.dart';
 
 class LocationPermissionScreen extends StatelessWidget {
   const LocationPermissionScreen({super.key});
@@ -134,7 +135,7 @@ class LocationPermissionScreen extends StatelessWidget {
                                     ? 'اكتشف خدمات ومشاوير قريبة منك'
                                     : 'Find Nearby Services & Rides',
                                 textAlign: TextAlign.center,
-                                style: AppTypography.largeTitle().copyWith(
+                                style: AppTypography.largeTitle(color: context.mwText).copyWith(
                                   fontSize: 23,
                                 ),
                               ),
@@ -144,7 +145,7 @@ class LocationPermissionScreen extends StatelessWidget {
                                     ? 'لمطابقة الرحلات المشتركة والطرود وطلبات التوريد القريبة منك بدقة وسلاسة.'
                                     : 'To match nearby shared trips, route parcels & supply errands accurately.',
                                 textAlign: TextAlign.center,
-                                style: AppTypography.bodySecondary(),
+                                style: AppTypography.bodySecondary(color: context.mwText),
                               ),
                               const SizedBox(height: AppDimens.space16),
                               _buildBenefitCard(

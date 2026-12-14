@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/mashwar_animations.dart';
@@ -22,6 +23,7 @@ import '../../data/services/google_maps_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
 import '../system/system_screens.dart';
+import '../../core/localization/bidi_text.dart';
 
 /// 1. Legal Terms, Saudi PDPL Data Privacy & Regulatory Boundaries Screen
 class LegalComplianceScreen extends StatelessWidget {
@@ -38,18 +40,15 @@ class LegalComplianceScreen extends StatelessWidget {
         length: 3,
         initialIndex: initialTabIndex.clamp(0, 2),
         child: Scaffold(
-          backgroundColor: AppColors.slateBg,
+          backgroundColor: context.mwPage,
           appBar: AppBar(
             title: Text(
               isAr
                   ? 'الشروط القانونية والامتثال التنظيمي'
                   : 'Legal Terms & Regulatory Compliance',
-              style: AppTypography.title().copyWith(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppTypography.cardPrice(color: context.mwText),
             ),
-            backgroundColor: Colors.white,
+            backgroundColor: context.mwCard,
             elevation: 0,
             surfaceTintColor: Colors.transparent,
             leading: IconButton(
@@ -66,7 +65,7 @@ class LegalComplianceScreen extends StatelessWidget {
               indicatorColor: AppColors.teal,
               indicatorWeight: 2.5,
               dividerColor: AppColors.slateBorder,
-              labelStyle: AppTypography.bodySecondary()
+              labelStyle: AppTypography.bodySecondary(color: context.mwText)
                   .copyWith(fontWeight: FontWeight.w700),
               tabs: [
                 Tab(text: isAr ? 'شروط الخدمة' : 'Terms of Service'),
@@ -224,8 +223,7 @@ class LegalComplianceScreen extends StatelessWidget {
                       isAr
                           ? 'الإفصاح التنظيمي وحدود المرحلة التجريبية'
                           : 'Regulatory Disclosure & Pilot Scope Boundaries',
-                      style: AppTypography.title(color: AppColors.teal)
-                          .copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+                      style: AppTypography.cardTitle(color: AppColors.teal),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -315,10 +313,7 @@ class LegalComplianceScreen extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: AppTypography.title().copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.cardTitle(),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -556,18 +551,18 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
     return Directionality(
       textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: AppColors.slateBg,
+        backgroundColor: context.mwPage,
         appBar: AppBar(
           title: Text(
             isAr
                 ? 'جاهزية الباك إند وواجهات API'
                 : 'Backend API & JSON Contracts',
-            style: AppTypography.title().copyWith(
+            style: AppTypography.title(color: context.mwText).copyWith(
               fontSize: 17,
               fontWeight: FontWeight.w700,
             ),
           ),
-          backgroundColor: Colors.white,
+          backgroundColor: context.mwCard,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
           leading: IconButton(
@@ -650,7 +645,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'عنوان الخادم الأساسي (API Base URL)'
                             : 'Primary REST API Base URL',
-                        style: AppTypography.title().copyWith(
+                        style: AppTypography.title(color: context.mwText).copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -720,7 +715,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                               isAr
                                   ? 'معاينة عقود البيانات (JSON Schema)'
                                   : 'Data Contract Inspector (JSON Schema)',
-                              style: AppTypography.title().copyWith(
+                              style: AppTypography.title(color: context.mwText).copyWith(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -815,7 +810,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'نقاط الاتصال الجاهزة (REST Endpoints)'
                             : 'Ready REST Endpoints',
-                        style: AppTypography.title().copyWith(
+                        style: AppTypography.title(color: context.mwText).copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -906,7 +901,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'سجل طلبات الشبكة الحية (${logs.length})'
                             : 'Live Network Request Log (${logs.length})',
-                        style: AppTypography.title().copyWith(
+                        style: AppTypography.title(color: context.mwText).copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -929,7 +924,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                           isAr
                               ? 'اضغط "اختبار طلب حي" أو أي نقطة اتصال بالأعلى لمعاينة سجل الطلبات.'
                               : 'Tap "Simulate Request" or any endpoint above to inspect live logs.',
-                          style: AppTypography.bodySecondary(),
+                          style: AppTypography.bodySecondary(color: context.mwText),
                         )
                       else
                         ...logs.take(5).map(
@@ -1011,7 +1006,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'معاينة شاشات وحالات النظام (System States)'
                             : 'System State Screens Preview',
-                        style: AppTypography.title().copyWith(
+                        style: AppTypography.title(color: context.mwText).copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1021,7 +1016,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'تتيح هذه اللوحة فحص استجابة الواجهة لكل الحالات الاستثنائية كالتحديث والصيانة وانقطاع الاتصال.'
                             : 'Inspect how the application behaves under force updates, maintenance, offline mode, and expired sessions.',
-                        style: AppTypography.bodySecondary(),
+                        style: AppTypography.bodySecondary(color: context.mwText),
                       ),
                       const SizedBox(height: AppDimens.space16),
                       Wrap(
@@ -1131,7 +1126,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
       key: const ValueKey('backend_gmaps_config_card'),
       padding: const EdgeInsets.all(AppDimens.space16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.mwCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: hasKey
@@ -1173,7 +1168,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                           isAr
                               ? 'إعدادات Google Maps Platform واختبار المسارات'
                               : 'Google Maps Platform Config & Live Route Tester',
-                          style: AppTypography.title().copyWith(
+                          style: AppTypography.title(color: context.mwText).copyWith(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1400,7 +1395,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                   Directionality(
                     textDirection: TextDirection.ltr,
                     child: Text(
-                      '(${route.originLat!.toStringAsFixed(4)}, ${route.originLng!.toStringAsFixed(4)}) → (${route.destLat!.toStringAsFixed(4)}, ${route.destLng!.toStringAsFixed(4)})',
+                      '(${bidiIsolate(route.originLat!.toStringAsFixed(4))}, ${bidiIsolate(route.originLng!.toStringAsFixed(4))}) → (${bidiIsolate(route.destLat!.toStringAsFixed(4))}, ${bidiIsolate(route.destLng!.toStringAsFixed(4))})',
                       style: const TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 11,
@@ -1438,7 +1433,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                       key: const ValueKey('backend_gmaps_test_route_btn'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(color: AppColors.slateBorder),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -1475,7 +1470,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                       key: const ValueKey('backend_gmaps_open_route_btn'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
+                        backgroundColor: context.mwCard,
                         side: const BorderSide(color: AppColors.slateBorder),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,

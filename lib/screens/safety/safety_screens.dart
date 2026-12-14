@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
@@ -60,7 +61,7 @@ Future<void> _confirmAndCallOperationsSupport(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: context.mwCard,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
@@ -71,7 +72,7 @@ Future<void> _confirmAndCallOperationsSupport(
               isAr
                   ? 'الاتصال بغرفة عمليات وأمان مشوار'
                   : 'Call MASHWAR Safety Operations',
-              style: AppTypography.title().copyWith(fontSize: 16),
+              style: AppTypography.title(color: context.mwText),
             ),
           ),
         ],
@@ -80,7 +81,7 @@ Future<void> _confirmAndCallOperationsSupport(
         isAr
             ? 'هل ترغب في الاتصال المباشر بفريق العمليات والطوارئ على الرقم $opsDisplay؟ (في حالات الخطر الفوري اتصل بـ 911).'
             : 'Call MASHWAR 24/7 Safety Operations at $opsDisplay? (For immediate life-threatening emergencies, dial 911).',
-        style: AppTypography.bodySecondary(),
+        style: AppTypography.bodySecondary(color: context.mwText),
       ),
       actions: [
         TextButton(
@@ -142,9 +143,9 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
     final activeRide = widget.ride ?? MockData.initialRides.first;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -156,7 +157,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
         ),
         title: Text(
           isAr ? 'رحلتك الآن' : 'Live Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
         actions: [
           IconButton(
@@ -217,7 +218,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                   // Live Embedded Google Map inside Safety Live Tracking
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -240,7 +241,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                     key: const ValueKey('safety_live_open_gmaps_btn'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.navy,
-                      backgroundColor: Colors.white,
+                      backgroundColor: context.mwCard,
                       side: const BorderSide(color: AppColors.slateBorder),
                       minimumSize: const Size(
                         double.infinity,
@@ -298,8 +299,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                       isAr
                           ? 'تكبير خريطة المسار المباشر داخل التطبيق'
                           : 'Open Live Route Map In-App',
-                      style: AppTypography.button(color: AppColors.navy)
-                          .copyWith(fontSize: 14),
+                      style: AppTypography.bodySecondary(color: AppColors.navy),
                     ),
                   ),
 
@@ -309,7 +309,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppDimens.space16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -330,15 +330,13 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                                         : (isAr
                                             ? 'الوصول المتوقع 9:40 ص'
                                             : 'ETA around 9:40 AM'),
-                                    style: AppTypography.body(
-                                      color: AppColors.navy,
-                                    ).copyWith(fontWeight: FontWeight.w700),
+                                    style: AppTypography.body(color: AppColors.navy),
                                   ),
                                   Text(
                                     isAr
                                         ? 'متبقي 45 كم · محدّث الآن'
                                         : '45 km remaining · Updated now',
-                                    style: AppTypography.bodySecondary(),
+                                    style: AppTypography.bodySecondary(color: context.mwText),
                                   ),
                                 ],
                               ),
@@ -373,13 +371,11 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                                 children: [
                                   Text(
                                     activeRide.driverName,
-                                    style: AppTypography.body(
-                                      color: AppColors.navy,
-                                    ).copyWith(fontWeight: FontWeight.w700),
+                                    style: AppTypography.body(color: AppColors.navy),
                                   ),
                                   Text(
                                     activeRide.driverCar,
-                                    style: AppTypography.bodySecondary(),
+                                    style: AppTypography.bodySecondary(color: context.mwText),
                                   ),
                                 ],
                               ),
@@ -426,7 +422,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -454,14 +450,13 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                                 isAr
                                     ? 'دعم العمليات والأمان 24/7'
                                     : '24/7 Safety Operations Desk',
-                                style: AppTypography.body(color: AppColors.navy)
-                                    .copyWith(fontWeight: FontWeight.w700),
+                                style: AppTypography.body(color: AppColors.navy),
                               ),
                               Text(
                                 isAr
                                     ? 'تواصل هاتفي فوري مع فريق متابعة الطرق'
                                     : 'Direct phone line to route safety specialists',
-                                style: AppTypography.bodySmall(),
+                                style: AppTypography.bodySmall(color: context.mwText),
                               ),
                             ],
                           ),
@@ -491,7 +486,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                     onPressed: () => showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
-                      backgroundColor: Colors.white,
+                      backgroundColor: context.mwCard,
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(AppDimens.radiusBottomSheet),
@@ -746,7 +741,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                   ? 'تم إرسال رابط التتبع إلى $_sentToNameAr'
                   : 'Link sent to $_sentToNameEn',
               textAlign: TextAlign.center,
-              style: AppTypography.title(),
+              style: AppTypography.title(color: context.mwText),
             ),
             const SizedBox(height: 6),
             Text(
@@ -754,7 +749,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                   ? 'تم نسخ رابط مسار Google Maps ويمكن متابعة موقعك حتى الوصول.'
                   : 'Google Maps route link copied and active until arrival.',
               textAlign: TextAlign.center,
-              style: AppTypography.bodySecondary(),
+              style: AppTypography.bodySecondary(color: context.mwText),
             ),
             const SizedBox(height: 16),
             MashwarButton(
@@ -812,14 +807,13 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                     children: [
                       Text(
                         context.trRoute('$_fromCity ← $_toCity'),
-                        style: AppTypography.body(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w700, fontSize: 13.5),
+                        style: AppTypography.cardMeta(color: AppColors.navy),
                       ),
                       Text(
                         _gmapsRouteUrl,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySmall(),
+                        style: AppTypography.bodySmall(color: context.mwText),
                       ),
                     ],
                   ),
@@ -845,7 +839,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.mwCard,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.slateBorder),
               ),
@@ -870,15 +864,11 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                           isAr
                               ? _contacts[i]['nameAr']!
                               : _contacts[i]['nameEn']!,
-                          style: AppTypography.body(color: AppColors.navy)
-                              .copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                          ),
+                          style: AppTypography.rowTitle(color: AppColors.navy),
                         ),
                         Text(
                           _contacts[i]['phone'] ?? '',
-                          style: AppTypography.bodySmall(),
+                          style: AppTypography.bodySmall(color: context.mwText),
                         ),
                       ],
                     ),
@@ -1015,8 +1005,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                   isAr
                       ? 'إضافة جهة اتصال طوارئ مخصصة'
                       : 'Add Custom Emergency Contact',
-                  style: AppTypography.label(color: AppColors.teal)
-                      .copyWith(fontWeight: FontWeight.w700),
+                  style: AppTypography.label(color: AppColors.teal),
                 ),
               ),
             ),
@@ -1167,7 +1156,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
                   ? 'تم إبلاغ جهات الطوارئ المسجلة'
                   : 'Emergency Contacts Notified',
               textAlign: TextAlign.center,
-              style: AppTypography.title(),
+              style: AppTypography.title(color: context.mwText),
             ),
             const SizedBox(height: 6),
             Text(
@@ -1175,7 +1164,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
                   ? 'تم إرسال موقعك وبيانات الرحلة. إذا كنت في خطر اتصل بالعمليات الأمنية الموحدة 911 فوراً.'
                   : 'Your live location and trip details were shared. If in danger, call 911.',
               textAlign: TextAlign.center,
-              style: AppTypography.bodySecondary(),
+              style: AppTypography.bodySecondary(color: context.mwText),
             ),
             if (_dialerFallbackNotice != null) ...[
               const SizedBox(height: 12),
@@ -1191,8 +1180,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
                 ),
                 child: Text(
                   _dialerFallbackNotice!,
-                  style: AppTypography.label(color: AppColors.danger)
-                      .copyWith(fontWeight: FontWeight.w700),
+                  style: AppTypography.label(color: AppColors.danger),
                 ),
               ),
             ],
@@ -1251,14 +1239,14 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
         children: [
           Text(
             isAr ? 'هل تحتاج مساعدة طارئة؟' : 'Need emergency help?',
-            style: AppTypography.largeTitle(),
+            style: AppTypography.largeTitle(color: context.mwText),
           ),
           const SizedBox(height: 4),
           Text(
             isAr
                 ? 'إذا كنت في خطر مباشر اتصل بالعمليات الأمنية الموحدة 911 فوراً.'
                 : 'If in immediate danger, call Saudi Unified Security Ops 911 first.',
-            style: AppTypography.bodySecondary(),
+            style: AppTypography.bodySecondary(color: context.mwText),
           ),
           if (_dialerFallbackNotice != null) ...[
             const SizedBox(height: 12),
@@ -1274,8 +1262,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
               ),
               child: Text(
                 _dialerFallbackNotice!,
-                style: AppTypography.label(color: AppColors.danger)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.label(color: AppColors.danger),
               ),
             ),
           ],
@@ -1296,7 +1283,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
             icon: const Icon(Icons.local_police_outlined, size: 18),
             label: Text(
               isAr ? 'اتصل بالعمليات الأمنية الموحدة · 911' : 'Call Unified Security Ops · 911',
-              style: AppTypography.button(),
+              style: AppTypography.button(color: context.mwText),
             ),
           ),
           const SizedBox(height: 10),
@@ -1315,7 +1302,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
             icon: const Icon(Icons.medical_services_outlined, size: 18),
             label: Text(
               isAr ? 'اتصل بالهلال الأحمر السعودي · 997' : 'Call Saudi Red Crescent · 997',
-              style: AppTypography.button(),
+              style: AppTypography.button(color: context.mwText),
             ),
           ),
           const SizedBox(height: 10),
@@ -1345,7 +1332,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
               isAr
                   ? 'أرسل موقعي لجهات الطوارئ'
                   : 'Send location to emergency contacts',
-              style: AppTypography.button(),
+              style: AppTypography.button(color: context.mwText),
             ),
           ),
           const SizedBox(height: 10),
@@ -1354,7 +1341,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
             key: const ValueKey('sos_call_ops_support_btn'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.navy,
-              backgroundColor: Colors.white,
+              backgroundColor: context.mwCard,
               side: const BorderSide(color: AppColors.slateBorder),
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
@@ -1371,8 +1358,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
               isAr
                   ? 'عمليات وأمان مشوار · 9200 09911'
                   : 'MASHWAR Safety Ops · 9200 09911',
-              style: AppTypography.button(color: AppColors.navy)
-                  .copyWith(fontSize: 14),
+              style: AppTypography.bodySecondary(color: AppColors.navy),
             ),
           ),
           const SizedBox(height: 8),
@@ -1519,7 +1505,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     if (_isSent) {
       final ticketLabel = _ticketId ?? '#${DateTime.now().millisecondsSinceEpoch % 100000}';
       return Scaffold(
-        backgroundColor: AppColors.slateBg,
+        backgroundColor: context.mwPage,
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
@@ -1528,7 +1514,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
               child: Container(
                 padding: const EdgeInsets.all(AppDimens.space24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.mwCard,
                   borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(color: AppColors.slateBorder),
                 ),
@@ -1543,7 +1529,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                     const SizedBox(height: 16),
                     Text(
                       isAr ? 'وصلنا بلاغك' : 'Report Received',
-                      style: AppTypography.largeTitle(),
+                      style: AppTypography.largeTitle(color: context.mwText),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -1551,7 +1537,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                           ? 'فريق الثقة والأمان يراجع البلاغ $ticketLabel وسيتواصل معك.'
                           : 'Our Trust & Safety team is reviewing Report $ticketLabel.',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 24),
                     MashwarButton(
@@ -1568,9 +1554,9 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1583,7 +1569,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
         ),
         title: Text(
           isAr ? 'إبلاغ عن مشكلة' : 'Report an Issue',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -1601,7 +1587,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                         Container(
                           padding: const EdgeInsets.all(AppDimens.space16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.mwCard,
                             borderRadius: BorderRadius.circular(
                               AppDimens.radiusCard,
                             ),
@@ -1612,8 +1598,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                             children: [
                               Text(
                                 isAr ? 'ما طبيعة المشكلة؟' : 'What went wrong?',
-                                style: AppTypography.title()
-                                    .copyWith(fontSize: 16),
+                                style: AppTypography.title(color: context.mwText),
                               ),
                               const SizedBox(height: 10),
                               for (var i = 0; i < categories.length; i++) ...[
@@ -1638,7 +1623,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                                     ),
                                     title: Text(
                                       categories[i],
-                                      style: AppTypography.body().copyWith(
+                                      style: AppTypography.body(color: context.mwText).copyWith(
                                         fontWeight: _selectedCategory ==
                                                 _categoriesAr[i]
                                             ? FontWeight.w700
@@ -1661,15 +1646,13 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                                 isAr
                                     ? 'اشرح ما حدث:'
                                     : 'Describe what happened:',
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
-                                ).copyWith(fontWeight: FontWeight.w700),
+                                style: AppTypography.label(color: AppColors.navy),
                               ),
                               const SizedBox(height: 6),
                               TextField(
                                 controller: _detailsController,
                                 maxLines: 3,
-                                style: AppTypography.body(),
+                                style: AppTypography.body(color: context.mwText),
                                 onChanged: (_) {
                                   if (_submitError != null) {
                                     setState(() => _submitError = null);
@@ -1703,7 +1686,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.navy,
-                            backgroundColor: Colors.white,
+                            backgroundColor: context.mwCard,
                             side: const BorderSide(
                               color: AppColors.slateBorder,
                             ),
@@ -1725,8 +1708,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                             isAr
                                 ? 'اتصال عاجل بعمليات الأمان'
                                 : 'Call Safety Operations Now',
-                            style: AppTypography.button(color: AppColors.navy)
-                                .copyWith(fontSize: 14),
+                            style: AppTypography.bodySecondary(color: AppColors.navy),
                           ),
                         ),
                       ],
@@ -1807,11 +1789,11 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (dialogCtx, setDialogState) => AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: context.mwCard,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             isAr ? 'جهة طوارئ جديدة' : 'New Emergency Contact',
-            style: AppTypography.title(),
+            style: AppTypography.title(color: context.mwText),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1819,8 +1801,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             children: [
               Text(
                 isAr ? 'الاسم أو صلة القرابة' : 'Name or Relationship',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.label(color: AppColors.navy),
               ),
               const SizedBox(height: 6),
               TextField(
@@ -1846,8 +1827,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
               const SizedBox(height: 12),
               Text(
                 isAr ? 'رقم الهاتف المحمول' : 'Mobile Phone Number',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.label(color: AppColors.navy),
               ),
               const SizedBox(height: 6),
               TextField(
@@ -1938,9 +1918,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     final isAr = settings?.isArabic ?? context.isArabic;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: context.mwPage,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.mwCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -1953,7 +1933,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
         ),
         title: Text(
           isAr ? 'جهات الطوارئ' : 'Emergency Contacts',
-          style: AppTypography.title(),
+          style: AppTypography.title(color: context.mwText),
         ),
       ),
       body: SafeArea(
@@ -1973,7 +1953,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(AppDimens.space12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.mwCard,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.slateBorder),
                     ),
@@ -2021,7 +2001,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(AppDimens.space24),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: context.mwCard,
                                 borderRadius: BorderRadius.circular(
                                   AppDimens.radiusCard,
                                 ),
@@ -2041,7 +2021,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                         ? 'لا توجد جهات طوارئ محفوظة بعد'
                                         : 'No emergency contacts saved yet',
                                     textAlign: TextAlign.center,
-                                    style: AppTypography.title().copyWith(fontSize: 16),
+                                    style: AppTypography.title(color: context.mwText),
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
@@ -2049,7 +2029,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                         ? 'أضف رقم أحد أفراد العائلة أو صديق موثوق ليتم إشعاره فورياً عند تفعيل SOS.'
                                         : 'Add a trusted family member or friend to notify instantly if you trigger SOS.',
                                     textAlign: TextAlign.center,
-                                    style: AppTypography.bodySecondary(),
+                                    style: AppTypography.bodySecondary(color: context.mwText),
                                   ),
                                 ],
                               ),
@@ -2069,7 +2049,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: context.mwCard,
                                   borderRadius: BorderRadius.circular(
                                     AppDimens.radiusCard,
                                   ),
@@ -2092,14 +2072,12 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                         children: [
                                           Text(
                                             c['name']!,
-                                            style: AppTypography.body(
-                                              color: AppColors.navy,
-                                            ).copyWith(fontWeight: FontWeight.w700),
+                                            style: AppTypography.body(color: AppColors.navy),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
                                             c['phone']!,
-                                            style: AppTypography.bodySecondary(),
+                                            style: AppTypography.bodySecondary(color: context.mwText),
                                           ),
                                         ],
                                       ),
