@@ -51,7 +51,6 @@ import '../worksite/create_work_request_screen.dart';
 import '../worksite/work_request_details_screen.dart';
 import '../worksite/work_requests_feed_screen.dart';
 import 'city_search_modal.dart';
-import 'provider_earnings_calculator_sheet.dart';
 
 /// MASHWAR Flagship Home Screen — Human-crafted, calm, high-utility Saudi Arabia workspace.
 ///
@@ -91,15 +90,30 @@ class _HomeScreenState extends State<HomeScreen> {
   BoardProvider? _fallbackBoardProvider;
   ParcelsProvider? _fallbackParcelsProvider;
 
-  // Visual design tokens — MASHWAR Saudi Design System (#F4F7FB, #0A2240, #F5A524, #DCE4EE)
+  // Visual design tokens — MASHWAR Saudi Design System (#F4F7FB / #0A1626, #0A2240, #F5A524, #DCE4EE / #233B59)
   static const Color _lightCanvas = Color(0xFFF4F7FB);
+  static const Color _darkCanvas = Color(0xFF0A1626);
+  static const Color _darkCard = Color(0xFF13263E);
+  static const Color _darkBorder = Color(0xFF233B59);
+  static const Color _darkSubtleSurface = Color(0xFF0E1F35);
   static const Color _heroTopBg = Color(0xFF0A2240);
   static const Color _heroBottomBg = Color(0xFF102D52);
 
   static const Color _inkDark = Color(0xFF0A2240);
   static const Color _mutedSlate = Color(0xFF64748B);
+  static const Color _darkMutedSlate = Color(0xFF94A3B8);
   static const Color _cardBorder = Color(0xFFDCE4EE);
   static const Color _subtleSurface = Color(0xFFF4F7FB);
+
+  bool _isDarkMode(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  Color _canvasBg(bool isDark) => isDark ? _darkCanvas : _lightCanvas;
+  Color _cardBg(bool isDark) => isDark ? _darkCard : Colors.white;
+  Color _borderCol(bool isDark) => isDark ? _darkBorder : _cardBorder;
+  Color _inkCol(bool isDark) => isDark ? Colors.white : _inkDark;
+  Color _mutedCol(bool isDark) => isDark ? _darkMutedSlate : _mutedSlate;
+  Color _subtleBg(bool isDark) => isDark ? _darkSubtleSurface : _subtleSurface;
 
   static const Color _tealAccent = Color(0xFF0D9488);
   static const Color _tealDeepText = Color(0xFF0F766E);
@@ -239,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _promoAutoTimer?.cancel();
     _promoAutoTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (!mounted || !_promoPageController.hasClients) return;
-      final next = (_activePromoPage + 1) % 5;
+      final next = (_activePromoPage + 1) % 4;
       _promoPageController.animateToPage(
         next,
         duration: const Duration(milliseconds: 520),
@@ -570,8 +584,10 @@ class _HomeScreenState extends State<HomeScreen> {
       rawPreviewHub,
     );
 
+    final isDark = _isDarkMode(context);
+
     return Scaffold(
-      backgroundColor: _lightCanvas,
+      backgroundColor: _canvasBg(isDark),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 840;
@@ -583,7 +599,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           return RefreshIndicator(
             color: _tealAccent,
-            backgroundColor: Colors.white,
+            backgroundColor: _cardBg(isDark),
             onRefresh: () async {
               await Future.wait([
                 rides.loadRides(),
@@ -598,25 +614,26 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 1. TOP OBSIDIAN-NAVY HERO
+                  // 1. TOP CRISP STATIC RIYADH SKYLINE HERO + UNIVERSAL QUICK-SEARCH BAR
                   _buildObsidianNavyHero(
                     context: context,
                     unreadCount: unreadCount,
                     liveActiveTotal: activeTripsCount + activeSupplyCount,
                     isAr: isAr,
+                    isDark: isDark,
                     isWide: isWide,
                     isUltraCompact: isUltraCompact,
                     hPad: hPad,
                     maxContentWidth: maxContentWidth,
                   ),
 
-                  // 2. CLEAN LIGHT ACTION SHEET & CONTEXTUAL WORKSPACE
+                  // 2. CLEAN ACTION SHEET & CONTEXTUAL WORKSPACE
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                       hPad,
-                      isUltraCompact ? 14 : 18,
+                      16,
                       hPad,
-                      28,
+                      24,
                     ),
                     child: Center(
                       child: ConstrainedBox(
@@ -627,15 +644,16 @@ class _HomeScreenState extends State<HomeScreen> {
                             if (admin != null &&
                                 admin.broadcastBanner.isEnabled) ...[
                               _buildBroadcastBanner(admin, isAr),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 16),
                             ],
 
-                            // 2. DUAL MODE SWITCHER BELOW THE HERO PHOTO (أحتاج خدمة | أقدم خدمة)
+                            // 2. FLOATING MODE SWITCHER (أحتاج خدمة | أقدم خدمة)
                             _buildBelowHeroModeSwitcher(
                               isAr: isAr,
+                              isDark: isDark,
                               isUltraCompact: isUltraCompact,
                             ),
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 20),
 
                             // 2A. Section Title + User Location Selector Chip
                             _buildLightBodyServiceHeader(
@@ -643,93 +661,101 @@ class _HomeScreenState extends State<HomeScreen> {
                               rides: rides,
                               board: board,
                               isAr: isAr,
+                              isDark: isDark,
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
 
                             // 2B. 3 Crisp Equal-Width Service Selector Cards (NO default auto-select!)
                             _buildThreeServiceSelectorRow(
                               context: context,
                               admin: admin,
                               isAr: isAr,
+                              isDark: isDark,
                               isWide: isWide,
                               isUltraCompact: isUltraCompact,
                             ),
-                            const SizedBox(height: 16),
 
                             // 3. PROGRESSIVE DISCLOSURE WORKSPACE:
                             //    - When user selects one of the 3 services -> show tailored Route/CTA + Service Details
-                            //    - When none selected yet -> show Provider Hub (in Provide mode) or Quick Corridors (in Request mode)
+                            //    - When in Provide mode with none selected -> show Provider Hub
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 280),
                               switchInCurve: Curves.easeOutCubic,
                               switchOutCurve: Curves.easeInCubic,
                               child: _selectedHeroMode != null
-                                  ? MashwarFadeSlideIn(
+                                  ? Padding(
                                       key: ValueKey(
                                         'home_selected_${_isProvideMode ? "p" : "r"}_$_selectedHeroMode',
                                       ),
-                                      duration: const Duration(milliseconds: 280),
-                                      offsetY: 10,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          _buildUnifiedRouteCtaCard(
-                                            context: context,
-                                            rides: rides,
-                                            board: board,
-                                            admin: admin,
-                                            activeSite: activeSite,
-                                            isAr: isAr,
-                                            isWide: isWide,
-                                            isUltraCompact: isUltraCompact,
-                                          ),
-                                          const SizedBox(height: 20),
-                                          if (_isProvideMode)
-                                            _buildProviderHub(
+                                      padding: const EdgeInsets.only(top: 16),
+                                      child: MashwarFadeSlideIn(
+                                        duration:
+                                            const Duration(milliseconds: 280),
+                                        offsetY: 10,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            _buildUnifiedRouteCtaCard(
                                               context: context,
-                                              auth: auth,
                                               rides: rides,
-                                              parcels: parcels,
-                                              worksite: worksite,
                                               board: board,
                                               admin: admin,
-                                              uid: uid,
-                                              corridorFrom: corridorFrom,
-                                              corridorTo: previewHub,
-                                              isAr: isAr,
-                                              isWide: isWide,
-                                              isUltraCompact: isUltraCompact,
-                                            )
-                                          else ...[
-                                            _buildContextualDiscoverySection(
-                                              context: context,
-                                              rides: rides,
                                               activeSite: activeSite,
                                               isAr: isAr,
                                               isWide: isWide,
                                               isUltraCompact: isUltraCompact,
                                             ),
-                                            const SizedBox(height: 16),
-                                            _buildCompactRoutePreviewCard(
-                                              context: context,
-                                              corridorFrom: corridorFrom,
-                                              previewHub: previewHub,
-                                              isAr: isAr,
-                                              isUltraCompact: isUltraCompact,
-                                            ),
+                                            const SizedBox(height: 20),
+                                            if (_isProvideMode)
+                                              _buildProviderHub(
+                                                context: context,
+                                                auth: auth,
+                                                rides: rides,
+                                                parcels: parcels,
+                                                worksite: worksite,
+                                                board: board,
+                                                admin: admin,
+                                                uid: uid,
+                                                corridorFrom: corridorFrom,
+                                                corridorTo: previewHub,
+                                                isAr: isAr,
+                                                isWide: isWide,
+                                                isUltraCompact: isUltraCompact,
+                                              )
+                                            else ...[
+                                              _buildContextualDiscoverySection(
+                                                context: context,
+                                                rides: rides,
+                                                activeSite: activeSite,
+                                                isAr: isAr,
+                                                isWide: isWide,
+                                                isUltraCompact: isUltraCompact,
+                                              ),
+                                              const SizedBox(height: 16),
+                                              _buildCompactRoutePreviewCard(
+                                                context: context,
+                                                corridorFrom: corridorFrom,
+                                                previewHub: previewHub,
+                                                isAr: isAr,
+                                                isUltraCompact: isUltraCompact,
+                                              ),
+                                            ],
                                           ],
-                                        ],
+                                        ),
                                       ),
                                     )
-                                  : MashwarFadeSlideIn(
-                                      key: ValueKey(
-                                        'home_overview_${_isProvideMode ? "p" : "r"}',
-                                      ),
-                                      duration: const Duration(milliseconds: 280),
-                                      offsetY: 10,
-                                      child: _isProvideMode
-                                          ? _buildProviderHub(
+                                  : _isProvideMode
+                                      ? Padding(
+                                          key: const ValueKey('home_overview_p'),
+                                          padding:
+                                              const EdgeInsets.only(top: 16),
+                                          child: MashwarFadeSlideIn(
+                                            duration: const Duration(
+                                              milliseconds: 280,
+                                            ),
+                                            offsetY: 10,
+                                            child: _buildProviderHub(
                                               context: context,
                                               auth: auth,
                                               rides: rides,
@@ -743,30 +769,29 @@ class _HomeScreenState extends State<HomeScreen> {
                                               isAr: isAr,
                                               isWide: isWide,
                                               isUltraCompact: isUltraCompact,
-                                            )
-                                          : _buildOverviewQuickCorridorsSection(
-                                              context: context,
-                                              rides: rides,
-                                              board: board,
-                                              isAr: isAr,
                                             ),
-                                    ),
+                                          ),
+                                        )
+                                      : const SizedBox.shrink(
+                                          key: ValueKey('home_overview_r'),
+                                        ),
                             ),
 
                             // 4. ALWAYS-VISIBLE PERSISTENT BOTTOM SECTIONS (BOTH REQUEST & PROVIDER MODES)
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 20),
 
-                            // 4A. Quick Tools Strip ("خدمات سريعة")
-                            _buildQuickToolsStrip(
+                            // 4A. App-Owned Promotional Campaigns Carousel ("عروض وحملات مشوار")
+                            _buildAnimatedPromoPostersCarousel(
                               context: context,
-                              parcels: parcels,
                               activeSite: activeSite,
                               isAr: isAr,
+                              isDark: isDark,
+                              isWide: isWide,
                               isUltraCompact: isUltraCompact,
                             ),
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 20),
 
-                            // 4B. My Next Trip / Orders ("رحلتي القادمة")
+                            // 4B. Dynamic Resume / Active Journey Anchor ("رحلتي القادمة")
                             _buildMyNextTripSection(
                               context: context,
                               rides: rides,
@@ -774,55 +799,52 @@ class _HomeScreenState extends State<HomeScreen> {
                               myRecentSupply: myRecentSupply,
                               uid: uid,
                               isAr: isAr,
+                              isDark: isDark,
                               isUltraCompact: isUltraCompact,
                             ),
                             const SizedBox(height: 20),
 
-                            // 4C. Live Community Ads Carousel ("أحدث إعلانات مشوار")
-                            _buildLiveCommunityAdsSection(
+                            // 4C. Popular Saudi Corridors ("أشهر المسارات في المملكة")
+                            _buildPopularSaudiCorridorsSection(
                               context: context,
-                              board: board,
                               rides: rides,
-                              worksite: worksite,
-                              uid: uid,
+                              board: board,
                               isAr: isAr,
+                              isDark: isDark,
                               isUltraCompact: isUltraCompact,
                             ),
                             const SizedBox(height: 20),
 
-                            // 4D. Executive Discover MASHWAR Posters ("اكتشف مشوار")
-                            _buildAnimatedPromoPostersCarousel(
+                            // 4D. Quick Utilities Strip ("خدمات سريعة")
+                            _buildQuickToolsStrip(
                               context: context,
+                              parcels: parcels,
                               activeSite: activeSite,
-                              corridorLabel: _formatRouteLabel(
-                                context,
-                                corridorFrom,
-                                previewHub,
-                                isAr,
-                              ),
                               isAr: isAr,
-                              isWide: isWide,
+                              isDark: isDark,
                               isUltraCompact: isUltraCompact,
                             ),
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 20),
 
-                            // 4E. Platform Trust & How MASHWAR Works Overview
+                            // 4E. Compact Trust Strip ("أمان مشوار")
                             _buildPlatformOverviewCard(
                               isAr: isAr,
+                              isDark: isDark,
                               isWide: isWide,
                               isUltraCompact: isUltraCompact,
                             ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 16),
 
                             // 4F. Subtle "مشوارك فرصة" Mint-Teal Card
                             _buildOpportunityBanner(
                               isAr: isAr,
+                              isDark: isDark,
                               isUltraCompact: isUltraCompact,
                             ),
 
                             // 4G. Compact Dismissible Onboarding Strip (only if signed in & incomplete)
                             if (showOnboardingChecklist) ...[
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 16),
                               _buildCompactOnboardingStrip(
                                 context: context,
                                 hasPhone: hasPhone,
@@ -857,13 +879,14 @@ class _HomeScreenState extends State<HomeScreen> {
     required int unreadCount,
     required int liveActiveTotal,
     required bool isAr,
+    required bool isDark,
     required bool isWide,
     required bool isUltraCompact,
     required double hPad,
     required double maxContentWidth,
   }) {
-    final btnSize = isUltraCompact ? 44.0 : 46.0;
-    final heroHeight = isWide ? 408.0 : (isUltraCompact ? 314.0 : 356.0);
+    final btnSize = isUltraCompact ? 42.0 : 44.0;
+    final heroHeight = isWide ? 436.0 : (isUltraCompact ? 344.0 : 388.0);
 
     return SizedBox(
       width: double.infinity,
@@ -871,7 +894,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Full-bleed, edge-to-edge Riyadh skyline hero photo (asset path preserved for test compatibility)
+          // Full-bleed, edge-to-edge Riyadh skyline hero photo (static, sharp, zero animation)
           Image.asset(
             'assets/images/doha_skyline_hero.jpg',
             fit: BoxFit.cover,
@@ -894,11 +917,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: const [0.0, 0.30, 0.62, 1.0],
+                  stops: const [0.0, 0.28, 0.62, 1.0],
                   colors: [
                     _heroTopBg.withValues(alpha: 0.72),
-                    _heroTopBg.withValues(alpha: 0.18),
-                    _heroTopBg.withValues(alpha: 0.64),
+                    _heroTopBg.withValues(alpha: 0.16),
+                    _heroTopBg.withValues(alpha: 0.66),
                     _heroTopBg.withValues(alpha: 0.94),
                   ],
                 ),
@@ -914,7 +937,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 hPad,
                 isUltraCompact ? 8 : 12,
                 hPad,
-                isUltraCompact ? 30 : 36,
+                isUltraCompact ? 32 : 36,
               ),
               child: Center(
                 child: ConstrainedBox(
@@ -960,7 +983,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
 
-                      // Lower Editorial Overlay: Saudi Emerald Seal + Headline + Subtitle
+                      // Lower Editorial Overlay: Saudi Emerald Seal + Headline + Subtitle + Universal Quick-Search Bar
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
@@ -973,7 +996,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: _saudiEmerald.withValues(alpha: 0.88),
+                                color: _saudiEmerald.withValues(alpha: 0.90),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: Colors.white.withValues(alpha: 0.28),
@@ -1026,9 +1049,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               style: AppTypography.largeTitle(color: Colors.white)
                                   .copyWith(
                                 fontSize:
-                                    isUltraCompact ? 23 : (isWide ? 34 : 28),
+                                    isUltraCompact ? 22 : (isWide ? 34 : 27),
                                 fontWeight: FontWeight.w900,
-                                height: 1.18,
+                                height: 1.16,
                                 shadows: const [
                                   Shadow(
                                     color: Color(0x88000000),
@@ -1039,17 +1062,17 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           Text(
                             isAr
                                 ? 'اطلب خدمة أو استفد من طريقك'
                                 : 'Request a service or monetize your route',
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodySecondary(
                               color: Colors.white.withValues(alpha: 0.92),
                             ).copyWith(
-                              fontSize: isUltraCompact ? 13 : 15,
+                              fontSize: isUltraCompact ? 12.5 : 14.5,
                               fontWeight: FontWeight.w500,
                               shadows: const [
                                 Shadow(
@@ -1060,6 +1083,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               ],
                             ),
                           ),
+                          SizedBox(height: isUltraCompact ? 12 : 16),
+
+                          // Universal Quick-Search Bar (<3s time-to-action)
+                          _buildHeroQuickSearchBar(
+                            context: context,
+                            isAr: isAr,
+                            isDark: isDark,
+                            isUltraCompact: isUltraCompact,
+                          ),
                         ],
                       ),
                     ],
@@ -1069,19 +1101,104 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // Sweeping curved arch transitioning smoothly into #F4F7FB canvas
+          // Sweeping curved arch transitioning smoothly into canvas
           Positioned(
             left: 0,
             right: 0,
             bottom: -1,
-            height: 24,
+            height: 22,
             child: IgnorePointer(
               child: CustomPaint(
-                painter: _HeroBottomArchPainter(canvasColor: _lightCanvas),
+                painter: _HeroBottomArchPainter(canvasColor: _canvasBg(isDark)),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildHeroQuickSearchBar({
+    required BuildContext context,
+    required bool isAr,
+    required bool isDark,
+    required bool isUltraCompact,
+  }) {
+    return Material(
+      color: _cardBg(isDark),
+      borderRadius: BorderRadius.circular(18),
+      elevation: 0,
+      child: InkWell(
+        key: const ValueKey('home_quick_search_bar'),
+        borderRadius: BorderRadius.circular(18),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => const TripsAndParcelsHubScreen(initialTabIndex: 0),
+            ),
+          );
+        },
+        child: Container(
+          height: isUltraCompact ? 46 : 52,
+          padding: EdgeInsetsDirectional.only(
+            start: isUltraCompact ? 12 : 14,
+            end: 6,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: isDark
+                  ? _darkBorder
+                  : Colors.white.withValues(alpha: 0.85),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0A1626).withValues(alpha: 0.24),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.search_rounded,
+                size: isUltraCompact ? 19 : 21,
+                color: isDark ? _amberPrimary : _inkDark,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  isAr
+                      ? 'إلى أين مشوارك اليوم؟ ابحث عن رحلة أو مدينة...'
+                      : 'Where to today? Search rides or Saudi cities...',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.body(color: _mutedCol(isDark)).copyWith(
+                    fontSize: isUltraCompact ? 12 : 13.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: isUltraCompact ? 34 : 38,
+                height: isUltraCompact ? 34 : 38,
+                decoration: BoxDecoration(
+                  color: _amberPrimary,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(
+                  isAr
+                      ? Icons.arrow_back_rounded
+                      : Icons.arrow_forward_rounded,
+                  size: isUltraCompact ? 17 : 19,
+                  color: _inkDark,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1162,18 +1279,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildBelowHeroModeSwitcher({
     required bool isAr,
+    required bool isDark,
     required bool isUltraCompact,
   }) {
     return Container(
       key: const ValueKey('home_marketplace_mode_switch'),
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _cardBg(isDark),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _cardBorder),
+        border: Border.all(color: _borderCol(isDark)),
         boxShadow: [
           BoxShadow(
-            color: _inkDark.withValues(alpha: 0.06),
+            color: _inkDark.withValues(alpha: isDark ? 0.24 : 0.06),
             blurRadius: 16,
             offset: const Offset(0, 5),
           ),
@@ -1220,6 +1338,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         label: isAr ? 'أحتاج خدمة' : 'Need a Service',
                         icon: Icons.explore_rounded,
                         selected: !_isProvideMode,
+                        isDark: isDark,
                         isUltraCompact: isUltraCompact,
                         onTap: () {
                           if (_isProvideMode) {
@@ -1235,6 +1354,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         label: isAr ? 'أقدم خدمة' : 'Offer a Service',
                         icon: Icons.directions_car_filled_rounded,
                         selected: _isProvideMode,
+                        isDark: isDark,
                         isUltraCompact: isUltraCompact,
                         onTap: () {
                           if (!_isProvideMode) {
@@ -1258,6 +1378,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required String label,
     required IconData icon,
     required bool selected,
+    required bool isDark,
     required bool isUltraCompact,
     required VoidCallback onTap,
   }) {
@@ -1278,7 +1399,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Icon(
                 icon,
                 size: isUltraCompact ? 16 : 18,
-                color: selected ? _amberPrimary : _mutedSlate,
+                color: selected ? _amberPrimary : _mutedCol(isDark),
               ),
               const SizedBox(width: 7),
               Flexible(
@@ -1287,7 +1408,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: AnimatedDefaultTextStyle(
                     duration: const Duration(milliseconds: 200),
                     style: AppTypography.body(
-                      color: selected ? Colors.white : _inkDark,
+                      color: selected ? Colors.white : _inkCol(isDark),
                     ).copyWith(
                       fontSize: isUltraCompact ? 12.5 : 14,
                       fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
@@ -1361,6 +1482,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required RidesProvider rides,
     required BoardProvider board,
     required bool isAr,
+    required bool isDark,
   }) {
     final sectionTitle = _isProvideMode
         ? (isAr ? 'استفد من رحلتك' : 'Monetize your trip')
@@ -1377,7 +1499,7 @@ class _HomeScreenState extends State<HomeScreen> {
             sectionTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.title(color: _inkDark).copyWith(
+            style: AppTypography.title(color: _inkCol(isDark)).copyWith(
               fontSize: 17.5,
               fontWeight: FontWeight.w800,
             ),
@@ -1385,7 +1507,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(width: 8),
         Material(
-          color: hasChosenLocation ? _tealSoftBg : Colors.white,
+          color: hasChosenLocation
+              ? (isDark ? _tealAccent.withValues(alpha: 0.22) : _tealSoftBg)
+              : _cardBg(isDark),
           borderRadius: BorderRadius.circular(20),
           child: InkWell(
             key: const ValueKey('home_saved_worksite_chip'),
@@ -1413,7 +1537,7 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: hasChosenLocation ? _tealAccent : _cardBorder,
+                  color: hasChosenLocation ? _tealAccent : _borderCol(isDark),
                 ),
               ),
               child: Row(
@@ -1437,7 +1561,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             : (isAr ? 'حدد موقعك' : 'Set location'),
                         maxLines: 1,
                         style: AppTypography.label(
-                          color: hasChosenLocation ? _tealDeepText : _inkDark,
+                          color: hasChosenLocation
+                              ? (isDark ? Colors.white : _tealDeepText)
+                              : _inkCol(isDark),
                         ).copyWith(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
@@ -1458,6 +1584,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required BuildContext context,
     required AdminProvider? admin,
     required bool isAr,
+    required bool isDark,
     required bool isWide,
     required bool isUltraCompact,
   }) {
@@ -1538,6 +1665,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 mode: modes[i],
                 selected: _selectedHeroMode == modes[i].index,
                 isAr: isAr,
+                isDark: isDark,
                 isWide: isWide,
                 isUltraCompact: isUltraCompact,
                 onTap: () {
@@ -1572,14 +1700,17 @@ class _HomeScreenState extends State<HomeScreen> {
     }) mode,
     required bool selected,
     required bool isAr,
+    required bool isDark,
     required bool isWide,
     required bool isUltraCompact,
     required VoidCallback onTap,
   }) {
     final showSelected = selected && mode.enabled;
-    final badgeTint = mode.index == 1
-        ? AppTheme.gulfAmberSurface
-        : (mode.index == 2 ? const Color(0xFFEAF2FB) : _tealSoftBg);
+    final badgeTint = isDark
+        ? _darkSubtleSurface
+        : (mode.index == 1
+            ? AppTheme.gulfAmberSurface
+            : (mode.index == 2 ? const Color(0xFFEAF2FB) : _tealSoftBg));
     return Opacity(
       opacity: mode.enabled ? 1.0 : 0.65,
       child: MashwarPressable(
@@ -1595,10 +1726,14 @@ class _HomeScreenState extends State<HomeScreen> {
             vertical: isUltraCompact ? 12 : 15,
           ),
           decoration: BoxDecoration(
-            color: showSelected ? const Color(0xFFF0F5FB) : Colors.white,
+            color: showSelected
+                ? (isDark ? const Color(0xFF1A3354) : const Color(0xFFF0F5FB))
+                : _cardBg(isDark),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: showSelected ? _inkDark : _cardBorder,
+              color: showSelected
+                  ? (isDark ? _amberPrimary : _inkDark)
+                  : _borderCol(isDark),
               width: showSelected ? 1.7 : 1.0,
             ),
             boxShadow: showSelected
@@ -1624,7 +1759,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: showSelected
-                        ? _inkDark
+                        ? (isDark ? _amberPrimary : _inkDark)
                         : mode.iconColor.withValues(alpha: 0.18),
                   ),
                 ),
@@ -1633,7 +1768,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   size: isUltraCompact ? 20 : (isWide ? 24 : 22),
                   color: mode.enabled
                       ? (showSelected ? _amberPrimary : mode.iconColor)
-                      : _mutedSlate,
+                      : _mutedCol(isDark),
                 ),
               ),
               SizedBox(height: isUltraCompact ? 8 : 10),
@@ -1643,7 +1778,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   mode.title,
                   textAlign: TextAlign.center,
                   maxLines: 1,
-                  style: AppTypography.body(color: _inkDark).copyWith(
+                  style: AppTypography.body(color: _inkCol(isDark)).copyWith(
                     fontSize: isUltraCompact ? 11.5 : (isWide ? 14 : 13),
                     fontWeight: FontWeight.w800,
                     height: 1.2,
@@ -1669,7 +1804,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     style: AppTypography.label(
-                      color: showSelected ? _inkDark : _mutedSlate,
+                      color: showSelected
+                          ? _inkCol(isDark)
+                          : _mutedCol(isDark),
                     ).copyWith(
                       fontSize: isUltraCompact ? 10 : 11,
                       fontWeight:
@@ -2110,98 +2247,233 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildOverviewQuickCorridorsSection({
+  Widget _buildPopularSaudiCorridorsSection({
     required BuildContext context,
     required RidesProvider rides,
     required BoardProvider board,
     required bool isAr,
+    required bool isDark,
+    required bool isUltraCompact,
   }) {
-    const corridors = <(String, String, String, String)>[
-      ('الرياض', 'الدمام', 'Riyadh', 'Dammam'),
-      ('جدة', 'مكة المكرمة', 'Jeddah', 'Makkah'),
-      ('الرياض', 'القصيم', 'Riyadh', 'Qassim'),
-      ('الخبر', 'الرياض', 'Khobar', 'Riyadh'),
+    const corridors = <({
+      String fromAr,
+      String toAr,
+      String fromEn,
+      String toEn,
+      String durationAr,
+      String durationEn,
+      String distanceAr,
+      String distanceEn,
+    })>[
+      (
+        fromAr: 'الرياض',
+        toAr: 'جدة',
+        fromEn: 'Riyadh',
+        toEn: 'Jeddah',
+        durationAr: '~9 ساعات',
+        durationEn: '~9 hrs',
+        distanceAr: '950 كم',
+        distanceEn: '950 km',
+      ),
+      (
+        fromAr: 'الرياض',
+        toAr: 'الدمام',
+        fromEn: 'Riyadh',
+        toEn: 'Dammam',
+        durationAr: '~4 ساعات',
+        durationEn: '~4 hrs',
+        distanceAr: '400 كم',
+        distanceEn: '400 km',
+      ),
+      (
+        fromAr: 'مكة',
+        toAr: 'المدينة',
+        fromEn: 'Makkah',
+        toEn: 'Madinah',
+        durationAr: '~4.5 ساعات',
+        durationEn: '~4.5 hrs',
+        distanceAr: '450 كم',
+        distanceEn: '450 km',
+      ),
+      (
+        fromAr: 'الرياض',
+        toAr: 'القصيم',
+        fromEn: 'Riyadh',
+        toEn: 'Qassim',
+        durationAr: '~3.5 ساعات',
+        durationEn: '~3.5 hrs',
+        distanceAr: '360 كم',
+        distanceEn: '360 km',
+      ),
+      (
+        fromAr: 'الخبر',
+        toAr: 'الجبيل',
+        fromEn: 'Khobar',
+        toEn: 'Jubail',
+        durationAr: '~1.2 ساعة',
+        durationEn: '~1.2 hrs',
+        distanceAr: '110 كم',
+        distanceEn: '110 km',
+      ),
     ];
-    final currentFrom = rides.fromCity.trim();
-    final currentTo = rides.toCity.trim();
+
+    final cardWidth = isUltraCompact ? 172.0 : 196.0;
 
     return Column(
-      key: const ValueKey('home_overview_quick_corridors'),
+      key: const ValueKey('home_popular_corridors_section'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            const Icon(
-              Icons.route_rounded,
-              size: 16,
-              color: _tealAccent,
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                isAr ? 'مسارات سريعة في المملكة' : 'Quick Saudi Corridors',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.label(color: _inkDark).copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ],
+        _buildSectionHeaderRow(
+          title: isAr ? 'أشهر المسارات في المملكة' : 'Popular Saudi Corridors',
+          actionLabel: isAr ? 'عرض الكل' : 'View All',
+          actionKey: const ValueKey('home_corridors_view_all_btn'),
+          onActionTap: () => _openExploreDestination(context),
+          isDark: isDark,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         SizedBox(
-          height: 44,
+          height: isUltraCompact ? 96 : 104,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: corridors.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
             itemBuilder: (context, idx) {
               final c = corridors[idx];
-              final isSelected = currentFrom == c.$1 && currentTo == c.$2;
-              final displayToAr = c.$2 == 'مكة المكرمة' ? 'مكة' : c.$2;
-              final label = isAr ? '${c.$1} ↔ $displayToAr' : '${c.$3} ↔ ${c.$4}';
-              return MashwarPressable(
-                key: ValueKey('home_overview_corridor_$idx'),
-                borderRadius: BorderRadius.circular(16),
-                pressedScale: 0.96,
-                onTap: () {
-                  rides.searchCorridor(from: c.$1, to: c.$2);
-                  board.setRouteFilter(from: c.$1, to: c.$2);
-                  setState(() => _selectedHeroMode = 0);
-                },
-                child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 13),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: isSelected ? _inkDark : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isSelected ? _inkDark : _cardBorder,
+              final label = isAr
+                  ? '${c.fromAr} ⇄ ${c.toAr}'
+                  : '${c.fromEn} ⇄ ${c.toEn}';
+              final duration = isAr ? c.durationAr : c.durationEn;
+              final distance = isAr ? c.distanceAr : c.distanceEn;
+
+              return SizedBox(
+                width: cardWidth,
+                child: MashwarPressable(
+                  key: ValueKey('home_popular_corridor_$idx'),
+                  borderRadius: BorderRadius.circular(20),
+                  pressedScale: 0.97,
+                  onTap: () {
+                    final queryFrom = c.fromAr == 'مكة' ? 'مكة المكرمة' : c.fromAr;
+                    final queryTo = c.toAr == 'المدينة' ? 'المدينة المنورة' : c.toAr;
+                    rides.searchCorridor(from: queryFrom, to: queryTo);
+                    board.setRouteFilter(from: queryFrom, to: queryTo);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const TripsAndParcelsHubScreen(initialTabIndex: 0),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: EdgeInsets.all(isUltraCompact ? 11 : 13),
+                    decoration: BoxDecoration(
+                      color: _cardBg(isDark),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _borderCol(isDark)),
+                      boxShadow: _softCardShadow,
                     ),
-                    boxShadow: _softCardShadow,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.swap_horiz_rounded,
-                        size: 15,
-                        color: isSelected ? _amberPrimary : _tealAccent,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        label,
-                        style: AppTypography.label(
-                          color: isSelected ? Colors.white : _inkDark,
-                        ).copyWith(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? _darkSubtleSurface
+                                    : _tealSoftBg,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.route_rounded,
+                                size: 17,
+                                color: _tealAccent,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? _amberPrimary.withValues(alpha: 0.16)
+                                      : AppTheme.gulfAmberSurface,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.schedule_rounded,
+                                        size: 11,
+                                        color: isDark
+                                            ? _amberPrimary
+                                            : _amberIcon,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        duration,
+                                        maxLines: 1,
+                                        style: AppTypography.label(
+                                          color: isDark
+                                              ? _amberPrimary
+                                              : _amberIcon,
+                                        ).copyWith(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                style: AppTypography.title(
+                                  color: _inkCol(isDark),
+                                ).copyWith(
+                                  fontSize: isUltraCompact ? 13.5 : 14.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              isAr
+                                  ? '$distance · رحلات يومية'
+                                  : '$distance · Daily rides',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.label(
+                                color: _mutedCol(isDark),
+                              ).copyWith(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -2283,6 +2555,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required ParcelsProvider parcels,
     required SavedWorksite? activeSite,
     required bool isAr,
+    required bool isDark,
     required bool isUltraCompact,
   }) {
     final tools = <({
@@ -2297,8 +2570,8 @@ class _HomeScreenState extends State<HomeScreen> {
       (
         key: const ValueKey('home_quick_tool_track_parcel'),
         icon: Icons.qr_code_scanner_rounded,
-        iconColor: _amberIcon,
-        iconBg: AppTheme.gulfAmberSurface,
+        iconColor: isDark ? _amberPrimary : _amberIcon,
+        iconBg: isDark ? _darkSubtleSurface : AppTheme.gulfAmberSurface,
         title: isAr ? 'تتبع طرد بالكود' : 'Track Parcel',
         subtitle: isAr ? 'برقم أو كود الطرد' : 'By code or ID',
         onTap: () => _showTrackParcelByCodeDialog(
@@ -2310,8 +2583,8 @@ class _HomeScreenState extends State<HomeScreen> {
       (
         key: const ValueKey('home_quick_tool_post_ad'),
         icon: Icons.campaign_rounded,
-        iconColor: _inkDark,
-        iconBg: const Color(0xFFEAF2FB),
+        iconColor: isDark ? Colors.white : _inkDark,
+        iconBg: isDark ? _darkSubtleSurface : const Color(0xFFEAF2FB),
         title: isAr ? 'انشر إعلانك' : 'Post an Ad',
         subtitle: isAr ? 'رحلة أو طرد أو طلب' : 'Ride, parcel or task',
         onTap: () {
@@ -2326,7 +2599,7 @@ class _HomeScreenState extends State<HomeScreen> {
         key: const ValueKey('home_quick_tool_order_supply'),
         icon: Icons.local_shipping_outlined,
         iconColor: _saudiEmerald,
-        iconBg: _saudiEmeraldSoft,
+        iconBg: isDark ? _darkSubtleSurface : _saudiEmeraldSoft,
         title: isAr ? 'اطلب توريد' : 'Order Supply',
         subtitle: isAr ? 'شراء وتوصيل فوري' : 'Instant site supply',
         onTap: () {
@@ -2347,10 +2620,10 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.bolt_rounded,
               size: 17,
-              color: _amberIcon,
+              color: isDark ? _amberPrimary : _amberIcon,
             ),
             const SizedBox(width: 6),
             Expanded(
@@ -2358,7 +2631,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 isAr ? 'خدمات سريعة' : 'Quick Tools',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title(color: _inkDark).copyWith(
+                style: AppTypography.title(color: _inkCol(isDark)).copyWith(
                   fontSize: 16.5,
                   fontWeight: FontWeight.w800,
                 ),
@@ -2366,7 +2639,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2381,12 +2654,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: isUltraCompact ? 6 : 10,
-                        vertical: isUltraCompact ? 11 : 13,
+                        vertical: isUltraCompact ? 12 : 14,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: _cardBg(isDark),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: _cardBorder),
+                        border: Border.all(color: _borderCol(isDark)),
                         boxShadow: _softCardShadow,
                       ),
                       child: Column(
@@ -2400,7 +2673,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: tools[i].iconBg,
                               borderRadius: BorderRadius.circular(13),
                               border: Border.all(
-                                color: tools[i].iconColor.withValues(alpha: 0.16),
+                                color: tools[i].iconColor.withValues(alpha: 0.18),
                               ),
                             ),
                             child: Icon(
@@ -2416,7 +2689,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               tools[i].title,
                               maxLines: 1,
                               textAlign: TextAlign.center,
-                              style: AppTypography.body(color: _inkDark)
+                              style: AppTypography.body(color: _inkCol(isDark))
                                   .copyWith(
                                 fontSize: isUltraCompact ? 11 : 12.5,
                                 fontWeight: FontWeight.w800,
@@ -2430,8 +2703,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               tools[i].subtitle,
                               maxLines: 1,
                               textAlign: TextAlign.center,
-                              style: AppTypography.label(color: _mutedSlate)
-                                  .copyWith(
+                              style: AppTypography.label(
+                                color: _mutedCol(isDark),
+                              ).copyWith(
                                 fontSize: isUltraCompact ? 9.5 : 10.5,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -2443,7 +2717,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 if (i < tools.length - 1)
-                  SizedBox(width: isUltraCompact ? 7 : 10),
+                  SizedBox(width: isUltraCompact ? 8 : 12),
               ],
             ],
           ),
@@ -2660,301 +2934,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ===========================================================================
-  // 4C. LIVE COMMUNITY ADS CAROUSEL ("أحدث إعلانات مشوار")
-  // ===========================================================================
-
-  Widget _buildLiveCommunityAdsSection({
-    required BuildContext context,
-    required BoardProvider board,
-    required RidesProvider rides,
-    required WorksiteProvider worksite,
-    required String? uid,
-    required bool isAr,
-    required bool isUltraCompact,
-  }) {
-    final openBoardAds = board.filteredAds
-        .where((ad) => ad.isOpenForOffers)
-        .toList();
-    final fallbackBoardAds = openBoardAds.isNotEmpty
-        ? openBoardAds
-        : board.allAds.where((ad) => ad.isOpenForOffers).toList();
-    final visibleAds = fallbackBoardAds.take(6).toList();
-
-    final cardWidth = isUltraCompact ? 246.0 : 272.0;
-    final cardHeight = isUltraCompact ? 166.0 : 174.0;
-
-    return Column(
-      key: const ValueKey('home_live_community_ads_section'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _buildSectionHeaderRow(
-          title: isAr ? 'أحدث إعلانات مشوار' : 'Latest MASHWAR Ads',
-          actionLabel: isAr ? 'عرض الكل' : 'View All',
-          actionKey: const ValueKey('home_live_ads_view_all_btn'),
-          onActionTap: () => _openExploreDestination(context),
-        ),
-        const SizedBox(height: 10),
-        if (visibleAds.isEmpty)
-          _buildMinimalEmptyDiscoveryCard(
-            icon: Icons.campaign_outlined,
-            title: isAr
-                ? 'لا توجد إعلانات مجتمعية مفتوحة حالياً'
-                : 'No open community ads right now',
-            subtitle: isAr
-                ? 'انشر إعلانك الأول للرحلات أو الطرود أو التوريد ليصل للجميع'
-                : 'Publish your first ride, parcel, or supply ad for the community',
-            actionLabel: isAr ? 'انشر إعلانك' : 'Post Ad',
-            onAction: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => PostAdScreen(initialIsOffer: _isProvideMode),
-                ),
-              );
-            },
-          )
-        else
-          SizedBox(
-            height: cardHeight,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: visibleAds.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                return SizedBox(
-                  width: cardWidth,
-                  child: _buildCommunityAdCard(
-                    context: context,
-                    ad: visibleAds[index],
-                    uid: uid,
-                    isAr: isAr,
-                    isUltraCompact: isUltraCompact,
-                  ),
-                );
-              },
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildCommunityAdCard({
-    required BuildContext context,
-    required BoardAdModel ad,
-    required String? uid,
-    required bool isAr,
-    required bool isUltraCompact,
-  }) {
-    final bool isParcel = ad.type == BoardAdType.parcelRequest;
-    final bool isSupply = ad.type == BoardAdType.goodsDelivery ||
-        ad.type == BoardAdType.errandService;
-    final Color badgeBg = isParcel
-        ? AppTheme.gulfAmberSurface
-        : (isSupply ? _saudiEmeraldSoft : _tealSoftBg);
-    final Color badgeFg = isParcel
-        ? _amberIcon
-        : (isSupply ? _saudiEmerald : _tealDeepText);
-    final IconData badgeIcon = isParcel
-        ? Icons.inventory_2_outlined
-        : (isSupply
-            ? Icons.shopping_bag_outlined
-            : Icons.directions_car_outlined);
-
-    final routeLabel = _formatRouteLabel(context, ad.fromCity, ad.toCity, isAr);
-    final canMakeOffer = !ad.isOfferCard && !ad.isOwnedBy(uid);
-
-    void onTapCard() {
-      if (canMakeOffer) {
-        showModalBottomSheet<void>(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (_) => MakeOfferSheet(ad: ad),
-        );
-      } else {
-        _openExploreDestination(context);
-      }
-    }
-
-    return MashwarPressable(
-      key: ValueKey('home_live_ad_card_${ad.id}'),
-      borderRadius: BorderRadius.circular(20),
-      pressedScale: 0.98,
-      onTap: onTapCard,
-      child: Container(
-        padding: EdgeInsets.all(isUltraCompact ? 12 : 14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: _cardBorder),
-          boxShadow: _softCardShadow,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Row 1: Category Badge + SAR Price
-            Row(
-              children: [
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeBg,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(badgeIcon, size: 13, color: badgeFg),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              ad.typeTitle(isAr),
-                              maxLines: 1,
-                              style: AppTypography.label(color: badgeFg)
-                                  .copyWith(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _inkDark,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      isAr
-                          ? '${ad.priceOrBudget} ر.س'
-                          : '${ad.priceOrBudget} SAR',
-                      maxLines: 1,
-                      style: AppTypography.label(color: _amberTop).copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 9),
-
-            // Row 2: Route Title
-            Text(
-              routeLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.title(color: _inkDark).copyWith(
-                fontSize: isUltraCompact ? 13.5 : 14.5,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 3),
-
-            // Row 3: Description
-            Expanded(
-              child: Text(
-                ad.description.trim().isNotEmpty ? ad.description.trim() : ad.timeText,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySmall(color: _mutedSlate).copyWith(
-                  fontSize: 11.5,
-                  height: 1.32,
-                ),
-              ),
-            ),
-
-            const Divider(height: 12, thickness: 1, color: _cardBorder),
-
-            // Row 4: Author + CTA
-            Row(
-              children: [
-                MashwarUserAvatar(
-                  avatarUrl: null,
-                  fullName: ad.authorName,
-                  size: 24,
-                  borderWidth: 1,
-                  borderColor: _cardBorder,
-                  autoCommunityPortrait: true,
-                ),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          ad.authorName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.label(color: _inkDark).copyWith(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      if (ad.isVerified) ...[
-                        const SizedBox(width: 3),
-                        const Icon(
-                          Icons.verified_rounded,
-                          size: 13,
-                          color: _tealAccent,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4.5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: canMakeOffer ? _amberPrimary : _subtleSurface,
-                    borderRadius: BorderRadius.circular(10),
-                    border: canMakeOffer
-                        ? null
-                        : Border.all(color: _cardBorder),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      canMakeOffer
-                          ? (isAr ? 'قدّم عرضك' : 'Make Offer')
-                          : (isAr ? 'التفاصيل' : 'Details'),
-                      maxLines: 1,
-                      style: AppTypography.label(color: _inkDark).copyWith(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ===========================================================================
   // 3A. REQUEST MODE — MY NEXT TRIP ("رحلتي القادمة")
   // ===========================================================================
 
@@ -2965,6 +2944,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required List<WorkRequest> myRecentSupply,
     required String? uid,
     required bool isAr,
+    required bool isDark,
     required bool isUltraCompact,
   }) {
     final now = DateTime.now();
@@ -3131,6 +3111,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _buildSectionHeaderRow(
           title: isAr ? 'رحلتي القادمة' : 'My Next Trip',
           actionLabel: isAr ? 'عرض الكل' : 'View All',
+          isDark: isDark,
           onActionTap: () {
             if (!MainNavShell.switchToTab(context, 2)) {
               Navigator.of(context).push(
@@ -3142,7 +3123,7 @@ class _HomeScreenState extends State<HomeScreen> {
             }
           },
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         MashwarPressable(
           key: const ValueKey('home_next_trip_card'),
           borderRadius: BorderRadius.circular(20),
@@ -3151,15 +3132,15 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Container(
             padding: EdgeInsets.symmetric(
               horizontal: isUltraCompact ? 13 : 16,
-              vertical: isEmptyPrompt ? 13 : 15,
+              vertical: isEmptyPrompt ? 14 : 16,
             ),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: _cardBg(isDark),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isEmptyPrompt
-                    ? _cardBorder
-                    : _tealAccent.withValues(alpha: 0.35),
+                    ? _borderCol(isDark)
+                    : _tealAccent.withValues(alpha: 0.40),
               ),
               boxShadow: _softCardShadow,
             ),
@@ -3169,12 +3150,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: isEmptyPrompt ? 42 : 46,
                   height: isEmptyPrompt ? 42 : 46,
                   decoration: BoxDecoration(
-                    color: isEmptyPrompt ? _subtleSurface : _tealSoftBg,
+                    color: isEmptyPrompt
+                        ? _subtleBg(isDark)
+                        : (isDark ? _darkSubtleSurface : _tealSoftBg),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
                     cardIcon,
-                    color: isEmptyPrompt ? _mutedSlate : _tealAccent,
+                    color: isEmptyPrompt ? _mutedCol(isDark) : _tealAccent,
                     size: isEmptyPrompt ? 20 : 22,
                   ),
                 ),
@@ -3185,8 +3168,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           routeTitle,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodySmall(color: _mutedSlate)
-                              .copyWith(
+                          style: AppTypography.bodySmall(
+                            color: _mutedCol(isDark),
+                          ).copyWith(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             height: 1.35,
@@ -3203,7 +3187,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   vertical: 2.5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: _tealSoftBg,
+                                  color: isDark
+                                      ? _tealAccent.withValues(alpha: 0.18)
+                                      : _tealSoftBg,
                                   borderRadius: BorderRadius.circular(99),
                                 ),
                                 child: Row(
@@ -3220,7 +3206,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.label(
-                                          color: _tealDeepText,
+                                          color: isDark
+                                              ? _tealAccent
+                                              : _tealDeepText,
                                         ).copyWith(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w800,
@@ -3236,7 +3224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               routeTitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.title(color: _inkDark)
+                              style: AppTypography.title(color: _inkCol(isDark))
                                   .copyWith(
                                 fontSize: isUltraCompact ? 14 : 15,
                                 fontWeight: FontWeight.w800,
@@ -3249,7 +3237,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.bodySmall(
-                                  color: _mutedSlate,
+                                  color: _mutedCol(isDark),
                                 ).copyWith(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
@@ -3262,7 +3250,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 6),
                 Icon(
                   _directionalChevron(isAr),
-                  color: isEmptyPrompt ? _mutedSlate : _inkDark,
+                  color: isEmptyPrompt ? _mutedCol(isDark) : _inkCol(isDark),
                   size: 20,
                 ),
               ],
@@ -3912,35 +3900,31 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildAnimatedPromoPostersCarousel({
     required BuildContext context,
     required SavedWorksite? activeSite,
-    required String corridorLabel,
     required bool isAr,
+    required bool isDark,
     required bool isWide,
     required bool isUltraCompact,
   }) {
-    final posters = <({
+    final campaigns = <({
       String id,
       String imageAsset,
-      String badge,
-      String regionTag,
-      String title,
+      String tag,
+      String headline,
       String subtitle,
       String ctaLabel,
-      Color accent,
       VoidCallback onTap,
     })>[
       (
-        id: 'shared_trips',
-        imageAsset: 'assets/images/saudi_skyline_hero.jpg',
-        badge: isAr ? 'مشوار يومي أذكى' : 'Smarter Commutes',
-        regionTag: isAr ? 'الرياض · جدة · الدمام' : 'Riyadh · Jeddah · Dammam',
-        title: isAr
-            ? 'شارك مشوارك اليومي في السعودية'
-            : 'Share Your Daily Saudi Commute',
+        id: 'promo_rides_ksa',
+        imageAsset: 'assets/images/promo_rides_ksa.jpg',
+        tag: isAr ? 'عرض الإطلاق · السعودية' : 'Launch Offer · KSA',
+        headline: isAr
+            ? 'سافر بين مدن المملكة بـ 0% عمولة'
+            : 'Travel Across KSA with 0% Commission',
         subtitle: isAr
-            ? 'تنقّل بين مدن المملكة بتكلفة أقل مع مسافرين موثقين على نفس طريقك'
-            : 'Travel between Saudi cities for less with verified commuters',
+            ? 'احجز مقعدك مع كباتن موثّقين على أشهر المسارات'
+            : 'Book your seat with verified captains on top routes',
         ctaLabel: isAr ? 'استكشف الرحلات' : 'Explore Rides',
-        accent: _saudiEmerald,
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute(
@@ -3950,18 +3934,16 @@ class _HomeScreenState extends State<HomeScreen> {
         },
       ),
       (
-        id: 'route_parcels',
-        imageAsset: 'assets/images/pillar_route_parcels.jpg',
-        badge: isAr ? 'توصيل نفس اليوم' : 'Same-Day Delivery',
-        regionTag: isAr ? 'توثيق OTP مزدوج' : 'Dual OTP Security',
-        title: isAr
-            ? 'أرسل طردك مع مسافر على الطريق'
-            : 'Send Parcels Along Active Routes',
+        id: 'promo_parcels_ksa',
+        imageAsset: 'assets/images/promo_parcels_ksa.jpg',
+        tag: isAr ? 'حماية مزدوجة OTP' : 'Dual OTP Protection',
+        headline: isAr
+            ? 'وصّل طردك بنفس اليوم بأمان كامل'
+            : 'Same-Day Parcel Delivery with Full Safety',
         subtitle: isAr
-            ? 'تسليم سريع ومضمون برمز تحقق OTP وتتبع لحظي للمستلم'
-            : 'Fast handoff protected by 4-digit OTP and live recipient tracking',
-        ctaLabel: isAr ? 'أرسل طرداً' : 'Send a Parcel',
-        accent: _amberPrimary,
+            ? 'تسليم موثّق بكود أمان QR وتتبع مباشر للطريق'
+            : 'Verified QR handover & live route tracking',
+        ctaLabel: isAr ? 'أرسل طردك' : 'Send Parcel',
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const SendParcelScreen()),
@@ -3969,18 +3951,16 @@ class _HomeScreenState extends State<HomeScreen> {
         },
       ),
       (
-        id: 'smart_supply',
-        imageAsset: 'assets/images/pillar_smart_supply.jpg',
-        badge: isAr ? 'توريد ومهام فورية' : 'On-Demand Supply',
-        regionTag: isAr ? 'مواقع ومتاجر المملكة' : 'Sites & Stores KSA',
-        title: isAr
-            ? 'توريد ذكي لموقعك خلال دقائق'
-            : 'Smart Supply to Your Door or Site',
+        id: 'promo_worksite_ksa',
+        imageAsset: 'assets/images/service_site_supply.jpg',
+        tag: isAr ? 'توريد المواقع' : 'Site Supply',
+        headline: isAr
+            ? 'توريد ومشتريات مواقع العمل بفاتورة موثّقة'
+            : 'Verified Worksite Supply & Procurement',
         subtitle: isAr
-            ? 'اطلب مواد، أدوات أو مستلزمات وتابع التنفيذ خطوة بخطوة'
-            : 'Request materials, tools, or errands with live step-by-step updates',
-        ctaLabel: isAr ? 'اطلب توريداً' : 'Order Supply',
-        accent: const Color(0xFF0EA5E9),
+            ? 'اطلب مواد ومستلزمات مشروعك واستلم عروضاً فورية'
+            : 'Order project materials & receive instant quotes',
+        ctaLabel: isAr ? 'اطلب توريد' : 'Order Supply',
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute(
@@ -3992,53 +3972,25 @@ class _HomeScreenState extends State<HomeScreen> {
         },
       ),
       (
-        id: 'driver_earnings',
-        imageAsset: 'assets/images/driver_promo.jpg',
-        badge: isAr ? 'حاسبة أرباح الكابتن' : 'Captain Earnings',
-        regionTag: isAr ? 'دخل إضافي بالريال' : 'Extra SAR Income',
-        title: isAr
-            ? 'حوّل مشوارك اليومي إلى دخل إضافي'
-            : 'Turn Your Daily Drive Into Income',
+        id: 'promo_captain_ksa',
+        imageAsset: 'assets/images/promo_captain_ksa.jpg',
+        tag: isAr ? 'كباتن مشوار' : 'MASHWAR Captains',
+        headline: isAr
+            ? 'استثمر مشوارك اليومي وحقّق دخل إضافي'
+            : 'Monetize Your Daily Commute',
         subtitle: isAr
-            ? 'احسب صافي أرباحك المتوقعة بالريال من دمج المقاعد والطرود وطلبات التوريد'
-            : 'Estimate your net SAR earnings combining seats, parcels & supply orders',
-        ctaLabel: isAr ? 'احسب أرباحك الآن' : 'Calculate Earnings',
-        accent: _amberPrimary,
-        onTap: () {
-          DriverEarningsCalculatorCard.showSheet(
-            context,
-            corridorLabel: corridorLabel,
-            onPublishTripTap: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PublishRideScreen()),
-              );
-            },
-          );
-        },
-      ),
-      (
-        id: 'verified_trust',
-        imageAsset: 'assets/images/escrow_trust_shield.jpg',
-        badge: isAr ? 'أمان وموثوقية' : 'Verified Trust',
-        regionTag: isAr ? 'توثيق الهوية الوطنية' : 'National ID KYC',
-        title: isAr
-            ? 'توثيق حقيقي وحماية في كل خطوة'
-            : 'Manual KYC & Protected Handoffs',
-        subtitle: isAr
-            ? 'مراجعة فعلية لمستندات التوثيق، أكواد تسليم آمنة، ومحادثات مباشرة'
-            : 'Admin-reviewed IDs, secure handover codes, and real-time chat',
-        ctaLabel: isAr ? 'وثّق حسابك' : 'Verify Account',
-        accent: _tealAccent,
+            ? 'شارك المقاعد الشاغرة أو وصّل طروداً على طريقك'
+            : 'Share empty seats or deliver parcels along your way',
+        ctaLabel: isAr ? 'انشر رحلتك' : 'Publish Trip',
         onTap: () {
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const IdVerificationScreen()),
+            MaterialPageRoute(builder: (_) => const PublishRideScreen()),
           );
         },
       ),
     ];
 
-    final posterHeight = isWide ? 222.0 : (isUltraCompact ? 182.0 : 200.0);
+    final bannerHeight = isWide ? 200.0 : (isUltraCompact ? 180.0 : 184.0);
 
     return Column(
       key: const ValueKey('home_promo_posters_carousel'),
@@ -4051,17 +4003,18 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Row(
                 children: [
                   const Icon(
-                    Icons.explore_outlined,
-                    size: 18,
-                    color: _inkDark,
+                    Icons.local_offer_rounded,
+                    size: 17,
+                    color: _amberPrimary,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      isAr ? 'اكتشف مشوار' : 'Discover MASHWAR',
+                      isAr ? 'عروض وحملات مشوار' : 'MASHWAR Offers & Campaigns',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: _inkDark).copyWith(
+                      style: AppTypography.title(color: _inkCol(isDark))
+                          .copyWith(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                       ),
@@ -4074,13 +4027,13 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: _cardBg(isDark),
                 borderRadius: BorderRadius.circular(99),
-                border: Border.all(color: _cardBorder),
+                border: Border.all(color: _borderCol(isDark)),
               ),
               child: Text(
-                '${_activePromoPage + 1} / ${posters.length}',
-                style: AppTypography.label(color: _inkDark).copyWith(
+                '${_activePromoPage + 1} / ${campaigns.length}',
+                style: AppTypography.label(color: _inkCol(isDark)).copyWith(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -4088,12 +4041,12 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         SizedBox(
-          height: posterHeight,
+          height: bannerHeight,
           child: PageView.builder(
             controller: _promoPageController,
-            itemCount: posters.length,
+            itemCount: campaigns.length,
             padEnds: false,
             onPageChanged: (index) {
               if (mounted) {
@@ -4101,29 +4054,29 @@ class _HomeScreenState extends State<HomeScreen> {
               }
             },
             itemBuilder: (context, index) {
-              final poster = posters[index];
+              final campaign = campaigns[index];
               final isCurrent = index == _activePromoPage;
               return Padding(
                 padding: EdgeInsetsDirectional.only(
-                  end: index < posters.length - 1 ? 10 : 0,
+                  end: index < campaigns.length - 1 ? 12 : 0,
                 ),
                 child: AnimatedScale(
                   scale: isCurrent ? 1.0 : 0.97,
-                  duration: const Duration(milliseconds: 260),
+                  duration: const Duration(milliseconds: 240),
                   curve: Curves.easeOutCubic,
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isCurrent
-                            ? _amberPrimary.withValues(alpha: 0.45)
-                            : _cardBorder,
-                        width: isCurrent ? 1.4 : 1.0,
+                            ? _amberPrimary.withValues(alpha: 0.55)
+                            : _borderCol(isDark),
+                        width: isCurrent ? 1.3 : 1.0,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: _inkDark.withValues(alpha: 0.14),
-                          blurRadius: 14,
+                          color: _inkDark.withValues(alpha: 0.16),
+                          blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
                       ],
@@ -4133,31 +4086,36 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: BorderRadius.circular(19),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        key: ValueKey('home_promo_poster_${poster.id}'),
-                        onTap: poster.onTap,
+                        key: ValueKey('home_promo_poster_${campaign.id}'),
+                        onTap: campaign.onTap,
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
                             Image.asset(
-                              poster.imageAsset,
+                              campaign.imageAsset,
                               fit: BoxFit.cover,
                               alignment: Alignment.center,
                               errorBuilder: (_, __, ___) => Container(
                                 color: _heroBottomBg,
                               ),
                             ),
+                            // Directional Deep Navy scrim for crystal-clear RTL/LTR contrast
                             Positioned.fill(
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    stops: const [0.0, 0.40, 1.0],
+                                    begin: AlignmentDirectional.centerStart,
+                                    end: AlignmentDirectional.centerEnd,
+                                    stops: const [0.0, 0.56, 0.84, 1.0],
                                     colors: [
-                                      _heroTopBg.withValues(alpha: 0.30),
-                                      _heroTopBg.withValues(alpha: 0.62),
-                                      const Color(0xFF0A1626)
-                                          .withValues(alpha: 0.95),
+                                      const Color(0xFF0A2240)
+                                          .withValues(alpha: 0.96),
+                                      const Color(0xFF0A2240)
+                                          .withValues(alpha: 0.84),
+                                      const Color(0xFF0A2240)
+                                          .withValues(alpha: 0.36),
+                                      const Color(0xFF0A2240)
+                                          .withValues(alpha: 0.16),
                                     ],
                                   ),
                                 ),
@@ -4165,152 +4123,115 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             Padding(
                               padding: EdgeInsets.all(isUltraCompact ? 12 : 16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Flexible(
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: poster.accent
-                                                .withValues(alpha: 0.95),
-                                            borderRadius:
-                                                BorderRadius.circular(99),
-                                          ),
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              poster.badge,
-                                              maxLines: 1,
-                                              style: AppTypography.label(
-                                                color: poster.accent ==
-                                                        _amberPrimary
-                                                    ? _inkDark
-                                                    : Colors.white,
-                                              ).copyWith(
-                                                fontSize: 10.5,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
+                              child: FractionallySizedBox(
+                                alignment: AlignmentDirectional.centerStart,
+                                widthFactor: isUltraCompact ? 0.86 : 0.78,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    // Gold campaign pill
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: _amberPrimary
+                                            .withValues(alpha: 0.96),
+                                        borderRadius:
+                                            BorderRadius.circular(99),
+                                      ),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          campaign.tag,
+                                          maxLines: 1,
+                                          style: AppTypography.label(
+                                            color: _inkDark,
+                                          ).copyWith(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w800,
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      Flexible(
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 9,
-                                            vertical: 3.5,
+                                    ),
+                                    // Headline + Subtitle
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          campaign.headline,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTypography.title(
+                                            color: Colors.white,
+                                          ).copyWith(
+                                            fontSize:
+                                                isUltraCompact ? 14 : 16.5,
+                                            fontWeight: FontWeight.w900,
+                                            height: 1.22,
                                           ),
-                                          decoration: BoxDecoration(
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          campaign.subtitle,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTypography.bodySecondary(
                                             color: Colors.white
-                                                .withValues(alpha: 0.14),
-                                            borderRadius:
-                                                BorderRadius.circular(99),
-                                            border: Border.all(
-                                              color: Colors.white
-                                                  .withValues(alpha: 0.25),
-                                            ),
-                                          ),
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              poster.regionTag,
-                                              maxLines: 1,
-                                              style: AppTypography.label(
-                                                color: Colors.white,
-                                              ).copyWith(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
+                                                .withValues(alpha: 0.88),
+                                          ).copyWith(
+                                            fontSize:
+                                                isUltraCompact ? 11 : 12,
+                                            height: 1.28,
                                           ),
                                         ),
+                                      ],
+                                    ),
+                                    // Gold/White high-contrast CTA button
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 6,
                                       ),
-                                    ],
-                                  ),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        poster.title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.title(
-                                          color: Colors.white,
-                                        ).copyWith(
-                                          fontSize:
-                                              isUltraCompact ? 15 : 17.5,
-                                          fontWeight: FontWeight.w800,
-                                          height: 1.2,
-                                        ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius:
+                                            BorderRadius.circular(12),
                                       ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        poster.subtitle,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.bodySecondary(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.88),
-                                        ).copyWith(
-                                          fontSize:
-                                              isUltraCompact ? 11.5 : 12.5,
-                                          height: 1.3,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 10),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: _amberPrimary,
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Flexible(
-                                              child: FittedBox(
-                                                fit: BoxFit.scaleDown,
-                                                child: Text(
-                                                  poster.ctaLabel,
-                                                  maxLines: 1,
-                                                  style: AppTypography.label(
-                                                    color: _inkDark,
-                                                  ).copyWith(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w800,
-                                                  ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Flexible(
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                campaign.ctaLabel,
+                                                maxLines: 1,
+                                                style: AppTypography.label(
+                                                  color: _inkDark,
+                                                ).copyWith(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w800,
                                                 ),
                                               ),
                                             ),
-                                            const SizedBox(width: 4),
-                                            Icon(
-                                              _directionalChevron(isAr),
-                                              size: 15,
-                                              color: _inkDark,
-                                            ),
-                                          ],
-                                        ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Icon(
+                                            _directionalChevron(isAr),
+                                            size: 15,
+                                            color: _amberIcon,
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -4326,14 +4247,14 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(posters.length, (i) {
+          children: List.generate(campaigns.length, (i) {
             final active = i == _activePromoPage;
             return GestureDetector(
               onTap: () {
                 if (_promoPageController.hasClients) {
                   _promoPageController.animateToPage(
                     i,
-                    duration: const Duration(milliseconds: 360),
+                    duration: const Duration(milliseconds: 340),
                     curve: Curves.easeOutCubic,
                   );
                 }
@@ -4346,8 +4267,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 7,
                 decoration: BoxDecoration(
                   color: active
-                      ? _inkDark
-                      : _mutedSlate.withValues(alpha: 0.28),
+                      ? (isDark ? _amberPrimary : _inkDark)
+                      : _mutedCol(isDark).withValues(alpha: 0.30),
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
@@ -4360,6 +4281,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildPlatformOverviewCard({
     required bool isAr,
+    required bool isDark,
     required bool isWide,
     required bool isUltraCompact,
   }) {
@@ -4373,7 +4295,7 @@ class _HomeScreenState extends State<HomeScreen> {
       (
         icon: Icons.verified_user_outlined,
         color: _saudiEmerald,
-        bg: _saudiEmeraldSoft,
+        bg: isDark ? _darkSubtleSurface : _saudiEmeraldSoft,
         title: isAr ? 'توثيق يدوي حقيقي' : 'Manual ID Verification',
         subtitle: isAr
             ? 'مراجعة فعلية لمستندات السائقين والمنفذين قبل تفعيل التوثيق'
@@ -4381,8 +4303,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       (
         icon: Icons.qr_code_2_rounded,
-        color: _amberIcon,
-        bg: AppTheme.gulfAmberSurface,
+        color: isDark ? _amberPrimary : _amberIcon,
+        bg: isDark ? _darkSubtleSurface : AppTheme.gulfAmberSurface,
         title: isAr ? 'تسليم آمن برمز OTP' : 'OTP Handover Security',
         subtitle: isAr
             ? 'أكواد تحقق لحظية وتتبع مباشر للرحلات والطرود حتى التسليم'
@@ -4391,7 +4313,7 @@ class _HomeScreenState extends State<HomeScreen> {
       (
         icon: Icons.chat_bubble_outline_rounded,
         color: const Color(0xFF0284C7),
-        bg: const Color(0xFFE0F2FE),
+        bg: isDark ? _darkSubtleSurface : const Color(0xFFE0F2FE),
         title: isAr ? 'تواصل مباشر وشفافية' : 'Direct Chat & Fair Pricing',
         subtitle: isAr
             ? 'تواصل فوري داخل التطبيق واتفاق واضح بدون عمولات خفية'
@@ -4420,7 +4342,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Icon(item.icon, size: 19, color: item.color),
           ),
-          const SizedBox(width: 11),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -4429,7 +4351,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(color: _inkDark).copyWith(
+                  style: AppTypography.body(color: _inkCol(isDark)).copyWith(
                     fontSize: isUltraCompact ? 13 : 14,
                     fontWeight: FontWeight.w800,
                   ),
@@ -4439,7 +4361,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   item.subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySecondary(color: _mutedSlate)
+                  style: AppTypography.bodySecondary(color: _mutedCol(isDark))
                       .copyWith(fontSize: 12, height: 1.35),
                 ),
               ],
@@ -4453,9 +4375,9 @@ class _HomeScreenState extends State<HomeScreen> {
       key: const ValueKey('home_platform_overview_card'),
       padding: EdgeInsets.all(isUltraCompact ? 14 : 18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _cardBg(isDark),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _cardBorder),
+        border: Border.all(color: _borderCol(isDark)),
         boxShadow: _softCardShadow,
       ),
       child: Column(
@@ -4464,18 +4386,20 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             children: [
               const Icon(
-                Icons.auto_awesome_rounded,
+                Icons.shield_outlined,
                 size: 18,
                 color: _saudiEmerald,
               ),
-              const SizedBox(width: 7),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isAr ? 'لماذا مشوار السعودية؟' : 'Why MASHWAR Saudi Arabia?',
+                  isAr
+                      ? 'أمان مشوار · لماذا مشوار السعودية؟'
+                      : 'MASHWAR Trust · Why MASHWAR KSA?',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.title(color: _inkDark).copyWith(
-                    fontSize: 16.5,
+                  style: AppTypography.title(color: _inkCol(isDark)).copyWith(
+                    fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -4500,7 +4424,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   buildItem(highlights[i]),
                   if (i < highlights.length - 1) ...[
                     const SizedBox(height: 12),
-                    const Divider(height: 1, color: _cardBorder),
+                    Divider(height: 1, color: _borderCol(isDark)),
                     const SizedBox(height: 12),
                   ],
                 ],
@@ -4651,23 +4575,26 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildOpportunityBanner({
     required bool isAr,
+    required bool isDark,
     required bool isUltraCompact,
   }) {
     return Material(
-      color: _tealSoftBg,
-      borderRadius: BorderRadius.circular(16),
+      color: isDark ? _darkCard : _tealSoftBg,
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
         key: const ValueKey('home_opportunity_banner'),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         onTap: () => setState(() => _isProvideMode = true),
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: isUltraCompact ? 12 : 15,
-            vertical: 12,
+            horizontal: isUltraCompact ? 12 : 16,
+            vertical: 14,
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _tealSoftBorder),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isDark ? _darkBorder : _tealSoftBorder,
+            ),
           ),
           child: Row(
             children: [
@@ -4675,7 +4602,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.78),
+                  color: isDark
+                      ? _darkSubtleSurface
+                      : Colors.white.withValues(alpha: 0.78),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -4694,20 +4623,21 @@ class _HomeScreenState extends State<HomeScreen> {
                       isAr ? 'مشوارك فرصة' : 'Your Trip Is an Opportunity',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: _inkDark).copyWith(
+                      style: AppTypography.title(color: _inkCol(isDark)).copyWith(
                         fontSize: isUltraCompact ? 14 : 15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 2),
                     Text(
                       isAr
                           ? 'استفد من المساحة الفارغة في سيارتك'
                           : 'Earn from empty space in your car',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall(color: _tealDeepText)
-                          .copyWith(
+                      style: AppTypography.bodySmall(
+                        color: isDark ? _darkMutedSlate : _tealDeepText,
+                      ).copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -5813,6 +5743,7 @@ class _HomeScreenState extends State<HomeScreen> {
     String? actionLabel,
     Key? actionKey,
     VoidCallback? onActionTap,
+    bool isDark = false,
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -5823,7 +5754,7 @@ class _HomeScreenState extends State<HomeScreen> {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.title(color: _inkDark).copyWith(
+            style: AppTypography.title(color: _inkCol(isDark)).copyWith(
               fontSize: 17,
               fontWeight: FontWeight.w800,
             ),
@@ -5831,20 +5762,33 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         if (actionLabel != null && onActionTap != null) ...[
           const SizedBox(width: 8),
-          TextButton(
-            key: actionKey,
-            style: TextButton.styleFrom(
-              foregroundColor: _tealDeepText,
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            onPressed: onActionTap,
-            child: Text(
-              actionLabel,
-              style: AppTypography.label(color: _tealDeepText).copyWith(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
+          Material(
+            color: isDark ? _darkCard : Colors.white,
+            borderRadius: BorderRadius.circular(99),
+            child: InkWell(
+              key: actionKey,
+              borderRadius: BorderRadius.circular(99),
+              onTap: onActionTap,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 4.5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(99),
+                  border: Border.all(color: _borderCol(isDark)),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    actionLabel,
+                    maxLines: 1,
+                    style: AppTypography.label(
+                      color: isDark ? _amberPrimary : _tealDeepText,
+                    ).copyWith(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
