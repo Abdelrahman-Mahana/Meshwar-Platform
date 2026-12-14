@@ -42,8 +42,8 @@ class BoardScreen extends StatefulWidget {
 }
 
 class _BoardScreenState extends State<BoardScreen> {
-  bool _isSearchOpen = false;
   int _intentFilter = 0; // 0 = All, 1 = Requests, 2 = Offers
+  bool _sortCheapest = false;
   bool _escrowOnly = false;
   final TextEditingController _searchController = TextEditingController();
 
@@ -221,9 +221,15 @@ class _BoardScreenState extends State<BoardScreen> {
         : _intentFilter == 1
             ? baseAds.where((ad) => !ad.isOfferCard).toList()
             : baseAds.where((ad) => ad.isOfferCard).toList();
-    final ads = _escrowOnly
+    final filteredByEscrow = _escrowOnly
         ? intentFiltered.where((ad) => ad.hasEscrowProtection).toList()
-        : intentFiltered;
+        : List<BoardAdModel>.from(intentFiltered);
+    if (_sortCheapest) {
+      filteredByEscrow.sort(
+        (a, b) => a.priceOrBudget.compareTo(b.priceOrBudget),
+      );
+    }
+    final ads = filteredByEscrow;
 
     final now = DateTime.now();
     final activeMyAdsCount = board.myAds
@@ -265,6 +271,13 @@ class _BoardScreenState extends State<BoardScreen> {
     final canvasBg = isDark ? _kBoardCanvasDark : _kBoardCanvasLight;
     final surfaceBg = isDark ? _kBoardSurfaceDark : _kBoardSurfaceLight;
     final borderColor = isDark ? _kBoardBorderDark : _kBoardBorderLight;
+    final primaryText = isDark ? Colors.white : _kBoardNavy;
+    final secondaryText = isDark ? Colors.white70 : AppColors.textSecondary;
+
+    final isAllFiltersDefault = _intentFilter == 0 &&
+        !_sortCheapest &&
+        !_escrowOnly &&
+        board.selectedType == BoardAdType.all;
 
     return Scaffold(
       backgroundColor: canvasBg,
@@ -276,90 +289,48 @@ class _BoardScreenState extends State<BoardScreen> {
           children: [
             const MashwarServicePillarIcon(
               pillar: MashwarServicePillar.routeParcels,
-              size: 32,
+              size: 30,
             ),
             const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          isAr ? 'لوحة المسارات والطلبات' : 'Route & Service Board',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.title(color: AppColors.navy)
-                              .copyWith(
-                            fontSize: 17.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.tealSurface,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          isAr ? 'مباشر' : 'LIVE',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.tealDark,
-                            fontFamily: 'Cairo',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    isAr
-                        ? 'مقاعد تشاركية وطرود على الطريق وتوريد'
-                        : 'Shared trips, route parcels & supply',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodySecondary(
-                      color: AppColors.textSecondary,
-                    ).copyWith(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
+            Flexible(
+              child: Text(
+                isAr ? 'لوحة المسارات والطلبات' : 'Route & Service Board',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.title(color: primaryText).copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 7,
+                vertical: 2,
+              ),
+              decoration: BoxDecoration(
+                color: _kBoardEmerald.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                isAr ? 'مباشر' : 'LIVE',
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  color: _kBoardEmerald,
+                  fontFamily: 'Cairo',
+                ),
               ),
             ),
           ],
         ),
         actions: [
-          IconButton(
-            icon: Icon(
-              _isSearchOpen ? Icons.search_off_rounded : Icons.search_rounded,
-              color: AppColors.navy,
-            ),
-            tooltip:
-                isAr ? 'بحث بالمدينة أو المسار' : 'Search by city or route',
-            onPressed: () {
-              setState(() {
-                _isSearchOpen = !_isSearchOpen;
-                if (!_isSearchOpen) {
-                  _searchController.clear();
-                  board.setSearchQuery('');
-                }
-              });
-            },
-          ),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 12),
             child: Center(
               child: InkWell(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(16),
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const MyBoardAdsScreen()),
@@ -371,25 +342,28 @@ class _BoardScreenState extends State<BoardScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.slateBorder),
+                    color: canvasBg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: borderColor),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.campaign_outlined,
                         size: 16,
-                        color: AppColors.navy,
+                        color: primaryText,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        isAr ? 'إعلاناتي' : 'My Ads',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          isAr ? 'إعلاناتي' : 'My Ads',
+                          style: AppTypography.label(color: primaryText)
+                              .copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       if (activeMyAdsCount + sentOffersCount > 0) ...[
@@ -400,15 +374,15 @@ class _BoardScreenState extends State<BoardScreen> {
                             vertical: 1,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.navy,
+                            color: _kBoardNavy,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             '${activeMyAdsCount + sentOffersCount}',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: _kBoardGold,
                               fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -458,85 +432,128 @@ class _BoardScreenState extends State<BoardScreen> {
                 constraints: BoxConstraints(maxWidth: isWide ? 1200 : 720),
                 child: Column(
                   children: [
-                    AnimatedSize(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      child: _isSearchOpen
-                          ? Container(
-                              color: Colors.white,
-                              padding: EdgeInsets.fromLTRB(
-                                horizontalPad,
-                                6,
-                                horizontalPad,
-                                8,
-                              ),
-                              child: TextField(
-                                controller: _searchController,
-                                onChanged: board.setSearchQuery,
-                                decoration: InputDecoration(
-                                  hintText: isAr
-                                      ? 'ابحث بالمدينة أو المسار...'
-                                      : 'Search by city or route...',
-                                  prefixIcon: const Icon(
-                                    Icons.search_rounded,
-                                    size: 20,
-                                    color: AppColors.navy,
-                                  ),
-                                  suffixIcon: board.searchQuery.isNotEmpty
-                                      ? IconButton(
-                                          icon: const Icon(
-                                            Icons.clear_rounded,
-                                            size: 18,
-                                          ),
-                                          onPressed: () {
-                                            _searchController.clear();
-                                            board.setSearchQuery('');
-                                          },
-                                        )
-                                      : null,
-                                  filled: true,
-                                  fillColor: AppColors.slateBg,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 10,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: borderColor),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: BorderSide(color: borderColor),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    borderSide: const BorderSide(
-                                      color: _kBoardNavy,
-                                      width: 1.4,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-
+                    // Decluttered Compact Executive Header: Inline Search + Category Pills + 1-Row Quick Sort/Filter
                     Container(
-                      color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: surfaceBg,
+                        border: Border(
+                          bottom: BorderSide(color: borderColor),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _kBoardNavy.withValues(alpha: 0.03),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          // Row 1: Compact Inline Search Bar + Radius Quick Button
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              horizontalPad,
+                              8,
+                              horizontalPad,
+                              6,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 42,
+                                    child: TextField(
+                                      key: const ValueKey(
+                                        'board_inline_search_input',
+                                      ),
+                                      controller: _searchController,
+                                      onChanged: board.setSearchQuery,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: primaryText,
+                                        fontFamily: 'Cairo',
+                                      ),
+                                      decoration: InputDecoration(
+                                        hintText: isAr
+                                            ? 'ابحث بالمدينة، المسار أو الخدمة...'
+                                            : 'Search by city, route or keyword...',
+                                        hintStyle: TextStyle(
+                                          fontSize: 12.5,
+                                          color: secondaryText,
+                                          fontFamily: 'Cairo',
+                                        ),
+                                        prefixIcon: Icon(
+                                          Icons.search_rounded,
+                                          size: 19,
+                                          color: isDark
+                                              ? _kBoardGold
+                                              : _kBoardNavy,
+                                        ),
+                                        suffixIcon: board.searchQuery.isNotEmpty
+                                            ? IconButton(
+                                                icon: Icon(
+                                                  Icons.close_rounded,
+                                                  size: 17,
+                                                  color: secondaryText,
+                                                ),
+                                                onPressed: () {
+                                                  _searchController.clear();
+                                                  board.setSearchQuery('');
+                                                },
+                                              )
+                                            : null,
+                                        filled: true,
+                                        fillColor: canvasBg,
+                                        isDense: true,
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 9,
+                                        ),
+                                        border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                          borderSide:
+                                              BorderSide(color: borderColor),
+                                        ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                          borderSide:
+                                              BorderSide(color: borderColor),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                          borderSide: const BorderSide(
+                                            color: _kBoardNavy,
+                                            width: 1.4,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                _buildRadiusButton(context, board, isAr),
+                              ],
+                            ),
+                          ),
+
+                          // Row 2: Category Pills
                           if (isWide)
                             Padding(
                               padding: EdgeInsets.fromLTRB(
                                 horizontalPad,
-                                10,
+                                2,
                                 horizontalPad,
-                                8,
+                                6,
                               ),
                               child: Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
+                                spacing: 7,
+                                runSpacing: 6,
                                 children: categories
                                     .map(
                                       (opt) =>
@@ -550,9 +567,9 @@ class _BoardScreenState extends State<BoardScreen> {
                               scrollDirection: Axis.horizontal,
                               padding: EdgeInsets.fromLTRB(
                                 horizontalPad,
-                                8,
+                                2,
                                 horizontalPad,
-                                8,
+                                6,
                               ),
                               child: Row(
                                 children: [
@@ -562,84 +579,86 @@ class _BoardScreenState extends State<BoardScreen> {
                                       categories[i],
                                     ),
                                     if (i < categories.length - 1)
-                                      const SizedBox(width: 8),
+                                      const SizedBox(width: 7),
                                   ],
                                 ],
                               ),
                             ),
 
-                          Padding(
+                          // Row 3: 1-Row Quick Sort & Filter Chips
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
                             padding: EdgeInsets.fromLTRB(
                               horizontalPad,
-                              2,
+                              0,
                               horizontalPad,
                               10,
                             ),
-                            child: isWide
-                                ? Wrap(
-                                    alignment: WrapAlignment.spaceBetween,
-                                    crossAxisAlignment:
-                                        WrapCrossAlignment.center,
-                                    spacing: 12,
-                                    runSpacing: 8,
-                                    children: [
-                                      _buildIntentSegmentedControl(
-                                        isAr,
-                                        fillWidth: false,
-                                      ),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          _buildEscrowOnlyFilterChip(isAr),
-                                          const SizedBox(width: 8),
-                                          _buildRadiusButton(
-                                            context,
-                                            board,
-                                            isAr,
-                                          ),
-                                          if (sentOffersCount > 0) ...[
-                                            const SizedBox(width: 12),
-                                            _buildSentOffersLink(
-                                              context,
-                                              sentOffersCount,
-                                              isAr,
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ],
-                                  )
-                                : Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      _buildIntentSegmentedControl(isAr),
-                                      const SizedBox(height: 6),
-                                      Wrap(
-                                        alignment: WrapAlignment.spaceBetween,
-                                        crossAxisAlignment:
-                                            WrapCrossAlignment.center,
-                                        spacing: 8,
-                                        runSpacing: 6,
-                                        children: [
-                                          _buildEscrowOnlyFilterChip(isAr),
-                                          _buildRadiusButton(
-                                            context,
-                                            board,
-                                            isAr,
-                                          ),
-                                          if (sentOffersCount > 0)
-                                            _buildSentOffersLink(
-                                              context,
-                                              sentOffersCount,
-                                              isAr,
-                                            ),
-                                        ],
-                                      ),
-                                    ],
+                            child: Row(
+                              children: [
+                                _buildQuickBoardFilterChip(
+                                  label: isAr ? 'الكل' : 'All',
+                                  isSelected: isAllFiltersDefault,
+                                  onTap: () {
+                                    setState(() {
+                                      _intentFilter = 0;
+                                      _sortCheapest = false;
+                                      _escrowOnly = false;
+                                    });
+                                    board.setSelectedType(BoardAdType.all);
+                                  },
+                                ),
+                                const SizedBox(width: 7),
+                                _buildQuickBoardFilterChip(
+                                  label: isAr ? 'الأحدث' : 'Latest',
+                                  icon: Icons.schedule_rounded,
+                                  isSelected:
+                                      !_sortCheapest && !isAllFiltersDefault,
+                                  onTap: () =>
+                                      setState(() => _sortCheapest = false),
+                                ),
+                                const SizedBox(width: 7),
+                                _buildQuickBoardFilterChip(
+                                  label: isAr ? 'الأقل سعراً' : 'Lowest Price',
+                                  icon: Icons.payments_outlined,
+                                  isSelected: _sortCheapest,
+                                  onTap: () => setState(
+                                    () => _sortCheapest = !_sortCheapest,
                                   ),
+                                ),
+                                const SizedBox(width: 7),
+                                _buildQuickBoardFilterChip(
+                                  label: isAr ? 'الطلبات' : 'Requests',
+                                  isSelected: _intentFilter == 1,
+                                  onTap: () => setState(
+                                    () => _intentFilter =
+                                        _intentFilter == 1 ? 0 : 1,
+                                  ),
+                                ),
+                                const SizedBox(width: 7),
+                                _buildQuickBoardFilterChip(
+                                  label: isAr
+                                      ? 'عروض المسافرين'
+                                      : 'Traveler Offers',
+                                  isSelected: _intentFilter == 2,
+                                  onTap: () => setState(
+                                    () => _intentFilter =
+                                        _intentFilter == 2 ? 0 : 2,
+                                  ),
+                                ),
+                                const SizedBox(width: 7),
+                                _buildEscrowOnlyFilterChip(isAr),
+                                if (sentOffersCount > 0) ...[
+                                  const SizedBox(width: 7),
+                                  _buildSentOffersLink(
+                                    context,
+                                    sentOffersCount,
+                                    isAr,
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
-                          const Divider(height: 1, color: AppColors.slateBorder),
                         ],
                       ),
                     ),
@@ -857,9 +876,10 @@ class _BoardScreenState extends State<BoardScreen> {
     BoardProvider board,
     _CategoryFilterOption opt,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSelected = board.selectedType == opt.type;
     return MashwarPressable(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       onTap: () {
         if (_intentFilter != 0) {
           setState(() => _intentFilter = 0);
@@ -867,14 +887,18 @@ class _BoardScreenState extends State<BoardScreen> {
         board.setSelectedType(opt.type);
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        constraints: const BoxConstraints(minHeight: 38),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        duration: const Duration(milliseconds: 160),
+        constraints: const BoxConstraints(minHeight: 36),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? _kBoardNavy : _kBoardSurfaceLight,
+          color: isSelected
+              ? _kBoardNavy
+              : (isDark ? _kBoardCanvasDark : _kBoardSurfaceLight),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? _kBoardNavy : _kBoardBorderLight,
+            color: isSelected
+                ? _kBoardNavy
+                : (isDark ? _kBoardBorderDark : _kBoardBorderLight),
           ),
         ),
         child: Row(
@@ -882,10 +906,12 @@ class _BoardScreenState extends State<BoardScreen> {
           children: [
             Icon(
               opt.icon,
-              size: 15,
-              color: isSelected ? _kBoardGold : opt.accentColor,
+              size: 14.5,
+              color: isSelected
+                  ? _kBoardGold
+                  : (isDark ? Colors.white70 : opt.accentColor),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 5),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
@@ -893,7 +919,9 @@ class _BoardScreenState extends State<BoardScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  color: isSelected ? Colors.white : _kBoardNavy,
+                  color: isSelected
+                      ? Colors.white
+                      : (isDark ? Colors.white : _kBoardNavy),
                   fontFamily: 'Cairo',
                 ),
               ),
@@ -904,94 +932,83 @@ class _BoardScreenState extends State<BoardScreen> {
     );
   }
 
-  Widget _buildIntentSegmentedControl(bool isAr, {bool fillWidth = true}) {
-    final segments = [
-      (0, isAr ? 'الكل' : 'All'),
-      (1, isAr ? 'الطلبات' : 'Requests'),
-      (2, isAr ? 'عروض المسافرين' : 'Traveler Offers'),
-    ];
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: _kBoardCanvasLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _kBoardBorderLight),
-      ),
-      child: Row(
-        mainAxisSize: fillWidth ? MainAxisSize.max : MainAxisSize.min,
-        children: segments.map((seg) {
-          final isSelected = _intentFilter == seg.$1;
-          final tile = InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => setState(() => _intentFilter = seg.$1),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 170),
-              constraints: const BoxConstraints(minHeight: 40),
-              alignment: Alignment.center,
-              padding: EdgeInsets.symmetric(
-                horizontal: fillWidth ? 8 : 14,
-                vertical: 8,
+  Widget _buildQuickBoardFilterChip({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+    IconData? icon,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        constraints: const BoxConstraints(minHeight: 34),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? _kBoardNavy
+              : (isDark ? _kBoardCanvasDark : _kBoardCanvasLight),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected
+                ? _kBoardNavy
+                : (isDark ? _kBoardBorderDark : _kBoardBorderLight),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(
+                icon,
+                size: 13.5,
+                color: isSelected
+                    ? _kBoardGold
+                    : (isDark ? Colors.white70 : AppColors.textSecondary),
               ),
-              decoration: BoxDecoration(
-                color: isSelected ? _kBoardNavy : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (isSelected) ...[
-                      Container(
-                        width: 6,
-                        height: 6,
-                        margin: const EdgeInsetsDirectional.only(end: 6),
-                        decoration: const BoxDecoration(
-                          color: _kBoardGold,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ],
-                    Text(
-                      seg.$2,
-                      maxLines: 1,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w600,
-                        color: isSelected
-                            ? Colors.white
-                            : AppColors.textSecondary,
-                        fontFamily: 'Cairo',
-                      ),
-                    ),
-                  ],
+              const SizedBox(width: 5),
+            ],
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: isSelected
+                      ? Colors.white
+                      : (isDark ? Colors.white : _kBoardNavy),
+                  fontFamily: 'Cairo',
                 ),
               ),
             ),
-          );
-          return fillWidth
-              ? Expanded(child: tile)
-              : Flexible(fit: FlexFit.loose, child: tile);
-        }).toList(),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildEscrowOnlyFilterChip(bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       onTap: () => setState(() => _escrowOnly = !_escrowOnly),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
+        constraints: const BoxConstraints(minHeight: 34),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: _escrowOnly ? AppColors.teal : Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          color: _escrowOnly
+              ? _kBoardEmerald
+              : (isDark ? _kBoardCanvasDark : _kBoardCanvasLight),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: _escrowOnly ? AppColors.teal : AppColors.slateBorder,
+            color: _escrowOnly
+                ? _kBoardEmerald
+                : (isDark ? _kBoardBorderDark : _kBoardBorderLight),
           ),
         ),
         child: Row(
@@ -999,17 +1016,22 @@ class _BoardScreenState extends State<BoardScreen> {
           children: [
             Icon(
               Icons.verified_user_rounded,
-              size: 13,
-              color: _escrowOnly ? Colors.white : AppColors.teal,
+              size: 13.5,
+              color: _escrowOnly ? Colors.white : _kBoardEmerald,
             ),
             const SizedBox(width: 4),
-            Text(
-              isAr ? 'مضمون بـ OTP' : 'OTP Verified',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: _escrowOnly ? Colors.white : AppColors.navy,
-                fontFamily: 'Cairo',
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                isAr ? 'مضمون بـ OTP' : 'OTP Verified',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: _escrowOnly
+                      ? Colors.white
+                      : (isDark ? Colors.white : _kBoardNavy),
+                  fontFamily: 'Cairo',
+                ),
               ),
             ),
           ],
@@ -1023,41 +1045,43 @@ class _BoardScreenState extends State<BoardScreen> {
     BoardProvider board,
     bool isAr,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(16),
       onTap: () => _showRadiusPickerSheet(context, board, isAr),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+      child: Container(
+        height: 42,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: isDark ? _kBoardCanvasDark : _kBoardCanvasLight,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isDark ? _kBoardBorderDark : _kBoardBorderLight,
+          ),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.radar_rounded,
               size: 16,
-              color: AppColors.textSecondary,
+              color: isDark ? _kBoardGold : _kBoardNavy,
             ),
-            const SizedBox(width: 6),
-            Flexible(
+            const SizedBox(width: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
               child: Text(
                 board.radiusKm >= 500
-                    ? (isAr ? 'كل المسارات' : 'All corridors')
-                    : (isAr
-                        ? 'نطاق ${board.radiusKm} كم'
-                        : 'Within ${board.radiusKm} km'),
+                    ? (isAr ? 'الكل' : 'All')
+                    : (isAr ? '${board.radiusKm} كم' : '${board.radiusKm}km'),
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.label(color: AppColors.textSecondary)
-                    .copyWith(
+                style: AppTypography.label(
+                  color: isDark ? Colors.white : _kBoardNavy,
+                ).copyWith(
                   fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            ),
-            const SizedBox(width: 2),
-            const Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: 16,
-              color: AppColors.textSecondary,
             ),
           ],
         ),
@@ -1070,8 +1094,9 @@ class _BoardScreenState extends State<BoardScreen> {
     int sentOffersCount,
     bool isAr,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       onTap: () {
         Navigator.of(context).push(
           MaterialPageRoute(
@@ -1079,15 +1104,28 @@ class _BoardScreenState extends State<BoardScreen> {
           ),
         );
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        child: Text(
-          isAr
-              ? 'عروضي المرسلة ($sentOffersCount)'
-              : 'Sent Offers ($sentOffersCount)',
-          style: AppTypography.label(color: AppColors.navy).copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 34),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: _kBoardGold.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _kBoardGold.withValues(alpha: 0.45)),
+        ),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              isAr
+                  ? 'عروضي ($sentOffersCount)'
+                  : 'Sent ($sentOffersCount)',
+              style: AppTypography.label(
+                color: isDark ? _kBoardGold : _kBoardNavy,
+              ).copyWith(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
       ),
@@ -1146,6 +1184,13 @@ class _BoardScreenState extends State<BoardScreen> {
       }
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? _kBoardSurfaceDark : _kBoardSurfaceLight;
+    final cardBorder = isDark ? _kBoardBorderDark : _kBoardBorderLight;
+    final pillBg = isDark ? _kBoardCanvasDark : _kBoardCanvasLight;
+    final primaryText = isDark ? Colors.white : _kBoardNavy;
+    final secondaryText = isDark ? Colors.white70 : AppColors.textSecondary;
+
     final buttonText = isMyOwnAd
         ? (isAr ? 'عرض العروض' : 'View Offers')
         : isOfferSent
@@ -1154,344 +1199,326 @@ class _BoardScreenState extends State<BoardScreen> {
                 : 'Your Offer (${ad.myOfferPrice ?? ad.priceOrBudget} SAR)')
             : ad.isOfferCard
                 ? (isAr ? 'احجز الآن' : 'Book Now')
-                : (isAr ? 'قدّم عرضاً' : 'Send Offer');
+                : (isAr ? 'قدّم عرض' : 'Send Offer');
 
     return MashwarFadeSlideIn(
       duration: Duration(milliseconds: 220 + (index.clamp(0, 4) * 30)),
       offsetY: 10,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: AppDimens.space16),
+        padding: const EdgeInsets.only(bottom: 12),
         child: MashwarHoverCard(
-          backgroundColor: _kBoardSurfaceLight,
-          borderColor: isOfferSent ? _kBoardEmerald : _kBoardBorderLight,
+          backgroundColor: cardBg,
+          borderColor: isOfferSent ? _kBoardEmerald : cardBorder,
           hoverBorderColor: _kBoardNavy.withValues(alpha: 0.45),
           borderRadius: BorderRadius.circular(20),
-          padding: const EdgeInsets.all(AppDimens.space16),
+          padding: const EdgeInsets.all(15),
           onTap: handleOpenAd,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 6,
+              // Row 1: Route Timeline + Gold-accented SAR Price Pill
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.slateBg,
-                          borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: AppColors.slateBorder),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MashwarRouteTimeline(
+                          from: context.trCity(ad.fromCity),
+                          to: context.trCity(ad.toCity),
+                          compact: true,
                         ),
-                        child:
-                            Icon(typeIcon, color: AppColors.navy, size: 19),
-                      ),
-                      const SizedBox(width: 9),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 140),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: pillBg,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: cardBorder),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    typeIcon,
+                                    size: 12.5,
+                                    color: isDark ? _kBoardGold : _kBoardNavy,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    ad.displaySubTag(isAr),
+                                    style: AppTypography.label(
+                                      color: primaryText,
+                                    ).copyWith(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (ad.seatsNeeded != null &&
+                                ad.seatsNeeded! > 0) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _kBoardEmerald.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                                 child: Text(
-                                  ad.authorName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.body(
-                                    color: AppColors.navy,
-                                  ).copyWith(
-                                    fontSize: 15,
+                                  isAr
+                                      ? '${ad.seatsNeeded} مقاعد'
+                                      : '${ad.seatsNeeded} seats',
+                                  style: const TextStyle(
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              if (ad.isVerified) ...[
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.verified_rounded,
-                                  size: 14,
-                                  color: AppColors.teal,
-                                ),
-                              ],
-                            ],
-                          ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.star_rounded,
-                                size: 14,
-                                color: AppColors.gold,
-                              ),
-                              Text(
-                                '${ad.authorRating}',
-                                style: AppTypography.label(
-                                  color: AppColors.navy,
-                                ).copyWith(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 110),
-                                child: Text(
-                                  ' · ${context.trDate(ad.timeAgo)}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.label(
-                                    color: AppColors.textSecondary,
-                                  ).copyWith(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
+                                    color: _kBoardEmerald,
+                                    fontFamily: 'Cairo',
                                   ),
                                 ),
                               ),
                             ],
-                          ),
-                        ],
-                      ),
-                    ],
+                            if (ad.isLadiesOnly)
+                              const MashwarBadge(type: BadgeType.ladiesOnly),
+                            if (isMyOwnAd)
+                              MashwarBadge(
+                                type: BadgeType.verified,
+                                customLabel: isAr ? 'إعلانك' : 'Your Ad',
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (isMyOwnAd)
-                        MashwarBadge(
-                          type: BadgeType.verified,
-                          customLabel: isAr ? 'إعلانك' : 'Your Ad',
+                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: pillBg,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: _kBoardGold.withValues(alpha: 0.50),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '${ad.suggestedPrice} ${isAr ? 'ر.س' : 'SAR'}',
+                            style: AppTypography.title(color: primaryText)
+                                .copyWith(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                              height: 1.15,
+                            ),
+                          ),
                         ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.slateBg,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.slateBorder),
-                        ),
-                        child: Text(
-                          ad.displaySubTag(isAr),
-                          style: AppTypography.label(color: AppColors.navy)
+                        Text(
+                          ad.priceTagLabel(isAr),
+                          style: AppTypography.label(color: secondaryText)
                               .copyWith(
-                            fontSize: 11.5,
+                            fontSize: 10.5,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
 
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.slateBg,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.slateBorder),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    MashwarRouteTimeline(
-                      from: context.trCity(ad.fromCity),
-                      to: context.trCity(ad.toCity),
-                      trailingBottom: ad.isLadiesOnly
-                          ? const MashwarBadge(type: BadgeType.ladiesOnly)
-                          : null,
-                      compact: true,
+              // Schedule + Description
+              Row(
+                children: [
+                  Icon(
+                    Icons.schedule_rounded,
+                    size: 13.5,
+                    color: secondaryText,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      ad.timeText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.label(color: primaryText).copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    const Divider(height: 1, color: AppColors.slateBorder),
-                    const SizedBox(height: 7),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.schedule_rounded,
-                          size: 14,
-                          color: AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          child: Text(
-                            ad.timeText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+              if (ad.description.trim().isNotEmpty) ...[
+                const SizedBox(height: 5),
+                Text(
+                  ad.description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodySecondary(
+                    color: secondaryText,
+                  ).copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+              Divider(height: 1, color: cardBorder),
               const SizedBox(height: 10),
 
-              Text(
-                ad.description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySecondary(
-                  color: AppColors.textSecondary,
-                ).copyWith(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              LayoutBuilder(
-                builder: (context, footerConstraints) {
-                  final priceWidget = Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        ad.priceTagLabel(isAr),
-                        style: AppTypography.label(
-                          color: AppColors.textSecondary,
-                        ).copyWith(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            '${ad.suggestedPrice}',
-                            style: AppTypography.title(color: AppColors.navy)
-                                .copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            isAr ? 'ر.س' : 'SAR',
-                            style: AppTypography.label(color: AppColors.navy)
-                                .copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-
-                  final actionsRow = Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!isMyOwnAd)
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: isAr ? 'محادثة مباشرة' : 'Chat',
-                          icon: Container(
-                            padding: const EdgeInsets.all(7),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: AppColors.slateBorder),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(
-                              Icons.chat_bubble_outline_rounded,
-                              size: 17,
-                              color: AppColors.navy,
-                            ),
-                          ),
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => ChatScreen(
-                                  driverName: ad.authorName,
-                                  driverCar: ad.timeText,
-                                  tripRoute: context.trRoute(ad.route),
-                                  recipientId: ad.authorId,
-                                  contextType: 'board',
-                                  contextId: ad.id,
+              // Row 3: Author Identity + Direct Chat + Primary CTA
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                ad.authorName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.body(color: primaryText)
+                                    .copyWith(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                            );
-                          },
+                            ),
+                            if (ad.isVerified) ...[
+                              const SizedBox(width: 4),
+                              const Icon(
+                                Icons.verified_rounded,
+                                size: 14,
+                                color: _kBoardEmerald,
+                              ),
+                            ],
+                          ],
                         ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                isOfferSent ? _kBoardEmerald : _kBoardNavy,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(0, 44),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 13.5,
+                              color: _kBoardGold,
                             ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 15,
-                              vertical: 10,
-                            ),
-                            elevation: 0,
-                          ),
-                          onPressed: handleOpenAd,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              buttonText,
-                              maxLines: 1,
-                              style: AppTypography.button(color: Colors.white)
+                            Text(
+                              '${ad.authorRating}',
+                              style: AppTypography.label(color: primaryText)
                                   .copyWith(
-                                fontSize: 13,
+                                fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
+                            Flexible(
+                              child: Text(
+                                ' · ${context.trDate(ad.timeAgo)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.label(color: secondaryText)
+                                    .copyWith(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!isMyOwnAd) ...[
+                    const SizedBox(width: 6),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: isAr ? 'محادثة مباشرة' : 'Chat',
+                      icon: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: pillBg,
+                          border: Border.all(color: cardBorder),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 16,
+                          color: primaryText,
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => ChatScreen(
+                              driverName: ad.authorName,
+                              driverCar: ad.timeText,
+                              tripRoute: context.trRoute(ad.route),
+                              recipientId: ad.authorId,
+                              contextType: 'board',
+                              contextId: ad.id,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            isOfferSent ? _kBoardEmerald : _kBoardNavy,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 44),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        elevation: 0,
+                      ),
+                      onPressed: handleOpenAd,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          buttonText,
+                          maxLines: 1,
+                          style: AppTypography.button(color: Colors.white)
+                              .copyWith(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                    ],
-                  );
-
-                  if (footerConstraints.maxWidth < 340) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        priceWidget,
-                        const SizedBox(height: 10),
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: actionsRow,
-                        ),
-                      ],
-                    );
-                  }
-
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      priceWidget,
-                      const SizedBox(width: 8),
-                      Flexible(child: actionsRow),
-                    ],
-                  );
-                },
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

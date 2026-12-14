@@ -23,11 +23,13 @@ import '../safety/safety_screens.dart';
 
 // Unified Explore Hub Executive Design Tokens
 const Color _kOfferCanvasLight = Color(0xFFF4F7FB);
+const Color _kOfferCanvasDark = Color(0xFF0A1626);
 const Color _kOfferNavy = Color(0xFF0A2240);
 const Color _kOfferGold = Color(0xFFF5A524);
 const Color _kOfferSurfaceLight = Color(0xFFFFFFFF);
 const Color _kOfferSurfaceDark = Color(0xFF13263E);
 const Color _kOfferBorderLight = Color(0xFFDCE4EE);
+const Color _kOfferBorderDark = Color(0xFF233B59);
 const Color _kOfferEmerald = Color(0xFF0D9488);
 
 class MakeOfferSheet extends StatefulWidget {
@@ -273,10 +275,10 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.emeraldSurface,
-                        borderRadius: BorderRadius.circular(12),
+                        color: _kOfferEmerald.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: AppColors.emerald.withValues(alpha: 0.45),
+                          color: _kOfferEmerald.withValues(alpha: 0.40),
                         ),
                       ),
                       child: Row(
@@ -530,10 +532,10 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.tealSurface,
-                        borderRadius: BorderRadius.circular(12),
+                        color: _kOfferEmerald.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: AppColors.teal.withValues(alpha: 0.45),
+                          color: _kOfferEmerald.withValues(alpha: 0.40),
                         ),
                       ),
                       child: Row(
@@ -972,13 +974,20 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
   }
 
   Widget _buildDetailsCard(BuildContext context, BoardAdModel ad, bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? _kOfferCanvasDark : _kOfferCanvasLight;
+    final cardBorder = isDark ? _kOfferBorderDark : _kOfferBorderLight;
+    final surfaceBg = isDark ? _kOfferSurfaceDark : _kOfferSurfaceLight;
+    final primaryText = isDark ? Colors.white : _kOfferNavy;
+    final secondaryText = isDark ? Colors.white70 : AppColors.textSecondary;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimens.space16),
       decoration: BoxDecoration(
-        color: _kOfferCanvasLight,
+        color: cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _kOfferBorderLight),
+        border: Border.all(color: cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -996,9 +1005,9 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
               OutlinedButton.icon(
                 key: const ValueKey('make_offer_open_gmaps_btn'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.navy,
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: AppColors.slateBorder),
+                  foregroundColor: primaryText,
+                  backgroundColor: surfaceBg,
+                  side: BorderSide(color: cardBorder),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 6,
@@ -1006,19 +1015,22 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
                 onPressed: () => _openRouteInGoogleMaps(context, ad, isAr),
                 icon: const Icon(
                   Icons.map_outlined,
                   size: 14,
-                  color: AppColors.teal,
+                  color: _kOfferEmerald,
                 ),
-                label: Text(
-                  isAr ? 'الخريطة' : 'Maps',
-                  style: AppTypography.label(color: AppColors.navy)
-                      .copyWith(fontWeight: FontWeight.w700, fontSize: 11.5),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    isAr ? 'الخريطة' : 'Maps',
+                    style: AppTypography.label(color: primaryText)
+                        .copyWith(fontWeight: FontWeight.w700, fontSize: 11.5),
+                  ),
                 ),
               ),
             ],
@@ -1032,36 +1044,39 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
             vehicleMode: _vehicleModeForAd(ad),
             showTraffic: true,
             height: 190,
-            borderRadius: 12,
+            borderRadius: 16,
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.schedule_rounded,
                 size: 15,
-                color: AppColors.navy,
+                color: isDark ? _kOfferGold : _kOfferNavy,
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   ad.timeText,
-                  style: AppTypography.body()
+                  style: AppTypography.body(color: primaryText)
                       .copyWith(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(ad.description, style: AppTypography.bodySecondary()),
+          Text(
+            ad.description,
+            style: AppTypography.bodySecondary(color: secondaryText),
+          ),
           if (ad.notes != null && ad.notes!.trim().isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
               ad.notes!,
-              style: AppTypography.label(color: AppColors.textSecondary),
+              style: AppTypography.label(color: secondaryText),
             ),
           ],
-          const Divider(height: 20, color: AppColors.slateBorder),
+          Divider(height: 20, color: cardBorder),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1074,13 +1089,30 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           : 'Offered Budget / Reward'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label(color: AppColors.textSecondary),
+                  style: AppTypography.label(color: secondaryText),
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                '${ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
-                style: AppTypography.title(color: AppColors.navy),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: surfaceBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: _kOfferGold.withValues(alpha: 0.50),
+                  ),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
+                    style: AppTypography.title(color: primaryText).copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -1096,13 +1128,13 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                         : 'Estimated Receipt Budget Cap',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.label(color: AppColors.teal),
+                    style: AppTypography.label(color: _kOfferEmerald),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   '${ad.estimatedItemCost} ${isAr ? "ر.س" : "SAR"}',
-                  style: AppTypography.body(color: AppColors.teal)
+                  style: AppTypography.body(color: _kOfferEmerald)
                       .copyWith(fontWeight: FontWeight.w700),
                 ),
               ],
@@ -1114,6 +1146,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
   }
 
   Widget _buildQuickPriceChip(String label, int value) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSelected = int.tryParse(_priceController.text) == value;
     return GestureDetector(
       onTap: () {
@@ -1127,10 +1160,14 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? _kOfferNavy : _kOfferCanvasLight,
-          borderRadius: BorderRadius.circular(20),
+          color: isSelected
+              ? _kOfferNavy
+              : (isDark ? _kOfferCanvasDark : _kOfferCanvasLight),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? _kOfferNavy : _kOfferBorderLight,
+            color: isSelected
+                ? _kOfferNavy
+                : (isDark ? _kOfferBorderDark : _kOfferBorderLight),
           ),
         ),
         child: FittedBox(
@@ -1138,7 +1175,9 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
           child: Text(
             label,
             style: AppTypography.label(
-              color: isSelected ? Colors.white : _kOfferNavy,
+              color: isSelected
+                  ? Colors.white
+                  : (isDark ? Colors.white : _kOfferNavy),
             ).copyWith(fontWeight: FontWeight.w700),
           ),
         ),

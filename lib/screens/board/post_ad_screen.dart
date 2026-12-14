@@ -27,6 +27,8 @@ const Color _kPostAdGold = Color(0xFFF5A524);
 const Color _kPostAdSurfaceLight = Color(0xFFFFFFFF);
 const Color _kPostAdSurfaceDark = Color(0xFF13263E);
 const Color _kPostAdBorderLight = Color(0xFFDCE4EE);
+const Color _kPostAdBorderDark = Color(0xFF233B59);
+const Color _kPostAdEmerald = Color(0xFF0D9488);
 
 class PostAdScreen extends StatefulWidget {
   final bool initialIsOffer;
@@ -661,6 +663,8 @@ class _PostAdScreenState extends State<PostAdScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final canvasBg = isDark ? _kPostAdCanvasDark : _kPostAdCanvasLight;
     final surfaceBg = isDark ? _kPostAdSurfaceDark : _kPostAdSurfaceLight;
+    final borderColor = isDark ? _kPostAdBorderDark : _kPostAdBorderLight;
+    final primaryText = isDark ? Colors.white : _kPostAdNavy;
 
     return Scaffold(
       backgroundColor: canvasBg,
@@ -671,8 +675,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
         leadingWidth: 56,
         title: Text(
           isAr ? 'انشر إعلان على اللوحة' : 'Post Ad on Board',
-          style: AppTypography.title(color: isDark ? Colors.white : _kPostAdNavy)
-              .copyWith(
+          style: AppTypography.title(color: primaryText).copyWith(
             fontSize: 17.5,
             fontWeight: FontWeight.w800,
           ),
@@ -682,7 +685,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
             color: canvasBg,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: _kPostAdBorderLight),
+              side: BorderSide(color: borderColor),
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
@@ -692,7 +695,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                 height: 44,
                 child: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: isDark ? Colors.white : _kPostAdNavy,
+                  color: primaryText,
                   size: 18,
                 ),
               ),
@@ -708,7 +711,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  color: Colors.white,
+                  color: surfaceBg,
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
                   child: MashwarWizardStepHeader(
                     currentStep: _visualStep,
@@ -716,7 +719,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                     isAr: isAr,
                   ),
                 ),
-                const Divider(height: 1, color: AppColors.slateBorder),
+                Divider(height: 1, color: borderColor),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(
@@ -1001,11 +1004,11 @@ class _PostAdScreenState extends State<PostAdScreen> {
 
                         // Verification & Receipt Protection Card
                         Container(
-                          padding: const EdgeInsets.all(14),
+                          padding: const EdgeInsets.all(15),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.slateBorder),
+                            color: surfaceBg,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: borderColor),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1014,7 +1017,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                                 children: [
                                   const Icon(
                                     Icons.verified_user_outlined,
-                                    color: AppColors.teal,
+                                    color: _kPostAdEmerald,
                                     size: 19,
                                   ),
                                   const SizedBox(width: 8),
@@ -1026,7 +1029,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                                       style: AppTypography.title().copyWith(
                                         fontWeight: FontWeight.w700,
                                         fontSize: 15,
-                                        color: AppColors.navy,
+                                        color: primaryText,
                                       ),
                                     ),
                                   ),
@@ -1034,7 +1037,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                               ),
                               const SizedBox(height: 6),
                               InkWell(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(12),
                                 onTap: () => setState(() {
                                   _visualStep = 3;
                                   _hasEscrowProtection = !_hasEscrowProtection;
@@ -1043,7 +1046,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                                   children: [
                                     Checkbox(
                                       value: _hasEscrowProtection,
-                                      activeColor: AppColors.teal,
+                                      activeColor: _kPostAdEmerald,
                                       onChanged: (v) => setState(() {
                                         _visualStep = 3;
                                         _hasEscrowProtection = v ?? true;
@@ -1055,7 +1058,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                                             ? 'توثيق الاستلام والتسليم بكود الأمان OTP'
                                             : 'Confirm handover with 4-digit OTP protection',
                                         style: AppTypography.label(
-                                          color: AppColors.navy,
+                                          color: primaryText,
                                         ).copyWith(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w700,
@@ -1066,7 +1069,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                                 ),
                               ),
                               InkWell(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(12),
                                 onTap: () => setState(() {
                                   _visualStep = 3;
                                   _requiresReceiptProof =
@@ -1076,7 +1079,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                                   children: [
                                     Checkbox(
                                       value: _requiresReceiptProof,
-                                      activeColor: AppColors.navy,
+                                      activeColor: _kPostAdNavy,
                                       onChanged: (v) => setState(() {
                                         _visualStep = 3;
                                         _requiresReceiptProof = v ?? false;
@@ -1088,7 +1091,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                                             ? 'يشترط إرفاق صورة الفاتورة الأصلية + الغرض (للمشتريات والتوريد)'
                                             : 'Require store receipt & item photo before dispatch',
                                         style: AppTypography.label(
-                                          color: AppColors.navy,
+                                          color: primaryText,
                                         ).copyWith(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w700,
@@ -1134,11 +1137,11 @@ class _PostAdScreenState extends State<PostAdScreen> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: const Border(top: BorderSide(color: AppColors.slateBorder)),
+          color: surfaceBg,
+          border: Border(top: BorderSide(color: borderColor)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
+              color: _kPostAdNavy.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, -3),
             ),
@@ -1349,17 +1352,28 @@ class _PostAdScreenState extends State<PostAdScreen> {
                         }
                       });
                     },
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(20),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.all(11),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color:
-                            isSelected ? AppColors.cobaltSurface : Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        color: isSelected
+                            ? _kPostAdNavy.withValues(
+                                alpha: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? 0.45
+                                    : 0.06,
+                              )
+                            : (Theme.of(context).brightness == Brightness.dark
+                                ? _kPostAdSurfaceDark
+                                : _kPostAdSurfaceLight),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color:
-                              isSelected ? AppColors.navy : AppColors.slateBorder,
+                          color: isSelected
+                              ? _kPostAdNavy
+                              : (Theme.of(context).brightness == Brightness.dark
+                                  ? _kPostAdBorderDark
+                                  : _kPostAdBorderLight),
                           width: isSelected ? 1.5 : 1.0,
                         ),
                       ),
@@ -1453,14 +1467,17 @@ class _PostAdScreenState extends State<PostAdScreen> {
   }
 
   Widget _buildConnectedRouteCard(bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kPostAdSurfaceDark : _kPostAdSurfaceLight;
+    final borderColor = isDark ? _kPostAdBorderDark : _kPostAdBorderLight;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.slateBorder),
+            color: surfaceBg,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: borderColor),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Stack(
@@ -2124,6 +2141,10 @@ class _PostAdScreenState extends State<PostAdScreen> {
   }
 
   Widget _buildPriceSection(bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kPostAdSurfaceDark : _kPostAdSurfaceLight;
+    final borderColor = isDark ? _kPostAdBorderDark : _kPostAdBorderLight;
+    final primaryText = isDark ? Colors.white : _kPostAdNavy;
     final label = _selectedCategory == BoardAdType.parcelRequest
         ? (isAr ? 'مكافأة توصيل الطرد (ر.س)' : 'Offered Parcel Reward (SAR)')
         : _selectedCategory == BoardAdType.rideOffer
@@ -2133,18 +2154,18 @@ class _PostAdScreenState extends State<PostAdScreen> {
                 : 'Proposed Budget / Fee (SAR)');
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.slateBorder),
+        color: surfaceBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: AppTypography.label(color: AppColors.navy).copyWith(
+            style: AppTypography.label(color: primaryText).copyWith(
               fontWeight: FontWeight.w700,
               fontSize: 13,
             ),
@@ -2258,11 +2279,12 @@ class _PostAdScreenState extends State<PostAdScreen> {
   }
 
   Widget _buildSuccessScreen(bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final routeText = context.trRoute(
       '${_fromController.text.trim()} ← ${_toController.text.trim()}',
     );
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: isDark ? _kPostAdCanvasDark : _kPostAdCanvasLight,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -2272,9 +2294,11 @@ class _PostAdScreenState extends State<PostAdScreen> {
               child: Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: AppColors.slateBorder),
+                  color: isDark ? _kPostAdSurfaceDark : _kPostAdSurfaceLight,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: isDark ? _kPostAdBorderDark : _kPostAdBorderLight,
+                  ),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
