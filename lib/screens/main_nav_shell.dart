@@ -15,6 +15,7 @@ import '../core/localization/app_strings.dart';
 import '../core/utils/trip_time_label.dart';
 import '../core/utils/date_label.dart';
 import '../core/widgets/brand_logo.dart';
+import '../core/widgets/mashwar_data_text.dart';
 import '../core/widgets/mashwar_animations.dart';
 import '../core/widgets/mashwar_badge.dart';
 import '../core/widgets/mashwar_button.dart';
@@ -3282,10 +3283,9 @@ class _MainNavShellState extends State<MainNavShell>
             compact: true,
           ),
           const SizedBox(height: 6),
-          Text(
-            '${bidiIsolate(parcel.description)}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
+          MashwarDataText(
+            '${parcel.description}${parcel.hasAssignedTraveler ? " · ${parcel.driverName}" : ""}',
             maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             style: AppTypography.cardBody(color: context.mwTextSecondary),
           ),
           if (showSenderLockedOtpHint) ...[
