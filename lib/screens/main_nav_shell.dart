@@ -373,7 +373,7 @@ class _MainNavShellState extends State<MainNavShell> {
       ),
       child: _buildIconWithBadge(
         icon,
-        color: active ? AppColors.teal : context.mwTextSecondary,
+        color: active ? context.mwTealInk : context.mwTextSecondary,
         badgeCount: badgeCount,
       ),
     );
@@ -430,7 +430,7 @@ class _MainNavShellState extends State<MainNavShell> {
     } else {
       coreIcon = _buildIconWithBadge(
         active ? Icons.person_rounded : Icons.person_outline_rounded,
-        color: active ? AppColors.teal : context.mwTextSecondary,
+        color: active ? context.mwTealInk : context.mwTextSecondary,
         badgeCount: badgeCount,
       );
     }
@@ -4425,9 +4425,11 @@ class _MainNavShellState extends State<MainNavShell> {
                                         statusLabel,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.tileCaption(color: isVerifiedIdentity
-                                              ? AppColors.teal
-                                              : context.mwTextSecondary),
+                                        style: AppTypography.tileCaption(
+                                          color: isVerifiedIdentity
+                                              ? context.mwTealInk
+                                              : context.mwTextSecondary,
+                                        ),
                                       ),
                                     ),
                                   ],
