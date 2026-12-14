@@ -217,9 +217,9 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
             ? null
             : IconButton(
                 tooltip: isAr ? 'رجوع' : 'Back',
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: AppColors.navy,
+                  color: context.mwText,
                 ),
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -234,7 +234,6 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                 style: AppTypography.title(color: context.mwText).copyWith(
                   fontSize: 18.5,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
                 ),
               ),
             ),

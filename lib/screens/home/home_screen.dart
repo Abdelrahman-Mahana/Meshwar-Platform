@@ -1374,9 +1374,14 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
               decoration: BoxDecoration(
+                color: hasChosenLocation
+                    ? context.statusFill(AppColors.teal)
+                    : context.mwCardAlt,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: hasChosenLocation ? _tealAccentFor(context) : _cardBorder,
+                  color: hasChosenLocation
+                      ? context.statusBorder(AppColors.teal)
+                      : context.mwBorder,
                 ),
               ),
               child: Row(
@@ -1398,7 +1403,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           : (isAr ? 'حدد موقعك' : 'Set location'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.tileCaption(color: hasChosenLocation ? _tealDeepText : _inkDark),
+                      style: AppTypography.tileCaption(
+                        color: hasChosenLocation
+                            ? context.mwTealInk
+                            : context.mwText,
+                      ),
                     ),
                   ),
                 ],
