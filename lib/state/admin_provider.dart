@@ -134,6 +134,15 @@ class AdminDriverVerificationRequest {
 }
 
 class AdminUserItem {
+  static const Map<String, bool> defaultCapabilities = {
+    'book_rides': true,
+    'publish_rides': true,
+    'send_parcels': true,
+    'request_supply': true,
+    'post_ads': true,
+    'voice_calls': true,
+  };
+
   final String id;
   final String fullName;
   final String maskedPhone;
@@ -150,6 +159,14 @@ class AdminUserItem {
   final String? idFrontImage;
   final String? idBackImage;
   final String? selfieImage;
+  final String email;
+  final String city;
+  final String? avatarUrl;
+  final String? lastActiveAt;
+  Map<String, bool> capabilities;
+  final int parcelsCount;
+  final int workRequestsCount;
+  final int boardAdsCount;
 
   AdminUserItem({
     required this.id,
@@ -168,7 +185,71 @@ class AdminUserItem {
     this.idFrontImage,
     this.idBackImage,
     this.selfieImage,
-  });
+    this.email = '',
+    this.city = 'الرياض',
+    this.avatarUrl,
+    this.lastActiveAt,
+    Map<String, bool>? capabilities,
+    this.parcelsCount = 0,
+    this.workRequestsCount = 0,
+    this.boardAdsCount = 0,
+  }) : capabilities = capabilities != null
+            ? (Map<String, bool>.from(defaultCapabilities)
+              ..addAll(capabilities))
+            : Map<String, bool>.from(defaultCapabilities);
+
+  AdminUserItem copyWith({
+    String? fullName,
+    String? maskedPhone,
+    String? rawPhone,
+    String? role,
+    String? status,
+    String? registeredDate,
+    int? rideCount,
+    int? strikesCount,
+    String? currentStrikeReason,
+    String? internalNotes,
+    double? walletBalanceQar,
+    String? qidStatus,
+    String? idFrontImage,
+    String? idBackImage,
+    String? selfieImage,
+    String? email,
+    String? city,
+    String? avatarUrl,
+    String? lastActiveAt,
+    Map<String, bool>? capabilities,
+    int? parcelsCount,
+    int? workRequestsCount,
+    int? boardAdsCount,
+  }) {
+    return AdminUserItem(
+      id: id,
+      fullName: fullName ?? this.fullName,
+      maskedPhone: maskedPhone ?? this.maskedPhone,
+      rawPhone: rawPhone ?? this.rawPhone,
+      role: role ?? this.role,
+      status: status ?? this.status,
+      registeredDate: registeredDate ?? this.registeredDate,
+      rideCount: rideCount ?? this.rideCount,
+      strikesCount: strikesCount ?? this.strikesCount,
+      currentStrikeReason: currentStrikeReason ?? this.currentStrikeReason,
+      internalNotes: internalNotes ?? this.internalNotes,
+      walletBalanceQar: walletBalanceQar ?? this.walletBalanceQar,
+      qidStatus: qidStatus ?? this.qidStatus,
+      idFrontImage: idFrontImage ?? this.idFrontImage,
+      idBackImage: idBackImage ?? this.idBackImage,
+      selfieImage: selfieImage ?? this.selfieImage,
+      email: email ?? this.email,
+      city: city ?? this.city,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      lastActiveAt: lastActiveAt ?? this.lastActiveAt,
+      capabilities: capabilities ?? Map<String, bool>.from(this.capabilities),
+      parcelsCount: parcelsCount ?? this.parcelsCount,
+      workRequestsCount: workRequestsCount ?? this.workRequestsCount,
+      boardAdsCount: boardAdsCount ?? this.boardAdsCount,
+    );
+  }
 }
 
 class AdminDisputeItem {
@@ -1163,6 +1244,9 @@ class AdminProvider extends ChangeNotifier {
       List.unmodifiable(_worksiteProviders);
   List<WorkRequest> get worksiteRequests =>
       List.unmodifiable(_worksiteRequests);
+  bool _isRefreshingAll = false;
+  bool get isLoading =>
+      _isRefreshingAll || _isSyncingWorksiteOps || _isSyncingInquiries;
   bool get isSyncingWorksiteOps => _isSyncingWorksiteOps;
   String? get worksiteSyncStatus => _worksiteSyncStatus;
   String? get worksiteActionError => _worksiteActionError;
@@ -2137,6 +2221,12 @@ class AdminProvider extends ChangeNotifier {
       strikesCount: 0,
       walletBalanceQar: 640.0,
       qidStatus: 'هوية وطنية موثقة',
+      email: 'abdulrahman.almuhanna@mashwar.sa',
+      city: 'الرياض',
+      lastActiveAt: 'اليوم 10:15 ص',
+      parcelsCount: 5,
+      workRequestsCount: 2,
+      boardAdsCount: 3,
     ),
     AdminUserItem(
       id: 'user_2',
@@ -2150,6 +2240,12 @@ class AdminProvider extends ChangeNotifier {
       strikesCount: 0,
       walletBalanceQar: 290.0,
       qidStatus: 'هوية وطنية موثقة',
+      email: 'noura.alsulaiti@mashwar.sa',
+      city: 'جدة',
+      lastActiveAt: 'اليوم 09:40 ص',
+      parcelsCount: 2,
+      workRequestsCount: 0,
+      boardAdsCount: 1,
     ),
     AdminUserItem(
       id: 'user_3',
@@ -2165,6 +2261,20 @@ class AdminProvider extends ChangeNotifier {
       internalNotes: 'تمت مراجعة البلاغات، بانتظار القرار الإداري النهائي.',
       walletBalanceQar: 115.0,
       qidStatus: 'قيد المراجعة',
+      email: 'talal.almannai@mashwar.sa',
+      city: 'الدمام',
+      lastActiveAt: 'أمس 06:20 م',
+      capabilities: const {
+        'book_rides': true,
+        'publish_rides': false,
+        'send_parcels': true,
+        'request_supply': false,
+        'post_ads': false,
+        'voice_calls': true,
+      },
+      parcelsCount: 1,
+      workRequestsCount: 0,
+      boardAdsCount: 0,
     ),
     AdminUserItem(
       id: 'user_4',
@@ -2178,6 +2288,12 @@ class AdminProvider extends ChangeNotifier {
       strikesCount: 0,
       walletBalanceQar: 1420.0,
       qidStatus: 'هوية وطنية + حساب أعمال',
+      email: 'fahad.almarri@mashwar.sa',
+      city: 'الخبر',
+      lastActiveAt: 'اليوم 11:05 ص',
+      parcelsCount: 9,
+      workRequestsCount: 7,
+      boardAdsCount: 4,
     ),
   ];
 
@@ -2560,6 +2676,424 @@ class AdminProvider extends ChangeNotifier {
     );
     notifyListeners();
     return true;
+  }
+
+  /// Updates per-user feature capability toggles locally and in Firestore `users/{userId}`.
+  Future<bool> updateUserCapabilities(
+    String userId,
+    Map<String, bool> nextCapabilities,
+  ) async {
+    final cleanUid = userId.trim();
+    if (cleanUid.isEmpty) return false;
+
+    final sanitized = <String, bool>{
+      ...AdminUserItem.defaultCapabilities,
+      ...nextCapabilities,
+    };
+
+    final idx = _users.indexWhere((u) => u.id == cleanUid);
+    final userName = idx != -1 ? _users[idx].fullName : cleanUid;
+    final prevEnabledCount = idx != -1
+        ? _users[idx].capabilities.values.where((v) => v).length
+        : 0;
+
+    if (idx != -1) {
+      _users[idx].capabilities = Map<String, bool>.from(sanitized);
+    }
+
+    if (Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(FirestoreCollections.users)
+            .doc(cleanUid)
+            .set({
+          'capabilities': sanitized,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true)).timeout(const Duration(seconds: 8));
+      } catch (e) {
+        _lastError = 'updateUserCapabilities($cleanUid): $e';
+      }
+    }
+
+    final nextEnabledCount = sanitized.values.where((v) => v).length;
+    _recordAudit(
+      action: 'تحديث صلاحيات وقدرات مستخدم',
+      target: 'مستخدم: $userName',
+      beforeAfter:
+          'الصلاحيات المفعّلة: $prevEnabledCount ← $nextEnabledCount/${sanitized.length}',
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Updates editable user profile metadata from the Admin Panel and persists to Firestore.
+  Future<bool> updateUserProfileAdmin({
+    required String userId,
+    String? fullName,
+    String? rawPhone,
+    String? email,
+    String? city,
+    String? role,
+    String? internalNotes,
+  }) async {
+    final cleanUid = userId.trim();
+    if (cleanUid.isEmpty) return false;
+
+    final idx = _users.indexWhere((u) => u.id == cleanUid);
+    final prevUser = idx != -1 ? _users[idx] : null;
+    final changedFields = <String>[];
+    final firestorePatch = <String, dynamic>{
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
+    String? cleanFullName;
+    if (fullName != null) {
+      cleanFullName = _clampText(fullName, 120);
+      if (cleanFullName.isNotEmpty) {
+        firestorePatch['fullName'] = cleanFullName;
+        changedFields.add('الاسم');
+      } else {
+        cleanFullName = null;
+      }
+    }
+
+    String? cleanPhone;
+    if (rawPhone != null) {
+      cleanPhone = _clampText(rawPhone, 30);
+      firestorePatch['phone'] = cleanPhone;
+      changedFields.add('الجوال');
+    }
+
+    String? cleanEmail;
+    if (email != null) {
+      cleanEmail = _clampText(email, 160);
+      firestorePatch['email'] = cleanEmail;
+      changedFields.add('البريد');
+    }
+
+    String? cleanCity;
+    if (city != null) {
+      cleanCity = _clampText(city, 80);
+      if (cleanCity.isNotEmpty) {
+        firestorePatch['city'] = cleanCity;
+        firestorePatch['region'] = cleanCity;
+        changedFields.add('المدينة');
+      } else {
+        cleanCity = null;
+      }
+    }
+
+    String? cleanRole;
+    if (role != null) {
+      cleanRole = _clampText(role, 40);
+      if (cleanRole.isNotEmpty) {
+        firestorePatch['role'] = cleanRole;
+        changedFields.add('الدور');
+      } else {
+        cleanRole = null;
+      }
+    }
+
+    String? cleanNotes;
+    if (internalNotes != null) {
+      cleanNotes = _clampText(internalNotes, 1000);
+      firestorePatch['internalNotes'] = cleanNotes;
+      changedFields.add('ملاحظات داخلية');
+    }
+
+    if (idx != -1 && prevUser != null) {
+      _users[idx] = prevUser.copyWith(
+        fullName: cleanFullName ?? prevUser.fullName,
+        rawPhone: cleanPhone ?? prevUser.rawPhone,
+        maskedPhone: cleanPhone != null
+            ? _maskPhone(cleanPhone)
+            : prevUser.maskedPhone,
+        email: cleanEmail ?? prevUser.email,
+        city: cleanCity ?? prevUser.city,
+        role: cleanRole ?? prevUser.role,
+        internalNotes: cleanNotes ?? prevUser.internalNotes,
+      );
+    }
+
+    if (Firebase.apps.isNotEmpty && firestorePatch.length > 1) {
+      try {
+        await FirebaseFirestore.instance
+            .collection(FirestoreCollections.users)
+            .doc(cleanUid)
+            .set(firestorePatch, SetOptions(merge: true))
+            .timeout(const Duration(seconds: 8));
+      } catch (e) {
+        _lastError = 'updateUserProfileAdmin($cleanUid): $e';
+      }
+    }
+
+    final targetName =
+        (idx != -1 ? _users[idx].fullName : null) ?? cleanFullName ?? cleanUid;
+    _recordAudit(
+      action: 'تحديث بيانات ملف مستخدم',
+      target: 'مستخدم: $targetName',
+      beforeAfter: changedFields.isEmpty
+          ? 'تحديث ملف المستخدم'
+          : 'الحقول المعدّلة: ${changedFields.join('، ')}',
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Sends a live direct admin support message to a user via `chats/admin_support_$userId`
+  /// (and mirrors to `conversations/admin_support_$userId` + notification).
+  Future<bool> sendDirectMessageToUser({
+    required String userId,
+    required String messageText,
+  }) async {
+    final cleanUid = userId.trim();
+    final cleanText = _clampText(messageText, 1000);
+    if (cleanUid.isEmpty || cleanText.isEmpty) return false;
+
+    final idx = _users.indexWhere((u) => u.id == cleanUid);
+    final userName = idx != -1 ? _users[idx].fullName : cleanUid;
+    final currentAdminUid = _resolveAuditUid();
+    final threadId = 'admin_support_$cleanUid';
+
+    if (Firebase.apps.isNotEmpty) {
+      final db = FirebaseFirestore.instance;
+      try {
+        final chatRef = db.collection('chats').doc(threadId);
+        await chatRef.set({
+          'id': threadId,
+          'participants': <String>[currentAdminUid, cleanUid],
+          'lastMessage': cleanText,
+          'lastMessageAt': FieldValue.serverTimestamp(),
+          'driverName': 'إدارة مشوار',
+          'unreadCount': FieldValue.increment(1),
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true)).timeout(const Duration(seconds: 8));
+
+        await chatRef.collection('messages').add({
+          'senderId': currentAdminUid,
+          'senderName': 'إدارة مشوار',
+          'recipientId': cleanUid,
+          'text': cleanText,
+          'isAdmin': true,
+          'isRead': false,
+          'createdAt': FieldValue.serverTimestamp(),
+          'timestamp': FieldValue.serverTimestamp(),
+        }).timeout(const Duration(seconds: 8));
+      } catch (e) {
+        _lastError = 'sendDirectMessageToUser($cleanUid): $e';
+      }
+
+      // Best-effort mirror to the app's conversations collection so the user
+      // also sees it live in FirebaseChatRepository.
+      try {
+        final sortedParticipants = <String>[currentAdminUid, cleanUid]..sort();
+        final convRef =
+            db.collection(FirestoreCollections.conversations).doc(threadId);
+        await convRef.set({
+          'id': threadId,
+          'participantIds': sortedParticipants,
+          'participantNames': {
+            currentAdminUid: 'إدارة مشوار',
+            cleanUid: userName,
+          },
+          'unreadCounts': {
+            currentAdminUid: 0,
+            cleanUid: FieldValue.increment(1),
+          },
+          'lastMessage': cleanText,
+          'lastMessageTimestamp': FieldValue.serverTimestamp(),
+          'lastSenderId': currentAdminUid,
+          'contextType': 'admin_support',
+          'contextId': cleanUid,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true)).timeout(const Duration(seconds: 6));
+
+        await convRef.collection(FirestoreCollections.messages).add({
+          'senderId': currentAdminUid,
+          'senderName': 'إدارة مشوار',
+          'text': cleanText,
+          'isRead': false,
+          'timestamp': FieldValue.serverTimestamp(),
+        }).timeout(const Duration(seconds: 6));
+      } catch (_) {
+        // Non-blocking mirror.
+      }
+
+      try {
+        await FirebaseNotificationWriter.send(
+          recipientId: cleanUid,
+          senderId: currentAdminUid,
+          senderName: 'إدارة مشوار',
+          type: 'admin_direct_message',
+          category: 'messages',
+          title: 'رسالة جديدة من إدارة مشوار',
+          titleAr: 'رسالة جديدة من إدارة مشوار',
+          titleEn: 'New message from MASHWAR Admin',
+          body: cleanText,
+          bodyAr: cleanText,
+          bodyEn: cleanText,
+          targetRoute: '/messages',
+        );
+      } catch (_) {
+        // Non-blocking notification.
+      }
+    }
+
+    _recordAudit(
+      action: 'إرسال رسالة مباشرة لمستخدم',
+      target: 'مستخدم: $userName',
+      beforeAfter: cleanText,
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Queues an outbound admin email to Firestore `admin_outbound_emails` and logs an audit entry.
+  Future<bool> sendDirectEmailToUser({
+    required String userId,
+    required String toEmail,
+    required String subject,
+    required String body,
+  }) async {
+    final cleanUid = userId.trim();
+    final cleanEmail = _clampText(toEmail, 160);
+    final cleanSubject = _clampText(subject, 200);
+    final cleanBody = _clampText(body, 4000);
+    if (cleanEmail.isEmpty || cleanSubject.isEmpty || cleanBody.isEmpty) {
+      return false;
+    }
+
+    final idx = _users.indexWhere((u) => u.id == cleanUid);
+    final userName = idx != -1 ? _users[idx].fullName : cleanEmail;
+
+    if (Firebase.apps.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance
+            .collection('admin_outbound_emails')
+            .add({
+          'userId': cleanUid,
+          'toEmail': cleanEmail,
+          'subject': cleanSubject,
+          'body': cleanBody,
+          'sentBy': _resolveAuditUid(),
+          'status': 'queued',
+          'createdAt': FieldValue.serverTimestamp(),
+        }).timeout(const Duration(seconds: 8));
+      } catch (e) {
+        _lastError = 'sendDirectEmailToUser($cleanUid): $e';
+      }
+    }
+
+    _recordAudit(
+      action: 'إرسال بريد إلكتروني لمستخدم',
+      target: 'مستخدم: $userName ($cleanEmail)',
+      beforeAfter: cleanSubject,
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Sends a bulk broadcast notification to a filtered user audience and returns the recipient count.
+  Future<int> sendBulkBroadcastNotification({
+    required String audience,
+    required String titleAr,
+    required String titleEn,
+    required String bodyAr,
+    required String bodyEn,
+  }) async {
+    final cleanTitleAr = _clampText(titleAr, 200);
+    final cleanTitleEn = _clampText(titleEn, 200);
+    final cleanBodyAr = _clampText(bodyAr, 1000);
+    final cleanBodyEn = _clampText(bodyEn, 1000);
+    if ((cleanTitleAr.isEmpty && cleanTitleEn.isEmpty) ||
+        (cleanBodyAr.isEmpty && cleanBodyEn.isEmpty)) {
+      return 0;
+    }
+
+    final normalizedAudience = audience.trim().toLowerCase();
+    final recipients = _users.where((u) {
+      switch (normalizedAudience) {
+        case 'drivers':
+          return u.role.contains('سائق') ||
+              u.role.toLowerCase().contains('driver');
+        case 'passengers':
+          return u.role.contains('راكب') ||
+              u.role.toLowerCase().contains('passenger');
+        case 'verified':
+          return u.qidStatus.contains('موثق') &&
+              !u.qidStatus.contains('غير موثق');
+        case 'active':
+          return u.status == 'نشط' || u.status.toLowerCase() == 'active';
+        case 'all':
+        default:
+          return true;
+      }
+    }).toList();
+
+    final senderUid = _resolveAuditUid();
+    final senderLabel = _staffName ?? 'MASHWAR Ops';
+    int sentCount = 0;
+
+    for (final user in recipients) {
+      if (Firebase.apps.isNotEmpty) {
+        try {
+          await FirebaseNotificationWriter.send(
+            recipientId: user.id,
+            senderId: senderUid,
+            senderName: senderLabel,
+            type: 'admin_broadcast',
+            category: 'admin_broadcast',
+            title: cleanTitleAr.isNotEmpty ? cleanTitleAr : cleanTitleEn,
+            titleAr: cleanTitleAr.isNotEmpty ? cleanTitleAr : cleanTitleEn,
+            titleEn: cleanTitleEn.isNotEmpty ? cleanTitleEn : cleanTitleAr,
+            body: cleanBodyAr.isNotEmpty ? cleanBodyAr : cleanBodyEn,
+            bodyAr: cleanBodyAr.isNotEmpty ? cleanBodyAr : cleanBodyEn,
+            bodyEn: cleanBodyEn.isNotEmpty ? cleanBodyEn : cleanBodyAr,
+            targetRoute: '/notifications',
+          );
+          sentCount++;
+        } catch (e) {
+          _lastError = 'sendBulkBroadcastNotification(${user.id}): $e';
+        }
+      } else {
+        sentCount++;
+      }
+    }
+
+    _recordAudit(
+      action: 'إرسال إشعار جماعي ($normalizedAudience)',
+      target: 'الجمهور: $normalizedAudience ($sentCount مستلم)',
+      beforeAfter:
+          '${cleanTitleAr.isNotEmpty ? cleanTitleAr : cleanTitleEn} — ${cleanBodyAr.isNotEmpty ? cleanBodyAr : cleanBodyEn}',
+    );
+    notifyListeners();
+    return sentCount;
+  }
+
+  /// Safely refreshes all Admin operational streams and Firestore summaries without hanging.
+  Future<void> refreshAll() async {
+    if (_isRefreshingAll) return;
+    _isRefreshingAll = true;
+    _lastError = null;
+    notifyListeners();
+    try {
+      if (!_isRealtimeAdminStreamsActive) {
+        startRealtimeAdminStreams();
+      }
+      await Future.wait<void>([
+        syncWorksiteOpsFromFirestore().catchError((Object e) {
+          _lastError = 'refreshAll(worksite): $e';
+        }),
+        syncInquiriesFromFirestore().catchError((Object e) {
+          _lastError = 'refreshAll(inquiries): $e';
+        }),
+      ]).timeout(const Duration(seconds: 20));
+    } catch (e) {
+      _lastError = 'refreshAll: $e';
+    } finally {
+      _isRefreshingAll = false;
+      notifyListeners();
+    }
   }
 
   void adjustUserWalletBalance(String userId, double deltaQar, String reason) {
@@ -4772,10 +5306,18 @@ class AdminProvider extends ChangeNotifier {
         return;
       }
 
-      final profilesRaw = await _backendGateway.fetchProviderProfiles();
-      final verificationsRaw = await _backendGateway.fetchProviderVerifications();
-      final requestsRaw = await _backendGateway.fetchWorkRequests();
-      final logsRaw = await _backendGateway.fetchAuditLogs();
+      final profilesRaw = await _backendGateway
+          .fetchProviderProfiles()
+          .timeout(const Duration(seconds: 12));
+      final verificationsRaw = await _backendGateway
+          .fetchProviderVerifications()
+          .timeout(const Duration(seconds: 12));
+      final requestsRaw = await _backendGateway
+          .fetchWorkRequests()
+          .timeout(const Duration(seconds: 12));
+      final logsRaw = await _backendGateway
+          .fetchAuditLogs()
+          .timeout(const Duration(seconds: 12));
 
       final verByUid = <String, Map<String, dynamic>>{};
       for (final v in verificationsRaw) {
@@ -5480,7 +6022,8 @@ class AdminProvider extends ChangeNotifier {
           .collection(FirestoreCollections.investorInquiries)
           .orderBy('createdAtIso', descending: true)
           .limit(100)
-          .get();
+          .get()
+          .timeout(const Duration(seconds: 12));
 
       if (snapshot.docs.isNotEmpty) {
         final cloudItems = snapshot.docs.map((doc) {
@@ -5861,7 +6404,38 @@ class AdminProvider extends ChangeNotifier {
             }
             final ridesCompleted =
                 (data['completedRides'] as num?)?.toInt() ?? 0;
-            final roleText = isVerified ? 'راكب وسائق' : 'راكب';
+            final rawRole = (data['role'] ?? '').toString().trim();
+            final roleText = rawRole.isNotEmpty
+                ? rawRole
+                : (isVerified ? 'راكب وسائق' : 'راكب');
+            final email = (data['email'] ?? '').toString().trim();
+            final rawCity = (data['city'] ??
+                    data['region'] ??
+                    data['governorate'] ??
+                    '')
+                .toString()
+                .trim();
+            final city = rawCity.isNotEmpty ? rawCity : 'الرياض';
+            final rawAvatar = (data['avatarUrl'] ??
+                    data['photoUrl'] ??
+                    data['photoURL'] ??
+                    data['avatar'] ??
+                    '')
+                .toString()
+                .trim();
+            final lastActiveDt =
+                _parseAnyDate(data['lastActiveAt'] ?? data['updatedAt']);
+            final rawCaps = data['capabilities'];
+            Map<String, bool>? parsedCaps;
+            if (rawCaps is Map) {
+              parsedCaps = <String, bool>{};
+              rawCaps.forEach((k, v) {
+                final key = k.toString().trim();
+                if (key.isNotEmpty) {
+                  parsedCaps![key] = v == true;
+                }
+              });
+            }
             return AdminUserItem(
               id: d.id,
               fullName: (data['fullName'] ?? data['email'] ?? d.id).toString(),
@@ -5871,15 +6445,27 @@ class AdminProvider extends ChangeNotifier {
               status: uiStatus,
               registeredDate: _formatShortDateTime(createdAt),
               rideCount: ridesCompleted,
-              strikesCount: 0,
+              strikesCount: (data['strikesCount'] as num?)?.toInt() ?? 0,
               currentStrikeReason: data['suspensionReason']?.toString() ??
                   data['idRejectionReason']?.toString(),
+              internalNotes: data['internalNotes']?.toString(),
               walletBalanceQar:
                   (data['walletBalance'] as num?)?.toDouble() ?? 0.0,
               qidStatus: qidLabel,
               idFrontImage: data['idFrontImage']?.toString(),
               idBackImage: data['idBackImage']?.toString(),
               selfieImage: data['selfieImage']?.toString(),
+              email: email,
+              city: city,
+              avatarUrl: rawAvatar.isNotEmpty ? rawAvatar : null,
+              lastActiveAt: lastActiveDt != null
+                  ? _formatShortDateTime(lastActiveDt)
+                  : null,
+              capabilities: parsedCaps,
+              parcelsCount: (data['parcelsCount'] as num?)?.toInt() ?? 0,
+              workRequestsCount:
+                  (data['workRequestsCount'] as num?)?.toInt() ?? 0,
+              boardAdsCount: (data['boardAdsCount'] as num?)?.toInt() ?? 0,
             );
           }));
         _rebuildDriverRequestsFromCache();
