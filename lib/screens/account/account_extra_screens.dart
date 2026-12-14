@@ -41,6 +41,38 @@ import '../wallet/wallet_screen.dart';
 import '../worksite/provider_profile_screen.dart';
 import '../worksite/work_request_details_screen.dart';
 
+const Color _kSaudiCanvasLight = Color(0xFFF4F7FB);
+const Color _kSaudiCanvasDark = Color(0xFF0A1626);
+const Color _kSaudiSurfaceLight = Color(0xFFFFFFFF);
+const Color _kSaudiSurfaceDark = Color(0xFF13263E);
+const Color _kSaudiNavy = Color(0xFF0A2240);
+const Color _kSaudiBorder = Color(0xFFDCE4EE);
+
+Widget _buildSaudiBackButton(BuildContext context) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return Padding(
+    padding: const EdgeInsetsDirectional.only(start: 10),
+    child: IconButton(
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      icon: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _kSaudiBorder),
+        ),
+        child: Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: isDark ? Colors.white : _kSaudiNavy,
+          size: 17,
+        ),
+      ),
+      onPressed: () => Navigator.of(context).pop(),
+    ),
+  );
+}
+
 // الملف الشخصي للمستخدم (Unified International 3-Service User Profile Screen)
 class UserProfileScreen extends StatelessWidget {
   const UserProfileScreen({super.key});
@@ -81,7 +113,6 @@ class UserProfileScreen extends StatelessWidget {
     final routeAdsCount = board?.myAds.length ?? 0;
     final realRating =
         (prov != null && prov.rating > 0) ? prov.rating : user.rating;
-    final unreadNotificationsCount = worksite?.unreadNotificationsCount ?? 0;
     final savedSites = worksite?.savedWorksites ?? const <SavedWorksite>[];
 
     final metaParts = <String>[
@@ -95,24 +126,27 @@ class UserProfileScreen extends StatelessWidget {
     ];
     final metaLine = metaParts.join(' · ');
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight;
+    final surfaceBg = isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+          child: Divider(height: 1, color: _kSaudiBorder),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.navy),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: _buildSaudiBackButton(context),
         title: Text(
           isAr ? 'الملف الشخصي' : 'My Profile',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _kSaudiNavy,
+          ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
         ),
         actions: [
           Padding(
@@ -149,8 +183,8 @@ class UserProfileScreen extends StatelessWidget {
                   horizontal: AppDimens.space20,
                   vertical: 22,
                 ),
-                borderRadius: 16,
-                borderColor: AppColors.slateBorder,
+                borderRadius: 20,
+                borderColor: _kSaudiBorder,
                 child: Column(
                   children: [
                     MashwarUserAvatar(
@@ -381,8 +415,8 @@ class UserProfileScreen extends StatelessWidget {
                 ),
                 MashwarSectionCard(
                   padding: const EdgeInsets.all(AppDimens.space16),
-                  borderRadius: 14,
-                  borderColor: AppColors.slateBorder,
+                  borderRadius: 20,
+                  borderColor: _kSaudiBorder,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -549,11 +583,10 @@ class UserProfileScreen extends StatelessWidget {
                   ),
                 ),
                 Material(
-                  color: Colors.white,
+                  color: surfaceBg,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(
-                        color: AppColors.slateBorder, width: 1.0),
+                    borderRadius: BorderRadius.circular(20),
+                    side: const BorderSide(color: _kSaudiBorder, width: 1.0),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Column(
@@ -621,23 +654,6 @@ class UserProfileScreen extends StatelessWidget {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                                 builder: (_) => const MyBoardAdsScreen()),
-                          );
-                        },
-                      ),
-                      _buildIndentedDivider(),
-                      _buildActionTile(
-                        icon: Icons.notifications_none_rounded,
-                        title: isAr
-                            ? 'مركز الإشعارات'
-                            : 'Notifications Center',
-                        trailingText: unreadNotificationsCount > 0
-                            ? '$unreadNotificationsCount'
-                            : null,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                                builder: (_) =>
-                                    const NotificationsCenterScreen()),
                           );
                         },
                       ),
@@ -960,21 +976,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }) {
     return InputDecoration(
       filled: true,
-      fillColor: readOnly ? AppColors.slateBg : Colors.white,
+      fillColor: readOnly ? _kSaudiCanvasLight : Colors.white,
       hintText: hintText,
       errorText: errorText,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: _kSaudiBorder, width: 1.0),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: _kSaudiBorder, width: 1.0),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.navy, width: 1.4),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: _kSaudiNavy, width: 1.5),
       ),
     );
   }
@@ -983,25 +999,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     final isAr = context.watch<SettingsProvider>().isArabic;
     final user = context.watch<AuthProvider>().user;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+          child: Divider(height: 1, color: _kSaudiBorder),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.navy),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: _buildSaudiBackButton(context),
         title: Text(
           isAr ? 'تعديل الملف الشخصي' : 'Edit Profile',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _kSaudiNavy,
+          ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
         ),
       ),
       body: SafeArea(
@@ -1297,24 +1313,24 @@ class HelpSupportScreen extends StatelessWidget {
             },
           ];
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+          child: Divider(height: 1, color: _kSaudiBorder),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.navy),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: _buildSaudiBackButton(context),
         title: Text(
           isAr ? 'المساعدة والدعم' : 'Help & Support',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _kSaudiNavy,
+          ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
         ),
       ),
       body: SafeArea(
@@ -1329,9 +1345,9 @@ class HelpSupportScreen extends StatelessWidget {
                   children: [
                     MashwarSectionCard(
                       backgroundColor: Colors.white,
-                      borderColor: AppColors.slateBorder,
-                      padding: const EdgeInsets.all(16),
-                      borderRadius: 14,
+                      borderColor: _kSaudiBorder,
+                      padding: const EdgeInsets.all(18),
+                      borderRadius: 20,
                       child: Row(
                         children: [
                           Container(
@@ -1681,20 +1697,24 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final isBlocked =
         activeBlockingRequests.isNotEmpty || _serverRejectedActiveRequests;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.navy),
-          onPressed: () => Navigator.of(context).pop(),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: _kSaudiBorder),
         ),
+        leading: _buildSaudiBackButton(context),
         title: Text(
           isAr ? 'حذف الحساب' : 'Delete Account',
-          style: AppTypography.title(),
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _kSaudiNavy,
+          ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
         ),
       ),
       body: SafeArea(
@@ -2157,21 +2177,19 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
     final displayed =
         _unreadOnly ? allItems.where((n) => !n.isRead).toList() : allItems;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+          child: Divider(height: 1, color: _kSaudiBorder),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.navy),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: _buildSaudiBackButton(context),
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -2180,7 +2198,9 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                 isAr ? 'الإشعارات' : 'Notifications',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title().copyWith(fontSize: 18),
+                style: AppTypography.title(
+                  color: isDark ? Colors.white : _kSaudiNavy,
+                ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
               ),
             ),
             if (unreadCount > 0) ...[

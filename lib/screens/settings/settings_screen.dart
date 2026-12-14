@@ -30,6 +30,15 @@ import '../wallet/wallet_screen.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiGold = Color(0xFFF5A524);
+  static const Color _saudiBorder = Color(0xFFDCE4EE);
+  static const Color _saudiEmerald = Color(0xFF0D9488);
+
   void _showLanguageDialog(BuildContext context, SettingsProvider settings) {
     final isAr = settings.isArabic;
     showModalBottomSheet(
@@ -294,23 +303,47 @@ class SettingsScreen extends StatelessWidget {
     final isAr = settings.isArabic;
     final user = auth.user;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+          child: Divider(height: 1, color: _saudiBorder),
         ),
         title: Text(
           isAr ? 'الإعدادات' : 'Settings',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _saudiNavy,
+          ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.navy),
-          onPressed: () => Navigator.of(context).pop(),
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: _saudiBorder),
+              ),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: _saudiNavy,
+                size: 17,
+              ),
+            ),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ),
       ),
       body: SafeArea(
@@ -822,14 +855,14 @@ class SettingsScreen extends StatelessWidget {
 
   Widget _buildSwitchIconBox(IconData icon) {
     return Container(
-      width: 36,
-      height: 36,
+      width: 40,
+      height: 40,
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.slateBorder.withValues(alpha: 0.75)),
+        color: _saudiCanvasLight,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _saudiBorder.withValues(alpha: 0.85)),
       ),
-      child: Icon(icon, color: AppColors.navy, size: 19),
+      child: Icon(icon, color: _saudiNavy, size: 19),
     );
   }
 
@@ -845,16 +878,23 @@ class SettingsScreen extends StatelessWidget {
     final trimmedCity = user.city?.trim() ?? '';
 
     return Container(
-      padding: const EdgeInsets.all(AppDimens.space16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.slateBorder, width: 1.0),
+        gradient: const LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [_saudiNavy, Color(0xFF12345B)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: _saudiGold.withValues(alpha: 0.30),
+          width: 1.0,
+        ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.navy.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+            color: _saudiNavy.withValues(alpha: 0.14),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -863,9 +903,9 @@ class SettingsScreen extends StatelessWidget {
           MashwarUserAvatar(
             avatarUrl: user.avatarUrl,
             fullName: user.fullName.isNotEmpty ? user.fullName : 'ع',
-            size: 52,
-            borderWidth: 1.5,
-            borderColor: AppColors.slateBorder,
+            size: 56,
+            borderWidth: 2.0,
+            borderColor: _saudiGold.withValues(alpha: 0.7),
           ),
           const SizedBox(width: AppDimens.space12),
 
@@ -879,21 +919,23 @@ class SettingsScreen extends StatelessWidget {
                     Flexible(
                       child: Text(
                         user.fullName,
-                        style: AppTypography.body(color: AppColors.navy)
-                            .copyWith(fontWeight: FontWeight.w700, fontSize: 16),
+                        style: AppTypography.body(color: Colors.white)
+                            .copyWith(fontWeight: FontWeight.w800, fontSize: 16),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 5),
                     if (user.isVerified)
-                      const Icon(Icons.verified_rounded, size: 16, color: AppColors.teal),
+                      const Icon(Icons.verified_rounded, size: 16, color: _saudiEmerald),
                   ],
                 ),
                 const SizedBox(height: 2),
                 Text(
                   contactSubtitle,
-                  style: AppTypography.bodySecondary().copyWith(fontSize: 12.5),
+                  style: AppTypography.bodySecondary(
+                    color: Colors.white.withValues(alpha: 0.78),
+                  ).copyWith(fontSize: 12.5),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -903,8 +945,9 @@ class SettingsScreen extends StatelessWidget {
                     trimmedCity.isNotEmpty
                         ? '$trimmedGovernorate · $trimmedCity'
                         : trimmedGovernorate,
-                    style: AppTypography.label(color: const Color(0xFF64748B))
-                        .copyWith(fontSize: 11.5, fontWeight: FontWeight.w500),
+                    style: AppTypography.label(
+                      color: Colors.white.withValues(alpha: 0.65),
+                    ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w500),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -914,25 +957,27 @@ class SettingsScreen extends StatelessWidget {
           ),
 
           // Edit profile action
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.navy,
-              backgroundColor: AppColors.slateBg,
-              side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              foregroundColor: _saudiNavy,
+              backgroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              minimumSize: const Size(0, 44),
             ),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const EditProfileScreen()),
               );
             },
-            child: Text(
-              isAr ? 'تعديل' : 'Edit',
-              style: AppTypography.label(color: AppColors.navy)
-                  .copyWith(fontSize: 12, fontWeight: FontWeight.w700),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                isAr ? 'تعديل' : 'Edit',
+                style: AppTypography.label(color: _saudiNavy)
+                    .copyWith(fontSize: 12.5, fontWeight: FontWeight.w800),
+              ),
             ),
           ),
         ],
@@ -942,12 +987,12 @@ class SettingsScreen extends StatelessWidget {
 
   Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8, right: 4, left: 4),
+      padding: const EdgeInsets.only(bottom: 8, right: 6, left: 6),
       child: Text(
         title,
         style: AppTypography.label(color: const Color(0xFF64748B)).copyWith(
           fontSize: 12.5,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );
@@ -956,8 +1001,8 @@ class SettingsScreen extends StatelessWidget {
   Widget _buildCardGroup(List<Widget> children) {
     return MashwarSectionCard(
       padding: EdgeInsets.zero,
-      borderRadius: 14,
-      borderColor: AppColors.slateBorder,
+      borderRadius: 20,
+      borderColor: _saudiBorder,
       child: Column(
         children: children,
       ),
@@ -973,21 +1018,22 @@ class SettingsScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return ListTile(
+      minVerticalPadding: 12,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       leading: Container(
-        width: 36,
-        height: 36,
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
-          color: AppColors.slateBg,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.slateBorder.withValues(alpha: 0.75)),
+          color: _saudiCanvasLight,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: _saudiBorder.withValues(alpha: 0.85)),
         ),
-        child: Icon(icon, color: iconColor, size: 19),
+        child: Icon(icon, color: iconColor, size: 20),
       ),
       title: Text(
         title,
-        style: AppTypography.body(color: AppColors.navy)
-            .copyWith(fontWeight: FontWeight.w600, fontSize: 14),
+        style: AppTypography.body(color: _saudiNavy)
+            .copyWith(fontWeight: FontWeight.w700, fontSize: 14),
       ),
       subtitle: Text(
         subtitle,
@@ -1002,9 +1048,9 @@ class SettingsScreen extends StatelessWidget {
     return const Divider(
       height: 1,
       thickness: 1,
-      indent: 68,
+      indent: 72,
       endIndent: 16,
-      color: AppColors.slateBorder,
+      color: _saudiBorder,
     );
   }
 }

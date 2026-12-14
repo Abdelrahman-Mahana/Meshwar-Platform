@@ -19,6 +19,15 @@ class WalletScreen extends StatefulWidget {
 }
 
 class _WalletScreenState extends State<WalletScreen> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiGold = Color(0xFFF5A524);
+  static const Color _saudiBorder = Color(0xFFDCE4EE);
+  static const Color _saudiEmerald = Color(0xFF0D9488);
+
   @override
   void initState() {
     super.initState();
@@ -137,15 +146,15 @@ class _WalletScreenState extends State<WalletScreen> {
                       decoration: InputDecoration(
                         labelText: isAr ? 'المبلغ (ر.س)' : 'Amount (SAR)',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: _saudiCanvasLight,
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.slateBorder),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: _saudiBorder),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: const BorderSide(
-                            color: AppColors.navy,
+                            color: _saudiNavy,
                             width: 1.5,
                           ),
                         ),
@@ -165,15 +174,15 @@ class _WalletScreenState extends State<WalletScreen> {
                             ? 'رقم الجوال المرتبط بـ STC Pay أو الآيبان السعودي (SA IBAN)'
                             : 'STC Pay Mobile or Saudi IBAN (SA...)',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: _saudiCanvasLight,
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.slateBorder),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: _saudiBorder),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: const BorderSide(
-                            color: AppColors.navy,
+                            color: _saudiNavy,
                             width: 1.5,
                           ),
                         ),
@@ -419,15 +428,15 @@ class _WalletScreenState extends State<WalletScreen> {
                         labelText:
                             isAr ? 'أو أدخل مبلغاً مخصصاً (ر.س)' : 'Custom Amount (SAR)',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: _saudiCanvasLight,
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.slateBorder),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: _saudiBorder),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: const BorderSide(
-                            color: AppColors.navy,
+                            color: _saudiNavy,
                             width: 1.5,
                           ),
                         ),
@@ -589,24 +598,47 @@ class _WalletScreenState extends State<WalletScreen> {
     final isAr = settings.isArabic;
     final user = auth.user;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+          child: Divider(height: 1, color: _saudiBorder),
         ),
         title: Text(
           isAr ? 'محفظة مشوار' : 'MASHWAR Wallet',
-          style: AppTypography.title().copyWith(fontSize: 18),
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _saudiNavy,
+          ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.navy),
-          onPressed: () => Navigator.of(context).pop(),
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: _saudiBorder),
+              ),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: _saudiNavy,
+                size: 17,
+              ),
+            ),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ),
       ),
       body: SafeArea(
@@ -618,9 +650,22 @@ class _WalletScreenState extends State<WalletScreen> {
               width: double.infinity,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: AppColors.navy,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.navy),
+                gradient: const LinearGradient(
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
+                  colors: [_saudiNavy, Color(0xFF12345B)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: _saudiGold.withValues(alpha: 0.30),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: _saudiNavy.withValues(alpha: 0.16),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
               child: Padding(
                 padding: const EdgeInsets.all(AppDimens.space20),
@@ -718,19 +763,23 @@ class _WalletScreenState extends State<WalletScreen> {
                             key: const ValueKey('wallet_open_topup_btn'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              foregroundColor: AppColors.navy,
+                              foregroundColor: _saudiNavy,
                               elevation: 0,
-                              padding: const EdgeInsets.symmetric(vertical: 11),
+                              minimumSize: const Size(0, 46),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(16),
                               ),
                             ),
                             icon: const Icon(Icons.add_rounded, size: 19),
-                            label: Text(
-                              isAr ? 'شحن رصيد' : 'Deposit',
-                              style: AppTypography.label(color: AppColors.navy).copyWith(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13.5,
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                isAr ? 'شحن رصيد' : 'Deposit',
+                                style: AppTypography.label(color: _saudiNavy).copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13.5,
+                                ),
                               ),
                             ),
                             onPressed: () => _showAddFundsSheet(context),
@@ -742,21 +791,25 @@ class _WalletScreenState extends State<WalletScreen> {
                             key: const ValueKey('wallet_open_withdraw_btn'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.white,
-                              backgroundColor: Colors.white.withValues(alpha: 0.08),
+                              backgroundColor: Colors.white.withValues(alpha: 0.10),
+                              minimumSize: const Size(0, 46),
                               side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.35),
+                                color: _saudiGold.withValues(alpha: 0.45),
                               ),
-                              padding: const EdgeInsets.symmetric(vertical: 11),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                            icon: const Icon(Icons.arrow_downward_rounded, size: 18),
-                            label: Text(
-                              isAr ? 'سحب رصيد' : 'Withdraw',
-                              style: AppTypography.label(color: Colors.white).copyWith(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13.5,
+                            icon: const Icon(Icons.arrow_downward_rounded, size: 18, color: _saudiGold),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                isAr ? 'سحب رصيد' : 'Withdraw',
+                                style: AppTypography.label(color: Colors.white).copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13.5,
+                                ),
                               ),
                             ),
                             onPressed: () => _showWithdrawSheet(context),
@@ -772,11 +825,11 @@ class _WalletScreenState extends State<WalletScreen> {
             final directSettlementCard = Container(
               key: const ValueKey('wallet_direct_settlement_card'),
               width: double.infinity,
-              padding: const EdgeInsets.all(AppDimens.space16),
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.slateBorder),
+                color: surfaceBg,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: _saudiBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -916,10 +969,10 @@ class _WalletScreenState extends State<WalletScreen> {
                   ),
                 ),
                 Material(
-                  color: Colors.white,
+                  color: surfaceBg,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: AppColors.slateBorder),
+                    borderRadius: BorderRadius.circular(20),
+                    side: const BorderSide(color: _saudiBorder),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Column(
@@ -1008,10 +1061,10 @@ class _WalletScreenState extends State<WalletScreen> {
                   ),
                 ),
                 Material(
-                  color: Colors.white,
+                  color: surfaceBg,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: AppColors.slateBorder),
+                    borderRadius: BorderRadius.circular(20),
+                    side: const BorderSide(color: _saudiBorder),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: auth.walletTransactions.isEmpty
@@ -1211,7 +1264,7 @@ class _WalletScreenState extends State<WalletScreen> {
         ),
         child: Icon(
           icon,
-          color: isDefault ? AppColors.teal : AppColors.navy,
+          color: isDefault ? _saudiEmerald : _saudiNavy,
           size: 19,
         ),
       ),

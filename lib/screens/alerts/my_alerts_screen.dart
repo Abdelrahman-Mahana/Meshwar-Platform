@@ -16,6 +16,12 @@ class MyAlertsScreen extends StatelessWidget {
   const MyAlertsScreen({super.key});
 
   static const String _otherKey = '__other_custom_city__';
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiBorder = Color(0xFFDCE4EE);
 
   void _showAddAlertSheet(BuildContext parentContext, bool isAr) {
     String selectedFrom = 'الرياض';
@@ -132,19 +138,19 @@ class MyAlertsScreen extends StatelessWidget {
                               ? 'اكتب مدينة أو منطقة الانطلاق (مثال: ينبع)'
                               : 'Enter custom departure city or hub (e.g. Yanbu)',
                           filled: true,
-                          fillColor: Colors.white,
+                          fillColor: _saudiCanvasLight,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
-                            vertical: 12,
+                            vertical: 14,
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: AppColors.slateBorder),
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: const BorderSide(color: _saudiBorder),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             borderSide: const BorderSide(
-                              color: AppColors.navy,
+                              color: _saudiNavy,
                               width: 1.5,
                             ),
                           ),
@@ -202,19 +208,19 @@ class MyAlertsScreen extends StatelessWidget {
                               ? 'اكتب مدينة أو منطقة الوصول (مثال: مطار الملك خالد الدولي)'
                               : 'Enter custom destination city or hub (e.g. King Khalid Airport)',
                           filled: true,
-                          fillColor: Colors.white,
+                          fillColor: _saudiCanvasLight,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
-                            vertical: 12,
+                            vertical: 14,
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: AppColors.slateBorder),
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: const BorderSide(color: _saudiBorder),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             borderSide: const BorderSide(
-                              color: AppColors.navy,
+                              color: _saudiNavy,
                               width: 1.5,
                             ),
                           ),
@@ -387,27 +393,47 @@ class MyAlertsScreen extends StatelessWidget {
     final alerts = alertsProvider.alerts;
     final isAr = context.isArabic;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+          child: Divider(height: 1, color: _saudiBorder),
         ),
         title: Text(
           isAr ? 'تنبيهاتي' : 'My Alerts',
-          style: AppTypography.title(),
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _saudiNavy,
+          ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
         ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: _saudiBorder),
+              ),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: _saudiNavy,
+                size: 17,
+              ),
+            ),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-          onPressed: () => Navigator.of(context).pop(),
         ),
       ),
       body: SafeArea(
@@ -453,11 +479,11 @@ class MyAlertsScreen extends StatelessWidget {
                                   margin: const EdgeInsets.only(
                                     bottom: AppDimens.space12,
                                   ),
-                                  padding: const EdgeInsets.all(AppDimens.space16),
+                                  padding: const EdgeInsets.all(18),
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: AppColors.slateBorder),
+                                    color: surfaceBg,
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: _saudiBorder),
                                   ),
                                   child: Column(
                                     children: [
@@ -660,8 +686,8 @@ class MyAlertsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(AppDimens.space24),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.slateBorder),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: _saudiBorder),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

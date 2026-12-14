@@ -274,7 +274,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        // Switch to Tab 5: حسابي -> verify custom avatar is rendered
+        // Switch to Tab 5: حسابي -> verify custom avatar is rendered and Notifications are completely removed from Account
         await tester.tap(find.text('حسابي'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -282,6 +282,12 @@ void main() {
           find.byKey(const ValueKey('account_tab_avatar_btn')),
           findsOneWidget,
         );
+        expect(
+          find.byKey(const ValueKey('account_notifications_tile')),
+          findsNothing,
+        );
+        expect(find.text('الإشعارات'), findsNothing);
+        expect(find.text('مركز الإشعارات'), findsNothing);
 
         worksite.dispose();
         rides.dispose();

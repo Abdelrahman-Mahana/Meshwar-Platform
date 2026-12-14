@@ -26,6 +26,13 @@ class VehicleRegistrationScreen extends StatefulWidget {
 }
 
 class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiBorder = Color(0xFFDCE4EE);
+
   static const String _otherModelKey = 'other_model';
   static const String _otherColorKey = 'other_color';
 
@@ -273,22 +280,47 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
     final bool isPendingReview = idStatus == IdVerificationStatus.underReview;
     final bool isRejected = idStatus == IdVerificationStatus.rejected;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: _saudiBorder),
+        ),
         title: Text(
           isAr ? 'بيانات سيارتي ورخص القيادة' : 'Vehicle & Driver Licenses',
-          style: AppTypography.title(),
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _saudiNavy,
+          ).copyWith(fontSize: 18, fontWeight: FontWeight.w800),
         ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: _saudiBorder),
+              ),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: _saudiNavy,
+                size: 17,
+              ),
+            ),
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
-          onPressed: () => Navigator.of(context).maybePop(),
         ),
       ),
       body: SafeArea(
@@ -304,16 +336,16 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                   children: [
                     // Vehicle Approval Card (strictly gated on Admin KYC approval)
                     Container(
-                      padding: const EdgeInsets.all(AppDimens.space16),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: isVehicleApproved
                               ? AppColors.teal.withValues(alpha: 0.35)
                               : isRejected
                                   ? AppColors.danger.withValues(alpha: 0.35)
-                                  : AppColors.slateBorder,
+                                  : _saudiBorder,
                         ),
                       ),
                       child: Row(
@@ -462,11 +494,11 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     const SizedBox(height: AppDimens.space12),
 
                     Container(
-                      padding: const EdgeInsets.all(AppDimens.space16),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                        border: Border.all(color: AppColors.slateBorder),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: _saudiBorder),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -592,11 +624,11 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     ),
                     const SizedBox(height: AppDimens.space8),
                     Container(
-                      padding: const EdgeInsets.all(AppDimens.space16),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                        border: Border.all(color: AppColors.navy, width: 1.4),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: _saudiNavy, width: 1.4),
                       ),
                       child: Column(
                         children: [
@@ -688,10 +720,10 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                     const SizedBox(height: AppDimens.space12),
 
                     Material(
-                      color: Colors.white,
+                      color: surfaceBg,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                        side: const BorderSide(color: AppColors.slateBorder),
+                        borderRadius: BorderRadius.circular(20),
+                        side: const BorderSide(color: _saudiBorder),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: Padding(
@@ -880,19 +912,19 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
             hintText: hint,
             hintStyle: AppTypography.bodySecondary(),
             filled: true,
-            fillColor: AppColors.slateBg,
+            fillColor: _saudiCanvasLight,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppDimens.radiusField),
-              borderSide: const BorderSide(color: AppColors.slateBorder),
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: _saudiBorder),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppDimens.radiusField),
-              borderSide: const BorderSide(color: AppColors.slateBorder),
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: _saudiBorder),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppDimens.radiusField),
+              borderRadius: BorderRadius.circular(16),
               borderSide: const BorderSide(
-                color: AppColors.navy,
+                color: _saudiNavy,
                 width: AppDimens.borderWidthFocused,
               ),
             ),
@@ -911,16 +943,16 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+      borderRadius: BorderRadius.circular(20),
       child: Container(
-        padding: const EdgeInsets.all(AppDimens.space16),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isApproved
                 ? AppColors.teal.withValues(alpha: 0.35)
-                : AppColors.slateBorder,
+                : _saudiBorder,
           ),
         ),
         child: Row(

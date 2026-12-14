@@ -28,6 +28,13 @@ class IdVerificationScreen extends StatefulWidget {
 }
 
 class _IdVerificationScreenState extends State<IdVerificationScreen> {
+  static const Color _saudiCanvasLight = Color(0xFFF4F7FB);
+  static const Color _saudiCanvasDark = Color(0xFF0A1626);
+  static const Color _saudiSurfaceLight = Color(0xFFFFFFFF);
+  static const Color _saudiSurfaceDark = Color(0xFF13263E);
+  static const Color _saudiNavy = Color(0xFF0A2240);
+  static const Color _saudiBorder = Color(0xFFDCE4EE);
+
   late final TextEditingController _idController;
   final TextEditingController _frontUrlFallbackController =
       TextEditingController();
@@ -427,31 +434,52 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
               : 'Previous photos were unclear. Please upload sharp photos without glare.');
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _saudiCanvasDark : _saudiCanvasLight;
+    final surfaceBg = isDark ? _saudiSurfaceDark : _saudiSurfaceLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.slateBorder),
+          child: Divider(height: 1, color: _saudiBorder),
         ),
         title: Text(
           isAr
               ? 'توثيق الهوية الوطنية / الإقامة'
               : 'National ID / Iqama Verification',
-          style: AppTypography.title().copyWith(fontSize: 17),
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _saudiNavy,
+          ).copyWith(fontSize: 17.5, fontWeight: FontWeight.w800),
         ),
         leading: widget.isOnboarding
             ? null
-            : IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: AppColors.navy,
-                  size: 20,
+            : Padding(
+                padding: const EdgeInsetsDirectional.only(start: 10),
+                child: IconButton(
+                  constraints:
+                      const BoxConstraints(minWidth: 44, minHeight: 44),
+                  icon: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: canvasBg,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: _saudiBorder),
+                    ),
+                    child: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: _saudiNavy,
+                      size: 17,
+                    ),
+                  ),
+                  onPressed: () => Navigator.of(context).maybePop(),
                 ),
-                onPressed: () => Navigator.of(context).maybePop(),
               ),
       ),
       body: SafeArea(
@@ -468,11 +496,10 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(AppDimens.space16),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
                         color: statusCardBg,
-                        borderRadius:
-                            BorderRadius.circular(AppDimens.radiusCard),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: statusCardBorder,
                           width: AppDimens.borderWidth,
@@ -519,13 +546,12 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
 
                     // National ID Input Section Card
                     Container(
-                      padding: const EdgeInsets.all(AppDimens.space16),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius:
-                            BorderRadius.circular(AppDimens.radiusCard),
+                        color: surfaceBg,
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: AppColors.slateBorder,
+                          color: _saudiBorder,
                           width: AppDimens.borderWidth,
                         ),
                       ),
@@ -569,29 +595,23 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
                                 ),
                                 errorText: _idError,
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppDimens.radiusField,
-                                  ),
+                                  borderRadius: BorderRadius.circular(16),
                                   borderSide: const BorderSide(
-                                    color: AppColors.slateBorder,
+                                    color: _saudiBorder,
                                     width: AppDimens.borderWidth,
                                   ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppDimens.radiusField,
-                                  ),
+                                  borderRadius: BorderRadius.circular(16),
                                   borderSide: const BorderSide(
-                                    color: AppColors.slateBorder,
+                                    color: _saudiBorder,
                                     width: AppDimens.borderWidth,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppDimens.radiusField,
-                                  ),
+                                  borderRadius: BorderRadius.circular(16),
                                   borderSide: const BorderSide(
-                                    color: AppColors.navy,
+                                    color: _saudiNavy,
                                     width: AppDimens.borderWidthFocused,
                                   ),
                                 ),
@@ -942,14 +962,14 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
     required bool isArabic,
   }) {
     return Container(
-      padding: const EdgeInsets.all(AppDimens.space12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: hasPhoto
               ? AppColors.teal.withValues(alpha: 0.4)
-              : AppColors.slateBorder,
+              : _saudiBorder,
           width: AppDimens.borderWidth,
         ),
       ),

@@ -25,6 +25,39 @@ import '../../data/services/google_maps_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/settings_provider.dart';
 
+const Color _kSafetySaudiCanvasLight = Color(0xFFF4F7FB);
+const Color _kSafetySaudiCanvasDark = Color(0xFF0A1626);
+const Color _kSafetySaudiSurfaceLight = Color(0xFFFFFFFF);
+const Color _kSafetySaudiSurfaceDark = Color(0xFF13263E);
+const Color _kSafetySaudiNavy = Color(0xFF0A2240);
+const Color _kSafetySaudiBorder = Color(0xFFDCE4EE);
+
+Widget _buildSafetyBackButton(BuildContext context, {String? tooltip}) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return Padding(
+    padding: const EdgeInsetsDirectional.only(start: 10),
+    child: IconButton(
+      tooltip: tooltip,
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      icon: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: isDark ? _kSafetySaudiCanvasDark : _kSafetySaudiCanvasLight,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _kSafetySaudiBorder),
+        ),
+        child: Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: isDark ? Colors.white : _kSafetySaudiNavy,
+          size: 17,
+        ),
+      ),
+      onPressed: () => Navigator.of(context).pop(),
+    ),
+  );
+}
+
 String _buildSafetyGoogleMapsDirectionsUrl(String fromCity, String toCity) {
   final origin = '${fromCity.trim().isNotEmpty ? fromCity.trim() : 'الرياض'}, Saudi Arabia';
   final dest = '${toCity.trim().isNotEmpty ? toCity.trim() : 'الدمام'}, Saudi Arabia';
@@ -141,22 +174,27 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
     final isAr = settings?.isArabic ?? context.isArabic;
     final activeRide = widget.ride ?? MockData.initialRides.first;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kSafetySaudiCanvasDark : _kSafetySaudiCanvasLight;
+    final surfaceBg = isDark ? _kSafetySaudiSurfaceDark : _kSafetySaudiSurfaceLight;
+
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: _kSafetySaudiBorder),
         ),
+        leading: _buildSafetyBackButton(context),
         title: Text(
           isAr ? 'رحلتك الآن' : 'Live Trip',
-          style: AppTypography.title(),
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _kSafetySaudiNavy,
+          ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
         ),
         actions: [
           IconButton(
@@ -217,9 +255,9 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                   // Live Embedded Google Map inside Safety Live Tracking
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                      border: Border.all(color: AppColors.slateBorder),
+                      color: surfaceBg,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _kSafetySaudiBorder),
                     ),
                     padding: const EdgeInsets.all(6),
                     child: MashwarEmbeddedGoogleMap(
@@ -230,7 +268,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                       vehicleMode: MashwarMapVehicleMode.trip,
                       showTraffic: true,
                       height: 270,
-                      borderRadius: 12,
+                      borderRadius: 16,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -307,11 +345,11 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
 
                   // ETA & Driver Info Card
                   Container(
-                    padding: const EdgeInsets.all(AppDimens.space16),
+                    padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                      border: Border.all(color: AppColors.slateBorder),
+                      color: surfaceBg,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _kSafetySaudiBorder),
                     ),
                     child: Column(
                       children: [
@@ -424,11 +462,11 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
 
                   // Calm Executive Safety Operations Support Card
                   Container(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                      border: Border.all(color: AppColors.slateBorder),
+                      color: surfaceBg,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _kSafetySaudiBorder),
                     ),
                     child: Row(
                       children: [
@@ -1519,7 +1557,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     if (_isSent) {
       final ticketLabel = _ticketId ?? '#${DateTime.now().millisecondsSinceEpoch % 100000}';
       return Scaffold(
-        backgroundColor: AppColors.slateBg,
+        backgroundColor: _kSafetySaudiCanvasLight,
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
@@ -1529,8 +1567,8 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                 padding: const EdgeInsets.all(AppDimens.space24),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                  border: Border.all(color: AppColors.slateBorder),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: _kSafetySaudiBorder),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1937,23 +1975,29 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     final settings = Provider.of<SettingsProvider?>(context);
     final isAr = settings?.isArabic ?? context.isArabic;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: AppColors.slateBg,
+      backgroundColor:
+          isDark ? _kSafetySaudiCanvasDark : _kSafetySaudiCanvasLight,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor:
+            isDark ? _kSafetySaudiSurfaceDark : _kSafetySaudiSurfaceLight,
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: _kSafetySaudiBorder),
+        ),
+        leading: _buildSafetyBackButton(
+          context,
           tooltip: isAr ? 'رجوع' : 'Back',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           isAr ? 'جهات الطوارئ' : 'Emergency Contacts',
-          style: AppTypography.title(),
+          style: AppTypography.title(
+            color: isDark ? Colors.white : _kSafetySaudiNavy,
+          ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
         ),
       ),
       body: SafeArea(
