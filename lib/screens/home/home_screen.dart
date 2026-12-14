@@ -89,15 +89,16 @@ class _HomeScreenState extends State<HomeScreen> {
   BoardProvider? _fallbackBoardProvider;
   ParcelsProvider? _fallbackParcelsProvider;
 
-  // Visual design tokens — crisp contrast, restrained surfaces, single amber CTA
-  static const Color _heroTopBg = Color(0xFF071A26);
-  static const Color _heroBottomBg = Color(0xFF0C2536);
-  static const Color _heroGlassBg = Color(0xFF142C3A);
+  // Visual design tokens — MASHWAR Saudi Design System (#F4F7FB, #0A2240, #F5A524, #DCE4EE)
+  static const Color _lightCanvas = Color(0xFFF4F7FB);
+  static const Color _heroTopBg = Color(0xFF0A2240);
+  static const Color _heroBottomBg = Color(0xFF102D52);
+  static const Color _heroGlassBg = Color(0xFF153459);
 
-  static const Color _inkDark = Color(0xFF071A26);
+  static const Color _inkDark = Color(0xFF0A2240);
   static const Color _mutedSlate = Color(0xFF64748B);
-  static const Color _cardBorder = Color(0xFFE6EDF2);
-  static const Color _subtleSurface = Color(0xFFF8FAFC);
+  static const Color _cardBorder = Color(0xFFDCE4EE);
+  static const Color _subtleSurface = Color(0xFFF4F7FB);
 
   static const Color _tealAccent = Color(0xFF0D9488);
   static const Color _tealDeepText = Color(0xFF0F766E);
@@ -106,9 +107,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static const Color _saudiEmerald = Color(0xFF006C35);
   static const Color _saudiEmeraldSoft = Color(0xFFE6F4EC);
-  static const Color _amberPrimary = Color(0xFFF5A623);
-  static const Color _amberTop = Color(0xFFF8B334);
-  static const Color _amberIcon = Color(0xFFD9820B);
+  static const Color _amberPrimary = Color(0xFFF5A524);
+  static const Color _amberTop = Color(0xFFF7B928);
+  static const Color _amberIcon = Color(0xFFD98A0F);
 
   MashwarMapVehicleMode get _activeHomeVehicleMode {
     switch (_selectedHeroMode) {
@@ -569,7 +570,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppTheme.gulfPearl,
+      backgroundColor: _lightCanvas,
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 840;
@@ -999,16 +1000,22 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    isAr
-                                        ? 'رؤية 2030 · مشوار السعودية'
-                                        : 'Vision 2030 · MASHWAR Saudi Arabia',
-                                    style: AppTypography.label(
-                                      color: Colors.white,
-                                    ).copyWith(
-                                      fontSize: isUltraCompact ? 9.5 : 10.5,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: isAr ? 0 : 0.4,
+                                  Flexible(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        isAr
+                                            ? 'رؤية 2030 · مشوار السعودية'
+                                            : 'Vision 2030 · MASHWAR Saudi Arabia',
+                                        maxLines: 1,
+                                        style: AppTypography.label(
+                                          color: Colors.white,
+                                        ).copyWith(
+                                          fontSize: isUltraCompact ? 9.5 : 10.5,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: isAr ? 0 : 0.4,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -1144,7 +1151,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _cardBorder),
         boxShadow: [
           BoxShadow(
@@ -1215,15 +1222,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ? const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF0F8E82), Color(0xFF0B6D65)],
+                    colors: [Color(0xFF0A2240), Color(0xFF133259)],
                   )
                 : null,
             color: selected ? null : Colors.transparent,
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(15),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: _tealAccent.withValues(alpha: 0.28),
+                      color: _inkDark.withValues(alpha: 0.22),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),
@@ -1236,19 +1243,21 @@ class _HomeScreenState extends State<HomeScreen> {
               Icon(
                 icon,
                 size: isUltraCompact ? 16 : 18,
-                color: selected ? Colors.white : _mutedSlate,
+                color: selected ? _amberPrimary : _mutedSlate,
               ),
               const SizedBox(width: 7),
               Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(
-                    color: selected ? Colors.white : _inkDark,
-                  ).copyWith(
-                    fontSize: isUltraCompact ? 12.5 : 14,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: AppTypography.body(
+                      color: selected ? Colors.white : _inkDark,
+                    ).copyWith(
+                      fontSize: isUltraCompact ? 12.5 : 14,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -1385,17 +1394,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 5),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 124),
-                    child: Text(
-                      hasChosenLocation
-                          ? context.trCity(_userSelectedLocation!)
-                          : (isAr ? 'حدد موقعك' : 'Set location'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(
-                        color: hasChosenLocation ? _tealDeepText : _inkDark,
-                      ).copyWith(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        hasChosenLocation
+                            ? context.trCity(_userSelectedLocation!)
+                            : (isAr ? 'حدد موقعك' : 'Set location'),
+                        maxLines: 1,
+                        style: AppTypography.label(
+                          color: hasChosenLocation ? _tealDeepText : _inkDark,
+                        ).copyWith(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -1550,16 +1561,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 vertical: isUltraCompact ? 11 : 14,
               ),
               decoration: BoxDecoration(
-                color: showSelected ? _tealSoftBg : Colors.white,
-                borderRadius: BorderRadius.circular(18),
+                color: showSelected ? const Color(0xFFF0F5FB) : Colors.white,
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: showSelected ? _tealAccent : _cardBorder,
+                  color: showSelected ? _inkDark : _cardBorder,
                   width: showSelected ? 1.7 : 1.0,
                 ),
                 boxShadow: showSelected
                     ? [
                         BoxShadow(
-                          color: _tealAccent.withValues(alpha: 0.16),
+                          color: _inkDark.withValues(alpha: 0.14),
                           blurRadius: 14,
                           offset: const Offset(0, 5),
                         ),
@@ -1576,50 +1587,58 @@ class _HomeScreenState extends State<HomeScreen> {
                     height: isUltraCompact ? 38 : (isWide ? 44 : 42),
                     decoration: BoxDecoration(
                       color: showSelected
-                          ? _tealAccent.withValues(alpha: 0.14)
-                          : const Color(0xFFF3F6F9),
+                          ? _inkDark
+                          : _subtleSurface,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       showSelected ? mode.selectedIcon : mode.icon,
                       size: isUltraCompact ? 20 : (isWide ? 24 : 22),
-                      color: mode.enabled ? mode.iconColor : _mutedSlate,
+                      color: mode.enabled
+                          ? (showSelected ? _amberPrimary : mode.iconColor)
+                          : _mutedSlate,
                     ),
                   ),
                   SizedBox(height: isUltraCompact ? 7 : 9),
-                  Text(
-                    mode.title,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.body(color: _inkDark).copyWith(
-                      fontSize: isUltraCompact ? 11.5 : (isWide ? 14 : 13),
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      mode.title,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      style: AppTypography.body(color: _inkDark).copyWith(
+                        fontSize: isUltraCompact ? 11.5 : (isWide ? 14 : 13),
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
                   if (!mode.enabled)
-                    Text(
-                      isAr ? 'متوقف مؤقتاً' : 'Paused',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(color: AppColors.warning)
-                          .copyWith(fontSize: 9.5, fontWeight: FontWeight.w700),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        isAr ? 'متوقف مؤقتاً' : 'Paused',
+                        maxLines: 1,
+                        style: AppTypography.label(color: AppColors.warning)
+                            .copyWith(fontSize: 9.5, fontWeight: FontWeight.w700),
+                      ),
                     )
                   else
-                    Text(
-                      mode.subtitle,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(
-                        color: showSelected ? _tealDeepText : _mutedSlate,
-                      ).copyWith(
-                        fontSize: isUltraCompact ? 10 : 11,
-                        fontWeight:
-                            showSelected ? FontWeight.w600 : FontWeight.w500,
-                        height: 1.2,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        mode.subtitle,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        style: AppTypography.label(
+                          color: showSelected ? _inkDark : _mutedSlate,
+                        ).copyWith(
+                          fontSize: isUltraCompact ? 10 : 11,
+                          fontWeight:
+                              showSelected ? FontWeight.w700 : FontWeight.w500,
+                          height: 1.2,
+                        ),
                       ),
                     ),
                 ],
@@ -1703,13 +1722,15 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                ctaLabel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.button(color: _inkDark).copyWith(
-                  fontSize: isUltraCompact ? 14.5 : 15.5,
-                  fontWeight: FontWeight.w800,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  ctaLabel,
+                  maxLines: 1,
+                  style: AppTypography.button(color: _inkDark).copyWith(
+                    fontSize: isUltraCompact ? 14.5 : 15.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),
@@ -1722,7 +1743,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: EdgeInsets.all(isUltraCompact ? 12 : (isWide ? 18 : 15)),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _cardBorder),
         boxShadow: _softCardShadow,
       ),
@@ -3504,7 +3525,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   buildItem(highlights[i]),
                   if (i < highlights.length - 1) ...[
                     const SizedBox(height: 12),
-                    const Divider(height: 1, color: Color(0xFFEEF2F6)),
+                    const Divider(height: 1, color: _cardBorder),
                     const SizedBox(height: 12),
                   ],
                 ],
