@@ -180,7 +180,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
           isAr
               ? 'عند تفعيل التجميد، يوقف مشوار تحويل أي مبلغ من الضمان فوراً لحين مراجعة سجل الدردشة، صورة الفاتورة، وإحداثيات GPS لكلا الطرفين خلال 2 ساعة.'
               : 'Freezing immediately pauses all Escrow transfers while MASHWAR Trust & Safety audits chat logs, receipt photos, and GPS trail within 2 hours.',
-          style: AppTypography.bodySecondary(),
+          style: AppTypography.bodySecondary(color: context.mwText),
         ),
         actions: [
           TextButton(
@@ -419,7 +419,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                         isAr
                             ? 'لا يحتفظ مشوار بأموال المستخدمين في محافظ مسبقة الدفع أو حسابات ضمان مالي. تتم التسوية مباشرة بين الطرفين نقداً عند الاستلام (COD) أو بتحويل بنكي مباشر موثّق بإيصال الفاتورة وكود التسليم OTP.'
                             : 'MASHWAR does not hold customer funds in prepaid wallets or escrow custody. Settlement happens directly between parties via Cash on Delivery (COD) or direct bank transfer backed by receipt proof and server-verified handover OTP.',
-                        style: AppTypography.bodySecondary(),
+                        style: AppTypography.bodySecondary(color: context.mwText),
                       ),
                       if (ad != null) ...[
                         const Divider(height: 24, color: AppColors.slateBorder),

@@ -209,7 +209,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                     Expanded(
                       child: Text(
                         isAr ? 'تم نشر الطلب' : 'Your request is live',
-                        style: AppTypography.largeTitle(),
+                        style: AppTypography.largeTitle(color: context.mwText),
                       ),
                     ),
                   ],
@@ -1032,7 +1032,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                     isAr
                         ? 'بتأكيد الاستلام ستُغلق عملية التوريد باستخدام رمز التسليم المعتمد ($handoverCode) ويُخطر المزود فوراً.'
                         : 'Confirming receipt completes this supply request using your verified handover code ($handoverCode) and notifies the provider.',
-                    style: AppTypography.bodySecondary(),
+                    style: AppTypography.bodySecondary(color: context.mwText),
                   ),
                   if (modalErr != null) ...[
                     const SizedBox(height: 10),

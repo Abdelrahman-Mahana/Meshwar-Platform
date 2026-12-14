@@ -199,7 +199,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                               widget.route,
                               isArabic: isAr,
                             ),
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                           ),
                           const SizedBox(height: 16),
 
@@ -378,7 +378,7 @@ class _RateTripScreenState extends State<RateTripScreen> {
                         hintText: isAr
                             ? 'أضف ملاحظات أو تعليق للكابتن...'
                             : 'Add notes or comments for driver...',
-                        hintStyle: AppTypography.bodySecondary(),
+                        hintStyle: AppTypography.bodySecondary(color: context.mwText),
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(

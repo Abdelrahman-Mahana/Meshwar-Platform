@@ -674,7 +674,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                     Text(
                       isAr ? '$formattedEarnings ر.س' : '$formattedEarnings SAR',
                       key: const ValueKey('driver_analytics_earnings_value'),
-                      style: AppTypography.largeTitle(),
+                      style: AppTypography.largeTitle(color: context.mwText),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -1059,7 +1059,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                       ? 'لا توجد رحلات قادمة حالياً. انشر رحلتك الجديدة أدناه.'
                                       : 'No upcoming driver trips. Post a new ride below.',
                                   textAlign: TextAlign.center,
-                                  style: AppTypography.bodySecondary(),
+                                  style: AppTypography.bodySecondary(color: context.mwText),
                                 ),
                               )
                             : ListView.separated(
@@ -1151,7 +1151,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen> {
                                   isAr
                                       ? 'لا توجد رحلات سابقة مسجلة'
                                       : 'No past trips recorded yet',
-                                  style: AppTypography.bodySecondary(),
+                                  style: AppTypography.bodySecondary(color: context.mwText),
                                 ),
                               )
                             : ListView.separated(
@@ -2218,7 +2218,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: AppTypography.bodySecondary()),
+          Text(label, style: AppTypography.bodySecondary(color: context.mwText)),
           Flexible(
             child: Text(
               value,
@@ -2344,7 +2344,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                   isAr
                                       ? 'لا توجد طلبات حجز معلقة حالياً'
                                       : 'No pending booking requests',
-                                  style: AppTypography.bodySecondary(),
+                                  style: AppTypography.bodySecondary(color: context.mwText),
                                 ),
                               )
                             : ListView(
@@ -2367,7 +2367,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                           isAr
                                               ? 'لا توجد طلبات حجز معلقة حالياً'
                                               : 'No pending booking requests',
-                                          style: AppTypography.bodySecondary(),
+                                          style: AppTypography.bodySecondary(color: context.mwText),
                                         ),
                                       ),
                                     ),
@@ -2447,7 +2447,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                           const SizedBox(height: 8),
                                           Text(
                                             '${bidiIsolate(r['seats'])} ${isAr ? "مقعد" : "seat"} · ${isAr ? "الموعد" : "Departure"}: ${bidiIsolate(r['timeLeft'])}',
-                                            style: AppTypography.bodySecondary(),
+                                            style: AppTypography.bodySecondary(color: context.mwText),
                                           ),
                                           const SizedBox(height: 12),
                                           Row(
@@ -2645,7 +2645,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                   isAr
                                       ? 'لا توجد طلبات طرود معلقة حالياً'
                                       : 'No pending parcel requests',
-                                  style: AppTypography.bodySecondary(),
+                                  style: AppTypography.bodySecondary(color: context.mwText),
                                 ),
                               )
                             : ListView(
@@ -2668,7 +2668,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                           isAr
                                               ? 'لا توجد طلبات طرود معلقة حالياً'
                                               : 'No pending parcel requests',
-                                          style: AppTypography.bodySecondary(),
+                                          style: AppTypography.bodySecondary(color: context.mwText),
                                         ),
                                       ),
                                     ),
@@ -2740,7 +2740,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
                                             Text(
                                               p['desc'] as String,
                                               style:
-                                                  AppTypography.bodySecondary(),
+                                                  AppTypography.bodySecondary(color: context.mwText),
                                             ),
                                             const SizedBox(height: 10),
                                             _RouteCompatibilityChipsWrap(
@@ -3504,7 +3504,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.slateBorder),
       ),
-      child: Text(message, style: AppTypography.bodySecondary()),
+      child: Text(message, style: AppTypography.bodySecondary(color: context.mwText)),
     );
   }
 
@@ -3557,7 +3557,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                       isAr
                           ? 'تسليم إلى ${p.receiverName}'
                           : 'Deliver to ${p.receiverName}',
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                   ],
                 ),
@@ -3983,7 +3983,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
                                         : '$onBoardPassengers passengers on board · ${parcels.length} parcels',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.bodySecondary(),
+                                    style: AppTypography.bodySecondary(color: context.mwText),
                                   ),
                                 ],
                               ),
@@ -4046,7 +4046,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
                               isAr
                                   ? 'لا توجد طرود للتسليم في هذه الرحلة'
                                   : 'No parcels to deliver on this trip',
-                              style: AppTypography.bodySecondary(),
+                              style: AppTypography.bodySecondary(color: context.mwText),
                             ),
                           )
                         else
@@ -4136,7 +4136,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
                       : (isAr
                           ? 'اطلب الرمز عند الالتقاء'
                           : 'Verify recipient OTP code'),
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
               ],
             ),

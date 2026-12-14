@@ -451,14 +451,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
                               Text(
                                 isAr ? 'ما اسمك؟' : "What's your name?",
-                                style: AppTypography.largeTitle(),
+                                style: AppTypography.largeTitle(color: context.mwText),
                               ),
                               const SizedBox(height: 6),
                               Text(
                                 isAr
                                     ? 'أدخل بياناتك كما تظهر في الهوية الوطنية أو الإقامة لتسهيل طلب الخدمات والمشاوير وتوثيق الضمان بين الطرفين.'
                                     : 'Enter your name as shown on your National ID or Iqama so service providers and requesters can verify you safely.',
-                                style: AppTypography.bodySecondary(),
+                                style: AppTypography.bodySecondary(color: context.mwText),
                               ),
 
                               if (_submitError != null) ...[

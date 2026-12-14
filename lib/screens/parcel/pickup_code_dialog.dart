@@ -118,7 +118,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                               ? 'سيُفتح كود الاستلام ورمز QR تلقائياً بمجرد قبول المسافر لطلب الشحن.'
                               : 'Pickup OTP and QR handover controls unlock automatically once the carrier accepts this parcel request.'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 24),
                     MashwarButton(
@@ -183,7 +183,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                           ? 'اطلب الكود المكون من 4 أرقام من المرسل عند استلام الطرد وأدخله في شاشة تتبع الطرد لتأكيد الاستلام.'
                           : 'Ask the sender for their 4-digit Pickup OTP at handover and enter it on the Parcel Tracking screen to verify.',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 24),
                     MashwarButton(
@@ -247,7 +247,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                               ? 'اعرض رمز QR أو أعطِ الكود للمسافر عند تسليمه الطرد ليدخله في تطبيقه'
                               : 'Show this QR code or share the 4-digit OTP with the carrier at pickup so they can verify handover',
                           textAlign: TextAlign.center,
-                          style: AppTypography.bodySecondary(),
+                          style: AppTypography.bodySecondary(color: context.mwText),
                         ),
                         const SizedBox(height: 16),
 
@@ -430,7 +430,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
               const SizedBox(height: 16),
               Text(
                 isAr ? 'تم استلام الطرد' : 'Parcel Received',
-                style: AppTypography.largeTitle(),
+                style: AppTypography.largeTitle(color: context.mwText),
               ),
               const SizedBox(height: 8),
               Text(
@@ -438,7 +438,7 @@ class _PickupCodeDialogState extends State<PickupCodeDialog> {
                     ? 'الكابتن استلم الطرد وبدأ رحلته للوجهة المحددة.'
                     : 'Captain received the package and began traveling to the destination.',
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const Spacer(flex: 4),
               MashwarButton(

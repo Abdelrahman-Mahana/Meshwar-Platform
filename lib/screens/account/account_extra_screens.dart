@@ -205,7 +205,7 @@ class UserProfileScreen extends StatelessWidget {
                                 : (isAr ? 'عضو مشوار' : 'MASHWAR Member'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.largeTitle(),
+                            style: AppTypography.largeTitle(color: context.mwText),
                           ),
                         ),
                         if (isIdVerified ||
@@ -223,7 +223,7 @@ class UserProfileScreen extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySecondary(),
+                        style: AppTypography.bodySecondary(color: context.mwText),
                       ),
                     ],
                     if (user.email != null && user.email!.isNotEmpty) ...[
@@ -413,7 +413,7 @@ class UserProfileScreen extends StatelessWidget {
                                     isAr
                                         ? 'توثيق الهوية الوطنية / الإقامة والمزود'
                                         : 'National ID & Provider Verification',
-                                    style: AppTypography.rowTitle(),
+                                    style: AppTypography.rowTitle(color: context.mwText),
                                   ),
                                   Text(
                                     prov != null
@@ -450,7 +450,7 @@ class UserProfileScreen extends StatelessWidget {
                               isAr ? 'المواقع المحفوظة' : 'Saved Worksites',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.rowTitle(),
+                              style: AppTypography.rowTitle(color: context.mwText),
                             ),
                           ),
                           const SizedBox(width: 8),

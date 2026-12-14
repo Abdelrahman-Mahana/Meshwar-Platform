@@ -697,7 +697,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                         ? 'جرّب توسيع الفلاتر أو إنشاء تنبيه للمسار المطلوب'
                         : 'Try clearing filters or setting a route alert'),
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const SizedBox(height: AppDimens.space24),
               MashwarButton(

@@ -125,7 +125,7 @@ class _CancellationSheetState extends State<CancellationSheet> {
                     ? 'تم إشعار السائق بإلغاء مقعدك وإتاحته للمسافرين الآخرين'
                     : 'We notified the driver and released your seat',
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const SizedBox(height: 24),
               MashwarButton(
@@ -180,7 +180,7 @@ class _CancellationSheetState extends State<CancellationSheet> {
                   isAr
                       ? 'الإلغاء مجاني طالما تم قبل الرحلة بوقت كافٍ'
                       : 'Free cancellation when done ahead of time',
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
                 const SizedBox(height: AppDimens.space16),
               ],

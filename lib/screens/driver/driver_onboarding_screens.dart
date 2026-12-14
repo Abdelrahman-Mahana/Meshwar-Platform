@@ -106,7 +106,7 @@ class DriverOnboardingScreen extends StatelessWidget {
                                   ? 'اربح من طريقك ومقاعدك وخدماتك اليومية'
                                   : 'Earn from routes, errands & empty seats',
                               textAlign: TextAlign.center,
-                              style: AppTypography.largeTitle(),
+                              style: AppTypography.largeTitle(color: context.mwText),
                             ),
                             const SizedBox(height: 8),
                             Text(
@@ -114,7 +114,7 @@ class DriverOnboardingScreen extends StatelessWidget {
                                   ? 'نفّذ طلبات الشراء بالفاتورة، توريد مواقع العمل، توصيل الطرود أو شارك مقاعدك بتسوية مباشرة وموثّقة بـ OTP.'
                                   : 'Fulfill shopping errands, worksite supplies, daily commutes or empty seats with direct OTP-verified settlement.',
                               textAlign: TextAlign.center,
-                              style: AppTypography.bodySecondary(),
+                              style: AppTypography.bodySecondary(color: context.mwText),
                             ),
                             const SizedBox(height: AppDimens.space20),
 
@@ -1411,13 +1411,13 @@ class DriverStatusScreen extends StatelessWidget {
                           Text(
                             title,
                             textAlign: TextAlign.center,
-                            style: AppTypography.largeTitle(),
+                            style: AppTypography.largeTitle(color: context.mwText),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             subtitle,
                             textAlign: TextAlign.center,
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                           ),
                           if (reason != null) ...[
                             const SizedBox(height: AppDimens.space16),

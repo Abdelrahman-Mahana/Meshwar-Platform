@@ -346,7 +346,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                           : (isAr
                               ? 'اطلب كود التسليم المكون من 4 أرقام من المستلم (${parcel.receiverName}) لتوثيق إتمام التسليم.'
                               : 'Ask the recipient (${parcel.receiverName}) for the 4-digit delivery OTP to complete delivery.'),
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 16),
                     Directionality(
@@ -1750,7 +1750,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                     : (isAr
                         ? 'تعذّر قبول الطرد من هذا المسافر'
                         : 'Traveler could not take parcel'),
-                style: AppTypography.largeTitle(),
+                style: AppTypography.largeTitle(color: context.mwText),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -1765,7 +1765,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                             ? 'يمكنك اختيار مسافر آخر على نفس المسار بضغطة واحدة.'
                             : 'You can pick another traveler heading along the same route.')),
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const Spacer(flex: 4),
               MashwarButton(
@@ -1812,7 +1812,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               const SizedBox(height: 16),
               Text(
                 isAr ? 'انتهى موعد طلب الطرد' : 'Parcel Request Expired',
-                style: AppTypography.largeTitle(),
+                style: AppTypography.largeTitle(color: context.mwText),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -1825,7 +1825,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                         ? 'انتهى موعد هذا الطلب دون تأكيد ناقل. يمكنك إرسال طلب جديد على مسار نشط.'
                         : 'This request expired before carrier confirmation. You can create a new parcel request.'),
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const Spacer(flex: 4),
               MashwarButton(
@@ -1869,7 +1869,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
               const SizedBox(height: 16),
               Text(
                 isAr ? 'تم إلغاء طلب الشحن' : 'Shipping Request Cancelled',
-                style: AppTypography.largeTitle(),
+                style: AppTypography.largeTitle(color: context.mwText),
               ),
               const SizedBox(height: 8),
               Text(
@@ -1881,7 +1881,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                         ? 'ألغيت طلب الشحن بنجاح ولم يتم احتساب أي رسوم.'
                         : 'You cancelled the parcel request with zero charges.'),
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const Spacer(flex: 4),
               MashwarButton(

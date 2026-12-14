@@ -554,7 +554,7 @@ class SettingsScreen extends StatelessWidget {
                     secondary: _buildSwitchIconBox(context, Icons.notifications_active_outlined),
                     title: Text(
                       isAr ? 'تنبيهات الرحلات' : 'Ride Alerts',
-                      style: AppTypography.rowTitle(),
+                      style: AppTypography.rowTitle(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr ? 'إشعارات مواعيد الرحلات وتأكيد الحجز وتذكير السفر' : 'Departure reminders & booking confirmations',
@@ -569,7 +569,7 @@ class SettingsScreen extends StatelessWidget {
                     secondary: _buildSwitchIconBox(context, Icons.inventory_2_outlined),
                     title: Text(
                       isAr ? 'تحديثات الشحن والطرود' : 'Parcel Shipping Updates',
-                      style: AppTypography.rowTitle(),
+                      style: AppTypography.rowTitle(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr ? 'إشعارات كود الاستلام ولحظات حركة الطرد حتى التسليم' : 'Pickup OTP & parcel transit milestones',
@@ -584,7 +584,7 @@ class SettingsScreen extends StatelessWidget {
                     secondary: _buildSwitchIconBox(context, Icons.radar_rounded),
                     title: Text(
                       isAr ? 'عروض اللوحة المجتمعية القريبة' : 'Community Board Near Me',
-                      style: AppTypography.rowTitle(),
+                      style: AppTypography.rowTitle(color: context.mwText),
                     ),
                     subtitle: Text(
                       isAr ? 'تنبيه فوري عند نشر طلب مشوار أو طرد في نطاق 50 كم' : 'Alerts when a request is posted within 50 km',

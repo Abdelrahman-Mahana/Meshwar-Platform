@@ -347,7 +347,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           : (isAr
                               ? 'تسجيل الدخول بالبريد الإلكتروني'
                               : 'Sign In with Email'),
-                      style: AppTypography.largeTitle(),
+                      style: AppTypography.largeTitle(color: context.mwText),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -358,7 +358,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           : (isAr
                               ? 'أدخل بريدك الإلكتروني وكلمة المرور للوصول إلى رحلاتك وطرودك وطلباتك.'
                               : 'Enter your email address and password to access your trips, parcels, and requests.'),
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 16),
 
@@ -959,7 +959,7 @@ class _ForgotPasswordBottomSheetState
                   isAr
                       ? 'أدخل بريدك الإلكتروني وسنرسل لك رابطاً فورياً لإعادة تعيين كلمة المرور.'
                       : 'Enter your email address and we will send you a password reset link.',
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
                 const SizedBox(height: 14),
 

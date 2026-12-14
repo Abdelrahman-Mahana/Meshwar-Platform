@@ -631,7 +631,7 @@ class _BoardScreenState extends State<BoardScreen> {
                                       isAr
                                           ? 'لا توجد إعلانات مطابقة حالياً في هذا القسم'
                                           : 'No matching ads currently in this category',
-                                      style: AppTypography.bodySecondary(),
+                                      style: AppTypography.bodySecondary(color: context.mwText),
                                       textAlign: TextAlign.center,
                                     ),
                                     const SizedBox(height: 16),

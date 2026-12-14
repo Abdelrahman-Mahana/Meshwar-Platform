@@ -81,7 +81,7 @@ Future<void> _confirmAndCallOperationsSupport(
         isAr
             ? 'هل ترغب في الاتصال المباشر بفريق العمليات والطوارئ على الرقم $opsDisplay؟ (في حالات الخطر الفوري اتصل بـ 911).'
             : 'Call MASHWAR 24/7 Safety Operations at $opsDisplay? (For immediate life-threatening emergencies, dial 911).',
-        style: AppTypography.bodySecondary(),
+        style: AppTypography.bodySecondary(color: context.mwText),
       ),
       actions: [
         TextButton(
@@ -336,7 +336,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                                     isAr
                                         ? 'متبقي 45 كم · محدّث الآن'
                                         : '45 km remaining · Updated now',
-                                    style: AppTypography.bodySecondary(),
+                                    style: AppTypography.bodySecondary(color: context.mwText),
                                   ),
                                 ],
                               ),
@@ -375,7 +375,7 @@ class _LiveTripTrackingScreenState extends State<LiveTripTrackingScreen> {
                                   ),
                                   Text(
                                     activeRide.driverCar,
-                                    style: AppTypography.bodySecondary(),
+                                    style: AppTypography.bodySecondary(color: context.mwText),
                                   ),
                                 ],
                               ),
@@ -749,7 +749,7 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
                   ? 'تم نسخ رابط مسار Google Maps ويمكن متابعة موقعك حتى الوصول.'
                   : 'Google Maps route link copied and active until arrival.',
               textAlign: TextAlign.center,
-              style: AppTypography.bodySecondary(),
+              style: AppTypography.bodySecondary(color: context.mwText),
             ),
             const SizedBox(height: 16),
             MashwarButton(
@@ -1164,7 +1164,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
                   ? 'تم إرسال موقعك وبيانات الرحلة. إذا كنت في خطر اتصل بالعمليات الأمنية الموحدة 911 فوراً.'
                   : 'Your live location and trip details were shared. If in danger, call 911.',
               textAlign: TextAlign.center,
-              style: AppTypography.bodySecondary(),
+              style: AppTypography.bodySecondary(color: context.mwText),
             ),
             if (_dialerFallbackNotice != null) ...[
               const SizedBox(height: 12),
@@ -1239,14 +1239,14 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
         children: [
           Text(
             isAr ? 'هل تحتاج مساعدة طارئة؟' : 'Need emergency help?',
-            style: AppTypography.largeTitle(),
+            style: AppTypography.largeTitle(color: context.mwText),
           ),
           const SizedBox(height: 4),
           Text(
             isAr
                 ? 'إذا كنت في خطر مباشر اتصل بالعمليات الأمنية الموحدة 911 فوراً.'
                 : 'If in immediate danger, call Saudi Unified Security Ops 911 first.',
-            style: AppTypography.bodySecondary(),
+            style: AppTypography.bodySecondary(color: context.mwText),
           ),
           if (_dialerFallbackNotice != null) ...[
             const SizedBox(height: 12),
@@ -1529,7 +1529,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                     const SizedBox(height: 16),
                     Text(
                       isAr ? 'وصلنا بلاغك' : 'Report Received',
-                      style: AppTypography.largeTitle(),
+                      style: AppTypography.largeTitle(color: context.mwText),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -1537,7 +1537,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                           ? 'فريق الثقة والأمان يراجع البلاغ $ticketLabel وسيتواصل معك.'
                           : 'Our Trust & Safety team is reviewing Report $ticketLabel.',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 24),
                     MashwarButton(
@@ -2029,7 +2029,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                         ? 'أضف رقم أحد أفراد العائلة أو صديق موثوق ليتم إشعاره فورياً عند تفعيل SOS.'
                                         : 'Add a trusted family member or friend to notify instantly if you trigger SOS.',
                                     textAlign: TextAlign.center,
-                                    style: AppTypography.bodySecondary(),
+                                    style: AppTypography.bodySecondary(color: context.mwText),
                                   ),
                                 ],
                               ),
@@ -2077,7 +2077,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                           const SizedBox(height: 2),
                                           Text(
                                             c['phone']!,
-                                            style: AppTypography.bodySecondary(),
+                                            style: AppTypography.bodySecondary(color: context.mwText),
                                           ),
                                         ],
                                       ),

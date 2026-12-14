@@ -839,7 +839,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               const SizedBox(height: AppDimens.space16),
               Text(
                 isAr ? 'تعذر تحميل الرحلة' : 'Could not load ride',
-                style: AppTypography.largeTitle(),
+                style: AppTypography.largeTitle(color: context.mwText),
               ),
               const SizedBox(height: AppDimens.space8),
               Text(
@@ -847,7 +847,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                     ? 'قد تكون هذه الرحلة محذوفة أو ملغاة'
                     : 'This ride may have been removed or cancelled',
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const Spacer(flex: 4),
               MashwarButton(

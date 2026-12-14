@@ -293,7 +293,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                     Text(
                       isAr ? 'تم تأكيد حجزك' : 'Booking Confirmed',
                       textAlign: TextAlign.center,
-                      style: AppTypography.largeTitle(),
+                      style: AppTypography.largeTitle(color: context.mwText),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -301,7 +301,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                           ? 'مقعدك محجوز — اعرض رمز QR أو كود OTP عند الالتقاء'
                           : 'Your seat is reserved — present QR or OTP at pickup',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space20),
 
@@ -641,7 +641,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                               ? 'طلبك بانتظار موافقة الكابتن'
                               : 'Waiting for Driver Approval'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.largeTitle().copyWith(fontSize: 20),
+                      style: AppTypography.largeTitle(color: context.mwText).copyWith(fontSize: 20),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -653,7 +653,7 @@ class BookingConfirmationScreen extends StatelessWidget {
                               ? 'يظهر رمز الصعود QR وكود OTP والتتبع المباشر تلقائياً فور موافقة الكابتن على طلبك.'
                               : 'Your boarding QR code, 4-digit OTP, and live trip tracking will unlock automatically once the driver approves your request.'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space16),
                     _buildRow(

@@ -672,7 +672,7 @@ class MyAlertsScreen extends StatelessWidget {
                       ? 'عند البحث عن رحلة وعدم توفرها حالياً، يمكنك إنشاء تنبيه وسنبلّغك فور إضافتها'
                       : 'Create a route alert and we will notify you as soon as a matching trip is posted',
                   textAlign: TextAlign.center,
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
                 const SizedBox(height: 20),
                 MashwarButton(

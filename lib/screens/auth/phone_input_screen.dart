@@ -193,14 +193,14 @@ class _PhoneInputScreenState extends State<PhoneInputScreen> {
 
                   Text(
                     isAr ? 'أدخل رقم جوالك' : 'Enter your mobile number',
-                    style: AppTypography.largeTitle(),
+                    style: AppTypography.largeTitle(color: context.mwText),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     isAr
                         ? 'سنرسل لك رمز تحقق عبر رسالة SMS'
                         : 'We will send you a verification code via SMS',
-                    style: AppTypography.bodySecondary(),
+                    style: AppTypography.bodySecondary(color: context.mwText),
                   ),
                   const SizedBox(height: AppDimens.space20),
 

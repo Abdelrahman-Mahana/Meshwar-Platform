@@ -656,7 +656,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                   controller: _plateNumbersController,
                                   textAlign: TextAlign.center,
                                   keyboardType: TextInputType.number,
-                                  style: AppTypography.largeTitle().copyWith(
+                                  style: AppTypography.largeTitle(color: context.mwText).copyWith(
                                     fontSize: 22,
                                     letterSpacing: 3,
                                   ),
@@ -865,7 +865,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
           style: AppTypography.body(color: context.mwText),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: AppTypography.bodySecondary(),
+            hintStyle: AppTypography.bodySecondary(color: context.mwText),
             filled: true,
             fillColor: AppColors.slateBg,
             border: OutlineInputBorder(
@@ -941,7 +941,7 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
             Expanded(
               child: Text(
                 title,
-                style: AppTypography.rowTitle(),
+                style: AppTypography.rowTitle(color: context.mwText),
               ),
             ),
             MashwarBadge(

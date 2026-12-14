@@ -46,7 +46,7 @@ class LegalComplianceScreen extends StatelessWidget {
               isAr
                   ? 'الشروط القانونية والامتثال التنظيمي'
                   : 'Legal Terms & Regulatory Compliance',
-              style: AppTypography.cardPrice(),
+              style: AppTypography.cardPrice(color: context.mwText),
             ),
             backgroundColor: context.mwCard,
             elevation: 0,
@@ -65,7 +65,7 @@ class LegalComplianceScreen extends StatelessWidget {
               indicatorColor: AppColors.teal,
               indicatorWeight: 2.5,
               dividerColor: AppColors.slateBorder,
-              labelStyle: AppTypography.bodySecondary()
+              labelStyle: AppTypography.bodySecondary(color: context.mwText)
                   .copyWith(fontWeight: FontWeight.w700),
               tabs: [
                 Tab(text: isAr ? 'شروط الخدمة' : 'Terms of Service'),
@@ -924,7 +924,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                           isAr
                               ? 'اضغط "اختبار طلب حي" أو أي نقطة اتصال بالأعلى لمعاينة سجل الطلبات.'
                               : 'Tap "Simulate Request" or any endpoint above to inspect live logs.',
-                          style: AppTypography.bodySecondary(),
+                          style: AppTypography.bodySecondary(color: context.mwText),
                         )
                       else
                         ...logs.take(5).map(
@@ -1016,7 +1016,7 @@ class _BackendReadinessScreenState extends State<BackendReadinessScreen> {
                         isAr
                             ? 'تتيح هذه اللوحة فحص استجابة الواجهة لكل الحالات الاستثنائية كالتحديث والصيانة وانقطاع الاتصال.'
                             : 'Inspect how the application behaves under force updates, maintenance, offline mode, and expired sessions.',
-                        style: AppTypography.bodySecondary(),
+                        style: AppTypography.bodySecondary(color: context.mwText),
                       ),
                       const SizedBox(height: AppDimens.space16),
                       Wrap(

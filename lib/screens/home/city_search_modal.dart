@@ -255,7 +255,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
                   isAr
                       ? 'اكتب بالتفصيل نقطة الانطلاق أو الوصول التي تناسبك'
                       : 'Type the exact pickup or dropoff point that suits you',
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
                 const SizedBox(height: AppDimens.space16),
                 MashwarTextField(

@@ -901,7 +901,7 @@ class _SendParcelScreenState extends State<SendParcelScreen> {
                           children: [
                             Text(
                               traveler.driverName,
-                              style: AppTypography.rowTitle(),
+                              style: AppTypography.rowTitle(color: context.mwText),
                             ),
                             Text(
                               '${context.trRoute("${traveler.fromCity} ← ${traveler.toCity}")} · ${bidiIsolate(traveler.departureTime)}',

@@ -454,14 +454,14 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                           const SizedBox(height: 12),
                           Text(
                             isAr ? 'تم رفض عرضك' : 'Your offer was declined',
-                            style: AppTypography.largeTitle(),
+                            style: AppTypography.largeTitle(color: context.mwText),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             isAr
                                 ? 'لم يتم قبول عرضك لهذا الإعلان. يمكنك تصفح طلبات أخرى وتقديم عرض جديد.'
                                 : 'Your offer was not accepted for this listing. Browse other requests to submit a new offer.',
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 24),
@@ -488,14 +488,14 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
                             isAr
                                 ? 'انتهت صلاحية هذا الإعلان'
                                 : 'This listing has closed',
-                            style: AppTypography.largeTitle(),
+                            style: AppTypography.largeTitle(color: context.mwText),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             isAr
                                 ? 'اختار صاحب الطلب عرضاً آخر أو انتهى الموعد.'
                                 : 'Author chose another offer or schedule passed.',
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 24),
@@ -1016,7 +1016,7 @@ class _MakeOfferSheetState extends State<MakeOfferSheet> {
             ],
           ),
           const SizedBox(height: 6),
-          Text(ad.description, style: AppTypography.bodySecondary()),
+          Text(ad.description, style: AppTypography.bodySecondary(color: context.mwText)),
           if (ad.notes != null && ad.notes!.trim().isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(

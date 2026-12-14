@@ -135,7 +135,7 @@ class LocationPermissionScreen extends StatelessWidget {
                                     ? 'اكتشف خدمات ومشاوير قريبة منك'
                                     : 'Find Nearby Services & Rides',
                                 textAlign: TextAlign.center,
-                                style: AppTypography.largeTitle().copyWith(
+                                style: AppTypography.largeTitle(color: context.mwText).copyWith(
                                   fontSize: 23,
                                 ),
                               ),
@@ -145,7 +145,7 @@ class LocationPermissionScreen extends StatelessWidget {
                                     ? 'لمطابقة الرحلات المشتركة والطرود وطلبات التوريد القريبة منك بدقة وسلاسة.'
                                     : 'To match nearby shared trips, route parcels & supply errands accurately.',
                                 textAlign: TextAlign.center,
-                                style: AppTypography.bodySecondary(),
+                                style: AppTypography.bodySecondary(color: context.mwText),
                               ),
                               const SizedBox(height: AppDimens.space16),
                               _buildBenefitCard(

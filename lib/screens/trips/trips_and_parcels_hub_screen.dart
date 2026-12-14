@@ -445,7 +445,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                 Colors.white,
                                 Colors.transparent,
                               ],
-                              stops: const [0.0, 0.94, 1.0],
+                              stops: const [0.0, 0.88, 1.0],
                             ).createShader(rect),
                             blendMode: BlendMode.dstIn,
                             child: SingleChildScrollView(
@@ -464,7 +464,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                   MashwarChip(
-                                    label: isAr ? 'الأقل تكلفة' : 'Lowest Cost',
+                                    label: isAr ? 'الأرخص' : 'Cheapest',
                                     isSelected:
                                         rides.sortBy == SortOption.cheapest,
                                     onTap: () => rides
@@ -1133,7 +1133,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   children: [
                     Text(
                       '${bidiIsolate(ride.pricePerSeat)} ${bidiIsolate(isAr ? 'ر.س' : 'SAR')}',
-                      style: AppTypography.cardPrice(),
+                      style: AppTypography.cardPrice(color: context.mwText),
                     ),
                     Text(
                       isAr ? 'للمقعد' : 'per seat',
@@ -1730,7 +1730,7 @@ class _TripsAndParcelsHubScreenState extends State<TripsAndParcelsHubScreen> {
                   children: [
                     Text(
                       '${bidiIsolate(ad.priceOrBudget)} ${bidiIsolate(isAr ? 'ر.س' : 'SAR')}',
-                      style: AppTypography.cardPrice(),
+                      style: AppTypography.cardPrice(color: context.mwText),
                     ),
                     Text(
                       ad.priceTagLabel(isAr),

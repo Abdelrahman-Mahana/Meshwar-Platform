@@ -88,13 +88,13 @@ Widget _buildSystemStateScaffold({
                             Text(
                               title,
                               textAlign: TextAlign.center,
-                              style: AppTypography.largeTitle(),
+                              style: AppTypography.largeTitle(color: context.mwText),
                             ),
                             const SizedBox(height: AppDimens.space8),
                             Text(
                               subtitle,
                               textAlign: TextAlign.center,
-                              style: AppTypography.bodySecondary(),
+                              style: AppTypography.bodySecondary(color: context.mwText),
                             ),
                             const SizedBox(height: AppDimens.space24),
                             ...actions,

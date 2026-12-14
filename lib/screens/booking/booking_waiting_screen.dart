@@ -264,7 +264,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                                 ? 'بانتظار رد $driverFirstName'
                                 : "Waiting for $driverFirstName's response",
                             textAlign: TextAlign.center,
-                            style: AppTypography.largeTitle().copyWith(
+                            style: AppTypography.largeTitle(color: context.mwText).copyWith(
                               fontSize: 22,
                             ),
                           ),
@@ -274,7 +274,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                                 ? 'سنبلغك فور قبول الطلب وإصدار رمز الصعود QR و OTP. في حال انتهاء المهلة يُلغى الطلب تلقائياً.'
                                 : 'We will notify you as soon as they confirm and issue your QR & OTP pass. Request expires automatically if unanswered.',
                             textAlign: TextAlign.center,
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                           ),
                         ],
                       ),
@@ -389,7 +389,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
               const SizedBox(height: AppDimens.space16),
               Text(
                 isAr ? 'انتهت مهلة الانتظار' : 'Time Expired',
-                style: AppTypography.largeTitle(),
+                style: AppTypography.largeTitle(color: context.mwText),
               ),
               const SizedBox(height: 8),
               Text(
@@ -397,7 +397,7 @@ class _BookingWaitingScreenState extends State<BookingWaitingScreen> {
                     ? 'لم يتمكن المسافر من الرد خلال المهلة المحددة. يمكنك اختيار رحلة أخرى متاحة فوراً.'
                     : "Driver didn't respond in time. Try finding another available ride.",
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySecondary(),
+                style: AppTypography.bodySecondary(color: context.mwText),
               ),
               const Spacer(flex: 4),
               MashwarButton(

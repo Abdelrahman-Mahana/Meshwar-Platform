@@ -424,7 +424,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
           isAr
               ? 'لحماية الركاب، يجب رفع الهوية الوطنية / الإقامة ورخص القيادة وموافقة إدارة مشوار قبل نشر الرحلات.'
               : 'For passenger safety, please submit your National ID / Iqama and driver documents for Mashwar Admin approval before publishing live trips.',
-          style: AppTypography.bodySecondary(),
+          style: AppTypography.bodySecondary(color: context.mwText),
         ),
         actions: [
           TextButton(
@@ -1888,7 +1888,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                       const SizedBox(height: 18),
                       Text(
                         isAr ? 'تم نشر رحلتك بنجاح!' : 'Trip Published Live!',
-                        style: AppTypography.largeTitle(),
+                        style: AppTypography.largeTitle(color: context.mwText),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
@@ -1897,7 +1897,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                             ? 'رحلتك (${context.trRoute("$_fromCity ← $_toCity")}) متاحة الآن لحجز المقاعد${_acceptParcels ? " وإرسال الطرود على طريقك" : ""}.'
                             : 'Your trip (${context.trRoute("$_fromCity ← $_toCity")}) is now visible for seat bookings${_acceptParcels ? " and route parcels" : ""}.',
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySecondary(),
+                        style: AppTypography.bodySecondary(color: context.mwText),
                       ),
                       const SizedBox(height: 24),
                       MashwarButton(
@@ -1991,7 +1991,7 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: AppTypography.bodySecondary()),
+        Text(label, style: AppTypography.bodySecondary(color: context.mwText)),
         const SizedBox(width: 12),
         Flexible(
           child: Text(

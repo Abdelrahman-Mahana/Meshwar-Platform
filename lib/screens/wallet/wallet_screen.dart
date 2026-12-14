@@ -964,7 +964,7 @@ class _WalletScreenState extends State<WalletScreen> {
                               isAr
                                   ? 'لا توجد عمليات مسجلة بعد'
                                   : 'No transactions recorded yet',
-                              style: AppTypography.bodySecondary(),
+                              style: AppTypography.bodySecondary(color: context.mwText),
                             ),
                           ),
                         )

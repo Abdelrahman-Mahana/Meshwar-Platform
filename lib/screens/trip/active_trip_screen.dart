@@ -371,7 +371,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                               ? 'يُفتح التتبع المباشر والخريطة ورمز الصعود تلقائياً بمجرد قبول الكابتن لطلبك.'
                               : 'Live map tracking, boarding pass, and trip actions will unlock as soon as the driver approves your request.'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 16),
                     _buildRow(
@@ -486,7 +486,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                   ride.driverCar,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
               ],
             ),
@@ -587,7 +587,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                             '${bidiIsolate(context.trDate(ride.departureDate))}${isAr ? "، " : ", "}${bidiIsolate(context.trDate(ride.departureTime))}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySecondary(),
+                            style: AppTypography.bodySecondary(color: context.mwText),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -1107,7 +1107,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                         const SizedBox(height: 16),
                         Text(
                           isAr ? 'وصلت بالسلامة!' : 'Arrived Safely!',
-                          style: AppTypography.largeTitle(),
+                          style: AppTypography.largeTitle(color: context.mwText),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -1115,7 +1115,7 @@ class _ActiveTripScreenState extends State<ActiveTripScreen> {
                               ? 'رحلتك مع ${ride.driverName.split(' ').first} اكتملت بنجاح.'
                               : 'Your ride with ${ride.driverName.split(' ').first} has completed successfully.',
                           textAlign: TextAlign.center,
-                          style: AppTypography.bodySecondary(),
+                          style: AppTypography.bodySecondary(color: context.mwText),
                         ),
                         const SizedBox(height: 20),
 

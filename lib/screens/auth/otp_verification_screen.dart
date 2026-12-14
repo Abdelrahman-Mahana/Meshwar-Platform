@@ -266,7 +266,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
                   Text(
                     isAr ? 'أدخل رمز التحقق' : 'Enter Code',
-                    style: AppTypography.largeTitle(),
+                    style: AppTypography.largeTitle(color: context.mwText),
                   ),
                   const SizedBox(height: 6),
 
@@ -350,7 +350,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       children: [
         Text(
           isAr ? 'أرسلنا رمزاً من 6 أرقام إلى ' : 'We sent a 6-digit code to ',
-          style: AppTypography.bodySecondary(),
+          style: AppTypography.bodySecondary(color: context.mwText),
         ),
         Directionality(
           textDirection: TextDirection.ltr,
@@ -451,7 +451,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   isAr
                       ? 'إعادة إرسال الرمز بعد 00:${auth.resendCountdown.toString().padLeft(2, "0")}'
                       : 'Resend code in 00:${auth.resendCountdown.toString().padLeft(2, "0")}',
-                  style: AppTypography.bodySecondary(),
+                  style: AppTypography.bodySecondary(color: context.mwText),
                 ),
               ],
             )

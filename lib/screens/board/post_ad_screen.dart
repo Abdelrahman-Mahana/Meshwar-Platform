@@ -2259,7 +2259,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                       isAr
                           ? 'تم نشر إعلانك بنجاح!'
                           : 'Published Successfully!',
-                      style: AppTypography.largeTitle().copyWith(fontSize: 22),
+                      style: AppTypography.largeTitle(color: context.mwText).copyWith(fontSize: 22),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
@@ -2268,7 +2268,7 @@ class _PostAdScreenState extends State<PostAdScreen> {
                           ? 'طلبك أو عرضك على مسار ($routeText) متاح الآن للمسافرين والمنفذين.'
                           : 'Your listing on ($routeText) is now live for travelers and providers.',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: 22),
                     MashwarButton(

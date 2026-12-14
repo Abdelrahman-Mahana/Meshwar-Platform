@@ -752,7 +752,7 @@ class ServiceUnavailableScreen extends StatelessWidget {
                           ? 'تعذّر الاتصال بخدمات Firebase أو التحقق من إعدادات البيئة التشغيلية. لا يمكن تشغيل البيانات التجريبية في هذا الوضع.'
                           : 'Unable to initialize Firebase services or verify runtime configuration. Local mock data is disabled in this environment.',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space12),
                     Container(
@@ -879,7 +879,7 @@ class MashwarNotFoundScreen extends StatelessWidget {
                           ? 'الرابط الذي حاولت الوصول إليه غير متوفر أو تم نقله.'
                           : 'The route you requested does not exist or has been moved.',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     if (routeName != null && routeName!.trim().isNotEmpty) ...[
                       const SizedBox(height: AppDimens.space10),

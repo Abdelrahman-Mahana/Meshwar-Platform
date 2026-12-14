@@ -656,7 +656,7 @@ class MashwarSheetHeader extends StatelessWidget {
                       subtitle!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySecondary().copyWith(fontSize: 12),
+                      style: AppTypography.bodySecondary(color: context.mwText).copyWith(fontSize: 12),
                     ),
                   ],
                 ],

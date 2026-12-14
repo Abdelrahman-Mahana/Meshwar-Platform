@@ -2046,7 +2046,7 @@ class _MainNavShellState extends State<MainNavShell>
                                 ? 'ستظهر هنا جميع رحلاتك وطرودك وطلبات التوريد المكتملة مع فواتيرها وسجلها فور إتمامها.'
                                 : 'Your completed trips, delivered parcels, and fulfilled supply requests will appear here automatically.'),
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodySecondary()
+                        style: AppTypography.bodySecondary(color: context.mwText)
                             .copyWith(fontSize: 13, height: 1.45),
                       ),
                       const SizedBox(height: 16),

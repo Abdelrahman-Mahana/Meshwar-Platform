@@ -160,7 +160,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                     Text(
                       isAr ? 'تم تأكيد حجزك' : 'Booking Confirmed',
                       textAlign: TextAlign.center,
-                      style: AppTypography.largeTitle(),
+                      style: AppTypography.largeTitle(color: context.mwText),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -168,7 +168,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                           ? '$driverFirst وافق على طلبك'
                           : '$driverFirst accepted your request',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodySecondary(),
+                      style: AppTypography.bodySecondary(color: context.mwText),
                     ),
                     const SizedBox(height: AppDimens.space20),
 
@@ -414,7 +414,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                         ? 'تعذر قبول الحجز هذه المرة'
                         : 'Driver Unavailable',
                     textAlign: TextAlign.center,
-                    style: AppTypography.largeTitle(),
+                    style: AppTypography.largeTitle(color: context.mwText),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -422,7 +422,7 @@ class _BookingResultScreenState extends State<BookingResultScreen> {
                         ? 'اعتذر $driverFirst عن قبول المقعد. تتوفر رحلات بديلة جاهزة للحجز الفوري أدناه.'
                         : '$driverFirst could not take this booking. Check available alternatives below.',
                     textAlign: TextAlign.center,
-                    style: AppTypography.bodySecondary(),
+                    style: AppTypography.bodySecondary(color: context.mwText),
                   ),
                   const SizedBox(height: 24),
 

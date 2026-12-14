@@ -315,7 +315,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
           isArabic
               ? 'تم رفع الهوية الوطنية / الإقامة بنجاح، وتتم مراجعة البيانات بواسطة فريق الأمان في مشوار خلال 24 ساعة.'
               : 'Your National ID / Iqama documents have been uploaded and submitted for safety team review within 24 hours.',
-          style: AppTypography.bodySecondary(),
+          style: AppTypography.bodySecondary(color: context.mwText),
         ),
         actions: [
           MashwarButton(
