@@ -5,10 +5,18 @@ import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/widgets/mashwar_animations.dart';
-import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_onboarding_shell.dart';
 import '../../core/widgets/qatar_live_map_canvas.dart';
 import 'notification_permission_screen.dart';
+
+const Color _kSaudiCanvasLight = Color(0xFFF4F7FB);
+const Color _kSaudiCanvasDark = Color(0xFF0A1626);
+const Color _kSaudiSurfaceLight = Color(0xFFFFFFFF);
+const Color _kSaudiSurfaceDark = Color(0xFF13263E);
+const Color _kSaudiNavy = Color(0xFF0A2240);
+const Color _kSaudiGold = Color(0xFFF5A524);
+const Color _kSaudiBorder = Color(0xFFDCE4EE);
+const Color _kSaudiBorderDark = Color(0xFF233B59);
 
 class LocationPermissionScreen extends StatelessWidget {
   const LocationPermissionScreen({super.key});
@@ -22,9 +30,16 @@ class LocationPermissionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight;
+    final surfaceBg = isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight;
+    final borderColor = isDark ? _kSaudiBorderDark : _kSaudiBorder;
+    final primaryText = isDark ? Colors.white : _kSaudiNavy;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: canvasBg,
       body: SafeArea(
         child: MashwarOnboardingShell(
           isAr: isAr,
@@ -65,63 +80,80 @@ class LocationPermissionScreen extends StatelessWidget {
                           duration: const Duration(milliseconds: 280),
                           child: Column(
                             children: [
-                              // Crisp Live Map Preview Card (1px slate border, zero heavy shadow)
+                              // Crisp Live Map Preview Card (20px Saudi Executive card)
                               Container(
-                                height: 168,
+                                height: 172,
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(18),
+                                  color: surfaceBg,
+                                  borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: AppColors.slateBorder,
+                                    color: borderColor,
                                     width: AppDimens.borderWidth,
                                   ),
                                 ),
                                 clipBehavior: Clip.antiAlias,
                                 child: Stack(
                                   children: [
-                                    const Positioned.fill(
+                                    Positioned.fill(
                                       child: QatarLiveMapCanvas(
-                                        style: QatarMapStyle.light,
+                                        style: isDark
+                                            ? QatarMapStyle.darkExecutive
+                                            : QatarMapStyle.light,
                                         activeFromCity: 'الرياض',
                                         activeToCity: 'جدة',
-                                        borderRadius: 17,
+                                        borderRadius: 19,
                                       ),
                                     ),
                                     PositionedDirectional(
                                       top: 10,
                                       start: 10,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.96),
-                                          borderRadius: BorderRadius.circular(
-                                            AppDimens.radiusChip,
+                                      end: 10,
+                                      child: Align(
+                                        alignment:
+                                            AlignmentDirectional.centerStart,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 5,
                                           ),
-                                          border: Border.all(
-                                            color: AppColors.slateBorder,
-                                            width: AppDimens.borderWidth,
+                                          decoration: BoxDecoration(
+                                            color: surfaceBg.withValues(
+                                              alpha: 0.96,
+                                            ),
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                            border: Border.all(
+                                              color: borderColor,
+                                              width: AppDimens.borderWidth,
+                                            ),
                                           ),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const MashwarLivePulseDot(
-                                              color: AppColors.teal,
-                                              size: 8,
-                                            ),
-                                            const SizedBox(width: 6),
-                                            Text(
-                                              isAr
-                                                  ? 'معاينة توضيحية · نقطة الالتقاء المقترحة'
-                                                  : 'Example Preview · Calibrated pickup spot',
-                                              style: AppTypography.label(
-                                                color: AppColors.navy,
-                                              ).copyWith(fontSize: 11),
-                                            ),
-                                          ],
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const MashwarLivePulseDot(
+                                                color: _kSaudiGold,
+                                                size: 8,
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Flexible(
+                                                child: FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  child: Text(
+                                                    isAr
+                                                        ? 'معاينة توضيحية · نقطة الالتقاء المقترحة'
+                                                        : 'Example Preview · Calibrated pickup spot',
+                                                    style: AppTypography.label(
+                                                      color: primaryText,
+                                                    ).copyWith(
+                                                      fontSize: 11,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -134,8 +166,11 @@ class LocationPermissionScreen extends StatelessWidget {
                                     ? 'اكتشف خدمات ومشاوير قريبة منك'
                                     : 'Find Nearby Services & Rides',
                                 textAlign: TextAlign.center,
-                                style: AppTypography.largeTitle().copyWith(
-                                  fontSize: 23,
+                                style: AppTypography.largeTitle(
+                                  color: primaryText,
+                                ).copyWith(
+                                  fontSize: 22.5,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -144,10 +179,13 @@ class LocationPermissionScreen extends StatelessWidget {
                                     ? 'لمطابقة الرحلات المشتركة والطرود وطلبات التوريد القريبة منك بدقة وسلاسة.'
                                     : 'To match nearby shared trips, route parcels & supply errands accurately.',
                                 textAlign: TextAlign.center,
-                                style: AppTypography.bodySecondary(),
+                                style: AppTypography.bodySecondary(
+                                  color: secondaryText,
+                                ),
                               ),
                               const SizedBox(height: AppDimens.space16),
                               _buildBenefitCard(
+                                context: context,
                                 icon: Icons.my_location_rounded,
                                 title: isAr
                                     ? 'اقتراح أقرب نقطة التقاء أو بوابة موقع تلقائياً'
@@ -158,8 +196,9 @@ class LocationPermissionScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 10),
                               _buildBenefitCard(
+                                context: context,
                                 icon: Icons.verified_user_outlined,
-                                isSecurity: true,
+                                isGoldAccent: true,
                                 title: isAr
                                     ? 'مشاركة المسار المباشر لطمأنة العائلة وفريق العمل'
                                     : 'Share live trip & delivery link with family or team',
@@ -176,17 +215,64 @@ class LocationPermissionScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const SizedBox(height: AppDimens.space24),
-                        MashwarButton(
-                          key: const ValueKey('location_permission_enable_btn'),
-                          text: isAr ? 'تفعيل الموقع' : 'Enable Location',
-                          onPressed: () => _proceedNext(context),
+                        SizedBox(
+                          height: 50,
+                          child: ElevatedButton(
+                            key: const ValueKey(
+                              'location_permission_enable_btn',
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor:
+                                  isDark ? _kSaudiGold : _kSaudiNavy,
+                              foregroundColor:
+                                  isDark ? _kSaudiNavy : Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            onPressed: () => _proceedNext(context),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                isAr ? 'تفعيل الموقع' : 'Enable Location',
+                                style: AppTypography.button(
+                                  color: isDark ? _kSaudiNavy : Colors.white,
+                                ).copyWith(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 10),
-                        MashwarButton(
-                          key: const ValueKey('location_permission_skip_btn'),
-                          variant: MashwarButtonVariant.secondary,
-                          text: isAr ? 'تخطي الآن' : 'Not now',
-                          onPressed: () => _proceedNext(context),
+                        SizedBox(
+                          height: 48,
+                          child: OutlinedButton(
+                            key:
+                                const ValueKey('location_permission_skip_btn'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: primaryText,
+                              backgroundColor: surfaceBg,
+                              side: BorderSide(color: borderColor, width: 1.0),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            onPressed: () => _proceedNext(context),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                isAr ? 'تخطي الآن' : 'Not now',
+                                style: AppTypography.button(color: primaryText)
+                                    .copyWith(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -201,18 +287,26 @@ class LocationPermissionScreen extends StatelessWidget {
   }
 
   Widget _buildBenefitCard({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required String subtitle,
-    bool isSecurity = false,
+    bool isGoldAccent = false,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight;
+    final borderColor = isDark ? _kSaudiBorderDark : _kSaudiBorder;
+    final primaryText = isDark ? Colors.white : _kSaudiNavy;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
+
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+        color: surfaceBg,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.slateBorder,
+          color: borderColor,
           width: AppDimens.borderWidth,
         ),
       ),
@@ -220,15 +314,27 @@ class LocationPermissionScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: isSecurity ? AppColors.tealSurface : AppColors.slateBg,
-              borderRadius: BorderRadius.circular(10),
+              color: isGoldAccent
+                  ? _kSaudiGold.withValues(alpha: isDark ? 0.18 : 0.14)
+                  : (isDark
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : _kSaudiCanvasLight),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isGoldAccent
+                    ? _kSaudiGold.withValues(alpha: 0.35)
+                    : borderColor,
+              ),
             ),
             child: Icon(
               icon,
-              size: 18,
-              color: isSecurity ? AppColors.teal : AppColors.navy,
+              size: 19,
+              color: isGoldAccent
+                  ? _kSaudiGold
+                  : (isDark ? Colors.white : _kSaudiNavy),
             ),
           ),
           const SizedBox(width: 12),
@@ -238,15 +344,15 @@ class LocationPermissionScreen extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
+                  style: AppTypography.body(color: primaryText).copyWith(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: AppTypography.bodySmall(),
+                  style: AppTypography.bodySmall(color: secondaryText),
                 ),
               ],
             ),

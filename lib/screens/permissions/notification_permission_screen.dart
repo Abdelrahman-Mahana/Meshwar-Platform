@@ -6,10 +6,18 @@ import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/widgets/mashwar_animations.dart';
-import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_onboarding_shell.dart';
 import '../../state/settings_provider.dart';
 import '../main_nav_shell.dart';
+
+const Color _kSaudiCanvasLight = Color(0xFFF4F7FB);
+const Color _kSaudiCanvasDark = Color(0xFF0A1626);
+const Color _kSaudiSurfaceLight = Color(0xFFFFFFFF);
+const Color _kSaudiSurfaceDark = Color(0xFF13263E);
+const Color _kSaudiNavy = Color(0xFF0A2240);
+const Color _kSaudiGold = Color(0xFFF5A524);
+const Color _kSaudiBorder = Color(0xFFDCE4EE);
+const Color _kSaudiBorderDark = Color(0xFF233B59);
 
 class NotificationPermissionScreen extends StatelessWidget {
   const NotificationPermissionScreen({super.key});
@@ -36,9 +44,16 @@ class NotificationPermissionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight;
+    final surfaceBg = isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight;
+    final borderColor = isDark ? _kSaudiBorderDark : _kSaudiBorder;
+    final primaryText = isDark ? Colors.white : _kSaudiNavy;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: canvasBg,
       body: SafeArea(
         child: MashwarOnboardingShell(
           isAr: isAr,
@@ -81,14 +96,14 @@ class NotificationPermissionScreen extends StatelessWidget {
                           duration: const Duration(milliseconds: 280),
                           child: Column(
                             children: [
-                              // Executive Notification Example Preview Container
+                              // Executive Notification Example Preview Container (20px card)
                               Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: AppColors.slateBg,
-                                  borderRadius: BorderRadius.circular(18),
+                                  color: surfaceBg,
+                                  borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: AppColors.slateBorder,
+                                    color: borderColor,
                                     width: AppDimens.borderWidth,
                                   ),
                                 ),
@@ -102,22 +117,27 @@ class NotificationPermissionScreen extends StatelessWidget {
                                       ),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 10,
-                                        vertical: 6,
+                                        vertical: 7,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.tealSurface,
-                                        borderRadius: BorderRadius.circular(10),
+                                        color: _kSaudiGold.withValues(
+                                          alpha: isDark ? 0.16 : 0.12,
+                                        ),
+                                        borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
-                                          color: AppColors.teal
-                                              .withValues(alpha: 0.25),
+                                          color: _kSaudiGold.withValues(
+                                            alpha: 0.4,
+                                          ),
                                         ),
                                       ),
                                       child: Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.visibility_outlined,
                                             size: 15,
-                                            color: AppColors.tealDark,
+                                            color: isDark
+                                                ? _kSaudiGold
+                                                : _kSaudiNavy,
                                           ),
                                           const SizedBox(width: 6),
                                           Expanded(
@@ -126,7 +146,9 @@ class NotificationPermissionScreen extends StatelessWidget {
                                                   ? 'معاينة توضيحية · مثال لما سيصلك فور بدء استخدامك للتطبيق'
                                                   : 'Example Preview · Sample alerts once you start using MASHWAR',
                                               style: AppTypography.label(
-                                                color: AppColors.tealDark,
+                                                color: isDark
+                                                    ? _kSaudiGold
+                                                    : _kSaudiNavy,
                                               ).copyWith(
                                                 fontSize: 11.5,
                                                 fontWeight: FontWeight.w700,
@@ -138,9 +160,13 @@ class NotificationPermissionScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 10),
                                     _buildPreviewNotificationTile(
+                                      context: context,
                                       icon: Icons.directions_car_outlined,
-                                      iconBg: AppColors.cobaltSurface,
-                                      iconColor: AppColors.navy,
+                                      iconBg: isDark
+                                          ? Colors.white.withValues(alpha: 0.08)
+                                          : AppColors.cobaltSurface,
+                                      iconColor:
+                                          isDark ? Colors.white : _kSaudiNavy,
                                       title: isAr
                                           ? 'تم تأكيد مقعدك على مسار الرياض ← جدة'
                                           : 'Seat confirmed on Riyadh → Jeddah trip',
@@ -151,9 +177,12 @@ class NotificationPermissionScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 10),
                                     _buildPreviewNotificationTile(
+                                      context: context,
                                       icon: Icons.receipt_long_rounded,
-                                      iconBg: AppColors.slateBg,
-                                      iconColor: AppColors.navy,
+                                      iconBg: _kSaudiGold.withValues(
+                                        alpha: isDark ? 0.18 : 0.14,
+                                      ),
+                                      iconColor: _kSaudiGold,
                                       title: isAr
                                           ? 'تم إرفاق فاتورة الشراء لموقع جدة'
                                           : 'Store purchase receipt attached',
@@ -164,8 +193,12 @@ class NotificationPermissionScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 10),
                                     _buildPreviewNotificationTile(
+                                      context: context,
                                       icon: Icons.verified_user_rounded,
-                                      iconBg: AppColors.tealSurface,
+                                      iconBg: isDark
+                                          ? AppColors.teal
+                                              .withValues(alpha: 0.18)
+                                          : AppColors.tealSurface,
                                       iconColor: AppColors.teal,
                                       title: isAr
                                           ? 'كود أمان التسليم OTP و QR جاهز'
@@ -184,8 +217,11 @@ class NotificationPermissionScreen extends StatelessWidget {
                                     ? 'لا تفوّت أي تحديث'
                                     : "Don't miss any update",
                                 textAlign: TextAlign.center,
-                                style: AppTypography.largeTitle().copyWith(
-                                  fontSize: 24,
+                                style: AppTypography.largeTitle(
+                                  color: primaryText,
+                                ).copyWith(
+                                  fontSize: 23.5,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -194,7 +230,9 @@ class NotificationPermissionScreen extends StatelessWidget {
                                     ? 'سنبلغك فوراً بقبول حجوزاتك، عروض تنفيذ طلباتك، اعتماد الفواتير، وأكواد التسليم الآمنة بدون رسائل ترويجية مزعجة.'
                                     : 'Receive timely updates for booking confirmations, offers, receipts & secure handover codes — zero promotional spam.',
                                 textAlign: TextAlign.center,
-                                style: AppTypography.bodySecondary(),
+                                style: AppTypography.bodySecondary(
+                                  color: secondaryText,
+                                ),
                               ),
                             ],
                           ),
@@ -205,24 +243,69 @@ class NotificationPermissionScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const SizedBox(height: AppDimens.space24),
-                        MashwarButton(
-                          key: const ValueKey('notif_permission_enable_btn'),
-                          text: isAr
-                              ? 'تفعيل التنبيهات'
-                              : 'Enable Notifications',
-                          onPressed: () => _finishOnboarding(
-                            context,
-                            enableNotifications: true,
+                        SizedBox(
+                          height: 50,
+                          child: ElevatedButton(
+                            key:
+                                const ValueKey('notif_permission_enable_btn'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor:
+                                  isDark ? _kSaudiGold : _kSaudiNavy,
+                              foregroundColor:
+                                  isDark ? _kSaudiNavy : Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            onPressed: () => _finishOnboarding(
+                              context,
+                              enableNotifications: true,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                isAr
+                                    ? 'تفعيل التنبيهات'
+                                    : 'Enable Notifications',
+                                style: AppTypography.button(
+                                  color: isDark ? _kSaudiNavy : Colors.white,
+                                ).copyWith(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 10),
-                        MashwarButton(
-                          key: const ValueKey('notif_permission_skip_btn'),
-                          variant: MashwarButtonVariant.secondary,
-                          text: isAr ? 'تخطي الآن' : 'Not now',
-                          onPressed: () => _finishOnboarding(
-                            context,
-                            enableNotifications: false,
+                        SizedBox(
+                          height: 48,
+                          child: OutlinedButton(
+                            key: const ValueKey('notif_permission_skip_btn'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: primaryText,
+                              backgroundColor: surfaceBg,
+                              side: BorderSide(color: borderColor, width: 1.0),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            onPressed: () => _finishOnboarding(
+                              context,
+                              enableNotifications: false,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                isAr ? 'تخطي الآن' : 'Not now',
+                                style: AppTypography.button(color: primaryText)
+                                    .copyWith(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -238,6 +321,7 @@ class NotificationPermissionScreen extends StatelessWidget {
   }
 
   Widget _buildPreviewNotificationTile({
+    required BuildContext context,
     required IconData icon,
     required Color iconBg,
     required Color iconColor,
@@ -245,24 +329,31 @@ class NotificationPermissionScreen extends StatelessWidget {
     required String subtitle,
     required String time,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tileBg = isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight;
+    final borderColor = isDark ? _kSaudiBorderDark : _kSaudiBorder;
+    final primaryText = isDark ? Colors.white : _kSaudiNavy;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+        color: tileBg,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.slateBorder,
+          color: borderColor,
           width: AppDimens.borderWidth,
         ),
       ),
       child: Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
               color: iconBg,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: iconColor, size: 18),
           ),
@@ -275,7 +366,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
+                  style: AppTypography.body(color: primaryText).copyWith(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -284,16 +375,19 @@ class NotificationPermissionScreen extends StatelessWidget {
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySmall(),
+                  style: AppTypography.bodySmall(color: secondaryText),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            time,
-            style: AppTypography.label(color: AppColors.textSecondary)
-                .copyWith(fontSize: 11),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              time,
+              style: AppTypography.label(color: secondaryText)
+                  .copyWith(fontSize: 11),
+            ),
           ),
         ],
       ),

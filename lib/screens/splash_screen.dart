@@ -8,11 +8,18 @@ import '../core/constants/app_typography.dart';
 import '../core/localization/app_strings.dart';
 import '../core/widgets/brand_logo.dart';
 import '../core/widgets/mashwar_animations.dart';
-import '../core/widgets/mashwar_worksite_icons.dart';
-import '../core/widgets/qatar_live_map_canvas.dart';
 import '../state/auth_provider.dart';
 import 'auth/welcome_screen.dart';
 import 'main_nav_shell.dart';
+
+const Color _kSaudiCanvasLight = Color(0xFFF4F7FB);
+const Color _kSaudiCanvasDark = Color(0xFF0A1626);
+const Color _kSaudiSurfaceLight = Color(0xFFFFFFFF);
+const Color _kSaudiSurfaceDark = Color(0xFF13263E);
+const Color _kSaudiNavy = Color(0xFF0A2240);
+const Color _kSaudiGold = Color(0xFFF5A524);
+const Color _kSaudiBorder = Color(0xFFDCE4EE);
+const Color _kSaudiBorderDark = Color(0xFF233B59);
 
 class SplashScreen extends StatefulWidget {
   final Duration splashDuration;
@@ -112,176 +119,88 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight;
+    final surfaceBg = isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight;
+    final borderColor = isDark ? _kSaudiBorderDark : _kSaudiBorder;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
+
     return Scaffold(
-      backgroundColor: AppColors.navy,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const Positioned.fill(
-            child: Opacity(
-              opacity: 0.20,
-              child: QatarLiveMapCanvas(
-                style: QatarMapStyle.darkExecutive,
-                activeFromCity: 'الرياض',
-                activeToCity: 'جدة',
-                showHubLabels: false,
-                showWaterLabels: false,
-                borderRadius: 0,
-              ),
-            ),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppColors.navy.withValues(alpha: 0.88),
-                  AppColors.navy.withValues(alpha: 0.96),
-                ],
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
-                child: Padding(
+      backgroundColor: canvasBg,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppDimens.space24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Spacer(),
+                Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimens.space24,
+                    horizontal: 28,
+                    vertical: 20,
                   ),
-                  child: MashwarFadeSlideIn(
-                    duration: const Duration(milliseconds: 380),
-                    offsetY: 14,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 30,
-                            vertical: 22,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.16),
-                              width: AppDimens.borderWidth,
-                            ),
-                          ),
-                          child: const BrandLogo(fontSize: 44, isLight: true),
+                  decoration: BoxDecoration(
+                    color: surfaceBg,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: borderColor, width: 1.0),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _kSaudiNavy.withValues(
+                          alpha: isDark ? 0.22 : 0.05,
                         ),
-                        const SizedBox(height: AppDimens.space20),
-                        Text(
-                          isAr
-                              ? 'رحلات تشاركية · طرود على الطريق · توريد ومهام'
-                              : 'Shared Trips · Route Parcels · Smart Supply',
-                          textAlign: TextAlign.center,
-                          style: AppTypography.title(color: Colors.white)
-                              .copyWith(fontSize: 16.5),
-                        ),
-                        const SizedBox(height: AppDimens.space14),
-                        const Wrap(
-                          spacing: 10,
-                          runSpacing: 8,
-                          alignment: WrapAlignment.center,
-                          children: [
-                            MashwarServicePillarIcon(
-                              pillar: MashwarServicePillar.sharedTrips,
-                              size: 36,
-                            ),
-                            MashwarServicePillarIcon(
-                              pillar: MashwarServicePillar.routeParcels,
-                              size: 36,
-                            ),
-                            MashwarServicePillarIcon(
-                              pillar: MashwarServicePillar.smartSupply,
-                              size: 36,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppDimens.space14),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: BrandLogo(
+                    fontSize: 30,
+                    showEnglish: false,
+                    isLight: isDark,
+                  ),
+                ),
+                const Spacer(),
+                SizedBox(
+                  width: 124,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0.2, end: 1.0),
+                      duration: widget.splashDuration == Duration.zero
+                          ? const Duration(milliseconds: 240)
+                          : widget.splashDuration,
+                      curve: Curves.easeOutCubic,
+                      builder: (context, progress, _) {
+                        return LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 3.0,
+                          backgroundColor: isDark
+                              ? Colors.white.withValues(alpha: 0.12)
+                              : borderColor,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            _kSaudiGold,
                           ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.07),
-                            borderRadius:
-                                BorderRadius.circular(AppDimens.radiusChip),
-                            border: Border.all(
-                              color: const Color(0xFF006C35).withValues(alpha: 0.55),
-                              width: AppDimens.borderWidth,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.verified_user_rounded,
-                                color: Color(0xFF006C35),
-                                size: 15,
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  isAr
-                                      ? 'توصيل موثّق بكود الأمان OTP و QR · تواصل مباشر'
-                                      : 'OTP & QR Verified Handover · Direct Connection',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.label(
-                                    color: Colors.white,
-                                  ).copyWith(fontSize: 11),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Spacer(),
-                        SizedBox(
-                          width: 148,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: TweenAnimationBuilder<double>(
-                              tween: Tween<double>(begin: 0.18, end: 1.0),
-                              duration: widget.splashDuration,
-                              curve: Curves.easeOutCubic,
-                              builder: (context, progress, _) {
-                                return LinearProgressIndicator(
-                                  value: progress,
-                                  minHeight: 3.5,
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.14),
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                    AppColors.gold,
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: AppDimens.space12),
-                        Text(
-                          isAr
-                              ? 'جاري تجهيز تجربة مشوار...'
-                              : 'Preparing your MASHWAR workspace...',
-                          style: AppTypography.bodySmall(
-                            color: Colors.white.withValues(alpha: 0.78),
-                          ),
-                        ),
-                        const SizedBox(height: AppDimens.space32),
-                      ],
+                        );
+                      },
                     ),
                   ),
                 ),
-              ),
+                const SizedBox(height: AppDimens.space12),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    isAr ? 'جاري التحميل...' : 'Loading...',
+                    style: AppTypography.bodySmall(color: secondaryText)
+                        .copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const SizedBox(height: AppDimens.space32),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

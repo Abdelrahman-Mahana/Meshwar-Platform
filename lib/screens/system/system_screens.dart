@@ -7,10 +7,89 @@ import '../../core/constants/app_typography.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/widgets/alert_banner.dart';
 import '../../core/widgets/mashwar_animations.dart';
-import '../../core/widgets/mashwar_button.dart';
 import '../account/account_extra_screens.dart';
 import '../auth/welcome_screen.dart';
 import '../safety/safety_screens.dart';
+
+const Color _kSaudiCanvasLight = Color(0xFFF4F7FB);
+const Color _kSaudiCanvasDark = Color(0xFF0A1626);
+const Color _kSaudiSurfaceLight = Color(0xFFFFFFFF);
+const Color _kSaudiSurfaceDark = Color(0xFF13263E);
+const Color _kSaudiNavy = Color(0xFF0A2240);
+const Color _kSaudiGold = Color(0xFFF5A524);
+const Color _kSaudiBorder = Color(0xFFDCE4EE);
+const Color _kSaudiBorderDark = Color(0xFF233B59);
+
+Widget _buildSystemPillButton({
+  required BuildContext context,
+  Key? key,
+  required String label,
+  required VoidCallback onPressed,
+  bool isSecondary = false,
+}) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final surfaceBg = isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight;
+  final borderColor = isDark ? _kSaudiBorderDark : _kSaudiBorder;
+  final primaryText = isDark ? Colors.white : _kSaudiNavy;
+
+  if (isSecondary) {
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: OutlinedButton(
+        key: key,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primaryText,
+          backgroundColor: surfaceBg,
+          side: BorderSide(color: borderColor, width: 1.0),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        onPressed: onPressed,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            style: AppTypography.button(color: primaryText).copyWith(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  return SizedBox(
+    width: double.infinity,
+    height: 50,
+    child: ElevatedButton(
+      key: key,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: isDark ? _kSaudiGold : _kSaudiNavy,
+        foregroundColor: isDark ? _kSaudiNavy : Colors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+      onPressed: onPressed,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          style: AppTypography.button(
+            color: isDark ? _kSaudiNavy : Colors.white,
+          ).copyWith(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 Widget _buildSystemStateScaffold({
   required BuildContext context,
@@ -23,8 +102,20 @@ Widget _buildSystemStateScaffold({
   required List<Widget> actions,
   Widget? topBanner,
 }) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final canvasBg = isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight;
+  final surfaceBg = isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight;
+  final borderColor = isDark ? _kSaudiBorderDark : _kSaudiBorder;
+  final primaryText = isDark ? Colors.white : _kSaudiNavy;
+  final secondaryText =
+      isDark ? Colors.white.withValues(alpha: 0.74) : AppColors.textSecondary;
+  final effectiveAccentSurface =
+      isDark ? accentColor.withValues(alpha: 0.16) : accentSurface;
+  final effectiveAccentColor =
+      isDark && accentColor == _kSaudiNavy ? _kSaudiGold : accentColor;
+
   return Scaffold(
-    backgroundColor: AppColors.slateBg,
+    backgroundColor: canvasBg,
     body: SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
@@ -49,25 +140,34 @@ Widget _buildSystemStateScaffold({
                         width: double.infinity,
                         padding: const EdgeInsets.all(AppDimens.space24),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: AppColors.slateBorder),
+                          color: surfaceBg,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: borderColor, width: 1.0),
                         ),
                         child: Column(
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
+                                horizontal: 12,
+                                vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: accentSurface,
-                                borderRadius: BorderRadius.circular(20),
+                                color: effectiveAccentSurface,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: effectiveAccentColor.withValues(
+                                    alpha: 0.3,
+                                  ),
+                                ),
                               ),
-                              child: Text(
-                                badgeLabel,
-                                style: AppTypography.label(color: accentColor)
-                                    .copyWith(fontWeight: FontWeight.w700),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  badgeLabel,
+                                  style: AppTypography.label(
+                                    color: effectiveAccentColor,
+                                  ).copyWith(fontWeight: FontWeight.w700),
+                                ),
                               ),
                             ),
                             const SizedBox(height: AppDimens.space20),
@@ -75,25 +175,36 @@ Widget _buildSystemStateScaffold({
                               width: 80,
                               height: 80,
                               decoration: BoxDecoration(
-                                color: accentSurface,
+                                color: effectiveAccentSurface,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: accentColor.withValues(alpha: 0.25),
+                                  color: effectiveAccentColor.withValues(
+                                    alpha: 0.3,
+                                  ),
+                                  width: 1.2,
                                 ),
                               ),
-                              child: Icon(icon, size: 38, color: accentColor),
+                              child: Icon(
+                                icon,
+                                size: 38,
+                                color: effectiveAccentColor,
+                              ),
                             ),
                             const SizedBox(height: AppDimens.space20),
                             Text(
                               title,
                               textAlign: TextAlign.center,
-                              style: AppTypography.largeTitle(),
+                              style: AppTypography.largeTitle(
+                                color: primaryText,
+                              ).copyWith(fontWeight: FontWeight.w800),
                             ),
                             const SizedBox(height: AppDimens.space8),
                             Text(
                               subtitle,
                               textAlign: TextAlign.center,
-                              style: AppTypography.bodySecondary(),
+                              style: AppTypography.bodySecondary(
+                                color: secondaryText,
+                              ),
                             ),
                             const SizedBox(height: AppDimens.space24),
                             ...actions,
@@ -124,7 +235,7 @@ class ForceUpdateScreen extends StatelessWidget {
     return _buildSystemStateScaffold(
       context: context,
       icon: Icons.system_update_alt_rounded,
-      accentColor: AppColors.navy,
+      accentColor: _kSaudiNavy,
       accentSurface: AppColors.cobaltSurface,
       badgeLabel: isAr ? 'إصدار جديد متاح' : 'New Release',
       title: isAr ? 'تحديث التطبيق مطلوب' : 'App Update Required',
@@ -132,9 +243,10 @@ class ForceUpdateScreen extends StatelessWidget {
           ? 'تتوفر نسخة جديدة تحتوي على تحسينات مهمة للأمان والأداء.'
           : 'A new version is available with important security and performance improvements.',
       actions: [
-        MashwarButton(
+        _buildSystemPillButton(
+          context: context,
           key: const ValueKey('system_force_update_btn'),
-          text: isAr ? 'تحديث الآن' : 'Update Now',
+          label: isAr ? 'تحديث الآن' : 'Update Now',
           onPressed: onUpdate ??
               () async {
                 final messenger = ScaffoldMessenger.maybeOf(context);
@@ -151,7 +263,7 @@ class ForceUpdateScreen extends StatelessWidget {
                             ? 'جاري فتح متجر التطبيقات لتحديث مشوار...'
                             : 'Opening app store to update MASHWAR...',
                       ),
-                      backgroundColor: AppColors.navy,
+                      backgroundColor: _kSaudiNavy,
                     ),
                   );
                 }
@@ -186,8 +298,8 @@ class MaintenanceScreen extends StatelessWidget {
     return _buildSystemStateScaffold(
       context: context,
       icon: Icons.build_circle_outlined,
-      accentColor: AppColors.teal,
-      accentSurface: AppColors.tealSurface,
+      accentColor: _kSaudiGold,
+      accentSurface: AppColors.goldSurface,
       badgeLabel: isAr ? 'صيانة مجدولة' : 'Maintenance',
       title: isAr ? 'نُجري تحديثات لتحسين الخدمة' : 'Scheduled Maintenance',
       subtitle: customMsg.isNotEmpty
@@ -196,10 +308,11 @@ class MaintenanceScreen extends StatelessWidget {
               ? 'سنعود خلال وقت قصير. شكراً لتفهمك وصبرك.'
               : 'We will be back shortly. Thank you for your patience.'),
       actions: [
-        MashwarButton(
+        _buildSystemPillButton(
+          context: context,
           key: const ValueKey('system_maintenance_retry_btn'),
-          text: isAr ? 'إعادة المحاولة' : 'Try Again',
-          variant: MashwarButtonVariant.secondary,
+          label: isAr ? 'إعادة المحاولة' : 'Try Again',
+          isSecondary: true,
           onPressed: onRetry ??
               () {
                 if (Navigator.of(context).canPop()) {
@@ -224,7 +337,7 @@ class OfflineScreen extends StatelessWidget {
     return _buildSystemStateScaffold(
       context: context,
       icon: Icons.wifi_off_rounded,
-      accentColor: AppColors.navy,
+      accentColor: _kSaudiNavy,
       accentSurface: AppColors.cobaltSurface,
       badgeLabel: isAr ? 'غير متصل بالشبكة' : 'Offline Mode',
       topBanner: AlertBanner(
@@ -236,9 +349,10 @@ class OfflineScreen extends StatelessWidget {
           ? 'تأكد من اتصالك بالشبكة ثم أعد المحاولة.'
           : 'Check your internet connection and try again.',
       actions: [
-        MashwarButton(
+        _buildSystemPillButton(
+          context: context,
           key: const ValueKey('system_offline_retry_btn'),
-          text: isAr ? 'إعادة المحاولة' : 'Try Again',
+          label: isAr ? 'إعادة المحاولة' : 'Try Again',
           onPressed: onRetry ??
               () {
                 if (Navigator.of(context).canPop()) {
@@ -271,9 +385,10 @@ class GeneralErrorScreen extends StatelessWidget {
           ? 'لا تقلق، بياناتك في أمان. يرجى المحاولة مرة أخرى.'
           : 'Don\'t worry, your data is safe. Please try again.',
       actions: [
-        MashwarButton(
+        _buildSystemPillButton(
+          context: context,
           key: const ValueKey('system_error_retry_btn'),
-          text: isAr ? 'إعادة المحاولة' : 'Try Again',
+          label: isAr ? 'إعادة المحاولة' : 'Try Again',
           onPressed: onRetry ??
               () {
                 if (Navigator.of(context).canPop()) {
@@ -282,10 +397,11 @@ class GeneralErrorScreen extends StatelessWidget {
               },
         ),
         const SizedBox(height: AppDimens.space12),
-        MashwarButton(
+        _buildSystemPillButton(
+          context: context,
           key: const ValueKey('system_error_support_btn'),
-          text: isAr ? 'تواصل مع الدعم' : 'Contact Support',
-          variant: MashwarButtonVariant.secondary,
+          label: isAr ? 'تواصل مع الدعم' : 'Contact Support',
+          isSecondary: true,
           onPressed: () {
             Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const HelpSupportScreen()),
@@ -309,17 +425,18 @@ class SessionExpiredScreen extends StatelessWidget {
     return _buildSystemStateScaffold(
       context: context,
       icon: Icons.lock_clock_outlined,
-      accentColor: AppColors.navy,
-      accentSurface: AppColors.cobaltSurface,
+      accentColor: _kSaudiGold,
+      accentSurface: AppColors.goldSurface,
       badgeLabel: isAr ? 'حماية الحساب' : 'Session Security',
       title: isAr ? 'انتهت جلستك' : 'Session Expired',
       subtitle: isAr
           ? 'يرجى تسجيل الدخول مرة أخرى للمتابعة بأمان.'
           : 'Please sign in again to continue securely.',
       actions: [
-        MashwarButton(
+        _buildSystemPillButton(
+          context: context,
           key: const ValueKey('system_session_login_btn'),
-          text: isAr ? 'تسجيل الدخول' : 'Sign In',
+          label: isAr ? 'تسجيل الدخول' : 'Sign In',
           onPressed: onLogin ??
               () {
                 Navigator.of(context).pushAndRemoveUntil(
@@ -368,16 +485,18 @@ class AccountSuspendedScreen extends StatelessWidget {
       title: isAr ? 'تم تقييد الوصول لحسابك' : 'Your Account Is Suspended',
       subtitle: fullSubtitle,
       actions: [
-        MashwarButton(
+        _buildSystemPillButton(
+          context: context,
           key: const ValueKey('system_suspended_signout_btn'),
-          text: isAr ? 'تسجيل الخروج' : 'Sign Out',
+          label: isAr ? 'تسجيل الخروج' : 'Sign Out',
           onPressed: onSignOut,
         ),
         const SizedBox(height: AppDimens.space12),
-        MashwarButton(
+        _buildSystemPillButton(
+          context: context,
           key: const ValueKey('system_suspended_support_btn'),
-          text: isAr ? 'مراسلة ops@mashwar.sa' : 'Email ops@mashwar.sa',
-          variant: MashwarButtonVariant.secondary,
+          label: isAr ? 'مراسلة ops@mashwar.sa' : 'Email ops@mashwar.sa',
+          isSecondary: true,
           onPressed: () async {
             final uri = Uri(
               scheme: 'mailto',

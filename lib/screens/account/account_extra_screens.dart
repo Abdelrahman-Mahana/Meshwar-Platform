@@ -10,7 +10,6 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_badge.dart';
 import '../../core/widgets/mashwar_button.dart';
 import '../../core/widgets/mashwar_user_avatar.dart';
-import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../data/models/board_ad_model.dart';
 import '../../data/models/booking_model.dart';
 import '../../data/models/parcel_model.dart';
@@ -46,7 +45,9 @@ const Color _kSaudiCanvasDark = Color(0xFF0A1626);
 const Color _kSaudiSurfaceLight = Color(0xFFFFFFFF);
 const Color _kSaudiSurfaceDark = Color(0xFF13263E);
 const Color _kSaudiNavy = Color(0xFF0A2240);
+const Color _kSaudiGold = Color(0xFFF5A524);
 const Color _kSaudiBorder = Color(0xFFDCE4EE);
+const Color _kSaudiBorderDark = Color(0xFF233B59);
 
 Widget _buildSaudiBackButton(BuildContext context) {
   final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -60,7 +61,9 @@ Widget _buildSaudiBackButton(BuildContext context) {
         decoration: BoxDecoration(
           color: isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _kSaudiBorder),
+          border: Border.all(
+            color: isDark ? _kSaudiBorderDark : _kSaudiBorder,
+          ),
         ),
         child: Icon(
           Icons.arrow_back_ios_new_rounded,
@@ -1028,8 +1031,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               padding: const EdgeInsets.all(AppDimens.space20),
               child: MashwarSectionCard(
                 padding: const EdgeInsets.all(AppDimens.space20),
-                borderRadius: 16,
-                borderColor: AppColors.slateBorder,
+                backgroundColor:
+                    isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight,
+                borderRadius: 20,
+                borderColor: isDark ? _kSaudiBorderDark : _kSaudiBorder,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -1344,8 +1349,9 @@ class HelpSupportScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     MashwarSectionCard(
-                      backgroundColor: Colors.white,
-                      borderColor: _kSaudiBorder,
+                      backgroundColor:
+                          isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight,
+                      borderColor: isDark ? _kSaudiBorderDark : _kSaudiBorder,
                       padding: const EdgeInsets.all(18),
                       borderRadius: 20,
                       child: Row(
@@ -1415,20 +1421,25 @@ class HelpSupportScreen extends StatelessWidget {
                           return MashwarSectionCard(
                             margin: const EdgeInsets.only(bottom: 10),
                             padding: EdgeInsets.zero,
-                            borderRadius: 12,
-                            borderColor: AppColors.slateBorder,
+                            backgroundColor: isDark
+                                ? _kSaudiSurfaceDark
+                                : _kSaudiSurfaceLight,
+                            borderRadius: 20,
+                            borderColor:
+                                isDark ? _kSaudiBorderDark : _kSaudiBorder,
                             child: Theme(
                               data: Theme.of(context)
                                   .copyWith(dividerColor: Colors.transparent),
                               child: ExpansionTile(
-                                iconColor: AppColors.navy,
+                                iconColor: isDark ? _kSaudiGold : _kSaudiNavy,
                                 collapsedIconColor: const Color(0xFF94A3B8),
                                 title: Text(
                                   f['q']!,
                                   style: AppTypography.body(
-                                    color: AppColors.navy,
+                                    color:
+                                        isDark ? Colors.white : _kSaudiNavy,
                                   ).copyWith(
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w700,
                                     fontSize: 13.5,
                                   ),
                                 ),
@@ -1438,8 +1449,12 @@ class HelpSupportScreen extends StatelessWidget {
                                         16, 0, 16, 14),
                                     child: Text(
                                       f['a']!,
-                                      style: AppTypography.bodySecondary()
-                                          .copyWith(fontSize: 12.5),
+                                      style: AppTypography.bodySecondary(
+                                        color: isDark
+                                            ? Colors.white
+                                                .withValues(alpha: 0.78)
+                                            : AppColors.textSecondary,
+                                      ).copyWith(fontSize: 12.5),
                                     ),
                                   ),
                                 ],
@@ -1450,50 +1465,78 @@ class HelpSupportScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    MashwarButton(
-                      text: isAr
-                          ? 'محادثة مباشرة عبر واتساب'
-                          : 'Chat via WhatsApp Support',
-                      icon: const Icon(Icons.chat_bubble_outline_rounded,
-                          color: Colors.white, size: 18),
-                      onPressed: () async {
-                        final messenger = ScaffoldMessenger.maybeOf(context);
-                        final uri = Uri.parse('https://wa.me/966920009911');
-                        bool launched = false;
-                        try {
-                          launched = await launchUrl(
-                            uri,
-                            mode: LaunchMode.externalApplication,
-                          );
-                        } catch (_) {
-                          launched = false;
-                        }
-                        if (!launched) {
-                          messenger?.showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                isAr
-                                    ? 'تعذّر فتح واتساب تلقائياً. تواصل معنا على +966 9200 09911'
-                                    : 'Unable to launch WhatsApp automatically. Contact +966 9200 09911.',
+                    SizedBox(
+                      height: 50,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _kSaudiNavy,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        icon: const Icon(Icons.chat_bubble_outline_rounded,
+                            color: _kSaudiGold, size: 18),
+                        onPressed: () async {
+                          final messenger = ScaffoldMessenger.maybeOf(context);
+                          final uri = Uri.parse('https://wa.me/966920009911');
+                          bool launched = false;
+                          try {
+                            launched = await launchUrl(
+                              uri,
+                              mode: LaunchMode.externalApplication,
+                            );
+                          } catch (_) {
+                            launched = false;
+                          }
+                          if (!launched) {
+                            messenger?.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  isAr
+                                      ? 'تعذّر فتح واتساب تلقائياً. تواصل معنا على +966 9200 09911'
+                                      : 'Unable to launch WhatsApp automatically. Contact +966 9200 09911.',
+                                ),
+                                backgroundColor: _kSaudiNavy,
                               ),
-                              backgroundColor: AppColors.navy,
+                            );
+                          }
+                        },
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            isAr
+                                ? 'محادثة مباشرة عبر واتساب'
+                                : 'Chat via WhatsApp Support',
+                            style: AppTypography.button(color: Colors.white)
+                                .copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
                             ),
-                          );
-                        }
-                      },
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
-                        side: const BorderSide(
-                            color: AppColors.slateBorder, width: 1.0),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        foregroundColor: isDark ? Colors.white : _kSaudiNavy,
+                        backgroundColor:
+                            isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight,
+                        side: BorderSide(
+                            color: isDark ? _kSaudiBorderDark : _kSaudiBorder,
+                            width: 1.0),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 13),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(16)),
                       ),
-                      icon: const Icon(Icons.phone_in_talk_rounded, size: 17),
+                      icon: Icon(
+                        Icons.phone_in_talk_rounded,
+                        size: 17,
+                        color: isDark ? _kSaudiGold : _kSaudiNavy,
+                      ),
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.maybeOf(context);
                         final uri = Uri(scheme: 'tel', path: '+966920009911');
@@ -1511,34 +1554,45 @@ class HelpSupportScreen extends StatelessWidget {
                                     ? 'لا يدعم هذا الجهاز الاتصال المباشر. تواصل مع الدعم على +966 9200 09911.'
                                     : 'This device lacks a phone handler. Contact Support at +966 9200 09911.',
                               ),
-                              backgroundColor: AppColors.navy,
+                              backgroundColor: _kSaudiNavy,
                             ),
                           );
                         }
                       },
-                      label: Text(
-                        isAr
-                            ? 'الاتصال بالدعم المباشر (+966 9200 09911)'
-                            : 'Call Saudi Arabia Support (+966 9200 09911)',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          isAr
+                              ? 'الاتصال بالدعم المباشر (+966 9200 09911)'
+                              : 'Call Saudi Arabia Support (+966 9200 09911)',
+                          style: AppTypography.label(
+                            color: isDark ? Colors.white : _kSaudiNavy,
+                          ).copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.navy,
-                        backgroundColor: Colors.white,
-                        side: const BorderSide(
-                            color: AppColors.slateBorder, width: 1.0),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        foregroundColor: isDark ? Colors.white : _kSaudiNavy,
+                        backgroundColor:
+                            isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight,
+                        side: BorderSide(
+                            color: isDark ? _kSaudiBorderDark : _kSaudiBorder,
+                            width: 1.0),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 13),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(16)),
                       ),
-                      icon: const Icon(Icons.mail_outline_rounded, size: 17),
+                      icon: Icon(
+                        Icons.mail_outline_rounded,
+                        size: 17,
+                        color: isDark ? _kSaudiGold : _kSaudiNavy,
+                      ),
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.maybeOf(context);
                         final uri = Uri(
@@ -1560,19 +1614,23 @@ class HelpSupportScreen extends StatelessWidget {
                                     ? 'راسل فريق العمليات مباشرة على ops@mashwar.sa'
                                     : 'Email our operations desk directly at ops@mashwar.sa',
                               ),
-                              backgroundColor: AppColors.navy,
+                              backgroundColor: _kSaudiNavy,
                             ),
                           );
                         }
                       },
-                      label: Text(
-                        isAr
-                            ? 'مراسلة العمليات (ops@mashwar.sa)'
-                            : 'Email Operations (ops@mashwar.sa)',
-                        style: AppTypography.label(color: AppColors.navy)
-                            .copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          isAr
+                              ? 'مراسلة العمليات (ops@mashwar.sa)'
+                              : 'Email Operations (ops@mashwar.sa)',
+                          style: AppTypography.label(
+                            color: isDark ? Colors.white : _kSaudiNavy,
+                          ).copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ),
@@ -1785,11 +1843,18 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           (req) => Container(
             key: ValueKey('delete_blocker_req_${req.id}'),
             margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.slateBorder, width: 0.9),
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? _kSaudiSurfaceDark
+                  : _kSaudiSurfaceLight,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? _kSaudiBorderDark
+                    : _kSaudiBorder,
+                width: 1.0,
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1987,6 +2052,15 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   }
 }
 
+enum _NotifCategoryFilter {
+  all,
+  unread,
+  rides,
+  parcels,
+  supply,
+  calls,
+}
+
 // Page 62: مركز الإشعارات (Notifications Center)
 class NotificationsCenterScreen extends StatefulWidget {
   const NotificationsCenterScreen({super.key});
@@ -1997,9 +2071,87 @@ class NotificationsCenterScreen extends StatefulWidget {
 }
 
 class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
-  bool _unreadOnly = false;
+  _NotifCategoryFilter _activeFilter = _NotifCategoryFilter.all;
   bool _didLoadInitial = false;
   bool _isRequestingOsNotif = false;
+
+  bool _matchesFilter(WorksiteNotificationItem n, _NotifCategoryFilter filter) {
+    final cat = n.category.trim().toLowerCase();
+    final typeLower = n.type.trim().toLowerCase();
+    final routeLower = (n.targetRoute ?? '').trim().toLowerCase();
+    switch (filter) {
+      case _NotifCategoryFilter.all:
+        return true;
+      case _NotifCategoryFilter.unread:
+        return !n.isRead;
+      case _NotifCategoryFilter.rides:
+        return cat == 'rides' ||
+            typeLower.startsWith('ride_') ||
+            typeLower.contains('booking') ||
+            routeLower.startsWith('/rides');
+      case _NotifCategoryFilter.parcels:
+        return cat == 'parcels' ||
+            typeLower.startsWith('parcel_') ||
+            typeLower.contains('parcel') ||
+            routeLower.startsWith('/parcels');
+      case _NotifCategoryFilter.supply:
+        return cat == 'worksite' ||
+            cat == 'supply' ||
+            cat == 'board' ||
+            typeLower.startsWith('worksite_') ||
+            typeLower.startsWith('board_') ||
+            typeLower.contains('supply') ||
+            typeLower.contains('offer') ||
+            typeLower == 'handover_pending' ||
+            typeLower == 'request_completed' ||
+            routeLower.startsWith('/work-requests') ||
+            routeLower.startsWith('/board');
+      case _NotifCategoryFilter.calls:
+        return cat == 'call' ||
+            cat == 'calls' ||
+            cat == 'chat' ||
+            typeLower.contains('call') ||
+            typeLower.contains('voice') ||
+            typeLower.contains('chat') ||
+            typeLower.contains('message') ||
+            routeLower.startsWith('/chat') ||
+            routeLower.startsWith('/call');
+    }
+  }
+
+  String _filterLabel(_NotifCategoryFilter filter, bool isAr) {
+    switch (filter) {
+      case _NotifCategoryFilter.all:
+        return isAr ? 'الكل' : 'All';
+      case _NotifCategoryFilter.unread:
+        return isAr ? 'غير مقروءة' : 'Unread';
+      case _NotifCategoryFilter.rides:
+        return isAr ? 'رحلات' : 'Trips';
+      case _NotifCategoryFilter.parcels:
+        return isAr ? 'طرود' : 'Parcels';
+      case _NotifCategoryFilter.supply:
+        return isAr ? 'توريد' : 'Supply';
+      case _NotifCategoryFilter.calls:
+        return isAr ? 'مكالمات' : 'Calls';
+    }
+  }
+
+  IconData _filterIcon(_NotifCategoryFilter filter) {
+    switch (filter) {
+      case _NotifCategoryFilter.all:
+        return Icons.notifications_none_rounded;
+      case _NotifCategoryFilter.unread:
+        return Icons.mark_email_unread_outlined;
+      case _NotifCategoryFilter.rides:
+        return Icons.directions_car_outlined;
+      case _NotifCategoryFilter.parcels:
+        return Icons.inventory_2_outlined;
+      case _NotifCategoryFilter.supply:
+        return Icons.local_shipping_outlined;
+      case _NotifCategoryFilter.calls:
+        return Icons.phone_in_talk_outlined;
+    }
+  }
 
   @override
   void initState() {
@@ -2015,13 +2167,20 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
 
   (IconData, Color, Color) _iconForType(String type) {
     final normalized = type.trim().toLowerCase();
+    if (normalized.contains('call') || normalized.contains('voice')) {
+      return (
+        Icons.phone_in_talk_rounded,
+        _kSaudiGold,
+        AppColors.goldSurface,
+      );
+    }
     if (normalized == 'chat_message' ||
         normalized.contains('chat') ||
         normalized.contains('message')) {
       return (
         Icons.chat_bubble_outline_rounded,
-        AppColors.navy,
-        AppColors.slateBg,
+        _kSaudiNavy,
+        AppColors.cobaltSurface,
       );
     }
     if (normalized.contains('dispute') ||
@@ -2175,32 +2334,43 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
         worksite?.notifications ?? const <WorksiteNotificationItem>[];
     final unreadCount = worksite?.unreadNotificationsCount ?? 0;
     final displayed =
-        _unreadOnly ? allItems.where((n) => !n.isRead).toList() : allItems;
+        allItems.where((n) => _matchesFilter(n, _activeFilter)).toList();
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight;
+    final surfaceBg = isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight;
+    final borderColor = isDark ? _kSaudiBorderDark : _kSaudiBorder;
+    final primaryText = isDark ? Colors.white : _kSaudiNavy;
+    final secondaryText =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
+
     return Scaffold(
-      backgroundColor: isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: isDark ? _kSaudiSurfaceDark : _kSaudiSurfaceLight,
+        backgroundColor: surfaceBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: _kSaudiBorder),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
         ),
         leading: _buildSaudiBackButton(context),
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Flexible(
-              child: Text(
-                isAr ? 'الإشعارات' : 'Notifications',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.title(
-                  color: isDark ? Colors.white : _kSaudiNavy,
-                ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  isAr ? 'الإشعارات' : 'Notifications',
+                  maxLines: 1,
+                  style: AppTypography.title(color: primaryText).copyWith(
+                    fontSize: 18.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
             ),
             if (unreadCount > 0) ...[
@@ -2208,14 +2378,20 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.slateBg,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.slateBorder),
+                  color: _kSaudiGold.withValues(alpha: isDark ? 0.22 : 0.16),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: _kSaudiGold.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: Text(
                   '$unreadCount',
-                  style: AppTypography.label(color: AppColors.navy)
-                      .copyWith(fontWeight: FontWeight.w700),
+                  style: AppTypography.label(
+                    color: isDark ? _kSaudiGold : _kSaudiNavy,
+                  ).copyWith(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
@@ -2223,14 +2399,52 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
         ),
         actions: [
           if (unreadCount > 0)
-            TextButton(
-              onPressed: worksite == null
-                  ? null
-                  : () => worksite.markAllNotificationsRead(),
-              child: Text(
-                isAr ? 'تحديد الكل كمقروء' : 'Mark All Read',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontWeight: FontWeight.w700),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              child: TextButton(
+                key: const ValueKey('notifications_mark_all_read_btn'),
+                style: TextButton.styleFrom(
+                  foregroundColor: isDark ? _kSaudiGold : _kSaudiNavy,
+                  backgroundColor: isDark
+                      ? Colors.white.withValues(alpha: 0.06)
+                      : _kSaudiCanvasLight,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  minimumSize: const Size(0, 34),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(color: borderColor),
+                  ),
+                ),
+                onPressed: worksite == null
+                    ? null
+                    : () => worksite.markAllNotificationsRead(),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.done_all_rounded,
+                        size: 14,
+                        color: isDark ? _kSaudiGold : _kSaudiNavy,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        isAr ? 'تحديد الكل كمقروء' : 'Mark All Read',
+                        style: AppTypography.label(
+                          color: isDark ? _kSaudiGold : _kSaudiNavy,
+                        ).copyWith(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
         ],
@@ -2242,70 +2456,110 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Sleek 1-row category filter pills
                 Container(
-                  color: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: AppDimens.space16, vertical: 10),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FilterChip(
-                        selected: !_unreadOnly,
-                        selectedColor: AppColors.navy,
-                        backgroundColor: Colors.white,
-                        checkmarkColor: Colors.white,
-                        side: BorderSide(
-                          color: !_unreadOnly
-                              ? AppColors.navy
-                              : AppColors.slateBorder,
-                        ),
-                        onSelected: (_) => setState(() => _unreadOnly = false),
-                        label: Text(
-                          isAr
-                              ? 'الكل (${allItems.length})'
-                              : 'All (${allItems.length})',
-                          style: AppTypography.label(
-                            color: !_unreadOnly ? Colors.white : AppColors.navy,
-                          ).copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      FilterChip(
-                        selected: _unreadOnly,
-                        selectedColor: AppColors.navy,
-                        backgroundColor: Colors.white,
-                        checkmarkColor: Colors.white,
-                        side: BorderSide(
-                          color: _unreadOnly
-                              ? AppColors.navy
-                              : AppColors.slateBorder,
-                        ),
-                        onSelected: (_) => setState(() => _unreadOnly = true),
-                        label: Text(
-                          isAr
-                              ? 'غير مقروءة ($unreadCount)'
-                              : 'Unread ($unreadCount)',
-                          style: AppTypography.label(
-                            color: _unreadOnly ? Colors.white : AppColors.navy,
-                          ).copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ],
+                  color: surfaceBg,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimens.space16,
+                    ),
+                    child: Row(
+                      children: _NotifCategoryFilter.values.map((filter) {
+                        final isSelected = _activeFilter == filter;
+                        final count = filter == _NotifCategoryFilter.all
+                            ? allItems.length
+                            : filter == _NotifCategoryFilter.unread
+                                ? unreadCount
+                                : allItems
+                                    .where((n) => _matchesFilter(n, filter))
+                                    .length;
+                        final label = _filterLabel(filter, isAr);
+                        final showCount = filter == _NotifCategoryFilter.all ||
+                            filter == _NotifCategoryFilter.unread ||
+                            count > 0;
+                        return Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: Material(
+                            color: isSelected
+                                ? (isDark ? _kSaudiGold : _kSaudiNavy)
+                                : (isDark
+                                    ? _kSaudiCanvasDark
+                                    : _kSaudiCanvasLight),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              side: BorderSide(
+                                color: isSelected
+                                    ? (isDark ? _kSaudiGold : _kSaudiNavy)
+                                    : borderColor,
+                                width: 1.0,
+                              ),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              key: ValueKey('notif_filter_${filter.name}'),
+                              onTap: () =>
+                                  setState(() => _activeFilter = filter),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 7,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      _filterIcon(filter),
+                                      size: 14,
+                                      color: isSelected
+                                          ? (isDark
+                                              ? _kSaudiNavy
+                                              : _kSaudiGold)
+                                          : (isDark
+                                              ? Colors.white70
+                                              : _kSaudiNavy),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        showCount ? '$label ($count)' : label,
+                                        style: AppTypography.label(
+                                          color: isSelected
+                                              ? (isDark
+                                                  ? _kSaudiNavy
+                                                  : Colors.white)
+                                              : primaryText,
+                                        ).copyWith(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
                   ),
                 ),
+                Divider(height: 1, color: borderColor),
                 if (WebOsNotificationService.instance.isSupported)
                   ValueListenableBuilder<String>(
                     valueListenable:
                         WebOsNotificationService.instance.permissionNotifier,
                     builder: (context, permission, _) {
                       if (permission == 'granted') {
-                        return Container(
-                          color: Colors.white,
+                        return Padding(
                           padding: const EdgeInsets.fromLTRB(
                             AppDimens.space16,
-                            0,
+                            12,
                             AppDimens.space16,
-                            10,
+                            0,
                           ),
                           child: Align(
                             alignment: AlignmentDirectional.centerStart,
@@ -2314,12 +2568,14 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                 'os_notifications_enabled_badge',
                               ),
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
+                                horizontal: 12,
+                                vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.emeraldSurface,
-                                borderRadius: BorderRadius.circular(20),
+                                color: isDark
+                                    ? AppColors.emerald.withValues(alpha: 0.16)
+                                    : AppColors.emeraldSurface,
+                                borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
                                   color: AppColors.emerald.withValues(
                                     alpha: 0.35,
@@ -2335,15 +2591,20 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                     color: AppColors.emerald,
                                   ),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    isAr
-                                        ? 'إشعارات الموبايل مفعّلة'
-                                        : 'Mobile Notifications Enabled',
-                                    style: AppTypography.label(
-                                      color: AppColors.emerald,
-                                    ).copyWith(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
+                                  Flexible(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        isAr
+                                            ? 'إشعارات الموبايل مفعّلة'
+                                            : 'Mobile Notifications Enabled',
+                                        style: AppTypography.label(
+                                          color: AppColors.emerald,
+                                        ).copyWith(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -2353,124 +2614,139 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                         );
                       }
                       if (permission == 'default') {
-                        return Container(
-                          color: Colors.white,
+                        return Padding(
                           padding: const EdgeInsets.fromLTRB(
                             AppDimens.space16,
-                            0,
-                            AppDimens.space16,
                             12,
+                            AppDimens.space16,
+                            0,
                           ),
-                          child: InkWell(
-                            key: const ValueKey(
-                              'os_notifications_enable_banner',
+                          child: Material(
+                            color: surfaceBg,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                              side: BorderSide(
+                                color: _kSaudiGold.withValues(alpha: 0.55),
+                              ),
                             ),
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: _isRequestingOsNotif
-                                ? null
-                                : () async {
-                                    setState(
-                                      () => _isRequestingOsNotif = true,
-                                    );
-                                    try {
-                                      await WebOsNotificationService.instance
-                                          .requestPermission();
-                                    } finally {
-                                      if (mounted) {
-                                        setState(
-                                          () => _isRequestingOsNotif = false,
-                                        );
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              key: const ValueKey(
+                                'os_notifications_enable_banner',
+                              ),
+                              onTap: _isRequestingOsNotif
+                                  ? null
+                                  : () async {
+                                      setState(
+                                        () => _isRequestingOsNotif = true,
+                                      );
+                                      try {
+                                        await WebOsNotificationService.instance
+                                            .requestPermission();
+                                      } finally {
+                                        if (mounted) {
+                                          setState(
+                                            () => _isRequestingOsNotif = false,
+                                          );
+                                        }
                                       }
-                                    }
-                                  },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 11,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.tealSurface,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: AppColors.teal.withValues(alpha: 0.3),
+                                    },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
                                 ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 34,
-                                    height: 34,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.teal.withValues(
-                                        alpha: 0.14,
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 38,
+                                      height: 38,
+                                      decoration: BoxDecoration(
+                                        color: _kSaudiGold.withValues(
+                                          alpha: isDark ? 0.18 : 0.14,
+                                        ),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: _kSaudiGold.withValues(
+                                            alpha: 0.4,
+                                          ),
+                                        ),
                                       ),
-                                      shape: BoxShape.circle,
+                                      child: const Icon(
+                                        Icons.notifications_active_outlined,
+                                        color: _kSaudiGold,
+                                        size: 19,
+                                      ),
                                     ),
-                                    child: const Icon(
-                                      Icons.notifications_active_outlined,
-                                      color: AppColors.teal,
-                                      size: 18,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          isAr
-                                              ? 'تفعيل إشعارات الموبايل'
-                                              : 'Enable Mobile Notifications',
-                                          style: AppTypography.label(
-                                            color: AppColors.navy,
-                                          ).copyWith(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          isAr
-                                              ? 'استقبل تنبيهات الرحلات والرسائل والمكالمات من أعلى الشاشة'
-                                              : 'Receive instant trip, message, and call alerts at the top of your screen',
-                                          style: AppTypography.label(
-                                            color: AppColors.textSecondary,
-                                          ).copyWith(fontSize: 11.5),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.teal,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: _isRequestingOsNotif
-                                        ? const SizedBox(
-                                            width: 14,
-                                            height: 14,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.white,
-                                            ),
-                                          )
-                                        : Text(
-                                            isAr ? 'تفعيل' : 'Enable',
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            isAr
+                                                ? 'تفعيل إشعارات الموبايل'
+                                                : 'Enable Mobile Notifications',
                                             style: AppTypography.label(
-                                              color: Colors.white,
+                                              color: primaryText,
                                             ).copyWith(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w800,
                                             ),
                                           ),
-                                  ),
-                                ],
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            isAr
+                                                ? 'استقبل تنبيهات الرحلات والرسائل والمكالمات من أعلى الشاشة'
+                                                : 'Receive instant trip, message, and call alerts at the top of your screen',
+                                            style: AppTypography.label(
+                                              color: secondaryText,
+                                            ).copyWith(fontSize: 11.5),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 7,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isDark
+                                            ? _kSaudiGold
+                                            : _kSaudiNavy,
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: _isRequestingOsNotif
+                                          ? SizedBox(
+                                              width: 14,
+                                              height: 14,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: isDark
+                                                    ? _kSaudiNavy
+                                                    : Colors.white,
+                                              ),
+                                            )
+                                          : FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                isAr ? 'تفعيل' : 'Enable',
+                                                style: AppTypography.label(
+                                                  color: isDark
+                                                      ? _kSaudiNavy
+                                                      : Colors.white,
+                                                ).copyWith(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -2479,10 +2755,9 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                       return const SizedBox.shrink();
                     },
                   ),
-                const Divider(height: 1, color: AppColors.slateBorder),
                 Expanded(
                   child: RefreshIndicator(
-                    color: AppColors.navy,
+                    color: _kSaudiNavy,
                     onRefresh: () async {
                       await worksite?.loadNotifications();
                     },
@@ -2504,49 +2779,52 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                             key: const ValueKey(
                                               'notifications_empty_welcome_card',
                                             ),
+                                            backgroundColor: surfaceBg,
                                             padding: const EdgeInsets.all(
                                               AppDimens.space24,
                                             ),
-                                            borderRadius: 18,
-                                            borderColor: AppColors.teal
-                                                .withValues(alpha: 0.3),
+                                            borderRadius: 20,
+                                            borderColor: borderColor,
                                             child: Column(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
                                                 Container(
-                                                  width: 54,
-                                                  height: 54,
+                                                  width: 60,
+                                                  height: 60,
                                                   decoration: BoxDecoration(
-                                                    color:
-                                                        AppColors.tealSurface,
+                                                    color: _kSaudiGold
+                                                        .withValues(
+                                                      alpha: isDark ? 0.18 : 0.14,
+                                                    ),
                                                     borderRadius:
                                                         BorderRadius.circular(
-                                                      14,
+                                                      18,
                                                     ),
                                                     border: Border.all(
-                                                      color: AppColors.teal
+                                                      color: _kSaudiGold
                                                           .withValues(
-                                                        alpha: 0.25,
+                                                        alpha: 0.4,
                                                       ),
                                                     ),
                                                   ),
                                                   child: const Icon(
                                                     Icons
                                                         .notifications_none_rounded,
-                                                    color: AppColors.teal,
-                                                    size: 28,
+                                                    color: _kSaudiGold,
+                                                    size: 30,
                                                   ),
                                                 ),
-                                                const SizedBox(height: 14),
+                                                const SizedBox(height: 16),
                                                 Text(
                                                   isAr
                                                       ? 'أهلاً بك في مشوار — لا توجد إشعارات بعد'
                                                       : "Welcome to MASHWAR — You're All Caught Up",
                                                   textAlign: TextAlign.center,
-                                                  style: AppTypography.title()
-                                                      .copyWith(
+                                                  style: AppTypography.title(
+                                                    color: primaryText,
+                                                  ).copyWith(
                                                     fontSize: 16.5,
-                                                    fontWeight: FontWeight.w700,
+                                                    fontWeight: FontWeight.w800,
                                                   ),
                                                 ),
                                                 const SizedBox(height: 8),
@@ -2556,13 +2834,14 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                       : 'Your inbox is completely clean. Real notifications only appear once you book or publish a trip, send a parcel, or submit a supply request — zero spam and zero fake items.',
                                                   textAlign: TextAlign.center,
                                                   style: AppTypography
-                                                      .bodySecondary()
-                                                      .copyWith(
+                                                      .bodySecondary(
+                                                    color: secondaryText,
+                                                  ).copyWith(
                                                     fontSize: 13,
-                                                    height: 1.45,
+                                                    height: 1.5,
                                                   ),
                                                 ),
-                                                const SizedBox(height: 16),
+                                                const SizedBox(height: 18),
                                                 Wrap(
                                                   spacing: 8,
                                                   runSpacing: 8,
@@ -2570,6 +2849,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                       WrapAlignment.center,
                                                   children: [
                                                     _buildCleanInboxPill(
+                                                      context: context,
                                                       icon: Icons
                                                           .verified_user_outlined,
                                                       label: isAr
@@ -2577,6 +2857,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                           : 'Real Alerts Only',
                                                     ),
                                                     _buildCleanInboxPill(
+                                                      context: context,
                                                       icon: Icons
                                                           .qr_code_2_rounded,
                                                       label: isAr
@@ -2584,6 +2865,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                           : 'Instant QR & OTP',
                                                     ),
                                                     _buildCleanInboxPill(
+                                                      context: context,
                                                       icon: Icons
                                                           .notifications_off_outlined,
                                                       label: isAr
@@ -2596,67 +2878,118 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                             ),
                                           )
                                         : MashwarSectionCard(
+                                            backgroundColor: surfaceBg,
                                             padding: const EdgeInsets.all(
                                               AppDimens.space24,
                                             ),
-                                            borderRadius: 16,
-                                            borderColor: AppColors.slateBorder,
+                                            borderRadius: 20,
+                                            borderColor: borderColor,
                                             child: Column(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                const MashwarTrustEmblem(
-                                                  type: MashwarTrustType
-                                                      .liveCorridor,
-                                                  size: 46,
+                                                Container(
+                                                  width: 56,
+                                                  height: 56,
+                                                  decoration: BoxDecoration(
+                                                    color: isDark
+                                                        ? _kSaudiCanvasDark
+                                                        : _kSaudiCanvasLight,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      16,
+                                                    ),
+                                                    border: Border.all(
+                                                      color: borderColor,
+                                                    ),
+                                                  ),
+                                                  child: Icon(
+                                                    _filterIcon(_activeFilter),
+                                                    size: 26,
+                                                    color: isDark
+                                                        ? _kSaudiGold
+                                                        : _kSaudiNavy,
+                                                  ),
                                                 ),
-                                                const SizedBox(height: 12),
+                                                const SizedBox(height: 14),
                                                 Text(
-                                                  isAr
-                                                      ? 'لا توجد تنبيهات غير مقروءة'
-                                                      : 'No Unread Alerts',
+                                                  _activeFilter ==
+                                                          _NotifCategoryFilter
+                                                              .unread
+                                                      ? (isAr
+                                                          ? 'لا توجد تنبيهات غير مقروءة'
+                                                          : 'No Unread Alerts')
+                                                      : (isAr
+                                                          ? 'لا توجد إشعارات في «${_filterLabel(_activeFilter, true)}»'
+                                                          : 'No ${_filterLabel(_activeFilter, false)} Alerts'),
                                                   textAlign: TextAlign.center,
-                                                  style: AppTypography.title()
-                                                      .copyWith(
+                                                  style: AppTypography.title(
+                                                    color: primaryText,
+                                                  ).copyWith(
                                                     fontSize: 16,
-                                                    fontWeight: FontWeight.w700,
+                                                    fontWeight: FontWeight.w800,
                                                   ),
                                                 ),
                                                 const SizedBox(height: 6),
                                                 Text(
-                                                  isAr
-                                                      ? 'تمت قراءة جميع الإشعارات الحالية.'
-                                                      : 'You have read all current notifications.',
+                                                  _activeFilter ==
+                                                          _NotifCategoryFilter
+                                                              .unread
+                                                      ? (isAr
+                                                          ? 'تمت قراءة جميع الإشعارات الحالية.'
+                                                          : 'You have read all current notifications.')
+                                                      : (isAr
+                                                          ? 'ستظهر تنبيهات هذا التصنيف هنا فور وصولها.'
+                                                          : 'Alerts for this category will appear here as they arrive.'),
                                                   textAlign: TextAlign.center,
                                                   style: AppTypography
-                                                      .bodySecondary(),
+                                                      .bodySecondary(
+                                                    color: secondaryText,
+                                                  ),
                                                 ),
-                                                const SizedBox(height: 14),
-                                                OutlinedButton(
+                                                const SizedBox(height: 16),
+                                                ElevatedButton(
                                                   style:
-                                                      OutlinedButton.styleFrom(
-                                                    foregroundColor:
-                                                        AppColors.navy,
-                                                    backgroundColor:
-                                                        Colors.white,
-                                                    side: const BorderSide(
-                                                      color:
-                                                          AppColors.slateBorder,
+                                                      ElevatedButton.styleFrom(
+                                                    backgroundColor: isDark
+                                                        ? _kSaudiGold
+                                                        : _kSaudiNavy,
+                                                    foregroundColor: isDark
+                                                        ? _kSaudiNavy
+                                                        : Colors.white,
+                                                    elevation: 0,
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                      horizontal: 20,
+                                                      vertical: 11,
                                                     ),
                                                     shape:
                                                         RoundedRectangleBorder(
                                                       borderRadius:
                                                           BorderRadius.circular(
-                                                        10,
+                                                        16,
                                                       ),
                                                     ),
                                                   ),
                                                   onPressed: () => setState(
-                                                    () => _unreadOnly = false,
+                                                    () => _activeFilter =
+                                                        _NotifCategoryFilter.all,
                                                   ),
-                                                  child: Text(
-                                                    isAr
-                                                        ? 'عرض كل الإشعارات'
-                                                        : 'Show All Notifications',
+                                                  child: FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    child: Text(
+                                                      isAr
+                                                          ? 'عرض كل الإشعارات'
+                                                          : 'Show All Notifications',
+                                                      style:
+                                                          AppTypography.label(
+                                                        color: isDark
+                                                            ? _kSaudiNavy
+                                                            : Colors.white,
+                                                      ).copyWith(
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                      ),
+                                                    ),
                                                   ),
                                                 ),
                                               ],
@@ -3121,174 +3454,383 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
 
                               return MashwarFadeSlideIn(
                                 offsetY: 8,
-                                child: MashwarHoverCard(
-                                  backgroundColor: Colors.white,
-                                  borderColor: AppColors.slateBorder,
-                                  hoverBorderColor:
-                                      AppColors.navy.withValues(alpha: 0.35),
-                                  padding:
-                                      const EdgeInsets.all(AppDimens.space16),
-                                  borderRadius: BorderRadius.circular(14),
-                                  onTap: openNotificationTarget,
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Stack(
                                     children: [
-                                      Container(
-                                        width: 38,
-                                        height: 38,
-                                        decoration: BoxDecoration(
-                                          color: visual.$3,
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          border: Border.all(
-                                            color: AppColors.slateBorder,
-                                          ),
+                                      MashwarHoverCard(
+                                        backgroundColor: surfaceBg,
+                                        borderColor: isUnread
+                                            ? _kSaudiGold.withValues(
+                                                alpha: isDark ? 0.48 : 0.55,
+                                              )
+                                            : borderColor,
+                                        hoverBorderColor: isDark
+                                            ? _kSaudiGold.withValues(alpha: 0.7)
+                                            : _kSaudiNavy.withValues(
+                                                alpha: 0.35,
+                                              ),
+                                        padding: const EdgeInsetsDirectional.fromSTEB(
+                                          18,
+                                          16,
+                                          14,
+                                          16,
                                         ),
-                                        child: Icon(
-                                          visual.$1,
-                                          color: visual.$2,
-                                          size: 19,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: openNotificationTarget,
+                                        child: Row(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Expanded(
-                                                  child: Text(
-                                                    n.localizedTitle(
-                                                        isArabic: isAr),
-                                                    style: AppTypography.body(
-                                                      color: AppColors.navy,
-                                                    ).copyWith(
-                                                      fontWeight: isUnread
-                                                          ? FontWeight.w700
-                                                          : FontWeight.w600,
-                                                      fontSize: 13.5,
-                                                    ),
+                                            Container(
+                                              width: 42,
+                                              height: 42,
+                                              decoration: BoxDecoration(
+                                                color: isDark
+                                                    ? visual.$2.withValues(
+                                                        alpha: 0.16,
+                                                      )
+                                                    : visual.$3,
+                                                borderRadius:
+                                                    BorderRadius.circular(14),
+                                                border: Border.all(
+                                                  color: visual.$2.withValues(
+                                                    alpha: 0.22,
                                                   ),
                                                 ),
-                                                const SizedBox(width: 6),
-                                                Text(
-                                                  _formatTimestamp(
-                                                      n.createdAt, isAr),
-                                                  style: AppTypography.label(
-                                                    color:
-                                                        AppColors.textSecondary,
-                                                  ).copyWith(fontSize: 11),
-                                                ),
-                                                if (isUnread) ...[
-                                                  const SizedBox(width: 6),
-                                                  Container(
-                                                    width: 7,
-                                                    height: 7,
-                                                    margin:
-                                                        const EdgeInsets.only(
-                                                            top: 5),
-                                                    decoration:
-                                                        const BoxDecoration(
-                                                      color: AppColors.teal,
-                                                      shape: BoxShape.circle,
-                                                    ),
-                                                  ),
-                                                ],
-                                                if (isUnread ||
-                                                    hasRequestTarget) ...[
-                                                  const SizedBox(width: 2),
-                                                  PopupMenuButton<String>(
-                                                    key: ValueKey(
-                                                        'notif_menu_${n.id}'),
-                                                    padding: EdgeInsets.zero,
-                                                    constraints:
-                                                        const BoxConstraints(
-                                                      minWidth: 28,
-                                                      minHeight: 28,
-                                                    ),
-                                                    icon: const Icon(
-                                                      Icons.more_vert_rounded,
-                                                      size: 18,
-                                                      color: AppColors
-                                                          .textSecondary,
-                                                    ),
-                                                    tooltip: isAr
-                                                        ? 'خيارات الإشعار'
-                                                        : 'Notification options',
-                                                    onSelected: (action) {
-                                                      if (action ==
-                                                          'mark_read') {
-                                                        markSingleReadOnly();
-                                                      } else if (action ==
-                                                          'open') {
-                                                        openNotificationTarget();
-                                                      }
-                                                    },
-                                                    itemBuilder: (_) => [
-                                                      if (isUnread)
-                                                        PopupMenuItem<String>(
-                                                          value: 'mark_read',
-                                                          child: Row(
-                                                            children: [
-                                                              const Icon(
-                                                                Icons
-                                                                    .done_all_rounded,
-                                                                size: 17,
-                                                                color: AppColors
-                                                                    .teal,
-                                                              ),
-                                                              const SizedBox(
-                                                                  width: 8),
-                                                              Text(
-                                                                isAr
-                                                                    ? 'تعيين كمقروء بدون فتح'
-                                                                    : 'Mark as read (no open)',
-                                                                style: AppTypography
-                                                                    .label(
-                                                                  color:
-                                                                      AppColors
-                                                                          .navy,
-                                                                ).copyWith(
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w700,
-                                                                ),
-                                                              ),
-                                                            ],
+                                              ),
+                                              child: Icon(
+                                                visual.$1,
+                                                color: isDark &&
+                                                        visual.$2 == _kSaudiNavy
+                                                    ? Colors.white
+                                                    : visual.$2,
+                                                size: 20,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Row(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text(
+                                                          n.localizedTitle(
+                                                            isArabic: isAr,
+                                                          ),
+                                                          style: AppTypography
+                                                              .body(
+                                                            color: primaryText,
+                                                          ).copyWith(
+                                                            fontWeight: isUnread
+                                                                ? FontWeight.w800
+                                                                : FontWeight.w600,
+                                                            fontSize: 13.8,
                                                           ),
                                                         ),
-                                                      if (hasRequestTarget)
-                                                        PopupMenuItem<String>(
-                                                          value: 'open',
+                                                      ),
+                                                      const SizedBox(width: 6),
+                                                      Container(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                          horizontal: 7,
+                                                          vertical: 2,
+                                                        ),
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: isDark
+                                                              ? _kSaudiCanvasDark
+                                                              : _kSaudiCanvasLight,
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(8),
+                                                        ),
+                                                        child: Text(
+                                                          _formatTimestamp(
+                                                            n.createdAt,
+                                                            isAr,
+                                                          ),
+                                                          style: AppTypography
+                                                              .label(
+                                                            color: secondaryText,
+                                                          ).copyWith(
+                                                            fontSize: 10.5,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      if (isUnread) ...[
+                                                        const SizedBox(width: 6),
+                                                        Container(
+                                                          width: 8,
+                                                          height: 8,
+                                                          margin:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                            top: 5,
+                                                          ),
+                                                          decoration:
+                                                              const BoxDecoration(
+                                                            color: _kSaudiGold,
+                                                            shape:
+                                                                BoxShape.circle,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                      if (isUnread ||
+                                                          hasRequestTarget) ...[
+                                                        const SizedBox(width: 2),
+                                                        PopupMenuButton<String>(
+                                                          key: ValueKey(
+                                                            'notif_menu_${n.id}',
+                                                          ),
+                                                          padding:
+                                                              EdgeInsets.zero,
+                                                          constraints:
+                                                              const BoxConstraints(
+                                                            minWidth: 28,
+                                                            minHeight: 28,
+                                                          ),
+                                                          icon: Icon(
+                                                            Icons
+                                                                .more_vert_rounded,
+                                                            size: 18,
+                                                            color:
+                                                                secondaryText,
+                                                          ),
+                                                          tooltip: isAr
+                                                              ? 'خيارات الإشعار'
+                                                              : 'Notification options',
+                                                          onSelected: (action) {
+                                                            if (action ==
+                                                                'mark_read') {
+                                                              markSingleReadOnly();
+                                                            } else if (action ==
+                                                                'open') {
+                                                              openNotificationTarget();
+                                                            }
+                                                          },
+                                                          itemBuilder: (_) => [
+                                                            if (isUnread)
+                                                              PopupMenuItem<
+                                                                  String>(
+                                                                value:
+                                                                    'mark_read',
+                                                                child: Row(
+                                                                  children: [
+                                                                    const Icon(
+                                                                      Icons
+                                                                          .done_all_rounded,
+                                                                      size: 17,
+                                                                      color:
+                                                                          AppColors
+                                                                              .teal,
+                                                                    ),
+                                                                    const SizedBox(
+                                                                      width: 8,
+                                                                    ),
+                                                                    Text(
+                                                                      isAr
+                                                                          ? 'تعيين كمقروء بدون فتح'
+                                                                          : 'Mark as read (no open)',
+                                                                      style: AppTypography
+                                                                          .label(
+                                                                        color:
+                                                                            _kSaudiNavy,
+                                                                      ).copyWith(
+                                                                        fontWeight:
+                                                                            FontWeight.w700,
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                            if (hasRequestTarget)
+                                                              PopupMenuItem<
+                                                                  String>(
+                                                                value: 'open',
+                                                                child: Row(
+                                                                  children: [
+                                                                    const Icon(
+                                                                      Icons
+                                                                          .open_in_new_rounded,
+                                                                      size: 17,
+                                                                      color:
+                                                                          _kSaudiNavy,
+                                                                    ),
+                                                                    const SizedBox(
+                                                                      width: 8,
+                                                                    ),
+                                                                    Text(
+                                                                      isAr
+                                                                          ? 'فتح التفاصيل'
+                                                                          : 'Open details',
+                                                                      style: AppTypography
+                                                                          .label(
+                                                                        color:
+                                                                            _kSaudiNavy,
+                                                                      ).copyWith(
+                                                                        fontWeight:
+                                                                            FontWeight.w700,
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                          ],
+                                                        ),
+                                                      ],
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 5),
+                                                  Text(
+                                                    n.localizedBody(
+                                                      isArabic: isAr,
+                                                    ),
+                                                    style: AppTypography
+                                                        .bodySecondary(
+                                                      color: secondaryText,
+                                                    ).copyWith(
+                                                      fontSize: 12.5,
+                                                      height: 1.45,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 10),
+                                                  Wrap(
+                                                    spacing: 8,
+                                                    runSpacing: 6,
+                                                    crossAxisAlignment:
+                                                        WrapCrossAlignment
+                                                            .center,
+                                                    children: [
+                                                      if (isUnread)
+                                                        OutlinedButton.icon(
+                                                          key: ValueKey(
+                                                            'notif_mark_read_${n.id}',
+                                                          ),
+                                                          style: OutlinedButton
+                                                              .styleFrom(
+                                                            foregroundColor:
+                                                                primaryText,
+                                                            backgroundColor: isDark
+                                                                ? _kSaudiCanvasDark
+                                                                : _kSaudiCanvasLight,
+                                                            side: BorderSide(
+                                                              color:
+                                                                  borderColor,
+                                                            ),
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .symmetric(
+                                                              horizontal: 11,
+                                                              vertical: 6,
+                                                            ),
+                                                            minimumSize:
+                                                                Size.zero,
+                                                            tapTargetSize:
+                                                                MaterialTapTargetSize
+                                                                    .shrinkWrap,
+                                                            shape:
+                                                                RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                12,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          onPressed:
+                                                              markSingleReadOnly,
+                                                          icon: const Icon(
+                                                            Icons
+                                                                .done_all_rounded,
+                                                            size: 14,
+                                                            color: _kSaudiGold,
+                                                          ),
+                                                          label: FittedBox(
+                                                            fit:
+                                                                BoxFit.scaleDown,
+                                                            child: Text(
+                                                              isAr
+                                                                  ? 'تعيين كمقروء'
+                                                                  : 'Mark as read',
+                                                              style:
+                                                                  AppTypography
+                                                                      .label(
+                                                                color:
+                                                                    primaryText,
+                                                              ).copyWith(
+                                                                fontSize: 11.5,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w700,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        )
+                                                      else
+                                                        Container(
+                                                          key: ValueKey(
+                                                            'notif_read_badge_${n.id}',
+                                                          ),
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                            horizontal: 9,
+                                                            vertical: 3.5,
+                                                          ),
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            color: isDark
+                                                                ? _kSaudiCanvasDark
+                                                                : _kSaudiCanvasLight,
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                              10,
+                                                            ),
+                                                            border: Border.all(
+                                                              color:
+                                                                  borderColor,
+                                                            ),
+                                                          ),
                                                           child: Row(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
                                                             children: [
-                                                              const Icon(
+                                                              Icon(
                                                                 Icons
-                                                                    .open_in_new_rounded,
-                                                                size: 17,
-                                                                color: AppColors
-                                                                    .navy,
+                                                                    .check_circle_outline_rounded,
+                                                                size: 13,
+                                                                color:
+                                                                    secondaryText,
                                                               ),
                                                               const SizedBox(
-                                                                  width: 8),
+                                                                width: 4,
+                                                              ),
                                                               Text(
                                                                 isAr
-                                                                    ? 'فتح التفاصيل'
-                                                                    : 'Open details',
-                                                                style: AppTypography
-                                                                    .label(
+                                                                    ? 'مقروء'
+                                                                    : 'Read',
+                                                                style:
+                                                                    AppTypography
+                                                                        .label(
                                                                   color:
-                                                                      AppColors
-                                                                          .navy,
+                                                                      secondaryText,
                                                                 ).copyWith(
+                                                                  fontSize: 11,
                                                                   fontWeight:
                                                                       FontWeight
-                                                                          .w700,
+                                                                          .w600,
                                                                 ),
                                                               ),
                                                             ],
@@ -3297,129 +3839,33 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                     ],
                                                   ),
                                                 ],
-                                              ],
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              n.localizedBody(isArabic: isAr),
-                                              style:
-                                                  AppTypography.bodySecondary()
-                                                      .copyWith(fontSize: 12.5),
-                                            ),
-                                            const SizedBox(height: 10),
-                                            Wrap(
-                                              spacing: 8,
-                                              runSpacing: 6,
-                                              crossAxisAlignment:
-                                                  WrapCrossAlignment.center,
-                                              children: [
-                                                if (isUnread)
-                                                  OutlinedButton.icon(
-                                                    key: ValueKey(
-                                                      'notif_mark_read_${n.id}',
-                                                    ),
-                                                    style: OutlinedButton
-                                                        .styleFrom(
-                                                      foregroundColor:
-                                                          AppColors.navy,
-                                                      backgroundColor:
-                                                          AppColors.slateBg,
-                                                      side: const BorderSide(
-                                                        color: AppColors
-                                                            .slateBorder,
-                                                      ),
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                        horizontal: 10,
-                                                        vertical: 5,
-                                                      ),
-                                                      minimumSize: Size.zero,
-                                                      tapTargetSize:
-                                                          MaterialTapTargetSize
-                                                              .shrinkWrap,
-                                                      shape:
-                                                          RoundedRectangleBorder(
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(8),
-                                                      ),
-                                                    ),
-                                                    onPressed:
-                                                        markSingleReadOnly,
-                                                    icon: const Icon(
-                                                      Icons.done_all_rounded,
-                                                      size: 14,
-                                                      color: AppColors.teal,
-                                                    ),
-                                                    label: Text(
-                                                      isAr
-                                                          ? 'تعيين كمقروء'
-                                                          : 'Mark as read',
-                                                      style:
-                                                          AppTypography.label(
-                                                        color: AppColors.navy,
-                                                      ).copyWith(
-                                                        fontSize: 11.5,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                      ),
-                                                    ),
-                                                  )
-                                                else
-                                                  Container(
-                                                    key: ValueKey(
-                                                      'notif_read_badge_${n.id}',
-                                                    ),
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                      horizontal: 8,
-                                                      vertical: 3,
-                                                    ),
-                                                    decoration: BoxDecoration(
-                                                      color: AppColors.slateBg,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              8),
-                                                      border: Border.all(
-                                                        color: AppColors
-                                                            .slateBorder,
-                                                      ),
-                                                    ),
-                                                    child: Row(
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      children: [
-                                                        const Icon(
-                                                          Icons
-                                                              .check_circle_outline_rounded,
-                                                          size: 13,
-                                                          color: AppColors
-                                                              .textSecondary,
-                                                        ),
-                                                        const SizedBox(
-                                                            width: 4),
-                                                        Text(
-                                                          isAr
-                                                              ? 'مقروء'
-                                                              : 'Read',
-                                                          style: AppTypography
-                                                              .label(
-                                                            color: AppColors
-                                                                .textSecondary,
-                                                          ).copyWith(
-                                                            fontSize: 11,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                              ],
+                                              ),
                                             ),
                                           ],
                                         ),
                                       ),
+                                      if (isUnread)
+                                        PositionedDirectional(
+                                          top: 12,
+                                          bottom: 12,
+                                          start: 0,
+                                          child: Container(
+                                            width: 4,
+                                            decoration: const BoxDecoration(
+                                              gradient: LinearGradient(
+                                                begin: Alignment.topCenter,
+                                                end: Alignment.bottomCenter,
+                                                colors: [
+                                                  _kSaudiGold,
+                                                  _kSaudiNavy,
+                                                ],
+                                              ),
+                                              borderRadius: BorderRadius.all(
+                                                Radius.circular(4),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -3437,26 +3883,35 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
   }
 
   Widget _buildCleanInboxPill({
+    required BuildContext context,
     required IconData icon,
     required String label,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.slateBg,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.slateBorder),
+        color: isDark ? _kSaudiCanvasDark : _kSaudiCanvasLight,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? _kSaudiBorderDark : _kSaudiBorder,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppColors.teal),
+          Icon(icon, size: 14, color: _kSaudiGold),
           const SizedBox(width: 5),
-          Text(
-            label,
-            style: AppTypography.label(color: AppColors.navy).copyWith(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: AppTypography.label(
+                color: isDark ? Colors.white : _kSaudiNavy,
+              ).copyWith(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
