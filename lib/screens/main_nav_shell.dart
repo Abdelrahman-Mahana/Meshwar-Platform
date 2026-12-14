@@ -304,6 +304,10 @@ class _MainNavShellState extends State<MainNavShell> {
 
   Color get _navActiveTeal =>
       context.isDarkMode ? AppColors.teal : const Color(0xFF0D9488);
+  /// Teal used as ink on the selected nav item: the fill colour is too dark
+  /// to read against its own tinted pill on the dark surface.
+  Color get _navActiveInk =>
+      context.isDarkMode ? context.mwTealInk : AppColors.teal;
   Color get _navActivePillBg => context.isDarkMode
       ? AppColors.teal.withValues(alpha: 0.18)
       : const Color(0xFFEBF7F5);
@@ -648,7 +652,7 @@ class _MainNavShellState extends State<MainNavShell> {
         ),
         selectedIcon: _buildIconWithBadge(
           Icons.assignment_rounded,
-          color: _navActiveTeal,
+          color: _navActiveInk,
           badgeCount: activityBadgeCount,
         ),
         label: Text(isAr ? 'نشاطي' : 'My Activity'),
@@ -661,7 +665,7 @@ class _MainNavShellState extends State<MainNavShell> {
         ),
         selectedIcon: _buildIconWithBadge(
           Icons.chat_bubble_rounded,
-          color: _navActiveTeal,
+          color: _navActiveInk,
           badgeCount: unreadMessagesCount,
         ),
         label: Text(isAr ? 'الرسائل' : 'Messages'),
@@ -755,12 +759,12 @@ class _MainNavShellState extends State<MainNavShell> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   selectedIconTheme:
-                      IconThemeData(color: _navActiveTeal, size: 22),
+                      IconThemeData(color: _navActiveInk, size: 22),
                   unselectedIconTheme: IconThemeData(
                       color: context.mwTextSecondary, size: 21),
                   selectedLabelTextStyle: AppTypography.body().copyWith(
                     fontWeight: FontWeight.w700,
-                    color: _navActiveTeal,
+                    color: _navActiveInk,
                     fontSize: 12.5,
                   ),
                   unselectedLabelTextStyle:
