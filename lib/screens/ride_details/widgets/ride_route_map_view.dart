@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/bidi_text.dart';
 import '../../../core/constants/app_dimens.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../core/localization/app_strings.dart';
@@ -756,9 +757,9 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
 
               // Milestone Timeline
               _buildMilestoneItem(
-                time: '${widget.ride.departureTime} (-15 د)',
+                time: '${bidiIsolate(widget.ride.departureTime)} (-15 د)',
                 title: isAr ? 'انطلاق السائق' : 'Driver Departure',
-                location: isAr ? '${widget.ride.fromCity} (وسط المدينة)' : '${widget.ride.fromCity} Center',
+                location: isAr ? '${bidiIsolate(widget.ride.fromCity)} (وسط المدينة)' : '${bidiIsolate(widget.ride.fromCity)} Center',
                 isHighlighted: _perspective == RoutePerspective.driver,
                 roleTag: _perspective == RoutePerspective.driver ? (isAr ? 'بداية خط السير' : 'Start Point') : null,
                 icon: Icons.trip_origin_rounded,
@@ -769,7 +770,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
               _buildMilestoneItem(
                 time: widget.ride.departureTime,
                 title: isAr ? 'نقطة ركوب الراكب' : 'Passenger Pickup Spot',
-                location: widget.ride.pickupPoint,
+                location: bidiIsolate(widget.ride.pickupPoint),
                 isHighlighted: _perspective == RoutePerspective.passenger,
                 roleTag: isAr ? 'مكان تجمعك الدقيق' : 'Your Calibrated Spot',
                 note: _perspective == RoutePerspective.passenger
@@ -784,7 +785,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
               _buildMilestoneItem(
                 time: isAr ? 'الوقت المقدر' : 'Estimated Arrival',
                 title: isAr ? 'نقطة نزول الراكب' : 'Passenger Dropoff Spot',
-                location: widget.ride.dropoffPoint,
+                location: bidiIsolate(widget.ride.dropoffPoint),
                 isHighlighted: true,
                 roleTag: isAr ? 'وجهة الوصول' : 'Destination',
                 note: isAr ? 'بجوار محطة المترو أو الدوار الرئيسي لتسهيل استكمال مشوارك' : 'Close to main Metro exit for connection',
@@ -964,8 +965,8 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                   const SizedBox(height: 2),
                   Text(
                     isAr
-                        ? 'مكان الركوب: "${widget.ride.pickupPoint}". على بُعد 350 متر من مركز التجمع. يُرجى التواجد قبل الموعد بـ 5 دقائق.'
-                        : 'Pickup: "${widget.ride.pickupPoint}". 350m from hub. Please arrive 5 minutes prior.',
+                        ? 'مكان الركوب: "${bidiIsolate(widget.ride.pickupPoint)}". على بُعد 350 متر من مركز التجمع. يُرجى التواجد قبل الموعد بـ 5 دقائق.'
+                        : 'Pickup: "${bidiIsolate(widget.ride.pickupPoint)}". 350m from hub. Please arrive 5 minutes prior.',
                     style: AppTypography.tileCaption(color: context.mwTextSecondary),
                   ),
                 ],
