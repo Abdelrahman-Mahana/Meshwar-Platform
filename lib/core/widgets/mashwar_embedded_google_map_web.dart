@@ -154,7 +154,11 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
     _channelId = explicitCh.isNotEmpty ? explicitCh : 'mw_ch_$seq';
     _viewType = 'mashwar-livemap-$seq-$_channelId';
 
-    final initialUrl = _withChannelParam(widget.embedUrl, _channelId);
+    final initialUrl = _withChannelAndModeParams(
+      widget.embedUrl,
+      _channelId,
+      widget.vehicleMode,
+    );
     final resolvedInitialUrl = _resolveAppBaseUri().resolve(initialUrl).toString();
 
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
@@ -193,11 +197,19 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
     widget.controller?.attach(_sendCommand);
   }
 
-  String _withChannelParam(String url, String ch) {
+  String _withChannelAndModeParams(
+    String url,
+    String ch,
+    MashwarMapVehicleMode mode,
+  ) {
     final parsed = Uri.tryParse(url);
     if (parsed == null) return url;
     final nextParams = Map<String, String>.from(parsed.queryParameters);
     nextParams['ch'] = ch;
+    if (mode == MashwarMapVehicleMode.opsLive) {
+      nextParams['mode'] = mode.queryValue;
+      nextParams['nearby'] = '0';
+    }
     return parsed.replace(queryParameters: nextParams).toString();
   }
 
@@ -263,6 +275,13 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
   }
 
   Map<String, Object?> _buildRouteCommandPayload() {
+    if (widget.vehicleMode == MashwarMapVehicleMode.opsLive) {
+      return <String, Object?>{
+        'mode': MashwarMapVehicleMode.opsLive.queryValue,
+        'clearStopover': true,
+      };
+    }
+
     final cleanOrigin = widget.origin?.trim() ?? '';
     final cleanDest = widget.destination?.trim() ?? '';
     final cleanStop = widget.stopover?.trim() ?? '';
@@ -277,7 +296,7 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
       final stopHub =
           cleanStop.isNotEmpty ? GoogleMapsService.resolveHubEntry(cleanStop) : null;
       return <String, Object?>{
-        'mode': widget.vehicleMode.name,
+        'mode': widget.vehicleMode.queryValue,
         'fromLat': origHub?.lat ?? 24.7136,
         'fromLng': origHub?.lng ?? 46.6753,
         'fromName': cleanOrigin,
@@ -370,6 +389,9 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
         oldWidget.vehicleMode != widget.vehicleMode;
     if (routeChanged) {
       _sendCommand('set_route', _buildRouteCommandPayload());
+      if (widget.vehicleMode == MashwarMapVehicleMode.opsLive && _iframeLoaded) {
+        _flushPendingMarkers();
+      }
     }
   }
 

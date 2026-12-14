@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
@@ -5,6 +6,7 @@ import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_embedded_google_map.dart';
 import '../../core/widgets/mashwar_google_map_panel.dart';
 import '../../data/models/admin_platform_models.dart';
+import '../../data/models/worksite_models.dart';
 import '../../data/services/google_maps_service.dart';
 import '../../state/admin_provider.dart';
 import '../../state/settings_provider.dart';
@@ -25,7 +27,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
   String _statusFilter = 'all';
   bool _useLiveMap = true;
   bool _showTraffic = true;
-  MashwarMapVehicleMode _vehicleMode = MashwarMapVehicleMode.trip;
+  MashwarMapVehicleMode _vehicleMode = MashwarMapVehicleMode.opsLive;
   int _mapRefreshNonce = 0;
   final MashwarLiveMapController _liveMapController = MashwarLiveMapController();
 
@@ -33,7 +35,12 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
     List<Map<String, Object?>> markers,
     int mappedHubs,
     int mappedCorridors,
-  }) _buildOperationalMarkers(List<AdminCorridorNode> corridors, bool isAr) {
+    int ridesCount,
+    int parcelsCount,
+    int worksitesCount,
+    int disputesCount,
+  }) _buildOperationalMarkers(AdminProvider admin, bool isAr) {
+    final corridors = admin.corridors;
     final byHubId = <String, _HubMarkerAggregate>{};
     var mappedCorridors = 0;
 
@@ -50,6 +57,36 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
         return null;
       }
       return hub;
+    }
+
+    MashwarGeoHubEntry? resolveHubFromCandidates(List<String?> candidates) {
+      for (final raw in candidates) {
+        final text = raw?.trim() ?? '';
+        if (text.isEmpty) continue;
+        final direct = GoogleMapsService.resolveHubEntry(text);
+        if (direct != null) return direct;
+        final parts = text.split(RegExp(r'[←→↔\->/،,|]+'));
+        for (final part in parts) {
+          final clean = part.trim();
+          if (clean.isEmpty) continue;
+          final partHub = GoogleMapsService.resolveHubEntry(clean);
+          if (partHub != null) return partHub;
+        }
+        final lower = text.toLowerCase();
+        for (final hub in GoogleMapsService.bilingualGeoCatalog) {
+          if (text.contains(hub.nameAr) ||
+              lower.contains(hub.nameEn.toLowerCase()) ||
+              text.contains(hub.govAr)) {
+            return hub;
+          }
+          for (final alias in hub.aliases) {
+            if (alias.length >= 3 && lower.contains(alias.toLowerCase())) {
+              return hub;
+            }
+          }
+        }
+      }
+      return null;
     }
 
     int statusRank(String status) {
@@ -86,26 +123,133 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
       }
     }
 
-    final markers = byHubId.values.map((agg) {
+    final markers = <Map<String, Object?>>[];
+    final citySlotCounts = <String, int>{};
+
+    ({double lat, double lng}) resolveJitteredCoords(List<String?> candidates) {
+      final hub = resolveHubFromCandidates(candidates);
+      var lat = hub?.lat ?? _riyadhCenterLat;
+      var lng = hub?.lng ?? _riyadhCenterLng;
+      if (!lat.isFinite || !lng.isFinite || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        lat = _riyadhCenterLat;
+        lng = _riyadhCenterLng;
+      }
+      final bucket = '${lat.toStringAsFixed(3)}_${lng.toStringAsFixed(3)}';
+      final slot = citySlotCounts[bucket] ?? 0;
+      citySlotCounts[bucket] = slot + 1;
+      if (slot > 0) {
+        final angle = slot * 2.399963229728653;
+        final radius = 0.045 + ((slot - 1) ~/ 6) * 0.032;
+        lat = (lat + math.cos(angle) * radius).clamp(16.2, 32.5);
+        lng = (lng + math.sin(angle) * radius).clamp(34.5, 55.5);
+      }
+      return (lat: lat, lng: lng);
+    }
+
+    // 1. Subtle Saudi Corridor Hub Pins
+    for (final agg in byHubId.values) {
       final title = isAr ? agg.hub.nameAr : agg.hub.nameEn;
       final statusText = _statusLabel(agg.status, isAr);
       final subtitle = isAr
           ? '${agg.corridorCount} محور · ${agg.activeProviders} منفذ · $statusText'
           : '${agg.corridorCount} corridors · ${agg.activeProviders} providers · $statusText';
-      return <String, Object?>{
-        'id': agg.hub.id,
+      final bucket =
+          '${agg.hub.lat.toStringAsFixed(3)}_${agg.hub.lng.toStringAsFixed(3)}';
+      citySlotCounts[bucket] = (citySlotCounts[bucket] ?? 0) + 1;
+      markers.add(<String, Object?>{
+        'id': 'hub_${agg.hub.id}',
         'lat': agg.hub.lat,
         'lng': agg.hub.lng,
         'title': title,
         'subtitle': subtitle,
-        'type': agg.status,
-      };
-    }).toList(growable: false);
+        'type': 'hub',
+      });
+    }
+
+    // 2. Real Live Rides
+    var ridesCount = 0;
+    for (final r in admin.rides) {
+      if (r.status == 'ملغاة') continue;
+      final pt = resolveJitteredCoords([r.route, r.governorate]);
+      ridesCount++;
+      markers.add(<String, Object?>{
+        'id': 'ride_${r.id}',
+        'type': 'ride',
+        'lat': pt.lat,
+        'lng': pt.lng,
+        'title': r.route,
+        'subtitle': isAr
+            ? 'السائق: ${r.driver} · ${r.seats} · ${r.time} · ${r.status}'
+            : 'Driver: ${r.driver} · ${r.seats} · ${r.time} · ${r.status}',
+      });
+    }
+
+    // 3. Real Route Parcels
+    var parcelsCount = 0;
+    for (final p in admin.parcels) {
+      final pt = resolveJitteredCoords([p.route, p.governorate]);
+      parcelsCount++;
+      markers.add(<String, Object?>{
+        'id': 'parcel_${p.id}',
+        'type': 'parcel',
+        'lat': pt.lat,
+        'lng': pt.lng,
+        'title': '${p.item} · ${p.route}',
+        'subtitle': isAr
+            ? '${p.fee.toStringAsFixed(0)} ر.س · ${p.status} · السائق: ${p.driver}'
+            : '${p.fee.toStringAsFixed(0)} SAR · ${p.status} · Driver: ${p.driver}',
+      });
+    }
+
+    // 4. Real Worksite Supply Requests
+    var worksitesCount = 0;
+    for (final w in admin.worksiteRequests) {
+      if (w.status == WorkRequestStatus.cancelled) continue;
+      final pt = resolveJitteredCoords([
+        w.dropoffWorksite,
+        w.pickupLocation,
+        w.municipality,
+      ]);
+      worksitesCount++;
+      final priceStr = w.effectiveTotalMinor.format(isArabic: isAr);
+      markers.add(<String, Object?>{
+        'id': 'worksite_${w.id}',
+        'type': 'worksite',
+        'lat': pt.lat,
+        'lng': pt.lng,
+        'title': w.title,
+        'subtitle': isAr
+            ? '${w.dropoffWorksite} · $priceStr · ${w.requesterName} · ${w.status.value}'
+            : '${w.dropoffWorksite} · $priceStr · ${w.requesterName} · ${w.status.value}',
+      });
+    }
+
+    // 5. Real Active Disputes / Alerts
+    var disputesCount = 0;
+    for (final d in admin.disputes) {
+      if (d.status == 'محلول') continue;
+      final pt = resolveJitteredCoords([d.parcelOrRideDetails]);
+      disputesCount++;
+      markers.add(<String, Object?>{
+        'id': 'dispute_${d.id}',
+        'type': 'dispute',
+        'lat': pt.lat,
+        'lng': pt.lng,
+        'title': '${d.category} (${d.type})',
+        'subtitle': isAr
+            ? '${d.parcelOrRideDetails} · ${d.complainantName} ضد ${d.againstName} · ${d.status}'
+            : '${d.parcelOrRideDetails} · ${d.complainantName} vs ${d.againstName} · ${d.status}',
+      });
+    }
 
     return (
       markers: markers,
-      mappedHubs: markers.length,
+      mappedHubs: byHubId.length,
       mappedCorridors: mappedCorridors,
+      ridesCount: ridesCount,
+      parcelsCount: parcelsCount,
+      worksitesCount: worksitesCount,
+      disputesCount: disputesCount,
     );
   }
 
@@ -385,7 +529,8 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
             ? (isAr ? routeEstimate.corridorHighwayAr : routeEstimate.corridorHighwayEn)
             : null) ??
         (isAr ? 'الرياض (المركز الوطني)' : 'Riyadh (KSA Center)');
-    final markerSnapshot = _buildOperationalMarkers(admin.corridors, isAr);
+    final markerSnapshot = _buildOperationalMarkers(admin, isAr);
+    final isOpsLive = _vehicleMode == MashwarMapVehicleMode.opsLive;
 
     return AdminPageBody(
       child: Column(
@@ -471,7 +616,13 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            selectedCorridor.routeLabel(isAr),
+                            isOpsLive
+                                ? (isAr
+                                    ? 'خريطة العمليات الحية بالمملكة'
+                                    : 'KSA Live Operations Fleet Map')
+                                : selectedCorridor.routeLabel(isAr),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: t.textPrimary,
                               fontWeight: FontWeight.w800,
@@ -497,6 +648,56 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
+                    // Real Live Operational Summary Counters
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: t.surfaceAlt,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: t.border),
+                      ),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          _routeMetricPill(
+                            t: t,
+                            icon: Icons.directions_car_rounded,
+                            label: isAr
+                                ? '${markerSnapshot.ridesCount} رحلة'
+                                : '${markerSnapshot.ridesCount} Rides',
+                            color: t.isDark ? const Color(0xFF38BDF8) : AppColors.navy,
+                          ),
+                          _routeMetricPill(
+                            t: t,
+                            icon: Icons.inventory_2_rounded,
+                            label: isAr
+                                ? '${markerSnapshot.parcelsCount} طرد'
+                                : '${markerSnapshot.parcelsCount} Parcels',
+                            color: AdminThemeTokens.warmGold,
+                          ),
+                          _routeMetricPill(
+                            t: t,
+                            icon: Icons.local_shipping_rounded,
+                            label: isAr
+                                ? '${markerSnapshot.worksitesCount} توريد'
+                                : '${markerSnapshot.worksitesCount} Supply',
+                            color: AdminThemeTokens.saudiEmerald,
+                          ),
+                          _routeMetricPill(
+                            t: t,
+                            icon: Icons.warning_amber_rounded,
+                            label: isAr
+                                ? '${markerSnapshot.disputesCount} نزاع'
+                                : '${markerSnapshot.disputesCount} Disputes',
+                            color: AppColors.coral,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     // Instant Corridor Switcher Pills
                     if (admin.corridors.isNotEmpty) ...[
                       SizedBox(
@@ -507,12 +708,15 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                           separatorBuilder: (_, __) => const SizedBox(width: 6),
                           itemBuilder: (ctx, idx) {
                             final c = admin.corridors[idx];
-                            final isSel = selectedCorridor.id == c.id;
+                            final isSel = !isOpsLive && selectedCorridor.id == c.id;
                             return AdminFilterPill(
                               label: c.routeLabel(isAr),
                               selected: isSel,
                               accentColor: AdminThemeTokens.saudiEmerald,
-                              onTap: () => admin.selectCorridor(c.id),
+                              onTap: () {
+                                admin.selectCorridor(c.id);
+                                setState(() => _vehicleMode = MashwarMapVehicleMode.trip);
+                              },
                             );
                           },
                         ),
@@ -538,25 +742,30 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                         ),
                         if (_useLiveMap) ...[
                           AdminFilterPill(
+                            label: isAr ? 'العمليات الحية' : 'Live Ops',
+                            icon: Icons.radar_rounded,
+                            selected: _vehicleMode == MashwarMapVehicleMode.opsLive,
+                            accentColor: AdminThemeTokens.saudiEmerald,
+                            onTap: () => setState(() => _vehicleMode = MashwarMapVehicleMode.opsLive),
+                          ),
+                          AdminFilterPill(
+                            label: isAr ? 'معاينة المحور' : 'Inspect Route',
+                            icon: Icons.alt_route_rounded,
+                            selected: _vehicleMode == MashwarMapVehicleMode.trip,
+                            onTap: () => setState(() => _vehicleMode = MashwarMapVehicleMode.trip),
+                          ),
+                          AdminFilterPill(
+                            label: isAr ? 'وضع التوريد' : 'Supply Route',
+                            icon: Icons.local_shipping_rounded,
+                            selected: _vehicleMode == MashwarMapVehicleMode.supply,
+                            onTap: () => setState(() => _vehicleMode = MashwarMapVehicleMode.supply),
+                          ),
+                          AdminFilterPill(
                             label: isAr ? 'الزحمة الحية' : 'Traffic',
                             icon: Icons.traffic_rounded,
                             selected: _showTraffic,
                             accentColor: AdminThemeTokens.saudiEmerald,
                             onTap: () => setState(() => _showTraffic = !_showTraffic),
-                          ),
-                          AdminFilterPill(
-                            label: _vehicleMode == MashwarMapVehicleMode.supply
-                                ? (isAr ? 'وضع التوريد' : 'Supply')
-                                : (isAr ? 'وضع الرحلات' : 'Trips'),
-                            icon: _vehicleMode == MashwarMapVehicleMode.supply
-                                ? Icons.local_shipping_rounded
-                                : Icons.directions_car_rounded,
-                            selected: true,
-                            onTap: () => setState(() {
-                              _vehicleMode = _vehicleMode == MashwarMapVehicleMode.supply
-                                  ? MashwarMapVehicleMode.trip
-                                  : MashwarMapVehicleMode.supply;
-                            }),
                           ),
                           AdminFilterPill(
                             label: isAr ? 'تحديث الخريطة' : 'Refresh Map',
@@ -567,9 +776,13 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                               ScaffoldMessenger.maybeOf(context)?.showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    isAr
-                                        ? 'تم تحديث خريطة المحور (${selectedCorridor.routeLabel(true)})'
-                                        : 'Corridor map refreshed (${selectedCorridor.routeLabel(false)})',
+                                    isOpsLive
+                                        ? (isAr
+                                            ? 'تم تحديث خريطة العمليات الحية (${markerSnapshot.markers.length} نقطة)'
+                                            : 'Live ops map refreshed (${markerSnapshot.markers.length} markers)')
+                                        : (isAr
+                                            ? 'تم تحديث خريطة المحور (${selectedCorridor.routeLabel(true)})'
+                                            : 'Corridor map refreshed (${selectedCorridor.routeLabel(false)})'),
                                   ),
                                   backgroundColor: AdminThemeTokens.saudiEmerald,
                                   duration: const Duration(seconds: 1),
@@ -583,8 +796,12 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                             selected: false,
                             onTap: () => openMashwarInAppMap(
                               context,
-                              titleAr: selectedCorridor.routeLabel(true),
-                              titleEn: selectedCorridor.routeLabel(false),
+                              titleAr: isOpsLive
+                                  ? 'خريطة العمليات الحية بالمملكة'
+                                  : selectedCorridor.routeLabel(true),
+                              titleEn: isOpsLive
+                                  ? 'KSA Live Operations Map'
+                                  : selectedCorridor.routeLabel(false),
                               origin: selectedCorridor.fromCityAr,
                               destination: selectedCorridor.toCityAr,
                               vehicleMode: _vehicleMode,
@@ -646,19 +863,22 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                         child: _useLiveMap
                             ? MashwarEmbeddedGoogleMap(
                                 key: ValueKey(
-                                  'admin_cor_${selectedCorridor.id}_${selectedCorridor.fromCityAr}_${selectedCorridor.toCityAr}_${_vehicleMode.name}_${_showTraffic}_$_mapRefreshNonce',
+                                  isOpsLive
+                                      ? 'admin_cor_ops_live_${_showTraffic}_$_mapRefreshNonce'
+                                      : 'admin_cor_${selectedCorridor.id}_${selectedCorridor.fromCityAr}_${selectedCorridor.toCityAr}_${_vehicleMode.name}_${_showTraffic}_$_mapRefreshNonce',
                                 ),
                                 controller: _liveMapController,
                                 operationalMarkers: markerSnapshot.markers,
-                                origin: selectedCorridor.fromCityAr,
-                                destination: selectedCorridor.toCityAr,
-                                lat: routeOriginLat,
-                                lng: routeOriginLng,
-                                distanceKm: routeDistKm,
-                                durationMinutes: routeDurationMin,
-                                highwayName: routeHighway,
+                                origin: isOpsLive ? null : selectedCorridor.fromCityAr,
+                                destination: isOpsLive ? null : selectedCorridor.toCityAr,
+                                lat: isOpsLive ? _riyadhCenterLat : routeOriginLat,
+                                lng: isOpsLive ? _riyadhCenterLng : routeOriginLng,
+                                distanceKm: isOpsLive ? null : routeDistKm,
+                                durationMinutes: isOpsLive ? null : routeDurationMin,
+                                highwayName: isOpsLive ? null : routeHighway,
                                 vehicleMode: _vehicleMode,
                                 showTraffic: _showTraffic,
+                                showNearbyCars: !isOpsLive,
                                 stylePreset: t.isDark
                                     ? MashwarMapStylePreset.night
                                     : MashwarMapStylePreset.standard,
@@ -837,7 +1057,10 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   TextButton(
-                                    onPressed: () => admin.selectCorridor(c.id),
+                                    onPressed: () {
+                                      admin.selectCorridor(c.id);
+                                      setState(() => _vehicleMode = MashwarMapVehicleMode.trip);
+                                    },
                                     child: Text(isAr ? 'تتبع' : 'Focus'),
                                   ),
                                   IconButton(

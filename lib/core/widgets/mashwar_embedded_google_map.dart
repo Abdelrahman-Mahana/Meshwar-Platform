@@ -139,9 +139,9 @@ class MashwarEmbeddedGoogleMap extends StatefulWidget {
     final cleanOrigin = origin?.trim() ?? '';
     final cleanDest = destination?.trim() ?? '';
     final hasRouteEndpoints = cleanOrigin.isNotEmpty && cleanDest.isNotEmpty;
-    final effectiveMode = hasRouteEndpoints
-        ? vehicleMode
-        : MashwarMapVehicleMode.place;
+    final effectiveMode = vehicleMode == MashwarMapVehicleMode.opsLive
+        ? MashwarMapVehicleMode.opsLive
+        : (hasRouteEndpoints ? vehicleMode : MashwarMapVehicleMode.place);
 
     return GoogleMapsService.buildLiveMapUrl(
       origin: cleanOrigin.isNotEmpty ? cleanOrigin : null,
@@ -157,7 +157,8 @@ class MashwarEmbeddedGoogleMap extends StatefulWidget {
       distanceKm: distanceKm,
       durationMinutes: durationMinutes,
       highwayName: highwayName,
-      showNearbyCars: showNearbyCars,
+      showNearbyCars:
+          effectiveMode == MashwarMapVehicleMode.opsLive ? false : showNearbyCars,
       enableGps: enableGps,
       pickMode: pickMode,
       navigationMode: navigationMode,

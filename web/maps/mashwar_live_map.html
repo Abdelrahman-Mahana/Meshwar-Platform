@@ -505,6 +505,7 @@
     .service-swatch.supply { background: #F5A524; }
     .service-swatch.trip { background: #0F2A43; }
     .service-swatch.place { background: #1B7F79; }
+    .service-swatch.ops_live { background: #006C35; }
 
     /* Live User GPS Beacon + 54x54 Directional Heading Cone */
     .mw-gps-wrap {
@@ -808,31 +809,196 @@
       .nav-step-meta { display: none; }
     }
 
-    /* Operational Corridor / Hub Markers */
+    /* Operational Fleet Filter Bar (ops_live mode) */
+    .ops-filter-bar {
+      display: none;
+      pointer-events: auto;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+      padding: 2px 0;
+    }
+
+    .ops-filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ops-filter-bar.visible {
+      display: flex;
+    }
+
+    .ops-filter-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 4px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      flex: 0 0 auto;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      line-height: 1.2;
+    }
+
+    .ops-filter-pill:active {
+      transform: scale(0.95);
+    }
+
+    .ops-filter-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: 0 0 7px;
+      background: #006C35;
+    }
+
+    .ops-filter-dot.ride { background: #0F2A43; }
+    .ops-filter-dot.parcel { background: #D97706; }
+    .ops-filter-dot.worksite { background: #006C35; }
+    .ops-filter-dot.dispute { background: #EF4444; }
+
+    body.theme-night .ops-filter-dot.ride { background: #38BDF8; }
+
+    .ops-filter-count {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(15, 42, 67, 0.08);
+      color: var(--text-muted);
+    }
+
+    body.theme-night .ops-filter-count {
+      background: rgba(255, 255, 255, 0.12);
+      color: #CBD5E1;
+    }
+
+    .ops-filter-pill.active {
+      background: #0F2A43;
+      border-color: #0F2A43;
+      color: #FFFFFF;
+    }
+
+    .ops-filter-pill.active[data-filter="ride"] {
+      background: #0F2A43;
+      border-color: #0F2A43;
+    }
+
+    .ops-filter-pill.active[data-filter="parcel"] {
+      background: #D97706;
+      border-color: #D97706;
+    }
+
+    .ops-filter-pill.active[data-filter="worksite"] {
+      background: #006C35;
+      border-color: #006C35;
+    }
+
+    .ops-filter-pill.active[data-filter="dispute"] {
+      background: #DC2626;
+      border-color: #DC2626;
+    }
+
+    .ops-filter-pill.active .ops-filter-dot {
+      background: #FFFFFF;
+    }
+
+    .ops-filter-pill.active .ops-filter-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    /* Operational Corridor / Fleet Category Markers */
+    .mw-op-pin-shell {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mw-op-pin-pulse {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.34);
+      animation: opsAlertPulse 1.65s ease-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes opsAlertPulse {
+      0% { transform: scale(0.7); opacity: 0.95; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
     .mw-op-pin {
-      width: 24px;
-      height: 24px;
+      position: relative;
+      z-index: 2;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       background: #006C35;
       border: 2.5px solid #FFFFFF;
-      box-shadow: 0 3px 10px rgba(6, 19, 32, 0.34);
+      box-shadow: 0 4px 12px rgba(6, 19, 32, 0.36);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      color: #FFFFFF;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .mw-op-pin:hover {
-      transform: scale(1.14);
+      transform: scale(1.16);
+      box-shadow: 0 6px 16px rgba(6, 19, 32, 0.45);
     }
 
-    .mw-op-pin::after {
-      content: '';
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #FFFFFF;
+    .mw-op-pin svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    .mw-op-pin.type-ride {
+      background: linear-gradient(135deg, #0F2A43 0%, #1E4068 100%);
+    }
+
+    .mw-op-pin.type-parcel {
+      background: linear-gradient(135deg, #F5A524 0%, #D97706 100%);
+    }
+
+    .mw-op-pin.type-worksite {
+      background: linear-gradient(135deg, #006C35 0%, #10B981 100%);
+    }
+
+    .mw-op-pin.type-dispute {
+      background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
+    }
+
+    .mw-op-pin.type-hub {
+      width: 22px;
+      height: 22px;
+      background: #334155;
+      border-width: 2px;
+      opacity: 0.92;
+    }
+
+    .mw-op-pin.type-hub svg {
+      width: 11px;
+      height: 11px;
     }
 
     .mw-op-pin.type-peak,
@@ -846,17 +1012,35 @@
     }
 
     .mw-op-pin.type-corridor,
-    .mw-op-pin.type-hub,
     .mw-op-pin.type-active {
       background: #006C35;
     }
 
     .mw-op-popup {
       font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, sans-serif;
-      min-width: 140px;
-      max-width: 230px;
+      min-width: 165px;
+      max-width: 255px;
       text-align: start;
     }
+
+    .mw-op-popup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: #FFFFFF;
+      background: #006C35;
+    }
+
+    .mw-op-popup-badge.type-ride { background: #0F2A43; }
+    .mw-op-popup-badge.type-parcel { background: #D97706; }
+    .mw-op-popup-badge.type-worksite { background: #006C35; }
+    .mw-op-popup-badge.type-dispute { background: #DC2626; }
+    .mw-op-popup-badge.type-hub { background: #475569; }
 
     .mw-op-popup-title {
       font-size: 12.5px;
@@ -870,7 +1054,21 @@
       font-size: 11px;
       font-weight: 600;
       color: #51647A;
-      line-height: 1.35;
+      line-height: 1.4;
+    }
+
+    body.theme-night .leaflet-popup-content-wrapper,
+    body.theme-night .leaflet-popup-tip {
+      background: #122234;
+      color: #F4F8FB;
+    }
+
+    body.theme-night .mw-op-popup-title {
+      color: #F4F8FB;
+    }
+
+    body.theme-night .mw-op-popup-sub {
+      color: #9CB2C9;
     }
 
     /* Tile Error / Offline Fallback Banner inside #map */
@@ -970,6 +1168,34 @@
             <span id="btnLayerLabel"></span>
           </button>
         </div>
+      </div>
+
+      <div class="ops-filter-bar" id="opsFilterBar" role="tablist" aria-label="Operational Category Filter">
+        <button type="button" class="ops-filter-pill active" data-filter="all">
+          <span class="ops-filter-dot"></span>
+          <span class="ops-filter-label" id="opsLblAll"></span>
+          <span class="ops-filter-count" id="opsCntAll">0</span>
+        </button>
+        <button type="button" class="ops-filter-pill" data-filter="ride">
+          <span class="ops-filter-dot ride"></span>
+          <span class="ops-filter-label" id="opsLblRide"></span>
+          <span class="ops-filter-count" id="opsCntRide">0</span>
+        </button>
+        <button type="button" class="ops-filter-pill" data-filter="parcel">
+          <span class="ops-filter-dot parcel"></span>
+          <span class="ops-filter-label" id="opsLblParcel"></span>
+          <span class="ops-filter-count" id="opsCntParcel">0</span>
+        </button>
+        <button type="button" class="ops-filter-pill" data-filter="worksite">
+          <span class="ops-filter-dot worksite"></span>
+          <span class="ops-filter-label" id="opsLblWorksite"></span>
+          <span class="ops-filter-count" id="opsCntWorksite">0</span>
+        </button>
+        <button type="button" class="ops-filter-pill" data-filter="dispute">
+          <span class="ops-filter-dot dispute"></span>
+          <span class="ops-filter-label" id="opsLblDispute"></span>
+          <span class="ops-filter-count" id="opsCntDispute">0</span>
+        </button>
       </div>
 
       <div class="pick-hint" id="pickHint">
@@ -1084,8 +1310,11 @@
       var channelId = (params.get('ch') || '').trim();
 
       var rawMode = (params.get('mode') || 'trip').toLowerCase();
-      var validModes = ['trip', 'parcel', 'supply', 'place'];
+      var validModes = ['trip', 'parcel', 'supply', 'place', 'ops_live'];
       var mode = validModes.indexOf(rawMode) >= 0 ? rawMode : 'trip';
+      function isOpsLiveMode() {
+        return mode === 'ops_live';
+      }
 
       // Four pure MASHWAR themes with silent backward-compatible query aliases
       var stylesOrder = ['standard', 'light', 'satellite', 'night'];
@@ -1249,14 +1478,14 @@
       }
 
       var isSameCoord = Math.abs(olat - dlat) < 0.00025 && Math.abs(olng - dlng) < 0.00025;
-      if (isSameCoord && mode !== 'place') {
+      if (isSameCoord && mode !== 'place' && mode !== 'ops_live') {
         mode = 'place';
         plat = olat;
         plng = olng;
         pname = oname;
       }
 
-      var isRouteMode = mode !== 'place';
+      var isRouteMode = mode !== 'place' && mode !== 'ops_live';
 
       // Local Saudi Arabia Cities & Geo-Hubs Catalog (instant offline-first reverse resolution)
       var SAUDI_HUBS = [
@@ -1295,6 +1524,24 @@
         followingMe: isAr ? 'تتبّع موقعي' : 'Following',
         recenterRoute: isAr ? 'توسيط المسار' : 'Fit Route',
         recenterPlace: isAr ? 'توسيط الموقع' : 'Re-center',
+        recenterOps: isAr ? 'عرض المملكة' : 'Fit KSA',
+        opsTitle: isAr ? 'العمليات الحية بالمملكة' : 'KSA Live Operations',
+        opsEmptySub: isAr ? 'لا توجد نقاط تشغيلية نشطة حالياً' : 'No active operational records',
+        opsPointUnit: isAr ? 'نقطة' : 'live',
+        opsFilters: {
+          all: isAr ? 'الكل' : 'All',
+          ride: isAr ? 'الرحلات' : 'Rides',
+          parcel: isAr ? 'الطرود' : 'Parcels',
+          worksite: isAr ? 'التوريد' : 'Supply',
+          dispute: isAr ? 'النزاعات' : 'Disputes'
+        },
+        opsCategoryBadges: {
+          ride: isAr ? 'رحلة نشطة' : 'Live Ride',
+          parcel: isAr ? 'طرد على الطريق' : 'Route Parcel',
+          worksite: isAr ? 'توريد موقع عمل' : 'Worksite Supply',
+          dispute: isAr ? 'بلاغ / نزاع' : 'Dispute Alert',
+          hub: isAr ? 'مركز / محور' : 'KSA Hub'
+        },
         fromPrefix: isAr ? 'من:' : 'From:',
         toPrefix: isAr ? 'إلى:' : 'To:',
         stopPrefix: isAr ? 'توقف:' : 'Stop:',
@@ -1336,7 +1583,8 @@
           trip: isAr ? 'رحلة مشوار المباشرة' : 'MASHWAR Live Trip',
           parcel: isAr ? 'توصيل طرد على الطريق' : 'Express Route Parcel',
           supply: isAr ? 'توريد موقع العمل' : 'Worksite Supply Truck',
-          place: isAr ? 'خريطة مشوار المباشرة' : 'MASHWAR Live Map'
+          place: isAr ? 'خريطة مشوار المباشرة' : 'MASHWAR Live Map',
+          ops_live: isAr ? 'غرفة العمليات الحية · السعودية' : 'MASHWAR Live Ops · KSA'
         }
       };
 
@@ -1443,8 +1691,10 @@
 
       // Initialize Leaflet Map
       var map = L.map('map', {
-        center: isRouteMode ? [(olat + dlat) / 2, (olng + dlng) / 2] : [plat, plng],
-        zoom: isRouteMode ? 11 : 14,
+        center: isOpsLiveMode()
+          ? [24.7136, 46.6753]
+          : (isRouteMode ? [(olat + dlat) / 2, (olng + dlng) / 2] : [plat, plng]),
+        zoom: isOpsLiveMode() ? 5.5 : (isRouteMode ? 11 : 14),
         zoomControl: false,
         attributionControl: true,
         preferCanvas: false,
@@ -2109,6 +2359,9 @@
 
       function renderPins() {
         pinsGroup.clearLayers();
+        if (isOpsLiveMode()) {
+          return;
+        }
         var canPickOrigin = pickMode === 'origin' || pickMode === 'both';
         var canPickDest = pickMode === 'destination' || pickMode === 'both';
         var canPickAny = pickMode !== 'none';
@@ -2337,14 +2590,87 @@
 
       // Operational Backend Markers Layer (real validated markers via set_markers)
       var operationalMarkersGroup = L.layerGroup().addTo(map);
+      var allOperationalMarkers = [];
+      var visibleOpsCoords = [];
+      var activeOpsFilter = 'all';
+      var opsCounts = { all: 0, ride: 0, parcel: 0, worksite: 0, dispute: 0, hub: 0 };
 
-      function renderOperationalMarkers(rawMarkers) {
+      function normalizeOpCategory(rawType) {
+        var t = typeof rawType === 'string' ? rawType.toLowerCase().trim() : '';
+        if (t === 'ride' || t === 'trip') return 'ride';
+        if (t === 'parcel' || t === 'package') return 'parcel';
+        if (t === 'worksite' || t === 'supply') return 'worksite';
+        if (t === 'dispute' || t === 'sos' || t === 'alert') return 'dispute';
+        if (t === 'hub' || t === 'corridor' || t === 'active' || t === 'peak' || t === 'paused') return 'hub';
+        return 'hub';
+      }
+
+      function buildOpPinSvg(cat) {
+        if (cat === 'ride') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13"/>' +
+            '<rect x="3" y="13" width="18" height="5" rx="2"/>' +
+            '<circle cx="7.5" cy="18" r="1.5" fill="currentColor"/>' +
+            '<circle cx="16.5" cy="18" r="1.5" fill="currentColor"/>' +
+            '</svg>';
+        }
+        if (cat === 'parcel') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>' +
+            '<path d="m3.3 7 8.7 5 8.7-5"/>' +
+            '<path d="M12 22V12"/>' +
+            '</svg>';
+        }
+        if (cat === 'worksite') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>' +
+            '<path d="M15 18H9"/>' +
+            '<path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>' +
+            '<circle cx="17" cy="18" r="2"/>' +
+            '<circle cx="7" cy="18" r="2"/>' +
+            '</svg>';
+        }
+        if (cat === 'dispute') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>' +
+            '<line x1="12" y1="9" x2="12" y2="13"/>' +
+            '<line x1="12" y1="17" x2="12.01" y2="17"/>' +
+            '</svg>';
+        }
+        return '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>';
+      }
+
+      function updateOpsFilterCountsUI() {
+        var elAll = document.getElementById('opsCntAll');
+        var elRide = document.getElementById('opsCntRide');
+        var elParcel = document.getElementById('opsCntParcel');
+        var elWork = document.getElementById('opsCntWorksite');
+        var elDisp = document.getElementById('opsCntDispute');
+        if (elAll) elAll.textContent = String(opsCounts.all);
+        if (elRide) elRide.textContent = String(opsCounts.ride);
+        if (elParcel) elParcel.textContent = String(opsCounts.parcel);
+        if (elWork) elWork.textContent = String(opsCounts.worksite);
+        if (elDisp) elDisp.textContent = String(opsCounts.dispute);
+      }
+
+      function renderOperationalMarkers(rawMarkers, shouldAutoFit) {
+        if (Array.isArray(rawMarkers)) {
+          allOperationalMarkers = rawMarkers;
+        }
         operationalMarkersGroup.clearLayers();
-        if (!Array.isArray(rawMarkers) || rawMarkers.length === 0) {
+        visibleOpsCoords = [];
+        opsCounts = { all: 0, ride: 0, parcel: 0, worksite: 0, dispute: 0, hub: 0 };
+
+        if (!Array.isArray(allOperationalMarkers) || allOperationalMarkers.length === 0) {
+          updateOpsFilterCountsUI();
+          if (isOpsLiveMode()) {
+            updateHudUI();
+          }
           return;
         }
-        for (var i = 0; i < rawMarkers.length; i++) {
-          var m = rawMarkers[i];
+
+        for (var i = 0; i < allOperationalMarkers.length; i++) {
+          var m = allOperationalMarkers[i];
           if (!m || typeof m !== 'object') continue;
           var lat = Number(m.lat);
           var lng = Number(m.lng);
@@ -2358,29 +2684,51 @@
           ) {
             continue;
           }
-          var rawType = typeof m.type === 'string' ? m.type.toLowerCase().trim() : 'active';
-          var safeType = rawType.replace(/[^a-z0-9_-]/g, '') || 'active';
+
+          var cat = normalizeOpCategory(m.type);
+          opsCounts.all++;
+          if (opsCounts[cat] !== undefined) opsCounts[cat]++;
+
+          if (isOpsLiveMode() && activeOpsFilter !== 'all' && cat !== activeOpsFilter) {
+            continue;
+          }
+
+          visibleOpsCoords.push([lat, lng]);
+
           var title = typeof m.title === 'string' && m.title.trim()
             ? m.title.trim()
             : (typeof m.id === 'string' && m.id.trim() ? m.id.trim() : '');
           var subtitle = typeof m.subtitle === 'string' ? m.subtitle.trim() : '';
+          var badgeLabel = (typeof m.badge === 'string' && m.badge.trim())
+            ? m.badge.trim()
+            : (TEXT.opsCategoryBadges[cat] || TEXT.opsCategoryBadges.hub);
+
+          var isDispute = cat === 'dispute';
+          var isHub = cat === 'hub';
+          var pinSize = isHub ? 22 : 32;
+          var pinHtml = '<div class="mw-op-pin-shell" style="width:' + pinSize + 'px;height:' + pinSize + 'px;">' +
+            (isDispute ? '<div class="mw-op-pin-pulse"></div>' : '') +
+            '<div class="mw-op-pin type-' + cat + '">' + buildOpPinSvg(cat) + '</div>' +
+          '</div>';
 
           var opIcon = L.divIcon({
             className: '',
-            iconSize: [24, 24],
-            iconAnchor: [12, 12],
-            popupAnchor: [0, -14],
-            html: '<div class="mw-op-pin type-' + safeType + '"></div>'
+            iconSize: [pinSize, pinSize],
+            iconAnchor: [pinSize / 2, pinSize / 2],
+            popupAnchor: [0, -(pinSize / 2 + 2)],
+            html: pinHtml
           });
 
+          var zBoost = isDispute ? 480 : (isHub ? 320 : 410);
           var opMarker = L.marker([lat, lng], {
             icon: opIcon,
             interactive: true,
-            zIndexOffset: 380
+            zIndexOffset: zBoost
           });
 
           if (title || subtitle) {
             var popupHtml = '<div class="mw-op-popup">';
+            popupHtml += '<div class="mw-op-popup-badge type-' + cat + '">' + escapeHtml(badgeLabel) + '</div>';
             if (title) {
               popupHtml += '<div class="mw-op-popup-title">' + escapeHtml(title) + '</div>';
             }
@@ -2393,10 +2741,35 @@
 
           opMarker.addTo(operationalMarkersGroup);
         }
+
+        updateOpsFilterCountsUI();
+        if (isOpsLiveMode()) {
+          updateHudUI();
+          if (shouldAutoFit && !userManuallyMoved) {
+            fitFullRoute(true);
+          }
+        }
       }
 
       // Full-Route Auto-Fit (generous asymmetric HUD-safe padding)
       function fitFullRoute(animate) {
+        if (isOpsLiveMode()) {
+          if (visibleOpsCoords.length >= 2) {
+            var opsBounds = L.latLngBounds(visibleOpsCoords);
+            map.fitBounds(opsBounds, {
+              paddingTopLeft: [40, 108],
+              paddingBottomRight: [40, 68],
+              maxZoom: 11.5,
+              animate: !!animate,
+              duration: 0.45
+            });
+          } else if (visibleOpsCoords.length === 1) {
+            map.setView(visibleOpsCoords[0], 10.5, { animate: !!animate, duration: 0.45 });
+          } else {
+            map.setView([24.7136, 46.6753], 5.5, { animate: !!animate, duration: 0.45 });
+          }
+          return;
+        }
         if (!isRouteMode) {
           map.setView([plat, plng], 14, { animate: !!animate, duration: 0.45 });
           return;
@@ -2427,7 +2800,7 @@
           heroMarker = null;
           heroRotatorEl = null;
         }
-        if (!isRouteMode) return;
+        if (!isRouteMode || isOpsLiveMode()) return;
         var auraClass = mode === 'supply' ? 'mw-vehicle-aura supply' : 'mw-vehicle-aura';
         var icon = L.divIcon({
           className: '',
@@ -2455,7 +2828,7 @@
           map.removeLayer(nearbyVehicles[k].marker);
         }
         nearbyVehicles = [];
-        if (!showNearbyCars) return;
+        if (!showNearbyCars || isOpsLiveMode()) return;
         var anchorLat = isRouteMode ? (olat * 0.58 + dlat * 0.42) : plat;
         var anchorLng = isRouteMode ? (olng * 0.58 + dlng * 0.42) : plng;
         var span = isRouteMode
@@ -2577,9 +2950,9 @@
       }
 
       function syncAnimationLoop() {
-        if (document.hidden || isReducedMotion()) {
+        if (isOpsLiveMode() || document.hidden || isReducedMotion()) {
           stopAnimationLoop();
-          if (isReducedMotion()) {
+          if (!isOpsLiveMode() && isReducedMotion()) {
             renderVehiclesAt(HERO_SWEEP_MS * 0.35);
           }
         } else if (animRafId === null) {
@@ -2794,18 +3167,52 @@
       var elBtnRecenterLabel = document.getElementById('btnRecenterLabel');
       var elServiceSwatch = document.getElementById('serviceSwatch');
       var elServiceLabel = document.getElementById('serviceLabel');
+      var elOpsFilterBar = document.getElementById('opsFilterBar');
+
+      var opsLabelIds = {
+        all: 'opsLblAll',
+        ride: 'opsLblRide',
+        parcel: 'opsLblParcel',
+        worksite: 'opsLblWorksite',
+        dispute: 'opsLblDispute'
+      };
+      Object.keys(opsLabelIds).forEach(function (k) {
+        var el = document.getElementById(opsLabelIds[k]);
+        if (el) el.textContent = TEXT.opsFilters[k];
+      });
+
+      if (elOpsFilterBar) {
+        elOpsFilterBar.addEventListener('click', function (ev) {
+          var btn = ev.target && ev.target.closest ? ev.target.closest('.ops-filter-pill') : null;
+          if (!btn) return;
+          var nextFilter = btn.getAttribute('data-filter') || 'all';
+          if (nextFilter === activeOpsFilter) return;
+          activeOpsFilter = nextFilter;
+          var pills = elOpsFilterBar.querySelectorAll('.ops-filter-pill');
+          for (var i = 0; i < pills.length; i++) {
+            pills[i].classList.toggle('active', pills[i].getAttribute('data-filter') === activeOpsFilter);
+          }
+          userManuallyMoved = false;
+          renderOperationalMarkers(null, true);
+        });
+      }
 
       function updateHudUI() {
         elBtnTrafficLabel.textContent = TEXT.traffic;
         elBtnTraffic.classList.toggle('active', showTraffic);
         elBtnLayerLabel.textContent = TEXT.layers[currentStyle] || TEXT.layers.standard;
-        elBtnRecenterLabel.textContent = isRouteMode ? TEXT.recenterRoute : TEXT.recenterPlace;
+        elBtnRecenterLabel.textContent = isOpsLiveMode()
+          ? TEXT.recenterOps
+          : (isRouteMode ? TEXT.recenterRoute : TEXT.recenterPlace);
         elServiceLabel.textContent = TEXT.services[mode] || TEXT.services.trip;
         elServiceSwatch.className = 'service-swatch ' + mode;
+        if (elOpsFilterBar) {
+          elOpsFilterBar.classList.toggle('visible', isOpsLiveMode());
+        }
         updateGpsButtonUI();
 
         // Turn-by-Turn HUD
-        if (navMode && isRouteMode) {
+        if (navMode && isRouteMode && !isOpsLiveMode()) {
           elNavHud.classList.add('visible');
           elNavIcon.innerHTML = buildManeuverSvg(currentManeuverDir);
           elNavPrimary.textContent = isAr ? currentNextStepAr : currentNextStepEn;
@@ -2815,8 +3222,8 @@
         }
 
         // Interactive Pin Picker Hint
-        elMap.classList.toggle('pick-cursor', pickMode !== 'none');
-        if (pickMode !== 'none') {
+        elMap.classList.toggle('pick-cursor', pickMode !== 'none' && !isOpsLiveMode());
+        if (pickMode !== 'none' && !isOpsLiveMode()) {
           elPickHint.classList.add('visible');
           elPickHintLabel.textContent = pickMode === 'origin'
             ? TEXT.pickHintOrigin
@@ -2825,7 +3232,22 @@
           elPickHint.classList.remove('visible');
         }
 
-        if (isRouteMode) {
+        if (isOpsLiveMode()) {
+          var liveTotal = opsCounts.ride + opsCounts.parcel + opsCounts.worksite + opsCounts.dispute;
+          var shownCount = visibleOpsCoords.length;
+          elPrimary.textContent = TEXT.opsTitle + ' · ' + shownCount + ' ' + TEXT.opsPointUnit;
+          elSecondary.textContent = liveTotal > 0
+            ? (isAr
+                ? (opsCounts.ride + ' رحلة · ' + opsCounts.parcel + ' طرد · ' + opsCounts.worksite + ' توريد · ' + opsCounts.dispute + ' نزاع')
+                : (opsCounts.ride + ' rides · ' + opsCounts.parcel + ' parcels · ' + opsCounts.worksite + ' supply · ' + opsCounts.dispute + ' disputes'))
+            : TEXT.opsEmptySub;
+          elLiveDot.classList.toggle('moderate', opsCounts.dispute > 0);
+          elTrafficTag.classList.toggle('moderate', opsCounts.dispute > 0);
+          elTrafficTag.textContent = opsCounts.dispute > 0
+            ? (isAr ? (opsCounts.dispute + ' نزاع') : (opsCounts.dispute + ' alert'))
+            : (isAr ? 'مباشر' : 'LIVE');
+          elTrafficTag.style.display = 'inline-flex';
+        } else if (isRouteMode) {
           elPrimary.textContent = routeDistKm + ' ' + TEXT.kmUnit + ' · ' + routeEtaMin + ' ' + TEXT.minShort;
           elSecondary.textContent = routeHighway;
           if (showTraffic) {
@@ -2933,7 +3355,31 @@
           var nextMarkers = Array.isArray(p.markers)
             ? p.markers
             : (Array.isArray(p) ? p : []);
-          renderOperationalMarkers(nextMarkers);
+          renderOperationalMarkers(nextMarkers, isOpsLiveMode());
+        } else if (cmd === 'set_mode' && typeof p.mode === 'string' && validModes.indexOf(p.mode) >= 0) {
+          mode = p.mode;
+          isRouteMode = mode !== 'place' && mode !== 'ops_live';
+          if (isRouteMode) {
+            activeRouteCoords = buildFallbackRouteCoords();
+            routeArcData = computeArcData(activeRouteCoords);
+            renderRouteRibbon(activeRouteCoords);
+            initHeroVehicle();
+            initNearbyCars();
+            syncAnimationLoop();
+            fetchOsrmRoadRoute();
+          } else {
+            routeLayerGroup.clearLayers();
+            activeRouteCoords = [];
+            routeArcData = null;
+            initHeroVehicle();
+            initNearbyCars();
+            syncAnimationLoop();
+          }
+          renderPins();
+          renderOperationalMarkers(null, false);
+          updateHudUI();
+          userManuallyMoved = false;
+          fitFullRoute(true);
         } else if (cmd === 'fit_route') {
           userManuallyMoved = false;
           if (gpsState === 'following') {
@@ -3006,27 +3452,32 @@
           }
 
           var same = Math.abs(olat - dlat) < 0.00025 && Math.abs(olng - dlng) < 0.00025;
-          if (same && mode !== 'place') {
+          if (same && mode !== 'place' && mode !== 'ops_live') {
             mode = 'place';
             plat = olat;
             plng = olng;
             pname = oname;
           }
-          isRouteMode = mode !== 'place';
+          isRouteMode = mode !== 'place' && mode !== 'ops_live';
           recomputeRouteHeuristics();
           if (isRouteMode) {
             activeRouteCoords = buildFallbackRouteCoords();
             routeArcData = computeArcData(activeRouteCoords);
             renderRouteRibbon(activeRouteCoords);
             initHeroVehicle();
+            initNearbyCars();
+            syncAnimationLoop();
             fetchOsrmRoadRoute();
           } else {
             routeLayerGroup.clearLayers();
             activeRouteCoords = [];
             routeArcData = null;
             initHeroVehicle();
+            initNearbyCars();
+            syncAnimationLoop();
           }
           renderPins();
+          renderOperationalMarkers(null, false);
           updateHudUI();
           userManuallyMoved = false;
           fitFullRoute(true);

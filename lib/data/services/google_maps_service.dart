@@ -9,7 +9,29 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../repositories/contracts/i_maps_repository.dart';
 
 /// Service/vehicle presentation mode for the in-app MASHWAR interactive live map.
-enum MashwarMapVehicleMode { trip, parcel, supply, place }
+enum MashwarMapVehicleMode {
+  trip,
+  parcel,
+  supply,
+  place,
+  opsLive;
+
+  /// Canonical query parameter value consumed by `web/maps/mashwar_live_map.html`.
+  String get queryValue {
+    switch (this) {
+      case MashwarMapVehicleMode.trip:
+        return 'trip';
+      case MashwarMapVehicleMode.parcel:
+        return 'parcel';
+      case MashwarMapVehicleMode.supply:
+        return 'supply';
+      case MashwarMapVehicleMode.place:
+        return 'place';
+      case MashwarMapVehicleMode.opsLive:
+        return 'ops_live';
+    }
+  }
+}
 
 /// Switchable map tile style preset for the in-app MASHWAR live map.
 enum MashwarMapStylePreset {
@@ -392,6 +414,16 @@ class GoogleMapsService {
       'nav': navigationMode ? '1' : '0',
       if (cleanChannel.isNotEmpty) 'ch': cleanChannel,
     };
+
+    if (mode == MashwarMapVehicleMode.opsLive) {
+      params['mode'] = mode.queryValue;
+      params['nearby'] = '0';
+      params['fromLat'] = (lat ?? 24.7136).toStringAsFixed(5);
+      params['fromLng'] = (lng ?? 46.6753).toStringAsFixed(5);
+      params['fromName'] = isArabic ? 'المملكة العربية السعودية' : 'Saudi Arabia';
+      final query = Uri(queryParameters: params).query;
+      return 'maps/mashwar_live_map.html?$query';
+    }
 
     final bool wantsRoute =
         mode != MashwarMapVehicleMode.place &&
