@@ -89,16 +89,16 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
           ),
         ),
         leading: IconButton(
-          icon: const Icon(
+          icon:  Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: AppColors.navy,
+            color: context.mwText,
             size: 19,
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.share_outlined, color: AppColors.navy),
+            icon:  Icon(Icons.share_outlined, color: context.mwText),
             tooltip: isAr ? 'مشاركة الرحلة' : 'Share Trip',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -198,7 +198,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                         decoration: BoxDecoration(
                           color: context.mwCard,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.slateBorder),
+                          border: Border.all(color: context.mwBorder),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,7 +216,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                                 Text(
                                   '${bidiIsolate(liveRide.pricePerSeat)} ${isAr ? "ر.س" : "SAR"}',
                                   style: AppTypography.title(
-                                    color: AppColors.navy,
+                                    color: context.mwText,
                                   ).copyWith(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 22,
@@ -317,12 +317,12 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               decoration: BoxDecoration(
                 color: context.mwCard,
-                border: const Border(
-                  top: BorderSide(color: AppColors.slateBorder),
+                border: Border(
+                  top: BorderSide(color: context.mwBorder),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.navy.withValues(alpha: 0.05),
+                    color: context.mwText.withValues(alpha: 0.05),
                     blurRadius: 14,
                     offset: const Offset(0, -4),
                   ),
@@ -435,7 +435,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
       offsetY: 10,
       child: MashwarSectionCard(
         borderRadius: 16,
-        borderColor: AppColors.slateBorder,
+        borderColor: context.mwBorder,
         child: Column(
           children: [
             Row(
@@ -445,7 +445,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   fullName: liveRide.driverName,
                   size: 52,
                   borderWidth: 1.5,
-                  borderColor: AppColors.slateBorder,
+                  borderColor: context.mwBorder,
                   autoCommunityPortrait: true,
                   showVerifiedBadge: liveRide.isVerified,
                 ),
@@ -474,9 +474,9 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.slateBg,
+                              color: context.mwCardAlt,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.slateBorder),
+                              border: Border.all(color: context.mwBorder),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -489,10 +489,10 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                                 const SizedBox(width: 2),
                                 Text(
                                   '${liveRide.driverRating}',
-                                  style: const TextStyle(
+                                  style:  TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.navy,
+                                    color: context.mwText,
                                     fontFamily: 'Cairo',
                                   ),
                                 ),
@@ -581,7 +581,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
       offsetY: 12,
       child: MashwarSectionCard(
         borderRadius: 16,
-        borderColor: AppColors.slateBorder,
+        borderColor: context.mwBorder,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -590,7 +590,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               decoration: BoxDecoration(
                 color: AppColors.sand,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.slateBorder),
+                border: Border.all(color: context.mwBorder),
               ),
               child: MashwarRouteTimeline(
                 from: liveRide.pickupPoint,
@@ -621,13 +621,13 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               ),
             ],
             if (liveRide.acceptsParcels) ...[
-              const Divider(height: 22, color: AppColors.slateBorder),
+               Divider(height: 22, color: context.mwBorder),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.slateBg,
+                  color: context.mwCardAlt,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.slateBorder),
+                  border: Border.all(color: context.mwBorder),
                 ),
                 child: Row(
                   children: [
@@ -646,7 +646,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                                 : 'Accepts Parcels & Items Along Route',
                             style: AppTypography.body().copyWith(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.navy,
+                              color: context.mwText,
                               fontSize: 13.5,
                             ),
                           ),
@@ -713,12 +713,9 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
         ? OutlinedButton.icon(
             key: const ValueKey('ride_details_send_parcel_btn'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.navy,
-              backgroundColor: context.mwCard,
-              side: const BorderSide(
-                color: AppColors.slateBorder,
-                width: 1.0,
-              ),
+              foregroundColor: context.mwTealInk,
+              backgroundColor: context.mwCardAlt,
+              side: BorderSide(color: context.mwBorder, width: 1.0),
               minimumSize: const Size(double.infinity, 48),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -732,21 +729,19 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                 ),
               );
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.inventory_2_outlined,
               size: 18,
-              color: AppColors.navy,
+              color: context.mwTealInk,
             ),
             label: Text(
-              isAr
-                  ? 'أرسل طرداً / طلباً مع هذا المسافر (${liveRide.parcelPrice} ر.س)'
-                  : 'Send a Parcel / Item with Traveler (${liveRide.parcelPrice} SAR)',
+              isAr ? 'أرسل طرداً' : 'Send a Parcel',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: AppColors.navy,
+                color: context.mwTealInk,
                 fontFamily: 'Cairo',
               ),
             ),
@@ -791,6 +786,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
 
     final seatBtn = MashwarButton(
       key: const ValueKey('ride_details_book_seat_btn'),
+      backgroundColor: AppColors.teal,
+      foregroundColor: Colors.white,
       text: isAr
           ? 'حجز مقعد في الرحلة · ${liveRide.pricePerSeat} ر.س'
           : 'Book a Seat · ${liveRide.pricePerSeat} SAR',
@@ -807,13 +804,11 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
       return seatBtn;
     }
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Row(
       children: [
-        seatBtn,
-        const SizedBox(height: 10),
-        parcelBtn,
+        Expanded(child: seatBtn),
+        const SizedBox(width: 10),
+        Expanded(child: parcelBtn),
       ],
     );
   }
@@ -876,7 +871,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
       children: [
         Text(
           label,
-          style: AppTypography.label(color: AppColors.navy).copyWith(
+          style: AppTypography.label(color: context.mwText).copyWith(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
           ),
@@ -897,17 +892,17 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
     final isLadies = widget.ride.isLadiesOnly;
     return MashwarSectionCard(
       borderRadius: 16,
-      borderColor: AppColors.slateBorder,
+      borderColor: context.mwBorder,
       padding: const EdgeInsets.all(AppDimens.space16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+               Icon(
                 Icons.group_outlined,
                 size: 18,
-                color: AppColors.navy,
+                color: context.mwText,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -924,7 +919,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.tealSurface,
+                  color: context.mwCardAlt,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -1021,19 +1016,19 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: isOccupied ? AppColors.slateBg : Colors.white,
+        color: isOccupied ? context.mwCardAlt : context.mwCard,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.slateBorder),
+        border: Border.all(color: context.mwBorder),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 14,
-            backgroundColor: isOccupied ? AppColors.navy : AppColors.tealSurface,
+            backgroundColor: isOccupied ? context.mwBorder : context.mwCardAlt,
             child: Icon(
               icon,
               size: 14,
-              color: isOccupied ? Colors.white : AppColors.teal,
+              color: isOccupied ? context.mwTextSecondary : context.mwTealInk,
             ),
           ),
           const SizedBox(width: 8),
@@ -1044,10 +1039,10 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style:  TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 12.5,
-                    color: AppColors.navy,
+                    color: context.mwText,
                     fontFamily: 'Cairo',
                   ),
                   maxLines: 1,
@@ -1159,7 +1154,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                         ? 'تم نسخ رسالة تفاصيل الرحلة لمشاركتها'
                         : 'Trip details copied for sharing',
                   ),
-                  backgroundColor: AppColors.navy,
+                  backgroundColor: context.mwCardAlt,
                 ),
               );
             },

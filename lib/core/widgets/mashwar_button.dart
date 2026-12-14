@@ -25,6 +25,8 @@ class MashwarButton extends StatelessWidget {
     this.icon,
     this.width,
     this.height = AppDimens.minTouchTarget,
+    this.backgroundColor,
+    this.foregroundColor,
   });
 
   final String text;
@@ -34,6 +36,8 @@ class MashwarButton extends StatelessWidget {
   final Widget? icon;
   final double? width;
   final double height;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +117,13 @@ class MashwarButton extends StatelessWidget {
         break;
     }
 
+    final effectiveBg = (backgroundColor != null && !isNonInteractive)
+        ? backgroundColor!
+        : bgColor;
+    final effectiveFg = (backgroundColor != null && !isNonInteractive)
+        ? (foregroundColor ?? fgColor)
+        : fgColor;
+
     final borderRadius = BorderRadius.circular(AppDimens.radiusButton);
     final bool isLightSurface = variant == MashwarButtonVariant.secondary ||
         variant == MashwarButtonVariant.text ||
@@ -132,13 +143,13 @@ class MashwarButton extends StatelessWidget {
             height: 18,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(fgColor),
+              valueColor: AlwaysStoppedAnimation<Color>(effectiveFg),
             ),
           )
         else ...[
           if (icon != null) ...[
             IconTheme.merge(
-              data: IconThemeData(size: 18, color: fgColor),
+              data: IconThemeData(size: 18, color: effectiveFg),
               child: icon!,
             ),
             const SizedBox(width: AppDimens.space8),
@@ -150,7 +161,7 @@ class MashwarButton extends StatelessWidget {
                 displayLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.button(color: fgColor).copyWith(
+                style: AppTypography.button(color: effectiveFg).copyWith(
                   fontSize: labelSize,
                   fontWeight: labelWeight,
                 ),
@@ -168,7 +179,7 @@ class MashwarButton extends StatelessWidget {
         minHeight: height,
       ),
       child: Material(
-        color: bgColor,
+        color: effectiveBg,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: borderRadius,
