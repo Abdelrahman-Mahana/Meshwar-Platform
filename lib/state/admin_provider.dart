@@ -2645,7 +2645,8 @@ class AdminProvider extends ChangeNotifier {
     final idx = _users.indexWhere((u) => u.id == cleanUid);
     final userName = idx != -1 ? _users[idx].fullName : cleanUid;
 
-    if (_isLiveProductionMetrics && Firebase.apps.isNotEmpty) {
+    if (Firebase.apps.isNotEmpty &&
+        fb_auth.FirebaseAuth.instance.currentUser != null) {
       try {
         await FirebaseNotificationWriter.send(
           recipientId: cleanUid,

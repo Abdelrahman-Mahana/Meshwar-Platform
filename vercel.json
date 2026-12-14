@@ -111,7 +111,7 @@
     { "source": "/track/", "destination": "/track/index.html" },
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/admin/", "destination": "/admin/index.html" },
-    { "source": "/admin/((?!.*\\.[a-zA-Z0-9]+$).*)$", "destination": "/admin/index.html" },
+    { "source": "/admin/((?!maps/|js/|assets/|canvaskit/|icons/|.*\\.[a-zA-Z0-9]+$).*)$", "destination": "/admin/index.html" },
     { "source": "/((?!__/|admin/|landing/|track/|maps/|js/|assets/|canvaskit/|icons/|.*\\.[a-zA-Z0-9]+$).*)$", "destination": "/index.html" }
   ]
 }

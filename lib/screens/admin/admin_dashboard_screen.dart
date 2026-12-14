@@ -667,9 +667,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         borderRadius: BorderRadius.circular(14),
                         child: _useLiveMap
                             ? MashwarEmbeddedGoogleMap(
-                                key: ValueKey(
-                                  'admin_dash_map_${previewCorridor?.id ?? 'riyadh_jeddah'}_${_previewMode.name}_$_showTraffic',
-                                ),
+                                key: const ValueKey('admin_dash_live_map_stable'),
                                 origin: previewOrigin,
                                 destination: previewDestination,
                                 lat: previewRoute.originLat,

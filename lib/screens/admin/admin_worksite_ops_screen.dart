@@ -439,8 +439,25 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     {'k': 'suspended', 'ar': 'موقوف', 'en': 'Suspended'},
                   ])
                     ChoiceChip(
-                      label: Text(isAr ? st['ar']! : st['en']!),
+                      label: Text(
+                        isAr ? st['ar']! : st['en']!,
+                        style: TextStyle(
+                          color: _providerStatusFilter == st['k']
+                              ? (t.isDark ? AdminThemeTokens.deepNavy : Colors.white)
+                              : t.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                        ),
+                      ),
                       selected: _providerStatusFilter == st['k'],
+                      selectedColor: t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy,
+                      backgroundColor: t.surface,
+                      checkmarkColor: t.isDark ? AdminThemeTokens.deepNavy : AdminThemeTokens.warmGold,
+                      side: BorderSide(
+                        color: _providerStatusFilter == st['k']
+                            ? (t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy)
+                            : t.border,
+                      ),
                       onSelected: (_) =>
                           setState(() => _providerStatusFilter = st['k']!),
                     ),
@@ -744,8 +761,25 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                     {'k': 'completed', 'ar': 'مكتمل', 'en': 'Completed'},
                   ])
                     ChoiceChip(
-                      label: Text(isAr ? f['ar']! : f['en']!),
+                      label: Text(
+                        isAr ? f['ar']! : f['en']!,
+                        style: TextStyle(
+                          color: _requestFilter == f['k']
+                              ? (t.isDark ? AdminThemeTokens.deepNavy : Colors.white)
+                              : t.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                        ),
+                      ),
                       selected: _requestFilter == f['k'],
+                      selectedColor: t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy,
+                      backgroundColor: t.surface,
+                      checkmarkColor: t.isDark ? AdminThemeTokens.deepNavy : AdminThemeTokens.warmGold,
+                      side: BorderSide(
+                        color: _requestFilter == f['k']
+                            ? (t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy)
+                            : t.border,
+                      ),
                       onSelected: (_) =>
                           setState(() => _requestFilter = f['k']!),
                     ),
@@ -1078,8 +1112,23 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   FilterChip(
                     label: Text(
                       isAr ? 'عمليات التوريد والمصادقة فقط' : 'Worksite & Auth Only',
+                      style: TextStyle(
+                        color: _auditWorksiteOnly
+                            ? (t.isDark ? AdminThemeTokens.deepNavy : Colors.white)
+                            : t.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                      ),
                     ),
                     selected: _auditWorksiteOnly,
+                    selectedColor: t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy,
+                    backgroundColor: t.surface,
+                    checkmarkColor: t.isDark ? AdminThemeTokens.deepNavy : AdminThemeTokens.warmGold,
+                    side: BorderSide(
+                      color: _auditWorksiteOnly
+                          ? (t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy)
+                          : t.border,
+                    ),
                     onSelected: (v) => setState(() => _auditWorksiteOnly = v),
                   ),
                   OutlinedButton.icon(

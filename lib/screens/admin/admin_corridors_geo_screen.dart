@@ -534,9 +534,7 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                         borderRadius: BorderRadius.circular(14),
                         child: _useLiveMap
                             ? MashwarEmbeddedGoogleMap(
-                                key: ValueKey(
-                                  'admin_cor_${selectedCorridor.id}_${selectedCorridor.fromCityAr}_${selectedCorridor.toCityAr}_${_vehicleMode.name}_$_showTraffic',
-                                ),
+                                key: const ValueKey('admin_corridors_live_map_stable'),
                                 origin: selectedCorridor.fromCityAr,
                                 destination: selectedCorridor.toCityAr,
                                 lat: routeOriginLat,

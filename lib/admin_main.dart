@@ -157,19 +157,61 @@ class _MashwarAdminWebAppState extends State<MashwarAdminWebApp> {
             debugShowCheckedModeBanner: false,
             themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
             theme: baseTheme.copyWith(
-              scaffoldBackgroundColor: const Color(0xFFF4F6FA),
+              scaffoldBackgroundColor: const Color(0xFFF4F7FB),
               appBarTheme: const AppBarTheme(
-                backgroundColor: AppColors.navy,
+                backgroundColor: Color(0xFF0A2240),
                 elevation: 0,
                 centerTitle: false,
                 iconTheme: IconThemeData(color: Colors.white),
+              ),
+              chipTheme: ChipThemeData(
+                backgroundColor: Colors.white,
+                selectedColor: const Color(0xFF0A2240),
+                secondarySelectedColor: const Color(0xFF0A2240),
+                disabledColor: const Color(0xFFE2E8F0),
+                checkmarkColor: const Color(0xFFF5A524),
+                side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.0),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                labelStyle: WidgetStateTextStyle.resolveWith((states) {
+                  final selected = states.contains(WidgetState.selected);
+                  return TextStyle(
+                    color: selected ? Colors.white : const Color(0xFF0A2240),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Cairo',
+                  );
+                }),
+                secondaryLabelStyle: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Cairo',
+                ),
+              ),
+              tabBarTheme: const TabBarThemeData(
+                labelColor: Color(0xFF0A2240),
+                unselectedLabelColor: Color(0xFF64748B),
+                indicatorColor: Color(0xFF0A2240),
+                labelStyle: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  fontFamily: 'Cairo',
+                ),
+                unselectedLabelStyle: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Cairo',
+                ),
               ),
               cardTheme: CardThemeData(
                 color: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.0),
+                  borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(color: Color(0xFFDCE4EE), width: 1.0),
                 ),
               ),
             ),
@@ -190,11 +232,53 @@ class _MashwarAdminWebAppState extends State<MashwarAdminWebApp> {
                 centerTitle: false,
                 iconTheme: IconThemeData(color: Colors.white),
               ),
+              chipTheme: ChipThemeData(
+                backgroundColor: const Color(0xFF162B42),
+                selectedColor: const Color(0xFFF5A524),
+                secondarySelectedColor: const Color(0xFFF5A524),
+                disabledColor: const Color(0xFF1E293B),
+                checkmarkColor: const Color(0xFF0A2240),
+                side: const BorderSide(color: Color(0xFF2B4666), width: 1.0),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                labelStyle: WidgetStateTextStyle.resolveWith((states) {
+                  final selected = states.contains(WidgetState.selected);
+                  return TextStyle(
+                    color: selected ? const Color(0xFF0A2240) : const Color(0xFFF1F5F9),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Cairo',
+                  );
+                }),
+                secondaryLabelStyle: const TextStyle(
+                  color: Color(0xFF0A2240),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Cairo',
+                ),
+              ),
+              tabBarTheme: const TabBarThemeData(
+                labelColor: Color(0xFFF5A524),
+                unselectedLabelColor: Color(0xFF94A3B8),
+                indicatorColor: Color(0xFFF5A524),
+                labelStyle: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  fontFamily: 'Cairo',
+                ),
+                unselectedLabelStyle: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Cairo',
+                ),
+              ),
               cardTheme: CardThemeData(
                 color: const Color(0xFF102033),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                   side: const BorderSide(color: Color(0xFF24405F), width: 1.0),
                 ),
               ),
