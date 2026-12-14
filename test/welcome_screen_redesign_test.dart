@@ -3,9 +3,11 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mashwar/core/localization/app_strings.dart';
 import 'package:mashwar/core/theme/app_theme.dart';
+import 'package:mashwar/core/widgets/brand_logo.dart';
 import 'package:mashwar/screens/auth/email_input_screen.dart';
 import 'package:mashwar/screens/auth/phone_input_screen.dart';
 import 'package:mashwar/screens/auth/welcome_screen.dart';
+import 'package:mashwar/screens/auth/widgets/google_sign_in_button.dart';
 import 'package:mashwar/state/auth_provider.dart';
 import 'package:mashwar/state/settings_provider.dart';
 import 'package:provider/provider.dart';
@@ -47,9 +49,9 @@ void main() {
     );
   }
 
-  group('Saudi Executive WelcomeScreen Redesign Tests', () {
+  group('Saudi Emerald WelcomeScreen Redesign Tests', () {
     testWidgets(
-      'Renders Saudi executive brand header, segmented toggle, ONLY Email & Phone auth (no QR / Identity Portal), trust badge, and bilingual switch',
+      'Renders Riyadh skyline hero, brand lockup, segmented tabs, Phone & Email choice cards, Google Sign-In (no Identity Portal / QR), trust footer, and bilingual switch',
       (tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
@@ -65,10 +67,16 @@ void main() {
         await tester.pumpWidget(buildHarness(settings: settings, auth: auth));
         await tester.pumpAndSettle();
 
-        // Brand lockup & Arabic tagline
+        // Hero brand lockup & Arabic headline/subtitle
+        expect(find.byType(MashwarPinIcon), findsOneWidget);
         expect(find.text('مشوار'), findsOneWidget);
-        expect(find.text('M A S H W A R'), findsOneWidget);
-        expect(find.text('رحلتك أسهل .. وأقرب لوجهتك'), findsOneWidget);
+        expect(find.text('MASHWAR'), findsOneWidget);
+        expect(find.text('وين مشوارك اليوم؟'), findsOneWidget);
+        expect(find.text('لطلب خدمة أو استكشف من خياراتك'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('welcome_language_toggle_chip')),
+          findsOneWidget,
+        );
 
         // Segmented toggle tabs
         expect(find.byKey(const ValueKey('welcome_login_tab')), findsOneWidget);
@@ -76,11 +84,28 @@ void main() {
           find.byKey(const ValueKey('welcome_signup_tab')),
           findsOneWidget,
         );
+        expect(find.text('أهلاً وسهلاً'), findsOneWidget);
+        expect(find.text('تسجيل الدخول'), findsOneWidget);
+        expect(find.text('إنشاء حساب جديد'), findsOneWidget);
 
-        // Login mode default: Phone + Email ONLY
-        expect(find.text('تسجيل الدخول برقم الجوال'), findsOneWidget);
-        expect(find.text('المتابعة بالبريد الإلكتروني'), findsOneWidget);
-        expect(find.text('بياناتك آمنة ومحمية'), findsOneWidget);
+        // Login mode: prompt, Phone & Email choice cards, Google Sign-In, trust badge
+        expect(find.text('اختر طريقة الدخول'), findsOneWidget);
+        expect(find.byKey(const ValueKey('welcome_phone_btn')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('welcome_email_login_btn')),
+          findsOneWidget,
+        );
+        expect(find.text('برقم الجوال'), findsOneWidget);
+        expect(find.text('ادخل رقم هاتفك'), findsOneWidget);
+        expect(find.text('بالبريد الإلكتروني'), findsOneWidget);
+        expect(find.text('ادخل بريدك الإلكتروني'), findsOneWidget);
+        expect(find.byType(GoogleSignInButton), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('welcome_google_login_btn')),
+          findsOneWidget,
+        );
+        expect(find.text('المتابعة بحساب جوجل'), findsOneWidget);
+        expect(find.text('معلوماتك آمنة ومحمية'), findsOneWidget);
 
         // Strictly NO QR Code and NO Identity Portal
         expect(find.textContaining('QR'), findsNothing);
@@ -90,26 +115,42 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('welcome_signup_tab')));
         await tester.pumpAndSettle();
 
-        expect(find.text('إنشاء حساب بالبريد الإلكتروني'), findsOneWidget);
-        expect(find.text('إنشاء حساب برقم الجوال'), findsOneWidget);
+        expect(find.text('اختر طريقة إنشاء الحساب'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('welcome_email_register_btn')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('welcome_google_signup_btn')),
+          findsOneWidget,
+        );
+        expect(find.text('التسجيل عن طريق حساب جوجل'), findsOneWidget);
         expect(find.textContaining('QR'), findsNothing);
         expect(find.textContaining('بوابة الهوية'), findsNothing);
 
-        // Toggle language to English via ActionChip
-        await tester.tap(find.byType(ActionChip));
+        // Toggle language to English via language chip
+        await tester.tap(
+          find.byKey(const ValueKey('welcome_language_toggle_chip')),
+        );
         await tester.pumpAndSettle();
 
-        expect(find.text('Your journey, easier and closer'), findsOneWidget);
-        expect(find.text('Create Account with Email'), findsOneWidget);
-        expect(find.text('Create Account with Mobile'), findsOneWidget);
+        expect(find.text("Where's your MASHWAR today?"), findsOneWidget);
+        expect(
+          find.text('Request a service or explore your options'),
+          findsOneWidget,
+        );
+        expect(find.text('Choose how to sign up'), findsOneWidget);
+        expect(find.text('Mobile Number'), findsOneWidget);
+        expect(find.text('Email'), findsOneWidget);
+        expect(find.text('Sign up with Google'), findsOneWidget);
         expect(find.text('Your data is safe & protected'), findsOneWidget);
 
         // Switch back to Sign In tab in English
         await tester.tap(find.byKey(const ValueKey('welcome_login_tab')));
         await tester.pumpAndSettle();
 
-        expect(find.text('Sign in with Mobile Number'), findsOneWidget);
-        expect(find.text('Continue with Email'), findsOneWidget);
+        expect(find.text('Choose how to sign in'), findsOneWidget);
+        expect(find.text('Continue with Google'), findsOneWidget);
 
         auth.dispose();
         settings.dispose();
@@ -161,7 +202,7 @@ void main() {
     );
 
     testWidgets(
-      'Zero overflow across all required screen sizes (360x640, 390x844, 1280x800, 1440x900) in Light & Dark modes',
+      'Zero overflow across all required screen sizes (360x640, 390x844, 1280x800, 1440x900) in Light & Dark modes, AR & EN',
       (tester) async {
         addTearDown(() {
           tester.view.resetPhysicalSize();
@@ -179,20 +220,23 @@ void main() {
           Size(1440, 900),
         ];
 
-        for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-          for (final size in viewports) {
-            tester.view.physicalSize = size;
-            tester.view.devicePixelRatio = 1.0;
+        for (final locale in const [Locale('ar', 'SA'), Locale('en', 'US')]) {
+          settings.setLocale(locale);
+          for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+            for (final size in viewports) {
+              tester.view.physicalSize = size;
+              tester.view.devicePixelRatio = 1.0;
 
-            await tester.pumpWidget(
-              buildHarness(settings: settings, auth: auth, themeMode: mode),
-            );
-            await tester.pumpAndSettle();
-            expect(
-              tester.takeException(),
-              isNull,
-              reason: 'Overflow or exception at $size in $mode',
-            );
+              await tester.pumpWidget(
+                buildHarness(settings: settings, auth: auth, themeMode: mode),
+              );
+              await tester.pumpAndSettle();
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: 'Overflow or exception at $size in $mode ($locale)',
+              );
+            }
           }
         }
 

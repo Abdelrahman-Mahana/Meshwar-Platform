@@ -18,10 +18,10 @@ import 'phone_input_screen.dart';
 import 'profile_setup_screen.dart';
 import 'widgets/google_sign_in_button.dart';
 
-/// Executive Saudi Welcome & Auth Entry screen for MASHWAR (مشوار).
-/// Features sweeping navy & gold ribbons, Riyadh skyline silhouette,
-/// frosted-white auth card with Sign In / Create Account segmented toggle,
-/// and Email + Mobile Phone authentication flows.
+/// Saudi Emerald Welcome & Auth Entry screen for MASHWAR (مشوار).
+/// Features the Riyadh skyline hero with curved Saudi Emerald (#006C35) wave,
+/// floating elevated auth card with Login / Create Account segmented tabs,
+/// side-by-side Phone & Email choice cards, Google Sign-In, and bottom skyline.
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -30,9 +30,12 @@ class WelcomeScreen extends StatefulWidget {
 }
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
-  static const Color _deepNavy = Color(0xFF0D2440);
-  static const Color _saudiGold = Color(0xFFF5A524);
-  static const Color _trustGreen = Color(0xFF10B981);
+  static const Color _deepNavy = Color(0xFF0A2240);
+  static const Color _saudiEmerald = Color(0xFF006C35);
+  static const Color _emeraldBright = Color(0xFF10B981);
+  static const Color _lightCanvas = Color(0xFFF4F7FB);
+  static const Color _darkCanvas = Color(0xFF0A1626);
+  static const Color _softBorder = Color(0xFFDCE4EE);
 
   bool _isSignUp = false;
 
@@ -98,83 +101,62 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final auth = context.watch<AuthProvider>();
     final isAr = settings.isArabic;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasColor = isDark ? _darkCanvas : _lightCanvas;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A1626) : const Color(0xFFF4F7FB),
+      backgroundColor: canvasColor,
       body: Stack(
         children: [
-          // Full-bleed Saudi studio background artwork (Light mode)
-          // with clean dark-mode painter fallback.
+          // Full-bleed subtle map watermarks, bottom Riyadh skyline silhouette,
+          // and sweeping Navy + Saudi Emerald bottom-left corner ribbon.
           Positioned.fill(
             child: IgnorePointer(
               child: RepaintBoundary(
-                child: isDark
-                    ? DecoratedBox(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Color(0xFF0A1626),
-                              Color(0xFF0F2138),
-                              Color(0xFF0A1626),
-                            ],
-                          ),
-                        ),
-                        child: CustomPaint(
-                          painter: _SaudiExecutiveCanvasPainter(isDark: true),
-                          child: const SizedBox.expand(),
-                        ),
-                      )
-                    : Image.asset(
-                        'assets/images/welcome_saudi_bg.jpg',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.center,
-                        errorBuilder: (_, __, ___) => CustomPaint(
-                          painter: _SaudiExecutiveCanvasPainter(isDark: false),
-                          child: const SizedBox.expand(),
-                        ),
-                      ),
+                child: CustomPaint(
+                  painter: _SaudiBackdropCanvasPainter(isDark: isDark),
+                  child: const SizedBox.expand(),
+                ),
               ),
             ),
           ),
 
-          // Foreground content
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isCompact =
-                    constraints.maxHeight <= 640 || constraints.maxWidth <= 350;
-                final horizontalPadding = isCompact ? 16.0 : 24.0;
+          // Scrollable foreground: Riyadh skyline hero + floating auth card + legal footer
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isCompact =
+                  constraints.maxHeight <= 680 || constraints.maxWidth <= 360;
+              final heroHeight = isCompact ? 210.0 : 255.0;
+              final horizontalPadding = isCompact ? 14.0 : 22.0;
 
-                return SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: horizontalPadding,
-                        vertical: isCompact ? 10 : 18,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              return SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Top bar: Language toggle pill positioned on the top-left
-                          // away from the sweeping top-right navy/gold corner ribbon.
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: _buildLanguageButton(
-                              settings: settings,
-                              isAr: isAr,
-                              isDark: isDark,
-                            ),
+                          // Top Riyadh Skyline Hero with curved Saudi Emerald wave
+                          _buildSkylineHero(
+                            settings: settings,
+                            isAr: isAr,
+                            isDark: isDark,
+                            isCompact: isCompact,
+                            heroHeight: heroHeight,
+                            canvasColor: canvasColor,
                           ),
 
-                          // Centered Brand Header + Frosted Auth Card
+                          // Floating Elevated Auth Card
                           Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: isCompact ? 10 : 18,
+                            padding: EdgeInsets.fromLTRB(
+                              horizontalPadding,
+                              isCompact ? 4 : 10,
+                              horizontalPadding,
+                              0,
                             ),
                             child: Center(
                               child: ConstrainedBox(
@@ -182,12 +164,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    _buildBrandHeader(
-                                      isAr: isAr,
-                                      isDark: isDark,
-                                      isCompact: isCompact,
-                                    ),
-                                    SizedBox(height: isCompact ? 16 : 24),
                                     _buildAuthCard(
                                       context: context,
                                       auth: auth,
@@ -205,15 +181,184 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               ),
                             ),
                           ),
+                        ],
+                      ),
 
-                          // Breathing space so Riyadh skyline & curved road shine cleanly
-                          SizedBox(height: isCompact ? 28 : 56),
+                      // Breathing space so bottom Riyadh skyline & sweeping Navy/Emerald corner wave remain visible
+                      SafeArea(
+                        top: false,
+                        child: SizedBox(height: isCompact ? 34 : 58),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkylineHero({
+    required SettingsProvider settings,
+    required bool isAr,
+    required bool isDark,
+    required bool isCompact,
+    required double heroHeight,
+    required Color canvasColor,
+  }) {
+    return SizedBox(
+      height: heroHeight,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Riyadh skyline photography
+          Image.asset(
+            'assets/images/saudi_skyline_hero.jpg',
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            errorBuilder: (_, __, ___) => const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF0A2240),
+                    Color(0xFF0D3648),
+                    Color(0xFF006C35),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Deep navy / Saudi emerald atmospheric gradient overlay for crisp text contrast
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.0, 0.45, 0.85, 1.0],
+                colors: [
+                  _deepNavy.withValues(alpha: 0.72),
+                  _deepNavy.withValues(alpha: 0.42),
+                  const Color(0xFF072B33).withValues(alpha: 0.76),
+                  _deepNavy.withValues(alpha: 0.90),
+                ],
+              ),
+            ),
+          ),
+
+          // Subtle directional emerald-navy vignette behind headline
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: isAr ? Alignment.centerRight : Alignment.centerLeft,
+                end: isAr ? Alignment.centerLeft : Alignment.centerRight,
+                colors: [
+                  _deepNavy.withValues(alpha: 0.52),
+                  _saudiEmerald.withValues(alpha: 0.14),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+
+          // Glowing Saudi emerald location pins + sweeping Saudi emerald & canvas bottom arch wave
+          IgnorePointer(
+            child: CustomPaint(
+              painter: _HeroWaveAndPinsPainter(
+                canvasColor: canvasColor,
+                isDark: isDark,
+              ),
+            ),
+          ),
+
+          // Hero foreground: Top bar (Brand + Language pill) and Headline
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                isCompact ? 16 : 22,
+                isCompact ? 8 : 12,
+                isCompact ? 16 : 22,
+                isCompact ? 34 : 44,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Top Bar: Start (RTL right) = Official Logo, End (RTL left) = Language pill
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      _buildHeroBrandLockup(isCompact: isCompact),
+                      _buildLanguageButton(
+                        settings: settings,
+                        isAr: isAr,
+                      ),
+                    ],
+                  ),
+
+                  // Hero Headline (Start-aligned: RTL right, LTR left)
+                  Align(
+                    alignment: AlignmentDirectional.bottomStart,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 460),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isAr
+                                ? 'وين مشوارك اليوم؟'
+                                : "Where's your MASHWAR today?",
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.title(color: Colors.white)
+                                .copyWith(
+                              fontSize: isCompact ? 20 : 25,
+                              fontWeight: FontWeight.w800,
+                              height: 1.18,
+                              shadows: [
+                                Shadow(
+                                  color: Colors.black.withValues(alpha: 0.38),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: isCompact ? 2 : 4),
+                          Text(
+                            isAr
+                                ? 'لطلب خدمة أو استكشف من خياراتك'
+                                : 'Request a service or explore your options',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.body(
+                              color: Colors.white.withValues(alpha: 0.90),
+                            ).copyWith(
+                              fontSize: isCompact ? 12.5 : 14,
+                              fontWeight: FontWeight.w500,
+                              shadows: [
+                                Shadow(
+                                  color: Colors.black.withValues(alpha: 0.35),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
           ),
         ],
@@ -221,119 +366,82 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     );
   }
 
+  Widget _buildHeroBrandLockup({required bool isCompact}) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        MashwarPinIcon(
+          size: isCompact ? 34 : 40,
+          isLight: true,
+        ),
+        const SizedBox(width: 8),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              'مشوار',
+              style: AppTypography.brandLogo(
+                size: isCompact ? 22 : 26,
+                color: Colors.white,
+              ).copyWith(
+                height: 1.0,
+                letterSpacing: 0,
+                shadows: [
+                  Shadow(
+                    color: Colors.black.withValues(alpha: 0.30),
+                    blurRadius: 6,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              'MASHWAR',
+              style: AppTypography.label(
+                color: Colors.white.withValues(alpha: 0.90),
+              ).copyWith(
+                fontSize: isCompact ? 8.5 : 9.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 2.6,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildLanguageButton({
     required SettingsProvider settings,
     required bool isAr,
-    required bool isDark,
   }) {
-    final bgColor = isDark
-        ? const Color(0xFF142A45).withValues(alpha: 0.92)
-        : Colors.white.withValues(alpha: 0.92);
-    final fgColor = isDark ? Colors.white : _deepNavy;
-    final borderColor =
-        isDark ? Colors.white.withValues(alpha: 0.16) : const Color(0xFFDCE4EE);
-
     return ActionChip(
       key: const ValueKey('welcome_language_toggle_chip'),
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      backgroundColor: bgColor,
+      backgroundColor: _deepNavy.withValues(alpha: 0.42),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(999),
-        side: BorderSide(color: borderColor, width: 1.0),
+        side: BorderSide(
+          color: Colors.white.withValues(alpha: 0.36),
+          width: 1.0,
+        ),
       ),
-      avatar: Icon(
+      avatar: const Icon(
         Icons.language_rounded,
         size: 16,
-        color: fgColor,
+        color: Colors.white,
       ),
       label: Text(
         isAr ? 'English' : 'العربية',
-        style: AppTypography.label(color: fgColor).copyWith(
+        style: AppTypography.label(color: Colors.white).copyWith(
           fontWeight: FontWeight.w700,
         ),
       ),
       onPressed: settings.toggleLanguage,
-    );
-  }
-
-  Widget _buildBrandHeader({
-    required bool isAr,
-    required bool isDark,
-    required bool isCompact,
-  }) {
-    final titleColor = isDark ? Colors.white : _deepNavy;
-    final subtitleColor =
-        isDark ? Colors.white.withValues(alpha: 0.72) : const Color(0xFF64748B);
-    final taglineColor =
-        isDark ? Colors.white.withValues(alpha: 0.90) : _deepNavy;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Background-free MASHWAR Pin Logo + مشوار / M A S H W A R lockup
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                MashwarPinIcon(
-                  size: isCompact ? 50 : 60,
-                  isLight: isDark,
-                ),
-                SizedBox(width: isCompact ? 10 : 14),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      'مشوار',
-                      style: AppTypography.brandLogo(
-                        size: isCompact ? 34 : 40,
-                        color: titleColor,
-                      ).copyWith(
-                        height: 1.02,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'M A S H W A R',
-                      style: AppTypography.label(color: subtitleColor).copyWith(
-                        fontSize: isCompact ? 11.5 : 13,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 4.2,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: isCompact ? 8 : 12),
-        Text(
-          isAr ? 'رحلتك أسهل .. وأقرب لوجهتك' : 'Your journey, easier and closer',
-          textAlign: TextAlign.center,
-          style: AppTypography.title(color: taglineColor).copyWith(
-            fontSize: isCompact ? 15.5 : 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        // Sleek short golden accent underline (48px × 3px)
-        Container(
-          width: 48,
-          height: 3,
-          decoration: BoxDecoration(
-            color: _saudiGold,
-            borderRadius: BorderRadius.circular(999),
-          ),
-        ),
-      ],
     );
   }
 
@@ -345,16 +453,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     required bool isCompact,
   }) {
     final cardColor = isDark
-        ? const Color(0xFF13263E).withValues(alpha: 0.95)
-        : Colors.white.withValues(alpha: 0.96);
+        ? const Color(0xFF13263E).withValues(alpha: 0.96)
+        : Colors.white;
     final cardBorder = isDark
         ? Colors.white.withValues(alpha: 0.10)
         : const Color(0xFFE6EDF5);
+    final promptColor = isDark ? Colors.white : _deepNavy;
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isCompact ? 16 : 22,
-        vertical: isCompact ? 18 : 24,
+        horizontal: isCompact ? 14 : 20,
+        vertical: isCompact ? 16 : 22,
       ),
       decoration: BoxDecoration(
         color: cardColor,
@@ -363,9 +472,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         boxShadow: [
           BoxShadow(
             color: isDark
-                ? Colors.black.withValues(alpha: 0.35)
-                : _deepNavy.withValues(alpha: 0.08),
-            blurRadius: 32,
+                ? Colors.black.withValues(alpha: 0.38)
+                : _deepNavy.withValues(alpha: 0.09),
+            blurRadius: 30,
             spreadRadius: 0,
             offset: const Offset(0, 14),
           ),
@@ -382,37 +491,47 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Segmented Toggle Pill at top of card
+          // Segmented Top Tabs (exact mockup geometry + Saudi Emerald bottom accent)
           _buildSegmentedToggle(
             isAr: isAr,
             isDark: isDark,
             isCompact: isCompact,
           ),
-          SizedBox(height: isCompact ? 16 : 22),
+          SizedBox(height: isCompact ? 14 : 20),
 
-          // Smoothly animated Login vs Sign Up actions
+          // Prompt Title inside Card
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            child: Text(
+              _isSignUp
+                  ? (isAr ? 'اختر طريقة إنشاء الحساب' : 'Choose how to sign up')
+                  : (isAr ? 'اختر طريقة الدخول' : 'Choose how to sign in'),
+              key: ValueKey('welcome_prompt_$_isSignUp'),
+              textAlign: TextAlign.center,
+              style: AppTypography.title(color: promptColor).copyWith(
+                fontSize: isCompact ? 14.5 : 16,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          SizedBox(height: isCompact ? 12 : 16),
+
+          // 2 Side-by-Side Rounded Choice Cards (Phone & Email) + Divider + Google Sign-In
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 220),
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
-            child: _isSignUp
-                ? _buildSignUpActions(
-                    auth: auth,
-                    isAr: isAr,
-                    isDark: isDark,
-                    isCompact: isCompact,
-                  )
-                : _buildLoginActions(
-                    auth: auth,
-                    isAr: isAr,
-                    isDark: isDark,
-                    isCompact: isCompact,
-                  ),
+            child: _buildAuthActions(
+              auth: auth,
+              isAr: isAr,
+              isDark: isDark,
+              isCompact: isCompact,
+            ),
           ),
 
           // Dev quick entry strictly gated by AppEnvironment.useDevMocks
           if (AppEnvironment.useDevMocks) ...[
-            SizedBox(height: isCompact ? 8 : 12),
+            SizedBox(height: isCompact ? 8 : 10),
             Center(
               child: TextButton.icon(
                 key: const ValueKey('welcome_dev_demo_btn'),
@@ -443,23 +562,23 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 icon: Icon(
                   Icons.developer_mode_rounded,
                   size: 16,
-                  color: isDark ? _saudiGold : _deepNavy,
+                  color: isDark ? _emeraldBright : _saudiEmerald,
                 ),
                 label: Text(
                   isAr
                       ? 'دخول سريع لبيئة التطوير'
                       : 'Quick Development Sign-In',
                   style: AppTypography.label(
-                    color: isDark ? _saudiGold : _deepNavy,
+                    color: isDark ? _emeraldBright : _saudiEmerald,
                   ),
                 ),
               ),
             ),
           ],
 
-          SizedBox(height: isCompact ? 14 : 18),
+          SizedBox(height: isCompact ? 12 : 16),
 
-          // Trust Badge inside bottom of card
+          // Trust Footer inside Card
           _buildTrustBadge(isAr: isAr, isDark: isDark),
         ],
       ),
@@ -471,45 +590,62 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     required bool isDark,
     required bool isCompact,
   }) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildSegmentPill(
-            key: const ValueKey('welcome_login_tab'),
-            label: isAr ? 'تسجيل دخول' : 'Sign In',
-            icon: Icons.person_outline_rounded,
-            selected: !_isSignUp,
-            isDark: isDark,
-            isCompact: isCompact,
-            onTap: () {
-              if (_isSignUp) {
-                setState(() => _isSignUp = false);
-              }
-            },
-          ),
+    final trackBg = isDark ? const Color(0xFF0E1F35) : const Color(0xFFF3F6FA);
+    final trackBorder =
+        isDark ? Colors.white.withValues(alpha: 0.10) : const Color(0xFFE3EAF2);
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: trackBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: trackBorder, width: 1.0),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _buildSegmentTab(
+                key: const ValueKey('welcome_login_tab'),
+                eyebrow: isAr ? 'أهلاً وسهلاً' : 'Welcome back',
+                label: isAr ? 'تسجيل الدخول' : 'Sign In',
+                icon: Icons.smartphone_rounded,
+                selected: !_isSignUp,
+                isDark: isDark,
+                isCompact: isCompact,
+                onTap: () {
+                  if (_isSignUp) {
+                    setState(() => _isSignUp = false);
+                  }
+                },
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: _buildSegmentTab(
+                key: const ValueKey('welcome_signup_tab'),
+                label: isAr ? 'إنشاء حساب جديد' : 'Create Account',
+                icon: Icons.person_add_alt_1_rounded,
+                selected: _isSignUp,
+                isDark: isDark,
+                isCompact: isCompact,
+                onTap: () {
+                  if (!_isSignUp) {
+                    setState(() => _isSignUp = true);
+                  }
+                },
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _buildSegmentPill(
-            key: const ValueKey('welcome_signup_tab'),
-            label: isAr ? 'إنشاء حساب جديد' : 'Create Account',
-            icon: Icons.person_add_alt_1_rounded,
-            selected: _isSignUp,
-            isDark: isDark,
-            isCompact: isCompact,
-            onTap: () {
-              if (!_isSignUp) {
-                setState(() => _isSignUp = true);
-              }
-            },
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildSegmentPill({
+  Widget _buildSegmentTab({
     required Key key,
+    String? eyebrow,
     required String label,
     required IconData icon,
     required bool selected,
@@ -517,62 +653,99 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     required bool isCompact,
     required VoidCallback onTap,
   }) {
-    final activeBg = isDark ? _saudiGold : _deepNavy;
-    final activeFg = isDark ? _deepNavy : Colors.white;
-    final inactiveBg = isDark ? const Color(0xFF1A314F) : Colors.white;
-    final inactiveFg = isDark ? Colors.white.withValues(alpha: 0.88) : _deepNavy;
-    final inactiveBorder = isDark
-        ? Colors.white.withValues(alpha: 0.14)
-        : const Color(0xFFE2E8F0);
+    final activeBg = isDark ? const Color(0xFF1A3A5C) : _deepNavy;
+    const activeFg = Colors.white;
+    final inactiveFg =
+        isDark ? Colors.white.withValues(alpha: 0.82) : _deepNavy;
+    final accentColor = isDark ? _emeraldBright : _saudiEmerald;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         key: key,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          height: isCompact ? 44 : 48,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          constraints: BoxConstraints(minHeight: isCompact ? 54 : 62),
+          padding: EdgeInsets.symmetric(
+            horizontal: isCompact ? 8 : 10,
+            vertical: isCompact ? 7 : 9,
+          ),
           decoration: BoxDecoration(
-            color: selected ? activeBg : inactiveBg,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: selected ? activeBg : inactiveBorder,
-              width: 1.1,
-            ),
+            color: selected ? activeBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: activeBg.withValues(alpha: 0.22),
+                      color: _deepNavy.withValues(alpha: isDark ? 0.32 : 0.20),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
                   ]
                 : const [],
           ),
-          child: Row(
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: isCompact ? 16 : 18,
-                color: selected ? activeFg : inactiveFg,
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label(
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: isCompact ? 17 : 19,
                     color: selected ? activeFg : inactiveFg,
-                  ).copyWith(
-                    fontSize: isCompact ? 12 : 13,
-                    fontWeight: FontWeight.w700,
                   ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (eyebrow != null)
+                          Text(
+                            eyebrow,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.label(
+                              color: selected
+                                  ? Colors.white.withValues(alpha: 0.78)
+                                  : inactiveFg.withValues(alpha: 0.65),
+                            ).copyWith(
+                              fontSize: isCompact ? 9.5 : 10.5,
+                              fontWeight: FontWeight.w500,
+                              height: 1.1,
+                            ),
+                          ),
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.label(
+                            color: selected ? activeFg : inactiveFg,
+                          ).copyWith(
+                            fontSize: isCompact ? 12 : 13.5,
+                            fontWeight: FontWeight.w700,
+                            height: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 5),
+              // Thin Saudi Emerald Green active underline pill
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: selected ? (isCompact ? 42 : 54) : 0,
+                height: 3.5,
+                decoration: BoxDecoration(
+                  color: selected ? accentColor : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
                 ),
               ),
             ],
@@ -582,48 +755,83 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     );
   }
 
-  /// Login Mode: Phone pill -> "أو" divider -> Primary Navy Email pill.
-  Widget _buildLoginActions({
+  Widget _buildAuthActions({
     required AuthProvider auth,
     required bool isAr,
     required bool isDark,
     required bool isCompact,
   }) {
+    final emailKey = _isSignUp
+        ? const ValueKey('welcome_email_register_btn')
+        : const ValueKey('welcome_email_login_btn');
+    final googleKey = _isSignUp
+        ? const ValueKey('welcome_google_signup_btn')
+        : const ValueKey('welcome_google_login_btn');
+    final googleLabel = _isSignUp
+        ? (isAr ? 'التسجيل عن طريق حساب جوجل' : 'Sign up with Google')
+        : (isAr ? 'المتابعة بحساب جوجل' : 'Continue with Google');
+
     return Column(
-      key: const ValueKey('welcome_login_mode'),
+      key: ValueKey(_isSignUp ? 'welcome_signup_mode' : 'welcome_login_mode'),
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (auth.isPhoneAuthAvailable) ...[
-          _buildSecondaryPhonePill(
-            text: isAr ? 'تسجيل الدخول برقم الجوال' : 'Sign in with Mobile Number',
-            isAr: isAr,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _buildChoiceCard(
+                    key: const ValueKey('welcome_phone_btn'),
+                    icon: Icons.smartphone_rounded,
+                    title: isAr ? 'برقم الجوال' : 'Mobile Number',
+                    subtitle: isAr ? 'ادخل رقم هاتفك' : 'Enter your phone',
+                    isDark: isDark,
+                    isCompact: isCompact,
+                    onTap: () => _openPhoneAuth(auth),
+                  ),
+                ),
+                SizedBox(width: isCompact ? 10 : 12),
+                Expanded(
+                  child: _buildChoiceCard(
+                    key: emailKey,
+                    icon: Icons.email_outlined,
+                    title: isAr ? 'بالبريد الإلكتروني' : 'Email',
+                    subtitle:
+                        isAr ? 'ادخل بريدك الإلكتروني' : 'Enter your email',
+                    isDark: isDark,
+                    isCompact: isCompact,
+                    onTap: () => _openEmailAuth(auth, isRegister: _isSignUp),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ] else ...[
+          _buildChoiceCard(
+            key: emailKey,
+            icon: Icons.email_outlined,
+            title: isAr ? 'بالبريد الإلكتروني' : 'Email',
+            subtitle: isAr ? 'ادخل بريدك الإلكتروني' : 'Enter your email',
             isDark: isDark,
             isCompact: isCompact,
-            onTap: () => _openPhoneAuth(auth),
+            onTap: () => _openEmailAuth(auth, isRegister: _isSignUp),
           ),
-        ] else
+          SizedBox(height: isCompact ? 10 : 12),
           _buildSmsUnavailableNotice(
             auth: auth,
             isAr: isAr,
             isDark: isDark,
-            isRegister: false,
+            isRegister: _isSignUp,
           ),
+        ],
         SizedBox(height: isCompact ? 14 : 18),
         _buildOrDivider(isAr: isAr, isDark: isDark),
         SizedBox(height: isCompact ? 14 : 18),
-        _buildPrimaryNavyPill(
-          key: const ValueKey('welcome_email_login_btn'),
-          text: isAr ? 'المتابعة بالبريد الإلكتروني' : 'Continue with Email',
-          icon: Icons.email_outlined,
-          isDark: isDark,
-          isCompact: isCompact,
-          onTap: () => _openEmailAuth(auth, isRegister: false),
-        ),
-        SizedBox(height: isCompact ? 10 : 12),
         GoogleSignInButton(
-          key: const ValueKey('welcome_google_login_btn'),
-          label: isAr ? 'المتابعة بحساب جوجل' : 'Continue with Google',
+          key: googleKey,
+          label: googleLabel,
           isLoading: auth.isLoading,
           isDark: isDark,
           isCompact: isCompact,
@@ -633,166 +841,84 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     );
   }
 
-  /// Sign Up Mode: Primary Navy Email Register pill -> "أو" divider -> Phone pill.
-  Widget _buildSignUpActions({
-    required AuthProvider auth,
-    required bool isAr,
-    required bool isDark,
-    required bool isCompact,
-  }) {
-    return Column(
-      key: const ValueKey('welcome_signup_mode'),
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _buildPrimaryNavyPill(
-          key: const ValueKey('welcome_email_register_btn'),
-          text: isAr
-              ? 'إنشاء حساب بالبريد الإلكتروني'
-              : 'Create Account with Email',
-          icon: Icons.email_outlined,
-          isDark: isDark,
-          isCompact: isCompact,
-          onTap: () => _openEmailAuth(auth, isRegister: true),
-        ),
-        SizedBox(height: isCompact ? 10 : 12),
-        GoogleSignInButton(
-          key: const ValueKey('welcome_google_signup_btn'),
-          label: isAr ? 'التسجيل بحساب جوجل' : 'Sign up with Google',
-          isLoading: auth.isLoading,
-          isDark: isDark,
-          isCompact: isCompact,
-          onTap: () => _handleGoogleSignIn(auth, isAr: isAr),
-        ),
-        SizedBox(height: isCompact ? 12 : 16),
-        _buildOrDivider(isAr: isAr, isDark: isDark),
-        SizedBox(height: isCompact ? 12 : 16),
-        if (auth.isPhoneAuthAvailable) ...[
-          _buildSecondaryPhonePill(
-            text: isAr ? 'إنشاء حساب برقم الجوال' : 'Create Account with Mobile',
-            isAr: isAr,
-            isDark: isDark,
-            isCompact: isCompact,
-            onTap: () => _openPhoneAuth(auth),
-          ),
-        ] else
-          _buildSmsUnavailableNotice(
-            auth: auth,
-            isAr: isAr,
-            isDark: isDark,
-            isRegister: true,
-          ),
-      ],
-    );
-  }
-
-  Widget _buildSecondaryPhonePill({
-    required String text,
-    required bool isAr,
+  Widget _buildChoiceCard({
+    required Key key,
+    required IconData icon,
+    required String title,
+    required String subtitle,
     required bool isDark,
     required bool isCompact,
     required VoidCallback onTap,
   }) {
     final bg = isDark ? const Color(0xFF19304D) : Colors.white;
     final fg = isDark ? Colors.white : _deepNavy;
-    final border = isDark
-        ? Colors.white.withValues(alpha: 0.15)
-        : const Color(0xFFE2E8F0);
-    final chevronColor =
-        isDark ? Colors.white.withValues(alpha: 0.65) : const Color(0xFF64748B);
+    final iconColor = isDark ? _emeraldBright : _deepNavy;
+    final subtitleColor =
+        isDark ? Colors.white.withValues(alpha: 0.70) : const Color(0xFF64748B);
+    final borderColor =
+        isDark ? Colors.white.withValues(alpha: 0.14) : _softBorder;
 
     return Material(
       color: bg,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        key: const ValueKey('welcome_phone_btn'),
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          height: isCompact ? 48 : 54,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: border, width: 1.1),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.phone_outlined,
-                size: 20,
-                color: fg,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.button(color: fg).copyWith(
-                    fontSize: isCompact ? 13.5 : 14.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-                size: 22,
-                color: chevronColor,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPrimaryNavyPill({
-    required Key key,
-    required String text,
-    required IconData icon,
-    required bool isDark,
-    required bool isCompact,
-    required VoidCallback onTap,
-  }) {
-    final bg = isDark ? _saudiGold : _deepNavy;
-    final fg = isDark ? _deepNavy : Colors.white;
-
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(16),
-      elevation: 0,
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         key: key,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          height: isCompact ? 48 : 54,
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: bg.withValues(alpha: 0.24),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              ),
-            ],
+          padding: EdgeInsets.symmetric(
+            horizontal: isCompact ? 10 : 12,
+            vertical: isCompact ? 13 : 16,
           ),
-          child: Row(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: borderColor, width: 1.1),
+            boxShadow: isDark
+                ? const []
+                : [
+                    BoxShadow(
+                      color: _deepNavy.withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+          ),
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 20, color: fg),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.button(color: fg).copyWith(
-                    fontSize: isCompact ? 14 : 15,
-                    fontWeight: FontWeight.w700,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: isCompact ? 18 : 20,
+                    color: iconColor,
                   ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.button(color: fg).copyWith(
+                        fontSize: isCompact ? 12.5 : 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 5),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodySmall(color: subtitleColor).copyWith(
+                  fontSize: isCompact ? 10.5 : 11.5,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -841,7 +967,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         : const Color(0xFFE2E8F0);
     final textColor =
         isDark ? Colors.white.withValues(alpha: 0.78) : AppColors.textSecondary;
-    final linkColor = isDark ? _saudiGold : _deepNavy;
+    final linkColor = isDark ? _emeraldBright : _saudiEmerald;
 
     return Container(
       key: const ValueKey('welcome_sms_unavailable_notice'),
@@ -903,20 +1029,21 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Widget _buildTrustBadge({required bool isAr, required bool isDark}) {
     final textColor =
         isDark ? Colors.white.withValues(alpha: 0.76) : const Color(0xFF64748B);
+    final iconColor = isDark ? _emeraldBright : _saudiEmerald;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
-          Icons.verified_user_outlined,
-          size: 17,
-          color: _trustGreen,
+        Icon(
+          Icons.lock_outline_rounded,
+          size: 16,
+          color: iconColor,
         ),
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            isAr ? 'بياناتك آمنة ومحمية' : 'Your data is safe & protected',
+            isAr ? 'معلوماتك آمنة ومحمية' : 'Your data is safe & protected',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.label(color: textColor).copyWith(
@@ -957,7 +1084,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     child: Text('شروط الاستخدام', style: linkStyle),
                   ),
                 ),
-                const TextSpan(text: ' و '),
+                const TextSpan(text: ' · '),
                 WidgetSpan(
                   alignment: PlaceholderAlignment.baseline,
                   baseline: TextBaseline.alphabetic,
@@ -979,7 +1106,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     child: Text('Terms of Use', style: linkStyle),
                   ),
                 ),
-                const TextSpan(text: ' & '),
+                const TextSpan(text: ' · '),
                 WidgetSpan(
                   alignment: PlaceholderAlignment.baseline,
                   baseline: TextBaseline.alphabetic,
@@ -996,171 +1123,238 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 }
 
-/// Paints the full Saudi executive backdrop:
-/// - Top-right sweeping curved deep navy + warm Saudi gold corner ribbon
-/// - Top-left faint map-pin & curved route line watermark
-/// - Bottom faint Riyadh skyline silhouette (Kingdom Centre, Al Faisaliyah, KAFD)
-/// - Bottom curved highway road with a golden destination pin
-/// - Bottom-left sweeping curved navy + gold corner ribbon
-class _SaudiExecutiveCanvasPainter extends CustomPainter {
-  const _SaudiExecutiveCanvasPainter({required this.isDark});
+/// Paints the glowing Saudi Emerald highway location pins and the sweeping
+/// Saudi Emerald Green (#006C35) + crisp canvas arch wave at the bottom of the hero.
+class _HeroWaveAndPinsPainter extends CustomPainter {
+  const _HeroWaveAndPinsPainter({
+    required this.canvasColor,
+    required this.isDark,
+  });
 
+  final Color canvasColor;
   final bool isDark;
 
-  static const Color _navy = Color(0xFF0D2440);
-  static const Color _gold = Color(0xFFF5A524);
+  static const Color _saudiEmerald = Color(0xFF006C35);
+  static const Color _emeraldBright = Color(0xFF10B981);
 
   @override
   void paint(Canvas canvas, Size size) {
-    _paintTopLeftMapWatermark(canvas, size);
-    _paintTopRightRibbon(canvas, size);
-    _paintRiyadhSkyline(canvas, size);
-    _paintCurvedHighwayAndPin(canvas, size);
-    _paintBottomLeftRibbon(canvas, size);
-  }
-
-  void _paintTopRightRibbon(Canvas canvas, Size size) {
     final w = size.width;
-    final ribbonW = math.min(w * 0.42, 260.0);
-    final ribbonH = math.min(size.height * 0.14, 130.0);
+    final h = size.height;
 
-    // Gold accent wave underneath / along the edge
-    final goldPath = Path()
-      ..moveTo(w - ribbonW * 1.12, 0)
+    // Glowing Saudi Emerald location pins on the highway
+    _drawEmeraldPin(
+      canvas,
+      tip: Offset(w * 0.11, h * 0.78),
+      radius: 9.5,
+      fillColor: _emeraldBright,
+    );
+    _drawEmeraldPin(
+      canvas,
+      tip: Offset(w * 0.44, h * 0.85),
+      radius: 6.5,
+      fillColor: _saudiEmerald,
+    );
+
+    // Saudi Emerald Green sweeping accent ribbon along the left-to-center curve
+    final emeraldWave = Path()
+      ..moveTo(0, h * 0.77)
       ..cubicTo(
-        w - ribbonW * 0.88,
-        ribbonH * 0.58,
-        w - ribbonW * 0.32,
-        ribbonH * 0.52,
-        w,
-        ribbonH * 1.08,
+        w * 0.22,
+        h * 0.84,
+        w * 0.46,
+        h * 0.98,
+        w * 0.72,
+        h * 0.96,
       )
-      ..lineTo(w, 0)
+      ..lineTo(w, h * 0.90)
+      ..lineTo(w, h + 1)
+      ..lineTo(0, h + 1)
       ..close();
 
     canvas.drawPath(
-      goldPath,
+      emeraldWave,
       Paint()
-        ..color = _gold
+        ..color = isDark ? _emeraldBright : _saudiEmerald
         ..style = PaintingStyle.fill
         ..isAntiAlias = true,
     );
 
-    // Deep navy sweeping wave on top
-    final navyPath = Path()
-      ..moveTo(w - ribbonW * 0.96, 0)
+    // Crisp canvas arch wave cleanly transitioning hero into the background
+    final canvasWave = Path()
+      ..moveTo(0, h * 0.83)
       ..cubicTo(
-        w - ribbonW * 0.72,
-        ribbonH * 0.48,
-        w - ribbonW * 0.24,
-        ribbonH * 0.44,
+        w * 0.25,
+        h * 0.90,
+        w * 0.56,
+        h * 1.01,
         w,
-        ribbonH * 0.96,
+        h * 0.84,
       )
-      ..lineTo(w, 0)
+      ..lineTo(w, h + 1)
+      ..lineTo(0, h + 1)
       ..close();
 
     canvas.drawPath(
-      navyPath,
+      canvasWave,
       Paint()
-        ..color = isDark ? const Color(0xFF173558) : _navy
+        ..color = canvasColor
         ..style = PaintingStyle.fill
         ..isAntiAlias = true,
     );
   }
 
-  void _paintTopLeftMapWatermark(Canvas canvas, Size size) {
-    final watermarkColor = isDark
-        ? Colors.white.withValues(alpha: 0.06)
-        : const Color(0xFF94A3B8).withValues(alpha: 0.22);
-    final gridColor = isDark
-        ? Colors.white.withValues(alpha: 0.03)
-        : const Color(0xFFCBD5E1).withValues(alpha: 0.26);
+  void _drawEmeraldPin(
+    Canvas canvas, {
+    required Offset tip,
+    required double radius,
+    required Color fillColor,
+  }) {
+    final center = Offset(tip.dx, tip.dy - radius * 1.85);
 
-    // Subtle diagonal map street grid lines in top-left
-    final gridPaint = Paint()
-      ..color = gridColor
-      ..strokeWidth = 1.2
-      ..style = PaintingStyle.stroke;
-
-    canvas.drawLine(
-      Offset(0, size.height * 0.16),
-      Offset(size.width * 0.38, 0),
-      gridPaint,
-    );
-    canvas.drawLine(
-      Offset(0, size.height * 0.26),
-      Offset(size.width * 0.46, size.height * 0.05),
-      gridPaint,
+    // Subtle emerald glow halo
+    canvas.drawCircle(
+      center,
+      radius * 1.75,
+      Paint()
+        ..color = _emeraldBright.withValues(alpha: 0.26)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
     );
 
-    // Curved S-route flowing down-left from the watermark pin
-    final pinX = math.min(size.width * 0.16, 110.0);
-    final pinTipY = math.min(size.height * 0.155, 138.0);
-
-    final routePaint = Paint()
-      ..color = watermarkColor
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke
-      ..isAntiAlias = true;
-
-    final routePath = Path()
-      ..moveTo(pinX, pinTipY + 2)
-      ..cubicTo(
-        pinX - 52,
-        pinTipY + 12,
-        pinX - 58,
-        pinTipY + 34,
-        pinX - 18,
-        pinTipY + 42,
-      )
-      ..cubicTo(
-        pinX + 12,
-        pinTipY + 48,
-        pinX - 24,
-        pinTipY + 74,
-        -10,
-        pinTipY + 102,
-      );
-    canvas.drawPath(routePath, routePaint);
-
-    // Faint teardrop map pin
-    const r = 17.0;
-    final pinCenter = Offset(pinX, pinTipY - 26);
     final pinPath = Path()
-      ..moveTo(pinX, pinTipY)
+      ..moveTo(tip.dx, tip.dy)
       ..cubicTo(
-        pinX - r * 1.15,
-        pinTipY - 12,
-        pinX - r,
-        pinCenter.dy - r * 0.2,
-        pinX - r,
-        pinCenter.dy,
+        tip.dx - radius * 1.15,
+        tip.dy - radius * 0.85,
+        tip.dx - radius,
+        center.dy - radius * 0.2,
+        tip.dx - radius,
+        center.dy,
       )
       ..arcToPoint(
-        Offset(pinX + r, pinCenter.dy),
-        radius: const Radius.circular(r),
+        Offset(tip.dx + radius, center.dy),
+        radius: Radius.circular(radius),
         clockwise: true,
       )
       ..cubicTo(
-        pinX + r,
-        pinCenter.dy - r * 0.2,
-        pinX + r * 1.15,
-        pinTipY - 12,
-        pinX,
-        pinTipY,
+        tip.dx + radius,
+        center.dy - radius * 0.2,
+        tip.dx + radius * 1.15,
+        tip.dy - radius * 0.85,
+        tip.dx,
+        tip.dy,
+      )
+      ..close();
+
+    canvas.drawPath(
+      pinPath,
+      Paint()
+        ..color = fillColor
+        ..style = PaintingStyle.fill
+        ..isAntiAlias = true,
+    );
+
+    canvas.drawCircle(
+      center,
+      radius * 0.40,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.fill
+        ..isAntiAlias = true,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _HeroWaveAndPinsPainter oldDelegate) =>
+      oldDelegate.canvasColor != canvasColor || oldDelegate.isDark != isDark;
+}
+
+/// Paints the subtle map-grid & emerald pin watermarks, bottom Riyadh skyline
+/// silhouette, and sweeping Deep Navy (#0A2240) + Saudi Emerald (#006C35)
+/// bottom-left corner ribbon.
+class _SaudiBackdropCanvasPainter extends CustomPainter {
+  const _SaudiBackdropCanvasPainter({required this.isDark});
+
+  final bool isDark;
+
+  static const Color _navy = Color(0xFF0A2240);
+  static const Color _saudiEmerald = Color(0xFF006C35);
+  static const Color _emeraldBright = Color(0xFF10B981);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _paintSubtleMapWatermarks(canvas, size);
+    _paintRiyadhSkyline(canvas, size);
+    _paintBottomLeftRibbon(canvas, size);
+  }
+
+  void _paintSubtleMapWatermarks(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final gridColor = isDark
+        ? Colors.white.withValues(alpha: 0.03)
+        : const Color(0xFFCBD5E1).withValues(alpha: 0.28);
+    final gridPaint = Paint()
+      ..color = gridColor
+      ..strokeWidth = 1.1
+      ..style = PaintingStyle.stroke;
+
+    // Soft diagonal street lines flanking the floating auth card
+    canvas.drawLine(Offset(0, h * 0.34), Offset(w * 0.24, h * 0.56), gridPaint);
+    canvas.drawLine(Offset(0, h * 0.48), Offset(w * 0.18, h * 0.68), gridPaint);
+    canvas.drawLine(Offset(w, h * 0.32), Offset(w * 0.78, h * 0.54), gridPaint);
+    canvas.drawLine(Offset(w, h * 0.46), Offset(w * 0.82, h * 0.68), gridPaint);
+
+    // Subtle floating emerald-tinted map pins near the canvas edges
+    final pinColor = isDark
+        ? _emeraldBright.withValues(alpha: 0.24)
+        : _saudiEmerald.withValues(alpha: 0.22);
+
+    _drawWatermarkPin(canvas, Offset(w * 0.055, h * 0.45), 9.0, pinColor);
+    _drawWatermarkPin(canvas, Offset(w * 0.945, h * 0.38), 8.0, pinColor);
+    _drawWatermarkPin(canvas, Offset(w * 0.94, h * 0.86), 9.5, pinColor);
+  }
+
+  void _drawWatermarkPin(
+    Canvas canvas,
+    Offset tip,
+    double radius,
+    Color color,
+  ) {
+    final center = Offset(tip.dx, tip.dy - radius * 1.8);
+    final pinPath = Path()
+      ..moveTo(tip.dx, tip.dy)
+      ..cubicTo(
+        tip.dx - radius * 1.15,
+        tip.dy - radius * 0.8,
+        tip.dx - radius,
+        center.dy - radius * 0.2,
+        tip.dx - radius,
+        center.dy,
+      )
+      ..arcToPoint(
+        Offset(tip.dx + radius, center.dy),
+        radius: Radius.circular(radius),
+        clockwise: true,
+      )
+      ..cubicTo(
+        tip.dx + radius,
+        center.dy - radius * 0.2,
+        tip.dx + radius * 1.15,
+        tip.dy - radius * 0.8,
+        tip.dx,
+        tip.dy,
       )
       ..close();
 
     final holePath = Path()
-      ..addOval(Rect.fromCircle(center: pinCenter, radius: r * 0.42));
+      ..addOval(Rect.fromCircle(center: center, radius: radius * 0.40));
 
-    final combinedPin = Path.combine(PathOperation.difference, pinPath, holePath);
     canvas.drawPath(
-      combinedPin,
+      Path.combine(PathOperation.difference, pinPath, holePath),
       Paint()
-        ..color = watermarkColor
+        ..color = color
         ..style = PaintingStyle.fill
         ..isAntiAlias = true,
     );
@@ -1169,20 +1363,23 @@ class _SaudiExecutiveCanvasPainter extends CustomPainter {
   void _paintRiyadhSkyline(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final baseY = h * 0.90;
-    final skylineH = math.min(h * 0.13, 110.0);
+    final baseY = h * 0.94;
+    final skylineH = math.min(h * 0.12, 96.0);
 
     final skylineColor = isDark
-        ? Colors.white.withValues(alpha: 0.06)
-        : const Color(0xFF94A3B8).withValues(alpha: 0.17);
+        ? Colors.white.withValues(alpha: 0.05)
+        : const Color(0xFF94A3B8).withValues(alpha: 0.18);
     final skylinePaint = Paint()
       ..color = skylineColor
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
 
-    // Helper for simple rectangular/angled KAFD buildings
-    void drawTower(double xFrac, double widthFrac, double heightFrac,
-        {double slantTop = 0}) {
+    void drawTower(
+      double xFrac,
+      double widthFrac,
+      double heightFrac, {
+      double slantTop = 0,
+    }) {
       final x = w * xFrac;
       final tw = math.max(w * widthFrac, 10.0);
       final th = skylineH * heightFrac;
@@ -1195,15 +1392,14 @@ class _SaudiExecutiveCanvasPainter extends CustomPainter {
       canvas.drawPath(path, skylinePaint);
     }
 
-    // Left KAFD modern cluster
     drawTower(0.08, 0.032, 0.34);
     drawTower(0.12, 0.038, 0.56, slantTop: 6);
     drawTower(0.17, 0.030, 0.42);
     drawTower(0.21, 0.036, 0.68, slantTop: -6);
 
-    // Kingdom Centre Tower (iconic parabolic arch cutout at top)
-    final kcX = w * 0.27;
-    final kcW = math.max(w * 0.056, 20.0);
+    // Kingdom Centre Tower
+    final kcX = w * 0.43;
+    final kcW = math.max(w * 0.052, 20.0);
     final kcH = skylineH * 0.96;
     final kcOuter = Path()
       ..moveTo(kcX, baseY)
@@ -1223,7 +1419,6 @@ class _SaudiExecutiveCanvasPainter extends CustomPainter {
       ..lineTo(kcX + kcW, baseY)
       ..close();
 
-    // Inverted arch hole near top of Kingdom Centre
     final archCutout = Path()
       ..moveTo(kcX + kcW * 0.25, baseY - kcH * 0.82)
       ..quadraticBezierTo(
@@ -1246,176 +1441,68 @@ class _SaudiExecutiveCanvasPainter extends CustomPainter {
       skylinePaint,
     );
 
-    // Mid-skyline Olaya & KAFD towers
-    drawTower(0.35, 0.032, 0.50);
-    drawTower(0.39, 0.042, 0.64, slantTop: 8);
-    drawTower(0.45, 0.028, 0.40);
-    drawTower(0.49, 0.034, 0.52);
+    drawTower(0.30, 0.032, 0.48);
+    drawTower(0.35, 0.040, 0.62, slantTop: 7);
+    drawTower(0.51, 0.030, 0.44);
+    drawTower(0.56, 0.036, 0.54);
 
-    // Al Faisaliyah Tower (iconic slender pyramid + top sphere)
-    final afX = w * 0.56;
+    // Al Faisaliyah Tower
+    final afX = w * 0.65;
     final afW = math.max(w * 0.044, 16.0);
-    final afH = skylineH * 0.92;
+    final afH = skylineH * 0.90;
     final afPath = Path()
       ..moveTo(afX, baseY)
       ..lineTo(afX + afW * 0.5, baseY - afH)
       ..lineTo(afX + afW, baseY)
       ..close();
     canvas.drawPath(afPath, skylinePaint);
-    // Signature orb near the peak
     canvas.drawCircle(
       Offset(afX + afW * 0.5, baseY - afH * 0.78),
       afW * 0.19,
       skylinePaint,
     );
 
-    // Right skyline towers
-    drawTower(0.63, 0.030, 0.46);
-    drawTower(0.67, 0.038, 0.62, slantTop: -7);
-    drawTower(0.72, 0.028, 0.38);
-    drawTower(0.76, 0.034, 0.48, slantTop: 5);
-  }
-
-  void _paintCurvedHighwayAndPin(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final roadFill = isDark
-        ? const Color(0xFF1D3554).withValues(alpha: 0.75)
-        : const Color(0xFFD5DFEC).withValues(alpha: 0.85);
-    final dashColor = isDark
-        ? Colors.white.withValues(alpha: 0.25)
-        : Colors.white.withValues(alpha: 0.88);
-
-    // Perspective S-curved highway sweeping from bottom center-right to right horizon
-    final roadPath = Path()
-      ..moveTo(w * 0.24, h)
-      ..cubicTo(w * 0.52, h * 0.95, w * 0.62, h * 0.92, w * 0.88, h * 0.88)
-      ..lineTo(w, h * 0.875)
-      ..lineTo(w, h * 0.892)
-      ..cubicTo(w * 0.76, h * 0.91, w * 0.88, h * 0.96, w * 0.78, h)
-      ..close();
-
-    canvas.drawPath(
-      roadPath,
-      Paint()
-        ..color = roadFill
-        ..style = PaintingStyle.fill
-        ..isAntiAlias = true,
-    );
-
-    // Subtle dashed center lane lines along the road
-    final dashPaint = Paint()
-      ..color = dashColor
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
-    final dashCurve = Path()
-      ..moveTo(w * 0.54, h * 0.985)
-      ..cubicTo(w * 0.72, h * 0.95, w * 0.74, h * 0.915, w * 0.87, h * 0.888);
-
-    for (final metric in dashCurve.computeMetrics()) {
-      double distance = 0;
-      const dashLen = 10.0;
-      const gapLen = 10.0;
-      while (distance < metric.length) {
-        final next = math.min(distance + dashLen, metric.length);
-        canvas.drawPath(metric.extractPath(distance, next), dashPaint);
-        distance = next + gapLen;
-      }
-    }
-
-    // Golden location pin at the highway destination on the right
-    final pinTip = Offset(w * 0.87, h * 0.885);
-    const pinR = 11.5;
-    final pinCenter = Offset(pinTip.dx, pinTip.dy - 20);
-
-    // Soft ground shadow beneath pin
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(pinTip.dx, pinTip.dy + 1), width: 16, height: 5),
-      Paint()..color = _navy.withValues(alpha: isDark ? 0.40 : 0.16),
-    );
-
-    final pinPath = Path()
-      ..moveTo(pinTip.dx, pinTip.dy)
-      ..cubicTo(
-        pinTip.dx - pinR * 1.15,
-        pinTip.dy - 9,
-        pinTip.dx - pinR,
-        pinCenter.dy - pinR * 0.2,
-        pinTip.dx - pinR,
-        pinCenter.dy,
-      )
-      ..arcToPoint(
-        Offset(pinTip.dx + pinR, pinCenter.dy),
-        radius: const Radius.circular(pinR),
-        clockwise: true,
-      )
-      ..cubicTo(
-        pinTip.dx + pinR,
-        pinCenter.dy - pinR * 0.2,
-        pinTip.dx + pinR * 1.15,
-        pinTip.dy - 9,
-        pinTip.dx,
-        pinTip.dy,
-      )
-      ..close();
-
-    canvas.drawPath(
-      pinPath,
-      Paint()
-        ..color = _gold
-        ..style = PaintingStyle.fill
-        ..isAntiAlias = true,
-    );
-
-    canvas.drawCircle(
-      pinCenter,
-      pinR * 0.40,
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.fill
-        ..isAntiAlias = true,
-    );
+    drawTower(0.73, 0.034, 0.58, slantTop: -6);
+    drawTower(0.79, 0.030, 0.42);
+    drawTower(0.84, 0.036, 0.50, slantTop: 5);
   }
 
   void _paintBottomLeftRibbon(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final ribbonW = math.min(w * 0.46, 290.0);
-    final ribbonH = math.min(h * 0.11, 96.0);
+    final ribbonW = math.min(w * 0.52, 320.0);
+    final ribbonH = math.min(h * 0.095, 84.0);
 
-    // Warm Saudi gold top edge wave
-    final goldPath = Path()
+    // Saudi Emerald Green (#006C35) top edge wave
+    final emeraldPath = Path()
       ..moveTo(0, h - ribbonH)
       ..cubicTo(
         ribbonW * 0.34,
-        h - ribbonH * 0.82,
-        ribbonW * 0.72,
+        h - ribbonH * 0.92,
+        ribbonW * 0.70,
         h - ribbonH * 0.30,
-        ribbonW * 1.05,
+        ribbonW * 1.06,
         h,
       )
       ..lineTo(0, h)
       ..close();
 
     canvas.drawPath(
-      goldPath,
+      emeraldPath,
       Paint()
-        ..color = _gold
+        ..color = isDark ? _emeraldBright : _saudiEmerald
         ..style = PaintingStyle.fill
         ..isAntiAlias = true,
     );
 
-    // Deep navy sweeping base wave
+    // Deep Navy (#0A2240) sweeping base wave
     final navyPath = Path()
-      ..moveTo(0, h - ribbonH * 0.76)
+      ..moveTo(0, h - ribbonH * 0.68)
       ..cubicTo(
         ribbonW * 0.32,
         h - ribbonH * 0.62,
         ribbonW * 0.66,
-        h - ribbonH * 0.16,
+        h - ribbonH * 0.14,
         ribbonW * 0.94,
         h,
       )
@@ -1432,7 +1519,7 @@ class _SaudiExecutiveCanvasPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _SaudiExecutiveCanvasPainter oldDelegate) =>
+  bool shouldRepaint(covariant _SaudiBackdropCanvasPainter oldDelegate) =>
       oldDelegate.isDark != isDark;
 }
 

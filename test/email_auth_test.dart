@@ -78,10 +78,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('رحلتك أسهل .. وأقرب لوجهتك'),
+          find.text('وين مشوارك اليوم؟'),
           findsOneWidget,
         );
-        expect(find.text('المتابعة بالبريد الإلكتروني'), findsOneWidget);
+        expect(find.text('بالبريد الإلكتروني'), findsOneWidget);
         expect(find.text('إنشاء حساب جديد'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('welcome_sms_unavailable_notice')),
@@ -98,7 +98,7 @@ void main() {
         await tester.pumpWidget(buildAppWidget(child: const WelcomeScreen()));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('المتابعة بالبريد الإلكتروني'));
+        await tester.tap(find.byKey(const ValueKey('welcome_email_login_btn')));
         await tester.pumpAndSettle();
 
         expect(find.byType(EmailInputScreen), findsOneWidget);
@@ -112,7 +112,7 @@ void main() {
         await tester.pumpWidget(buildAppWidget(child: const WelcomeScreen()));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('تسجيل الدخول برقم الجوال'));
+        await tester.tap(find.byKey(const ValueKey('welcome_phone_btn')));
         await tester.pumpAndSettle();
 
         expect(find.byType(PhoneInputScreen), findsOneWidget);
