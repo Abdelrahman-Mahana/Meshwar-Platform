@@ -143,7 +143,7 @@ class _FirestoreWorksiteStore
     String? assignedProviderId,
     int limit = 50,
   }) async {
-    Query<Map<String, dynamic>> query =
+    Query<Map<String, dynamic>> baseQuery =
         _firestore.collection(FirestoreCollections.workRequests);
 
     final cleanReq = requesterId?.trim();
@@ -152,22 +152,38 @@ class _FirestoreWorksiteStore
 
     // Select a single composite-indexed Firestore query path to prevent missing-index failures.
     if (cleanReq != null && cleanReq.isNotEmpty) {
-      query = query.where('requesterId', isEqualTo: cleanReq);
+      baseQuery = baseQuery.where('requesterId', isEqualTo: cleanReq);
     } else if (cleanProv != null && cleanProv.isNotEmpty) {
-      query = query.where('assignedProviderId', isEqualTo: cleanProv);
+      baseQuery = baseQuery.where('assignedProviderId', isEqualTo: cleanProv);
     } else if (status != null && cleanArea != null && cleanArea.isNotEmpty) {
-      query = query
+      baseQuery = baseQuery
           .where('status', isEqualTo: status.value)
           .where('deliveryArea', isEqualTo: cleanArea);
     } else if (status != null) {
-      query = query.where('status', isEqualTo: status.value);
+      baseQuery = baseQuery.where('status', isEqualTo: status.value);
     }
 
-    query = query.orderBy('createdAt', descending: true).limit(limit);
-    final snap = await query.get();
-    return snap.docs
-        .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
-        .toList();
+    try {
+      final snap = await baseQuery
+          .orderBy('createdAt', descending: true)
+          .limit(limit)
+          .get();
+      return snap.docs
+          .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
+          .toList();
+    } on FirebaseException catch (e) {
+      if (e.code != 'failed-precondition') rethrow;
+      // Resilient fallback when a composite index on createdAt is missing or still building.
+      final snap = await baseQuery.limit(limit).get();
+      final docs = snap.docs
+          .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
+          .toList();
+      docs.sort(
+        (a, b) => (b['createdAt']?.toString() ?? '')
+            .compareTo(a['createdAt']?.toString() ?? ''),
+      );
+      return docs;
+    }
   }
 
   @override
@@ -182,14 +198,30 @@ class _FirestoreWorksiteStore
 
   @override
   Future<List<Map<String, dynamic>>> queryWorkOffers(String requestId) async {
-    final snap = await _firestore
-        .collection(FirestoreCollections.workOffers)
-        .where('requestId', isEqualTo: requestId)
-        .orderBy('createdAt', descending: true)
-        .get();
-    return snap.docs
-        .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
-        .toList();
+    try {
+      final snap = await _firestore
+          .collection(FirestoreCollections.workOffers)
+          .where('requestId', isEqualTo: requestId)
+          .orderBy('createdAt', descending: true)
+          .get();
+      return snap.docs
+          .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
+          .toList();
+    } on FirebaseException catch (e) {
+      if (e.code != 'failed-precondition') rethrow;
+      final snap = await _firestore
+          .collection(FirestoreCollections.workOffers)
+          .where('requestId', isEqualTo: requestId)
+          .get();
+      final docs = snap.docs
+          .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
+          .toList();
+      docs.sort(
+        (a, b) => (b['createdAt']?.toString() ?? '')
+            .compareTo(a['createdAt']?.toString() ?? ''),
+      );
+      return docs;
+    }
   }
 
   @override
@@ -282,14 +314,30 @@ class _FirestoreWorksiteStore
 
   @override
   Future<List<Map<String, dynamic>>> queryRequestEvents(String requestId) async {
-    final snap = await _firestore
-        .collection(FirestoreCollections.requestEvents)
-        .where('requestId', isEqualTo: requestId)
-        .orderBy('createdAt', descending: false)
-        .get();
-    return snap.docs
-        .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
-        .toList();
+    try {
+      final snap = await _firestore
+          .collection(FirestoreCollections.requestEvents)
+          .where('requestId', isEqualTo: requestId)
+          .orderBy('createdAt', descending: false)
+          .get();
+      return snap.docs
+          .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
+          .toList();
+    } on FirebaseException catch (e) {
+      if (e.code != 'failed-precondition') rethrow;
+      final snap = await _firestore
+          .collection(FirestoreCollections.requestEvents)
+          .where('requestId', isEqualTo: requestId)
+          .get();
+      final docs = snap.docs
+          .map((doc) => normalizeFirestoreDocument(doc.data(), fallbackId: doc.id))
+          .toList();
+      docs.sort(
+        (a, b) => (a['createdAt']?.toString() ?? '')
+            .compareTo(b['createdAt']?.toString() ?? ''),
+      );
+      return docs;
+    }
   }
 
   @override

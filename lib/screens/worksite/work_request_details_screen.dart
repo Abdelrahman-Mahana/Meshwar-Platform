@@ -35,6 +35,7 @@ const Color _kDetailGold = Color(0xFFF5A524);
 const Color _kDetailSurfaceLight = Color(0xFFFFFFFF);
 const Color _kDetailSurfaceDark = Color(0xFF13263E);
 const Color _kDetailBorderLight = Color(0xFFDCE4EE);
+const Color _kDetailBorderDark = Color(0xFF233B59);
 
 class WorkRequestDetailsScreen extends StatefulWidget {
   @visibleForTesting
@@ -176,6 +177,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final canvasBg = isDark ? _kDetailCanvasDark : _kDetailCanvasLight;
     final surfaceBg = isDark ? _kDetailSurfaceDark : _kDetailSurfaceLight;
+    final borderColor = isDark ? _kDetailBorderDark : _kDetailBorderLight;
 
     return Scaffold(
       backgroundColor: canvasBg,
@@ -189,7 +191,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             color: canvasBg,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: _kDetailBorderLight),
+              side: BorderSide(color: borderColor),
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
@@ -453,12 +455,16 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
         (receiptUrl != null && receiptUrl.isNotEmpty) ||
         (paymentProofUrl != null && paymentProofUrl.isNotEmpty);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kDetailSurfaceDark : _kDetailSurfaceLight;
+    final borderColor = isDark ? _kDetailBorderDark : _kDetailBorderLight;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _kDetailSurfaceLight,
+        color: surfaceBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _kDetailBorderLight),
+        border: Border.all(color: borderColor),
         boxShadow: [
           BoxShadow(
             color: _kDetailNavy.withValues(alpha: 0.035),
@@ -1063,6 +1069,9 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
     WorkRequest req,
     bool isAr,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kDetailSurfaceDark : _kDetailSurfaceLight;
+    final borderColor = isDark ? _kDetailBorderDark : _kDetailBorderLight;
     final isUnpaid =
         req.paymentSettlementStatus == PaymentSettlementStatus.unpaid;
 
@@ -1070,9 +1079,9 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
       key: const ValueKey('bank_transfer_proof_card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.slateBorder),
+        color: surfaceBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1125,22 +1134,26 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             OutlinedButton.icon(
               key: const ValueKey('upload_transfer_proof_btn'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.navy,
-                backgroundColor: Colors.white,
-                side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+                foregroundColor: isDark ? Colors.white : _kDetailNavy,
+                backgroundColor: surfaceBg,
+                side: BorderSide(color: borderColor, width: 1.0),
                 minimumSize: const Size(double.infinity, 46),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
               ),
               onPressed: () =>
                   _showTransferProofModal(context, provider, req, isAr),
-              icon: const Icon(Icons.upload_file_rounded,
-                  size: 18, color: AppColors.navy),
-              label: Text(
-                isAr ? 'رفع إيصال التحويل' : 'Submit Transfer Proof',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+              icon: Icon(Icons.upload_file_rounded,
+                  size: 18, color: isDark ? _kDetailGold : _kDetailNavy),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  isAr ? 'رفع إيصال التحويل' : 'Submit Transfer Proof',
+                  style: AppTypography.label(
+                          color: isDark ? Colors.white : _kDetailNavy)
+                      .copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ],
@@ -1165,28 +1178,33 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             ? req.requesterName
             : (isAr ? 'صاحب الطلب' : 'Requester'));
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kDetailSurfaceDark : _kDetailSurfaceLight;
+    final borderColor = isDark ? _kDetailBorderDark : _kDetailBorderLight;
+    final primaryText = isDark ? Colors.white : _kDetailNavy;
+
     final calmSecondaryStyle = OutlinedButton.styleFrom(
-      foregroundColor: AppColors.navy,
-      backgroundColor: Colors.white,
-      side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+      foregroundColor: primaryText,
+      backgroundColor: surfaceBg,
+      side: BorderSide(color: borderColor, width: 1.0),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     );
 
     final calmDangerStyle = OutlinedButton.styleFrom(
       foregroundColor: AppColors.danger,
-      backgroundColor: Colors.white,
-      side: const BorderSide(color: AppColors.slateBorder, width: 1.0),
+      backgroundColor: surfaceBg,
+      side: BorderSide(color: borderColor, width: 1.0),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     );
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.slateBorder),
+        color: surfaceBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor),
       ),
       child: Wrap(
         spacing: 8,
@@ -1215,12 +1233,15 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   ),
                 );
               },
-              icon: const Icon(Icons.chat_bubble_outline_rounded,
-                  size: 16, color: AppColors.navy),
-              label: Text(
-                isAr ? 'محادثة الطلب' : 'Order Chat',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+              icon: Icon(Icons.chat_bubble_outline_rounded,
+                  size: 16, color: isDark ? _kDetailGold : _kDetailNavy),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  isAr ? 'محادثة الطلب' : 'Order Chat',
+                  style: AppTypography.label(color: primaryText)
+                      .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
 
@@ -1237,10 +1258,13 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                 ),
                 icon: const Icon(Icons.phone_in_talk_rounded,
                     size: 16, color: AppColors.teal),
-                label: Text(
-                  isAr ? 'اتصال بمسؤول الموقع' : 'Call Site Contact',
-                  style: AppTypography.label(color: AppColors.navy)
-                      .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    isAr ? 'اتصال بمسؤول الموقع' : 'Call Site Contact',
+                    style: AppTypography.label(color: primaryText)
+                        .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
           ],
@@ -1250,12 +1274,15 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             key: const ValueKey('details_email_support_btn'),
             style: calmSecondaryStyle,
             onPressed: () => _launchSupportEmail(context, req, isAr),
-            icon: const Icon(Icons.mail_outline_rounded,
-                size: 16, color: AppColors.navy),
-            label: Text(
-              isAr ? 'مراسلة الدعم' : 'Email Support',
-              style: AppTypography.label(color: AppColors.navy)
-                  .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+            icon: Icon(Icons.mail_outline_rounded,
+                size: 16, color: primaryText),
+            label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                isAr ? 'مراسلة الدعم' : 'Email Support',
+                style: AppTypography.label(color: primaryText)
+                    .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+              ),
             ),
           ),
 
@@ -1273,12 +1300,14 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   ),
                 );
               },
-              icon: const Icon(Icons.replay_rounded,
-                  size: 16, color: AppColors.navy),
-              label: Text(
-                isAr ? 'إعادة طلب سريعة' : 'Quick Reorder',
-                style: AppTypography.label(color: AppColors.navy)
-                    .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+              icon: Icon(Icons.replay_rounded, size: 16, color: primaryText),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  isAr ? 'إعادة طلب سريعة' : 'Quick Reorder',
+                  style: AppTypography.label(color: primaryText)
+                      .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
 
@@ -1297,10 +1326,13 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                   : () => _showCancelRequestSheet(context, provider, req, isAr),
               icon: const Icon(Icons.cancel_outlined,
                   size: 16, color: AppColors.danger),
-              label: Text(
-                isAr ? 'إلغاء الطلب' : 'Cancel Request',
-                style: AppTypography.label(color: AppColors.danger)
-                    .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  isAr ? 'إلغاء الطلب' : 'Cancel Request',
+                  style: AppTypography.label(color: AppColors.danger)
+                      .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
 
@@ -1311,12 +1343,12 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
             ElevatedButton.icon(
               key: const ValueKey('details_rate_btn'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.navy,
+                backgroundColor: _kDetailNavy,
                 foregroundColor: Colors.white,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
               ),
               onPressed: () => _showRatingModal(
@@ -1327,11 +1359,14 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                 isAr: isAr,
               ),
               icon: const Icon(Icons.star_rounded,
-                  size: 17, color: AppColors.gold),
-              label: Text(
-                isAr ? 'تقييم التجربة' : 'Rate Experience',
-                style: AppTypography.label(color: Colors.white)
-                    .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                  size: 17, color: _kDetailGold),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  isAr ? 'تقييم التجربة' : 'Rate Experience',
+                  style: AppTypography.label(color: Colors.white)
+                      .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
 
@@ -1372,12 +1407,15 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
       return const SizedBox.shrink();
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kDetailSurfaceDark : _kDetailSurfaceLight;
+
     return Container(
       key: const ValueKey('provider_fulfillment_card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: surfaceBg,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.teal.withValues(alpha: 0.35)),
       ),
       child: Column(
@@ -1467,14 +1505,20 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
       decoration: BoxDecoration(
         color: hasMyPendingOffer
             ? AppColors.goldSurface.withValues(alpha: 0.45)
-            : (approved ? AppColors.tealSurface : Colors.white),
-        borderRadius: BorderRadius.circular(16),
+            : (approved
+                ? AppColors.tealSurface
+                : (Theme.of(context).brightness == Brightness.dark
+                    ? _kDetailSurfaceDark
+                    : _kDetailSurfaceLight)),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: hasMyPendingOffer
-              ? AppColors.gold.withValues(alpha: 0.5)
+              ? _kDetailGold.withValues(alpha: 0.5)
               : (approved
                   ? AppColors.teal.withValues(alpha: 0.35)
-                  : AppColors.slateBorder),
+                  : (Theme.of(context).brightness == Brightness.dark
+                      ? _kDetailBorderDark
+                      : _kDetailBorderLight)),
         ),
       ),
       child: Column(
@@ -1543,13 +1587,12 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
               OutlinedButton(
                 key: const ValueKey('details_verify_provider_btn'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.navy,
-                  backgroundColor: Colors.white,
-                  side:
-                      const BorderSide(color: AppColors.slateBorder, width: 1.0),
+                  foregroundColor: _kDetailNavy,
+                  backgroundColor: _kDetailSurfaceLight,
+                  side: const BorderSide(color: _kDetailBorderLight, width: 1.0),
                   minimumSize: const Size(double.infinity, 48),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
                 onPressed: () {
@@ -1559,12 +1602,15 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
                     ),
                   );
                 },
-                child: Text(
-                  isAr
-                      ? 'إعداد وتوثيق حساب المزود (National ID)'
-                      : 'Complete Provider National ID Verification',
-                  style: AppTypography.label(color: AppColors.navy)
-                      .copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    isAr
+                        ? 'إعداد وتوثيق حساب المزود (National ID)'
+                        : 'Complete Provider National ID Verification',
+                    style: AppTypography.label(color: _kDetailNavy)
+                        .copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
           ],
@@ -1617,12 +1663,16 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
           maxRating > 0 && ratings.any((rating) => rating < maxRating);
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kDetailSurfaceDark : _kDetailSurfaceLight;
+    final borderColor = isDark ? _kDetailBorderDark : _kDetailBorderLight;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _kDetailSurfaceLight,
+        color: surfaceBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _kDetailBorderLight),
+        border: Border.all(color: borderColor),
         boxShadow: [
           BoxShadow(
             color: _kDetailNavy.withValues(alpha: 0.035),
@@ -1993,13 +2043,17 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
   }
 
   Widget _buildTimelineSection(List<RequestEvent> events, bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kDetailSurfaceDark : _kDetailSurfaceLight;
+    final borderColor = isDark ? _kDetailBorderDark : _kDetailBorderLight;
+
     return Container(
       key: const ValueKey('request_events_timeline'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.slateBorder),
+        color: surfaceBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

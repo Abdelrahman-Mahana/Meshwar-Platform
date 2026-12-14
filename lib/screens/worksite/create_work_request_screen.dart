@@ -28,9 +28,11 @@ import 'work_request_details_screen.dart';
 const Color _kCreateCanvasLight = Color(0xFFF4F7FB);
 const Color _kCreateCanvasDark = Color(0xFF0A1626);
 const Color _kCreateNavy = Color(0xFF0A2240);
+const Color _kCreateGold = Color(0xFFF5A524);
 const Color _kCreateSurfaceLight = Color(0xFFFFFFFF);
 const Color _kCreateSurfaceDark = Color(0xFF13263E);
 const Color _kCreateBorderLight = Color(0xFFDCE4EE);
+const Color _kCreateBorderDark = Color(0xFF233B59);
 
 class CreateWorkRequestScreen extends StatefulWidget {
   final WorkRequestReorderDraft? initialDraft;
@@ -758,6 +760,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final canvasBg = isDark ? _kCreateCanvasDark : _kCreateCanvasLight;
     final surfaceBg = isDark ? _kCreateSurfaceDark : _kCreateSurfaceLight;
+    final borderColor = isDark ? _kCreateBorderDark : _kCreateBorderLight;
 
     return Scaffold(
       backgroundColor: canvasBg,
@@ -771,7 +774,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
             color: canvasBg,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: _kCreateBorderLight),
+              side: BorderSide(color: borderColor),
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
@@ -815,7 +818,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
               children: [
                 // Unified compact step progress header
                 Container(
-                  color: Colors.white,
+                  color: surfaceBg,
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
                   child: MashwarWizardStepHeader(
                     currentStep: _currentStep + 1,
@@ -823,7 +826,7 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                     isAr: isAr,
                   ),
                 ),
-                const Divider(height: 1, color: AppColors.slateBorder),
+                Divider(height: 1, color: borderColor),
 
                 Expanded(
                   child: SingleChildScrollView(
@@ -899,10 +902,9 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                 // Bottom navigation bar
                 Container(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    border:
-                        Border(top: BorderSide(color: AppColors.slateBorder)),
+                  decoration: BoxDecoration(
+                    color: surfaceBg,
+                    border: Border(top: BorderSide(color: borderColor)),
                   ),
                   child: Row(
                     children: [
@@ -910,15 +912,16 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                         OutlinedButton(
                           key: const ValueKey('create_back_btn'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.navy,
-                            backgroundColor: Colors.white,
-                            side: const BorderSide(
-                              color: AppColors.slateBorder,
+                            foregroundColor:
+                                isDark ? Colors.white : _kCreateNavy,
+                            backgroundColor: surfaceBg,
+                            side: BorderSide(
+                              color: borderColor,
                               width: 1.0,
                             ),
                             minimumSize: const Size(92, 50),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                           ),
                           onPressed: () {
@@ -927,11 +930,14 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
                               _currentStep--;
                             });
                           },
-                          child: Text(
-                            isAr ? 'السابق' : 'Back',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontFamily: 'Cairo',
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isAr ? 'السابق' : 'Back',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Cairo',
+                              ),
                             ),
                           ),
                         ),
@@ -993,31 +999,36 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
   }
 
   Widget _buildStep1(bool isAr) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kCreateSurfaceDark : _kCreateSurfaceLight;
+    final borderColor = isDark ? _kCreateBorderDark : _kCreateBorderLight;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Compact 1-Tap Quick Templates Strip
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.slateBorder),
+            color: surfaceBg,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: borderColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.bolt_rounded,
-                      size: 17, color: AppColors.navy),
+                  Icon(Icons.bolt_rounded,
+                      size: 17, color: isDark ? _kCreateGold : _kCreateNavy),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       isAr
                           ? 'قوالب تعبئة فورية لمواقع العمل (ضغطة واحدة)'
                           : '1-Tap Worksite Supply Templates',
-                      style: AppTypography.label(color: AppColors.navy)
+                      style: AppTypography.label(
+                          color: isDark ? Colors.white : _kCreateNavy)
                           .copyWith(fontWeight: FontWeight.w700, fontSize: 12.5),
                     ),
                   ),
@@ -2167,9 +2178,15 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
           key: const ValueKey('create_step3_review_card'),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.slateBorder),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? _kCreateSurfaceDark
+                : _kCreateSurfaceLight,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? _kCreateBorderDark
+                  : _kCreateBorderLight,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2246,18 +2263,27 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
     required String title,
     required String subtitle,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kCreateSurfaceDark : _kCreateSurfaceLight;
+    final borderColor = isDark ? _kCreateBorderDark : _kCreateBorderLight;
     final selected = _paymentMethod == method;
     return InkWell(
       key: ValueKey('payment_method_${method.value}'),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       onTap: () => setState(() => _paymentMethod = method),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: selected ? AppColors.cobaltSurface : Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          color: selected
+              ? (isDark
+                  ? _kCreateGold.withValues(alpha: 0.12)
+                  : AppColors.cobaltSurface)
+              : surfaceBg,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? AppColors.navy : AppColors.slateBorder,
+            color: selected
+                ? (isDark ? _kCreateGold : _kCreateNavy)
+                : borderColor,
             width: selected ? 1.4 : 1.0,
           ),
         ),
@@ -2360,35 +2386,47 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
     String? suffixText,
     Widget? prefixIcon,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fillBg = isDark ? _kCreateCanvasDark : _kCreateCanvasLight;
+    final borderColor = isDark ? _kCreateBorderDark : _kCreateBorderLight;
+    final labelColor = isDark ? Colors.white : _kCreateNavy;
+
     return InputDecoration(
       labelText: labelText,
       hintText: hintText,
       suffixText: suffixText,
       prefixIcon: prefixIcon,
       filled: true,
-      fillColor: _kCreateCanvasLight,
+      fillColor: fillBg,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      labelStyle: AppTypography.label(color: _kCreateNavy).copyWith(
+      labelStyle: AppTypography.label(color: labelColor).copyWith(
         fontSize: 13,
         fontWeight: FontWeight.w700,
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: _kCreateBorderLight, width: 1.0),
+        borderSide: BorderSide(color: borderColor, width: 1.0),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: _kCreateBorderLight, width: 1.0),
+        borderSide: BorderSide(color: borderColor, width: 1.0),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: _kCreateNavy, width: 1.5),
+        borderSide: BorderSide(
+          color: isDark ? _kCreateGold : _kCreateNavy,
+          width: 1.5,
+        ),
       ),
     );
   }
 
   Widget _buildSectionCard({required Widget child}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceBg = isDark ? _kCreateSurfaceDark : _kCreateSurfaceLight;
+    final borderColor = isDark ? _kCreateBorderDark : _kCreateBorderLight;
+
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
@@ -2401,10 +2439,10 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
         ],
       ),
       child: Material(
-        color: _kCreateSurfaceLight,
+        color: surfaceBg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: _kCreateBorderLight),
+          side: BorderSide(color: borderColor),
         ),
         clipBehavior: Clip.antiAlias,
         child: Padding(
@@ -2416,9 +2454,10 @@ class _CreateWorkRequestScreenState extends State<CreateWorkRequestScreen> {
   }
 
   Widget _buildFieldLabel(String text) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Text(
       text,
-      style: AppTypography.label(color: AppColors.navy)
+      style: AppTypography.label(color: isDark ? Colors.white : _kCreateNavy)
           .copyWith(fontWeight: FontWeight.w700, fontSize: 13),
     );
   }

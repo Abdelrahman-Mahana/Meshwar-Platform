@@ -3263,12 +3263,12 @@ service cloud.firestore {
     // 23. Worksite Supply Requests: work_requests/{requestId}
     // ==========================================================================
     match /work_requests/{requestId} {
-      // Read: Admin, requester, assigned provider, or approved providers browsing open/offer_received requests
+      // Read: Admin, requester, assigned provider, or any signed-in user browsing open/offer_received requests
       allow read: if isAdmin() || (
         isSignedIn() && (
           resource.data.requesterId == request.auth.uid ||
           resource.data.assignedProviderId == request.auth.uid ||
-          (isApprovedProvider(request.auth.uid) && resource.data.status in ['open', 'offer_received'])
+          resource.data.status in ['open', 'offer_received']
         )
       );
 

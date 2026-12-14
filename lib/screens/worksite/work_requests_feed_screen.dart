@@ -13,16 +13,15 @@ import '../../core/widgets/mashwar_worksite_icons.dart';
 import '../../data/models/worksite_models.dart';
 import '../../state/auth_provider.dart';
 import '../../state/worksite_provider.dart';
+import '../chat/chat_screen.dart';
 import 'create_work_request_screen.dart';
 import 'work_request_details_screen.dart';
 
-/// Worksite Supply Open & Active Requests Feed (`Tab 2: Requests / الطلبات`).
+/// Worksite Supply Open & Active Requests Feed (`التوريد والمهام`).
 ///
-/// Provides instant search, supply category chips, role perspective pills,
-/// sort options, Saudi Arabia municipality/area, status/urgency, and SAR budget filters;
-/// interactive request cards; shimmer loading skeleton; error retry; pull-to-refresh;
-/// and empty state.
-// Unified Explore Hub Executive Design Tokens
+/// Decluttered executive layout: compact header, instant search + filter sheet,
+/// 1-row quick filter chips, crisp 20px request cards with 1-tap details/offer/chat
+/// actions, and floating `+ طلب توريد` CTA.
 const Color _kFeedCanvasLight = Color(0xFFF4F7FB);
 const Color _kFeedCanvasDark = Color(0xFF0A1626);
 const Color _kFeedNavy = Color(0xFF0A2240);
@@ -32,6 +31,24 @@ const Color _kFeedSurfaceDark = Color(0xFF13263E);
 const Color _kFeedBorderLight = Color(0xFFDCE4EE);
 const Color _kFeedBorderDark = Color(0xFF233B59);
 const Color _kFeedEmerald = Color(0xFF0D9488);
+
+class _QuickChipSpec {
+  final String keySuffix;
+  final String? categoryId;
+  final bool isUrgentToggle;
+  final String labelAr;
+  final String labelEn;
+  final IconData icon;
+
+  const _QuickChipSpec({
+    required this.keySuffix,
+    this.categoryId,
+    this.isUrgentToggle = false,
+    required this.labelAr,
+    required this.labelEn,
+    required this.icon,
+  });
+}
 
 class WorkRequestsFeedScreen extends StatefulWidget {
   final bool embeddedInTab;
@@ -59,11 +76,55 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     'الجبيل',
   ];
 
-  static const List<int?> _budgetQarOptions = [
+  static const List<int?> _budgetSarOptions = [
     null,
     250,
     400,
     600,
+  ];
+
+  static const List<_QuickChipSpec> _quickChips = [
+    _QuickChipSpec(
+      keySuffix: 'all',
+      labelAr: 'الكل',
+      labelEn: 'All',
+      icon: Icons.apps_rounded,
+    ),
+    _QuickChipSpec(
+      keySuffix: 'urgent',
+      isUrgentToggle: true,
+      labelAr: 'عاجل',
+      labelEn: 'Urgent',
+      icon: Icons.bolt_rounded,
+    ),
+    _QuickChipSpec(
+      keySuffix: 'civil_materials',
+      categoryId: 'civil_materials',
+      labelAr: 'مواد بناء',
+      labelEn: 'Building Materials',
+      icon: Icons.construction_rounded,
+    ),
+    _QuickChipSpec(
+      keySuffix: 'electrical',
+      categoryId: 'electrical',
+      labelAr: 'صيانة',
+      labelEn: 'Maintenance',
+      icon: Icons.build_rounded,
+    ),
+    _QuickChipSpec(
+      keySuffix: 'general_site_supply',
+      categoryId: 'general_site_supply',
+      labelAr: 'مشتريات',
+      labelEn: 'Purchases',
+      icon: Icons.shopping_bag_outlined,
+    ),
+    _QuickChipSpec(
+      keySuffix: 'tools',
+      categoryId: 'tools',
+      labelAr: 'توصيل',
+      labelEn: 'Delivery',
+      icon: Icons.local_shipping_outlined,
+    ),
   ];
 
   static final RegExp _refPhotoPattern = RegExp(
@@ -150,7 +211,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
   Color _statusColor(WorkRequestStatus status) {
     switch (status) {
       case WorkRequestStatus.open:
-        return AppColors.teal;
+        return _kFeedEmerald;
       case WorkRequestStatus.offerReceived:
       case WorkRequestStatus.offerSelected:
         return AppColors.warning;
@@ -161,7 +222,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
       case WorkRequestStatus.deliveredPendingConfirmation:
         return AppColors.info;
       case WorkRequestStatus.completed:
-        return AppColors.teal;
+        return _kFeedEmerald;
       case WorkRequestStatus.cancelled:
       case WorkRequestStatus.disputed:
         return AppColors.danger;
@@ -193,6 +254,20 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     }
   }
 
+  int _secondaryFilterCount(WorksiteProvider provider) {
+    int count = 0;
+    if ((provider.filterArea ?? '').isNotEmpty) count++;
+    if (provider.filterStatus != null) count++;
+    if (provider.filterMaxBudgetMinor != null) count++;
+    if (provider.filterOnlyMine ||
+        provider.filterAssignedToMe ||
+        _openMarketOnly) {
+      count++;
+    }
+    if (provider.sortBy != WorksiteSortOption.newest) count++;
+    return count;
+  }
+
   void _resetAllFilters(WorksiteProvider provider) {
     setState(() {
       _urgentOnly = false;
@@ -200,6 +275,54 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
       _searchController.clear();
     });
     provider.clearFilters();
+  }
+
+  void _openCreateRequest(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const CreateWorkRequestScreen(),
+      ),
+    );
+  }
+
+  void _openDirectChat(
+    BuildContext context,
+    WorkRequest req,
+    bool isMine,
+    bool isAr,
+  ) {
+    final counterpartyName = isMine
+        ? (req.assignedProviderName?.trim().isNotEmpty == true
+            ? req.assignedProviderName!.trim()
+            : (isAr ? 'مزود التوريد' : 'Supply Provider'))
+        : (req.requesterName.trim().isNotEmpty
+            ? req.requesterName.trim()
+            : (isAr ? 'طالب الخدمة' : 'Requester'));
+    final recipientId = isMine ? req.assignedProviderId : req.requesterId;
+
+    // If own request has no assigned provider yet, navigate to details to review offers.
+    if (isMine && (recipientId == null || recipientId.trim().isEmpty)) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => WorkRequestDetailsScreen(requestId: req.id),
+        ),
+      );
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ChatScreen(
+          driverName: counterpartyName,
+          driverCar: req.title,
+          driverPhone: req.siteContactPhone,
+          tripRoute: '${req.pickupLocation} ← ${req.dropoffWorksite}',
+          recipientId: recipientId,
+          contextType: 'worksite',
+          contextId: req.id,
+        ),
+      ),
+    );
   }
 
   @override
@@ -275,7 +398,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      isAr ? 'طلبات التوريد والمهام' : 'Supply & Task Requests',
+                      isAr ? 'التوريد والمهام' : 'Supply & Tasks',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.title(
@@ -299,12 +422,35 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   onPressed:
                       provider.isLoading ? null : () => provider.loadRequests(),
                 ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 12),
-                  child: _buildCreateRequestButton(context, isAr),
-                ),
               ],
             ),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const ValueKey('feed_create_btn'),
+        backgroundColor: _kFeedNavy,
+        foregroundColor: Colors.white,
+        elevation: 4,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: _kFeedGold.withValues(alpha: 0.45),
+            width: 1,
+          ),
+        ),
+        onPressed: () => _openCreateRequest(context),
+        icon: const Icon(Icons.add_rounded, color: _kFeedGold, size: 20),
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            isAr ? 'طلب توريد' : 'New Supply',
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+              fontFamily: 'Cairo',
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ),
       body: SafeArea(
         top: !widget.embeddedInTab,
         child: Center(
@@ -313,17 +459,24 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildFiltersBar(context, provider, isAr, hasAnyFilter),
+                _buildCompactTopBar(
+                  context,
+                  provider,
+                  isAr,
+                  isDark,
+                  hasAnyFilter,
+                ),
                 Divider(height: 1, color: borderColor),
                 Expanded(
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 260),
+                    duration: const Duration(milliseconds: 240),
                     switchInCurve: Curves.easeOutCubic,
                     child: _buildFeedBody(
                       context,
                       provider,
                       displayed,
                       isAr,
+                      isDark,
                       hasAnyFilter,
                     ),
                   ),
@@ -336,72 +489,35 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     );
   }
 
-  Widget _buildCreateRequestButton(BuildContext context, bool isAr) {
-    final isUltraCompact = MediaQuery.sizeOf(context).width < 360;
-    return TextButton.icon(
-      key: const ValueKey('feed_create_btn'),
-      style: TextButton.styleFrom(
-        backgroundColor: _kFeedNavy,
-        foregroundColor: Colors.white,
-        padding: EdgeInsets.symmetric(
-          horizontal: isUltraCompact ? 11 : 14,
-          vertical: 10,
-        ),
-        minimumSize: const Size(0, 44),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
-      onPressed: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const CreateWorkRequestScreen(),
-          ),
-        );
-      },
-      icon: const Icon(Icons.add_rounded, size: 17, color: _kFeedGold),
-      label: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          isUltraCompact
-              ? (isAr ? 'طلب' : 'New')
-              : (isAr ? 'طلب توريد' : 'New Request'),
-          style: AppTypography.label(color: Colors.white).copyWith(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFiltersBar(
+  /// Ultra-compact 2-row top bar:
+  /// Row 1: Instant Search + Filter Sheet trigger (+ Refresh when embedded)
+  /// Row 2: 1-row horizontal quick category/urgency chips
+  Widget _buildCompactTopBar(
     BuildContext context,
     WorksiteProvider provider,
     bool isAr,
+    bool isDark,
     bool hasAnyFilter,
   ) {
-    final activeArea = provider.filterArea ?? '';
-    final activeStatus = provider.filterStatus;
-    final activeMaxBudget = provider.filterMaxBudgetMinor;
+    final surfaceBg = isDark ? _kFeedSurfaceDark : _kFeedSurfaceLight;
+    final canvasBg = isDark ? _kFeedCanvasDark : _kFeedCanvasLight;
+    final borderColor = isDark ? _kFeedBorderDark : _kFeedBorderLight;
+    final primaryText = isDark ? Colors.white : _kFeedNavy;
+    final secondaryCount = _secondaryFilterCount(provider);
     final activeCategory = provider.filterCategory ?? '';
-    final activeSort = provider.sortBy;
-
-    final perspectiveAllSelected = !_openMarketOnly &&
-        !provider.filterOnlyMine &&
-        !provider.filterAssignedToMe;
-    final perspectiveOpenMarketSelected = _openMarketOnly &&
-        !provider.filterOnlyMine &&
-        !provider.filterAssignedToMe;
 
     return Container(
-      color: Colors.white,
+      color: surfaceBg,
       padding: const EdgeInsets.fromLTRB(
-          AppDimens.space16, 8, AppDimens.space16, 8),
+        AppDimens.space16,
+        10,
+        AppDimens.space16,
+        10,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row 0: Instant Search + Create (when embedded) / Sort (when standalone)
+          // Row 1: Search Bar + Compact Filter Sheet Button + Refresh (if embedded)
           Row(
             children: [
               Expanded(
@@ -409,38 +525,44 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   key: const ValueKey('feed_search_input'),
                   controller: _searchController,
                   textInputAction: TextInputAction.search,
-                  style: AppTypography.body(color: AppColors.navy).copyWith(
+                  style: AppTypography.body(color: primaryText).copyWith(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w500,
                   ),
                   decoration: InputDecoration(
                     isDense: true,
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
+                    fillColor: canvasBg,
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 9),
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     hintText: isAr
-                        ? 'ابحث بالعنوان أو المواد أو المنطقة...'
-                        : 'Search title, materials, or area...',
+                        ? 'ابحث عن طلب، مادة، أو مدينة...'
+                        : 'Search request, material, or city...',
                     hintStyle: AppTypography.bodySecondary(
-                            color: AppColors.textSecondary)
-                        .copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
-                    prefixIcon: const Icon(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.55)
+                          : AppColors.textSecondary,
+                    ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
+                    prefixIcon: Icon(
                       Icons.search_rounded,
                       size: 19,
-                      color: AppColors.navy,
+                      color: isDark ? _kFeedGold : _kFeedNavy,
                     ),
                     prefixIconConstraints:
-                        const BoxConstraints(minWidth: 38, minHeight: 36),
+                        const BoxConstraints(minWidth: 38, minHeight: 38),
                     suffixIcon: (_searchController.text.isNotEmpty ||
                             provider.searchQuery.isNotEmpty)
                         ? IconButton(
                             key: const ValueKey('feed_search_clear_btn'),
                             tooltip: isAr ? 'مسح البحث' : 'Clear search',
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.close_rounded,
                               size: 17,
-                              color: AppColors.textSecondary,
+                              color: isDark
+                                  ? Colors.white70
+                                  : AppColors.textSecondary,
                             ),
                             onPressed: () {
                               setState(() => _searchController.clear());
@@ -450,16 +572,18 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                         : null,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: _kFeedBorderLight),
+                      borderSide: BorderSide(color: borderColor),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: _kFeedBorderLight),
+                      borderSide: BorderSide(color: borderColor),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide:
-                          const BorderSide(color: _kFeedNavy, width: 1.4),
+                      borderSide: BorderSide(
+                        color: isDark ? _kFeedGold : _kFeedNavy,
+                        width: 1.4,
+                      ),
                     ),
                   ),
                   onChanged: (val) {
@@ -473,279 +597,160 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              if (widget.embeddedInTab)
-                _buildCreateRequestButton(context, isAr)
-              else
-                _buildSortMenuButton(provider, activeSort, isAr),
-            ],
-          ),
-          const SizedBox(height: 8),
-
-          // Row 1: Sort & Refresh (when embedded) + Perspective pills
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                if (widget.embeddedInTab) ...[
-                  _buildSortMenuButton(provider, activeSort, isAr),
-                  const SizedBox(width: 6),
-                  SizedBox(
-                    width: 32,
-                    height: 32,
-                    child: IconButton(
-                      key: const ValueKey('feed_refresh_btn'),
-                      padding: EdgeInsets.zero,
-                      tooltip: isAr ? 'تحديث' : 'Refresh',
-                      icon: const Icon(
-                        Icons.refresh_rounded,
-                        size: 18,
-                        color: AppColors.navy,
-                      ),
-                      onPressed: provider.isLoading
-                          ? null
-                          : () => provider.loadRequests(),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                ],
-                _buildCompactFilterPill(
-                  key: const ValueKey('feed_perspective_all'),
-                  label: isAr ? 'الكل' : 'All',
-                  selected: perspectiveAllSelected,
-                  onTap: () {
-                    setState(() => _openMarketOnly = false);
-                    provider.applyFilters(
-                      onlyMine: false,
-                      assignedToMe: false,
-                    );
-                  },
-                ),
-                const SizedBox(width: 6),
-                _buildCompactFilterPill(
-                  key: const ValueKey('feed_perspective_open_market'),
-                  label: isAr ? 'متاح لتقديم عرض' : 'Open to Bid',
-                  selected: perspectiveOpenMarketSelected,
-                  onTap: () {
-                    setState(() => _openMarketOnly = true);
-                    provider.applyFilters(
-                      onlyMine: false,
-                      assignedToMe: false,
-                    );
-                  },
-                ),
-                const SizedBox(width: 6),
-                _buildCompactFilterPill(
-                  key: const ValueKey('feed_perspective_mine'),
-                  label: isAr ? 'طلباتي' : 'My Requests',
-                  selected: provider.filterOnlyMine,
-                  onTap: () {
-                    setState(() => _openMarketOnly = false);
-                    provider.applyFilters(
-                      onlyMine: true,
-                      assignedToMe: false,
-                    );
-                  },
-                ),
-                const SizedBox(width: 6),
-                _buildCompactFilterPill(
-                  key: const ValueKey('feed_perspective_assigned'),
-                  label: isAr ? 'مهامي كمزود' : 'Assigned Jobs',
-                  selected: provider.filterAssignedToMe,
-                  onTap: () {
-                    setState(() => _openMarketOnly = false);
-                    provider.applyFilters(
-                      onlyMine: false,
-                      assignedToMe: true,
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-
-          // Row 2: Supply Category chips with MashwarCategoryIcon
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 6),
-                  child: _buildCompactFilterPill(
-                    key: const ValueKey('feed_category_chip_all'),
-                    label: isAr ? 'كل الفئات' : 'All Categories',
-                    selected: activeCategory.isEmpty,
-                    onTap: () => provider.applyFilters(clearCategory: true),
+              // Filter Sheet Trigger
+              Material(
+                color: secondaryCount > 0 ? _kFeedNavy : canvasBg,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(
+                    color: secondaryCount > 0 ? _kFeedNavy : borderColor,
                   ),
                 ),
-                ...mashwarWorksiteCategories.map((meta) {
-                  final selected = activeCategory == meta.id;
-                  return Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 6),
-                    child: InkWell(
-                      key: ValueKey('feed_category_chip_${meta.id}'),
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () {
-                        if (selected) {
-                          provider.applyFilters(clearCategory: true);
-                        } else {
-                          provider.applyFilters(category: meta.id);
-                        }
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        constraints: const BoxConstraints(minHeight: 36),
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                            6, 4, 11, 4),
-                        decoration: BoxDecoration(
-                          color: selected ? _kFeedNavy : _kFeedSurfaceLight,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: selected ? _kFeedNavy : _kFeedBorderLight,
+                child: InkWell(
+                  key: const ValueKey('feed_filters_sheet_btn'),
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => _openFiltersSheet(context, provider, isAr),
+                  child: SizedBox(
+                    height: 42,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.tune_rounded,
+                            size: 18,
+                            color: secondaryCount > 0
+                                ? _kFeedGold
+                                : primaryText,
                           ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            MashwarCategoryIcon(
-                              category: meta.id,
-                              size: 20,
-                              showSurface: true,
-                            ),
-                            const SizedBox(width: 6),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
+                          if (secondaryCount > 0) ...[
+                            const SizedBox(width: 5),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _kFeedGold,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                               child: Text(
-                                meta.title(isArabic: isAr),
-                                style: TextStyle(
-                                  color: selected ? Colors.white : _kFeedNavy,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w600,
-                                  fontFamily: 'Cairo',
+                                '$secondaryCount',
+                                style: const TextStyle(
+                                  color: _kFeedNavy,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                             ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
-                  );
-                }),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-
-          // Row 3: Saudi Arabia Area filter chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _areaFilterOptions.map((area) {
-                final selected = activeArea == area;
-                final label = area.isEmpty
-                    ? (isAr ? 'كل المناطق' : 'All Areas')
-                    : AppStrings.translateCity(area, isArabic: isAr);
-                return Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 6),
-                  child: ChoiceChip(
-                    key: ValueKey(
-                        'feed_area_chip_${area.isEmpty ? 'all' : area}'),
-                    visualDensity: VisualDensity.compact,
-                    showCheckmark: false,
-                    label: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(label),
-                    ),
-                    selected: selected,
-                    selectedColor: _kFeedNavy,
-                    backgroundColor: _kFeedSurfaceLight,
-                    side: BorderSide(
-                      color: selected ? _kFeedNavy : _kFeedBorderLight,
-                    ),
-                    labelStyle: TextStyle(
-                      color: selected ? Colors.white : _kFeedNavy,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 11.5,
-                      fontFamily: 'Cairo',
-                    ),
-                    onSelected: (_) {
-                      if (area.isEmpty) {
-                        provider.applyFilters(clearArea: true);
-                      } else {
-                        provider.applyFilters(area: area);
-                      }
-                    },
                   ),
-                );
-              }).toList(),
-            ),
+                ),
+              ),
+              if (widget.embeddedInTab) ...[
+                const SizedBox(width: 6),
+                Material(
+                  color: canvasBg,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: borderColor),
+                  ),
+                  child: InkWell(
+                    key: const ValueKey('feed_refresh_btn'),
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: provider.isLoading
+                        ? null
+                        : () => provider.loadRequests(),
+                    child: SizedBox(
+                      width: 42,
+                      height: 42,
+                      child: Icon(
+                        Icons.refresh_rounded,
+                        size: 18,
+                        color: primaryText,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
 
-          // Row 4: Status, Urgency, Max Budget & Clear Filters
+          // Row 2: Single clean horizontal row of quick category & urgency chips
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildCompactFilterPill(
-                  key: const ValueKey('feed_status_all'),
-                  label: isAr ? 'كل الحالات' : 'All Statuses',
-                  selected: activeStatus == null,
-                  onTap: () => provider.applyFilters(clearStatus: true),
-                ),
-                const SizedBox(width: 6),
-                _buildCompactFilterPill(
-                  key: const ValueKey('feed_status_open'),
-                  label: WorkRequestStatus.open.label(isArabic: isAr),
-                  selected: activeStatus == WorkRequestStatus.open,
-                  onTap: () =>
-                      provider.applyFilters(status: WorkRequestStatus.open),
-                ),
-                const SizedBox(width: 6),
-                _buildCompactFilterPill(
-                  key: const ValueKey('feed_status_offers'),
-                  label: WorkRequestStatus.offerReceived.label(isArabic: isAr),
-                  selected: activeStatus == WorkRequestStatus.offerReceived,
-                  onTap: () => provider.applyFilters(
-                      status: WorkRequestStatus.offerReceived),
-                ),
-                const SizedBox(width: 6),
-                _buildCompactFilterPill(
-                  key: const ValueKey('feed_urgent_toggle'),
-                  label: isAr ? 'عاجل فقط' : 'Urgent Only',
-                  selected: _urgentOnly,
-                  onTap: () => setState(() => _urgentOnly = !_urgentOnly),
-                ),
-                const SizedBox(width: 10),
-                ..._budgetQarOptions.where((b) => b != null).map((qar) {
-                  final minor = qar! * 100;
-                  final selected = activeMaxBudget == minor;
-                  return Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 6),
-                    child: _buildCompactFilterPill(
-                      key: ValueKey('feed_budget_$qar'),
-                      label: isAr ? '≤ $qar ر.س' : '≤ $qar SAR',
-                      selected: selected,
-                      onTap: () {
-                        if (selected) {
-                          provider.applyFilters(clearMaxBudget: true);
-                        } else {
-                          provider.applyFilters(maxBudgetMinor: minor);
-                        }
-                      },
-                    ),
-                  );
-                }),
+                for (final chip in _quickChips) ...[
+                  _buildQuickChip(
+                    chip: chip,
+                    selected: chip.isUrgentToggle
+                        ? _urgentOnly
+                        : (chip.categoryId == null
+                            ? (activeCategory.isEmpty && !_urgentOnly)
+                            : activeCategory == chip.categoryId),
+                    isAr: isAr,
+                    isDark: isDark,
+                    onTap: () {
+                      if (chip.isUrgentToggle) {
+                        setState(() => _urgentOnly = !_urgentOnly);
+                      } else if (chip.categoryId == null) {
+                        setState(() => _urgentOnly = false);
+                        provider.applyFilters(clearCategory: true);
+                      } else if (activeCategory == chip.categoryId) {
+                        provider.applyFilters(clearCategory: true);
+                      } else {
+                        provider.applyFilters(category: chip.categoryId);
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 if (hasAnyFilter)
-                  TextButton(
+                  InkWell(
                     key: const ValueKey('feed_clear_filters_btn'),
-                    onPressed: () => _resetAllFilters(provider),
-                    child: Text(
-                      isAr ? 'مسح الفلاتر' : 'Clear Filters',
-                      style: AppTypography.label(color: AppColors.navy)
-                          .copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => _resetAllFilters(provider),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 34),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.danger.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.danger.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.filter_alt_off_rounded,
+                            size: 14,
+                            color: AppColors.danger,
+                          ),
+                          const SizedBox(width: 4),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isAr ? 'مسح' : 'Clear',
+                              style: const TextStyle(
+                                color: AppColors.danger,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Cairo',
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -757,76 +762,58 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     );
   }
 
-  Widget _buildSortMenuButton(
-    WorksiteProvider provider,
-    WorksiteSortOption activeSort,
-    bool isAr,
-  ) {
-    final isSorted = activeSort != WorksiteSortOption.newest;
-    return PopupMenuButton<WorksiteSortOption>(
-      key: const ValueKey('feed_sort_btn'),
-      tooltip: isAr ? 'ترتيب الطلبات' : 'Sort requests',
-      initialValue: activeSort,
-      onSelected: (option) => provider.applyFilters(sortBy: option),
-      itemBuilder: (ctx) => WorksiteSortOption.values
-          .map(
-            (option) => PopupMenuItem<WorksiteSortOption>(
-              key: ValueKey('feed_sort_option_${option.name}'),
-              value: option,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    activeSort == option
-                        ? Icons.check_circle_rounded
-                        : Icons.sort_rounded,
-                    size: 17,
-                    color: activeSort == option
-                        ? const Color(0xFF0D9488)
-                        : AppColors.navy,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    _sortLabel(option, isAr),
-                    style: AppTypography.label(color: AppColors.navy).copyWith(
-                      fontSize: 12.5,
-                      fontWeight: activeSort == option
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          )
-          .toList(),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+  Widget _buildQuickChip({
+    required _QuickChipSpec chip,
+    required bool selected,
+    required bool isAr,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    final key = chip.isUrgentToggle
+        ? const ValueKey('feed_urgent_toggle')
+        : ValueKey('feed_category_chip_${chip.keySuffix}');
+    final surfaceBg = isDark ? _kFeedCanvasDark : _kFeedCanvasLight;
+    final borderColor = isDark ? _kFeedBorderDark : _kFeedBorderLight;
+    final selectedBg = chip.isUrgentToggle ? _kFeedGold : _kFeedNavy;
+    final selectedFg = chip.isUrgentToggle ? _kFeedNavy : Colors.white;
+    final unselectedFg = isDark ? Colors.white : _kFeedNavy;
+
+    return InkWell(
+      key: key,
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        constraints: const BoxConstraints(minHeight: 34),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
-          color: isSorted ? const Color(0xFFEBF7F5) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          color: selected ? selectedBg : surfaceBg,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSorted
-                ? const Color(0xFF0D9488)
-                : const Color(0xFFE6EDF2),
+            color: selected ? selectedBg : borderColor,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.swap_vert_rounded,
+              chip.icon,
               size: 15,
-              color: isSorted ? const Color(0xFF0D9488) : AppColors.navy,
+              color: selected
+                  ? (chip.isUrgentToggle ? _kFeedNavy : _kFeedGold)
+                  : (chip.isUrgentToggle ? _kFeedGold : unselectedFg),
             ),
-            const SizedBox(width: 4),
-            Text(
-              _sortLabel(activeSort, isAr),
-              style: AppTypography.label(
-                color: isSorted ? const Color(0xFF0D9488) : AppColors.navy,
-              ).copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 11.5,
+            const SizedBox(width: 5),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                isAr ? chip.labelAr : chip.labelEn,
+                style: TextStyle(
+                  color: selected ? selectedFg : unselectedFg,
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  fontFamily: 'Cairo',
+                ),
               ),
             ),
           ],
@@ -835,25 +822,350 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     );
   }
 
+  Future<void> _openFiltersSheet(
+    BuildContext context,
+    WorksiteProvider provider,
+    bool isAr,
+  ) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? _kFeedSurfaceDark : _kFeedSurfaceLight;
+    final borderColor = isDark ? _kFeedBorderDark : _kFeedBorderLight;
+    final textPrimary = isDark ? Colors.white : _kFeedNavy;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: sheetBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final activeArea = provider.filterArea ?? '';
+            final activeStatus = provider.filterStatus;
+            final activeMaxBudget = provider.filterMaxBudgetMinor;
+            final activeSort = provider.sortBy;
+            final perspectiveAll = !_openMarketOnly &&
+                !provider.filterOnlyMine &&
+                !provider.filterAssignedToMe;
+            final perspectiveOpen = _openMarketOnly &&
+                !provider.filterOnlyMine &&
+                !provider.filterAssignedToMe;
+
+            void syncBoth(VoidCallback fn) {
+              setState(fn);
+              setSheetState(() {});
+            }
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: borderColor,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.tune_rounded,
+                            color: isDark ? _kFeedGold : _kFeedNavy,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              isAr ? 'تصفية وترتيب الطلبات' : 'Filter & Sort',
+                              style: AppTypography.title(color: textPrimary)
+                                  .copyWith(
+                                fontSize: 16.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              syncBoth(() => _resetAllFilters(provider));
+                            },
+                            child: Text(
+                              isAr ? 'إعادة ضبط' : 'Reset',
+                              style: const TextStyle(
+                                color: AppColors.danger,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Cairo',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Perspective
+                      _buildSheetSectionTitle(
+                        isAr ? 'نطاق العرض' : 'View',
+                        textPrimary,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _buildCompactFilterPill(
+                            key: const ValueKey('feed_perspective_all'),
+                            label: isAr ? 'الكل' : 'All',
+                            selected: perspectiveAll,
+                            isDark: isDark,
+                            onTap: () => syncBoth(() {
+                              _openMarketOnly = false;
+                              provider.applyFilters(
+                                onlyMine: false,
+                                assignedToMe: false,
+                              );
+                            }),
+                          ),
+                          _buildCompactFilterPill(
+                            key: const ValueKey('feed_perspective_open_market'),
+                            label: isAr ? 'متاح لتقديم عرض' : 'Open to Bid',
+                            selected: perspectiveOpen,
+                            isDark: isDark,
+                            onTap: () => syncBoth(() {
+                              _openMarketOnly = true;
+                              provider.applyFilters(
+                                onlyMine: false,
+                                assignedToMe: false,
+                              );
+                            }),
+                          ),
+                          _buildCompactFilterPill(
+                            key: const ValueKey('feed_perspective_mine'),
+                            label: isAr ? 'طلباتي' : 'My Requests',
+                            selected: provider.filterOnlyMine,
+                            isDark: isDark,
+                            onTap: () => syncBoth(() {
+                              _openMarketOnly = false;
+                              provider.applyFilters(
+                                onlyMine: true,
+                                assignedToMe: false,
+                              );
+                            }),
+                          ),
+                          _buildCompactFilterPill(
+                            key: const ValueKey('feed_perspective_assigned'),
+                            label: isAr ? 'مهامي كمزود' : 'Assigned Jobs',
+                            selected: provider.filterAssignedToMe,
+                            isDark: isDark,
+                            onTap: () => syncBoth(() {
+                              _openMarketOnly = false;
+                              provider.applyFilters(
+                                onlyMine: false,
+                                assignedToMe: true,
+                              );
+                            }),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Saudi Arabia Area
+                      _buildSheetSectionTitle(
+                        isAr ? 'المدينة / المنطقة' : 'City / Area',
+                        textPrimary,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: _areaFilterOptions.map((area) {
+                          final selected = activeArea == area;
+                          final label = area.isEmpty
+                              ? (isAr ? 'كل المدن' : 'All Cities')
+                              : AppStrings.translateCity(area, isArabic: isAr);
+                          return _buildCompactFilterPill(
+                            key: ValueKey(
+                              'feed_area_chip_${area.isEmpty ? 'all' : area}',
+                            ),
+                            label: label,
+                            selected: selected,
+                            isDark: isDark,
+                            onTap: () => syncBoth(() {
+                              if (area.isEmpty) {
+                                provider.applyFilters(clearArea: true);
+                              } else {
+                                provider.applyFilters(area: area);
+                              }
+                            }),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Status & Max Budget
+                      _buildSheetSectionTitle(
+                        isAr ? 'الحالة والميزانية' : 'Status & Budget',
+                        textPrimary,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _buildCompactFilterPill(
+                            key: const ValueKey('feed_status_all'),
+                            label: isAr ? 'كل الحالات' : 'All Statuses',
+                            selected: activeStatus == null,
+                            isDark: isDark,
+                            onTap: () => syncBoth(
+                              () => provider.applyFilters(clearStatus: true),
+                            ),
+                          ),
+                          _buildCompactFilterPill(
+                            key: const ValueKey('feed_status_open'),
+                            label: WorkRequestStatus.open.label(isArabic: isAr),
+                            selected: activeStatus == WorkRequestStatus.open,
+                            isDark: isDark,
+                            onTap: () => syncBoth(
+                              () => provider.applyFilters(
+                                status: WorkRequestStatus.open,
+                              ),
+                            ),
+                          ),
+                          _buildCompactFilterPill(
+                            key: const ValueKey('feed_status_offers'),
+                            label: WorkRequestStatus.offerReceived
+                                .label(isArabic: isAr),
+                            selected:
+                                activeStatus == WorkRequestStatus.offerReceived,
+                            isDark: isDark,
+                            onTap: () => syncBoth(
+                              () => provider.applyFilters(
+                                status: WorkRequestStatus.offerReceived,
+                              ),
+                            ),
+                          ),
+                          ..._budgetSarOptions.where((b) => b != null).map((sar) {
+                            final minor = sar! * 100;
+                            final selected = activeMaxBudget == minor;
+                            return _buildCompactFilterPill(
+                              key: ValueKey('feed_budget_$sar'),
+                              label: isAr ? '≤ $sar ر.س' : '≤ $sar SAR',
+                              selected: selected,
+                              isDark: isDark,
+                              onTap: () => syncBoth(() {
+                                if (selected) {
+                                  provider.applyFilters(clearMaxBudget: true);
+                                } else {
+                                  provider.applyFilters(maxBudgetMinor: minor);
+                                }
+                              }),
+                            );
+                          }),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Sort
+                      _buildSheetSectionTitle(
+                        isAr ? 'ترتيب حسب' : 'Sort By',
+                        textPrimary,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: WorksiteSortOption.values.map((opt) {
+                          return _buildCompactFilterPill(
+                            key: ValueKey('feed_sort_option_${opt.name}'),
+                            label: _sortLabel(opt, isAr),
+                            selected: activeSort == opt,
+                            isDark: isDark,
+                            onTap: () => syncBoth(
+                              () => provider.applyFilters(sortBy: opt),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _kFeedNavy,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          onPressed: () => Navigator.of(sheetCtx).pop(),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isAr ? 'تطبيق الفلاتر' : 'Apply Filters',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                fontFamily: 'Cairo',
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildSheetSectionTitle(String title, Color color) {
+    return Text(
+      title,
+      style: AppTypography.label(color: color).copyWith(
+        fontSize: 13,
+        fontWeight: FontWeight.w800,
+      ),
+    );
+  }
+
   Widget _buildCompactFilterPill({
     Key? key,
     required String label,
     required bool selected,
+    required bool isDark,
     required VoidCallback onTap,
   }) {
+    final surfaceBg = isDark ? _kFeedCanvasDark : _kFeedCanvasLight;
+    final borderColor = isDark ? _kFeedBorderDark : _kFeedBorderLight;
+
     return InkWell(
       key: key,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         constraints: const BoxConstraints(minHeight: 36),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? _kFeedNavy : _kFeedSurfaceLight,
-          borderRadius: BorderRadius.circular(20),
+          color: selected ? _kFeedNavy : surfaceBg,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? _kFeedNavy : _kFeedBorderLight,
+            color: selected ? _kFeedNavy : borderColor,
           ),
         ),
         child: Row(
@@ -875,8 +1187,10 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               child: Text(
                 label,
                 style: TextStyle(
-                  color: selected ? Colors.white : _kFeedNavy,
-                  fontSize: 11.5,
+                  color: selected
+                      ? Colors.white
+                      : (isDark ? Colors.white : _kFeedNavy),
+                  fontSize: 12,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                   fontFamily: 'Cairo',
                 ),
@@ -893,16 +1207,28 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     WorksiteProvider provider,
     List<WorkRequest> displayed,
     bool isAr,
+    bool isDark,
     bool hasAnyFilter,
   ) {
+    final surfaceBg = isDark ? _kFeedSurfaceDark : _kFeedSurfaceLight;
+    final borderColor = isDark ? _kFeedBorderDark : _kFeedBorderLight;
+    final textPrimary = isDark ? Colors.white : _kFeedNavy;
+    final textSecondary =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
+
     // 1. Loading skeleton
     if (provider.isLoading && displayed.isEmpty) {
       return ListView.separated(
         key: const ValueKey('feed_loading_skeleton'),
-        padding: const EdgeInsets.all(AppDimens.space16),
+        padding: const EdgeInsets.fromLTRB(
+          AppDimens.space16,
+          AppDimens.space16,
+          AppDimens.space16,
+          92,
+        ),
         itemCount: 3,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (_, idx) => _buildSkeletonCard(idx),
+        itemBuilder: (_, idx) => _buildSkeletonCard(idx, isDark),
       );
     }
 
@@ -921,10 +1247,10 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               key: const ValueKey('feed_error_state'),
               padding: const EdgeInsets.all(AppDimens.space24),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
+                color: surfaceBg,
+                borderRadius: BorderRadius.circular(20),
                 border:
-                    Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
+                    Border.all(color: AppColors.danger.withValues(alpha: 0.35)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -935,7 +1261,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   Text(
                     isAr ? 'تعذّر تحميل الطلبات' : 'Failed to Load Requests',
                     textAlign: TextAlign.center,
-                    style: AppTypography.title(color: AppColors.navy).copyWith(
+                    style: AppTypography.title(color: textPrimary).copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
@@ -945,7 +1271,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                     errText,
                     textAlign: TextAlign.center,
                     style: AppTypography.bodySecondary(
-                      color: AppColors.textSecondary,
+                      color: textSecondary,
                     ).copyWith(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w500,
@@ -976,22 +1302,25 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
               key: const ValueKey('feed_empty_state'),
               padding: const EdgeInsets.all(AppDimens.space24),
               decoration: BoxDecoration(
-                color: _kFeedSurfaceLight,
+                color: surfaceBg,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: _kFeedBorderLight),
+                border: Border.all(color: borderColor),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.inbox_outlined,
-                      color: AppColors.navy, size: 40),
+                  Icon(
+                    Icons.inventory_2_outlined,
+                    color: isDark ? _kFeedGold : _kFeedNavy,
+                    size: 40,
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     isAr
                         ? 'لا توجد طلبات توريد مطابقة'
                         : 'No Matching Supply Requests',
                     textAlign: TextAlign.center,
-                    style: AppTypography.title(color: AppColors.navy).copyWith(
+                    style: AppTypography.title(color: textPrimary).copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1007,7 +1336,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                             : 'Publish a worksite supply request to reach approved providers across Saudi Arabia.'),
                     textAlign: TextAlign.center,
                     style: AppTypography.bodySecondary(
-                      color: AppColors.textSecondary,
+                      color: textSecondary,
                     ).copyWith(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w500,
@@ -1017,9 +1346,9 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   if (hasAnyFilter)
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: _kFeedNavy,
-                        backgroundColor: _kFeedSurfaceLight,
-                        side: const BorderSide(color: _kFeedBorderLight),
+                        foregroundColor: textPrimary,
+                        backgroundColor: surfaceBg,
+                        side: BorderSide(color: borderColor),
                         minimumSize: const Size(double.infinity, 46),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -1030,10 +1359,10 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           isAr ? 'مسح الفلاتر' : 'Clear Filters',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: _kFeedNavy,
+                            fontWeight: FontWeight.w700,
+                            color: textPrimary,
                             fontFamily: 'Cairo',
                           ),
                         ),
@@ -1042,13 +1371,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   else
                     MashwarButton(
                       text: isAr ? 'أنشئ طلب توريد' : 'Create Supply Request',
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const CreateWorkRequestScreen(),
-                          ),
-                        );
-                      },
+                      onPressed: () => _openCreateRequest(context),
                     ),
                 ],
               ),
@@ -1060,7 +1383,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
 
     // 4. Populated responsive list with pull-to-refresh
     return RefreshIndicator(
-      color: AppColors.navy,
+      color: _kFeedNavy,
       onRefresh: () => provider.loadRequests(),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -1068,18 +1391,28 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
           if (!isTwoColumn) {
             return ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(AppDimens.space16),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.space16,
+                14,
+                AppDimens.space16,
+                96,
+              ),
               itemCount: displayed.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) =>
-                  _buildRequestCard(context, displayed[index], isAr),
+                  _buildRequestCard(context, displayed[index], isAr, isDark),
             );
           }
 
           final rowCount = (displayed.length / 2).ceil();
           return ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(AppDimens.space16),
+            padding: const EdgeInsets.fromLTRB(
+              AppDimens.space16,
+              14,
+              AppDimens.space16,
+              96,
+            ),
             itemCount: rowCount,
             itemBuilder: (context, rowIdx) {
               final i1 = rowIdx * 2;
@@ -1090,12 +1423,14 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: _buildRequestCard(context, displayed[i1], isAr),
+                      child: _buildRequestCard(
+                          context, displayed[i1], isAr, isDark),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: i2 < displayed.length
-                          ? _buildRequestCard(context, displayed[i2], isAr)
+                          ? _buildRequestCard(
+                              context, displayed[i2], isAr, isDark)
                           : const SizedBox.shrink(),
                     ),
                   ],
@@ -1112,11 +1447,11 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     BuildContext context,
     WorkRequest req,
     bool isAr,
+    bool isDark,
   ) {
     final sColor = _statusColor(req.status);
     final areaLabel =
         AppStrings.translateCity(req.municipality, isArabic: isAr);
-    final catMeta = mashwarCategoryMetaFor(req.supplyCategory);
     final urgent = _isUrgent(req) && _isActiveStatus(req.status);
     final hasInvoice = _hasInvoice(req);
     final hasAttachments = _hasAttachments(req);
@@ -1127,6 +1462,13 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     final isMine = currentUid != null &&
         currentUid.isNotEmpty &&
         req.requesterId == currentUid;
+
+    final surfaceBg = isDark ? _kFeedSurfaceDark : _kFeedSurfaceLight;
+    final canvasBg = isDark ? _kFeedCanvasDark : _kFeedCanvasLight;
+    final borderColor = isDark ? _kFeedBorderDark : _kFeedBorderLight;
+    final textPrimary = isDark ? Colors.white : _kFeedNavy;
+    final textSecondary =
+        isDark ? Colors.white.withValues(alpha: 0.72) : AppColors.textSecondary;
 
     void openDetails() {
       Navigator.of(context).push(
@@ -1139,283 +1481,333 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     return MashwarFadeSlideIn(
       offsetY: 8,
       child: MashwarHoverCard(
-      key: ValueKey('feed_request_card_${req.id}'),
-      borderRadius: BorderRadius.circular(20),
-      backgroundColor: _kFeedSurfaceLight,
-      borderColor: _kFeedBorderLight,
-      hoverBorderColor: _kFeedNavy.withValues(alpha: 0.45),
-      padding: const EdgeInsets.all(16),
-      onTap: openDetails,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Row 1: Category Icon + Title + Prominent SAR Budget Pill
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              MashwarCategoryIcon(
-                category: req.supplyCategory,
-                size: 40,
-                showSurface: true,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      req.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title(color: _kFeedNavy).copyWith(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        height: 1.25,
+        key: ValueKey('feed_request_card_${req.id}'),
+        borderRadius: BorderRadius.circular(20),
+        backgroundColor: surfaceBg,
+        borderColor: borderColor,
+        hoverBorderColor:
+            (isDark ? _kFeedGold : _kFeedNavy).withValues(alpha: 0.45),
+        padding: const EdgeInsets.all(16),
+        onTap: openDetails,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top Row: Category Icon + Title + SAR Budget Pill
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MashwarCategoryIcon(
+                  category: req.supplyCategory,
+                  size: 42,
+                  showSurface: true,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        req.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.title(color: textPrimary).copyWith(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                          height: 1.25,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          '${catMeta.title(isArabic: isAr)} · $areaLabel',
-                          style: AppTypography.label(
-                            color: AppColors.textSecondary,
-                          ).copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: sColor.withValues(alpha: 0.10),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            req.status.label(isArabic: isAr),
-                            style: AppTypography.label(color: sColor).copyWith(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        if (urgent)
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          // Saudi Delivery Area Badge
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
+                              horizontal: 8,
+                              vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.goldSurface,
-                              borderRadius: BorderRadius.circular(8),
+                              color: canvasBg,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: borderColor),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const MashwarLivePulseDot(
-                                  color: AppColors.goldDark,
-                                  size: 6,
+                                Icon(
+                                  Icons.location_on_rounded,
+                                  size: 12.5,
+                                  color: isDark ? _kFeedGold : _kFeedNavy,
                                 ),
-                                const SizedBox(width: 4),
+                                const SizedBox(width: 3),
                                 Text(
-                                  isAr ? 'عاجل' : 'Urgent',
-                                  style: AppTypography.label(
-                                    color: AppColors.goldDark,
-                                  ).copyWith(
+                                  areaLabel,
+                                  style: AppTypography.label(color: textPrimary)
+                                      .copyWith(
+                                    fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
-                                    fontSize: 11,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                      ],
+                          // Status Badge
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: sColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              req.status.label(isArabic: isAr),
+                              style: AppTypography.label(color: sColor)
+                                  .copyWith(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          // Urgency Badge
+                          if (urgent)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _kFeedGold.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const MashwarLivePulseDot(
+                                    color: AppColors.goldDark,
+                                    size: 6,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    isAr ? 'عاجل' : 'Urgent',
+                                    style: AppTypography.label(
+                                      color: isDark
+                                          ? _kFeedGold
+                                          : AppColors.goldDark,
+                                    ).copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // SAR Budget Pill
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? _kFeedGold.withValues(alpha: 0.12)
+                        : canvasBg,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: _kFeedGold.withValues(alpha: 0.55),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: _kFeedCanvasLight,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: _kFeedGold.withValues(alpha: 0.45),
                   ),
-                ),
-                child: Text(
-                  req.effectiveTotalMinor.format(isArabic: isAr),
-                  style: AppTypography.title(color: _kFeedNavy).copyWith(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-
-          // Row 2: Route Timeline Box
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: _kFeedCanvasLight,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: _kFeedBorderLight),
-            ),
-            child: MashwarRouteTimeline(
-              from: req.pickupLocation,
-              to: req.dropoffWorksite,
-              compact: true,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.schedule_rounded,
-                    size: 13.5,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: 4),
-                  Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
                     child: Text(
-                      _formatDeadline(req, isAr),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(
-                        color: AppColors.textSecondary,
+                      req.effectiveTotalMinor.format(isArabic: isAr),
+                      style: AppTypography.title(
+                        color: isDark ? _kFeedGold : _kFeedNavy,
                       ).copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
-                ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // Route Summary Box
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                color: canvasBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: borderColor),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.local_offer_outlined,
-                    size: 13.5,
-                    color: _kFeedEmerald,
-                  ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
+              child: MashwarRouteTimeline(
+                from: req.pickupLocation,
+                to: req.dropoffWorksite,
+                compact: true,
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            // Meta Row: Deadline + Offers Count + Invoice/Attachments
+            Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.schedule_rounded,
+                      size: 14,
+                      color: textSecondary,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      _formatDeadline(req, isAr),
+                      style: AppTypography.label(color: textSecondary).copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.local_offer_outlined,
+                      size: 14,
+                      color: _kFeedEmerald,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
                       isAr
                           ? '${req.offerCount} عروض'
                           : '${req.offerCount} offers',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(
-                        color: _kFeedEmerald,
-                      ).copyWith(
+                      style: AppTypography.label(color: _kFeedEmerald).copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              if (hasInvoice)
-                _buildAttachmentPill(
-                  icon: Icons.receipt_long_rounded,
-                  label: isAr ? 'فاتورة مرفقة' : 'Invoice',
-                  color: AppColors.tealDark,
-                  bgColor: AppColors.tealSurface,
-                )
-              else if (hasAttachments)
-                _buildAttachmentPill(
-                  icon: Icons.attach_file_rounded,
-                  label: isAr ? 'مرفقات' : 'Attachments',
-                  color: _kFeedNavy,
-                  bgColor: _kFeedCanvasLight,
+                  ],
                 ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Divider(height: 1, color: _kFeedBorderLight),
-          const SizedBox(height: 10),
+                if (hasInvoice)
+                  _buildAttachmentPill(
+                    icon: Icons.receipt_long_rounded,
+                    label: isAr ? 'فاتورة' : 'Invoice',
+                    color: _kFeedEmerald,
+                    bgColor: _kFeedEmerald.withValues(alpha: 0.12),
+                  )
+                else if (hasAttachments)
+                  _buildAttachmentPill(
+                    icon: Icons.attach_file_rounded,
+                    label: isAr ? 'مرفقات' : 'Files',
+                    color: textPrimary,
+                    bgColor: canvasBg,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Divider(height: 1, color: borderColor),
+            const SizedBox(height: 10),
 
-          // Row 3: Requester + Single Crisp CTA
-          Row(
-            children: [
-              MashwarUserAvatar(
-                avatarUrl: null,
-                fullName: req.requesterName.isNotEmpty
-                    ? req.requesterName
-                    : 'عضو مشوار',
-                size: 28,
-                borderWidth: 1.0,
-                borderColor: _kFeedBorderLight,
-                autoCommunityPortrait: true,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  req.requesterName.isNotEmpty
+            // Footer Row: Requester + Quick Chat + 1-Tap Offer/Details CTA
+            Row(
+              children: [
+                MashwarUserAvatar(
+                  avatarUrl: null,
+                  fullName: req.requesterName.isNotEmpty
                       ? req.requesterName
-                      : (isAr ? 'طالب الخدمة' : 'Requester'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label(color: _kFeedNavy).copyWith(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                      : 'عضو مشوار',
+                  size: 30,
+                  borderWidth: 1.0,
+                  borderColor: borderColor,
+                  autoCommunityPortrait: true,
                 ),
-              ),
-              const SizedBox(width: 8),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: isMine ? _kFeedNavy : _kFeedEmerald,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  minimumSize: const Size(0, 44),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 15,
-                    vertical: 10,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                onPressed: openDetails,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
+                const SizedBox(width: 8),
+                Expanded(
                   child: Text(
-                    isMine
-                        ? (isAr ? 'إدارة الطلب' : 'Manage')
-                        : (isAr ? 'قدّم عرضك' : 'Submit Offer'),
-                    style: const TextStyle(
+                    req.requesterName.isNotEmpty
+                        ? req.requesterName
+                        : (isAr ? 'طالب الخدمة' : 'Requester'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.label(color: textPrimary).copyWith(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      fontFamily: 'Cairo',
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
+                const SizedBox(width: 6),
+                // Quick 1-tap Chat Action
+                Material(
+                  color: canvasBg,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: borderColor),
+                  ),
+                  child: InkWell(
+                    key: ValueKey('feed_chat_btn_${req.id}'),
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => _openDirectChat(context, req, isMine, isAr),
+                    child: SizedBox(
+                      width: 42,
+                      height: 42,
+                      child: Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        size: 18,
+                        color: isDark ? _kFeedGold : _kFeedNavy,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // Primary 1-Tap CTA: Submit Offer / View Details
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: isMine ? _kFeedNavy : _kFeedEmerald,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    minimumSize: const Size(0, 42),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  onPressed: openDetails,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      isMine
+                          ? (isAr ? 'عرض التفاصيل' : 'View Details')
+                          : (isAr ? 'تقديم عرض' : 'Submit Offer'),
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        fontFamily: 'Cairo',
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1449,14 +1841,17 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
     );
   }
 
-  Widget _buildSkeletonCard(int idx) {
+  Widget _buildSkeletonCard(int idx, bool isDark) {
+    final surfaceBg = isDark ? _kFeedSurfaceDark : _kFeedSurfaceLight;
+    final borderColor = isDark ? _kFeedBorderDark : _kFeedBorderLight;
+
     return Container(
       key: ValueKey('skeleton_item_$idx'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _kFeedSurfaceLight,
+        color: surfaceBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _kFeedBorderLight),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1471,7 +1866,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
           const SizedBox(height: 12),
           Row(
             children: const [
-              MashwarShimmerBox(width: 38, height: 38, borderRadius: 10),
+              MashwarShimmerBox(width: 40, height: 40, borderRadius: 12),
               SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -1486,7 +1881,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          const MashwarShimmerBox(height: 48, borderRadius: 10),
+          const MashwarShimmerBox(height: 46, borderRadius: 12),
           const SizedBox(height: 10),
           Row(
             children: const [
