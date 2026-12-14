@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/widgets/mashwar_animations.dart';
 import '../../core/widgets/mashwar_embedded_google_map.dart';
 import '../../core/widgets/mashwar_google_map_panel.dart';
-import '../../core/widgets/qatar_live_map_canvas.dart';
 import '../../data/models/admin_platform_models.dart';
 import '../../data/services/google_maps_service.dart';
 import '../../state/admin_provider.dart';
@@ -19,10 +19,91 @@ class AdminCorridorsGeoScreen extends StatefulWidget {
 }
 
 class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
+  static const double _riyadhCenterLat = 24.7136;
+  static const double _riyadhCenterLng = 46.6753;
+
   String _statusFilter = 'all';
   bool _useLiveMap = true;
   bool _showTraffic = true;
   MashwarMapVehicleMode _vehicleMode = MashwarMapVehicleMode.trip;
+
+  Future<void> _confirmDeleteCorridor(
+    BuildContext context,
+    AdminProvider admin,
+    AdminCorridorNode corridor,
+    bool isAr,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          isAr ? 'حذف المسار السعودي' : 'Delete Saudi Corridor',
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        content: Text(
+          isAr
+              ? 'هل تريد حذف المحور "${corridor.routeLabel(true)}" من الخريطة التشغيلية؟'
+              : 'Remove corridor "${corridor.routeLabel(false)}" from active operations?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(isAr ? 'إلغاء' : 'Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.coral,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(isAr ? 'حذف' : 'Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    admin.corridors.removeWhere((c) => c.id == corridor.id);
+    final nextId = admin.corridors.isNotEmpty ? admin.corridors.first.id : '';
+    admin.selectCorridor(nextId);
+    if (mounted) setState(() {});
+
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          isAr
+              ? 'تم حذف المحور "${corridor.routeLabel(true)}" بنجاح'
+              : 'Deleted corridor "${corridor.routeLabel(false)}"',
+        ),
+        backgroundColor: AppColors.coral,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _cycleCorridorStatus(
+    BuildContext context,
+    AdminProvider admin,
+    AdminCorridorNode corridor,
+    bool isAr,
+  ) {
+    final nextStatus = corridor.status == 'active'
+        ? 'peak'
+        : (corridor.status == 'peak' ? 'paused' : 'active');
+    admin.setCorridorStatus(corridor.id, nextStatus);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          isAr
+              ? 'تم تحديث حالة "${corridor.routeLabel(true)}" إلى ${_statusLabel(nextStatus, true)}'
+              : 'Updated "${corridor.routeLabel(false)}" to ${_statusLabel(nextStatus, false)}',
+        ),
+        backgroundColor: _statusColor(nextStatus),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
 
   void _openAddCorridorDialog(BuildContext context, bool isAr) {
     final admin = context.read<AdminProvider>();
@@ -208,6 +289,21 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
         ? selectedCorridor.status
         : 'active';
 
+    final routeEstimate = selectedCorridor != null
+        ? GoogleMapsService.estimateRouteSync(
+            selectedCorridor.fromCityAr,
+            selectedCorridor.toCityAr,
+          )
+        : null;
+    final routeOriginLat = routeEstimate?.originLat ?? _riyadhCenterLat;
+    final routeOriginLng = routeEstimate?.originLng ?? _riyadhCenterLng;
+    final routeDistKm = routeEstimate?.distanceKm ?? 0.0;
+    final routeDurationMin = routeEstimate?.durationMinutes ?? selectedCorridor?.avgEtaMin ?? 0;
+    final routeHighway = (routeEstimate != null
+            ? (isAr ? routeEstimate.corridorHighwayAr : routeEstimate.corridorHighwayEn)
+            : null) ??
+        (isAr ? 'الرياض (المركز الوطني)' : 'Riyadh (KSA Center)');
+
     return AdminPageBody(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -325,28 +421,28 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                       children: [
                         ChoiceChip(
                           label: Text(
-                            isAr ? 'خريطة حية + زحمة' : 'Live Traffic Map',
+                            isAr ? 'خريطة حية' : 'Live Map',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: _useLiveMap ? Colors.white : t.textPrimary,
                             ),
                           ),
-                          selectedColor: AppColors.navy,
+                          selectedColor: AdminThemeTokens.deepNavy,
                           checkmarkColor: Colors.white,
                           selected: _useLiveMap,
                           onSelected: (_) => setState(() => _useLiveMap = true),
                         ),
                         ChoiceChip(
                           label: Text(
-                            isAr ? 'مخطط المحاور' : 'Schematic',
+                            isAr ? 'مخطط تكتيكي' : 'Tactical Canvas',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: !_useLiveMap ? Colors.white : t.textPrimary,
                             ),
                           ),
-                          selectedColor: AppColors.navy,
+                          selectedColor: AdminThemeTokens.deepNavy,
                           checkmarkColor: Colors.white,
                           selected: !_useLiveMap,
                           onSelected: (_) => setState(() => _useLiveMap = false),
@@ -354,14 +450,14 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                         if (_useLiveMap) ...[
                           FilterChip(
                             label: Text(
-                              isAr ? 'الزحمة' : 'Traffic',
+                              isAr ? 'الزحمة الحية' : 'Traffic',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: _showTraffic ? Colors.white : t.textPrimary,
                               ),
                             ),
-                            selectedColor: AppColors.teal,
+                            selectedColor: AdminThemeTokens.saudiEmerald,
                             checkmarkColor: Colors.white,
                             selected: _showTraffic,
                             onSelected: (v) => setState(() => _showTraffic = v),
@@ -404,41 +500,69 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                         ],
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    // Route Telemetry Pills (Origin -> Destination, Distance, Duration, Highway)
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        _routeMetricPill(
+                          t: t,
+                          icon: Icons.straighten_rounded,
+                          label: '${routeDistKm.toStringAsFixed(0)} ${isAr ? "كم" : "km"}',
+                          color: t.accentPrimary,
+                        ),
+                        _routeMetricPill(
+                          t: t,
+                          icon: Icons.schedule_rounded,
+                          label: '$routeDurationMin ${isAr ? "دقيقة" : "min"}',
+                          color: AdminThemeTokens.warmGold,
+                        ),
+                        _routeMetricPill(
+                          t: t,
+                          icon: Icons.alt_route_rounded,
+                          label: routeHighway,
+                          color: t.accentSaudiEmerald,
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     SizedBox(
-                      height: 310,
+                      height: 315,
                       width: double.infinity,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(14),
                         child: _useLiveMap
                             ? MashwarEmbeddedGoogleMap(
                                 key: ValueKey(
-                                  'admin_cor_${selectedCorridor.id}_${_vehicleMode.name}_$_showTraffic',
+                                  'admin_cor_${selectedCorridor.id}_${selectedCorridor.fromCityAr}_${selectedCorridor.toCityAr}_${_vehicleMode.name}_$_showTraffic',
                                 ),
                                 origin: selectedCorridor.fromCityAr,
                                 destination: selectedCorridor.toCityAr,
+                                lat: routeOriginLat,
+                                lng: routeOriginLng,
+                                distanceKm: routeDistKm,
+                                durationMinutes: routeDurationMin,
+                                highwayName: routeHighway,
                                 vehicleMode: _vehicleMode,
                                 showTraffic: _showTraffic,
                                 stylePreset: t.isDark
                                     ? MashwarMapStylePreset.night
                                     : MashwarMapStylePreset.standard,
-                                height: 310,
+                                height: 315,
                                 borderRadius: 14,
                               )
-                            : QatarLiveMapCanvas(
-                                style: t.isDark ? QatarMapStyle.darkExecutive : QatarMapStyle.light,
-                                activeFromCity: selectedCorridor.fromCityAr,
-                                activeToCity: selectedCorridor.toCityAr,
-                                showHubLabels: true,
-                                showCarTrails: true,
-                                onHubTap: (city) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(isAr ? 'النقطة المحددة: $city' : 'Selected Hub: $city'),
-                                      duration: const Duration(seconds: 1),
-                                    ),
-                                  );
-                                },
+                            : _buildSaudiTacticalCanvas(
+                                context: context,
+                                t: t,
+                                isAr: isAr,
+                                admin: admin,
+                                corridor: selectedCorridor,
+                                distanceKm: routeDistKm,
+                                durationMinutes: routeDurationMin,
+                                highway: routeHighway,
+                                originLat: routeOriginLat,
+                                originLng: routeOriginLng,
                               ),
                       ),
                     ),
@@ -459,13 +583,13 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                           ),
                         ),
                         SizedBox(
-                          width: 180,
+                          width: 170,
                           child: Slider(
                             value: selectedCorridor.incentiveMultiplier.clamp(1.0, 1.5),
                             min: 1.0,
                             max: 1.5,
                             divisions: 10,
-                            activeColor: AppColors.teal,
+                            activeColor: AdminThemeTokens.saudiEmerald,
                             onChanged: (v) => admin.setCorridorIncentive(selectedCorridor.id, v),
                           ),
                         ),
@@ -475,8 +599,34 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                               .map((st) => DropdownMenuItem(value: st, child: Text(_statusLabel(st, isAr))))
                               .toList(),
                           onChanged: (v) {
-                            if (v != null) admin.setCorridorStatus(selectedCorridor.id, v);
+                            if (v != null) {
+                              admin.setCorridorStatus(selectedCorridor.id, v);
+                              ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    isAr
+                                        ? 'تم تحديث حالة المحور إلى ${_statusLabel(v, true)}'
+                                        : 'Corridor status set to ${_statusLabel(v, false)}',
+                                  ),
+                                  backgroundColor: _statusColor(v),
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            }
                           },
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.coral,
+                            side: BorderSide(color: AppColors.coral.withValues(alpha: 0.45)),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                          label: Text(
+                            isAr ? 'حذف المحور' : 'Delete',
+                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                          ),
+                          onPressed: () => _confirmDeleteCorridor(context, admin, selectedCorridor, isAr),
                         ),
                       ],
                     ),
@@ -537,16 +687,37 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                             DataCell(Text('${c.activeProviders} / ${c.openRequests}')),
                             DataCell(Text('${c.conversionPct.toStringAsFixed(0)}%', style: TextStyle(color: t.accentTeal, fontWeight: FontWeight.bold))),
                             DataCell(
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(color: col.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
-                                child: Text(_statusLabel(c.status, isAr), style: TextStyle(color: col, fontSize: 11, fontWeight: FontWeight.bold)),
+                              InkWell(
+                                onTap: () => _cycleCorridorStatus(context, admin, c, isAr),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: col.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    _statusLabel(c.status, isAr),
+                                    style: TextStyle(color: col, fontSize: 11, fontWeight: FontWeight.bold),
+                                  ),
+                                ),
                               ),
                             ),
                             DataCell(
-                              TextButton(
-                                onPressed: () => admin.selectCorridor(c.id),
-                                child: Text(isAr ? 'تتبع' : 'Focus'),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  TextButton(
+                                    onPressed: () => admin.selectCorridor(c.id),
+                                    child: Text(isAr ? 'تتبع' : 'Focus'),
+                                  ),
+                                  IconButton(
+                                    tooltip: isAr ? 'حذف المحور' : 'Delete Corridor',
+                                    icon: const Icon(Icons.delete_outline_rounded, size: 17, color: AppColors.coral),
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: () => _confirmDeleteCorridor(context, admin, c, isAr),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -573,12 +744,32 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                                     Expanded(
                                       child: Text(
                                         c.routeLabel(isAr),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
                                       ),
                                     ),
-                                    Text(
-                                      _statusLabel(c.status, isAr),
-                                      style: TextStyle(color: col, fontSize: 11, fontWeight: FontWeight.bold),
+                                    InkWell(
+                                      onTap: () => _cycleCorridorStatus(context, admin, c, isAr),
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: col.withValues(alpha: 0.14),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          _statusLabel(c.status, isAr),
+                                          style: TextStyle(color: col, fontSize: 11, fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      visualDensity: VisualDensity.compact,
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                                      icon: const Icon(Icons.delete_outline_rounded, size: 16, color: AppColors.coral),
+                                      onPressed: () => _confirmDeleteCorridor(context, admin, c, isAr),
                                     ),
                                   ],
                                 ),
@@ -615,6 +806,248 @@ class _AdminCorridorsGeoScreenState extends State<AdminCorridorsGeoScreen> {
                 ],
               );
             },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _routeMetricPill({
+    required AdminThemeTokens t,
+    required IconData icon,
+    required String label,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: t.isDark ? 0.16 : 0.09),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.30)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: t.isDark ? Colors.white : color,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSaudiTacticalCanvas({
+    required BuildContext context,
+    required AdminThemeTokens t,
+    required bool isAr,
+    required AdminProvider admin,
+    required AdminCorridorNode corridor,
+    required double distanceKm,
+    required int durationMinutes,
+    required String highway,
+    required double originLat,
+    required double originLng,
+  }) {
+    const saudiHubs = [
+      (ar: 'الرياض', en: 'Riyadh'),
+      (ar: 'جدة', en: 'Jeddah'),
+      (ar: 'الدمام', en: 'Dammam'),
+      (ar: 'مكة', en: 'Makkah'),
+      (ar: 'المدينة', en: 'Madinah'),
+      (ar: 'الخبر', en: 'Khobar'),
+      (ar: 'أبها', en: 'Abha'),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: t.isDark
+              ? const [Color(0xFF061529), Color(0xFF0E2947)]
+              : const [AdminThemeTokens.deepNavy, Color(0xFF12365E)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: AdminThemeTokens.saudiEmeraldBright.withValues(alpha: 0.35),
+        ),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              const MashwarLivePulseDot(
+                color: AdminThemeTokens.saudiEmeraldBright,
+                size: 8,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isAr
+                      ? 'المخطط التكتيكي لشبكة المملكة · المركز: الرياض (${originLat.toStringAsFixed(2)}, ${originLng.toStringAsFixed(2)})'
+                      : 'KSA Tactical Network Canvas · Center: Riyadh (${originLat.toStringAsFixed(2)}, ${originLng.toStringAsFixed(2)})',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AdminThemeTokens.saudiEmeraldBright,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    _tacticalCityBadge(
+                      isAr ? corridor.fromCityAr : corridor.fromCityEn,
+                      AdminThemeTokens.saudiEmeraldBright,
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              highway,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Container(
+                              height: 3.5,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    AdminThemeTokens.saudiEmeraldBright,
+                                    AdminThemeTokens.warmGold,
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              '${distanceKm.toStringAsFixed(0)} ${isAr ? "كم" : "km"} · $durationMinutes ${isAr ? "دقيقة" : "min"}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AdminThemeTokens.warmGold,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    _tacticalCityBadge(
+                      isAr ? corridor.toCityAr : corridor.toCityEn,
+                      AdminThemeTokens.warmGold,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final hub in saudiHubs)
+                ActionChip(
+                  backgroundColor: Colors.white.withValues(alpha: 0.10),
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.20)),
+                  visualDensity: VisualDensity.compact,
+                  label: Text(
+                    isAr ? hub.ar : hub.en,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onPressed: () {
+                    final match = admin.corridors.where(
+                      (c) =>
+                          c.fromCityAr.contains(hub.ar) ||
+                          c.toCityAr.contains(hub.ar),
+                    );
+                    if (match.isNotEmpty) {
+                      admin.selectCorridor(match.first.id);
+                    } else {
+                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            isAr ? 'المدينة السعودية: ${hub.ar}' : 'Saudi Hub: ${hub.en}',
+                          ),
+                          duration: const Duration(seconds: 1),
+                        ),
+                      );
+                    }
+                  },
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tacticalCityBadge(String city, Color color) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 116),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.55)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.location_on_rounded, size: 14, color: color),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              city,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
         ],
       ),

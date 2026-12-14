@@ -34,6 +34,31 @@ class AdminShell extends StatefulWidget {
 
 class _AdminShellState extends State<AdminShell> {
   late int _selectedIndex;
+  bool _isRefreshing = false;
+
+  static const List<({String groupAr, String groupEn, List<int> indices})>
+      _sidebarGroups = [
+    (
+      groupAr: 'القيادة والعمليات',
+      groupEn: 'Command & Operations',
+      indices: [0, 3, 13, 4],
+    ),
+    (
+      groupAr: 'المستخدمون والتواصل',
+      groupEn: 'Users & Comms',
+      indices: [2, 1, 12, 6],
+    ),
+    (
+      groupAr: 'الخدمات والخرائط',
+      groupEn: 'Services & Maps',
+      indices: [9, 8],
+    ),
+    (
+      groupAr: 'المالية والتحكم',
+      groupEn: 'Finance & Control',
+      indices: [10, 5, 11, 7],
+    ),
+  ];
 
   static const Map<int, IconData> _moduleIcons = {
     0: Icons.dashboard_rounded,
@@ -56,6 +81,32 @@ class _AdminShellState extends State<AdminShell> {
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex;
+  }
+
+  Future<void> _handleRefresh(AdminProvider admin, bool isAr) async {
+    if (_isRefreshing) return;
+    setState(() => _isRefreshing = true);
+    try {
+      await Future.wait([
+        admin.syncWorksiteOpsFromFirestore(),
+        admin.syncInquiriesFromFirestore(),
+      ]).timeout(const Duration(seconds: 6));
+    } catch (_) {
+      // Non-blocking: keep UI responsive even on offline/mock mode.
+    } finally {
+      if (mounted) {
+        setState(() => _isRefreshing = false);
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(
+              isAr ? 'تم تحديث بيانات لوحة القيادة بنجاح' : 'Command center data refreshed',
+            ),
+            backgroundColor: AdminThemeTokens.saudiEmerald,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    }
   }
 
   void _navigateToModule(int index, AdminProvider admin, bool isAr, {bool closeDrawer = false}) {
@@ -420,14 +471,16 @@ class _AdminShellState extends State<AdminShell> {
     required int openDisputesCount,
     required int pendingEscrowCount,
   }) {
-    final double width = isCollapsed ? 76 : 268;
-    String? lastGroup;
+    final double width = isCollapsed ? 76 : 272;
+    final catalogByIndex = {
+      for (final m in AdminProvider.modulesCatalog) m.index: m,
+    };
 
     return Container(
       width: width,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.navy, Color(0xFF071627)],
+          colors: [AdminThemeTokens.deepNavy, AdminThemeTokens.deepNavyDark],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -628,67 +681,93 @@ class _AdminShellState extends State<AdminShell> {
             ),
           ),
 
-          // Grouped 14-Module Menu
+          // Grouped 14-Module Menu (4 Executive Groups)
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 10),
               children: [
-                for (final mod in AdminProvider.modulesCatalog) ...[
-                  Builder(
-                    builder: (context) {
-                      final groupName = isAr ? mod.groupAr : mod.groupEn;
-                      final showGroupHeader = !isCollapsed && groupName != lastGroup;
-                      lastGroup = groupName;
-
-                      final isSelected = _selectedIndex == mod.index;
-                      final canAccess = admin.canAccessMenu(mod.index);
-                      final icon = _moduleIcons[mod.index] ?? Icons.extension_rounded;
-                      final title = isAr ? mod.titleAr : mod.titleEn;
-
-                      int? badgeCount;
-                      Color badgeBg = AppColors.gold;
-                      Color badgeText = AppColors.navy;
-                      if (mod.index == 1 && pendingDriversCount > 0) {
-                        badgeCount = pendingDriversCount;
-                      } else if (mod.index == 4 && openDisputesCount > 0) {
-                        badgeCount = openDisputesCount;
-                        badgeBg = AppColors.coral;
-                        badgeText = Colors.white;
-                      } else if (mod.index == 10 && pendingEscrowCount > 0) {
-                        badgeCount = pendingEscrowCount;
-                        badgeBg = AppColors.teal;
-                        badgeText = Colors.white;
-                      } else if (mod.index == 12 && admin.newInquiriesCount > 0) {
-                        badgeCount = admin.newInquiriesCount;
-                        badgeBg = AppColors.coral;
-                        badgeText = Colors.white;
-                      } else if (mod.index == 13 && admin.pendingVerificationsCount > 0) {
-                        badgeCount = admin.pendingVerificationsCount;
-                      }
-
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                for (final group in _sidebarGroups) ...[
+                  if (!isCollapsed)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 5),
+                      child: Row(
                         children: [
-                          if (showGroupHeader)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-                              child: Text(
-                                groupName,
-                                style: const TextStyle(
-                                  color: Color(0xFF64748B),
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.5,
-                                ),
+                          Container(
+                            width: 3,
+                            height: 11,
+                            decoration: BoxDecoration(
+                              color: AdminThemeTokens.warmGold,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const SizedBox(width: 7),
+                          Expanded(
+                            child: Text(
+                              isAr ? group.groupAr : group.groupEn,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFF94A3B8),
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.4,
                               ),
                             ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: isCollapsed ? 8 : 10, vertical: 2),
+                          ),
+                        ],
+                      ),
+                    ),
+                  for (final modIdx in group.indices)
+                    if (catalogByIndex[modIdx] != null)
+                      Builder(
+                        builder: (context) {
+                          final mod = catalogByIndex[modIdx]!;
+                          final isSelected = _selectedIndex == mod.index;
+                          final canAccess = admin.canAccessMenu(mod.index);
+                          final icon = _moduleIcons[mod.index] ?? Icons.extension_rounded;
+                          final title = isAr ? mod.titleAr : mod.titleEn;
+
+                          int? badgeCount;
+                          Color badgeBg = AdminThemeTokens.warmGold;
+                          Color badgeText = AdminThemeTokens.deepNavy;
+                          if (mod.index == 1 && pendingDriversCount > 0) {
+                            badgeCount = pendingDriversCount;
+                          } else if (mod.index == 4 && openDisputesCount > 0) {
+                            badgeCount = openDisputesCount;
+                            badgeBg = AppColors.coral;
+                            badgeText = Colors.white;
+                          } else if (mod.index == 10 && pendingEscrowCount > 0) {
+                            badgeCount = pendingEscrowCount;
+                            badgeBg = AdminThemeTokens.saudiEmeraldBright;
+                            badgeText = AdminThemeTokens.deepNavy;
+                          } else if (mod.index == 12 && admin.newInquiriesCount > 0) {
+                            badgeCount = admin.newInquiriesCount;
+                            badgeBg = AppColors.coral;
+                            badgeText = Colors.white;
+                          } else if (mod.index == 13 && admin.pendingVerificationsCount > 0) {
+                            badgeCount = admin.pendingVerificationsCount;
+                          }
+
+                          return Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isCollapsed ? 8 : 10,
+                              vertical: 2,
+                            ),
                             child: Tooltip(
                               message: isCollapsed ? title : '',
                               child: Material(
-                                color: isSelected ? const Color(0xFF1E3A58) : Colors.transparent,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                color: isSelected
+                                    ? const Color(0xFF173558)
+                                    : Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  side: isSelected
+                                      ? BorderSide(
+                                          color: AdminThemeTokens.warmGold.withValues(alpha: 0.35),
+                                          width: 0.9,
+                                        )
+                                      : BorderSide.none,
+                                ),
                                 clipBehavior: Clip.antiAlias,
                                 child: isCollapsed
                                     ? InkWell(
@@ -706,7 +785,7 @@ class _AdminShellState extends State<AdminShell> {
                                               Icon(
                                                 canAccess ? icon : Icons.lock_outline_rounded,
                                                 color: isSelected
-                                                    ? AppColors.gold
+                                                    ? AdminThemeTokens.warmGold
                                                     : canAccess
                                                         ? const Color(0xFF94A3B8)
                                                         : const Color(0xFF5A7188),
@@ -731,11 +810,13 @@ class _AdminShellState extends State<AdminShell> {
                                       )
                                     : ListTile(
                                         dense: true,
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                                        minLeadingWidth: 22,
                                         visualDensity: const VisualDensity(vertical: -1),
                                         leading: Icon(
                                           canAccess ? icon : Icons.lock_outline_rounded,
                                           color: isSelected
-                                              ? AppColors.gold
+                                              ? AdminThemeTokens.warmGold
                                               : canAccess
                                                   ? const Color(0xFF94A3B8)
                                                   : const Color(0xFF5A7188),
@@ -749,7 +830,7 @@ class _AdminShellState extends State<AdminShell> {
                                             color: isSelected
                                                 ? Colors.white
                                                 : canAccess
-                                                    ? const Color(0xFFCDD6DF)
+                                                    ? const Color(0xFFD5DFEA)
                                                     : const Color(0xFF6C8299),
                                             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                                             fontSize: 12.5,
@@ -767,6 +848,7 @@ class _AdminShellState extends State<AdminShell> {
                                                 ),
                                                 child: Text(
                                                   '$badgeCount',
+                                                  maxLines: 1,
                                                   style: TextStyle(
                                                     color: badgeText,
                                                     fontSize: 10,
@@ -789,11 +871,9 @@ class _AdminShellState extends State<AdminShell> {
                                       ),
                               ),
                             ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                          );
+                        },
+                      ),
                 ],
               ],
             ),
@@ -842,6 +922,8 @@ class _AdminShellState extends State<AdminShell> {
                           leading: const Icon(Icons.public_rounded, color: Colors.white70, size: 19),
                           title: Text(
                             isAr ? 'صفحة مشوار التعريفية' : 'Public Landing Page',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
                           ),
                           onTap: () async {
@@ -858,13 +940,15 @@ class _AdminShellState extends State<AdminShell> {
                           visualDensity: const VisualDensity(vertical: -2),
                           leading: Icon(
                             admin.isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                            color: AppColors.gold,
+                            color: AdminThemeTokens.warmGold,
                             size: 19,
                           ),
                           title: Text(
                             admin.isDarkMode
                                 ? (isAr ? 'الوضع الفاتح القياسي' : 'Light Workspace')
                                 : (isAr ? 'الوضع الليلي NOC' : 'Dark NOC Mode'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
                           ),
                           onTap: admin.toggleDarkMode,
@@ -872,9 +956,11 @@ class _AdminShellState extends State<AdminShell> {
                         ListTile(
                           dense: true,
                           visualDensity: const VisualDensity(vertical: -2),
-                          leading: const Icon(Icons.language_rounded, color: AppColors.teal, size: 19),
+                          leading: const Icon(Icons.language_rounded, color: AdminThemeTokens.saudiEmeraldBright, size: 19),
                           title: Text(
                             isAr ? 'English (US)' : 'العربية (السعودية)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                           ),
                           onTap: () => settings.setLocale(isAr ? const Locale('en', 'US') : const Locale('ar', 'SA')),
@@ -885,6 +971,8 @@ class _AdminShellState extends State<AdminShell> {
                           leading: const Icon(Icons.logout_rounded, color: AppColors.coral, size: 19),
                           title: Text(
                             isAr ? 'تسجيل الخروج' : 'Log Out',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: Colors.white, fontSize: 12),
                           ),
                           onTap: () => admin.logout(),
@@ -892,6 +980,9 @@ class _AdminShellState extends State<AdminShell> {
                         const SizedBox(height: 6),
                         Text(
                           isAr ? 'مشوار السعودية · قيادة العمليات · v2.5.0 🇸🇦' : 'MASHWAR KSA Ops · v2.5.0 🇸🇦',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.62), fontSize: 10, fontWeight: FontWeight.w600),
                         ),
                       ],
@@ -1044,7 +1135,7 @@ class _AdminShellState extends State<AdminShell> {
               backgroundColor: t.scaffoldBg,
               appBar: isMobile
                   ? AppBar(
-                      backgroundColor: AppColors.navy,
+                      backgroundColor: AdminThemeTokens.deepNavy,
                       elevation: 0,
                       titleSpacing: 4,
                       iconTheme: const IconThemeData(color: Colors.white),
@@ -1054,14 +1145,14 @@ class _AdminShellState extends State<AdminShell> {
                             width: 28,
                             height: 28,
                             decoration: BoxDecoration(
-                              color: AppColors.gold,
+                              color: AdminThemeTokens.warmGold,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Center(
                               child: Text(
                                 isAr ? 'م' : 'M',
                                 style: const TextStyle(
-                                  color: AppColors.navy,
+                                  color: AdminThemeTokens.deepNavy,
                                   fontWeight: FontWeight.w900,
                                   fontSize: 15,
                                 ),
@@ -1086,6 +1177,21 @@ class _AdminShellState extends State<AdminShell> {
                       actions: [
                         IconButton(
                           visualDensity: VisualDensity.compact,
+                          tooltip: isAr ? 'تحديث البيانات' : 'Refresh Data',
+                          icon: _isRefreshing
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AdminThemeTokens.warmGold,
+                                  ),
+                                )
+                              : const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
+                          onPressed: _isRefreshing ? null : () => _handleRefresh(admin, isAr),
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
                           tooltip: isAr ? 'بحث سريع' : 'Search',
                           icon: const Icon(Icons.search_rounded, color: Colors.white, size: 20),
                           onPressed: () => _openSpotlight(context, admin, isAr),
@@ -1104,10 +1210,10 @@ class _AdminShellState extends State<AdminShell> {
                           IconButton(
                             visualDensity: VisualDensity.compact,
                             tooltip: isAr ? 'العودة للتطبيق' : 'Back to App',
-                            icon: const Icon(Icons.exit_to_app_rounded, color: AppColors.gold, size: 20),
+                            icon: const Icon(Icons.exit_to_app_rounded, color: AdminThemeTokens.warmGold, size: 20),
                             onPressed: () => Navigator.of(context).pop(),
                           ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 4),
                       ],
                     )
                   : null,
@@ -1300,6 +1406,29 @@ class _AdminShellState extends State<AdminShell> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         InkWell(
+                                          onTap: () => settings.setLocale(
+                                            isAr ? const Locale('en', 'US') : const Locale('ar', 'SA'),
+                                          ),
+                                          borderRadius: BorderRadius.circular(14),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                            decoration: BoxDecoration(
+                                              color: t.surfaceMuted,
+                                              borderRadius: BorderRadius.circular(14),
+                                              border: Border.all(color: t.border, width: 0.8),
+                                            ),
+                                            child: Text(
+                                              isAr ? 'EN' : 'AR',
+                                              style: TextStyle(
+                                                color: t.textPrimary,
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        InkWell(
                                           onTap: admin.toggleDarkMode,
                                           borderRadius: BorderRadius.circular(14),
                                           child: Container(
@@ -1311,7 +1440,7 @@ class _AdminShellState extends State<AdminShell> {
                                             ),
                                             child: Icon(
                                               admin.isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                                              color: admin.isDarkMode ? AppColors.gold : t.textPrimary,
+                                              color: admin.isDarkMode ? AdminThemeTokens.warmGold : t.textPrimary,
                                               size: 16,
                                             ),
                                           ),
@@ -1385,12 +1514,56 @@ class _AdminShellState extends State<AdminShell> {
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
+                                          IconButton(
+                                            tooltip: isAr ? 'تحديث البيانات الحية' : 'Refresh Live Data',
+                                            icon: _isRefreshing
+                                                ? SizedBox(
+                                                    width: 17,
+                                                    height: 17,
+                                                    child: CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: t.accentPrimary,
+                                                    ),
+                                                  )
+                                                : Icon(Icons.refresh_rounded, color: t.textPrimary, size: 20),
+                                            onPressed: _isRefreshing ? null : () => _handleRefresh(admin, isAr),
+                                          ),
+                                          InkWell(
+                                            onTap: () => settings.setLocale(
+                                              isAr ? const Locale('en', 'US') : const Locale('ar', 'SA'),
+                                            ),
+                                            borderRadius: BorderRadius.circular(10),
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                                              decoration: BoxDecoration(
+                                                color: t.surfaceAlt,
+                                                borderRadius: BorderRadius.circular(10),
+                                                border: Border.all(color: t.border),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(Icons.language_rounded, size: 15, color: t.accentSaudiEmerald),
+                                                  const SizedBox(width: 4),
+                                                  Text(
+                                                    isAr ? 'EN' : 'عربي',
+                                                    style: TextStyle(
+                                                      color: t.textPrimary,
+                                                      fontSize: 11,
+                                                      fontWeight: FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
                                           if (!isMobile)
                                             IconButton(
                                               tooltip: isAr ? 'تبديل الوضع الليلي/الفاتح' : 'Toggle Dark/Light Mode',
                                               icon: Icon(
                                                 admin.isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                                                color: admin.isDarkMode ? AppColors.gold : t.textPrimary,
+                                                color: admin.isDarkMode ? AdminThemeTokens.warmGold : t.textPrimary,
                                                 size: 20,
                                               ),
                                               onPressed: admin.toggleDarkMode,

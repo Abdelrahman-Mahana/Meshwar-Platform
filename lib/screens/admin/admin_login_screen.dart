@@ -156,47 +156,59 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     child: Container(
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [AppColors.navy, Color(0xFF071627)],
+                          colors: [
+                            AdminThemeTokens.deepNavy,
+                            AdminThemeTokens.deepNavyDark,
+                          ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                       ),
-                      padding: const EdgeInsets.all(40),
+                      padding: const EdgeInsets.all(36),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               Container(
-                                width: 42,
-                                height: 42,
+                                width: 44,
+                                height: 44,
                                 decoration: BoxDecoration(
-                                  color: AppColors.gold,
-                                  borderRadius: BorderRadius.circular(11),
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      AdminThemeTokens.warmGold,
+                                      Color(0xFFE08D0B),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Center(
                                   child: Text(
                                     isAr ? 'م' : 'M',
                                     style: AppTypography.brandLogo(
                                       size: 22,
-                                      color: AppColors.navy,
+                                      color: AdminThemeTokens.deepNavy,
                                     ).copyWith(fontWeight: FontWeight.w900),
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              Flexible(
+                              Expanded(
                                 child: Text(
                                   isAr ? 'مشوار السعودية · قيادة العمليات' : 'MASHWAR KSA · Operations Command',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: AppTypography.title(color: Colors.white)
                                       .copyWith(fontSize: 18, fontWeight: FontWeight.w800),
                                 ),
                               ),
                               const SizedBox(width: 8),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: AdminThemeTokens.saudiEmerald.withValues(alpha: 0.28),
+                                  color: AdminThemeTokens.saudiEmerald.withValues(alpha: 0.30),
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
                                     color: AdminThemeTokens.saudiEmeraldBright.withValues(alpha: 0.65),
@@ -204,6 +216,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                 ),
                                 child: Text(
                                   isAr ? 'السعودية · v2.5.0' : 'KSA · v2.5.0',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     color: AdminThemeTokens.saudiEmeraldBright,
                                     fontSize: 10.5,
@@ -281,12 +295,16 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppColors.gold),
+          Icon(icon, size: 14, color: AdminThemeTokens.warmGold),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: AppTypography.label(color: Colors.white)
-                .copyWith(fontSize: 11, fontWeight: FontWeight.w700),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.label(color: Colors.white)
+                  .copyWith(fontSize: 11, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -295,22 +313,24 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
   Widget _buildFormCard(BuildContext context, SettingsProvider settings, bool isAr) {
     final t = AdminThemeTokens.of(context);
+    final screenW = MediaQuery.sizeOf(context).width;
+    final cardPadding = screenW < 420 ? 18.0 : AppDimens.space24;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppDimens.space24),
+        padding: EdgeInsets.all(screenW < 420 ? 14 : AppDimens.space24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
           child: Container(
-            padding: const EdgeInsets.all(AppDimens.space24),
+            padding: EdgeInsets.all(cardPadding),
             decoration: BoxDecoration(
               color: t.surface,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(color: t.border),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: t.isDark ? 0.25 : 0.05),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
+                  color: AdminThemeTokens.deepNavy.withValues(alpha: t.isDark ? 0.30 : 0.06),
+                  blurRadius: 22,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -318,8 +338,11 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -329,38 +352,38 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           height: 40,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [AppColors.gold, Color(0xFFE08D0B)],
+                              colors: [AdminThemeTokens.warmGold, Color(0xFFE08D0B)],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(11),
                           ),
                           child: Center(
                             child: Text(
                               isAr ? 'م' : 'M',
                               style: AppTypography.brandLogo(
                                 size: 20,
-                                color: AppColors.navy,
+                                color: AdminThemeTokens.deepNavy,
                               ).copyWith(fontWeight: FontWeight.w900),
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                           decoration: BoxDecoration(
-                            color: AppColors.navy.withValues(alpha: t.isDark ? 0.45 : 0.08),
+                            color: AdminThemeTokens.deepNavy.withValues(alpha: t.isDark ? 0.45 : 0.08),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: t.isDark
-                                  ? AppColors.gold.withValues(alpha: 0.35)
-                                  : AppColors.navy.withValues(alpha: 0.16),
+                                  ? AdminThemeTokens.warmGold.withValues(alpha: 0.35)
+                                  : AdminThemeTokens.deepNavy.withValues(alpha: 0.16),
                             ),
                           ),
                           child: Text(
-                            'v2.5.0',
+                            'KSA · v2.5.0',
                             style: AppTypography.label(
-                              color: t.isDark ? AppColors.gold : AppColors.navy,
+                              color: t.isDark ? AdminThemeTokens.warmGold : AdminThemeTokens.deepNavy,
                             ).copyWith(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w800,
@@ -373,7 +396,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     ActionChip(
                       backgroundColor: t.surfaceAlt,
                       side: BorderSide(color: t.border, width: 0.8),
-                      avatar: Icon(Icons.language_rounded, size: 16, color: t.textPrimary),
+                      avatar: Icon(Icons.language_rounded, size: 16, color: t.accentSaudiEmerald),
                       label: Text(
                         isAr ? 'English' : 'العربية',
                         style: AppTypography.label(color: t.textPrimary)
@@ -384,13 +407,21 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   ],
                 ),
                 const SizedBox(height: 18),
-                Text(
-                  isAr ? 'تسجيل دخول فريق الإدارة' : 'Operations Team Sign In',
-                  style: AppTypography.title(color: t.textPrimary).copyWith(fontSize: 20, fontWeight: FontWeight.w800),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    isAr ? 'تسجيل دخول فريق الإدارة' : 'Operations Team Sign In',
+                    maxLines: 1,
+                    style: AppTypography.title(color: t.textPrimary)
+                        .copyWith(fontSize: 20, fontWeight: FontWeight.w800),
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isAr ? 'مشوار · إدارة الرحلات والطرود والتوريد' : 'MASHWAR · Trips, Parcels & Supply Ops',
+                  isAr ? 'مشوار السعودية · إدارة الرحلات والطرود والتوريد' : 'MASHWAR KSA · Trips, Parcels & Supply Ops',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.label(color: t.textSecondary),
                 ),
                 if (AppEnvironment.useDevMocks) ...[

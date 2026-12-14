@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../state/admin_provider.dart';
 
-/// Semantic theme tokens supporting both Crisp Enterprise Light & NOC Dark War-Room modes.
+/// Semantic theme tokens supporting both Crisp Saudi Executive Light & NOC Dark modes.
 class AdminThemeTokens {
   final bool isDark;
 
@@ -18,24 +18,29 @@ class AdminThemeTokens {
     return AdminThemeTokens(admin?.isDarkMode ?? false);
   }
 
-  Color get scaffoldBg => isDark ? const Color(0xFF0A1422) : const Color(0xFFF4F6FA);
-  Color get surface => isDark ? const Color(0xFF102033) : Colors.white;
-  Color get surfaceAlt => isDark ? const Color(0xFF162B42) : const Color(0xFFF8FAFC);
-  Color get surfaceMuted => isDark ? const Color(0xFF1D3550) : const Color(0xFFF1F5F9);
-  Color get border => isDark ? const Color(0xFF24405F) : const Color(0xFFE2E8F0);
-  Color get textPrimary => isDark ? const Color(0xFFF8FAFC) : AppColors.navy;
-  Color get textSecondary => isDark ? const Color(0xFF94A3B8) : const Color(0xFF5B6470);
-  Color get headerBg => isDark ? const Color(0xFF0D1B2C) : Colors.white;
+  static const Color deepNavy = Color(0xFF0A2240);
+  static const Color deepNavyDark = Color(0xFF061529);
+  static const Color warmGold = Color(0xFFF5A524);
   static const Color saudiEmerald = Color(0xFF006C35);
   static const Color saudiEmeraldBright = Color(0xFF10B981);
   static const Color saudiEmeraldDark = Color(0xFF004D26);
 
-  Color get accentPrimary => isDark ? AppColors.gold : AppColors.navy;
+  Color get scaffoldBg => isDark ? const Color(0xFF0A1422) : const Color(0xFFF4F7FB);
+  Color get surface => isDark ? const Color(0xFF102033) : Colors.white;
+  Color get surfaceAlt => isDark ? const Color(0xFF152940) : const Color(0xFFF8FAFC);
+  Color get surfaceMuted => isDark ? const Color(0xFF1C3552) : const Color(0xFFEEF2F7);
+  Color get border => isDark ? const Color(0xFF233F5E) : const Color(0xFFE2E8F0);
+  Color get textPrimary => isDark ? const Color(0xFFF8FAFC) : deepNavy;
+  Color get textSecondary => isDark ? const Color(0xFF94A3B8) : const Color(0xFF5B6470);
+  Color get headerBg => isDark ? const Color(0xFF0D1B2C) : Colors.white;
+
+  Color get accentPrimary => isDark ? warmGold : deepNavy;
+  Color get accentGold => warmGold;
   Color get accentSaudiEmerald => isDark ? saudiEmeraldBright : saudiEmerald;
   Color get accentMaroon => saudiEmerald;
   Color get accentTeal => isDark ? const Color(0xFF2DD4BF) : AppColors.teal;
   Color get accentCoral => isDark ? const Color(0xFFF87171) : AppColors.coral;
-  Color get tableHeaderBg => isDark ? const Color(0xFF14273D) : const Color(0xFFF8FAFC);
+  Color get tableHeaderBg => isDark ? const Color(0xFF14273D) : const Color(0xFFF4F7FB);
 }
 
 /// Responsive layout wrapper & padding scaler across 320px Mobile -> 1920px+ Wide Desktop.
@@ -119,20 +124,21 @@ class AdminKpiCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
+        hoverColor: accentColor.withValues(alpha: t.isDark ? 0.08 : 0.04),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: t.surface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: t.border),
             boxShadow: t.isDark
                 ? null
                 : [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+                      color: AdminThemeTokens.deepNavy.withValues(alpha: 0.04),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
                   ],
           ),
@@ -149,20 +155,20 @@ class AdminKpiCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: t.textSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    width: 34,
-                    height: 34,
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: t.isDark ? 0.18 : 0.10),
-                      borderRadius: BorderRadius.circular(10),
+                      color: accentColor.withValues(alpha: t.isDark ? 0.18 : 0.11),
+                      borderRadius: BorderRadius.circular(11),
                     ),
-                    child: Icon(icon, size: 18, color: accentColor),
+                    child: Icon(icon, size: 19, color: accentColor),
                   ),
                 ],
               ),
@@ -176,6 +182,7 @@ class AdminKpiCard extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
                         value,
+                        maxLines: 1,
                         style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w900,
@@ -188,7 +195,7 @@ class AdminKpiCard extends StatelessWidget {
                   if (effectiveSparkPoints.length >= 2) ...[
                     const SizedBox(width: 8),
                     SizedBox(
-                      width: 58,
+                      width: 54,
                       height: 24,
                       child: CustomPaint(
                         painter: _SparklinePainter(
@@ -201,22 +208,36 @@ class AdminKpiCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: t.isDark ? 0.16 : 0.09),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  deltaText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: accentColor,
+              Row(
+                children: [
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                      decoration: BoxDecoration(
+                        color: accentColor.withValues(alpha: t.isDark ? 0.16 : 0.09),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        deltaText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: accentColor,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  if (onTap != null) ...[
+                    const SizedBox(width: 6),
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 11,
+                      color: t.textSecondary.withValues(alpha: 0.7),
+                    ),
+                  ],
+                ],
               ),
             ],
           ),
@@ -278,15 +299,15 @@ class AdminSectionCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: t.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: t.border),
         boxShadow: t.isDark
             ? null
             : [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.025),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
+                  color: AdminThemeTokens.deepNavy.withValues(alpha: 0.035),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
                 ),
               ],
       ),
@@ -659,6 +680,8 @@ class _AdminCommandPaletteDialogState extends State<AdminCommandPaletteDialog> {
                             ),
                             title: Text(
                               r.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: t.textPrimary,
                                 fontWeight: FontWeight.w700,
@@ -667,6 +690,8 @@ class _AdminCommandPaletteDialogState extends State<AdminCommandPaletteDialog> {
                             ),
                             subtitle: Text(
                               r.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(color: t.textSecondary, fontSize: 11),
                             ),
                             trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: t.textSecondary),
