@@ -24,12 +24,15 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
 
   final TextEditingController _providerSearchCtrl = TextEditingController();
   String _providerStatusFilter = 'all';
+  final Set<String> _selectedProviderIds = <String>{};
 
   final TextEditingController _requestSearchCtrl = TextEditingController();
   String _requestFilter = 'all';
+  final Set<String> _selectedRequestIds = <String>{};
 
   final TextEditingController _auditSearchCtrl = TextEditingController();
   bool _auditWorksiteOnly = false;
+  bool _bulkRunning = false;
 
   @override
   void dispose() {
@@ -111,6 +114,429 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
       context: context,
       barrierDismissible: false,
       builder: (_) => _WorkRequestModerationDialog(request: req, isAr: isAr),
+    );
+  }
+
+  Color _selectedRowBg(AdminThemeTokens t) =>
+      t.isDark ? const Color(0xFF1B3048) : const Color(0xFFF1F5F9);
+
+  Color _selectedBorderColor(AdminThemeTokens t) =>
+      t.isDark ? const Color(0xFF334E6E) : const Color(0xFFCBD5E1);
+
+  String _csvEscape(String value) {
+    final clean = value.replaceAll('\r', ' ').replaceAll('\n', ' ').trim();
+    if (clean.contains(',') || clean.contains('"')) {
+      return '"${clean.replaceAll('"', '""')}"';
+    }
+    return clean;
+  }
+
+  Widget _buildSelectionToolbar({
+    required AdminThemeTokens t,
+    required bool isAr,
+    required int selectedCount,
+    required VoidCallback onClear,
+    required List<Widget> actions,
+  }) {
+    return Container(
+      key: const ValueKey<String>('selection_toolbar'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: _selectedRowBg(t),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _selectedBorderColor(t)),
+      ),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: t.isDark
+                      ? AdminThemeTokens.warmGold
+                      : AdminThemeTokens.deepNavy,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.check_box_rounded,
+                      size: 14,
+                      color:
+                          t.isDark ? AdminThemeTokens.deepNavy : Colors.white,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      isAr
+                          ? 'تم تحديد $selectedCount عنصر'
+                          : '$selectedCount selected',
+                      style: TextStyle(
+                        color:
+                            t.isDark ? AdminThemeTokens.deepNavy : Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: t.textSecondary,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                ),
+                onPressed: _bulkRunning ? null : onClear,
+                icon: const Icon(Icons.close_rounded, size: 15),
+                label: Text(
+                  isAr ? 'إلغاء التحديد' : 'Clear Selection',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: actions,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirmBulkProviderAction({
+    required BuildContext context,
+    required AdminProvider admin,
+    required bool isAr,
+    required List<AdminWorksiteProviderRecord> selectedRecords,
+    required ProviderApprovalStatus decision,
+  }) async {
+    final requiresReason = decision == ProviderApprovalStatus.suspended;
+    final reasonCtrl = TextEditingController();
+    String? errorText;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final dt = AdminThemeTokens.of(ctx);
+          return AlertDialog(
+            backgroundColor: dt.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Text(
+              decision == ProviderApprovalStatus.approved
+                  ? (isAr
+                      ? 'تأكيد اعتماد ${selectedRecords.length} مزود'
+                      : 'Confirm Approve ${selectedRecords.length} Providers')
+                  : (isAr
+                      ? 'تأكيد تعليق ${selectedRecords.length} مزود'
+                      : 'Confirm Suspend ${selectedRecords.length} Providers'),
+              style: TextStyle(
+                color: dt.textPrimary,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+              ),
+            ),
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    decision == ProviderApprovalStatus.approved
+                        ? (isAr
+                            ? 'سيتم اعتماد المزودين المحددين وتسجيل كل عملية في سجل التدقيق.'
+                            : 'Selected providers will be approved and recorded in the audit log.')
+                        : (isAr
+                            ? 'سيتم تعليق المزودين المحددين وإيقاف إتاحتهم للتوريد مع تسجيل السبب في سجل التدقيق.'
+                            : 'Selected providers will be suspended and unavailable for supply orders.'),
+                    style: TextStyle(color: dt.textSecondary, fontSize: 12.5),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: reasonCtrl,
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      labelText: requiresReason
+                          ? (isAr
+                              ? 'سبب التعليق (إلزامي)'
+                              : 'Suspension reason (mandatory)')
+                          : (isAr
+                              ? 'ملاحظة الاعتماد (اختياري)'
+                              : 'Approval note (optional)'),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  if (errorText != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      errorText!,
+                      style: const TextStyle(
+                        color: AppColors.coral,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(isAr ? 'إلغاء' : 'Cancel'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: decision == ProviderApprovalStatus.approved
+                      ? AdminThemeTokens.saudiEmerald
+                      : AppColors.warning,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  if (requiresReason && reasonCtrl.text.trim().isEmpty) {
+                    setDialogState(() {
+                      errorText = isAr
+                          ? 'يرجى كتابة سبب التعليق.'
+                          : 'Please enter a suspension reason.';
+                    });
+                    return;
+                  }
+                  Navigator.of(ctx).pop(true);
+                },
+                child: Text(
+                  decision == ProviderApprovalStatus.approved
+                      ? (isAr ? 'اعتماد المحدد' : 'Approve Selected')
+                      : (isAr ? 'تعليق المحدد' : 'Suspend Selected'),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    final reason = reasonCtrl.text.trim();
+    WidgetsBinding.instance.addPostFrameCallback((_) => reasonCtrl.dispose());
+
+    if (confirmed != true || !context.mounted) return;
+
+    setState(() => _bulkRunning = true);
+    int successCount = 0;
+    int failCount = 0;
+    for (final rec in selectedRecords) {
+      final ok = await admin.reviewWorksiteProvider(
+        userId: rec.profile.userId,
+        decision: decision,
+        reason: reason.isEmpty ? null : reason,
+      );
+      if (ok) {
+        successCount++;
+      } else {
+        failCount++;
+      }
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _bulkRunning = false;
+      _selectedProviderIds.clear();
+    });
+    ScaffoldMessenger.maybeOf(this.context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          decision == ProviderApprovalStatus.approved
+              ? (isAr
+                  ? 'تم اعتماد $successCount مزود${failCount > 0 ? ' (تعذر $failCount)' : ''}'
+                  : 'Approved $successCount providers${failCount > 0 ? ' ($failCount failed)' : ''}')
+              : (isAr
+                  ? 'تم تعليق $successCount مزود${failCount > 0 ? ' (تعذر $failCount)' : ''}'
+                  : 'Suspended $successCount providers${failCount > 0 ? ' ($failCount failed)' : ''}'),
+        ),
+        backgroundColor: failCount > 0 && successCount == 0
+            ? AppColors.coral
+            : AppColors.teal,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _confirmBulkVerifyTransfers({
+    required BuildContext context,
+    required AdminProvider admin,
+    required bool isAr,
+    required List<WorkRequest> selectedRequests,
+  }) async {
+    final eligible = selectedRequests
+        .where(
+          (r) =>
+              r.paymentSettlementStatus ==
+              PaymentSettlementStatus.transferProofSubmitted,
+        )
+        .toList();
+    if (eligible.isEmpty) return;
+
+    final missingRefCount = eligible
+        .where(
+          (r) => r.paymentReference == null || r.paymentReference!.trim().isEmpty,
+        )
+        .length;
+    final fallbackRefCtrl = TextEditingController();
+    String? errorText;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final dt = AdminThemeTokens.of(ctx);
+          return AlertDialog(
+            backgroundColor: dt.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Text(
+              isAr
+                  ? 'تأكيد اعتماد التحويل لـ ${eligible.length} طلب'
+                  : 'Confirm Verify Transfer for ${eligible.length} Orders',
+              style: TextStyle(
+                color: dt.textPrimary,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+              ),
+            ),
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    isAr
+                        ? 'سيتم توثيق السداد البنكي (verified_settled) للطلبات المؤهلة التي تحتوي على إيصال تحويل مرفق (${eligible.length} من أصل ${selectedRequests.length} محدد).'
+                        : 'Eligible orders with submitted transfer proof (${eligible.length} of ${selectedRequests.length} selected) will be marked verified_settled.',
+                    style: TextStyle(color: dt.textSecondary, fontSize: 12.5),
+                  ),
+                  if (missingRefCount > 0) ...[
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: fallbackRefCtrl,
+                      decoration: InputDecoration(
+                        labelText: isAr
+                            ? 'مرجع بنكي احتياطي للطلبات بدون مرجع ($missingRefCount)'
+                            : 'Fallback bank ref for orders missing ref ($missingRefCount)',
+                        hintText: 'SARIE-BATCH-2026',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (errorText != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      errorText!,
+                      style: const TextStyle(
+                        color: AppColors.coral,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(isAr ? 'إلغاء' : 'Cancel'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.teal,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  if (missingRefCount > 0 &&
+                      fallbackRefCtrl.text.trim().isEmpty) {
+                    setDialogState(() {
+                      errorText = isAr
+                          ? 'يرجى إدخال مرجع بنكي للطلبات التي لا تحتوي على مرجع.'
+                          : 'Please enter a fallback bank reference.';
+                    });
+                    return;
+                  }
+                  Navigator.of(ctx).pop(true);
+                },
+                child: Text(isAr ? 'اعتماد التحويل' : 'Verify Transfers'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    final fallbackRef = fallbackRefCtrl.text.trim();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => fallbackRefCtrl.dispose());
+
+    if (confirmed != true || !context.mounted) return;
+
+    setState(() => _bulkRunning = true);
+    int successCount = 0;
+    int failCount = 0;
+    for (final req in eligible) {
+      final ref = (req.paymentReference != null &&
+              req.paymentReference!.trim().isNotEmpty)
+          ? req.paymentReference!.trim()
+          : fallbackRef;
+      final ok = await admin.verifyWorksitePaymentSettlement(
+        requestId: req.id,
+        transactionReference: ref,
+      );
+      if (ok) {
+        successCount++;
+      } else {
+        failCount++;
+      }
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _bulkRunning = false;
+      _selectedRequestIds.clear();
+    });
+    ScaffoldMessenger.maybeOf(this.context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          isAr
+              ? 'تم اعتماد التحويل لـ $successCount طلب${failCount > 0 ? ' (تعذر $failCount)' : ''}'
+              : 'Verified $successCount transfers${failCount > 0 ? ' ($failCount failed)' : ''}',
+        ),
+        backgroundColor: failCount > 0 && successCount == 0
+            ? AppColors.coral
+            : AppColors.teal,
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 
@@ -385,11 +811,19 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
     bool isAr,
     AdminThemeTokens t,
   ) {
+    final pendingCount = admin.worksiteProviders
+        .where((rec) => rec.profile.approvalStatus == ProviderApprovalStatus.pending)
+        .length;
+    final effectiveFilter =
+        (_providerStatusFilter == 'pending' && pendingCount == 0)
+            ? 'all'
+            : _providerStatusFilter;
+
     final q = _providerSearchCtrl.text.trim().toLowerCase();
     final filtered = admin.worksiteProviders.where((rec) {
       final p = rec.profile;
-      if (_providerStatusFilter != 'all' &&
-          p.approvalStatus.value != _providerStatusFilter) {
+      if (effectiveFilter != 'all' &&
+          p.approvalStatus.value != effectiveFilter) {
         return false;
       }
       if (q.isEmpty) return true;
@@ -399,118 +833,316 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
           (p.vehiclePlate ?? '').toLowerCase().contains(q);
     }).toList();
 
+    final selectedRecords = admin.worksiteProviders
+        .where((r) => _selectedProviderIds.contains(r.profile.userId))
+        .toList();
+    final selectedCount = selectedRecords.length;
+    final visibleIds = filtered.map((r) => r.profile.userId).toList();
+    final selectedVisibleCount =
+        visibleIds.where(_selectedProviderIds.contains).length;
+    final bool? headerCheckState = visibleIds.isEmpty
+        ? false
+        : (selectedVisibleCount == 0
+            ? false
+            : (selectedVisibleCount == visibleIds.length ? true : null));
+    final selectedBg = _selectedRowBg(t);
+
     return AdminSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 280),
-                child: TextField(
-                  controller: _providerSearchCtrl,
-                  onChanged: (_) => setState(() {}),
-                  style: TextStyle(color: t.textPrimary, fontSize: 13),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      size: 18,
-                      color: t.textSecondary,
-                    ),
-                    hintText: isAr
-                        ? 'ابحث بالاسم أو الهوية / الإقامة أو اللوحة (أ ب ج 4829)'
-                        : 'Search name, Saudi ID / Iqama, phone, plate',
-                    hintStyle: TextStyle(color: t.textSecondary, fontSize: 12),
-                    filled: true,
-                    fillColor: t.surfaceAlt,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: t.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: t.accentPrimary, width: 1.5),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: t.border),
-                    ),
-                  ),
-                ),
-              ),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final st in [
-                    {'k': 'all', 'ar': 'الكل', 'en': 'All'},
-                    {'k': 'pending', 'ar': 'قيد المراجعة', 'en': 'Pending'},
-                    {'k': 'approved', 'ar': 'معتمد', 'en': 'Approved'},
-                    {'k': 'rejected', 'ar': 'مرفوض', 'en': 'Rejected'},
-                    {'k': 'suspended', 'ar': 'موقوف', 'en': 'Suspended'},
-                  ])
-                    Builder(
-                      builder: (_) {
-                        final isSelected = _providerStatusFilter == st['k'];
-                        return ChoiceChip(
-                          label: Text(isAr ? st['ar']! : st['en']!),
-                          selected: isSelected,
-                          selectedColor: t.isDark
-                              ? AdminThemeTokens.warmGold
-                              : AdminThemeTokens.deepNavy,
-                          backgroundColor:
-                              t.isDark ? t.surfaceAlt : Colors.white,
-                          checkmarkColor: t.isDark
-                              ? AdminThemeTokens.deepNavy
-                              : AdminThemeTokens.warmGold,
-                          side: BorderSide(
-                            color: isSelected
-                                ? (t.isDark
-                                    ? AdminThemeTokens.warmGold
-                                    : AdminThemeTokens.deepNavy)
-                                : t.border,
-                          ),
-                          labelStyle: TextStyle(
-                            color: isSelected
-                                ? (t.isDark
-                                    ? AdminThemeTokens.deepNavy
-                                    : Colors.white)
-                                : t.textPrimary,
-                            fontWeight:
-                                isSelected ? FontWeight.w800 : FontWeight.w600,
-                            fontSize: 12,
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: selectedCount > 0
+                ? _buildSelectionToolbar(
+                    t: t,
+                    isAr: isAr,
+                    selectedCount: selectedCount,
+                    onClear: () => setState(() => _selectedProviderIds.clear()),
+                    actions: [
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AdminThemeTokens.saudiEmerald,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          onSelected: (_) =>
-                              setState(() => _providerStatusFilter = st['k']!),
-                        );
-                      },
-                    ),
-                ],
-              ),
-            ],
+                        ),
+                        onPressed: _bulkRunning
+                            ? null
+                            : () => _confirmBulkProviderAction(
+                                  context: context,
+                                  admin: admin,
+                                  isAr: isAr,
+                                  selectedRecords: selectedRecords,
+                                  decision: ProviderApprovalStatus.approved,
+                                ),
+                        icon: const Icon(Icons.check_circle_outline_rounded,
+                            size: 15),
+                        label: Text(
+                          isAr ? 'اعتماد المحدد' : 'Approve Selected',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.warning,
+                          side: const BorderSide(color: AppColors.warning),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: _bulkRunning
+                            ? null
+                            : () => _confirmBulkProviderAction(
+                                  context: context,
+                                  admin: admin,
+                                  isAr: isAr,
+                                  selectedRecords: selectedRecords,
+                                  decision: ProviderApprovalStatus.suspended,
+                                ),
+                        icon: const Icon(Icons.pause_circle_outline_rounded,
+                            size: 15),
+                        label: Text(
+                          isAr ? 'تعليق المحدد' : 'Suspend Selected',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: t.textPrimary,
+                          side: BorderSide(color: t.border),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: () {
+                          final buffer = StringBuffer(
+                            'UID,Name,Phone,NationalID,Vehicle,Plate,Status\n',
+                          );
+                          for (final rec in selectedRecords) {
+                            final p = rec.profile;
+                            buffer.writeln([
+                              _csvEscape(p.userId),
+                              _csvEscape(p.fullName),
+                              _csvEscape(p.phone),
+                              _csvEscape(p.qidNumber ?? ''),
+                              _csvEscape(p.vehicleType ?? ''),
+                              _csvEscape(p.vehiclePlate ?? ''),
+                              _csvEscape(p.approvalStatus.value),
+                            ].join(','));
+                          }
+                          _copyValue(
+                            context,
+                            buffer.toString(),
+                            isAr
+                                ? 'تم نسخ ملخص $selectedCount مزود بصيغة CSV'
+                                : 'Copied CSV summary for $selectedCount providers',
+                          );
+                        },
+                        icon: const Icon(Icons.copy_all_rounded, size: 15),
+                        label: Text(
+                          isAr ? 'نسخ الملخص' : 'Copy Summary',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : Wrap(
+                    key: const ValueKey<String>('providers_normal_toolbar'),
+                    spacing: 10,
+                    runSpacing: 10,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 280),
+                        child: TextField(
+                          controller: _providerSearchCtrl,
+                          onChanged: (_) => setState(() {}),
+                          style: TextStyle(color: t.textPrimary, fontSize: 13),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            prefixIcon: Icon(
+                              Icons.search_rounded,
+                              size: 18,
+                              color: t.textSecondary,
+                            ),
+                            hintText: isAr
+                                ? 'ابحث بالاسم أو الهوية / الإقامة أو اللوحة (أ ب ج 4829)'
+                                : 'Search name, Saudi ID / Iqama, phone, plate',
+                            hintStyle:
+                                TextStyle(color: t.textSecondary, fontSize: 12),
+                            filled: true,
+                            fillColor: t.surfaceAlt,
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide(color: t.border),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide:
+                                  BorderSide(color: t.accentPrimary, width: 1.5),
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide(color: t.border),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final st in [
+                            {'k': 'all', 'ar': 'الكل', 'en': 'All'},
+                            {
+                              'k': 'pending',
+                              'ar': 'قيد المراجعة',
+                              'en': 'Under Review'
+                            },
+                            {'k': 'approved', 'ar': 'معتمد', 'en': 'Approved'},
+                            {'k': 'rejected', 'ar': 'مرفوض', 'en': 'Rejected'},
+                            {
+                              'k': 'suspended',
+                              'ar': 'موقوف',
+                              'en': 'Suspended'
+                            },
+                          ])
+                            Builder(
+                              builder: (_) {
+                                final isPendingChip = st['k'] == 'pending';
+                                final isDisabled =
+                                    isPendingChip && pendingCount == 0;
+                                final isSelected =
+                                    !isDisabled && effectiveFilter == st['k'];
+                                final baseLabel =
+                                    isAr ? st['ar']! : st['en']!;
+                                final chipLabel =
+                                    isPendingChip && pendingCount > 0
+                                        ? '$baseLabel ($pendingCount)'
+                                        : baseLabel;
+                                final chip = ChoiceChip(
+                                  label: Text(chipLabel),
+                                  selected: isSelected,
+                                  selectedColor: t.isDark
+                                      ? AdminThemeTokens.warmGold
+                                      : AdminThemeTokens.deepNavy,
+                                  backgroundColor:
+                                      t.isDark ? t.surfaceAlt : Colors.white,
+                                  disabledColor: t.isDark
+                                      ? const Color(0xFF132438)
+                                      : const Color(0xFFF1F5F9),
+                                  checkmarkColor: t.isDark
+                                      ? AdminThemeTokens.deepNavy
+                                      : AdminThemeTokens.warmGold,
+                                  side: BorderSide(
+                                    color: isDisabled
+                                        ? t.border.withValues(alpha: 0.55)
+                                        : (isSelected
+                                            ? (t.isDark
+                                                ? AdminThemeTokens.warmGold
+                                                : AdminThemeTokens.deepNavy)
+                                            : t.border),
+                                  ),
+                                  labelStyle: TextStyle(
+                                    color: isDisabled
+                                        ? t.textSecondary
+                                            .withValues(alpha: 0.55)
+                                        : (isSelected
+                                            ? (t.isDark
+                                                ? AdminThemeTokens.deepNavy
+                                                : Colors.white)
+                                            : t.textPrimary),
+                                    fontWeight: isSelected
+                                        ? FontWeight.w800
+                                        : FontWeight.w600,
+                                    fontSize: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  onSelected: isDisabled
+                                      ? null
+                                      : (_) => setState(
+                                            () =>
+                                                _providerStatusFilter = st['k']!,
+                                          ),
+                                );
+                                if (isDisabled) {
+                                  return Tooltip(
+                                    message: isAr
+                                        ? 'لا توجد طلبات مزودين قيد المراجعة حالياً'
+                                        : 'No providers currently under review',
+                                    child: chip,
+                                  );
+                                }
+                                return chip;
+                              },
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
           ),
           const SizedBox(height: 12),
           AdminAdaptiveDataView<AdminWorksiteProviderRecord>(
             items: filtered,
-            minTableWidth: 800,
+            minTableWidth: 850,
             columns: [
+              DataColumn(
+                label: Checkbox(
+                  tristate: true,
+                  value: headerCheckState,
+                  onChanged: visibleIds.isEmpty
+                      ? null
+                      : (_) {
+                          setState(() {
+                            if (selectedVisibleCount == visibleIds.length) {
+                              _selectedProviderIds.removeAll(visibleIds);
+                            } else {
+                              _selectedProviderIds.addAll(visibleIds);
+                            }
+                          });
+                        },
+                ),
+              ),
               DataColumn(label: Text(isAr ? 'المزود' : 'Provider')),
-              DataColumn(label: Text(isAr ? 'الهوية / الإقامة' : 'Saudi ID / Iqama')),
-              DataColumn(label: Text(isAr ? 'المركبة والمناطق' : 'Vehicle & Areas')),
+              DataColumn(
+                  label: Text(isAr ? 'الهوية / الإقامة' : 'Saudi ID / Iqama')),
+              DataColumn(
+                  label: Text(isAr ? 'المركبة والمناطق' : 'Vehicle & Areas')),
               DataColumn(label: Text(isAr ? 'المستندات' : 'Docs')),
               DataColumn(label: Text(isAr ? 'الحالة' : 'Status')),
               DataColumn(label: Text(isAr ? 'إجراء' : 'Action')),
             ],
             buildRow: (rec) {
               final p = rec.profile;
+              final isSelected = _selectedProviderIds.contains(p.userId);
               final qidValid =
                   _saudiIdRegex.hasMatch((p.qidNumber ?? '').trim());
               final docCount = [
@@ -521,7 +1153,22 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
               ].where((u) => u != null && u.trim().isNotEmpty).length;
 
               return DataRow(
+                color: isSelected ? WidgetStateProperty.all(selectedBg) : null,
                 cells: [
+                  DataCell(
+                    Checkbox(
+                      value: isSelected,
+                      onChanged: (checked) {
+                        setState(() {
+                          if (checked == true) {
+                            _selectedProviderIds.add(p.userId);
+                          } else {
+                            _selectedProviderIds.remove(p.userId);
+                          }
+                        });
+                      },
+                    ),
+                  ),
                   DataCell(
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 150),
@@ -542,7 +1189,8 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                             p.phone,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: t.textSecondary, fontSize: 10.5),
+                            style:
+                                TextStyle(color: t.textSecondary, fontSize: 10.5),
                           ),
                         ],
                       ),
@@ -590,8 +1238,8 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                                 : p.serviceMunicipalities.join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style:
-                                TextStyle(color: t.textSecondary, fontSize: 10.5),
+                            style: TextStyle(
+                                color: t.textSecondary, fontSize: 10.5),
                           ),
                         ],
                       ),
@@ -647,20 +1295,39 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
             },
             buildMobileCard: (ctx, rec) {
               final p = rec.profile;
+              final isSelected = _selectedProviderIds.contains(p.userId);
               final qidValid =
                   _saudiIdRegex.hasMatch((p.qidNumber ?? '').trim());
               return Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: t.surfaceAlt,
+                  color: isSelected ? selectedBg : t.surfaceAlt,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: t.border),
+                  border: Border.all(
+                    color: isSelected ? _selectedBorderColor(t) : t.border,
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
+                        Checkbox(
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          value: isSelected,
+                          onChanged: (checked) {
+                            setState(() {
+                              if (checked == true) {
+                                _selectedProviderIds.add(p.userId);
+                              } else {
+                                _selectedProviderIds.remove(p.userId);
+                              }
+                            });
+                          },
+                        ),
+                        const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             p.fullName,
@@ -724,7 +1391,9 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                             _openProviderReviewModal(context, rec, isAr),
                         icon: const Icon(Icons.fact_check_rounded, size: 15),
                         label: Text(
-                          isAr ? 'مراجعة الهوية والمستندات' : 'Inspect Saudi ID & Decide',
+                          isAr
+                              ? 'مراجعة الهوية والمستندات'
+                              : 'Inspect Saudi ID & Decide',
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -748,19 +1417,31 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
     bool isAr,
     AdminThemeTokens t,
   ) {
+    final pendingReviewCount = admin.worksiteRequests
+        .where(
+          (r) =>
+              r.paymentSettlementStatus ==
+              PaymentSettlementStatus.transferProofSubmitted,
+        )
+        .length;
+    final effectiveFilter =
+        (_requestFilter == 'proof_pending' && pendingReviewCount == 0)
+            ? 'all'
+            : _requestFilter;
+
     final q = _requestSearchCtrl.text.trim().toLowerCase();
     final filtered = admin.worksiteRequests.where((r) {
-      if (_requestFilter == 'proof_pending' &&
+      if (effectiveFilter == 'proof_pending' &&
           r.paymentSettlementStatus !=
               PaymentSettlementStatus.transferProofSubmitted) {
         return false;
-      } else if (_requestFilter == 'disputed' &&
+      } else if (effectiveFilter == 'disputed' &&
           r.status != WorkRequestStatus.disputed) {
         return false;
-      } else if (_requestFilter == 'completed' &&
+      } else if (effectiveFilter == 'completed' &&
           r.status != WorkRequestStatus.completed) {
         return false;
-      } else if (_requestFilter == 'active' &&
+      } else if (effectiveFilter == 'active' &&
           WorkRequestStatusMachine.isTerminal(r.status)) {
         return false;
       }
@@ -772,109 +1453,295 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
           (r.paymentReference ?? '').toLowerCase().contains(q);
     }).toList();
 
+    final selectedRequests = admin.worksiteRequests
+        .where((r) => _selectedRequestIds.contains(r.id))
+        .toList();
+    final selectedCount = selectedRequests.length;
+    final eligibleTransferCount = selectedRequests
+        .where(
+          (r) =>
+              r.paymentSettlementStatus ==
+              PaymentSettlementStatus.transferProofSubmitted,
+        )
+        .length;
+    final visibleIds = filtered.map((r) => r.id).toList();
+    final selectedVisibleCount =
+        visibleIds.where(_selectedRequestIds.contains).length;
+    final bool? headerCheckState = visibleIds.isEmpty
+        ? false
+        : (selectedVisibleCount == 0
+            ? false
+            : (selectedVisibleCount == visibleIds.length ? true : null));
+    final selectedBg = _selectedRowBg(t);
+
     return AdminSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 280),
-                child: TextField(
-                  controller: _requestSearchCtrl,
-                  onChanged: (_) => setState(() {}),
-                  style: TextStyle(color: t.textPrimary, fontSize: 13),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      size: 18,
-                      color: t.textSecondary,
-                    ),
-                    hintText: isAr
-                        ? 'ابحث بالمعرف، العنوان، المنطقة، أو المرجع'
-                        : 'Search ID, title, region, or tx ref',
-                    hintStyle: TextStyle(color: t.textSecondary, fontSize: 12),
-                    filled: true,
-                    fillColor: t.surfaceAlt,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: t.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: t.accentPrimary, width: 1.5),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: t.border),
-                    ),
-                  ),
-                ),
-              ),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final f in [
-                    {'k': 'all', 'ar': 'الكل', 'en': 'All'},
-                    {'k': 'proof_pending', 'ar': 'تحقق تحويل', 'en': 'Proof Pending'},
-                    {'k': 'disputed', 'ar': 'متنازع عليه', 'en': 'Disputed'},
-                    {'k': 'active', 'ar': 'نشط', 'en': 'Active'},
-                    {'k': 'completed', 'ar': 'مكتمل', 'en': 'Completed'},
-                  ])
-                    Builder(
-                      builder: (_) {
-                        final isSelected = _requestFilter == f['k'];
-                        return ChoiceChip(
-                          label: Text(isAr ? f['ar']! : f['en']!),
-                          selected: isSelected,
-                          selectedColor: t.isDark
-                              ? AdminThemeTokens.warmGold
-                              : AdminThemeTokens.deepNavy,
-                          backgroundColor:
-                              t.isDark ? t.surfaceAlt : Colors.white,
-                          checkmarkColor: t.isDark
-                              ? AdminThemeTokens.deepNavy
-                              : AdminThemeTokens.warmGold,
-                          side: BorderSide(
-                            color: isSelected
-                                ? (t.isDark
-                                    ? AdminThemeTokens.warmGold
-                                    : AdminThemeTokens.deepNavy)
-                                : t.border,
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: selectedCount > 0
+                ? _buildSelectionToolbar(
+                    t: t,
+                    isAr: isAr,
+                    selectedCount: selectedCount,
+                    onClear: () => setState(() => _selectedRequestIds.clear()),
+                    actions: [
+                      Tooltip(
+                        message: eligibleTransferCount == 0
+                            ? (isAr
+                                ? 'لا توجد طلبات محددة تحتوي على إيصال تحويل بانتظار الاعتماد'
+                                : 'No selected orders have transfer proof pending verification')
+                            : (isAr
+                                ? 'اعتماد التحويل لـ $eligibleTransferCount طلب مؤهل'
+                                : 'Verify transfer for $eligibleTransferCount eligible orders'),
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.teal,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
-                          labelStyle: TextStyle(
-                            color: isSelected
-                                ? (t.isDark
-                                    ? AdminThemeTokens.deepNavy
-                                    : Colors.white)
-                                : t.textPrimary,
-                            fontWeight:
-                                isSelected ? FontWeight.w800 : FontWeight.w600,
-                            fontSize: 12,
+                          onPressed:
+                              (_bulkRunning || eligibleTransferCount == 0)
+                                  ? null
+                                  : () => _confirmBulkVerifyTransfers(
+                                        context: context,
+                                        admin: admin,
+                                        isAr: isAr,
+                                        selectedRequests: selectedRequests,
+                                      ),
+                          icon: const Icon(Icons.verified_rounded, size: 15),
+                          label: Text(
+                            eligibleTransferCount > 0
+                                ? (isAr
+                                    ? 'اعتماد التحويل للمحدد ($eligibleTransferCount)'
+                                    : 'Verify Transfers ($eligibleTransferCount)')
+                                : (isAr
+                                    ? 'اعتماد التحويل للمحدد'
+                                    : 'Verify Transfers'),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: t.textPrimary,
+                          side: BorderSide(color: t.border),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          onSelected: (_) =>
-                              setState(() => _requestFilter = f['k']!),
-                        );
-                      },
-                    ),
-                ],
-              ),
-            ],
+                        ),
+                        onPressed: () {
+                          final buffer = StringBuffer(
+                            'ID,Title,Municipality,Requester,Provider,Total,Status,PaymentStatus,Reference\n',
+                          );
+                          for (final req in selectedRequests) {
+                            buffer.writeln([
+                              _csvEscape(req.id),
+                              _csvEscape(req.title),
+                              _csvEscape(req.municipality),
+                              _csvEscape(req.requesterName),
+                              _csvEscape(req.assignedProviderName ?? ''),
+                              _csvEscape(
+                                  req.effectiveTotalMinor.format(isArabic: isAr)),
+                              _csvEscape(req.status.value),
+                              _csvEscape(req.paymentSettlementStatus.value),
+                              _csvEscape(req.paymentReference ?? ''),
+                            ].join(','));
+                          }
+                          _copyValue(
+                            context,
+                            buffer.toString(),
+                            isAr
+                                ? 'تم نسخ ملخص $selectedCount طلب بصيغة CSV'
+                                : 'Copied CSV summary for $selectedCount orders',
+                          );
+                        },
+                        icon: const Icon(Icons.copy_all_rounded, size: 15),
+                        label: Text(
+                          isAr ? 'نسخ الملخص' : 'Copy Summary',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : Wrap(
+                    key: const ValueKey<String>('requests_normal_toolbar'),
+                    spacing: 10,
+                    runSpacing: 10,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 280),
+                        child: TextField(
+                          controller: _requestSearchCtrl,
+                          onChanged: (_) => setState(() {}),
+                          style: TextStyle(color: t.textPrimary, fontSize: 13),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            prefixIcon: Icon(
+                              Icons.search_rounded,
+                              size: 18,
+                              color: t.textSecondary,
+                            ),
+                            hintText: isAr
+                                ? 'ابحث بالمعرف، العنوان، المنطقة، أو المرجع'
+                                : 'Search ID, title, region, or tx ref',
+                            hintStyle:
+                                TextStyle(color: t.textSecondary, fontSize: 12),
+                            filled: true,
+                            fillColor: t.surfaceAlt,
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide(color: t.border),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide:
+                                  BorderSide(color: t.accentPrimary, width: 1.5),
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide(color: t.border),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final f in [
+                            {'k': 'all', 'ar': 'الكل', 'en': 'All'},
+                            {
+                              'k': 'proof_pending',
+                              'ar': 'قيد المراجعة',
+                              'en': 'Under Review'
+                            },
+                            {
+                              'k': 'disputed',
+                              'ar': 'متنازع عليه',
+                              'en': 'Disputed'
+                            },
+                            {'k': 'active', 'ar': 'نشط', 'en': 'Active'},
+                            {'k': 'completed', 'ar': 'مكتمل', 'en': 'Completed'},
+                          ])
+                            Builder(
+                              builder: (_) {
+                                final isUnderReviewChip =
+                                    f['k'] == 'proof_pending';
+                                final isDisabled = isUnderReviewChip &&
+                                    pendingReviewCount == 0;
+                                final isSelected =
+                                    !isDisabled && effectiveFilter == f['k'];
+                                final baseLabel = isAr ? f['ar']! : f['en']!;
+                                final chipLabel = isUnderReviewChip &&
+                                        pendingReviewCount > 0
+                                    ? '$baseLabel ($pendingReviewCount)'
+                                    : baseLabel;
+                                final chip = ChoiceChip(
+                                  label: Text(chipLabel),
+                                  selected: isSelected,
+                                  selectedColor: t.isDark
+                                      ? AdminThemeTokens.warmGold
+                                      : AdminThemeTokens.deepNavy,
+                                  backgroundColor:
+                                      t.isDark ? t.surfaceAlt : Colors.white,
+                                  disabledColor: t.isDark
+                                      ? const Color(0xFF132438)
+                                      : const Color(0xFFF1F5F9),
+                                  checkmarkColor: t.isDark
+                                      ? AdminThemeTokens.deepNavy
+                                      : AdminThemeTokens.warmGold,
+                                  side: BorderSide(
+                                    color: isDisabled
+                                        ? t.border.withValues(alpha: 0.55)
+                                        : (isSelected
+                                            ? (t.isDark
+                                                ? AdminThemeTokens.warmGold
+                                                : AdminThemeTokens.deepNavy)
+                                            : t.border),
+                                  ),
+                                  labelStyle: TextStyle(
+                                    color: isDisabled
+                                        ? t.textSecondary
+                                            .withValues(alpha: 0.55)
+                                        : (isSelected
+                                            ? (t.isDark
+                                                ? AdminThemeTokens.deepNavy
+                                                : Colors.white)
+                                            : t.textPrimary),
+                                    fontWeight: isSelected
+                                        ? FontWeight.w800
+                                        : FontWeight.w600,
+                                    fontSize: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  onSelected: isDisabled
+                                      ? null
+                                      : (_) => setState(
+                                            () => _requestFilter = f['k']!,
+                                          ),
+                                );
+                                if (isDisabled) {
+                                  return Tooltip(
+                                    message: isAr
+                                        ? 'لا توجد تحويلات أو طلبات قيد المراجعة حالياً'
+                                        : 'No transfers or orders currently under review',
+                                    child: chip,
+                                  );
+                                }
+                                return chip;
+                              },
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
           ),
           const SizedBox(height: 12),
           AdminAdaptiveDataView<WorkRequest>(
             items: filtered,
-            minTableWidth: 820,
+            minTableWidth: 870,
             columns: [
+              DataColumn(
+                label: Checkbox(
+                  tristate: true,
+                  value: headerCheckState,
+                  onChanged: visibleIds.isEmpty
+                      ? null
+                      : (_) {
+                          setState(() {
+                            if (selectedVisibleCount == visibleIds.length) {
+                              _selectedRequestIds.removeAll(visibleIds);
+                            } else {
+                              _selectedRequestIds.addAll(visibleIds);
+                            }
+                          });
+                        },
+                ),
+              ),
               DataColumn(label: Text(isAr ? 'الطلب والموقع' : 'Request & Site')),
               DataColumn(label: Text(isAr ? 'الأطراف' : 'Parties')),
               DataColumn(label: Text(isAr ? 'الإجمالي' : 'Total')),
@@ -883,10 +1750,26 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
               DataColumn(label: Text(isAr ? 'إدارة' : 'Action')),
             ],
             buildRow: (req) {
+              final isSelected = _selectedRequestIds.contains(req.id);
               final stColor = _requestStatusColor(req.status);
               final payColor = _paymentStatusColor(req.paymentSettlementStatus);
               return DataRow(
+                color: isSelected ? WidgetStateProperty.all(selectedBg) : null,
                 cells: [
+                  DataCell(
+                    Checkbox(
+                      value: isSelected,
+                      onChanged: (checked) {
+                        setState(() {
+                          if (checked == true) {
+                            _selectedRequestIds.add(req.id);
+                          } else {
+                            _selectedRequestIds.remove(req.id);
+                          }
+                        });
+                      },
+                    ),
+                  ),
                   DataCell(
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 180),
@@ -907,8 +1790,8 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                             req.municipality,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style:
-                                TextStyle(color: t.textSecondary, fontSize: 10.5),
+                            style: TextStyle(
+                                color: t.textSecondary, fontSize: 10.5),
                           ),
                         ],
                       ),
@@ -1014,17 +1897,18 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
               );
             },
             buildMobileCard: (ctx, req) {
+              final isSelected = _selectedRequestIds.contains(req.id);
               final stColor = _requestStatusColor(req.status);
               final payColor = _paymentStatusColor(req.paymentSettlementStatus);
               return Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: t.surfaceAlt,
+                  color: isSelected ? selectedBg : t.surfaceAlt,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: req.status == WorkRequestStatus.disputed
                         ? AppColors.coral
-                        : t.border,
+                        : (isSelected ? _selectedBorderColor(t) : t.border),
                   ),
                 ),
                 child: Column(
@@ -1032,6 +1916,22 @@ class _AdminWorksiteOpsScreenState extends State<AdminWorksiteOpsScreen> {
                   children: [
                     Row(
                       children: [
+                        Checkbox(
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          value: isSelected,
+                          onChanged: (checked) {
+                            setState(() {
+                              if (checked == true) {
+                                _selectedRequestIds.add(req.id);
+                              } else {
+                                _selectedRequestIds.remove(req.id);
+                              }
+                            });
+                          },
+                        ),
+                        const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             req.id,

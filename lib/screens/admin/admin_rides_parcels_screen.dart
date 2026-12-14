@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
@@ -39,6 +40,27 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
   String _selectedStatus = 'all';
   final TextEditingController _searchCtrl = TextEditingController();
   String _searchQuery = '';
+  final Set<String> _selectedIds = <String>{};
+  bool _bulkRunning = false;
+
+  Color _selectedRowBg(AdminThemeTokens t) =>
+      t.isDark ? const Color(0xFF1B3048) : const Color(0xFFF1F5F9);
+
+  Color _selectedBorderColor(AdminThemeTokens t) =>
+      t.isDark ? const Color(0xFF334E6E) : const Color(0xFFCBD5E1);
+
+  String _csvEscape(String value) {
+    final clean = value.replaceAll('\r', ' ').replaceAll('\n', ' ').trim();
+    if (clean.contains(',') || clean.contains('"')) {
+      return '"${clean.replaceAll('"', '""')}"';
+    }
+    return clean;
+  }
+
+  void _copySummary(BuildContext context, String csv, String message) {
+    Clipboard.setData(ClipboardData(text: csv));
+    _showSnack(context, message);
+  }
 
   @override
   void dispose() {
@@ -159,8 +181,8 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                 fontSize: 15,
               ),
             ),
-            content: SizedBox(
-              width: 440,
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -429,8 +451,8 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
               : 'Add Mashwar Business B2B Account',
           style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
         ),
-        content: SizedBox(
-          width: 440,
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -652,119 +674,141 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 320),
-                      child: TextField(
-                        controller: _searchCtrl,
-                        onChanged: (v) =>
-                            setState(() => _searchQuery = v.trim()),
-                        style: TextStyle(color: t.textPrimary, fontSize: 13),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          prefixIcon: Icon(
-                            Icons.search_rounded,
-                            size: 18,
-                            color: t.accentPrimary,
-                          ),
-                          hintText: isAr
-                              ? 'ابحث بالمعرف، المسار، السائق، أو الشركة...'
-                              : 'Search ID, route, driver, passenger, or company...',
-                          hintStyle:
-                              TextStyle(color: t.textSecondary, fontSize: 12),
-                          filled: true,
-                          fillColor: t.surfaceAlt,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: t.border),
-                          ),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: _effectiveSelectedCount(admin) > 0
+                      ? _buildContextualSelectionBar(context, admin, isAr, t)
+                      : Wrap(
+                          key: const ValueKey<String>('rides_normal_toolbar'),
+                          spacing: 10,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 320),
+                              child: TextField(
+                                controller: _searchCtrl,
+                                onChanged: (v) =>
+                                    setState(() => _searchQuery = v.trim()),
+                                style:
+                                    TextStyle(color: t.textPrimary, fontSize: 13),
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  prefixIcon: Icon(
+                                    Icons.search_rounded,
+                                    size: 18,
+                                    color: t.accentPrimary,
+                                  ),
+                                  hintText: isAr
+                                      ? 'ابحث بالمعرف، المسار، السائق، أو الشركة...'
+                                      : 'Search ID, route, driver, passenger, or company...',
+                                  hintStyle: TextStyle(
+                                      color: t.textSecondary, fontSize: 12),
+                                  filled: true,
+                                  fillColor: t.surfaceAlt,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: BorderSide(color: t.border),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                if (_selectedSubTab < 3)
+                                  _dropdownFilter(
+                                    label: isAr ? 'المنطقة' : 'Region',
+                                    value: _selectedGov,
+                                    items: const [
+                                      ('all', 'الكل', 'All'),
+                                      ('الرياض', 'الرياض', 'Riyadh'),
+                                      ('جدة', 'جدة', 'Jeddah'),
+                                      ('الدمام', 'الدمام', 'Dammam'),
+                                      ('الخبر', 'الخبر', 'Al Khobar'),
+                                      ('مكة المكرمة', 'مكة المكرمة', 'Makkah'),
+                                      (
+                                        'المدينة المنورة',
+                                        'المدينة المنورة',
+                                        'Madinah'
+                                      ),
+                                      ('الجبيل', 'الجبيل', 'Jubail'),
+                                      ('القصيم', 'القصيم', 'Qassim'),
+                                      ('الطائف', 'الطائف', 'Taif'),
+                                      ('أبها', 'أبها', 'Abha'),
+                                      (
+                                        'نيوم / تبوك',
+                                        'نيوم / تبوك',
+                                        'NEOM / Tabuk'
+                                      ),
+                                    ],
+                                    isAr: isAr,
+                                    t: t,
+                                    onChanged: (v) =>
+                                        setState(() => _selectedGov = v),
+                                  ),
+                                if (_selectedSubTab == 0)
+                                  _dropdownFilter(
+                                    label: isAr ? 'الحالة' : 'Status',
+                                    value: _selectedStatus,
+                                    items: const [
+                                      ('all', 'الكل', 'All'),
+                                      ('منشورة', 'منشورة', 'Published'),
+                                      (
+                                        'مكتملة الحجز',
+                                        'مكتملة الحجز',
+                                        'Fully Booked'
+                                      ),
+                                      ('ملغاة', 'ملغاة', 'Cancelled'),
+                                      ('جارية', 'جارية', 'In Progress'),
+                                    ],
+                                    isAr: isAr,
+                                    t: t,
+                                    onChanged: (v) =>
+                                        setState(() => _selectedStatus = v),
+                                  ),
+                                if (_selectedSubTab == 1)
+                                  _dropdownFilter(
+                                    label: isAr ? 'الحالة' : 'Status',
+                                    value: _selectedStatus,
+                                    items: const [
+                                      ('all', 'الكل', 'All'),
+                                      ('مؤكد', 'مؤكد', 'Confirmed'),
+                                      ('قيد الانتظار', 'قيد الانتظار', 'Pending'),
+                                      ('مكتمل', 'مكتمل', 'Completed'),
+                                      ('ملغى', 'ملغى', 'Cancelled'),
+                                    ],
+                                    isAr: isAr,
+                                    t: t,
+                                    onChanged: (v) =>
+                                        setState(() => _selectedStatus = v),
+                                  ),
+                                if (_selectedSubTab == 2)
+                                  _dropdownFilter(
+                                    label: isAr ? 'الحالة' : 'Status',
+                                    value: _selectedStatus,
+                                    items: const [
+                                      ('all', 'الكل', 'All'),
+                                      ('قيد الانتظار', 'قيد الانتظار', 'Pending'),
+                                      ('في الطريق', 'في الطريق', 'In Transit'),
+                                      ('تم التسليم', 'تم التسليم', 'Delivered'),
+                                      ('متنازع عليه', 'متنازع عليه', 'Disputed'),
+                                      ('ملغى', 'ملغى', 'Cancelled'),
+                                    ],
+                                    isAr: isAr,
+                                    t: t,
+                                    onChanged: (v) =>
+                                        setState(() => _selectedStatus = v),
+                                  ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ),
-                    ),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (_selectedSubTab < 3)
-                          _dropdownFilter(
-                            label: isAr ? 'المنطقة' : 'Region',
-                            value: _selectedGov,
-                            items: const [
-                              ('all', 'الكل', 'All'),
-                              ('الرياض', 'الرياض', 'Riyadh'),
-                              ('جدة', 'جدة', 'Jeddah'),
-                              ('الدمام', 'الدمام', 'Dammam'),
-                              ('الخبر', 'الخبر', 'Al Khobar'),
-                              ('مكة المكرمة', 'مكة المكرمة', 'Makkah'),
-                              ('المدينة المنورة', 'المدينة المنورة', 'Madinah'),
-                              ('الجبيل', 'الجبيل', 'Jubail'),
-                              ('القصيم', 'القصيم', 'Qassim'),
-                              ('الطائف', 'الطائف', 'Taif'),
-                              ('أبها', 'أبها', 'Abha'),
-                              ('نيوم / تبوك', 'نيوم / تبوك', 'NEOM / Tabuk'),
-                            ],
-                            isAr: isAr,
-                            t: t,
-                            onChanged: (v) => setState(() => _selectedGov = v),
-                          ),
-                        if (_selectedSubTab == 0)
-                          _dropdownFilter(
-                            label: isAr ? 'الحالة' : 'Status',
-                            value: _selectedStatus,
-                            items: const [
-                              ('all', 'الكل', 'All'),
-                              ('منشورة', 'منشورة', 'Published'),
-                              ('مكتملة الحجز', 'مكتملة الحجز', 'Fully Booked'),
-                              ('ملغاة', 'ملغاة', 'Cancelled'),
-                              ('جارية', 'جارية', 'In Progress'),
-                            ],
-                            isAr: isAr,
-                            t: t,
-                            onChanged: (v) =>
-                                setState(() => _selectedStatus = v),
-                          ),
-                        if (_selectedSubTab == 1)
-                          _dropdownFilter(
-                            label: isAr ? 'الحالة' : 'Status',
-                            value: _selectedStatus,
-                            items: const [
-                              ('all', 'الكل', 'All'),
-                              ('مؤكد', 'مؤكد', 'Confirmed'),
-                              ('قيد الانتظار', 'قيد الانتظار', 'Pending'),
-                              ('مكتمل', 'مكتمل', 'Completed'),
-                              ('ملغى', 'ملغى', 'Cancelled'),
-                            ],
-                            isAr: isAr,
-                            t: t,
-                            onChanged: (v) =>
-                                setState(() => _selectedStatus = v),
-                          ),
-                        if (_selectedSubTab == 2)
-                          _dropdownFilter(
-                            label: isAr ? 'الحالة' : 'Status',
-                            value: _selectedStatus,
-                            items: const [
-                              ('all', 'الكل', 'All'),
-                              ('قيد الانتظار', 'قيد الانتظار', 'Pending'),
-                              ('في الطريق', 'في الطريق', 'In Transit'),
-                              ('تم التسليم', 'تم التسليم', 'Delivered'),
-                              ('متنازع عليه', 'متنازع عليه', 'Disputed'),
-                              ('ملغى', 'ملغى', 'Cancelled'),
-                            ],
-                            isAr: isAr,
-                            t: t,
-                            onChanged: (v) =>
-                                setState(() => _selectedStatus = v),
-                          ),
-                      ],
-                    ),
-                  ],
                 ),
               ],
             ),
@@ -793,6 +837,704 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
     );
   }
 
+  int _effectiveSelectedCount(AdminProvider admin) {
+    switch (_selectedSubTab) {
+      case 0:
+        return admin.rides.where((r) => _selectedIds.contains(r.id)).length;
+      case 1:
+        return admin.bookings.where((b) => _selectedIds.contains(b.id)).length;
+      case 2:
+        return admin.parcels.where((p) => _selectedIds.contains(p.id)).length;
+      case 3:
+        return admin.boardAds.where((a) => _selectedIds.contains(a.id)).length;
+      case 4:
+        return admin.b2bAccounts
+            .where((b) => _selectedIds.contains(b.id))
+            .length;
+      default:
+        return 0;
+    }
+  }
+
+  DataColumn _selectAllColumn(List<String> visibleIds) {
+    final selectedVisible = visibleIds.where(_selectedIds.contains).length;
+    final bool? value = visibleIds.isEmpty
+        ? false
+        : (selectedVisible == 0
+            ? false
+            : (selectedVisible == visibleIds.length ? true : null));
+    return DataColumn(
+      label: Checkbox(
+        tristate: true,
+        value: value,
+        onChanged: visibleIds.isEmpty
+            ? null
+            : (_) {
+                setState(() {
+                  if (selectedVisible == visibleIds.length) {
+                    _selectedIds.removeAll(visibleIds);
+                  } else {
+                    _selectedIds.addAll(visibleIds);
+                  }
+                });
+              },
+      ),
+    );
+  }
+
+  DataCell _rowCheckboxCell(String id) {
+    final isSelected = _selectedIds.contains(id);
+    return DataCell(
+      Checkbox(
+        value: isSelected,
+        onChanged: (checked) {
+          setState(() {
+            if (checked == true) {
+              _selectedIds.add(id);
+            } else {
+              _selectedIds.remove(id);
+            }
+          });
+        },
+      ),
+    );
+  }
+
+  Future<void> _confirmBulkAction({
+    required BuildContext context,
+    required bool isAr,
+    required String title,
+    required String subtitle,
+    required String confirmLabel,
+    required Color confirmColor,
+    required Future<int> Function(String reason) runner,
+    required String Function(int count) successMessageBuilder,
+  }) async {
+    final reasonCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        final dt = AdminThemeTokens.of(ctx);
+        return AlertDialog(
+          backgroundColor: dt.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            title,
+            style: TextStyle(
+              color: dt.textPrimary,
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+            ),
+          ),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  subtitle,
+                  style: TextStyle(color: dt.textSecondary, fontSize: 12.5),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: reasonCtrl,
+                  maxLines: 2,
+                  decoration: InputDecoration(
+                    labelText: isAr
+                        ? 'سبب الإجراء الجماعي (يُسجّل في سجل التدقيق)'
+                        : 'Bulk action reason (recorded in audit log)',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(isAr ? 'إلغاء' : 'Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: confirmColor,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(confirmLabel),
+            ),
+          ],
+        );
+      },
+    );
+
+    final reason = reasonCtrl.text.trim().isEmpty
+        ? (isAr ? 'إجراء جماعي من لوحة الإدارة' : 'Bulk admin moderation')
+        : reasonCtrl.text.trim();
+    WidgetsBinding.instance.addPostFrameCallback((_) => reasonCtrl.dispose());
+
+    if (confirmed != true || !context.mounted) return;
+    setState(() => _bulkRunning = true);
+    final affected = await runner(reason);
+    if (!mounted) return;
+    setState(() {
+      _bulkRunning = false;
+      _selectedIds.clear();
+    });
+    _showSnack(this.context, successMessageBuilder(affected));
+  }
+
+  Widget _buildContextualSelectionBar(
+    BuildContext context,
+    AdminProvider admin,
+    bool isAr,
+    AdminThemeTokens t,
+  ) {
+    final count = _effectiveSelectedCount(admin);
+    final actions = <Widget>[];
+
+    if (_selectedSubTab == 0) {
+      final selectedRides =
+          admin.rides.where((r) => _selectedIds.contains(r.id)).toList();
+      actions.addAll([
+        ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.coral,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: _bulkRunning
+              ? null
+              : () => _confirmBulkAction(
+                    context: context,
+                    isAr: isAr,
+                    title: isAr
+                        ? 'تأكيد حذف ${selectedRides.length} رحلة'
+                        : 'Confirm Delete ${selectedRides.length} Rides',
+                    subtitle: isAr
+                        ? 'سيتم حذف الرحلات المحددة نهائياً من قاعدة البيانات.'
+                        : 'Selected rides will be permanently deleted.',
+                    confirmLabel: isAr ? 'حذف المحدد' : 'Delete Selected',
+                    confirmColor: AppColors.coral,
+                    runner: (reason) async {
+                      int okCount = 0;
+                      for (final r in selectedRides) {
+                        if (await admin.deleteRide(r.id, reason: reason)) {
+                          okCount++;
+                        }
+                      }
+                      return okCount;
+                    },
+                    successMessageBuilder: (n) => isAr
+                        ? 'تم حذف $n رحلة بنجاح'
+                        : 'Deleted $n rides successfully',
+                  ),
+          icon: const Icon(Icons.delete_outline_rounded, size: 15),
+          label: Text(
+            isAr ? 'حذف المحدد' : 'Delete Selected',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: t.textPrimary,
+            side: BorderSide(color: t.border),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: () {
+            final buf = StringBuffer('ID,Driver,Route,Time,Seats,Status\n');
+            for (final r in selectedRides) {
+              buf.writeln([
+                _csvEscape(r.id),
+                _csvEscape(r.driver),
+                _csvEscape(r.route),
+                _csvEscape(r.time),
+                _csvEscape(r.seats),
+                _csvEscape(_localizeOrderStatus(r.status, isAr)),
+              ].join(','));
+            }
+            _copySummary(
+              context,
+              buf.toString(),
+              isAr
+                  ? 'تم نسخ ملخص ${selectedRides.length} رحلة'
+                  : 'Copied summary for ${selectedRides.length} rides',
+            );
+          },
+          icon: const Icon(Icons.copy_all_rounded, size: 15),
+          label: Text(
+            isAr ? 'نسخ الملخص' : 'Copy Summary',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ]);
+    } else if (_selectedSubTab == 1) {
+      final selectedBookings =
+          admin.bookings.where((b) => _selectedIds.contains(b.id)).toList();
+      final cancellable = selectedBookings
+          .where(
+            (b) =>
+                b.status != 'ملغى' &&
+                b.status != 'ملغاة' &&
+                b.status.toLowerCase() != 'cancelled',
+          )
+          .toList();
+      actions.addAll([
+        ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.coral,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: (_bulkRunning || cancellable.isEmpty)
+              ? null
+              : () => _confirmBulkAction(
+                    context: context,
+                    isAr: isAr,
+                    title: isAr
+                        ? 'تأكيد إلغاء ${cancellable.length} حجز'
+                        : 'Confirm Cancel ${cancellable.length} Bookings',
+                    subtitle: isAr
+                        ? 'سيتم إلغاء الحجوزات النشطة المحددة وإشعار الأطراف.'
+                        : 'Selected active bookings will be cancelled and parties notified.',
+                    confirmLabel: isAr ? 'إلغاء المحدد' : 'Cancel Selected',
+                    confirmColor: AppColors.coral,
+                    runner: (reason) async {
+                      int okCount = 0;
+                      for (final b in cancellable) {
+                        if (await admin.cancelBooking(b.id, reason: reason)) {
+                          okCount++;
+                        }
+                      }
+                      return okCount;
+                    },
+                    successMessageBuilder: (n) => isAr
+                        ? 'تم إلغاء $n حجز بنجاح'
+                        : 'Cancelled $n bookings successfully',
+                  ),
+          icon: const Icon(Icons.cancel_outlined, size: 15),
+          label: Text(
+            isAr
+                ? 'إلغاء المحدد (${cancellable.length})'
+                : 'Cancel Selected (${cancellable.length})',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: t.textPrimary,
+            side: BorderSide(color: t.border),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: () {
+            final buf =
+                StringBuffer('ID,Passenger,Driver,Route,Fare,Status\n');
+            for (final b in selectedBookings) {
+              buf.writeln([
+                _csvEscape(b.id),
+                _csvEscape(b.passenger),
+                _csvEscape(b.driver),
+                _csvEscape(b.route),
+                b.fare.toStringAsFixed(0),
+                _csvEscape(_localizeOrderStatus(b.status, isAr)),
+              ].join(','));
+            }
+            _copySummary(
+              context,
+              buf.toString(),
+              isAr
+                  ? 'تم نسخ ملخص ${selectedBookings.length} حجز'
+                  : 'Copied summary for ${selectedBookings.length} bookings',
+            );
+          },
+          icon: const Icon(Icons.copy_all_rounded, size: 15),
+          label: Text(
+            isAr ? 'نسخ الملخص' : 'Copy Summary',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ]);
+    } else if (_selectedSubTab == 2) {
+      final selectedParcels =
+          admin.parcels.where((p) => _selectedIds.contains(p.id)).toList();
+      actions.addAll([
+        ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.coral,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: _bulkRunning
+              ? null
+              : () => _confirmBulkAction(
+                    context: context,
+                    isAr: isAr,
+                    title: isAr
+                        ? 'تأكيد حذف ${selectedParcels.length} طرد'
+                        : 'Confirm Delete ${selectedParcels.length} Parcels',
+                    subtitle: isAr
+                        ? 'سيتم حذف الطرود المحددة نهائياً من قاعدة البيانات.'
+                        : 'Selected parcels will be permanently deleted.',
+                    confirmLabel: isAr ? 'حذف المحدد' : 'Delete Selected',
+                    confirmColor: AppColors.coral,
+                    runner: (reason) async {
+                      int okCount = 0;
+                      for (final p in selectedParcels) {
+                        if (await admin.deleteParcel(p.id, reason: reason)) {
+                          okCount++;
+                        }
+                      }
+                      return okCount;
+                    },
+                    successMessageBuilder: (n) => isAr
+                        ? 'تم حذف $n طرد بنجاح'
+                        : 'Deleted $n parcels successfully',
+                  ),
+          icon: const Icon(Icons.delete_outline_rounded, size: 15),
+          label: Text(
+            isAr ? 'حذف المحدد' : 'Delete Selected',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: t.textPrimary,
+            side: BorderSide(color: t.border),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: () {
+            final buf =
+                StringBuffer('ID,Sender,Receiver,Route,Fee,OTP,Status\n');
+            for (final p in selectedParcels) {
+              buf.writeln([
+                _csvEscape(p.id),
+                _csvEscape(p.sender),
+                _csvEscape(p.receiver),
+                _csvEscape(p.route),
+                p.fee.toStringAsFixed(0),
+                _csvEscape(p.pin),
+                _csvEscape(_localizeOrderStatus(p.status, isAr)),
+              ].join(','));
+            }
+            _copySummary(
+              context,
+              buf.toString(),
+              isAr
+                  ? 'تم نسخ ملخص ${selectedParcels.length} طرد'
+                  : 'Copied summary for ${selectedParcels.length} parcels',
+            );
+          },
+          icon: const Icon(Icons.copy_all_rounded, size: 15),
+          label: Text(
+            isAr ? 'نسخ الملخص' : 'Copy Summary',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ]);
+    } else if (_selectedSubTab == 3) {
+      final selectedAds =
+          admin.boardAds.where((a) => _selectedIds.contains(a.id)).toList();
+      final cancellableAds = selectedAds
+          .where((a) => a.status != BoardAdStatus.cancelled)
+          .toList();
+      actions.addAll([
+        if (cancellableAds.isNotEmpty)
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.warning,
+              side: const BorderSide(color: AppColors.warning),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: _bulkRunning
+                ? null
+                : () => _confirmBulkAction(
+                      context: context,
+                      isAr: isAr,
+                      title: isAr
+                          ? 'تأكيد إلغاء ${cancellableAds.length} إعلان'
+                          : 'Confirm Cancel ${cancellableAds.length} Ads',
+                      subtitle: isAr
+                          ? 'سيتم إلغاء الإعلانات المحددة وإشعار الناشرين.'
+                          : 'Selected board ads will be cancelled and authors notified.',
+                      confirmLabel: isAr ? 'إلغاء المحدد' : 'Cancel Selected',
+                      confirmColor: AppColors.warning,
+                      runner: (reason) async {
+                        int okCount = 0;
+                        for (final a in cancellableAds) {
+                          if (await admin.cancelBoardAd(a.id, reason: reason)) {
+                            okCount++;
+                          }
+                        }
+                        return okCount;
+                      },
+                      successMessageBuilder: (n) => isAr
+                          ? 'تم إلغاء $n إعلان بنجاح'
+                          : 'Cancelled $n board ads',
+                    ),
+            icon: const Icon(Icons.cancel_outlined, size: 15),
+            label: Text(
+              isAr ? 'إلغاء المحدد' : 'Cancel Selected',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.coral,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: _bulkRunning
+              ? null
+              : () => _confirmBulkAction(
+                    context: context,
+                    isAr: isAr,
+                    title: isAr
+                        ? 'تأكيد حذف ${selectedAds.length} إعلان'
+                        : 'Confirm Delete ${selectedAds.length} Ads',
+                    subtitle: isAr
+                        ? 'سيتم حذف إعلانات اللوحة المحددة نهائياً.'
+                        : 'Selected board ads will be permanently deleted.',
+                    confirmLabel: isAr ? 'حذف المحدد' : 'Delete Selected',
+                    confirmColor: AppColors.coral,
+                    runner: (reason) async {
+                      int okCount = 0;
+                      for (final a in selectedAds) {
+                        if (await admin.deleteBoardAd(a.id, reason: reason)) {
+                          okCount++;
+                        }
+                      }
+                      return okCount;
+                    },
+                    successMessageBuilder: (n) => isAr
+                        ? 'تم حذف $n إعلان نهائياً'
+                        : 'Deleted $n board ads',
+                  ),
+          icon: const Icon(Icons.delete_outline_rounded, size: 15),
+          label: Text(
+            isAr ? 'حذف المحدد' : 'Delete Selected',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: t.textPrimary,
+            side: BorderSide(color: t.border),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: () {
+            final buf = StringBuffer('ID,Service,Author,Route,Fee,Status\n');
+            for (final a in selectedAds) {
+              buf.writeln([
+                _csvEscape(a.id),
+                _csvEscape(a.typeTitle(isAr)),
+                _csvEscape(a.authorName),
+                _csvEscape(a.route),
+                '${a.priceOrBudget}',
+                _csvEscape(_localizeBoardStatus(a.status, isAr)),
+              ].join(','));
+            }
+            _copySummary(
+              context,
+              buf.toString(),
+              isAr
+                  ? 'تم نسخ ملخص ${selectedAds.length} إعلان'
+                  : 'Copied summary for ${selectedAds.length} board ads',
+            );
+          },
+          icon: const Icon(Icons.copy_all_rounded, size: 15),
+          label: Text(
+            isAr ? 'نسخ الملخص' : 'Copy Summary',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ]);
+    } else if (_selectedSubTab == 4) {
+      final selectedB2B =
+          admin.b2bAccounts.where((b) => _selectedIds.contains(b.id)).toList();
+      actions.addAll([
+        ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: t.isDark
+                ? AdminThemeTokens.warmGold
+                : AdminThemeTokens.deepNavy,
+            foregroundColor:
+                t.isDark ? AdminThemeTokens.deepNavy : Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: _bulkRunning
+              ? null
+              : () => _confirmBulkAction(
+                    context: context,
+                    isAr: isAr,
+                    title: isAr
+                        ? 'تبديل حالة ${selectedB2B.length} حساب أعمال'
+                        : 'Toggle Status for ${selectedB2B.length} B2B Accounts',
+                    subtitle: isAr
+                        ? 'سيتم تبديل حالة التفعيل/التعليق للحسابات المحددة.'
+                        : 'Active/suspended status will be toggled for selected accounts.',
+                    confirmLabel: isAr ? 'تأكيد التبديل' : 'Toggle Selected',
+                    confirmColor: AdminThemeTokens.deepNavy,
+                    runner: (_) async {
+                      for (final b in selectedB2B) {
+                        admin.toggleB2BAccountStatus(b.id);
+                      }
+                      return selectedB2B.length;
+                    },
+                    successMessageBuilder: (n) => isAr
+                        ? 'تم تحديث حالة $n حساب أعمال'
+                        : 'Updated status for $n B2B accounts',
+                  ),
+          icon: const Icon(Icons.sync_alt_rounded, size: 15),
+          label: Text(
+            isAr ? 'تبديل الحالة للمحدد' : 'Toggle Status',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: t.textPrimary,
+            side: BorderSide(color: t.border),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: () {
+            final buf = StringBuffer(
+              'ID,Company,Sector,Corridor,MonthlyRuns,CreditCap,Status\n',
+            );
+            for (final b in selectedB2B) {
+              buf.writeln([
+                _csvEscape(b.id),
+                _csvEscape(isAr ? b.companyAr : b.companyEn),
+                _csvEscape(isAr ? b.sectorAr : b.sectorEn),
+                _csvEscape(isAr ? b.municipalityAr : b.municipalityEn),
+                '${b.monthlyRuns}',
+                '${b.creditLimitQar}',
+                _csvEscape(_localizeOrderStatus(b.status, isAr)),
+              ].join(','));
+            }
+            _copySummary(
+              context,
+              buf.toString(),
+              isAr
+                  ? 'تم نسخ ملخص ${selectedB2B.length} شركة B2B'
+                  : 'Copied summary for ${selectedB2B.length} B2B accounts',
+            );
+          },
+          icon: const Icon(Icons.copy_all_rounded, size: 15),
+          label: Text(
+            isAr ? 'نسخ الملخص' : 'Copy Summary',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ]);
+    }
+
+    return Container(
+      key: const ValueKey<String>('rides_selection_toolbar'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: _selectedRowBg(t),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _selectedBorderColor(t)),
+      ),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: t.isDark
+                      ? AdminThemeTokens.warmGold
+                      : AdminThemeTokens.deepNavy,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.check_box_rounded,
+                      size: 14,
+                      color:
+                          t.isDark ? AdminThemeTokens.deepNavy : Colors.white,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      isAr ? 'تم تحديد $count عنصر' : '$count selected',
+                      style: TextStyle(
+                        color:
+                            t.isDark ? AdminThemeTokens.deepNavy : Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: t.textSecondary,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                ),
+                onPressed: _bulkRunning
+                    ? null
+                    : () => setState(() => _selectedIds.clear()),
+                icon: const Icon(Icons.close_rounded, size: 15),
+                label: Text(
+                  isAr ? 'إلغاء التحديد' : 'Clear Selection',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: actions,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildRidesView(
     BuildContext context,
     AdminProvider admin,
@@ -812,10 +1554,12 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
       return true;
     }).toList();
 
+    final selectedBg = _selectedRowBg(t);
     return AdminAdaptiveDataView<AdminRideItem>(
       items: filtered,
-      minTableWidth: 860,
+      minTableWidth: 910,
       columns: [
+        _selectAllColumn(filtered.map((r) => r.id).toList()),
         DataColumn(label: Text(isAr ? 'الرقم' : 'ID')),
         DataColumn(label: Text(isAr ? 'السائق' : 'Driver')),
         DataColumn(label: Text(isAr ? 'المسار' : 'Route')),
@@ -825,13 +1569,16 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         DataColumn(label: Text(isAr ? 'تحكم' : 'Action')),
       ],
       buildRow: (ride) {
+        final isSelected = _selectedIds.contains(ride.id);
         final bType = ride.status == 'ملغاة'
             ? BadgeType.rejected
             : (ride.status == 'مكتملة الحجز' || ride.status == 'جارية'
                 ? BadgeType.pending
                 : BadgeType.verified);
         return DataRow(
+          color: isSelected ? WidgetStateProperty.all(selectedBg) : null,
           cells: [
+            _rowCheckboxCell(ride.id),
             DataCell(
               Text(
                 ride.id,
@@ -915,6 +1662,16 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         title: r.route,
         subtitle: '${r.driver} · ${r.time} · ${r.seats}',
         status: _localizeOrderStatus(r.status, isAr),
+        isSelected: _selectedIds.contains(r.id),
+        onSelectChanged: (checked) {
+          setState(() {
+            if (checked == true) {
+              _selectedIds.add(r.id);
+            } else {
+              _selectedIds.remove(r.id);
+            }
+          });
+        },
         actionLabel: isAr ? 'تعديل الحالة' : 'Override',
         onAction: () => _showRideDetail(context, r, isAr),
         secondaryDangerLabel: isAr ? 'حذف' : 'Delete',
@@ -955,10 +1712,12 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
       }
       return true;
     }).toList();
+    final selectedBg = _selectedRowBg(t);
     return AdminAdaptiveDataView<AdminBookingItem>(
       items: filtered,
-      minTableWidth: 880,
+      minTableWidth: 930,
       columns: [
+        _selectAllColumn(filtered.map((b) => b.id).toList()),
         DataColumn(label: Text(isAr ? 'الرقم' : 'ID')),
         DataColumn(label: Text(isAr ? 'الراكب' : 'Passenger')),
         DataColumn(label: Text(isAr ? 'السائق' : 'Driver')),
@@ -968,6 +1727,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         DataColumn(label: Text(isAr ? 'تحكم' : 'Action')),
       ],
       buildRow: (b) {
+        final isSelected = _selectedIds.contains(b.id);
         final isCancelled = b.status == 'ملغى' ||
             b.status == 'ملغاة' ||
             b.status.toLowerCase() == 'cancelled';
@@ -975,7 +1735,9 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
             ? BadgeType.verified
             : (isCancelled ? BadgeType.rejected : BadgeType.pending);
         return DataRow(
+          color: isSelected ? WidgetStateProperty.all(selectedBg) : null,
           cells: [
+            _rowCheckboxCell(b.id),
             DataCell(
               Text(
                 b.id,
@@ -1049,6 +1811,16 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
           subtitle:
               '${b.passenger} -> ${b.driver} · ${b.fare.toStringAsFixed(0)} ${isAr ? "ر.س" : "SAR"}',
           status: _localizeOrderStatus(b.status, isAr),
+          isSelected: _selectedIds.contains(b.id),
+          onSelectChanged: (checked) {
+            setState(() {
+              if (checked == true) {
+                _selectedIds.add(b.id);
+              } else {
+                _selectedIds.remove(b.id);
+              }
+            });
+          },
           secondaryDangerLabel:
               isCancelled ? null : (isAr ? 'إلغاء الحجز' : 'Cancel Booking'),
           onSecondaryDanger: isCancelled
@@ -1094,10 +1866,12 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
       }
       return true;
     }).toList();
+    final selectedBg = _selectedRowBg(t);
     return AdminAdaptiveDataView<AdminParcelItem>(
       items: filtered,
-      minTableWidth: 960,
+      minTableWidth: 1010,
       columns: [
+        _selectAllColumn(filtered.map((p) => p.id).toList()),
         DataColumn(label: Text(isAr ? 'الرقم' : 'ID')),
         DataColumn(label: Text(isAr ? 'المرسل / المستلم' : 'Parties')),
         DataColumn(label: Text(isAr ? 'المسار' : 'Route')),
@@ -1107,11 +1881,14 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         DataColumn(label: Text(isAr ? 'تحكم' : 'Action')),
       ],
       buildRow: (p) {
+        final isSelected = _selectedIds.contains(p.id);
         final isCancelledOrDisputed = p.status == 'متنازع عليه' ||
             p.status == 'ملغى' ||
             p.status == 'ملغاة';
         return DataRow(
+          color: isSelected ? WidgetStateProperty.all(selectedBg) : null,
           cells: [
+            _rowCheckboxCell(p.id),
             DataCell(
               Text(
                 p.id,
@@ -1197,6 +1974,16 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         title: '${p.route} (${p.item})',
         subtitle: '${p.sender} -> ${p.receiver} · OTP: ${p.pin}',
         status: _localizeOrderStatus(p.status, isAr),
+        isSelected: _selectedIds.contains(p.id),
+        onSelectChanged: (checked) {
+          setState(() {
+            if (checked == true) {
+              _selectedIds.add(p.id);
+            } else {
+              _selectedIds.remove(p.id);
+            }
+          });
+        },
         actionLabel: isAr ? 'تحكم بالحالة' : 'Moderate',
         onAction: () => _showParcelModerationDialog(ctx, admin, p, isAr, t),
         secondaryDangerLabel: isAr ? 'حذف' : 'Delete',
@@ -1387,10 +2174,12 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
           ad.route.toLowerCase().contains(q) ||
           ad.typeTitle(isAr).toLowerCase().contains(q);
     }).toList();
+    final selectedBg = _selectedRowBg(t);
     return AdminAdaptiveDataView<BoardAdModel>(
       items: filtered,
-      minTableWidth: 940,
+      minTableWidth: 990,
       columns: [
+        _selectAllColumn(filtered.map((a) => a.id).toList()),
         DataColumn(label: Text(isAr ? 'الخدمة' : 'Service')),
         DataColumn(label: Text(isAr ? 'الناشر' : 'Author')),
         DataColumn(label: Text(isAr ? 'المسار' : 'Route')),
@@ -1398,9 +2187,13 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         DataColumn(label: Text(isAr ? 'الحالة' : 'Status')),
         DataColumn(label: Text(isAr ? 'رقابة' : 'Moderate')),
       ],
-      buildRow: (ad) => DataRow(
-        cells: [
-          DataCell(
+      buildRow: (ad) {
+        final isSelected = _selectedIds.contains(ad.id);
+        return DataRow(
+          color: isSelected ? WidgetStateProperty.all(selectedBg) : null,
+          cells: [
+            _rowCheckboxCell(ad.id),
+            DataCell(
             Text(
               ad.typeTitle(isAr),
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
@@ -1512,7 +2305,8 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
             ),
           ),
         ],
-      ),
+      );
+      },
       buildMobileCard: (ctx, ad) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1523,6 +2317,16 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
             subtitle:
                 '${ad.authorName} · ${ad.priceOrBudget} ${isAr ? "ر.س" : "SAR"}',
             status: _localizeBoardStatus(ad.status, isAr),
+            isSelected: _selectedIds.contains(ad.id),
+            onSelectChanged: (checked) {
+              setState(() {
+                if (checked == true) {
+                  _selectedIds.add(ad.id);
+                } else {
+                  _selectedIds.remove(ad.id);
+                }
+              });
+            },
             actionLabel: ad.status == BoardAdStatus.active
                 ? (isAr ? 'إيقاف' : 'Pause')
                 : (isAr ? 'تفعيل' : 'Activate'),
@@ -1606,10 +2410,12 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
           b.sectorAr.toLowerCase().contains(q) ||
           b.sectorEn.toLowerCase().contains(q);
     }).toList();
+    final selectedBg = _selectedRowBg(t);
     return AdminAdaptiveDataView<AdminB2BAccountItem>(
       items: filtered,
-      minTableWidth: 840,
+      minTableWidth: 890,
       columns: [
+        _selectAllColumn(filtered.map((b) => b.id).toList()),
         DataColumn(label: Text(isAr ? 'الشركة' : 'Company')),
         DataColumn(label: Text(isAr ? 'القطاع' : 'Sector')),
         DataColumn(label: Text(isAr ? 'الممر الأساسي' : 'Primary Corridor')),
@@ -1617,9 +2423,13 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         DataColumn(label: Text(isAr ? 'الحد الائتماني' : 'Credit Cap')),
         DataColumn(label: Text(isAr ? 'التحكم' : 'Status')),
       ],
-      buildRow: (b) => DataRow(
-        cells: [
-          DataCell(
+      buildRow: (b) {
+        final isSelected = _selectedIds.contains(b.id);
+        return DataRow(
+          color: isSelected ? WidgetStateProperty.all(selectedBg) : null,
+          cells: [
+            _rowCheckboxCell(b.id),
+            DataCell(
             Text(
               isAr ? b.companyAr : b.companyEn,
               style: const TextStyle(fontWeight: FontWeight.w700),
@@ -1660,7 +2470,8 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
             ),
           ),
         ],
-      ),
+      );
+      },
       buildMobileCard: (ctx, b) => _mobileOrderCard(
         t: t,
         id: b.id,
@@ -1668,6 +2479,16 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         subtitle:
             '${isAr ? b.sectorAr : b.sectorEn} · ${b.creditLimitQar} ${isAr ? "ر.س" : "SAR"}',
         status: _localizeOrderStatus(b.status, isAr),
+        isSelected: _selectedIds.contains(b.id),
+        onSelectChanged: (checked) {
+          setState(() {
+            if (checked == true) {
+              _selectedIds.add(b.id);
+            } else {
+              _selectedIds.remove(b.id);
+            }
+          });
+        },
         actionLabel: b.status == 'active'
             ? (isAr ? 'تعليق' : 'Suspend')
             : (isAr ? 'تفعيل' : 'Activate'),
@@ -1691,6 +2512,8 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
     required String title,
     required String subtitle,
     required String status,
+    bool isSelected = false,
+    ValueChanged<bool?>? onSelectChanged,
     String? actionLabel,
     VoidCallback? onAction,
     String? secondaryDangerLabel,
@@ -1699,15 +2522,26 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: t.surfaceAlt,
+        color: isSelected ? _selectedRowBg(t) : t.surfaceAlt,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: t.border),
+        border: Border.all(
+          color: isSelected ? _selectedBorderColor(t) : t.border,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              if (onSelectChanged != null) ...[
+                Checkbox(
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  value: isSelected,
+                  onChanged: onSelectChanged,
+                ),
+                const SizedBox(width: 4),
+              ],
               Expanded(
                 child: Text(
                   id,
@@ -1837,6 +2671,7 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
       onTap: () => setState(() {
         _selectedSubTab = index;
         _selectedStatus = 'all';
+        _selectedIds.clear();
       }),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
