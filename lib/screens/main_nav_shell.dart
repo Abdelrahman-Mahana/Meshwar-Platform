@@ -2523,7 +2523,9 @@ class _MainNavShellState extends State<MainNavShell> {
                       isAr
                           ? 'لديك طلبات أو عروض واردة بانتظار قبولك أو رفضك لفتح الخطوة التالية.'
                           : 'Incoming requests or offers are waiting for your explicit approval.',
-                      style: AppTypography.bodySmall(),
+                      style: AppTypography.bodySmall(
+                        color: context.mwTextSecondary,
+                      ),
                     ),
                   ],
                 ),

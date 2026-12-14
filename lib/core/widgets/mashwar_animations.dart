@@ -300,7 +300,7 @@ class MashwarRouteTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = AppTypography.body(color: AppColors.navy).copyWith(
+    final textStyle = AppTypography.body(color: context.mwText).copyWith(
       fontSize: compact ? 13 : 14.5,
       fontWeight: FontWeight.w800,
       height: 1.2,
@@ -352,9 +352,14 @@ class MashwarRouteTimeline extends StatelessWidget {
                 height: 10,
                 decoration: BoxDecoration(
                   color: context.isDarkMode
-                      ? context.mwTextSecondary
+                      ? context.mwCardAlt
                       : AppColors.navy,
                   borderRadius: BorderRadius.circular(2.5),
+                  border: context.isDarkMode
+                      ? Border.all(
+                          color: AppColors.teal.withValues(alpha: 0.45),
+                          width: 1)
+                      : null,
                 ),
                 child: Center(
                   child: Container(
@@ -394,7 +399,7 @@ class MashwarRouteTimeline extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.end,
-                        style: AppTypography.label(color: AppColors.textSecondary).copyWith(
+                        style: AppTypography.label(color: context.mwTextSecondary).copyWith(
                           fontSize: 11,
                         ),
                       ),
