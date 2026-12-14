@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../core/constants/app_colors.dart';
+import '../../core/widgets/mashwar_animations.dart';
 import '../../models/voice_call_model.dart';
 import '../../providers/call_provider.dart';
 import '../../state/settings_provider.dart';
 
-/// Full-screen Obsidian-Navy in-app WebRTC voice call interface for MASHWAR.
+/// Full-screen Executive Deep Royal Navy in-app WebRTC voice call interface for MASHWAR.
 class VoiceCallScreen extends StatefulWidget {
   const VoiceCallScreen({super.key});
 
@@ -18,6 +20,13 @@ class VoiceCallScreen extends StatefulWidget {
 
 class _VoiceCallScreenState extends State<VoiceCallScreen>
     with SingleTickerProviderStateMixin {
+  static const Color _royalNavyTop = Color(0xFF0A2240);
+  static const Color _royalNavyMid = Color(0xFF081B33);
+  static const Color _royalNavyBottom = Color(0xFF061320);
+  static const Color _saudiGold = Color(0xFFF5A524);
+  static const Color _emerald = Color(0xFF0D9488);
+  static const Color _crimsonEnd = Color(0xFFDC2626);
+
   late final AnimationController _pulseCtrl;
 
   @override
@@ -25,7 +34,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
     super.initState();
     _pulseCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1600),
+      duration: const Duration(milliseconds: 2200),
     )..repeat();
   }
 
@@ -75,7 +84,11 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
     }
   }
 
-  String _statusLabel(CallProvider callProvider, VoiceCallModel call, bool isAr) {
+  String _statusLabel(
+    CallProvider callProvider,
+    VoiceCallModel call,
+    bool isAr,
+  ) {
     switch (call.status) {
       case VoiceCallStatus.ringing:
         return callProvider.isOutgoing
@@ -106,10 +119,10 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
   Color _statusAccent(VoiceCallStatus status) {
     switch (status) {
       case VoiceCallStatus.connected:
-        return const Color(0xFF10B981);
+        return _emerald;
       case VoiceCallStatus.ringing:
       case VoiceCallStatus.connecting:
-        return const Color(0xFFF59E0B);
+        return _saudiGold;
       case VoiceCallStatus.declined:
       case VoiceCallStatus.missed:
       case VoiceCallStatus.busy:
@@ -138,16 +151,16 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
 
     return Material(
       key: const ValueKey('voice_call_screen'),
-      color: const Color(0xFF0B1420),
+      color: _royalNavyBottom,
       child: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF0B1420),
-              Color(0xFF112438),
-              Color(0xFF0A1624),
+              _royalNavyTop,
+              _royalNavyMid,
+              _royalNavyBottom,
             ],
           ),
         ),
@@ -157,7 +170,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
               final isCompact = constraints.maxHeight < 640;
               return SingleChildScrollView(
                 padding: EdgeInsets.symmetric(
-                  horizontal: isCompact ? 14 : 20,
+                  horizontal: isCompact ? 14 : 22,
                   vertical: isCompact ? 10 : 20,
                 ),
                 child: ConstrainedBox(
@@ -170,7 +183,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Top bar: Minimize + Encrypted HD Voice badge
+                      // Top Bar: Tactile Minimize + Encrypted Saudi HD Voice Pill
                       Row(
                         children: [
                           if (!isTerminal)
@@ -178,118 +191,154 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                               button: true,
                               label:
                                   isAr ? 'تصغير المكالمة' : 'Minimize call',
-                              child: IconButton(
-                                key: const ValueKey('voice_call_minimize_btn'),
-                                onPressed: () =>
-                                    callProvider.setMinimized(true),
-                                style: IconButton.styleFrom(
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.1),
-                                  foregroundColor: Colors.white,
+                              child: SizedBox(
+                                width: 44,
+                                height: 44,
+                                child: IconButton(
+                                  key: const ValueKey('voice_call_minimize_btn'),
+                                  onPressed: () =>
+                                      callProvider.setMinimized(true),
+                                  style: IconButton.styleFrom(
+                                    backgroundColor:
+                                        Colors.white.withValues(alpha: 0.1),
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                      side: BorderSide(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.16),
+                                      ),
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    size: 24,
+                                  ),
                                 ),
-                                icon: const Icon(
-                                    Icons.keyboard_arrow_down_rounded),
                               ),
                             )
                           else
-                            const SizedBox(width: 40),
-                          const SizedBox(width: 6),
+                            const SizedBox(width: 44),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Center(
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
+                                  horizontal: 12,
+                                  vertical: 7,
                                 ),
                                 decoration: BoxDecoration(
                                   color: Colors.white.withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.14),
+                                    color: _saudiGold.withValues(alpha: 0.3),
                                   ),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.lock_rounded,
-                                      size: 13,
-                                      color: statusColor,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Flexible(
-                                      child: Text(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.lock_rounded,
+                                        size: 13,
+                                        color: _saudiGold,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
                                         isAr
-                                            ? 'مكالمة مشوار · HD'
-                                            : 'MASHWAR HD Voice',
+                                            ? 'مكالمة مشوار المشفّرة · HD'
+                                            : 'MASHWAR Secure HD',
                                         maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 40),
+                          const SizedBox(width: 44),
                         ],
                       ),
 
                       SizedBox(height: isCompact ? 12 : 24),
 
-                      // Center hero group
+                      // Center Hero Group: Breathing Voice-Level Rings + Avatar + Status Pill
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          // Animated pulsing avatar with voice activity rings
                           AnimatedBuilder(
                             animation: _pulseCtrl,
                             builder: (context, child) {
                               final showPulse = !isTerminal;
                               final audioBoost =
                                   call.status == VoiceCallStatus.connected
-                                      ? (callProvider.audioLevel * 22.0)
+                                      ? (callProvider.audioLevel * 24.0)
                                       : 0.0;
-                              final wave = showPulse
-                                  ? math.sin(_pulseCtrl.value * math.pi)
+                              final breathe = showPulse
+                                  ? 0.5 -
+                                      0.5 *
+                                          math.cos(
+                                            _pulseCtrl.value * 2 * math.pi,
+                                          )
                                   : 0.0;
-                              final outerSize = (isCompact ? 116.0 : 158.0) +
-                                  (wave * 14) +
+                              final outerRing = (isCompact ? 132.0 : 182.0) +
+                                  (breathe * 16.0) +
                                   audioBoost;
-                              final midSize = (isCompact ? 96.0 : 130.0) +
-                                  (wave * 8) +
-                                  (audioBoost * 0.5);
+                              final midRing = (isCompact ? 112.0 : 150.0) +
+                                  (breathe * 10.0) +
+                                  (audioBoost * 0.6);
+                              final innerRing = (isCompact ? 94.0 : 124.0) +
+                                  (breathe * 5.0) +
+                                  (audioBoost * 0.3);
 
                               return SizedBox(
-                                width: isCompact ? 144 : 204,
-                                height: isCompact ? 144 : 204,
+                                width: isCompact ? 156 : 216,
+                                height: isCompact ? 156 : 216,
                                 child: Stack(
                                   alignment: Alignment.center,
                                   children: [
                                     if (showPulse)
                                       Container(
-                                        width: outerSize,
-                                        height: outerSize,
+                                        width: outerRing,
+                                        height: outerRing,
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
                                           color: statusColor.withValues(
-                                            alpha: 0.08 + (wave * 0.06),
+                                            alpha: 0.05 + (breathe * 0.05),
+                                          ),
+                                          border: Border.all(
+                                            color: statusColor.withValues(
+                                              alpha: 0.14 + (breathe * 0.08),
+                                            ),
+                                            width: 1,
                                           ),
                                         ),
                                       ),
                                     if (showPulse)
                                       Container(
-                                        width: midSize,
-                                        height: midSize,
+                                        width: midRing,
+                                        height: midRing,
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
                                           color: statusColor.withValues(
-                                            alpha: 0.14 + (wave * 0.08),
+                                            alpha: 0.1 + (breathe * 0.06),
+                                          ),
+                                        ),
+                                      ),
+                                    if (showPulse)
+                                      Container(
+                                        width: innerRing,
+                                        height: innerRing,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: statusColor.withValues(
+                                            alpha: 0.15 + (breathe * 0.08),
                                           ),
                                         ),
                                       ),
@@ -307,18 +356,18 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    Color(0xFF1F4E79),
-                                    Color(0xFF0E2A47),
+                                    Color(0xFF193C66),
+                                    _royalNavyTop,
                                   ],
                                 ),
                                 border: Border.all(
-                                  color: statusColor.withValues(alpha: 0.75),
+                                  color: statusColor.withValues(alpha: 0.85),
                                   width: 2.5,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: statusColor.withValues(alpha: 0.28),
-                                    blurRadius: 24,
+                                    color: statusColor.withValues(alpha: 0.32),
+                                    blurRadius: 28,
                                     spreadRadius: 2,
                                   ),
                                 ],
@@ -335,7 +384,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                             ),
                           ),
 
-                          SizedBox(height: isCompact ? 10 : 20),
+                          SizedBox(height: isCompact ? 10 : 18),
 
                           // Peer Name
                           Text(
@@ -352,15 +401,18 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                           ),
 
                           if (call.tripRoute.isNotEmpty) ...[
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.09),
+                                color: Colors.white.withValues(alpha: 0.08),
                                 borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.12),
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -368,7 +420,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                                   const Icon(
                                     Icons.route_rounded,
                                     size: 14,
-                                    color: Color(0xFF93C5FD),
+                                    color: _saudiGold,
                                   ),
                                   const SizedBox(width: 6),
                                   Flexible(
@@ -377,7 +429,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                        color: Color(0xFFDBEAFE),
+                                        color: Color(0xFFE2E8F0),
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -390,45 +442,53 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
 
                           const SizedBox(height: 12),
 
-                          // Live Call Status Pill
+                          // Clear Saudi Executive Status Pill
                           Container(
                             key: const ValueKey('voice_call_status_badge'),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 7,
+                              horizontal: 16,
+                              vertical: 8,
                             ),
                             decoration: BoxDecoration(
                               color: statusColor.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(24),
                               border: Border.all(
-                                color: statusColor.withValues(alpha: 0.45),
+                                color: statusColor.withValues(alpha: 0.48),
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    color: statusColor,
-                                    shape: BoxShape.circle,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: statusColor,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: statusColor.withValues(
+                                            alpha: 0.65,
+                                          ),
+                                          blurRadius: 6,
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
+                                  const SizedBox(width: 8),
+                                  Text(
                                     _statusLabel(callProvider, call, isAr),
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
 
@@ -440,12 +500,10 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF59E0B)
-                                    .withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(12),
+                                color: _saudiGold.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: const Color(0xFFF59E0B)
-                                      .withValues(alpha: 0.4),
+                                  color: _saudiGold.withValues(alpha: 0.42),
                                 ),
                               ),
                               child: Text(
@@ -466,13 +524,14 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
 
                       SizedBox(height: isCompact ? 14 : 24),
 
-                      // Bottom Action Dock
+                      // Bottom Tactile Action Dock
                       if (!isTerminal)
                         _buildActiveControls(
                           context: context,
                           callProvider: callProvider,
                           peerPhone: peerPhone,
                           isAr: isAr,
+                          isCompact: isCompact,
                         )
                       else
                         _buildTerminalControls(
@@ -500,81 +559,101 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
     required CallProvider callProvider,
     required String peerPhone,
     required bool isAr,
+    required bool isCompact,
   }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 18,
-          runSpacing: 12,
-          children: [
-            _CallControlCircle(
-              buttonKey: const ValueKey('voice_call_mute_btn'),
-              icon: callProvider.isMuted
-                  ? Icons.mic_off_rounded
-                  : Icons.mic_rounded,
-              label: callProvider.isMuted
-                  ? (isAr ? 'مكتوم' : 'Muted')
-                  : (isAr ? 'كتم' : 'Mute'),
-              isActive: callProvider.isMuted,
-              onTap: callProvider.toggleMute,
-            ),
-            _CallControlCircle(
-              buttonKey: const ValueKey('voice_call_speaker_btn'),
-              icon: callProvider.isSpeakerOn
-                  ? Icons.volume_up_rounded
-                  : Icons.volume_down_rounded,
-              label: isAr ? 'السماعة' : 'Speaker',
-              isActive: callProvider.isSpeakerOn,
-              activeColor: const Color(0xFF10B981),
-              onTap: callProvider.toggleSpeaker,
-            ),
-            if (peerPhone.trim().isNotEmpty)
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 420),
+      padding: EdgeInsets.symmetric(
+        horizontal: isCompact ? 14 : 20,
+        vertical: isCompact ? 14 : 20,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.12),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: isCompact ? 16 : 22,
+            runSpacing: 12,
+            children: [
               _CallControlCircle(
-                buttonKey: const ValueKey('voice_call_carrier_btn'),
-                icon: Icons.dialpad_rounded,
-                label: isAr ? 'اتصال هاتفي' : 'Phone',
-                isActive: false,
-                onTap: () => _launchCarrierFallback(context, peerPhone, isAr),
+                buttonKey: const ValueKey('voice_call_mute_btn'),
+                icon: callProvider.isMuted
+                    ? Icons.mic_off_rounded
+                    : Icons.mic_rounded,
+                label: callProvider.isMuted
+                    ? (isAr ? 'مكتوم' : 'Muted')
+                    : (isAr ? 'كتم' : 'Mute'),
+                isActive: callProvider.isMuted,
+                activeColor: _saudiGold,
+                activeIconColor: _royalNavyTop,
+                onTap: callProvider.toggleMute,
               ),
-          ],
-        ),
-        const SizedBox(height: 26),
-        GestureDetector(
-          key: const ValueKey('voice_call_end_btn'),
-          onTap: () => callProvider.endCall(),
-          child: Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFFDC2626),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFDC2626).withValues(alpha: 0.45),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
+              _CallControlCircle(
+                buttonKey: const ValueKey('voice_call_speaker_btn'),
+                icon: callProvider.isSpeakerOn
+                    ? Icons.volume_up_rounded
+                    : Icons.volume_down_rounded,
+                label: isAr ? 'السماعة' : 'Speaker',
+                isActive: callProvider.isSpeakerOn,
+                activeColor: _emerald,
+                activeIconColor: Colors.white,
+                onTap: callProvider.toggleSpeaker,
+              ),
+              if (peerPhone.trim().isNotEmpty)
+                _CallControlCircle(
+                  buttonKey: const ValueKey('voice_call_carrier_btn'),
+                  icon: Icons.dialpad_rounded,
+                  label: isAr ? 'اتصال هاتفي' : 'Phone',
+                  isActive: false,
+                  onTap: () => _launchCarrierFallback(context, peerPhone, isAr),
                 ),
-              ],
-            ),
-            child: const Icon(
-              Icons.call_end_rounded,
-              color: Colors.white,
-              size: 32,
+            ],
+          ),
+          SizedBox(height: isCompact ? 16 : 22),
+          MashwarPressable(
+            key: const ValueKey('voice_call_end_btn'),
+            borderRadius: BorderRadius.circular(36),
+            pressedScale: 0.93,
+            onTap: () => callProvider.endCall(),
+            child: Container(
+              width: isCompact ? 64 : 72,
+              height: isCompact ? 64 : 72,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: _crimsonEnd,
+                boxShadow: [
+                  BoxShadow(
+                    color: _crimsonEnd.withValues(alpha: 0.48),
+                    blurRadius: 22,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Icon(
+                Icons.call_end_rounded,
+                color: Colors.white,
+                size: isCompact ? 28 : 32,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          isAr ? 'إنهاء المكالمة' : 'End Call',
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.78),
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
+          const SizedBox(height: 8),
+          Text(
+            isAr ? 'إنهاء المكالمة' : 'End Call',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.82),
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -608,8 +687,9 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                 );
               },
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF10B981),
+                backgroundColor: _emerald,
                 foregroundColor: Colors.white,
+                minimumSize: const Size(44, 48),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 14,
@@ -631,6 +711,7 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                     _launchCarrierFallback(context, peerPhone, isAr),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
+                  minimumSize: const Size(44, 48),
                   side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
@@ -653,7 +734,11 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
           key: const ValueKey('voice_call_dismiss_btn'),
           onPressed: callProvider.dismissEndedCall,
           style: TextButton.styleFrom(
-            foregroundColor: Colors.white.withValues(alpha: 0.8),
+            foregroundColor: Colors.white.withValues(alpha: 0.85),
+            minimumSize: const Size(44, 44),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
           child: Text(
             isAr ? 'إغلاق' : 'Close',
@@ -673,6 +758,7 @@ class _CallControlCircle extends StatelessWidget {
     required this.isActive,
     required this.onTap,
     this.activeColor = Colors.white,
+    this.activeIconColor,
   });
 
   final Key buttonKey;
@@ -681,24 +767,29 @@ class _CallControlCircle extends StatelessWidget {
   final bool isActive;
   final VoidCallback onTap;
   final Color activeColor;
+  final Color? activeIconColor;
 
   @override
   Widget build(BuildContext context) {
-    final bg = isActive
-        ? activeColor
-        : Colors.white.withValues(alpha: 0.12);
+    final bg =
+        isActive ? activeColor : Colors.white.withValues(alpha: 0.11);
     final fg = isActive
-        ? (activeColor == Colors.white ? const Color(0xFF0B1420) : Colors.white)
+        ? (activeIconColor ??
+            (activeColor == Colors.white
+                ? const Color(0xFF0A2240)
+                : Colors.white))
         : Colors.white;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        InkWell(
+        MashwarPressable(
           key: buttonKey,
-          onTap: onTap,
           borderRadius: BorderRadius.circular(32),
-          child: Container(
+          pressedScale: 0.92,
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
             width: 58,
             height: 58,
             decoration: BoxDecoration(
@@ -708,7 +799,17 @@ class _CallControlCircle extends StatelessWidget {
                 color: isActive
                     ? activeColor
                     : Colors.white.withValues(alpha: 0.18),
+                width: 1.2,
               ),
+              boxShadow: isActive
+                  ? [
+                      BoxShadow(
+                        color: activeColor.withValues(alpha: 0.35),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
             ),
             child: Icon(icon, color: fg, size: 25),
           ),
@@ -717,7 +818,7 @@ class _CallControlCircle extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.84),
+            color: Colors.white.withValues(alpha: 0.86),
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),

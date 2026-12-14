@@ -91,10 +91,15 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   static final RegExp _urlRegex = RegExp(r'https?://[^\s]+');
 
-  // Calm Obsidian / Teal consumer chat palette
-  static const Color _chatCanvasBg = Color(0xFFF4F7F9);
-  static const Color _sentBubbleBg = Color(0xFF0B3B49);
-  static const Color _incomingBorder = Color(0xFFE6EDF2);
+  // Unified Saudi Executive Design Tokens
+  static const Color _lightCanvasBg = Color(0xFFF4F7FB);
+  static const Color _darkCanvasBg = Color(0xFF0A1626);
+  static const Color _royalNavy = Color(0xFF0A2240);
+  static const Color _saudiGold = Color(0xFFF5A524);
+  static const Color _lightSurface = Color(0xFFFFFFFF);
+  static const Color _darkSurface = Color(0xFF13263E);
+  static const Color _lightBorder = Color(0xFFDCE4EE);
+  static const Color _darkBorder = Color(0xFF213A58);
   static const Color _accentTeal = Color(0xFF0D9488);
   static const Color _readTickBlue = Color(0xFF38BDF8);
 
@@ -813,6 +818,7 @@ class _ChatScreenState extends State<ChatScreen> {
     required ChatMessageModel msg,
     required bool isMe,
     required bool isAr,
+    required bool isDark,
     required String displayTime,
     required double maxWidth,
   }) {
@@ -840,16 +846,30 @@ class _ChatScreenState extends State<ChatScreen> {
             : displayTime)
         : displayTime;
 
-    const Color answeredGreen = Color(0xFF16A34A);
-    const Color answeredBg = Color(0xFFDCFCE7);
-    const Color answeredBorder = Color(0xFFBBF7D0);
+    const Color answeredEmerald = Color(0xFF0D9488);
+    final Color answeredBg = isDark
+        ? answeredEmerald.withValues(alpha: 0.2)
+        : const Color(0xFFE6F7F5);
+    final Color answeredBorder = isDark
+        ? answeredEmerald.withValues(alpha: 0.4)
+        : const Color(0xFFB7EAE4);
     const Color missedRed = Color(0xFFDC2626);
-    const Color missedBg = Color(0xFFFEE2E2);
-    const Color missedBorder = Color(0xFFFECACA);
+    final Color missedBg = isDark
+        ? missedRed.withValues(alpha: 0.2)
+        : const Color(0xFFFEE2E2);
+    final Color missedBorder = isDark
+        ? missedRed.withValues(alpha: 0.4)
+        : const Color(0xFFFECACA);
 
-    final Color accentColor = isAnswered ? answeredGreen : missedRed;
+    final Color accentColor = isAnswered ? answeredEmerald : missedRed;
     final Color iconBgColor = isAnswered ? answeredBg : missedBg;
     final Color borderColor = isAnswered ? answeredBorder : missedBorder;
+    final Color cardBg = isDark ? _darkSurface : _lightSurface;
+    final Color titleColor = isAnswered
+        ? (isDark ? Colors.white : _royalNavy)
+        : (isDark ? const Color(0xFFFCA5A5) : missedRed);
+    final Color subColor =
+        isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
     final IconData callIcon =
         isAnswered ? Icons.call_rounded : Icons.phone_missed_rounded;
 
@@ -864,18 +884,18 @@ class _ChatScreenState extends State<ChatScreen> {
           key: ValueKey('chat_call_log_card_${msg.id}'),
           margin: const EdgeInsets.only(bottom: 10),
           constraints: BoxConstraints(
-            maxWidth: maxWidth.clamp(220.0, 340.0),
+            maxWidth: maxWidth.clamp(220.0, 344.0),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor, width: 1.1),
+            color: cardBg,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: borderColor, width: 1.15),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+                color: _royalNavy.withValues(alpha: isDark ? 0.22 : 0.05),
+                blurRadius: 12,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
@@ -883,8 +903,8 @@ class _ChatScreenState extends State<ChatScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: iconBgColor,
                   shape: BoxShape.circle,
@@ -906,10 +926,10 @@ class _ChatScreenState extends State<ChatScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label(
-                        color: isAnswered ? AppColors.navy : missedRed,
+                        color: titleColor,
                       ).copyWith(
                         fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -918,7 +938,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label(
-                        color: AppColors.textSecondary,
+                        color: subColor,
                       ).copyWith(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
@@ -928,18 +948,26 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              Material(
-                color: accentColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(20),
-                child: InkWell(
-                  key: ValueKey('chat_call_log_callback_${msg.id}'),
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () => _callDriver(isAr),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+              MashwarPressable(
+                key: ValueKey('chat_call_log_callback_${msg.id}'),
+                borderRadius: BorderRadius.circular(16),
+                pressedScale: 0.95,
+                onTap: () => _callDriver(isAr),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 36),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: isDark ? 0.2 : 0.11),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: accentColor.withValues(alpha: 0.3),
                     ),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -955,7 +983,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             color: accentColor,
                           ).copyWith(
                             fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ],
@@ -1132,11 +1160,11 @@ class _ChatScreenState extends State<ChatScreen> {
           color: isMe
               ? Colors.white.withValues(alpha: 0.12)
               : const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isMe
                 ? Colors.white.withValues(alpha: 0.18)
-                : _incomingBorder,
+                : _lightBorder,
           ),
         ),
         child: Row(
@@ -1196,19 +1224,31 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _buildPendingAttachmentStrip(bool isAr) {
+  Widget _buildPendingAttachmentStrip(bool isAr, bool isDark) {
     final pending = _pendingAttachment;
     if (pending == null) return const SizedBox.shrink();
     final meta = _fileVisualMeta(pending.fileName);
+    final surfaceBg = isDark ? _darkSurface : _lightSurface;
+    final borderColor = isDark ? _darkBorder : _lightBorder;
+    final primaryText = isDark ? Colors.white : _royalNavy;
+    final secondaryText =
+        isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
 
     return Container(
       key: const ValueKey('chat_pending_attachment_strip'),
-      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          top: BorderSide(color: _incomingBorder),
-        ),
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+      decoration: BoxDecoration(
+        color: surfaceBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: _royalNavy.withValues(alpha: isDark ? 0.2 : 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -1242,7 +1282,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   pending.fileName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.label(color: AppColors.navy).copyWith(
+                  style: AppTypography.label(color: primaryText).copyWith(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1252,7 +1292,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   pending.isImage
                       ? '${isAr ? 'صورة جاهزة للإرسال' : 'Photo ready to send'} · ${pending.formattedSize}'
                       : '${meta.extLabel} · ${pending.formattedSize}',
-                  style: AppTypography.label(color: AppColors.textSecondary)
+                  style: AppTypography.label(color: secondaryText)
                       .copyWith(fontSize: 11.5),
                 ),
               ],
@@ -1264,10 +1304,10 @@ class _ChatScreenState extends State<ChatScreen> {
             onPressed: _isSending
                 ? null
                 : () => setState(() => _pendingAttachment = null),
-            icon: const Icon(
+            icon: Icon(
               Icons.close_rounded,
               size: 19,
-              color: AppColors.textSecondary,
+              color: secondaryText,
             ),
           ),
         ],
@@ -1285,6 +1325,14 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canvasBg = isDark ? _darkCanvasBg : _lightCanvasBg;
+    final surfaceBg = isDark ? _darkSurface : _lightSurface;
+    final borderColor = isDark ? _darkBorder : _lightBorder;
+    final primaryText = isDark ? Colors.white : _royalNavy;
+    final secondaryText =
+        isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
+
     final settings = Provider.of<SettingsProvider?>(context);
     final isAr = settings?.isArabic ?? true;
     final chatProvider = Provider.of<ChatProvider?>(context);
@@ -1293,32 +1341,77 @@ class _ChatScreenState extends State<ChatScreen> {
     final otherLastReadAt = convSummary?.otherParticipantLastReadAt(myUid);
 
     return Scaffold(
-      backgroundColor: _chatCanvasBg,
+      backgroundColor: canvasBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: surfaceBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: const BackButton(color: AppColors.navy),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: _incomingBorder),
+        toolbarHeight: 66,
+        leadingWidth: 58,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: Center(
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: IconButton(
+                tooltip: isAr ? 'رجوع' : 'Back',
+                style: IconButton.styleFrom(
+                  backgroundColor: canvasBg,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: borderColor),
+                  ),
+                ),
+                icon: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: primaryText,
+                  size: 18,
+                ),
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+            ),
+          ),
         ),
-        titleSpacing: 0,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: borderColor),
+        ),
+        titleSpacing: 6,
         title: Row(
           children: [
-            MashwarUserAvatar(
-              avatarUrl: null,
-              fullName: widget.driverName,
-              size: 40,
-              borderWidth: 1.2,
-              borderColor: _incomingBorder,
-              autoCommunityPortrait: true,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                MashwarUserAvatar(
+                  avatarUrl: null,
+                  fullName: widget.driverName,
+                  size: 42,
+                  borderWidth: 1.5,
+                  borderColor: _accentTeal.withValues(alpha: 0.45),
+                  autoCommunityPortrait: true,
+                ),
+                PositionedDirectional(
+                  bottom: 0,
+                  end: 0,
+                  child: Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: _accentTeal,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: surfaceBg, width: 2),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
                     children: [
@@ -1329,8 +1422,8 @@ class _ChatScreenState extends State<ChatScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.title().copyWith(
                             fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.navy,
+                            fontWeight: FontWeight.w800,
+                            color: primaryText,
                           ),
                         ),
                       ),
@@ -1343,15 +1436,30 @@ class _ChatScreenState extends State<ChatScreen> {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 1),
-                  Text(
-                    widget.driverCar,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.label(color: AppColors.textSecondary)
-                        .copyWith(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
+                  const SizedBox(height: 3),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? _accentTeal.withValues(alpha: 0.16)
+                          : const Color(0xFFEAF6F4),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      widget.tripRoute.trim().isNotEmpty
+                          ? widget.tripRoute
+                          : widget.driverCar,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.label(
+                        color: isDark ? const Color(0xFF5EEAD4) : _accentTeal,
+                      ).copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -1361,22 +1469,39 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         actions: [
           Padding(
-            padding: const EdgeInsetsDirectional.only(end: 8),
-            child: IconButton(
-              key: const ValueKey('chat_call_btn'),
-              tooltip: isAr ? 'اتصال بالسائق' : 'Call Driver',
-              onPressed: () => _callDriver(isAr),
-              icon: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: _chatCanvasBg,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: _incomingBorder),
-                ),
-                child: const Icon(
-                  Icons.phone_in_talk_rounded,
-                  color: AppColors.navy,
-                  size: 18,
+            padding: const EdgeInsetsDirectional.only(end: 10),
+            child: Center(
+              child: MashwarPressable(
+                key: const ValueKey('chat_call_btn'),
+                borderRadius: BorderRadius.circular(16),
+                pressedScale: 0.94,
+                onTap: () => _callDriver(isAr),
+                child: Tooltip(
+                  message: isAr ? 'اتصال صوتي عالي الجودة' : 'HD Voice Call',
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [_royalNavy, _accentTeal],
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _accentTeal.withValues(alpha: 0.28),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.phone_in_talk_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1389,16 +1514,16 @@ class _ChatScreenState extends State<ChatScreen> {
             constraints: const BoxConstraints(maxWidth: 740),
             child: Column(
               children: [
-                // Calm Route Context + Escrow & Share Location Header Strip
+                // Executive Route Context + Escrow & Share Location Strip
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 9,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: surfaceBg,
                     border: Border(
-                      bottom: BorderSide(color: _incomingBorder),
+                      bottom: BorderSide(color: borderColor),
                     ),
                   ),
                   child: Wrap(
@@ -1411,10 +1536,12 @@ class _ChatScreenState extends State<ChatScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 24,
-                            height: 24,
+                            width: 26,
+                            height: 26,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEBF7F5),
+                              color: isDark
+                                  ? _accentTeal.withValues(alpha: 0.18)
+                                  : const Color(0xFFE6F7F5),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Icon(
@@ -1426,12 +1553,15 @@ class _ChatScreenState extends State<ChatScreen> {
                           const SizedBox(width: 7),
                           Flexible(
                             child: Text(
-                              widget.tripRoute,
+                              widget.driverCar.trim().isNotEmpty &&
+                                      widget.driverCar != widget.tripRoute
+                                  ? widget.driverCar
+                                  : widget.tripRoute,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.label(color: AppColors.navy)
+                              style: AppTypography.label(color: primaryText)
                                   .copyWith(
-                                fontSize: 12.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -1443,7 +1573,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         runSpacing: 6,
                         children: [
                           MashwarPressable(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(16),
                             onTap: () {
                               Navigator.of(context).push(
                                 MashwarPageRoute(
@@ -1454,13 +1584,15 @@ class _ChatScreenState extends State<ChatScreen> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
-                                vertical: 5,
+                                vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEBF7F5),
-                                borderRadius: BorderRadius.circular(20),
+                                color: isDark
+                                    ? _accentTeal.withValues(alpha: 0.16)
+                                    : const Color(0xFFE6F7F5),
+                                borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                  color: _accentTeal.withValues(alpha: 0.25),
+                                  color: _accentTeal.withValues(alpha: 0.28),
                                 ),
                               ),
                               child: Row(
@@ -1474,9 +1606,11 @@ class _ChatScreenState extends State<ChatScreen> {
                                   const SizedBox(width: 4),
                                   Text(
                                     isAr ? 'التسوية و OTP' : 'Handover OTP',
-                                    style:
-                                        AppTypography.label(color: _accentTeal)
-                                            .copyWith(
+                                    style: AppTypography.label(
+                                      color: isDark
+                                          ? const Color(0xFF5EEAD4)
+                                          : _accentTeal,
+                                    ).copyWith(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -1487,31 +1621,31 @@ class _ChatScreenState extends State<ChatScreen> {
                           ),
                           MashwarPressable(
                             key: const ValueKey('chat_share_location_btn'),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(16),
                             onTap: () => _shareLocation(isAr),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
-                                vertical: 5,
+                                vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: _incomingBorder),
+                                color: canvasBg,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: borderColor),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.my_location_rounded,
                                     size: 13,
-                                    color: AppColors.navy,
+                                    color: primaryText,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
                                     isAr ? 'مشاركة الموقع' : 'Share Location',
                                     style: AppTypography.label(
-                                      color: AppColors.navy,
+                                      color: primaryText,
                                     ).copyWith(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
@@ -1527,23 +1661,25 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ),
 
-                // Subtle Safety Bar
+                // Subtle Safety Notice Bar
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 6,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFCFBF8),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? _saudiGold.withValues(alpha: 0.08)
+                        : const Color(0xFFFCFBF6),
                     border: Border(
-                      bottom: BorderSide(color: _incomingBorder),
+                      bottom: BorderSide(color: borderColor),
                     ),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.shield_outlined,
-                        color: _accentTeal,
+                        color: _saudiGold,
                         size: 14,
                       ),
                       const SizedBox(width: 7),
@@ -1553,7 +1689,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               ? 'أمان مشوار: لا تشارك بياناتك البنكية أو رمز التسليم OTP داخل المحادثة.'
                               : 'Safety notice: Never share bank cards or handover OTP codes in chat.',
                           style: AppTypography.label(
-                            color: AppColors.textSecondary,
+                            color: secondaryText,
                           ).copyWith(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
@@ -1596,7 +1732,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           },
                           child: Text(
                             isAr ? 'إعادة المحاولة' : 'Retry',
-                            style: AppTypography.label(color: AppColors.navy)
+                            style: AppTypography.label(color: _royalNavy)
                                 .copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -1618,441 +1754,517 @@ class _ChatScreenState extends State<ChatScreen> {
                         : _messages.isEmpty
                             ? Center(
                                 key: const ValueKey('chat_empty_state'),
-                              child: Padding(
-                                padding: const EdgeInsets.all(24),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 56,
-                                      height: 56,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        shape: BoxShape.circle,
-                                        border:
-                                            Border.all(color: _incomingBorder),
-                                      ),
-                                      child: const Icon(
-                                        Icons.chat_bubble_outline_rounded,
-                                        color: _accentTeal,
-                                        size: 24,
-                                      ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 22,
+                                      vertical: 24,
                                     ),
-                                    const SizedBox(height: 12),
-                                    Text(
-                                      isAr
-                                          ? 'ابدأ المحادثة مع ${widget.driverName}'
-                                          : 'Start chatting with ${widget.driverName}',
-                                      textAlign: TextAlign.center,
-                                      style: AppTypography.title().copyWith(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.navy,
-                                      ),
+                                    decoration: BoxDecoration(
+                                      color: surfaceBg,
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: borderColor),
                                     ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      isAr
-                                          ? 'نسّق موعد الالتقاء أو شارك الموقع والملفات بسهولة'
-                                          : 'Coordinate meetup details, location, or files seamlessly',
-                                      textAlign: TextAlign.center,
-                                      style: AppTypography.bodySecondary()
-                                          .copyWith(fontSize: 12.5),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            )
-                          : LayoutBuilder(
-                              builder: (context, constraints) {
-                                final bubbleMaxWidth =
-                                    (constraints.maxWidth * 0.78)
-                                        .clamp(210.0, 500.0);
-                                return ListView.builder(
-                                  controller: _scrollController,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppDimens.space16,
-                                    vertical: 14,
-                                  ),
-                                  itemCount: _messages.length,
-                                  itemBuilder: (context, index) {
-                                    final msg = _messages[index];
-                                    final isMe = _isMyMessage(msg);
-                                    final displayTime =
-                                        _formatTimestamp(msg.timestamp, isAr);
-
-                                    if (_isCallLogMessage(msg)) {
-                                      return _buildCallLogBubble(
-                                        msg: msg,
-                                        isMe: isMe,
-                                        isAr: isAr,
-                                        displayTime: displayTime,
-                                        maxWidth: bubbleMaxWidth,
-                                      );
-                                    }
-
-                                    final bodyText =
-                                        _displayMessageBody(msg, isAr);
-                                    final urlMatch = bodyText.isNotEmpty
-                                        ? _urlRegex.firstMatch(bodyText)
-                                        : null;
-                                    final detectedUrl = urlMatch?.group(0);
-                                    final isReadByPeer = isMe
-                                        ? _isOutgoingMessageRead(
-                                            msg,
-                                            otherLastReadAt,
-                                          )
-                                        : false;
-
-                                    return MashwarFadeSlideIn(
-                                      duration:
-                                          const Duration(milliseconds: 180),
-                                      offsetY: 5,
-                                      child: Align(
-                                        alignment: isMe
-                                            ? AlignmentDirectional.centerEnd
-                                            : AlignmentDirectional.centerStart,
-                                        child: Container(
-                                          margin:
-                                              const EdgeInsets.only(bottom: 10),
-                                          constraints: BoxConstraints(
-                                            maxWidth: bubbleMaxWidth,
-                                          ),
-                                          padding: EdgeInsets.fromLTRB(
-                                            msg.hasAttachment &&
-                                                    msg.isImageAttachment
-                                                ? 6
-                                                : 14,
-                                            msg.hasAttachment &&
-                                                    msg.isImageAttachment
-                                                ? 6
-                                                : 10,
-                                            msg.hasAttachment &&
-                                                    msg.isImageAttachment
-                                                ? 6
-                                                : 14,
-                                            8,
-                                          ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          width: 58,
+                                          height: 58,
                                           decoration: BoxDecoration(
-                                            color: isMe
-                                                ? _sentBubbleBg
-                                                : Colors.white,
-                                            border: isMe
-                                                ? null
-                                                : Border.all(
-                                                    color: _incomingBorder,
-                                                    width: 1.0,
-                                                  ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.black.withValues(
-                                                  alpha: isMe ? 0.06 : 0.03,
-                                                ),
-                                                blurRadius: 8,
-                                                offset: const Offset(0, 2),
+                                            color: _royalNavy,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: _saudiGold.withValues(
+                                                alpha: 0.6,
                                               ),
-                                            ],
-                                            borderRadius:
-                                                BorderRadiusDirectional.only(
-                                              topStart:
-                                                  const Radius.circular(18),
-                                              topEnd: const Radius.circular(18),
-                                              bottomStart: Radius.circular(
-                                                isMe ? 18 : 5,
-                                              ),
-                                              bottomEnd: Radius.circular(
-                                                isMe ? 5 : 18,
-                                              ),
+                                              width: 1.8,
                                             ),
                                           ),
-                                          child: Column(
-                                            crossAxisAlignment: isMe
-                                                ? CrossAxisAlignment.end
-                                                : CrossAxisAlignment.start,
-                                            children: [
-                                              if (msg.hasAttachment) ...[
-                                                _buildBubbleAttachment(
-                                                  msg,
-                                                  isMe,
-                                                  isAr,
-                                                ),
-                                                if (bodyText.isNotEmpty)
-                                                  const SizedBox(height: 8),
-                                              ],
-                                              if (bodyText.isNotEmpty)
-                                                Padding(
-                                                  padding: EdgeInsets.symmetric(
-                                                    horizontal:
-                                                        msg.hasAttachment &&
-                                                                msg.isImageAttachment
-                                                            ? 8
-                                                            : 0,
-                                                  ),
-                                                  child: Text(
-                                                    bodyText,
-                                                    style: AppTypography
-                                                        .bodySecondary(
-                                                      color: isMe
-                                                          ? Colors.white
-                                                          : AppColors
-                                                              .textPrimary,
-                                                    ).copyWith(
-                                                      fontSize: 14,
-                                                      height: 1.45,
+                                          child: const Icon(
+                                            Icons.chat_bubble_outline_rounded,
+                                            color: _saudiGold,
+                                            size: 25,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 14),
+                                        Text(
+                                          isAr
+                                              ? 'ابدأ المحادثة مع ${widget.driverName}'
+                                              : 'Start chatting with ${widget.driverName}',
+                                          textAlign: TextAlign.center,
+                                          style: AppTypography.title().copyWith(
+                                            fontSize: 15.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: primaryText,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 5),
+                                        Text(
+                                          isAr
+                                              ? 'نسّق موعد الالتقاء أو شارك الموقع والملفات بسهولة'
+                                              : 'Coordinate meetup details, location, or files seamlessly',
+                                          textAlign: TextAlign.center,
+                                          style: AppTypography.bodySecondary(
+                                            color: secondaryText,
+                                          ).copyWith(fontSize: 12.5),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final bubbleMaxWidth =
+                                      (constraints.maxWidth * 0.78)
+                                          .clamp(210.0, 500.0);
+                                  return ListView.builder(
+                                    controller: _scrollController,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppDimens.space16,
+                                      vertical: 14,
+                                    ),
+                                    itemCount: _messages.length,
+                                    itemBuilder: (context, index) {
+                                      final msg = _messages[index];
+                                      final isMe = _isMyMessage(msg);
+                                      final displayTime =
+                                          _formatTimestamp(msg.timestamp, isAr);
+
+                                      if (_isCallLogMessage(msg)) {
+                                        return _buildCallLogBubble(
+                                          msg: msg,
+                                          isMe: isMe,
+                                          isAr: isAr,
+                                          isDark: isDark,
+                                          displayTime: displayTime,
+                                          maxWidth: bubbleMaxWidth,
+                                        );
+                                      }
+
+                                      final bodyText =
+                                          _displayMessageBody(msg, isAr);
+                                      final urlMatch = bodyText.isNotEmpty
+                                          ? _urlRegex.firstMatch(bodyText)
+                                          : null;
+                                      final detectedUrl = urlMatch?.group(0);
+                                      final isReadByPeer = isMe
+                                          ? _isOutgoingMessageRead(
+                                              msg,
+                                              otherLastReadAt,
+                                            )
+                                          : false;
+
+                                      return MashwarFadeSlideIn(
+                                        duration:
+                                            const Duration(milliseconds: 180),
+                                        offsetY: 5,
+                                        child: Align(
+                                          alignment: isMe
+                                              ? AlignmentDirectional.centerEnd
+                                              : AlignmentDirectional
+                                                  .centerStart,
+                                          child: Container(
+                                            margin: const EdgeInsets.only(
+                                              bottom: 10,
+                                            ),
+                                            constraints: BoxConstraints(
+                                              maxWidth: bubbleMaxWidth,
+                                            ),
+                                            padding: EdgeInsets.fromLTRB(
+                                              msg.hasAttachment &&
+                                                      msg.isImageAttachment
+                                                  ? 6
+                                                  : 14,
+                                              msg.hasAttachment &&
+                                                      msg.isImageAttachment
+                                                  ? 6
+                                                  : 10,
+                                              msg.hasAttachment &&
+                                                      msg.isImageAttachment
+                                                  ? 6
+                                                  : 14,
+                                              8,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: isMe
+                                                  ? _royalNavy
+                                                  : surfaceBg,
+                                              border: isMe
+                                                  ? null
+                                                  : Border.all(
+                                                      color: borderColor,
+                                                      width: 1.0,
                                                     ),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: _royalNavy.withValues(
+                                                    alpha: isMe
+                                                        ? 0.14
+                                                        : (isDark
+                                                            ? 0.18
+                                                            : 0.045),
                                                   ),
+                                                  blurRadius: 10,
+                                                  offset: const Offset(0, 3),
                                                 ),
-                                              if (detectedUrl != null) ...[
-                                                const SizedBox(height: 8),
-                                                InkWell(
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  onTap: () => _openMessageUrl(
-                                                    detectedUrl,
+                                              ],
+                                              borderRadius:
+                                                  BorderRadiusDirectional.only(
+                                                topStart:
+                                                    const Radius.circular(18),
+                                                topEnd:
+                                                    const Radius.circular(18),
+                                                bottomStart: Radius.circular(
+                                                  isMe ? 18 : 4,
+                                                ),
+                                                bottomEnd: Radius.circular(
+                                                  isMe ? 4 : 18,
+                                                ),
+                                              ),
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment: isMe
+                                                  ? CrossAxisAlignment.end
+                                                  : CrossAxisAlignment.start,
+                                              children: [
+                                                if (msg.hasAttachment) ...[
+                                                  _buildBubbleAttachment(
+                                                    msg,
+                                                    isMe,
                                                     isAr,
                                                   ),
-                                                  child: Container(
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                      horizontal: 10,
-                                                      vertical: 7,
+                                                  if (bodyText.isNotEmpty)
+                                                    const SizedBox(height: 8),
+                                                ],
+                                                if (bodyText.isNotEmpty)
+                                                  Padding(
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                      horizontal: msg
+                                                                  .hasAttachment &&
+                                                              msg.isImageAttachment
+                                                          ? 8
+                                                          : 0,
                                                     ),
-                                                    decoration: BoxDecoration(
-                                                      color: isMe
-                                                          ? Colors.white
-                                                              .withValues(
-                                                              alpha: 0.14,
-                                                            )
-                                                          : _chatCanvasBg,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                        10,
+                                                    child: Text(
+                                                      bodyText,
+                                                      style: AppTypography
+                                                          .bodySecondary(
+                                                        color: isMe
+                                                            ? Colors.white
+                                                            : primaryText,
+                                                      ).copyWith(
+                                                        fontSize: 14,
+                                                        height: 1.48,
                                                       ),
-                                                      border: Border.all(
+                                                    ),
+                                                  ),
+                                                if (detectedUrl != null) ...[
+                                                  const SizedBox(height: 8),
+                                                  InkWell(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      12,
+                                                    ),
+                                                    onTap: () =>
+                                                        _openMessageUrl(
+                                                      detectedUrl,
+                                                      isAr,
+                                                    ),
+                                                    child: Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 8,
+                                                      ),
+                                                      decoration: BoxDecoration(
                                                         color: isMe
                                                             ? Colors.white
                                                                 .withValues(
-                                                                alpha: 0.22,
+                                                                alpha: 0.14,
                                                               )
-                                                            : _incomingBorder,
-                                                      ),
-                                                    ),
-                                                    child: Row(
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      children: [
-                                                        Icon(
-                                                          Icons.map_outlined,
-                                                          size: 14,
+                                                            : canvasBg,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(12),
+                                                        border: Border.all(
                                                           color: isMe
                                                               ? Colors.white
-                                                              : _accentTeal,
+                                                                  .withValues(
+                                                                  alpha: 0.22,
+                                                                )
+                                                              : borderColor,
                                                         ),
-                                                        const SizedBox(
-                                                          width: 6,
-                                                        ),
-                                                        Flexible(
-                                                          child: Text(
-                                                            isAr
-                                                                ? 'عرض الموقع على الخريطة داخل التطبيق'
-                                                                : 'View Location In-App',
-                                                            maxLines: 1,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style: AppTypography
-                                                                .label(
-                                                              color: isMe
-                                                                  ? Colors.white
-                                                                  : AppColors
-                                                                      .navy,
-                                                            ).copyWith(
-                                                              fontSize: 11.5,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w700,
+                                                      ),
+                                                      child: Row(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: [
+                                                          Icon(
+                                                            Icons
+                                                                .location_on_rounded,
+                                                            size: 15,
+                                                            color: isMe
+                                                                ? _saudiGold
+                                                                : _accentTeal,
+                                                          ),
+                                                          const SizedBox(
+                                                            width: 6,
+                                                          ),
+                                                          Flexible(
+                                                            child: Text(
+                                                              isAr
+                                                                  ? 'عرض الموقع على الخريطة داخل التطبيق'
+                                                                  : 'View Location In-App',
+                                                              maxLines: 1,
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                              style: AppTypography
+                                                                  .label(
+                                                                color: isMe
+                                                                    ? Colors
+                                                                        .white
+                                                                    : primaryText,
+                                                              ).copyWith(
+                                                                fontSize: 11.5,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w700,
+                                                              ),
                                                             ),
                                                           ),
-                                                        ),
-                                                      ],
+                                                        ],
+                                                      ),
                                                     ),
+                                                  ),
+                                                ],
+                                                const SizedBox(height: 5),
+                                                Padding(
+                                                  padding: EdgeInsets.symmetric(
+                                                    horizontal: msg
+                                                                .hasAttachment &&
+                                                            msg.isImageAttachment
+                                                        ? 6
+                                                        : 0,
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Text(
+                                                        displayTime,
+                                                        style:
+                                                            AppTypography.label(
+                                                          color: isMe
+                                                              ? Colors.white70
+                                                              : secondaryText,
+                                                        ).copyWith(
+                                                          fontSize: 10.5,
+                                                        ),
+                                                      ),
+                                                      if (isMe) ...[
+                                                        const SizedBox(
+                                                          width: 4,
+                                                        ),
+                                                        if (isReadByPeer)
+                                                          Icon(
+                                                            Icons
+                                                                .done_all_rounded,
+                                                            key: ValueKey(
+                                                              'msg_tick_read_${msg.id}',
+                                                            ),
+                                                            size: 14,
+                                                            color:
+                                                                _readTickBlue,
+                                                          )
+                                                        else
+                                                          Icon(
+                                                            Icons.check_rounded,
+                                                            key: ValueKey(
+                                                              'msg_tick_sent_${msg.id}',
+                                                            ),
+                                                            size: 14,
+                                                            color:
+                                                                Colors.white70,
+                                                          ),
+                                                      ],
+                                                    ],
                                                   ),
                                                 ),
                                               ],
-                                              const SizedBox(height: 4),
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(
-                                                  horizontal:
-                                                      msg.hasAttachment &&
-                                                              msg.isImageAttachment
-                                                          ? 6
-                                                          : 0,
-                                                ),
-                                                child: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    Text(
-                                                      displayTime,
-                                                      style:
-                                                          AppTypography.label(
-                                                        color: isMe
-                                                            ? Colors.white70
-                                                            : AppColors
-                                                                .textSecondary,
-                                                      ).copyWith(
-                                                        fontSize: 10.5,
-                                                      ),
-                                                    ),
-                                                    if (isMe) ...[
-                                                      const SizedBox(width: 4),
-                                                      if (isReadByPeer)
-                                                        Icon(
-                                                          Icons
-                                                              .done_all_rounded,
-                                                          key: ValueKey(
-                                                            'msg_tick_read_${msg.id}',
-                                                          ),
-                                                          size: 14,
-                                                          color: _readTickBlue,
-                                                        )
-                                                      else
-                                                        Icon(
-                                                          Icons.check_rounded,
-                                                          key: ValueKey(
-                                                            'msg_tick_sent_${msg.id}',
-                                                          ),
-                                                          size: 14,
-                                                          color: Colors.white70,
-                                                        ),
-                                                    ],
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                            ),
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
                   ),
                 ),
 
                 // Pending Attachment Preview Strip (shown before send)
-                _buildPendingAttachmentStrip(isAr),
+                _buildPendingAttachmentStrip(isAr, isDark),
 
-                // Modern Rounded Pill Chat Composer Bar (zero quick-reply chips!)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    border: Border(
-                      top: BorderSide(color: _incomingBorder),
+                // Sleek Floating Bottom Composer (borderRadius: 24, zero quick-reply chips!)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 5,
                     ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: _chatCanvasBg,
-                            borderRadius: BorderRadius.circular(26),
-                            border: Border.all(color: _incomingBorder),
+                    decoration: BoxDecoration(
+                      color: surfaceBg,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: borderColor),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _royalNavy.withValues(
+                            alpha: isDark ? 0.28 : 0.08,
                           ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              IconButton(
-                                key: const ValueKey('chat_attach_btn'),
-                                tooltip: isAr
-                                    ? 'إرفاق صورة أو ملف'
-                                    : 'Attach photo or file',
-                                onPressed: _isSending
-                                    ? null
-                                    : () => _showAttachmentSheet(isAr),
-                                icon: Icon(
-                                  Icons.attach_file_rounded,
-                                  color: _pendingAttachment != null
-                                      ? _accentTeal
-                                      : AppColors.textSecondary,
-                                  size: 21,
-                                ),
-                              ),
-                              Expanded(
-                                child: TextField(
-                                  key: const ValueKey('chat_message_input'),
-                                  controller: _msgController,
-                                  minLines: 1,
-                                  maxLines: 4,
-                                  inputFormatters: [
-                                    LengthLimitingTextInputFormatter(2000),
-                                  ],
-                                  textInputAction: TextInputAction.send,
-                                  style: AppTypography.body().copyWith(
-                                    fontSize: 14,
-                                    color: AppColors.navy,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: isAr
-                                        ? 'اكتب رسالتك هنا...'
-                                        : 'Type your message...',
-                                    hintStyle: AppTypography.bodySecondary()
-                                        .copyWith(fontSize: 13.5),
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    isDense: true,
-                                    contentPadding:
-                                        const EdgeInsetsDirectional.only(
-                                      end: 14,
-                                      top: 11,
-                                      bottom: 11,
-                                    ),
-                                  ),
-                                  onSubmitted: (_) => _sendMessage(),
-                                ),
-                              ),
-                            ],
-                          ),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Material(
-                        color: _accentTeal,
-                        shape: const CircleBorder(),
-                        elevation: 0,
-                        child: SizedBox(
+                      ],
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        SizedBox(
                           width: 44,
                           height: 44,
                           child: IconButton(
-                            key: const ValueKey('chat_send_btn'),
-                            tooltip: isAr ? 'إرسال' : 'Send',
-                            onPressed: _isSending ? null : () => _sendMessage(),
-                            icon: _isSending
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Icon(
-                                    Icons.send_rounded,
-                                    color: Colors.white,
-                                    size: 19,
-                                  ),
+                            key: const ValueKey('chat_attach_btn'),
+                            tooltip: isAr
+                                ? 'إرفاق صورة أو ملف'
+                                : 'Attach photo or file',
+                            onPressed: _isSending
+                                ? null
+                                : () => _showAttachmentSheet(isAr),
+                            icon: Icon(
+                              Icons.attach_file_rounded,
+                              color: _pendingAttachment != null
+                                  ? _accentTeal
+                                  : secondaryText,
+                              size: 21,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: IconButton(
+                            key: const ValueKey('chat_composer_location_btn'),
+                            tooltip: isAr ? 'مشاركة الموقع' : 'Share location',
+                            onPressed: _isSending
+                                ? null
+                                : () => _shareLocation(isAr),
+                            icon: Icon(
+                              Icons.location_on_outlined,
+                              color: secondaryText,
+                              size: 21,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: TextField(
+                            key: const ValueKey('chat_message_input'),
+                            controller: _msgController,
+                            minLines: 1,
+                            maxLines: 4,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(2000),
+                            ],
+                            textInputAction: TextInputAction.send,
+                            style: AppTypography.body().copyWith(
+                              fontSize: 14,
+                              color: primaryText,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: isAr
+                                  ? 'اكتب رسالتك هنا...'
+                                  : 'Type your message...',
+                              hintStyle: AppTypography.bodySecondary(
+                                color: secondaryText,
+                              ).copyWith(fontSize: 13.5),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              isDense: true,
+                              contentPadding: const EdgeInsetsDirectional.only(
+                                start: 4,
+                                end: 8,
+                                top: 11,
+                                bottom: 11,
+                              ),
+                            ),
+                            onSubmitted: (_) => _sendMessage(),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _msgController,
+                          builder: (context, value, _) {
+                            final canSend = value.text.trim().isNotEmpty ||
+                                _pendingAttachment != null;
+                            return AnimatedScale(
+                              scale: canSend ? 1.0 : 0.94,
+                              duration: const Duration(milliseconds: 160),
+                              curve: Curves.easeOutCubic,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: canSend
+                                      ? _royalNavy
+                                      : _royalNavy.withValues(alpha: 0.72),
+                                  shape: BoxShape.circle,
+                                  boxShadow: canSend
+                                      ? [
+                                          BoxShadow(
+                                            color: _royalNavy.withValues(
+                                              alpha: 0.28,
+                                            ),
+                                            blurRadius: 10,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                                child: IconButton(
+                                  key: const ValueKey('chat_send_btn'),
+                                  tooltip: isAr ? 'إرسال' : 'Send',
+                                  onPressed:
+                                      _isSending ? null : () => _sendMessage(),
+                                  icon: _isSending
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : Icon(
+                                          Icons.send_rounded,
+                                          color: canSend
+                                              ? _saudiGold
+                                              : Colors.white,
+                                          size: 19,
+                                        ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
