@@ -54,30 +54,42 @@ Future<String?> initializeMashwarStartup({
           (!AppEnvironment.hasExplicitUseFirebase || env.useFirebase));
 
   if (shouldUseFirebase) {
-    try {
-      if (firebaseInitializer != null) {
-        await firebaseInitializer();
-      } else if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp(
-          options: DefaultFirebaseOptions.currentPlatform,
-        );
+    Object? lastError;
+    StackTrace? lastStack;
+    // Retry up to 3 times to absorb transient mobile networks or async JS SDK preloading
+    for (int attempt = 0; attempt < 3; attempt++) {
+      try {
+        if (firebaseInitializer != null) {
+          await firebaseInitializer();
+        } else if (Firebase.apps.isEmpty) {
+          await Firebase.initializeApp(
+            options: DefaultFirebaseOptions.currentPlatform,
+          );
+        }
+        AppEnvironment.setFirebaseRuntimeActive(true);
+        AppRepositories.instance.useFirebase();
+        return null;
+      } catch (e, stack) {
+        lastError = e;
+        lastStack = stack;
+        if (attempt < 2) {
+          await Future<void>.delayed(
+            Duration(milliseconds: attempt == 0 ? 350 : 900),
+          );
+        }
       }
-      AppEnvironment.setFirebaseRuntimeActive(true);
-      AppRepositories.instance.useFirebase();
-      return null;
-    } catch (e, stack) {
-      AppEnvironment.setFirebaseRuntimeActive(false);
-      MashwarErrorReporter.recordError(
-        e,
-        stackTrace: stack,
-        entrypoint: 'startup',
-        source: 'firebase_init',
-        context: 'initializeMashwarStartup(${env.flavor.name})',
-        fatal: true,
-      );
-      debugPrint('Firebase initialization error (${env.flavor.name}): $e');
-      return 'Firebase initialization failed in ${env.flavor.name} mode: $e';
     }
+    AppEnvironment.setFirebaseRuntimeActive(false);
+    MashwarErrorReporter.recordError(
+      lastError ?? Exception('Unknown Firebase startup error'),
+      stackTrace: lastStack,
+      entrypoint: 'startup',
+      source: 'firebase_init',
+      context: 'initializeMashwarStartup(${env.flavor.name})',
+      fatal: true,
+    );
+    debugPrint('Firebase initialization error (${env.flavor.name}): $lastError');
+    return 'Firebase initialization failed in ${env.flavor.name} mode: $lastError';
   }
 
   AppEnvironment.setFirebaseRuntimeActive(false);
@@ -759,9 +771,14 @@ class ServiceUnavailableScreen extends StatelessWidget {
                         border: Border.all(color: AppColors.slateBorder),
                       ),
                       child: Text(
-                        errorDetails,
+                        errorDetails.contains('Null check operator') ||
+                                errorDetails.contains('firebase')
+                            ? (isAr
+                                ? 'تعذّر تحميل مكتبات الاتصال السحابي. إذا كنت تستخدم متصفح خصوصية (مثل DuckDuckGo أو Brave) أو مانع إعلانات، يرجى تعطيل الحجب لهذا الموقع أو فتحه عبر Safari / Chrome ثم الضغط على إعادة المحاولة.'
+                                : 'Could not load cloud connection scripts. If you use a privacy browser (like DuckDuckGo or Brave) or an ad-blocker, please disable shields for this site or open in Safari / Chrome and tap Retry.')
+                            : errorDetails,
                         textAlign: TextAlign.center,
-                        maxLines: 4,
+                        maxLines: 5,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.label(color: AppColors.textSecondary),
                       ),

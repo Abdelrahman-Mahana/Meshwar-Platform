@@ -104,6 +104,7 @@
   "rewrites": [
     { "source": "/__/auth/:path*", "destination": "https://mashwar-qatar-2026-ec99d.firebaseapp.com/__/auth/:path*" },
     { "source": "/__/firebase/init.json", "destination": "https://mashwar-qatar-2026-ec99d.firebaseapp.com/__/firebase/init.json" },
+    { "source": "/__/firebasejs/:path*", "destination": "https://www.gstatic.com/firebasejs/:path*" },
     { "source": "/health", "destination": "/health.json" },
     { "source": "/landing", "destination": "/landing/index.html" },
     { "source": "/landing/", "destination": "/landing/index.html" },
