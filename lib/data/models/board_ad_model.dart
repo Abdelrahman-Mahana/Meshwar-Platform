@@ -325,7 +325,7 @@ class BoardAdModel {
         ? authorId!.trim()
         : 'usr_author_01';
     final resolvedAuthorName =
-        authorName.trim().length >= 2 ? authorName.trim() : 'MASHWAR Member';
+        authorName.trim().length >= 2 ? authorName.trim() : 'RAFEEQAK Member';
     final cleanPostedAgo = postedAgo.trim().isNotEmpty
         ? (postedAgo.trim().length > 100
             ? postedAgo.trim().substring(0, 100)
@@ -514,7 +514,7 @@ class BoardOfferModel {
       'id': id,
       'adId': adId,
       'driverId': driverId,
-      'driverName': driverName.trim().length >= 2 ? driverName.trim() : 'مسافر مشوار',
+      'driverName': driverName.trim().length >= 2 ? driverName.trim() : 'مسافر رفيقك',
       if (cleanPhone != null && cleanPhone.isNotEmpty) 'driverPhone': cleanPhone,
       'offerPrice': price.clamp(1, 50000),
       'timeText': timeText.trim().isNotEmpty ? timeText.trim() : 'Flexible',
@@ -561,7 +561,7 @@ class BoardOfferModel {
       id: (json['id'] ?? '').toString(),
       adId: (json['adId'] ?? '').toString(),
       driverId: (json['driverId'] ?? '').toString(),
-      driverName: (json['driverName'] ?? 'مسافر مشوار').toString(),
+      driverName: (json['driverName'] ?? 'مسافر رفيقك').toString(),
       driverPhone: (rawPhone != null && rawPhone.isNotEmpty) ? rawPhone : null,
       driverRating: (json['driverRating'] as num?)?.toDouble() ?? 4.9,
       price: ((json['offerPrice'] ?? json['price']) as num?)?.toInt() ?? 0,

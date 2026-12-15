@@ -371,7 +371,7 @@ class _MashwarAppState extends State<MashwarApp> {
 
       final title = item.titleAr.trim().isNotEmpty
           ? item.titleAr.trim()
-          : (item.title.trim().isNotEmpty ? item.title.trim() : 'إشعار جديد من مشوار');
+          : (item.title.trim().isNotEmpty ? item.title.trim() : 'إشعار جديد من رفيقك');
       final body = item.bodyAr.trim().isNotEmpty
           ? item.bodyAr.trim()
           : item.body.trim();
@@ -462,13 +462,13 @@ class _MashwarAppState extends State<MashwarApp> {
 
     final callerName = incoming.callerName.trim().isNotEmpty
         ? incoming.callerName.trim()
-        : 'عضو مشوار';
+        : 'عضو رفيقك';
 
     unawaited(
       osNotif.showOnce(
         tag: 'call_${incoming.id}',
         title: 'مكالمة صوتية واردة',
-        body: '$callerName يتصل بك الآن عبر مشوار',
+        body: '$callerName يتصل بك الآن عبر رفيقك',
         url: '/',
         isUrgent: true,
       ),
@@ -635,8 +635,8 @@ class _MashwarAppState extends State<MashwarApp> {
 
           return MaterialApp(
             title: settings.isArabic
-                ? 'مشوار | رحلات تشاركية، طرود وتوريد ذكي'
-                : 'MASHWAR | Shared Trips, Parcels & Smart Supply',
+                ? 'رفيقك | رحلات تشاركية، طرود وتوريد ذكي'
+                : 'RAFEEQAK | Shared Trips, Parcels & Smart Supply',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
             locale: settings.locale,

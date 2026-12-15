@@ -142,7 +142,7 @@ class ChatRepositoryImpl implements IChatRepository {
     final effectiveSenderId =
         senderId.trim().isEmpty ? 'usr_me_local' : senderId.trim();
     final effectiveSenderName =
-        senderName.trim().length >= 2 ? senderName.trim() : 'مستخدم مشوار';
+        senderName.trim().length >= 2 ? senderName.trim() : 'مستخدم رفيقك';
     final now = DateTime.now().toUtc();
 
     // New outgoing messages ALWAYS start unread until the OTHER participant reads them.

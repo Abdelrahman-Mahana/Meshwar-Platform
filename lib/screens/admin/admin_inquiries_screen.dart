@@ -356,7 +356,7 @@ class _AdminInquiriesScreenState extends State<AdminInquiriesScreen> {
                         onPressed: () => _launchExternal(
                           context,
                           Uri.parse(
-                            'mailto:${item.email}?subject=${Uri.encodeComponent('MASHWAR KSA — Follow-up (#${item.shortRef})')}',
+                            'mailto:${item.email}?subject=${Uri.encodeComponent('RAFEEQAK KSA — Follow-up (#${item.shortRef})')}',
                           ),
                           fallbackMessage: isAr
                               ? 'لا يوجد تطبيق بريد افتراضي. راسل ${item.email} مباشرة.'

@@ -89,7 +89,7 @@ class BrandLogo extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  'مشوار',
+                  'رفيقك',
                   style: AppTypography.brandLogo(
                     size: fontSize,
                     color: textColor,
@@ -103,7 +103,7 @@ class BrandLogo extends StatelessWidget {
           if (showEnglish) ...[
             const SizedBox(height: 2),
             Text(
-              'M A S H W A R',
+              'R A F E E Q A K',
               style: AppTypography.label(
                 color: isLight ? Colors.white.withValues(alpha: 0.85) : AppColors.teal,
               ).copyWith(

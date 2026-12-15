@@ -179,7 +179,7 @@ class _WebEmbeddedLiveMapState extends State<_WebEmbeddedLiveMap> {
       iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
       iframe.setAttribute('allowfullscreen', 'true');
       iframe.setAttribute('loading', 'eager');
-      iframe.setAttribute('title', 'MASHWAR Interactive Live Map');
+      iframe.setAttribute('title', 'RAFEEQAK Interactive Live Map');
       _iframeLoadListener = ((web.Event _) {
         if (!mounted) return;
         _iframeLoaded = true;

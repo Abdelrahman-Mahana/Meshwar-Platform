@@ -107,7 +107,7 @@ class FirebaseBoardRepository
         ? ad.authorName.trim()
         : ((user?.displayName != null && user!.displayName!.trim().length >= 2)
             ? user.displayName!.trim()
-            : 'عضو مشوار');
+            : 'عضو رفيقك');
 
     final resolvedAd = ad.copyWith(
       authorId: resolvedAuthorId,
@@ -165,7 +165,7 @@ class FirebaseBoardRepository
         ? driverName.trim()
         : ((user?.displayName != null && user!.displayName!.trim().length >= 2)
             ? user.displayName!.trim()
-            : 'مسافر مشوار');
+            : 'مسافر رفيقك');
     final resolvedDriverPhone = (driverPhone != null &&
             driverPhone.trim().isNotEmpty)
         ? driverPhone.trim()
@@ -705,7 +705,7 @@ class FirebaseBoardRepository
     if (peerId.isNotEmpty && peerId != callerUid) {
       final actorName = (user?.displayName?.trim().isNotEmpty == true)
           ? user!.displayName!.trim()
-          : 'عضو مشوار';
+          : 'عضو رفيقك';
       await FirebaseNotificationWriter.send(
         firestore: _firestore,
         auth: _injectedAuth,

@@ -1782,7 +1782,7 @@ class RidesProvider extends ChangeNotifier {
     _rideRatings[recordId] = RideRatingRecord(
       rideId: recordId,
       driverName: target?.driverName ??
-          (cleanDriver.isNotEmpty ? cleanDriver : 'MASHWAR Captain'),
+          (cleanDriver.isNotEmpty ? cleanDriver : 'RAFEEQAK Captain'),
       rating: clampedRating,
       tags: List<String>.unmodifiable(tags),
       tipAmount: tipAmount.clamp(0, 5000),

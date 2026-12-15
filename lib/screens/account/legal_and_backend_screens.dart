@@ -389,11 +389,11 @@ class _LegalComplianceScreenState extends State<LegalComplianceScreen> {
               ? 'الرياض · المملكة العربية السعودية · mashwar.sa'
               : 'Riyadh · Kingdom of Saudi Arabia · mashwar.sa',
           title: isAr
-              ? 'شروط استخدام منصة مشوار (MASHWAR)'
-              : 'MASHWAR Terms of Use',
+              ? 'شروط استخدام منصة رفيقك (RAFEEQAK)'
+              : 'RAFEEQAK Terms of Use',
           subtitle: isAr
-              ? 'تحكم هذه الشروط استخدامك لخدمات مشوار في المملكة العربية السعودية، بما يشمل الرحلات المشتركة، إرسال الطرود على المسار، وطلبات التوريد والمهام الذكية.'
-              : 'These terms govern your use of MASHWAR services in the Kingdom of Saudi Arabia, covering Shared Trips, On-Route Parcels, and Smart Supply & Errands.',
+              ? 'تحكم هذه الشروط استخدامك لخدمات رفيقك في المملكة العربية السعودية، بما يشمل الرحلات المشتركة، إرسال الطرود على المسار، وطلبات التوريد والمهام الذكية.'
+              : 'These terms govern your use of RAFEEQAK services in the Kingdom of Saudi Arabia, covering Shared Trips, On-Route Parcels, and Smart Supply & Errands.',
         ),
         const SizedBox(height: 16),
         _buildInfoCard(
@@ -407,14 +407,14 @@ class _LegalComplianceScreenState extends State<LegalComplianceScreen> {
               : 'Effective in Riyadh and across the Kingdom of Saudi Arabia',
           points: isAr
               ? const [
-                  'تعمل منصة مشوار (mashwar.sa) كمنصة تقنية سعودية لتنسيق الرحلات المشتركة، وتوصيل الطرود الخفيفة على المسار، وطلبات توريد مستلزمات المواقع والمهام داخل المملكة العربية السعودية.',
-                  'يشترط لتقديم عروض التنفيذ أو قبول الطلبات استكمال توثيق الهوية الوطنية أو الإقامة المكونة من 10 أرقام واعتماد الحساب من فريق الامتثال في مشوار.',
+                  'تعمل منصة رفيقك (mashwar.sa) كمنصة تقنية سعودية لتنسيق الرحلات المشتركة، وتوصيل الطرود الخفيفة على المسار، وطلبات توريد مستلزمات المواقع والمهام داخل المملكة العربية السعودية.',
+                  'يشترط لتقديم عروض التنفيذ أو قبول الطلبات استكمال توثيق الهوية الوطنية أو الإقامة المكونة من 10 أرقام واعتماد الحساب من فريق الامتثال في رفيقك.',
                   'يُحظر تماماً طلب أو نقل أي مواد محظورة نظاماً أو خطرة، ويلتزم المزود بإرفاق صورة فاتورة الشراء عند التوريد متى تطلب الطلب ذلك.',
                   'يُوثق التسليم الفعلي حصرياً عبر رمز التسليم الأحادي (OTP) الخاص بصاحب الطلب لحماية حقوق الطرفين.',
                 ]
               : const [
-                  'MASHWAR (mashwar.sa) operates as a Saudi technology coordination platform uniting Shared Trips, On-Route Parcels, and Smart Supply & Errands across the Kingdom of Saudi Arabia.',
-                  'Providers submitting offers or fulfilling orders must complete 10-digit National ID / Iqama verification and hold active MASHWAR compliance approval.',
+                  'RAFEEQAK (mashwar.sa) operates as a Saudi technology coordination platform uniting Shared Trips, On-Route Parcels, and Smart Supply & Errands across the Kingdom of Saudi Arabia.',
+                  'Providers submitting offers or fulfilling orders must complete 10-digit National ID / Iqama verification and hold active RAFEEQAK compliance approval.',
                   'Requesting or transporting unlawful or hazardous materials is strictly prohibited; providers must attach purchase invoices where applicable.',
                   'Actual handover completion is verified via the requester\'s single-use Handover OTP code to protect both parties.',
                 ],
@@ -433,12 +433,12 @@ class _LegalComplianceScreenState extends State<LegalComplianceScreen> {
               ? const [
                   'تُعرض جميع الميزانيات وأسعار المقاعد والطرود وعروض التوريد بالريال السعودي (ر.س / SAR) بشفافية كاملة قبل التأكيد.',
                   'تتم التسوية المباشرة بين الأطراف عبر الدفع النقدي عند الاستلام أو التحويل البنكي المباشر مع إرفاق صورة إيصال التحويل للتوثيق.',
-                  'لا تحتفظ منصة مشوار بأرصدة محافظ رقمية مسبقة الدفع ولا تحجز أموال المستخدمين أو تعالج مدفوعات بطاقات داخل التطبيق في المرحلة الحالية.',
+                  'لا تحتفظ منصة رفيقك بأرصدة محافظ رقمية مسبقة الدفع ولا تحجز أموال المستخدمين أو تعالج مدفوعات بطاقات داخل التطبيق في المرحلة الحالية.',
                 ]
               : const [
                   'All seat prices, parcel fees, and supply offers are quoted transparently in Saudi Riyals (SAR / ر.س) prior to confirmation.',
                   'Settlement happens directly between members via Cash on Delivery or direct Manual Bank Transfer with uploaded transfer proof.',
-                  'MASHWAR does not hold stored-value wallet balances, process in-app card custody, or lock customer funds during the current phase.',
+                  'RAFEEQAK does not hold stored-value wallet balances, process in-app card custody, or lock customer funds during the current phase.',
                 ],
         ),
         const SizedBox(height: 16),
@@ -456,13 +456,13 @@ class _LegalComplianceScreenState extends State<LegalComplianceScreen> {
                   AppEnvironment.pilotScopeDisclaimerAr,
                   AppEnvironment.passengerTransportNoticeAr,
                   AppEnvironment.paymentsEscrowNoticeAr,
-                  'تخضع إجراءات العلامة التجارية «مشوار / MASHWAR» في المملكة العربية السعودية لضوابط الهيئة السعودية للملكية الفكرية (SAIP) ووزارة التجارة.',
+                  'تخضع إجراءات العلامة التجارية «رفيقك / RAFEEQAK» في المملكة العربية السعودية لضوابط الهيئة السعودية للملكية الفكرية (SAIP) ووزارة التجارة.',
                 ]
               : [
                   AppEnvironment.pilotScopeDisclaimerEn,
                   AppEnvironment.passengerTransportNoticeEn,
                   AppEnvironment.paymentsEscrowNoticeEn,
-                  'The MASHWAR / مشوار mark in the Kingdom of Saudi Arabia is governed by the Saudi Authority for Intellectual Property (SAIP) & Ministry of Commerce framework.',
+                  'The RAFEEQAK / رفيقك mark in the Kingdom of Saudi Arabia is governed by the Saudi Authority for Intellectual Property (SAIP) & Ministry of Commerce framework.',
                 ],
         ),
         const SizedBox(height: 16),
@@ -478,11 +478,11 @@ class _LegalComplianceScreenState extends State<LegalComplianceScreen> {
           points: isAr
               ? const [
                   'في حالات الطوارئ الفورية على الطريق أو أثناء تنفيذ أي طلب داخل المملكة العربية السعودية، يرجى الاتصال فوراً برقم الطوارئ الموحّد 911.',
-                  'للاستفسارات أو البلاغات التنظيمية، تواصل مع فريق مشوار عبر البريد الإلكتروني support@mashwar.sa أو عبر موقعنا الرسمي mashwar.sa.',
+                  'للاستفسارات أو البلاغات التنظيمية، تواصل مع فريق رفيقك عبر البريد الإلكتروني support@mashwar.sa أو عبر موقعنا الرسمي mashwar.sa.',
                 ]
               : const [
                   'For any urgent safety emergency on the road or during an order in Saudi Arabia, immediately call the unified emergency number 911.',
-                  'For support or compliance inquiries, reach MASHWAR Operations at support@mashwar.sa or visit mashwar.sa.',
+                  'For support or compliance inquiries, reach RAFEEQAK Operations at support@mashwar.sa or visit mashwar.sa.',
                 ],
         ),
       ],

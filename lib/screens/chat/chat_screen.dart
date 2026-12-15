@@ -231,7 +231,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final auth = Provider.of<AuthProvider?>(context, listen: false);
     final name = auth?.user.fullName.trim() ?? '';
     if (name.length >= 2) return name;
-    return isAr ? 'مستخدم مشوار' : 'Mashwar User';
+    return isAr ? 'مستخدم رفيقك' : 'Rafeeqak User';
   }
 
   bool _isMyMessage(ChatMessageModel msg) {
@@ -1686,7 +1686,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       Expanded(
                         child: Text(
                           isAr
-                              ? 'أمان مشوار: لا تشارك بياناتك البنكية أو رمز التسليم OTP داخل المحادثة.'
+                              ? 'أمان رفيقك: لا تشارك بياناتك البنكية أو رمز التسليم OTP داخل المحادثة.'
                               : 'Safety notice: Never share bank cards or handover OTP codes in chat.',
                           style: AppTypography.label(
                             color: secondaryText,

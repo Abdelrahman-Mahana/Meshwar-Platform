@@ -1738,7 +1738,7 @@ class _WorkRequestsFeedScreenState extends State<WorkRequestsFeedScreen> {
                   avatarUrl: null,
                   fullName: req.requesterName.isNotEmpty
                       ? req.requesterName
-                      : 'عضو مشوار',
+                      : 'عضو رفيقك',
                   size: 30,
                   borderWidth: 1.0,
                   borderColor: borderColor,

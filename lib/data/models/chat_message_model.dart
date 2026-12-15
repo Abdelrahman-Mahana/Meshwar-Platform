@@ -188,7 +188,7 @@ class ConversationSummary {
 
   String otherParticipantName(
     String currentUid, {
-    String fallback = 'عضو مشوار',
+    String fallback = 'عضو رفيقك',
   }) {
     final otherId = otherParticipantId(currentUid);
     if (otherId.isNotEmpty) {

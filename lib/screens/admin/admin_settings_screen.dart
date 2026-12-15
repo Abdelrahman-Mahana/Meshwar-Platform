@@ -180,7 +180,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       key: 'feature_board_ads',
       nameAr: 'لوحة الإعلانات والطلبات',
       nameEn: 'Board Ads',
-      descAr: 'نشر الطلبات المفتوحة وتلقي العروض التنافسية على لوحة مشوار',
+      descAr: 'نشر الطلبات المفتوحة وتلقي العروض التنافسية على لوحة رفيقك',
       descEn: 'Open request board and competitive provider offers',
       flagCategory: 'operations',
       defaultEnabled: true,
@@ -2154,8 +2154,8 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                               children: [
                                 Text(
                                   isAr
-                                      ? 'مركز التحكم الشامل لتطبيق مشوار (السعودية)'
-                                      : 'MASHWAR KSA Enterprise Master Control Center',
+                                      ? 'مركز التحكم الشامل لتطبيق رفيقك (السعودية)'
+                                      : 'RAFEEQAK KSA Enterprise Master Control Center',
                                   style: TextStyle(
                                     color: t.textPrimary,
                                     fontWeight: FontWeight.w900,
@@ -2802,7 +2802,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                             child: Text(
                               isAr
                                   ? (_bannerArCtrl.text.trim().isEmpty
-                                      ? 'معاينة حية لشريط الإعلان العام داخل تطبيق مشوار...'
+                                      ? 'معاينة حية لشريط الإعلان العام داخل تطبيق رفيقك...'
                                       : _bannerArCtrl.text.trim())
                                   : (_bannerEnCtrl.text.trim().isEmpty
                                       ? 'Live preview of the in-app announcement banner...'
@@ -3053,7 +3053,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                           Text(
                             isAr
                                 ? 'اضغط على أي مدينة لتفعيلها أو إيقافها مؤقتاً ضمن نطاق التغطية'
-                                : 'Tap any city to enable or pause coverage across MASHWAR KSA',
+                                : 'Tap any city to enable or pause coverage across RAFEEQAK KSA',
                             style: TextStyle(
                               color: t.textSecondary,
                               fontSize: 11.5,

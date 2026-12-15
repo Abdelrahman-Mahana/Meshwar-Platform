@@ -436,8 +436,8 @@ class _VehicleRegistrationScreenState extends State<VehicleRegistrationScreen> {
                                           : 'Your vehicle is active for carpool & parcel delivery.')
                                       : isPendingReview
                                           ? (isAr
-                                              ? 'تم استلام مستنداتك وتجري مراجعتها حالياً من فريق مشوار.'
-                                              : 'Your documents are under review by Mashwar Ops.')
+                                              ? 'تم استلام مستنداتك وتجري مراجعتها حالياً من فريق رفيقك.'
+                                              : 'Your documents are under review by Rafeeqak Ops.')
                                           : (isAr
                                               ? 'ارفع الهوية ورخصة القيادة والاستمارة عبر خطوات التوثيق لتفعيل مركبتك.'
                                               : 'Submit your National ID, driving license, and Istamara for Admin approval.'),

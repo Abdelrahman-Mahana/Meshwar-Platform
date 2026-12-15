@@ -1303,7 +1303,7 @@ class FirebaseParcelsRepository
         ? complainantName!.trim()
         : (user?.displayName?.trim() ?? '');
     final resolvedComplainantName =
-        rawName.length >= 2 ? rawName : 'MASHWAR User';
+        rawName.length >= 2 ? rawName : 'RAFEEQAK User';
 
     final cleanDisputeId = disputeId
         .replaceAll('#', '')

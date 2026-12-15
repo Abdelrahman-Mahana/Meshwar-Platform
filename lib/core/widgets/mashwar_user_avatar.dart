@@ -900,7 +900,7 @@ Future<void> pickAndSaveCurrentUserAvatar(BuildContext context) async {
                     : 'Profile photo removed')
                 : (isAr
                     ? 'تم تحديث صورتك الشخصية بنجاح في كل التطبيق'
-                    : 'Profile photo updated across MASHWAR'),
+                    : 'Profile photo updated across RAFEEQAK'),
           ),
           backgroundColor: AppColors.teal,
           behavior: SnackBarBehavior.floating,

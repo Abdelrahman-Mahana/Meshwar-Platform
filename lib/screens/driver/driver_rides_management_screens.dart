@@ -1724,7 +1724,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
               'passengerId': b.passengerId,
               'passenger': b.passengerName.isNotEmpty
                   ? b.passengerName
-                  : 'راكب مشوار',
+                  : 'راكب رفيقك',
               'phone': b.passengerPhone,
               'route': '$fromCity ← $toCity',
               'fromCity': fromCity,
@@ -2160,7 +2160,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
       driverId: auth?.user.id,
       driverName: (auth != null && auth.user.fullName.trim().isNotEmpty)
           ? auth.user.fullName
-          : 'كابتن مشوار',
+          : 'كابتن رفيقك',
       driverCar: auth?.driverFormattedCar ?? 'Sedan',
       driverPhone: auth?.user.phone ?? '55123456',
       fromCity: 'الرياض',
@@ -2212,7 +2212,7 @@ class _DriverRequestsScreenState extends State<DriverRequestsScreen> {
           rideId: (r['rideId'] as String?) ?? refRide.id,
           driverId: uid.isNotEmpty ? uid : refRide.driverId,
           passengerId: (r['passengerId'] as String?) ?? 'pass_$id',
-          passengerName: (r['passenger'] as String?) ?? 'راكب مشوار',
+          passengerName: (r['passenger'] as String?) ?? 'راكب رفيقك',
           passengerPhone: (r['phone'] as String?) ?? '+966556123450',
           seats: (r['seats'] as num?)?.toInt() ?? 1,
           totalPrice: (r['price'] as num?)?.toInt() ?? refRide.pricePerSeat,
@@ -3367,7 +3367,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
         RideModel(
           id: 'ride_pretrip_ref',
           driverId: uid.isNotEmpty ? uid : null,
-          driverName: 'كابتن مشوار',
+          driverName: 'كابتن رفيقك',
           driverCar: 'Sedan',
           driverPhone: '55123456',
           fromCity: origin,
@@ -3500,7 +3500,7 @@ class _DriverPreTripScreenState extends State<DriverPreTripScreen> {
                           ...bookings.map((b) {
                             final name = b.passengerName.isNotEmpty
                                 ? b.passengerName
-                                : (isAr ? 'راكب مشوار' : 'MASHWAR Passenger');
+                                : (isAr ? 'راكب رفيقك' : 'RAFEEQAK Passenger');
                             final pickup = b.pickupLocation.isNotEmpty
                                 ? b.pickupLocation
                                 : origin;
@@ -3992,7 +3992,7 @@ class _DriverInTransitScreenState extends State<DriverInTransitScreen> {
         RideModel(
           id: 'ride_transit_ref',
           driverId: uid.isNotEmpty ? uid : null,
-          driverName: 'كابتن مشوار',
+          driverName: 'كابتن رفيقك',
           driverCar: 'Sedan',
           driverPhone: '55123456',
           fromCity: origin,

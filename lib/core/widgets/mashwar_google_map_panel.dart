@@ -55,7 +55,7 @@ String _mapStyleLabel(MashwarMapStylePreset preset, bool isAr) {
     case MashwarMapStylePreset.standard:
       return isAr ? 'قياسي' : 'Standard';
     case MashwarMapStylePreset.mashwarLight:
-      return isAr ? 'مشوار الفاتح' : 'MASHWAR Light';
+      return isAr ? 'رفيقك الفاتح' : 'RAFEEQAK Light';
     case MashwarMapStylePreset.satellite:
       return isAr ? 'قمر صناعي' : 'Satellite';
     case MashwarMapStylePreset.night:
@@ -144,8 +144,8 @@ Future<MashwarPickedLocation?> openMashwarMapPicker(
         placeQuery: initialLocation,
         lat: lat,
         lng: lng,
-        titleAr: titleAr ?? 'اختر الموقع على خريطة مشوار',
-        titleEn: titleEn ?? 'Pick Location on MASHWAR Map',
+        titleAr: titleAr ?? 'اختر الموقع على خريطة رفيقك',
+        titleEn: titleEn ?? 'Pick Location on RAFEEQAK Map',
         showConfirmLocationButton: true,
         returnPickedLocation: true,
         vehicleMode: (origin != null &&
@@ -457,8 +457,8 @@ class _MashwarInAppMapScreenState extends State<MashwarInAppMapScreen> {
   Widget build(BuildContext context) {
     final isAr = context.isArabic;
     final titleText = isAr
-        ? (widget.titleAr ?? 'خريطة مشوار المباشرة')
-        : (widget.titleEn ?? 'MASHWAR Live Map');
+        ? (widget.titleAr ?? 'خريطة رفيقك المباشرة')
+        : (widget.titleEn ?? 'RAFEEQAK Live Map');
     final subtitleText = _resolveSubtitle(isAr);
     final route = _routeDetails;
     final highway = route?.corridorHighway(isArabic: isAr) ?? '';
@@ -1058,8 +1058,8 @@ class _MashwarGoogleMapPanelState extends State<MashwarGoogleMapPanel> {
     final etaLabel = _formatMapDuration(_routeDetails.durationMinutes, isAr);
     final highway = _routeDetails.corridorHighway(isArabic: isAr);
     final buttonText = isAr
-        ? (widget.openButtonLabelAr ?? 'فتح خريطة مشوار ملء الشاشة')
-        : (widget.openButtonLabelEn ?? 'Full-Screen MASHWAR Live Map');
+        ? (widget.openButtonLabelAr ?? 'فتح خريطة رفيقك ملء الشاشة')
+        : (widget.openButtonLabelEn ?? 'Full-Screen RAFEEQAK Live Map');
     final directionsUrl = GoogleMapsService.buildDirectionsUrl(
       widget.origin,
       widget.destination,
@@ -1107,7 +1107,7 @@ class _MashwarGoogleMapPanelState extends State<MashwarGoogleMapPanel> {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      isAr ? 'خريطة مشوار المباشرة' : 'MASHWAR Live Map',
+                      isAr ? 'خريطة رفيقك المباشرة' : 'RAFEEQAK Live Map',
                       style: AppTypography.label(
                         color: AppColors.tealDark,
                       ).copyWith(

@@ -237,8 +237,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
         ),
         content: Text(
           isAr
-              ? 'عند تفعيل التجميد، يوقف مشوار تحويل أي مبلغ من الضمان فوراً لحين مراجعة سجل الدردشة، صورة الفاتورة، وإحداثيات GPS لكلا الطرفين خلال 2 ساعة.'
-              : 'Freezing immediately pauses all Escrow transfers while MASHWAR Trust & Safety audits chat logs, receipt photos, and GPS trail within 2 hours.',
+              ? 'عند تفعيل التجميد، يوقف رفيقك تحويل أي مبلغ من الضمان فوراً لحين مراجعة سجل الدردشة، صورة الفاتورة، وإحداثيات GPS لكلا الطرفين خلال 2 ساعة.'
+              : 'Freezing immediately pauses all Escrow transfers while RAFEEQAK Trust & Safety audits chat logs, receipt photos, and GPS trail within 2 hours.',
           style: AppTypography.bodySecondary(),
         ),
         actions: [
@@ -476,8 +476,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                       const SizedBox(height: 10),
                       Text(
                         isAr
-                            ? 'لا يحتفظ مشوار بأموال المستخدمين في محافظ مسبقة الدفع أو حسابات ضمان مالي. تتم التسوية مباشرة بين الطرفين نقداً عند الاستلام (COD) أو بتحويل بنكي مباشر موثّق بإيصال الفاتورة وكود التسليم OTP.'
-                            : 'MASHWAR does not hold customer funds in prepaid wallets or escrow custody. Settlement happens directly between parties via Cash on Delivery (COD) or direct bank transfer backed by receipt proof and server-verified handover OTP.',
+                            ? 'لا يحتفظ رفيقك بأموال المستخدمين في محافظ مسبقة الدفع أو حسابات ضمان مالي. تتم التسوية مباشرة بين الطرفين نقداً عند الاستلام (COD) أو بتحويل بنكي مباشر موثّق بإيصال الفاتورة وكود التسليم OTP.'
+                            : 'RAFEEQAK does not hold customer funds in prepaid wallets or escrow custody. Settlement happens directly between parties via Cash on Delivery (COD) or direct bank transfer backed by receipt proof and server-verified handover OTP.',
                         style: AppTypography.bodySecondary(),
                       ),
                       if (ad != null) ...[
@@ -563,8 +563,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                         Flexible(
                           child: Text(
                             isAr
-                                ? 'عقد مشوار الذكي للضمان'
-                                : 'MASHWAR Smart Escrow',
+                                ? 'عقد رفيقك الذكي للضمان'
+                                : 'RAFEEQAK Smart Escrow',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.label(color: Colors.white)
@@ -642,8 +642,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
           Expanded(
             child: Text(
               isAr
-                  ? 'حساب الضمان مجمّد قيد المراجعة المحايدة من فريق ثقة مشوار — لن يُصرف أي مبلغ قبل الفصل.'
-                  : 'Escrow frozen under neutral MASHWAR arbitration — zero funds move until resolved.',
+                  ? 'حساب الضمان مجمّد قيد المراجعة المحايدة من فريق ثقة رفيقك — لن يُصرف أي مبلغ قبل الفصل.'
+                  : 'Escrow frozen under neutral RAFEEQAK arbitration — zero funds move until resolved.',
               style: AppTypography.bodySmall(color: AppColors.navy)
                   .copyWith(fontWeight: FontWeight.w700),
             ),
@@ -919,7 +919,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
             children: [
               ('fawran', isAr ? 'مدى mada' : 'mada / Sarie'),
               ('qpay', isAr ? 'STC Pay / مدى' : 'STC Pay'),
-              ('wallet', isAr ? 'محفظة مشوار' : 'Wallet'),
+              ('wallet', isAr ? 'محفظة رفيقك' : 'Wallet'),
               ('skipcash', 'Apple Pay'),
             ].map((ch) {
               final sel = _fundingChannel == ch.$1;
@@ -978,7 +978,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                             : 'Escrow settled after OTP match')
                         : (_escrowLocked
                             ? (isAr
-                                ? 'محجوز عبر ${_fundingChannel.toUpperCase()} / محفظة مشوار (جاهز للتنفيذ)'
+                                ? 'محجوز عبر ${_fundingChannel.toUpperCase()} / محفظة رفيقك (جاهز للتنفيذ)'
                                 : 'Locked via ${_fundingChannel.toUpperCase()} / Wallet — Ready')
                             : (isAr
                                 ? 'في انتظار تأمين المبلغ'
@@ -1087,7 +1087,7 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                               : '${ad.authorName} verified · Complete your National ID verification')
                           : (isAr
                               ? 'بانتظار توثيق الهوية بالهوية الوطنية / الإقامة وموافقة الإدارة'
-                              : 'Pending National ID submission & Mashwar Admin verification');
+                              : 'Pending National ID submission & Rafeeqak Admin verification');
               return _buildStageRow(
                 number: '1',
                 isDone: bothVerified,
@@ -1104,8 +1104,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
             number: '2',
             isDone: _escrowLocked,
             title: isAr
-                ? 'حجز المبلغ في ضمان مشوار المالي (Escrow)'
-                : 'Lock Agreed Amount in MASHWAR Escrow',
+                ? 'حجز المبلغ في ضمان رفيقك المالي (Escrow)'
+                : 'Lock Agreed Amount in RAFEEQAK Escrow',
             subtitle: isAr
                 ? 'لا يتحرك المنفّذ قبل التأكد من وجود كامل المبلغ في الخزينة'
                 : 'Provider is guaranteed full funds are reserved beforehand',
@@ -1445,8 +1445,8 @@ class _ServiceEscrowScreenState extends State<ServiceEscrowScreen> {
                           Expanded(
                             child: Text(
                               isAr
-                                  ? 'تم التسليم وتحرير مبلغ الضمان بنجاح! شكراً لاستخدامك حماية مشوار.'
-                                  : 'Handover complete & Escrow released! Protected by MASHWAR.',
+                                  ? 'تم التسليم وتحرير مبلغ الضمان بنجاح! شكراً لاستخدامك حماية رفيقك.'
+                                  : 'Handover complete & Escrow released! Protected by RAFEEQAK.',
                               style: AppTypography.label(
                                 color: AppColors.escrowGreen,
                               ).copyWith(

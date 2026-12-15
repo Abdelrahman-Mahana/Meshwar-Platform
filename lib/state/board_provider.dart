@@ -751,7 +751,7 @@ class BoardProvider extends ChangeNotifier {
             : ((authUser?.displayName != null &&
                     authUser!.displayName!.trim().length >= 2)
                 ? authUser.displayName!.trim()
-                : (_isLiveBackendMode ? 'عضو مشوار' : MockData.currentUser.fullName));
+                : (_isLiveBackendMode ? 'عضو رفيقك' : MockData.currentUser.fullName));
 
     final cleanTimeText = timeText.trim();
     DateTime? resolvedExpiresAt = expiresAt;
@@ -856,7 +856,7 @@ class BoardProvider extends ChangeNotifier {
                     authUser!.displayName!.trim().length >= 2)
                 ? authUser.displayName!.trim()
                 : (_isLiveBackendMode
-                    ? 'مسافر مشوار'
+                    ? 'مسافر رفيقك'
                     : MockData.currentUser.fullName));
     final cleanNote =
         (note != null && note.trim().isNotEmpty) ? note.trim() : null;

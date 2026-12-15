@@ -197,7 +197,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
-                                  isAr ? 'مشوار السعودية · قيادة العمليات' : 'MASHWAR KSA · Operations Command',
+                                  isAr ? 'رفيقك السعودية · قيادة العمليات' : 'RAFEEQAK KSA · Operations Command',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.title(color: Colors.white)
@@ -419,7 +419,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isAr ? 'مشوار السعودية · إدارة الرحلات والطرود والتوريد' : 'MASHWAR KSA · Trips, Parcels & Supply Ops',
+                  isAr ? 'رفيقك السعودية · إدارة الرحلات والطرود والتوريد' : 'RAFEEQAK KSA · Trips, Parcels & Supply Ops',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.label(color: t.textSecondary),
@@ -638,7 +638,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     },
                     icon: Icon(Icons.public_rounded, size: 16, color: t.accentPrimary),
                     label: Text(
-                      isAr ? 'صفحة مشوار التعريفية' : 'Public Landing Page',
+                      isAr ? 'صفحة رفيقك التعريفية' : 'Public Landing Page',
                       style: AppTypography.bodySecondary(color: t.accentPrimary)
                           .copyWith(fontWeight: FontWeight.w600, fontSize: 12.5),
                     ),
@@ -650,7 +650,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     child: TextButton(
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(
-                        isAr ? 'الرجوع لتطبيق مشوار' : 'Back to MASHWAR App',
+                        isAr ? 'الرجوع لتطبيق رفيقك' : 'Back to RAFEEQAK App',
                         style: AppTypography.bodySecondary(color: t.accentPrimary)
                             .copyWith(fontWeight: FontWeight.w600),
                       ),
@@ -662,8 +662,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 const SizedBox(height: 10),
                 Text(
                   isAr
-                      ? 'بوابة مشوار التنفيذية · v2.5.0 · مصادقة Firebase محمية بـ 5 أدوار'
-                      : 'MASHWAR Command Portal · v2.5.0 · 5-Role RBAC & Firebase Auth',
+                      ? 'بوابة رفيقك التنفيذية · v2.5.0 · مصادقة Firebase محمية بـ 5 أدوار'
+                      : 'RAFEEQAK Command Portal · v2.5.0 · 5-Role RBAC & Firebase Auth',
                   textAlign: TextAlign.center,
                   style: AppTypography.label(color: t.textSecondary).copyWith(
                     fontSize: 10.5,

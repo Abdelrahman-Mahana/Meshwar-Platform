@@ -87,7 +87,7 @@ class _CitySearchModalState extends State<CitySearchModal> {
             LocationItem(
               name: city,
               region: municipality,
-              typeLabel: corridor.status == 'peak' ? 'محور نشط' : 'مسار مشوار',
+              typeLabel: corridor.status == 'peak' ? 'محور نشط' : 'مسار رفيقك',
             ),
           );
         }
@@ -615,8 +615,8 @@ class _CitySearchModalState extends State<CitySearchModal> {
                         ),
                         subtitle: Text(
                           isAr
-                              ? 'تحديد موقعك المباشر عبر GPS على خريطة مشوار'
-                              : 'Locate your live GPS position on MASHWAR Map',
+                              ? 'تحديد موقعك المباشر عبر GPS على خريطة رفيقك'
+                              : 'Locate your live GPS position on RAFEEQAK Map',
                           style: AppTypography.label(color: _emerald),
                         ),
                         trailing: const Icon(

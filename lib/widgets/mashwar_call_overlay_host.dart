@@ -234,8 +234,8 @@ class _IncomingCallCard extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   isAr
-                                      ? 'مكالمة صوتية واردة · مشوار'
-                                      : 'Incoming MASHWAR Voice Call',
+                                      ? 'مكالمة صوتية واردة · رفيقك'
+                                      : 'Incoming RAFEEQAK Voice Call',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(

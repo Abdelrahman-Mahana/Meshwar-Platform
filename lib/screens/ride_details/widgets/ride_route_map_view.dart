@@ -35,7 +35,7 @@ String _rideMapStyleLabel(MashwarMapStylePreset preset, bool isAr) {
     case MashwarMapStylePreset.standard:
       return isAr ? 'قياسي' : 'Standard';
     case MashwarMapStylePreset.mashwarLight:
-      return isAr ? 'مشوار الفاتح' : 'MASHWAR Light';
+      return isAr ? 'رفيقك الفاتح' : 'RAFEEQAK Light';
     case MashwarMapStylePreset.satellite:
       return isAr ? 'قمر صناعي' : 'Satellite';
     case MashwarMapStylePreset.night:
@@ -266,7 +266,7 @@ class _RideRouteMapViewState extends State<RideRouteMapView>
                         _buildMapModeChip(
                           selected: _useLiveMap,
                           icon: Icons.map_rounded,
-                          label: isAr ? 'خريطة مشوار المباشرة' : 'MASHWAR Live Map',
+                          label: isAr ? 'خريطة رفيقك المباشرة' : 'RAFEEQAK Live Map',
                           onTap: () => setState(() => _useLiveMap = true),
                         ),
                         const SizedBox(width: 3),
@@ -1729,7 +1729,7 @@ class _FullScreenRouteMapModalState extends State<_FullScreenRouteMapModal>
             ),
             tooltip: _useLiveMap
                 ? (isAr ? 'عرض المخطط التفاعلي' : 'View Schematic')
-                : (isAr ? 'عرض خريطة مشوار المباشرة' : 'View MASHWAR Live Map'),
+                : (isAr ? 'عرض خريطة رفيقك المباشرة' : 'View RAFEEQAK Live Map'),
             onPressed: () =>
                 setState(() => _useLiveMap = !_useLiveMap),
           ),

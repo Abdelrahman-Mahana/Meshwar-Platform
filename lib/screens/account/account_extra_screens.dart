@@ -195,7 +195,7 @@ class UserProfileScreen extends StatelessWidget {
                       avatarUrl: user.avatarUrl,
                       fullName: user.fullName.isNotEmpty
                           ? user.fullName
-                          : (isAr ? 'عضو مشوار' : 'MASHWAR Member'),
+                          : (isAr ? 'عضو رفيقك' : 'RAFEEQAK Member'),
                       size: 80,
                       borderWidth: 1.8,
                       borderColor: AppColors.slateBorder,
@@ -242,7 +242,7 @@ class UserProfileScreen extends StatelessWidget {
                           child: Text(
                             user.fullName.isNotEmpty
                                 ? user.fullName
-                                : (isAr ? 'عضو مشوار' : 'MASHWAR Member'),
+                                : (isAr ? 'عضو رفيقك' : 'RAFEEQAK Member'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.title().copyWith(
@@ -1379,7 +1379,7 @@ class HelpSupportScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   isAr
-                                      ? 'مكتب عمليات ودعم مشوار (الرحلات · الطرود · التوريد)'
+                                      ? 'مكتب عمليات ودعم رفيقك (الرحلات · الطرود · التوريد)'
                                       : 'Saudi Arabia Worksite Operations Desk',
                                   style: AppTypography.body(
                                           color: AppColors.navy)
@@ -1598,7 +1598,7 @@ class HelpSupportScreen extends StatelessWidget {
                         final uri = Uri(
                           scheme: 'mailto',
                           path: 'ops@mashwar.sa',
-                          query: 'subject=MASHWAR%20Support',
+                          query: 'subject=RAFEEQAK%20Support',
                         );
                         bool launched = false;
                         try {
@@ -2817,8 +2817,8 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                 const SizedBox(height: 16),
                                                 Text(
                                                   isAr
-                                                      ? 'أهلاً بك في مشوار — لا توجد إشعارات بعد'
-                                                      : "Welcome to MASHWAR — You're All Caught Up",
+                                                      ? 'أهلاً بك في رفيقك — لا توجد إشعارات بعد'
+                                                      : "Welcome to RAFEEQAK — You're All Caught Up",
                                                   textAlign: TextAlign.center,
                                                   style: AppTypography.title(
                                                     color: primaryText,
@@ -3214,8 +3214,8 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                                                     true)
                                                 ? n.senderName!.trim()
                                                 : (isAr
-                                                    ? 'عضو مشوار'
-                                                    : 'MASHWAR Member'),
+                                                    ? 'عضو رفيقك'
+                                                    : 'RAFEEQAK Member'),
                                         driverCar:
                                             isAr ? 'رسالة جديدة' : 'New Message',
                                         tripRoute: n.localizedTitle(

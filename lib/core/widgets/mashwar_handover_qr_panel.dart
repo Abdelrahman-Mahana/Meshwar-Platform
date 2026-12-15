@@ -1227,8 +1227,8 @@ Future<void> showMashwarHandoverContingencySheet(
                         ? '4. تعذّر الوصول للكود أو الحاجة لتدخل فوري'
                         : '4. Lost Code or Immediate Operations Help',
                     body: isAr
-                        ? 'تواصل مع عمليات مشوار على ops@mashwar.sa مع ذكر رقم المرجع ($referenceId) للتحقق الهاتفي الفوري وحماية حق الطرفين.'
-                        : 'Contact MASHWAR Operations at ops@mashwar.sa with ref ($referenceId) for live phone verification and bilateral protection.',
+                        ? 'تواصل مع عمليات رفيقك على ops@mashwar.sa مع ذكر رقم المرجع ($referenceId) للتحقق الهاتفي الفوري وحماية حق الطرفين.'
+                        : 'Contact RAFEEQAK Operations at ops@mashwar.sa with ref ($referenceId) for live phone verification and bilateral protection.',
                     actionLabel: isAr ? 'نسخ رقم المرجع' : 'Copy Reference ID',
                     onAction: () {
                       Clipboard.setData(ClipboardData(text: referenceId));

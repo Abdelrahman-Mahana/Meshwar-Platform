@@ -469,11 +469,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                         Text(
                                           welcomeFirstName.isNotEmpty
                                               ? (isAr
-                                                  ? 'أهلاً بك في مشوار، $welcomeFirstName!'
-                                                  : 'Welcome to MASHWAR, $welcomeFirstName!')
+                                                  ? 'أهلاً بك في رفيقك، $welcomeFirstName!'
+                                                  : 'Welcome to RAFEEQAK, $welcomeFirstName!')
                                               : (isAr
-                                                  ? 'أهلاً بك في مشوار!'
-                                                  : 'Welcome to MASHWAR!'),
+                                                  ? 'أهلاً بك في رفيقك!'
+                                                  : 'Welcome to RAFEEQAK!'),
                                           style: AppTypography.title(
                                             color: primaryText,
                                           ).copyWith(
@@ -565,7 +565,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                     avatarUrl: _selectedAvatarUrl,
                                     fullName: previewFullName.isNotEmpty
                                         ? previewFullName
-                                        : (isAr ? 'عضو مشوار' : 'Member'),
+                                        : (isAr ? 'عضو رفيقك' : 'Member'),
                                     size: 84,
                                     borderWidth: 2,
                                     borderColor: _warmGold.withValues(

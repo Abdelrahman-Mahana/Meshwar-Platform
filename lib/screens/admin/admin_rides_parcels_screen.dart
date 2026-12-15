@@ -447,8 +447,8 @@ class _AdminRidesParcelsScreenState extends State<AdminRidesParcelsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           isAr
-              ? 'إضافة حساب أعمال (Mashwar Business)'
-              : 'Add Mashwar Business B2B Account',
+              ? 'إضافة حساب أعمال (Rafeeqak Business)'
+              : 'Add Rafeeqak Business B2B Account',
           style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w800),
         ),
         content: ConstrainedBox(

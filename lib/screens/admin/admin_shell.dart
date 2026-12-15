@@ -653,7 +653,7 @@ class _AdminShellState extends State<AdminShell> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isAr ? 'مشوار السعودية' : 'MASHWAR KSA',
+                              isAr ? 'رفيقك السعودية' : 'RAFEEQAK KSA',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
@@ -1041,7 +1041,7 @@ class _AdminShellState extends State<AdminShell> {
                   ? Column(
                       children: [
                         IconButton(
-                          tooltip: isAr ? 'صفحة مشوار التعريفية' : 'Public Landing Page',
+                          tooltip: isAr ? 'صفحة رفيقك التعريفية' : 'Public Landing Page',
                           icon: const Icon(Icons.public_rounded, color: Colors.white70, size: 20),
                           onPressed: () async {
                             try {
@@ -1071,7 +1071,7 @@ class _AdminShellState extends State<AdminShell> {
                           visualDensity: const VisualDensity(vertical: -2),
                           leading: const Icon(Icons.public_rounded, color: Colors.white70, size: 19),
                           title: Text(
-                            isAr ? 'صفحة مشوار التعريفية' : 'Public Landing Page',
+                            isAr ? 'صفحة رفيقك التعريفية' : 'Public Landing Page',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
@@ -1129,7 +1129,7 @@ class _AdminShellState extends State<AdminShell> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          isAr ? 'مشوار السعودية · قيادة العمليات · v2.5.0 🇸🇦' : 'MASHWAR KSA Ops · v2.5.0 🇸🇦',
+                          isAr ? 'رفيقك السعودية · قيادة العمليات · v2.5.0 🇸🇦' : 'RAFEEQAK KSA Ops · v2.5.0 🇸🇦',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
@@ -1309,7 +1309,7 @@ class _AdminShellState extends State<AdminShell> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              '${isAr ? "مشوار" : "MASHWAR"} · $currentTitle',
+                              '${isAr ? "رفيقك" : "RAFEEQAK"} · $currentTitle',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -1635,8 +1635,8 @@ class _AdminShellState extends State<AdminShell> {
                                             children: [
                                               Text(
                                                 isAr
-                                                    ? 'مشوار · قيادة العمليات › $currentGroupLabel › $currentTitle'
-                                                    : 'MASHWAR · Operations Command › $currentGroupLabel › $currentTitle',
+                                                    ? 'رفيقك · قيادة العمليات › $currentGroupLabel › $currentTitle'
+                                                    : 'RAFEEQAK · Operations Command › $currentGroupLabel › $currentTitle',
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(

@@ -247,8 +247,8 @@ class _VoiceCallScreenState extends State<VoiceCallScreen>
                                       const SizedBox(width: 6),
                                       Text(
                                         isAr
-                                            ? 'مكالمة مشوار المشفّرة · HD'
-                                            : 'MASHWAR Secure HD',
+                                            ? 'مكالمة رفيقك المشفّرة · HD'
+                                            : 'RAFEEQAK Secure HD',
                                         maxLines: 1,
                                         style: const TextStyle(
                                           color: Colors.white,

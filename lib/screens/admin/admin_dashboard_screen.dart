@@ -243,8 +243,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     Flexible(
                       child: Text(
                         isAr
-                            ? 'مشوار السعودية · قيادة العمليات · 3 خدمات رئيسية · $worksiteTotal طلب توريد · ${admin.corridors.length} محور بالمملكة'
-                            : 'MASHWAR KSA · Operations Command · 3 Core Pillars · $worksiteTotal Supply Orders · ${admin.corridors.length} KSA Corridors',
+                            ? 'رفيقك السعودية · قيادة العمليات · 3 خدمات رئيسية · $worksiteTotal طلب توريد · ${admin.corridors.length} محور بالمملكة'
+                            : 'RAFEEQAK KSA · Operations Command · 3 Core Pillars · $worksiteTotal Supply Orders · ${admin.corridors.length} KSA Corridors',
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5),
                       ),
                     ),

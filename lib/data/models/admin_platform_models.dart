@@ -662,9 +662,9 @@ class AdminBroadcastBanner {
     this.isEnabled = false,
     this.severity = 'info',
     this.messageAr =
-        'شبكة مشوار السعودية تعمل الآن عبر مدن المملكة مع حماية التحقق المزدوج وفاتورة المحل الحية.',
+        'شبكة رفيقك السعودية تعمل الآن عبر مدن المملكة مع حماية التحقق المزدوج وفاتورة المحل الحية.',
     this.messageEn =
-        'MASHWAR Saudi Arabia network live across KSA regions with Bilateral OTP Protection & live receipt verification.',
+        'RAFEEQAK Saudi Arabia network live across KSA regions with Bilateral OTP Protection & live receipt verification.',
   });
 
   static String normalizeSeverity(String raw) {

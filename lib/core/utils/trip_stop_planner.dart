@@ -595,7 +595,7 @@ class TripStopPlanner {
 
       final pName = b.passengerName.trim().isNotEmpty
           ? b.passengerName.trim()
-          : (isAr ? 'راكب مشوار' : 'MASHWAR Passenger');
+          : (isAr ? 'راكب رفيقك' : 'RAFEEQAK Passenger');
       final pickupCity = b.pickupLocation.trim().isNotEmpty
           ? b.pickupLocation.trim()
           : ride.fromCity;

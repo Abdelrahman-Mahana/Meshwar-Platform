@@ -227,7 +227,7 @@ class CallProvider extends ChangeNotifier {
       id: callId,
       callerId: _currentUserId,
       callerName:
-          _currentUserName.isNotEmpty ? _currentUserName : 'مستخدم مشوار',
+          _currentUserName.isNotEmpty ? _currentUserName : 'مستخدم رفيقك',
       callerPhone: _currentUserPhone,
       calleeId: targetId,
       calleeName: calleeName.trim().isNotEmpty ? calleeName.trim() : 'السائق',
@@ -691,7 +691,7 @@ class CallProvider extends ChangeNotifier {
         isCaller ? call.callerName.trim() : call.calleeName.trim();
     final senderName = _currentUserName.length >= 2
         ? _currentUserName
-        : (fallbackMyName.length >= 2 ? fallbackMyName : 'مستخدم مشوار');
+        : (fallbackMyName.length >= 2 ? fallbackMyName : 'مستخدم رفيقك');
 
     final conversationId = resolveConversationIdForCall(call);
     final logText =
@@ -732,10 +732,10 @@ class CallProvider extends ChangeNotifier {
 
     final callerLabel = call.callerName.trim().isNotEmpty
         ? call.callerName.trim()
-        : (_currentUserName.isNotEmpty ? _currentUserName : 'مستخدم مشوار');
+        : (_currentUserName.isNotEmpty ? _currentUserName : 'مستخدم رفيقك');
     final conversationId = resolveConversationIdForCall(call);
     const title = 'مكالمة فائتة';
-    final body = 'حاول $callerLabel الاتصال بك عبر مشوار';
+    final body = 'حاول $callerLabel الاتصال بك عبر رفيقك';
 
     try {
       final customSender = _sendMissedCallNotification;
@@ -760,7 +760,7 @@ class CallProvider extends ChangeNotifier {
           titleEn: 'Missed Call',
           body: body,
           bodyAr: body,
-          bodyEn: '$callerLabel tried to call you on Mashwar',
+          bodyEn: '$callerLabel tried to call you on Rafeeqak',
           conversationId: conversationId,
           targetRoute: '/chat/$conversationId',
         );

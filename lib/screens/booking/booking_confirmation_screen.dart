@@ -181,8 +181,8 @@ class BookingConfirmationScreen extends StatelessWidget {
   Future<void> _shareTripSummary(BuildContext context, bool isAr) async {
     final mapsUri = buildPickupDirectionsUri(ride);
     final summary = isAr
-        ? 'رحلة مشوار المؤكدة: ${ride.fromCity} ← ${ride.toCity} | المسافر: ${ride.driverName} (${ride.driverCar}) | نقطة الالتقاء: ${ride.pickupPoint} | الخريطة: $mapsUri'
-        : 'Confirmed MASHWAR Trip: ${ride.fromCity} -> ${ride.toCity} | Driver: ${ride.driverName} (${ride.driverCar}) | Pickup: ${ride.pickupPoint} | Map: $mapsUri';
+        ? 'رحلة رفيقك المؤكدة: ${ride.fromCity} ← ${ride.toCity} | المسافر: ${ride.driverName} (${ride.driverCar}) | نقطة الالتقاء: ${ride.pickupPoint} | الخريطة: $mapsUri'
+        : 'Confirmed RAFEEQAK Trip: ${ride.fromCity} -> ${ride.toCity} | Driver: ${ride.driverName} (${ride.driverCar}) | Pickup: ${ride.pickupPoint} | Map: $mapsUri';
     try {
       await Clipboard.setData(ClipboardData(text: summary));
     } catch (_) {}

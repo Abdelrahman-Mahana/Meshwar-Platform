@@ -102,8 +102,8 @@ Future<void> _confirmAndCallOperationsSupport(
           Expanded(
             child: Text(
               isAr
-                  ? 'الاتصال بغرفة عمليات وأمان مشوار'
-                  : 'Call MASHWAR Safety Operations',
+                  ? 'الاتصال بغرفة عمليات وأمان رفيقك'
+                  : 'Call RAFEEQAK Safety Operations',
               style: AppTypography.title().copyWith(fontSize: 16),
             ),
           ),
@@ -112,7 +112,7 @@ Future<void> _confirmAndCallOperationsSupport(
       content: Text(
         isAr
             ? 'هل ترغب في الاتصال المباشر بفريق العمليات والطوارئ على الرقم $opsDisplay؟ (في حالات الخطر الفوري اتصل بـ 911).'
-            : 'Call MASHWAR 24/7 Safety Operations at $opsDisplay? (For immediate life-threatening emergencies, dial 911).',
+            : 'Call RAFEEQAK 24/7 Safety Operations at $opsDisplay? (For immediate life-threatening emergencies, dial 911).',
         style: AppTypography.bodySecondary(),
       ),
       actions: [
@@ -146,7 +146,7 @@ Future<void> _confirmAndCallOperationsSupport(
       SnackBar(
         content: Text(
           isAr
-              ? 'تعذّر فتح تطبيق الهاتف تلقائياً. يرجى الاتصال بعمليات مشوار على $opsDisplay.'
+              ? 'تعذّر فتح تطبيق الهاتف تلقائياً. يرجى الاتصال بعمليات رفيقك على $opsDisplay.'
               : 'Phone dialer unavailable on this device. Please call $opsDisplay.',
         ),
         backgroundColor: AppColors.navy,
@@ -634,8 +634,8 @@ class _ShareTripSheetState extends State<ShareTripSheet> {
         ? ' (${widget.ride!.driverName} · ${widget.ride!.driverCar})'
         : '';
     return isAr
-        ? 'تابع رحلتي المباشرة عبر مشوار ($_fromCity ← $_toCity)$driverInfo:\n$_gmapsRouteUrl'
-        : 'Track my live MASHWAR trip ($_fromCity -> $_toCity)$driverInfo:\n$_gmapsRouteUrl';
+        ? 'تابع رحلتي المباشرة عبر رفيقك ($_fromCity ← $_toCity)$driverInfo:\n$_gmapsRouteUrl'
+        : 'Track my live RAFEEQAK trip ($_fromCity -> $_toCity)$driverInfo:\n$_gmapsRouteUrl';
   }
 
   Future<void> _copyRouteLink(BuildContext context, bool isAr) async {
@@ -1127,7 +1127,7 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
           auth?.user.fullName.trim() ?? fbUser.displayName?.trim() ?? '';
       final complainantName = rawName.length >= 2
           ? rawName.substring(0, rawName.length > 100 ? 100 : rawName.length)
-          : 'MASHWAR User';
+          : 'RAFEEQAK User';
       final phone = auth?.user.phone.trim() ?? '';
       final disputeId = 'sos_${DateTime.now().toUtc().millisecondsSinceEpoch}';
       final detailsText =
@@ -1407,8 +1407,8 @@ class _EmergencySosSheetState extends State<EmergencySosSheet> {
             ),
             label: Text(
               isAr
-                  ? 'عمليات وأمان مشوار · 9200 09911'
-                  : 'MASHWAR Safety Ops · 9200 09911',
+                  ? 'عمليات وأمان رفيقك · 9200 09911'
+                  : 'RAFEEQAK Safety Ops · 9200 09911',
               style: AppTypography.button(color: AppColors.navy)
                   .copyWith(fontSize: 14),
             ),
@@ -1503,7 +1503,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
           );
         }
         final rawName = auth?.user.fullName.trim() ?? fbUser?.displayName?.trim() ?? '';
-        final complainantName = rawName.length >= 2 ? rawName : 'Mashwar User';
+        final complainantName = rawName.length >= 2 ? rawName : 'Rafeeqak User';
         final disputeType = _selectedCategory == 'طرد مفقود أو تالف'
             ? 'parcel'
             : 'ride';

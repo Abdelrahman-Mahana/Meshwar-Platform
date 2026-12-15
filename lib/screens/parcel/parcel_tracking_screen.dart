@@ -731,7 +731,7 @@ class _ParcelTrackingScreenState extends State<ParcelTrackingScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   isCarrier
-                                      ? '${isAr ? "المرسل:" : "Sender:"} ${(liveParcel.senderName?.trim().isNotEmpty ?? false) ? liveParcel.senderName!.trim() : (isAr ? "مرسل مشوار" : "MASHWAR Sender")}'
+                                      ? '${isAr ? "المرسل:" : "Sender:"} ${(liveParcel.senderName?.trim().isNotEmpty ?? false) ? liveParcel.senderName!.trim() : (isAr ? "مرسل رفيقك" : "RAFEEQAK Sender")}'
                                       : (hasTraveler
                                           ? '${isAr ? "المسافر الناقل:" : "Traveler:"} ${liveParcel.driverName}'
                                           : (isAr

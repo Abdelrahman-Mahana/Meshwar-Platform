@@ -278,7 +278,7 @@ class FirebaseRidesRepository
     final passengerName = (user?.displayName != null &&
             user!.displayName!.trim().length >= 2)
         ? user.displayName!.trim()
-        : 'مستخدم مشوار';
+        : 'مستخدم رفيقك';
     final rawPhone = user?.phoneNumber?.trim() ?? '';
     final passengerPhone = rawPhone.length >= 8 ? rawPhone : '55123456';
 

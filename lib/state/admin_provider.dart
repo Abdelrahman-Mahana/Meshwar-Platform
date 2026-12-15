@@ -1025,17 +1025,17 @@ class _FirebaseAdminBackendGateway implements AdminBackendGateway {
     await FirebaseNotificationWriter.send(
       recipientId: providerId,
       senderId: reviewerId,
-      senderName: 'MASHWAR Ops',
+      senderName: 'RAFEEQAK Ops',
       type: 'provider_kyc',
       category: 'provider_kyc',
       title: isApproved
           ? 'تم اعتماد حسابك كمزود توريد! / Provider KYC Approved!'
           : 'تحديث بخصوص طلب اعتماد المزوّد / Provider KYC Update',
       titleAr: isApproved
-          ? 'تم اعتماد حسابك كمزود توريد في مشوار!'
+          ? 'تم اعتماد حسابك كمزود توريد في رفيقك!'
           : 'تحديث بخصوص طلب اعتماد المزوّد',
       titleEn: isApproved
-          ? 'Your MASHWAR Provider KYC is approved!'
+          ? 'Your RAFEEQAK Provider KYC is approved!'
           : 'Provider KYC Review Update',
       body: isApproved
           ? 'يمكنك الآن تقديم عروضك وتنفيذ طلبات التوريد الميداني عبر السعودية.'
@@ -3210,12 +3210,12 @@ class AdminProvider extends ChangeNotifier {
         await FirebaseNotificationWriter.send(
           recipientId: cleanUid,
           senderId: _resolveAuditUid(),
-          senderName: _staffName ?? 'MASHWAR Trust & Safety',
+          senderName: _staffName ?? 'RAFEEQAK Trust & Safety',
           type: 'admin_verification_approved',
           category: 'verification',
-          title: 'تم توثيق حسابك بنجاح في مشوار!',
-          titleAr: 'تم توثيق حسابك بنجاح في مشوار!',
-          titleEn: 'Your MASHWAR account is now verified!',
+          title: 'تم توثيق حسابك بنجاح في رفيقك!',
+          titleAr: 'تم توثيق حسابك بنجاح في رفيقك!',
+          titleEn: 'Your RAFEEQAK account is now verified!',
           body: cleanReason.isNotEmpty
               ? 'تم اعتماد توثيق هويتك الوطنية ($cleanReason).'
               : 'حسابك موثّق الآن بالهوية الوطنية / الإقامة ويمكنك استخدام جميع الخدمات.',
@@ -3290,7 +3290,7 @@ class AdminProvider extends ChangeNotifier {
         await FirebaseNotificationWriter.send(
           recipientId: cleanUid,
           senderId: _resolveAuditUid(),
-          senderName: _staffName ?? 'MASHWAR Trust & Safety',
+          senderName: _staffName ?? 'RAFEEQAK Trust & Safety',
           type: 'admin_verification_revoked',
           category: 'verification',
           title: 'تنبيه: تم إلغاء توثيق الهوية',
@@ -3365,7 +3365,7 @@ class AdminProvider extends ChangeNotifier {
       128,
     );
     final resolvedSenderName = _clampText(
-      senderName.isNotEmpty ? senderName : 'إدارة مشوار',
+      senderName.isNotEmpty ? senderName : 'إدارة رفيقك',
       120,
     );
     final resolvedType = _clampText(type.isNotEmpty ? type : 'admin_notice', 60);
@@ -3427,7 +3427,7 @@ class AdminProvider extends ChangeNotifier {
         await _writeValidatedAdminNotification(
           userId: cleanUid,
           senderId: _resolveAuditUid(),
-          senderName: _staffName ?? 'MASHWAR Ops',
+          senderName: _staffName ?? 'RAFEEQAK Ops',
           titleAr: cleanTitleAr,
           titleEn: cleanTitleEn,
           bodyAr: cleanBodyAr,
@@ -3658,7 +3658,7 @@ class AdminProvider extends ChangeNotifier {
           'id': threadId,
           'participantIds': sortedParticipants,
           'participantNames': {
-            adminParticipantId: 'إدارة مشوار',
+            adminParticipantId: 'إدارة رفيقك',
             cleanUid: userName.isNotEmpty ? userName : cleanUid,
           },
           'unreadCounts': {
@@ -3667,7 +3667,7 @@ class AdminProvider extends ChangeNotifier {
           },
           'contextType': 'admin_support',
           'contextId': cleanUid,
-          'tripRoute': 'دعم إدارة مشوار',
+          'tripRoute': 'دعم إدارة رفيقك',
           'lastMessage': previewText,
           'lastMessageTimestamp': FieldValue.serverTimestamp(),
           'lastSenderId': adminParticipantId,
@@ -3684,7 +3684,7 @@ class AdminProvider extends ChangeNotifier {
           'id': msgRef.id,
           'conversationId': threadId,
           'senderId': adminParticipantId,
-          'senderName': 'إدارة مشوار',
+          'senderName': 'إدارة رفيقك',
           'text': cleanText,
           'isRead': false,
           'timestamp': FieldValue.serverTimestamp(),
@@ -3693,9 +3693,9 @@ class AdminProvider extends ChangeNotifier {
         await _writeValidatedAdminNotification(
           userId: cleanUid,
           senderId: adminParticipantId,
-          senderName: 'إدارة مشوار',
-          titleAr: 'رسالة جديدة من إدارة مشوار',
-          titleEn: 'New message from MASHWAR Admin',
+          senderName: 'إدارة رفيقك',
+          titleAr: 'رسالة جديدة من إدارة رفيقك',
+          titleEn: 'New message from RAFEEQAK Admin',
           bodyAr: previewText,
           bodyEn: previewText,
           type: 'admin_direct_message',
@@ -3803,7 +3803,7 @@ class AdminProvider extends ChangeNotifier {
     }).toList();
 
     final senderUid = _resolveAuditUid();
-    final senderLabel = _staffName ?? 'MASHWAR Ops';
+    final senderLabel = _staffName ?? 'RAFEEQAK Ops';
     int sentCount = 0;
     int failedCount = 0;
     String? firstFailure;
@@ -4301,7 +4301,7 @@ class AdminProvider extends ChangeNotifier {
           await FirebaseNotificationWriter.send(
             recipientId: uid,
             senderId: _resolveAuditUid(),
-            senderName: _staffName ?? 'MASHWAR Ops',
+            senderName: _staffName ?? 'RAFEEQAK Ops',
             type: 'booking_cancelled_admin',
             category: 'bookings',
             rideId: meta?['rideId']?.toString(),
@@ -4947,8 +4947,8 @@ class AdminProvider extends ChangeNotifier {
     ),
     const AdminPaymentGatewayConfig(
       id: 'gw_wallet',
-      nameAr: 'محفظة مشوار الداخلية',
-      nameEn: 'MASHWAR In-App Ledger',
+      nameAr: 'محفظة رفيقك الداخلية',
+      nameEn: 'RAFEEQAK In-App Ledger',
       isEnabled: true,
       isPrimary: false,
       feePct: 0.0,
@@ -5166,7 +5166,7 @@ class AdminProvider extends ChangeNotifier {
         const AdminFeatureFlag(
           key: 'b2b_api_webhooks',
           nameAr: 'بوابة ربط الشركات والأعمال (Webhooks)',
-          nameEn: 'Mashwar Business Webhooks',
+          nameEn: 'Rafeeqak Business Webhooks',
           descriptionAr: 'إتاحة تتبع شحنات المتاجر والمقاولين لحظياً عبر REST Webhooks.',
           descriptionEn: 'Enables live order telemetry webhooks for B2B SME accounts.',
           category: 'infra',
@@ -8507,14 +8507,14 @@ class AdminProvider extends ChangeNotifier {
       await FirebaseNotificationWriter.send(
         recipientId: targetUid,
         senderId: _resolveAuditUid(),
-        senderName: _staffName ?? 'MASHWAR Ops',
+        senderName: _staffName ?? 'RAFEEQAK Ops',
         type: approved ? 'admin_driver_approved' : 'admin_driver_rejected',
         category: 'verification',
         title: approved
-            ? 'تم توثيق حسابك ككابتن في مشوار!'
+            ? 'تم توثيق حسابك ككابتن في رفيقك!'
             : 'تحديث بخصوص طلب توثيق السائق',
         titleAr: approved
-            ? 'تم توثيق حسابك ككابتن في مشوار!'
+            ? 'تم توثيق حسابك ككابتن في رفيقك!'
             : 'تحديث بخصوص طلب توثيق السائق',
         titleEn: approved
             ? 'Your driver verification is approved!'
@@ -8561,7 +8561,7 @@ class AdminProvider extends ChangeNotifier {
       await FirebaseNotificationWriter.send(
         recipientId: uid,
         senderId: sender,
-        senderName: _staffName ?? 'MASHWAR Ops',
+        senderName: _staffName ?? 'RAFEEQAK Ops',
         type: type,
         category: 'worksite',
         requestId: req.id,
@@ -8634,14 +8634,14 @@ class AdminProvider extends ChangeNotifier {
         notifType = 'account_reactivated';
         titleAr = 'تم إعادة تفعيل حسابك';
         titleEn = 'Account Reactivated';
-        bodyAr = 'تم رفع الإيقاف وإعادة تفعيل حسابك في مشوار بنجاح.';
-        bodyEn = 'Your MASHWAR account has been reactivated.';
+        bodyAr = 'تم رفع الإيقاف وإعادة تفعيل حسابك في رفيقك بنجاح.';
+        bodyEn = 'Your RAFEEQAK account has been reactivated.';
       }
 
       await FirebaseNotificationWriter.send(
         recipientId: userId,
         senderId: _resolveAuditUid(),
-        senderName: _staffName ?? 'MASHWAR Trust & Safety',
+        senderName: _staffName ?? 'RAFEEQAK Trust & Safety',
         type: notifType,
         category: 'account',
         title: titleAr,
@@ -8700,7 +8700,7 @@ class AdminProvider extends ChangeNotifier {
       await FirebaseNotificationWriter.send(
         recipientId: userId,
         senderId: _resolveAuditUid(),
-        senderName: _staffName ?? 'MASHWAR Finance',
+        senderName: _staffName ?? 'RAFEEQAK Finance',
         type: 'wallet_adjustment',
         category: 'wallet',
         title: 'تحديث رصيد المحفظة',
@@ -8775,7 +8775,7 @@ class AdminProvider extends ChangeNotifier {
         await FirebaseNotificationWriter.send(
           recipientId: uid,
           senderId: adminUid,
-          senderName: _staffName ?? 'MASHWAR Finance',
+          senderName: _staffName ?? 'RAFEEQAK Finance',
           type: actionType,
           category: 'escrow',
           title: titleAr,
@@ -8842,7 +8842,7 @@ class AdminProvider extends ChangeNotifier {
         await FirebaseNotificationWriter.send(
           recipientId: uid,
           senderId: _resolveAuditUid(),
-          senderName: _staffName ?? 'MASHWAR Trust & Safety',
+          senderName: _staffName ?? 'RAFEEQAK Trust & Safety',
           type: 'admin_dispute',
           category: 'disputes',
           parcelId: isParcel ? refId : null,
@@ -8893,7 +8893,7 @@ class AdminProvider extends ChangeNotifier {
         await FirebaseNotificationWriter.send(
           recipientId: driverId,
           senderId: _resolveAuditUid(),
-          senderName: _staffName ?? 'MASHWAR Ops',
+          senderName: _staffName ?? 'RAFEEQAK Ops',
           type: 'ride_status_override',
           category: 'rides',
           rideId: rideId,
@@ -8931,7 +8931,7 @@ class AdminProvider extends ChangeNotifier {
         await FirebaseNotificationWriter.send(
           recipientId: authorId,
           senderId: _resolveAuditUid(),
-          senderName: _staffName ?? 'MASHWAR Ops',
+          senderName: _staffName ?? 'RAFEEQAK Ops',
           type: 'board_ad_moderated',
           category: 'board',
           adId: ad.id,
@@ -8981,7 +8981,7 @@ class AdminProvider extends ChangeNotifier {
         await FirebaseNotificationWriter.send(
           recipientId: uid,
           senderId: _resolveAuditUid(),
-          senderName: _staffName ?? 'MASHWAR Ops',
+          senderName: _staffName ?? 'RAFEEQAK Ops',
           type: 'parcel_moderated',
           category: 'parcels',
           parcelId: parcelId,

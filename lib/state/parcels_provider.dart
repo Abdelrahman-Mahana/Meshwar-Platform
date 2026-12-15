@@ -608,7 +608,7 @@ class ParcelsProvider extends ChangeNotifier {
                     authUser!.displayName!.trim().length >= 2)
                 ? authUser.displayName!.trim()
                 : (_isLiveBackendMode
-                    ? 'مسافر مشوار'
+                    ? 'مسافر رفيقك'
                     : MockData.currentUser.fullName));
 
     final index = _parcels.indexWhere((p) => p.id == cleanId);

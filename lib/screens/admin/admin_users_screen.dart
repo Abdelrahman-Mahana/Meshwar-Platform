@@ -2919,8 +2919,8 @@ class _UserControlModalState extends State<_UserControlModal>
                   const SizedBox(height: 4),
                   Text(
                     isAr
-                        ? 'تصل الرسالة مباشرة إلى تبويب الرسائل داخل التطبيق باسم "إدارة مشوار".'
-                        : 'Delivered live into the user\'s Messages tab from "MASHWAR Admin".',
+                        ? 'تصل الرسالة مباشرة إلى تبويب الرسائل داخل التطبيق باسم "إدارة رفيقك".'
+                        : 'Delivered live into the user\'s Messages tab from "RAFEEQAK Admin".',
                     style: TextStyle(color: t.textSecondary, fontSize: 12),
                   ),
                   const SizedBox(height: 12),
@@ -2931,8 +2931,8 @@ class _UserControlModalState extends State<_UserControlModal>
                     decoration: InputDecoration(
                       labelText: isAr ? 'نص الرسالة' : 'Message Text',
                       hintText: isAr
-                          ? 'مرحباً، نود التواصل معك بخصوص حسابك في مشوار...'
-                          : 'Hello, reaching out regarding your MASHWAR account...',
+                          ? 'مرحباً، نود التواصل معك بخصوص حسابك في رفيقك...'
+                          : 'Hello, reaching out regarding your RAFEEQAK account...',
                       filled: true,
                       fillColor: t.surface,
                       border: OutlineInputBorder(
@@ -3205,8 +3205,8 @@ class _UserControlModalState extends State<_UserControlModal>
                       isDense: true,
                       labelText: isAr ? 'الموضوع' : 'Subject',
                       hintText: isAr
-                          ? 'تحديث بخصوص حسابك في مشوار'
-                          : 'Update regarding your MASHWAR account',
+                          ? 'تحديث بخصوص حسابك في رفيقك'
+                          : 'Update regarding your RAFEEQAK account',
                       filled: true,
                       fillColor: t.surface,
                       border: OutlineInputBorder(

@@ -437,8 +437,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
         ),
         content: Text(
           isAr
-              ? 'لحماية الركاب، يجب رفع الهوية الوطنية / الإقامة ورخص القيادة وموافقة إدارة مشوار قبل نشر الرحلات.'
-              : 'For passenger safety, please submit your National ID / Iqama and driver documents for Mashwar Admin approval before publishing live trips.',
+              ? 'لحماية الركاب، يجب رفع الهوية الوطنية / الإقامة ورخص القيادة وموافقة إدارة رفيقك قبل نشر الرحلات.'
+              : 'For passenger safety, please submit your National ID / Iqama and driver documents for Rafeeqak Admin approval before publishing live trips.',
           style: AppTypography.bodySecondary(),
         ),
         actions: [

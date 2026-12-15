@@ -151,8 +151,8 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                   SnackBar(
                     content: Text(
                       isAr
-                          ? 'تم نسخ رابط الرحلة: مشوار ${liveRide.fromCity} إلى ${liveRide.toCity}'
-                          : 'Trip link copied: MASHWAR ${liveRide.fromCity} to ${liveRide.toCity}',
+                          ? 'تم نسخ رابط الرحلة: رفيقك ${liveRide.fromCity} إلى ${liveRide.toCity}'
+                          : 'Trip link copied: RAFEEQAK ${liveRide.fromCity} to ${liveRide.toCity}',
                     ),
                     backgroundColor: AppColors.emerald,
                   ),
@@ -1277,7 +1277,7 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
                     : 'Traveler identity and vehicle details are verified, and all route parcels use OTP handover codes.')
                 : (isAr
                     ? 'هوية المسافر غير موثقة بعد من الإدارة. تحقق من تفاصيل الرحلة واستخدم كود الاستلام والتسليم OTP عند إرسال الطرود.'
-                    : 'Traveler identity is not yet verified by Mashwar Ops. Review trip details carefully and use OTP handover codes for route parcels.'),
+                    : 'Traveler identity is not yet verified by Rafeeqak Ops. Review trip details carefully and use OTP handover codes for route parcels.'),
             style: AppTypography.bodySmall(color: AppColors.textSecondary)
                 .copyWith(
               fontSize: 12,

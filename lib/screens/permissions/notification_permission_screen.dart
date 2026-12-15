@@ -144,7 +144,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                                             child: Text(
                                               isAr
                                                   ? 'معاينة توضيحية · مثال لما سيصلك فور بدء استخدامك للتطبيق'
-                                                  : 'Example Preview · Sample alerts once you start using MASHWAR',
+                                                  : 'Example Preview · Sample alerts once you start using RAFEEQAK',
                                               style: AppTypography.label(
                                                 color: isDark
                                                     ? _kSaudiGold

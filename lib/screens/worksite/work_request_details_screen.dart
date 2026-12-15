@@ -2845,7 +2845,7 @@ class _WorkRequestDetailsScreenState extends State<WorkRequestDetailsScreen> {
   ) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final subject =
-        Uri.encodeComponent('MASHWAR Saudi Arabia Order #${req.id} - ${req.title}');
+        Uri.encodeComponent('RAFEEQAK Saudi Arabia Order #${req.id} - ${req.title}');
     final uri = Uri.parse('mailto:ops@mashwar.sa?subject=$subject');
     final launched = await _launchExternalUri(uri);
     if (!launched) {

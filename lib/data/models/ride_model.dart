@@ -343,7 +343,7 @@ class RideModel {
         ? driverId!.trim()
         : 'usr_driver_01';
     final resolvedName =
-        driverName.trim().length >= 2 ? driverName.trim() : 'MASHWAR Traveler';
+        driverName.trim().length >= 2 ? driverName.trim() : 'RAFEEQAK Traveler';
     final resolvedCar =
         driverCar.trim().length >= 2 ? driverCar.trim() : 'Sedan';
     final validStatus =

@@ -314,8 +314,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         children: [
                           Text(
                             isAr
-                                ? 'وين مشوارك اليوم؟'
-                                : "Where's your MASHWAR today?",
+                                ? 'وين رحلتك اليوم؟'
+                                : "Where to with RAFEEQAK today?",
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.title(color: Colors.white)
@@ -385,7 +385,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              'مشوار',
+              'رفيقك',
               style: AppTypography.brandLogo(
                 size: isCompact ? 22 : 26,
                 color: Colors.white,
@@ -403,7 +403,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             ),
             const SizedBox(height: 1),
             Text(
-              'MASHWAR',
+              'RAFEEQAK',
               style: AppTypography.label(
                 color: Colors.white.withValues(alpha: 0.90),
               ).copyWith(

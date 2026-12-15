@@ -251,8 +251,8 @@ class SettingsScreen extends StatelessWidget {
         ),
         content: Text(
           isAr
-              ? 'هل أنت متأكد من رغبتك في تسجيل الخروج من حساب مشوار؟'
-              : 'Are you sure you want to log out of your MASHWAR account?',
+              ? 'هل أنت متأكد من رغبتك في تسجيل الخروج من حساب رفيقك؟'
+              : 'Are you sure you want to log out of your RAFEEQAK account?',
           style: AppTypography.bodySecondary().copyWith(fontSize: 13),
         ),
         actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -434,7 +434,7 @@ class SettingsScreen extends StatelessWidget {
                   _buildSettingsTile(
                     icon: Icons.account_balance_wallet_outlined,
                     iconColor: AppColors.teal,
-                    title: isAr ? 'محفظة مشوار وطرق الدفع' : 'Wallet & Payment Methods',
+                    title: isAr ? 'محفظة رفيقك وطرق الدفع' : 'Wallet & Payment Methods',
                     subtitle: isAr
                         ? 'مدى / سريع، STC Pay، Apple Pay، الدفع نقداً'
                         : 'mada / Sarie, STC Pay, Apple Pay, Cash',
@@ -646,7 +646,7 @@ class SettingsScreen extends StatelessWidget {
                     icon: Icons.support_agent_rounded,
                     iconColor: AppColors.navy,
                     title: isAr ? 'مركز المساعدة والدعم المباشر 24/7' : 'Help & Support 24/7',
-                    subtitle: isAr ? 'فريق خدمة عملاء مشوار متواجد على مدار الساعة' : 'Customer support available around the clock',
+                    subtitle: isAr ? 'فريق خدمة عملاء رفيقك متواجد على مدار الساعة' : 'Customer support available around the clock',
                     trailing: const Icon(
                       Icons.chevron_right_rounded,
                       color: Color(0xFF94A3B8),
@@ -830,7 +830,7 @@ class SettingsScreen extends StatelessWidget {
                         child: Column(
                           children: [
                             Text(
-                              'مشوار MASHWAR v2.5.0',
+                              'رفيقك RAFEEQAK v2.5.0',
                               style: AppTypography.label(color: AppColors.textSecondary).copyWith(fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(height: 2),

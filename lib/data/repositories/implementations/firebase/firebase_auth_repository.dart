@@ -883,9 +883,9 @@ class FirebaseAuthRepository implements IAuthRepository {
     final trimmed = name.trim();
     if (trimmed.length < 2) return true;
     const placeholders = {
-      'مستخدم مشوار',
-      'MASHWAR User',
-      'MASHWAR Provider',
+      'مستخدم رفيقك',
+      'RAFEEQAK User',
+      'RAFEEQAK Provider',
       'User',
     };
     return placeholders.contains(trimmed);
@@ -1241,7 +1241,7 @@ class FirebaseAuthRepository implements IAuthRepository {
       }
     }
     if (resolvedFullName.length < 2) {
-      resolvedFullName = 'MASHWAR Provider';
+      resolvedFullName = 'RAFEEQAK Provider';
     }
 
     // Check whether provider_verifications/{uid} already exists so resubmissions

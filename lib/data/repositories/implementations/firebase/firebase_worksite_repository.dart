@@ -2856,7 +2856,7 @@ class FirebaseWorksiteRepository
               ? (rawComplainantName.length > 100
                   ? rawComplainantName.substring(0, 100)
                   : rawComplainantName)
-              : 'عضو مشوار';
+              : 'عضو رفيقك';
           final respondentId = isRequesterReporter
               ? (updated.assignedProviderId?.trim() ?? '')
               : updated.requesterId.trim();

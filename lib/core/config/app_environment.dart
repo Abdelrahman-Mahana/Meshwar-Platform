@@ -206,13 +206,13 @@ class AppEnvironment {
   static const String pilotCurrencyCode = 'SAR';
 
   static const String pilotScopeDisclaimerEn =
-      'Platform Scope: MASHWAR is an international 3-service mobility, parcel, '
+      'Platform Scope: RAFEEQAK is an international 3-service mobility, parcel, '
       'and fulfillment platform uniting Shared Trips & Empty Seats, Parcels '
       'Along the Route, and Smart Supply & Errands with Cash on Delivery, '
       'verified manual transfer proof, and Handover OTP confirmation.';
 
   static const String pilotScopeDisclaimerAr =
-      'نطاق المنصة: مشوار منصة عالمية ثلاثية الخدمات تجمع الرحلات المشتركة '
+      'نطاق المنصة: رفيقك منصة عالمية ثلاثية الخدمات تجمع الرحلات المشتركة '
       'والمقاعد الشاغرة، والطرود على الطريق، والتوريد والمهام الذكية عبر الدفع '
       'النقدي عند التسليم أو التحويل البنكي اليدوي الموثق وتأكيد الاستلام برمز الأمان OTP.';
 
@@ -237,13 +237,13 @@ class AppEnvironment {
       'التسليم OTP حقوق الطرفين.';
 
   static const String trademarkNoticeEn =
-      'Trademark Notice: MASHWAR / مشوار brand registration and third-party '
+      'Trademark Notice: RAFEEQAK / رفيقك brand registration and third-party '
       'mark checks are separate legal prerequisites. Referenced institutions or '
       'payment networks remain property of their respective owners with no '
       'implied endorsement or partnership.';
 
   static const String trademarkNoticeAr =
-      'تنويه العلامات التجارية: إجراءات تسجيل العلامة التجارية «مشوار / MASHWAR» '
+      'تنويه العلامات التجارية: إجراءات تسجيل العلامة التجارية «رفيقك / RAFEEQAK» '
       'وفحص العلامات التجارية متطلبات قانونية مستقلة، وأي جهات أو شبكات دفع '
       'مُشار إليها تعود ملكيتها لأصحابها دون أي شراكة أو اعتماد ضمني غير مصرّح به.';
 

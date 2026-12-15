@@ -347,8 +347,8 @@ class _HomeScreenState extends State<HomeScreen> {
         SnackBar(
           content: Text(
             isAr
-                ? 'هذه الخدمة متوقفة مؤقتاً من إدارة مشوار.'
-                : 'This service is temporarily paused by Mashwar Operations.',
+                ? 'هذه الخدمة متوقفة مؤقتاً من إدارة رفيقك.'
+                : 'This service is temporarily paused by Rafeeqak Operations.',
           ),
           backgroundColor: AppColors.warning,
           behavior: SnackBarBehavior.floating,
@@ -1020,8 +1020,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       fit: BoxFit.scaleDown,
                                       child: Text(
                                         isAr
-                                            ? 'رؤية 2030 · مشوار السعودية'
-                                            : 'Vision 2030 · MASHWAR Saudi Arabia',
+                                            ? 'رؤية 2030 · رفيقك السعودية'
+                                            : 'Vision 2030 · RAFEEQAK Saudi Arabia',
                                         maxLines: 1,
                                         style: AppTypography.label(
                                           color: Colors.white,
@@ -1043,7 +1043,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             alignment: AlignmentDirectional.centerStart,
                             child: Text(
                               isAr
-                                  ? 'وين مشوارك اليوم؟'
+                                  ? 'وين رحلتك اليوم؟'
                                   : 'Where is your trip today?',
                               maxLines: 1,
                               style: AppTypography.largeTitle(color: Colors.white)
@@ -1170,7 +1170,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: Text(
                   isAr
-                      ? 'إلى أين مشوارك اليوم؟ ابحث عن رحلة أو مدينة...'
+                      ? 'إلى أين رحلتك اليوم؟ ابحث عن رحلة أو مدينة...'
                       : 'Where to today? Search rides or Saudi cities...',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -3974,9 +3974,9 @@ class _HomeScreenState extends State<HomeScreen> {
       (
         id: 'promo_captain_ksa',
         imageAsset: 'assets/images/promo_captain_ksa.jpg',
-        tag: isAr ? 'كباتن مشوار' : 'MASHWAR Captains',
+        tag: isAr ? 'كباتن رفيقك' : 'RAFEEQAK Captains',
         headline: isAr
-            ? 'استثمر مشوارك اليومي وحقّق دخل إضافي'
+            ? 'استثمر رحلتك اليومية وحقّق دخل إضافي'
             : 'Monetize Your Daily Commute',
         subtitle: isAr
             ? 'شارك المقاعد الشاغرة أو وصّل طروداً على طريقك'
@@ -4010,7 +4010,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      isAr ? 'عروض وحملات مشوار' : 'MASHWAR Offers & Campaigns',
+                      isAr ? 'عروض وحملات رفيقك' : 'RAFEEQAK Offers & Campaigns',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.title(color: _inkCol(isDark))
@@ -4299,7 +4299,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: isAr ? 'توثيق يدوي حقيقي' : 'Manual ID Verification',
         subtitle: isAr
             ? 'مراجعة فعلية لمستندات السائقين والمنفذين قبل تفعيل التوثيق'
-            : 'Every verified badge is manually reviewed by MASHWAR Ops',
+            : 'Every verified badge is manually reviewed by RAFEEQAK Ops',
       ),
       (
         icon: Icons.qr_code_2_rounded,
@@ -4394,8 +4394,8 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: Text(
                   isAr
-                      ? 'أمان مشوار · لماذا مشوار السعودية؟'
-                      : 'MASHWAR Trust · Why MASHWAR KSA?',
+                      ? 'أمان رفيقك · لماذا رفيقك السعودية؟'
+                      : 'RAFEEQAK Trust · Why RAFEEQAK KSA?',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.title(color: _inkCol(isDark)).copyWith(
@@ -4464,8 +4464,8 @@ class _HomeScreenState extends State<HomeScreen> {
         showTraffic: true,
         enableGps: true,
         pickMode: MashwarMapPickMode.both,
-        titleAr: 'خريطة مشوار المباشرة',
-        titleEn: 'MASHWAR Live Map',
+        titleAr: 'خريطة رفيقك المباشرة',
+        titleEn: 'RAFEEQAK Live Map',
       );
     }
 
@@ -4620,7 +4620,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      isAr ? 'مشوارك فرصة' : 'Your Trip Is an Opportunity',
+                      isAr ? 'رحلتك فرصة' : 'Your Trip Is an Opportunity',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.title(color: _inkCol(isDark)).copyWith(

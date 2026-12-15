@@ -300,7 +300,7 @@ class FirebaseChatRepository implements IChatRepository {
         ? authUid
         : (senderId.trim().isEmpty ? 'usr_me_local' : senderId.trim());
     final effectiveSenderName =
-        senderName.trim().length >= 2 ? senderName.trim() : 'مستخدم مشوار';
+        senderName.trim().length >= 2 ? senderName.trim() : 'مستخدم رفيقك';
     final cleanRecipientArg = recipientId?.trim() ?? '';
     final hasValidRecipientArg = cleanRecipientArg.isNotEmpty &&
         cleanRecipientArg != effectiveSenderId &&

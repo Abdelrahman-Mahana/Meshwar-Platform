@@ -318,7 +318,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
         ),
         content: Text(
           isArabic
-              ? 'تم رفع الهوية الوطنية / الإقامة بنجاح، وتتم مراجعة البيانات بواسطة فريق الأمان في مشوار خلال 24 ساعة.'
+              ? 'تم رفع الهوية الوطنية / الإقامة بنجاح، وتتم مراجعة البيانات بواسطة فريق الأمان في رفيقك خلال 24 ساعة.'
               : 'Your National ID / Iqama documents have been uploaded and submitted for safety team review within 24 hours.',
           style: AppTypography.bodySecondary(),
         ),
@@ -326,7 +326,7 @@ class _IdVerificationScreenState extends State<IdVerificationScreen> {
           MashwarButton(
             key: const ValueKey('id_verif_success_continue_btn'),
             text: widget.isOnboarding
-                ? (isArabic ? 'متابعة إلى مشوار' : 'Continue to MASHWAR')
+                ? (isArabic ? 'متابعة إلى رفيقك' : 'Continue to RAFEEQAK')
                 : (isArabic ? 'العودة إلى حسابي' : 'Back to Account'),
             onPressed: () {
               Navigator.of(ctx).pop();

@@ -2128,8 +2128,8 @@ class _MainNavShellState extends State<MainNavShell> {
                       Text(
                         _isActiveOrders
                             ? (isAr
-                                ? 'ابدأ أول نشاط لك في مشوار: انشر رحلة بمقاعد شاغرة، أرسل طرداً مع مسافر، أو أنشئ طلب شراء وتوريد موثّق.'
-                                : 'Start your first MASHWAR journey: publish a trip, send a parcel along a route, or create a verified supply request.')
+                                ? 'ابدأ أول نشاط لك في رفيقك: انشر رحلة بمقاعد شاغرة، أرسل طرداً مع مسافر، أو أنشئ طلب شراء وتوريد موثّق.'
+                                : 'Start your first RAFEEQAK journey: publish a trip, send a parcel along a route, or create a verified supply request.')
                             : (isAr
                                 ? 'ستظهر هنا جميع رحلاتك وطرودك وطلبات التوريد المكتملة مع فواتيرها وسجلها فور إتمامها.'
                                 : 'Your completed trips, delivered parcels, and fulfilled supply requests will appear here automatically.'),
@@ -4358,7 +4358,7 @@ class _MainNavShellState extends State<MainNavShell> {
         ? user.fullName.trim()
         : ((user.email != null && user.email!.isNotEmpty)
             ? user.email!
-            : (isAr ? 'عضو مشوار' : 'MASHWAR Member'));
+            : (isAr ? 'عضو رفيقك' : 'RAFEEQAK Member'));
 
     final contactParts = <String>[
       if (user.phone.trim().isNotEmpty) user.phone.trim(),
@@ -4874,8 +4874,8 @@ class _MainNavShellState extends State<MainNavShell> {
                           icon: Icons.account_balance_wallet_outlined,
                           iconColor: _navActiveTeal,
                           title: isAr
-                              ? 'محفظة مشوار وطرق الدفع'
-                              : 'MASHWAR Wallet & Payments',
+                              ? 'محفظة رفيقك وطرق الدفع'
+                              : 'RAFEEQAK Wallet & Payments',
                           trailingText: walletLabel,
                           onTap: () {
                             Navigator.of(context).push(

@@ -364,8 +364,8 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                     Text(
                       _isRegister
                           ? (isAr
-                              ? 'إنشاء حساب جديد في مشوار'
-                              : 'Create Your MASHWAR Account')
+                              ? 'إنشاء حساب جديد في رفيقك'
+                              : 'Create Your RAFEEQAK Account')
                           : (isAr
                               ? 'تسجيل الدخول بالبريد الإلكتروني'
                               : 'Sign In with Email'),

@@ -260,8 +260,8 @@ class ForceUpdateScreen extends StatelessWidget {
                     SnackBar(
                       content: Text(
                         isAr
-                            ? 'جاري فتح متجر التطبيقات لتحديث مشوار...'
-                            : 'Opening app store to update MASHWAR...',
+                            ? 'جاري فتح متجر التطبيقات لتحديث رفيقك...'
+                            : 'Opening app store to update RAFEEQAK...',
                       ),
                       backgroundColor: _kSaudiNavy,
                     ),
@@ -466,8 +466,8 @@ class AccountSuspendedScreen extends StatelessWidget {
     final isAr = context.isArabic;
     final cleanReason = reason?.trim() ?? '';
     final baseMessage = isAr
-        ? 'تم إيقاف أو حظر حسابك بواسطة فريق عمليات مشوار. لا يمكنك الوصول إلى الخدمات حالياً.'
-        : 'Your account has been suspended or banned by Mashwar Operations. Access to services is currently restricted.';
+        ? 'تم إيقاف أو حظر حسابك بواسطة فريق عمليات رفيقك. لا يمكنك الوصول إلى الخدمات حالياً.'
+        : 'Your account has been suspended or banned by Rafeeqak Operations. Access to services is currently restricted.';
     final fullSubtitle = cleanReason.isNotEmpty
         ? (isAr
             ? '$baseMessage\n\nالسبب: $cleanReason\n\nللاستفسار أو تقديم تظلم: ops@mashwar.sa'
@@ -501,7 +501,7 @@ class AccountSuspendedScreen extends StatelessWidget {
             final uri = Uri(
               scheme: 'mailto',
               path: 'ops@mashwar.sa',
-              query: 'subject=Mashwar%20Account%20Suspension%20Review',
+              query: 'subject=Rafeeqak%20Account%20Suspension%20Review',
             );
             await launchMashwarExternalUri(
               uri,

@@ -506,7 +506,7 @@ class _DriverVerificationStepsScreenState
           auth?.user.fullName.trim() ?? fbUser.displayName?.trim() ?? '';
       final driverName = rawName.length >= 2
           ? rawName.substring(0, rawName.length > 100 ? 100 : rawName.length)
-          : (isAr ? 'سائق مشوار' : 'Mashwar Driver');
+          : (isAr ? 'سائق رفيقك' : 'Rafeeqak Driver');
       final rawGov = auth?.user.governorate?.trim() ?? '';
       final governorate = rawGov.isNotEmpty
           ? rawGov.substring(0, rawGov.length > 50 ? 50 : rawGov.length)
@@ -673,8 +673,8 @@ class _DriverVerificationStepsScreenState
                             const SizedBox(height: 6),
                             Text(
                               isAr
-                                  ? 'ارفع مستنداتك الحقيقية ليراجعها فريق مشوار خلال 24 ساعة قبل منح شارة التوثيق.'
-                                  : 'Upload your real documents for Mashwar Ops review within 24 hours before verification is granted.',
+                                  ? 'ارفع مستنداتك الحقيقية ليراجعها فريق رفيقك خلال 24 ساعة قبل منح شارة التوثيق.'
+                                  : 'Upload your real documents for Rafeeqak Ops review within 24 hours before verification is granted.',
                               style: AppTypography.label(
                                 color: AppColors.textSecondary,
                               ),
@@ -1360,8 +1360,8 @@ class DriverStatusScreen extends StatelessWidget {
               SnackBar(
                 content: Text(
                   isAr
-                      ? 'تواصل مع دعم مشوار على 9200 04400'
-                      : 'Contact MASHWAR support at 9200 04400',
+                      ? 'تواصل مع دعم رفيقك على 9200 04400'
+                      : 'Contact RAFEEQAK support at 9200 04400',
                 ),
                 backgroundColor: AppColors.navy,
               ),

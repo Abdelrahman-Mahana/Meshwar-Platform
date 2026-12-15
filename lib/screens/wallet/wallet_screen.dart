@@ -614,7 +614,7 @@ class _WalletScreenState extends State<WalletScreen> {
           child: Divider(height: 1, color: _saudiBorder),
         ),
         title: Text(
-          isAr ? 'محفظة مشوار' : 'MASHWAR Wallet',
+          isAr ? 'محفظة رفيقك' : 'RAFEEQAK Wallet',
           style: AppTypography.title(
             color: isDark ? Colors.white : _saudiNavy,
           ).copyWith(fontSize: 18.5, fontWeight: FontWeight.w800),

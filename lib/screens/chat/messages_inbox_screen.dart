@@ -413,7 +413,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
       final otherName = conv
           .otherParticipantName(
             currentUid,
-            fallback: isAr ? 'عضو مشوار' : 'MASHWAR Member',
+            fallback: isAr ? 'عضو رفيقك' : 'RAFEEQAK Member',
           )
           .toLowerCase();
       final route = conv.tripRoute.toLowerCase();
@@ -765,7 +765,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
     final otherId = conv.otherParticipantId(currentUid);
     final otherName = conv.otherParticipantName(
       currentUid,
-      fallback: isAr ? 'عضو مشوار' : 'MASHWAR Member',
+      fallback: isAr ? 'عضو رفيقك' : 'RAFEEQAK Member',
     );
     final unread = conv.unreadCountFor(currentUid);
     final isUnread = unread > 0;
