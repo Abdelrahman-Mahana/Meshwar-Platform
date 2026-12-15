@@ -40,6 +40,24 @@
 
   <title>رفيقك | RAFEEQAK</title>
   <link rel="manifest" href="manifest.json">
+  <script>
+    (function () {
+      var h = location.hostname;
+      if (h && h !== 'localhost' && h !== '127.0.0.1') {
+        var v = '11.9.1';
+        var base = 'https://www.gstatic.com/firebasejs/' + v + '/';
+        var proxy = '/__/firebasejs/' + v + '/';
+        var map = { imports: {} };
+        ['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js', 'firebase-storage.js'].forEach(function (f) {
+          map.imports[base + f] = proxy + f;
+        });
+        var el = document.createElement('script');
+        el.type = 'importmap';
+        el.textContent = JSON.stringify(map);
+        document.head.appendChild(el);
+      }
+    })();
+  </script>
 
   <!-- Preconnect & preload Google Fonts Cairo to prevent Arabic tofu flash on cold load -->
   <link rel="preconnect" href="https://fonts.googleapis.com">

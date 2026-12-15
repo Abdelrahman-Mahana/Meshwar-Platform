@@ -89,6 +89,13 @@ Future<String?> initializeMashwarStartup({
       fatal: true,
     );
     debugPrint('Firebase initialization error (${env.flavor.name}): $lastError');
+    // In real runtime (not explicit test injector), gracefully fall back to local
+    // preview mode so no visitor on a strict privacy browser or restricted network
+    // is ever blocked by a dead-end "Cloud Service Unavailable" screen.
+    if (firebaseInitializer == null && config == null) {
+      AppRepositories.instance.useLocalMocks(allowDevMocks: true);
+      return null;
+    }
     return 'Firebase initialization failed in ${env.flavor.name} mode: $lastError';
   }
 
