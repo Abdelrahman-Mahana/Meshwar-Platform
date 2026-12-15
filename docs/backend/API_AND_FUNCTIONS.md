@@ -1,8 +1,8 @@
-# API Specifications & Cloud Functions v2 Architecture — MASHWAR Platform
+# API Specifications & Cloud Functions v2 Architecture — RAFEEQAK Platform
 ## Qatar Worksite Supply MVP Server Authority, State Machine & Callable Contracts
 
 ### 1. Hybrid Backend Communication Model
-When `USE_FIREBASE=true`, MASHWAR combines two complementary access patterns against Firebase project `mashwar-qatar-2026-ec99d` (`europe-west1`):
+When `USE_FIREBASE=true`, RAFEEQAK combines two complementary access patterns against Firebase project `mashwar-qatar-2026-ec99d` (`europe-west1`):
 
 1. **Direct Cloud Firestore Queries & Reads:** Used for reading open `work_requests`, requester-owned `work_request_handover_view/{requestId}`, participant `request_events`, `provider_profiles`, `business_profiles`, and owner `notifications`, all guarded by [`firestore.rules`](../../firestore.rules).
 2. **Firebase Cloud Functions v2 HTTPS Callables (`functions/`):** All multi-document mutations, offer selections, state-machine transitions, salted SHA-256 handover verifications, mutual ratings, payment settlement verifications, and admin reviews execute inside transactional Node.js 20 Cloud Functions ([`functions/src/index.ts`](../../functions/src/index.ts), [`functions/src/handlers.ts`](../../functions/src/handlers.ts)).

@@ -1,4 +1,4 @@
-# MASHWAR Platform — Production Readiness Assessment
+# RAFEEQAK Platform — Production Readiness Assessment
 
 **Assessed Commit:** `851d22d` (`main`)  
 **Assessment Date:** 2026-11-28

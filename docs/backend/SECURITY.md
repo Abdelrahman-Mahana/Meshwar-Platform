@@ -1,8 +1,8 @@
-# Security Architecture & Data Governance — MASHWAR Platform
+# Security Architecture & Data Governance — RAFEEQAK Platform
 ## Zero-Trust Controls, Firestore/Storage Rules, Cryptographic Handover & Qatar Compliance
 
 ### 1. Defense-in-Depth Security Model
-The MASHWAR Qatar Worksite Supply MVP enforces five security boundaries across client, network, database, and cloud storage layers:
+The RAFEEQAK Qatar Worksite Supply MVP enforces five security boundaries across client, network, database, and cloud storage layers:
 
 1. **Fail-Closed Client Environment (`AppEnvironment`):**
    - `AuthProvider` defaults to `AuthStatus.unauthenticated` with `UserModel.empty` (`isVerified: false`, `idVerificationStatus: unverified`, `nationalId: null`, `walletBalance: 0.0`, `rating: 0.0`).
@@ -70,4 +70,4 @@ To prevent premature or fraudulent order completion without physical worksite de
 ### 6. Regulatory & Trademark Compliance Boundaries
 - **Ministry of Transport (MoT) Boundary:** Passenger ride-hailing, paid carpooling, and commercial freight modules are disabled (`false` in `AppEnvironment`) so the Phase 1 pilot operates strictly within B2B/worksite supply procurement coordination without making unlicensed passenger-transport claims.
 - **Qatar Central Bank (QCB) Boundary:** In-app stored-value wallets and custodial escrow claims are disabled (`false`); Phase 1 records non-custodial `cash_on_delivery` and `bank_transfer_manual` settlement states only.
-- **Trademark Governance:** Independent trademark clearance in Qatar is required for the `MASHWAR / مشوار` brand prior to public commercial rollout.
+- **Trademark Governance:** Independent trademark clearance in Qatar is required for the `RAFEEQAK / رفيقك` brand prior to public commercial rollout.

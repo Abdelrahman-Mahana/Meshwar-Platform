@@ -1,8 +1,8 @@
-# MASHWAR Platform — Principal Engineering Implementation Roadmap
+# RAFEEQAK Platform — Principal Engineering Implementation Roadmap
 
 **Baseline:** `b86e8cb`  
 **Current Verified State:** `851d22d` (`main`)  
-**Objective:** Track all P0–P3 engineering tasks required to take MASHWAR from audited baseline (`b86e8cb`) to a hardened, production-operable Qatar platform, clearly distinguishing **Completed** engineering work from **Remaining / External** prerequisites.
+**Objective:** Track all P0–P3 engineering tasks required to take RAFEEQAK from audited baseline (`b86e8cb`) to a hardened, production-operable Qatar platform, clearly distinguishing **Completed** engineering work from **Remaining / External** prerequisites.
 
 ---
 

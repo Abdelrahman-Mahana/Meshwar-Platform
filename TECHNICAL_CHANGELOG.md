@@ -1,4 +1,4 @@
-# MASHWAR Platform — Technical Changelog
+# RAFEEQAK Platform — Technical Changelog
 
 **Range:** `b86e8cb..851d22d` (branch `main`)  
 **Total Delta (Code & Assets):** `98 files changed, 5,375 insertions(+), 2,054 deletions(-)` (2 files created, 22 files deleted, 74 files modified)

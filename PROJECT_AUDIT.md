@@ -1,4 +1,4 @@
-# MASHWAR Platform — Principal Engineering Audit
+# RAFEEQAK Platform — Principal Engineering Audit
 
 **Audit Baseline Commit:** `b86e8cb` (`b86e8cbe8468b1f6cf4ed0b56643575e93bc1e67`)  
 **Post-Hardening Verified Commit:** `851d22d` (`851d22d7045dc59363512534b044d27f82f75e9c`)  
@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary & Product Understanding
 
-**MASHWAR (مشوار)** is a bilingual (Arabic RTL / English LTR) Qatar inter-city mobility and worksite logistics platform structured around three operational pillars:
+**RAFEEQAK (رفيقك)** is a bilingual (Arabic RTL / English LTR) Qatar inter-city mobility and worksite logistics platform structured around three operational pillars:
 
 1. **Worksite Supply (Primary MVP Pillar):** Connects requesters (contractors, site engineers, households) with QID-verified providers for same-day materials/equipment delivery under a **Direct Settlement** model (Cash on Delivery or verified bank transfer proof — zero platform escrow custody) secured by a server-issued 6-character salted SHA-256 handover verification code.
 2. **Inter-City Rides (Carpooling):** Connects Qatar commuters across 8 municipalities, 38 geo-hubs, and 14 inter-city corridors (including Ladies-Only trip filters).
@@ -43,7 +43,7 @@ All P0 blockers and the majority of P1/P2 defects were remediated in commits `c2
 ## 2. Domain-by-Domain Technical Audit
 
 ### 2.1 Functional & Product Consistency Audit
-- **Direct Settlement vs. Legacy Escrow Contradiction:** Legal disclosures (`lib/screens/account/legal_and_backend_screens.dart`) explicitly state MASHWAR operates with no prepaid wallets and no escrow custody. At `b86e8cb`, `settings_screen.dart`, `booking_confirmation_screen.dart`, `chat_screen.dart`, `service_escrow_screen.dart`, `web/health.json`, and `landing_page/index.html` contradicted this by advertising "6 Services", "12 Admin Modules", and active "Bilateral Escrow". **Status:** Resolved across consumer UI, `health.json`, and landing page SSR/JS; legacy Admin Escrow tab copy remains partially retained for historical/test compatibility.
+- **Direct Settlement vs. Legacy Escrow Contradiction:** Legal disclosures (`lib/screens/account/legal_and_backend_screens.dart`) explicitly state RAFEEQAK operates with no prepaid wallets and no escrow custody. At `b86e8cb`, `settings_screen.dart`, `booking_confirmation_screen.dart`, `chat_screen.dart`, `service_escrow_screen.dart`, `web/health.json`, and `landing_page/index.html` contradicted this by advertising "6 Services", "12 Admin Modules", and active "Bilateral Escrow". **Status:** Resolved across consumer UI, `health.json`, and landing page SSR/JS; legacy Admin Escrow tab copy remains partially retained for historical/test compatibility.
 - **Consumer Flow Integrity:** Live consumer screens (`BookingWaitingScreen`, `ReportIssueScreen`, `EmergencyContactsScreen`, `DriverRequestsScreen`, `DriverPreTripScreen`, `BoardAdOffersScreen`, `ParcelDisputeScreen`) contained hardcoded mock arrays, fake timers, or boolean-toggle uploads. **Status:** All P0 live simulations replaced with live provider/Firestore bindings and real `MediaUploadService` uploads.
 
 ### 2.2 Frontend & UI/UX Audit

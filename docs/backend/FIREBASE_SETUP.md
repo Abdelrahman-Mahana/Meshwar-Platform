@@ -1,8 +1,8 @@
-# Firebase Setup, Emulators & Deployment Guide — MASHWAR Platform
+# Firebase Setup, Emulators & Deployment Guide — RAFEEQAK Platform
 ## Configuration Guide for Qatar Worksite Supply MVP (`mashwar-qatar-2026-ec99d`)
 
 ### 1. Overview
-The MASHWAR Qatar Worksite Supply MVP uses Firebase (`europe-west1`) as its backend infrastructure, configured via [`.firebaserc`](../../.firebaserc) and [`firebase.json`](../../firebase.json):
+The RAFEEQAK Qatar Worksite Supply MVP uses Firebase (`europe-west1`) as its backend infrastructure, configured via [`.firebaserc`](../../.firebaserc) and [`firebase.json`](../../firebase.json):
 
 - **Project ID:** `mashwar-qatar-2026-ec99d`
 - **Primary Region:** `europe-west1`

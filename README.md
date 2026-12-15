@@ -1,8 +1,8 @@
-# MASHWAR Saudi Arabia (`مشوار`)
+# RAFEEQAK Saudi Arabia (`رفيقك`)
 
 **One unified mobility and logistics marketplace built for Saudi Arabia's intercity corridors and Vision 2030 mega-projects.**
 
-MASHWAR connects verified intercity travelers, route-based parcel couriers, and field worksite suppliers across the Kingdom — combining **Intercity Shared Rides**, **Route-Based Parcels with Dual OTP/QR**, and **Smart Worksite Supply & Procurement** in a single Flutter + Firebase + WebRTC platform.
+RAFEEQAK connects verified intercity travelers, route-based parcel couriers, and field worksite suppliers across the Kingdom — combining **Intercity Shared Rides**, **Route-Based Parcels with Dual OTP/QR**, and **Smart Worksite Supply & Procurement** in a single Flutter + Firebase + WebRTC platform.
 
 ---
 
@@ -179,4 +179,4 @@ Deploy the compiled output (`build/web`, including `/admin/`, `/landing`, and `/
 
 ---
 
-© 2026 **MASHWAR (`مشوار`)** — All rights reserved.
+© 2026 **RAFEEQAK (`رفيقك`)** — All rights reserved.

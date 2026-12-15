@@ -1,4 +1,4 @@
-# MASHWAR Platform — Principal Engineering Testing & Verification Report
+# RAFEEQAK Platform — Principal Engineering Testing & Verification Report
 
 **Verified Commit:** `851d22d` (`851d22d7045dc59363512534b044d27f82f75e9c`, branch `main`)  
 **Environment:** Windows workstation (`d:\My_Projects\Meshwar-v1\Meshwar`), Node.js 20, Flutter Stable, Firebase Local Emulator Suite (Firestore + Storage), Microsoft Edge Headless CDP (`1440x900 @ 2x`).

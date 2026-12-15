@@ -1,8 +1,8 @@
-# Google Maps & Live In-App Map Engine — MASHWAR
+# Google Maps & Live In-App Map Engine — RAFEEQAK
 
 ## Overview
 
-Location search, route metrics, and interactive maps inside MASHWAR are powered by two complementary layers:
+Location search, route metrics, and interactive maps inside RAFEEQAK are powered by two complementary layers:
 
 1. **In-App Uber-Style Live Animated Map Engine (`web/maps/mashwar_uber_map.html`)**
    - Vendored **Leaflet 1.9.4** locally under [`web/maps/leaflet/`](../../web/maps/leaflet/) so maps never break due to external script CDNs.

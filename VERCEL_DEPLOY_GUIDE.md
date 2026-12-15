@@ -1,9 +1,9 @@
-# MASHWAR — Vercel Production Deployment Guide
-# مشوار — دليل النشر على Vercel للإنتاج
+# RAFEEQAK — Vercel Production Deployment Guide
+# رفيقك — دليل النشر على Vercel للإنتاج
 
-A crisp, step-by-step production deployment guide for **MASHWAR (`Abdelrahman-Mahana/Meshwar-Platform`)** on **Vercel**.
+A crisp, step-by-step production deployment guide for **RAFEEQAK (`Abdelrahman-Mahana/Meshwar-Platform`)** on **Vercel**.
 
-دليل عملي ومختصر لنشر منصة **مشوار (`Abdelrahman-Mahana/Meshwar-Platform`)** على **Vercel** لبيئة الإنتاج.
+دليل عملي ومختصر لنشر منصة **رفيقك (`Abdelrahman-Mahana/Meshwar-Platform`)** على **Vercel** لبيئة الإنتاج.
 
 ---
 
@@ -92,8 +92,8 @@ Replace `https://<your-domain>` with your live Vercel URL or `https://mashwar.sa
 
 استبدل `https://<your-domain>` برابط Vercel المنشور أو `https://mashwar.sa` وتحقق من كل بند:
 
-- [ ] **`/`** — Main MASHWAR web app loads cleanly with no broken assets or CSP errors.
-      التطبيق الرئيسي لمشوار يعمل بسلاسة دون أخطاء في الملفات أو سياسات الأمان (CSP).
+- [ ] **`/`** — Main RAFEEQAK web app loads cleanly with no broken assets or CSP errors.
+      التطبيق الرئيسي لرفيقك يعمل بسلاسة دون أخطاء في الملفات أو سياسات الأمان (CSP).
 - [ ] **`/landing/`** — Marketing landing page loads and displays properly (Arabic/English).
       صفحة الهبوط التعريفية تعمل وتظهر بشكل سليم.
 - [ ] **`/admin/`** — Admin portal loads and handles client-side navigation.

@@ -1,8 +1,8 @@
-# MASHWAR Platform — Backend & Systems Architecture
+# RAFEEQAK Platform — Backend & Systems Architecture
 ## Qatar Worksite Supply MVP Architecture, Service Boundaries & Runtime Governance
 
 ### 1. Architectural Overview & Layered Separation
-MASHWAR is structured around a **Clean Layered Architecture** that separates Flutter presentation widgets, `Provider` state controllers, abstract domain contracts, and concrete data repositories. In Phase 1, runtime behavior is focused on the **Qatar Worksite Supply MVP** while keeping deferred mobility and wallet modules isolated behind compile-time feature flags in [`lib/core/config/app_environment.dart`](../../lib/core/config/app_environment.dart).
+RAFEEQAK is structured around a **Clean Layered Architecture** that separates Flutter presentation widgets, `Provider` state controllers, abstract domain contracts, and concrete data repositories. In Phase 1, runtime behavior is focused on the **Qatar Worksite Supply MVP** while keeping deferred mobility and wallet modules isolated behind compile-time feature flags in [`lib/core/config/app_environment.dart`](../../lib/core/config/app_environment.dart).
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -84,7 +84,7 @@ In [`lib/main.dart`](../../lib/main.dart):
 | `enableDigitalWallet` | `false` | **Deferred:** Requires Qatar Central Bank (QCB) stored-value/PSP authorization (`AuthProvider` blocks `depositWalletFunds` / `withdrawWalletFunds`). |
 | `enableEscrowClaims` | `false` | **Deferred:** Requires QCB-compliant financial escrow custody via a licensed PSP. |
 
-> **Trademark & Licensing Notice:** The `MASHWAR / مشوار` brand requires independent trademark clearance in Qatar, and the repository owner holds no MoT transport license or QCB payment/escrow license. Phase 1 tracks only `cash_on_delivery` and `bank_transfer_manual` settlements.
+> **Trademark & Licensing Notice:** The `RAFEEQAK / رفيقك` brand requires independent trademark clearance in Qatar, and the repository owner holds no MoT transport license or QCB payment/escrow license. Phase 1 tracks only `cash_on_delivery` and `bank_transfer_manual` settlements.
 
 ---
 

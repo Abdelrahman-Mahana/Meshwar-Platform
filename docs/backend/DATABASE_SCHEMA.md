@@ -1,4 +1,4 @@
-# MASHWAR Platform — Cloud Firestore Database Schema Specification
+# RAFEEQAK Platform — Cloud Firestore Database Schema Specification
 ## Qatar Worksite Supply MVP (Collections 20–29) & Preserved Platform Schema (Collections 1–19)
 
 ### 1. Core Schema Standards & Invariants
