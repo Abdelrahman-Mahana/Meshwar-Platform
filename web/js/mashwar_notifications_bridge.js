@@ -1,4 +1,4 @@
-// MASHWAR Web OS-Level Notifications Bridge (Android Chrome PWA, iOS 16.4+ Home Screen PWA, Desktop)
+// RAFEEQAK Web OS-Level Notifications Bridge (Android Chrome PWA, iOS 16.4+ Home Screen PWA, Desktop)
 // Exposes window.MashwarNotifications for Dart JS interop.
 (function () {
   'use strict';
@@ -137,7 +137,7 @@
       return Promise.resolve(false);
     }
 
-    var safeTitle = String(title || 'مشوار');
+    var safeTitle = String(title || 'رفيقك');
     var safeBody = String(body || '');
     var urgent = Boolean(isUrgent);
     var safeUrl = typeof url === 'string' && url.trim().length > 0 ? url.trim() : '/';

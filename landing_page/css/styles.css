@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MASHWAR Saudi Arabia (مشوار السعودية) — Enterprise Pre-Launch Design System
+   RAFEEQAK Saudi Arabia (رفيقك السعودية) — Enterprise Pre-Launch Design System
    Mobile-First • Bilingual RTL (Arabic) & LTR (English) • Zero Horizontal Scroll
    Palette:
      Canvas & Surfaces: #F8FAFC / #FFFFFF / #F1F5F9
@@ -544,6 +544,56 @@ textarea:focus-visible,
   height: 36px;
   width: auto;
   object-fit: contain;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  user-select: none;
+}
+
+.brand-lockup__pin {
+  width: 34px;
+  height: 34px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.brand-lockup--sm .brand-lockup__pin {
+  width: 30px;
+  height: 30px;
+}
+
+.brand-lockup__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.05;
+  gap: 2px;
+}
+
+.brand-lockup__ar {
+  font-family: "Cairo", system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: 0.01em;
+}
+
+.brand-lockup--sm .brand-lockup__ar {
+  font-size: 1.12rem;
+}
+
+.brand-lockup__en {
+  direction: ltr;
+  font-family: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #F5A524;
+  text-transform: uppercase;
 }
 
 .nav-desktop {
@@ -1379,7 +1429,7 @@ textarea:focus-visible,
   border: 1px solid var(--border);
 }
 
-/* 10. Why MASHWAR Cards */
+/* 10. Why RAFEEQAK Cards */
 .why-card {
   height: 100%;
 }
@@ -1400,7 +1450,7 @@ textarea:focus-visible,
 }
 
 /* ==========================================================================
-   8. 04. How MASHWAR Works (7-Step Interactive Switcher)
+   8. 04. How RAFEEQAK Works (7-Step Interactive Switcher)
    ========================================================================== */
 
 .tabs-bar {

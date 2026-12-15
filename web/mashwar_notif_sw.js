@@ -1,4 +1,4 @@
-// MASHWAR Dedicated OS Notifications Service Worker
+// RAFEEQAK Dedicated OS Notifications Service Worker
 // Registered at scope '/mashwar-notif/' so it never conflicts with Flutter's
 // root service worker ('flutter_service_worker.js' at '/').
 

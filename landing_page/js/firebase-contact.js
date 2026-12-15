@@ -440,8 +440,8 @@ function initEarlyAccessWaitlistForm() {
       const shortRef = emailKey.slice(0, 8).toUpperCase();
       const successMsg = getI18nText(
         "ea_success",
-        "تم تسجيلك بنجاح في قائمة انتظار الإطلاق المبكر لمشوار السعودية! سنُشعرك فور الإطلاق.",
-        "You're on the MASHWAR Saudi Arabia early-access waitlist! We'll notify you as soon as we launch."
+        "تم تسجيلك بنجاح في قائمة انتظار الإطلاق المبكر لرفيقك السعودية! سنُشعرك فور الإطلاق.",
+        "You're on the RAFEEQAK Saudi Arabia early-access waitlist! We'll notify you as soon as we launch."
       );
 
       setStatusState({
@@ -470,7 +470,7 @@ function initEarlyAccessWaitlistForm() {
         return;
       }
 
-      console.error("[MASHWAR Early-Access Waitlist]", err);
+      console.error("[RAFEEQAK Early-Access Waitlist]", err);
       const errMsg = getI18nText(
         "ea_err_network",
         "تعذر إتمام التسجيل حالياً بسبب خطأ في الاتصال. يرجى المحاولة مرة أخرى بعد قليل.",
@@ -627,8 +627,8 @@ function bindInquiryForm(config) {
       const shortRef = inquiryRef.id.slice(0, 6).toUpperCase();
       const baseSuccess = getI18nText(
         config.successI18nKey || "f_success",
-        "تم استلام طلبك وحفظه بنجاح! سيتواصل معك فريق مشوار السعودية قريباً، ويمكنك أيضاً مراسلتنا مباشرة على info@mashwar.sa.",
-        "Your inquiry has been saved! The MASHWAR Saudi Arabia team will follow up shortly, or you can email info@mashwar.sa directly."
+        "تم استلام طلبك وحفظه بنجاح! سيتواصل معك فريق رفيقك السعودية قريباً، ويمكنك أيضاً مراسلتنا مباشرة على info@mashwar.sa.",
+        "Your inquiry has been saved! The RAFEEQAK Saudi Arabia team will follow up shortly, or you can email info@mashwar.sa directly."
       );
 
       setStatusState({
@@ -643,7 +643,7 @@ function bindInquiryForm(config) {
       notifyToast(baseSuccess, "success");
       form.reset();
     } catch (err) {
-      console.error("[MASHWAR Firebase Contact]", err);
+      console.error("[RAFEEQAK Firebase Contact]", err);
       const errMsg = getI18nText(
         "f_err",
         "تعذر حفظ الطلب حالياً. يرجى مراسلتنا مباشرة على info@mashwar.sa.",

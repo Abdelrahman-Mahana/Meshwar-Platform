@@ -1,20 +1,20 @@
-/* MASHWAR Saudi Arabia — Bilingual Pre-Launch Dictionary (Saudi Arabic RTL / Executive English LTR) */
+/* RAFEEQAK Saudi Arabia — Bilingual Pre-Launch Dictionary (Saudi Arabic RTL / Executive English LTR) */
 (function () {
   "use strict";
 
   const MASHWAR_I18N = {
     ar: {
       /* Page Metadata */
-      page_title: "مشوار السعودية | قريباً — رحلات تشاركية، توصيل طرود وتوريد مواقع العمل",
+      page_title: "رفيقك السعودية | قريباً — رحلات تشاركية، توصيل طرود وتوريد مواقع العمل",
       page_description:
         "منصة واحدة قريباً في المملكة العربية السعودية تجمع الرحلات التشاركية بين المدن، وتوصيل الطرود الموثّق، وتوريد احتياجات مواقع العمل. سجّل الآن في قائمة انتظار الإطلاق.",
-      partners_page_title: "الشركاء والأعمال والمستثمرون | مشوار السعودية",
+      partners_page_title: "الشركاء والأعمال والمستثمرون | رفيقك السعودية",
       partners_page_description:
-        "تواصل مع فريق مشوار السعودية لفرص الشراكة التشغيلية، وتوريد مواقع العمل، وبرامج الأساطيل والشركات، والاجتماعات التعريفية للمستثمرين.",
+        "تواصل مع فريق رفيقك السعودية لفرص الشراكة التشغيلية، وتوريد مواقع العمل، وبرامج الأساطيل والشركات، والاجتماعات التعريفية للمستثمرين.",
 
       /* Accessibility & Navigation */
       skip_to_content: "الانتقال إلى المحتوى الرئيسي",
-      nav_brand_aria: "مشوار السعودية - الصفحة الرئيسية",
+      nav_brand_aria: "رفيقك السعودية - الصفحة الرئيسية",
       nav_main_aria: "التنقل الرئيسي",
       nav_services: "الخدمات",
       nav_how: "كيف يعمل",
@@ -32,11 +32,11 @@
 
       /* 01. Hero */
       hero_badge: "قريباً في المملكة العربية السعودية",
-      hero_title: "مشوارك أسهل. توصيلك أسرع. وطريقك له قيمة.",
+      hero_title: "رحلتك أسهل. توصيلك أسرع. وطريقك له قيمة.",
       hero_subtitle:
         "منصة واحدة تجمع الرحلات التشاركية، وتوصيل الطرود، وتوريد احتياجات مواقع العمل عبر شبكة أكثر ذكاءً في المملكة العربية السعودية.",
       hero_cta_primary: "انضم لقائمة انتظار الإطلاق",
-      hero_cta_secondary: "اكتشف كيف يعمل مشوار",
+      hero_cta_secondary: "اكتشف كيف يعمل رفيقك",
       hero_pill_1: "3 خدمات متكاملة في تطبيق واحد",
       hero_pill_2: "مصمم لمدن ومحاور المملكة",
       hero_pill_3: "تسجيل مجاني لأولوية الإطلاق",
@@ -62,7 +62,7 @@
       services_eyebrow: "ثلاث خدمات في منظومة واحدة",
       services_title: "حلول مترابطة تخدم الطريق من بدايته لنهايته",
       services_subtitle:
-        "يجمع مشوار السعودية بين التنقل التشاركي وتوصيل الطرود وتوريد مواقع العمل ضمن تجربة رقمية موحّدة ومصممة للوضوح والاعتمادية.",
+        "يجمع رفيقك السعودية بين التنقل التشاركي وتوصيل الطرود وتوريد مواقع العمل ضمن تجربة رقمية موحّدة ومصممة للوضوح والاعتمادية.",
       srv_rides_tag: "الرحلات التشاركية",
       srv_rides_title: "شارك الطريق بين المدن بمرونة",
       srv_rides_desc:
@@ -90,7 +90,7 @@
 
       /* 04. How It Works */
       how_eyebrow: "تجربة واضحة من البداية للنهاية",
-      how_title: "كيف يعمل مشوار؟",
+      how_title: "كيف يعمل رفيقك؟",
       how_subtitle:
         "اختر الخدمة لتستعرض الخطوات السبع المصممة لتجعل كل رحلة أو شحنة أو طلب توريد سهلاً وموثّقاً.",
       how_tabs_aria: "اختر الخدمة",
@@ -114,7 +114,7 @@
 
       /* 05. Interactive Saudi Map */
       map_eyebrow: "تصور توضيحي لمحاور المملكة",
-      map_title: "شبكة الطرق التي يربطها مشوار",
+      map_title: "شبكة الطرق التي يربطها رفيقك",
       map_subtitle:
         "استكشف المحاور السعودية الرئيسية المخطط لخدمتها عند الإطلاق التدريجي. هذه الخريطة التفاعلية تصور توضيحي للمسارات والمدن المستهدفة.",
       map_filter_aria: "تصفية حسب الخدمة",
@@ -148,9 +148,9 @@
 
       /* 06. Interactive Virtual Product Tour */
       showcase_eyebrow: "جولة تفاعلية حية من داخل التطبيق",
-      showcase_title: "نظرة من داخل تطبيق مشوار",
+      showcase_title: "نظرة من داخل تطبيق رفيقك",
       showcase_subtitle:
-        "استكشف الشاشات الحقيقية لتطبيق مشوار السعودية واضغط على النقاط التفاعلية لتتعرف على تجربة الرحلات والطرود وتوريد مواقع العمل.",
+        "استكشف الشاشات الحقيقية لتطبيق رفيقك السعودية واضغط على النقاط التفاعلية لتتعرف على تجربة الرحلات والطرود وتوريد مواقع العمل.",
       showcase_tabs_aria: "شاشات التطبيق",
       tour_live_label: "جولة تفاعلية • 5 شاشات",
       tour_play_label: "تشغيل",
@@ -162,7 +162,7 @@
       tour_hint_text: "اضغط على النقاط المضيئة داخل الشاشة لاستكشاف المزايا",
       tour_swipe_hint: "اسحب الشاشة أو استخدم الأسهم للتنقل",
       tour_hotspots_aria: "نقاط تفاعلية على شاشة التطبيق",
-      tour_icon_alt: "أيقونة تطبيق مشوار السعودية",
+      tour_icon_alt: "أيقونة تطبيق رفيقك السعودية",
       scr_home_tab: "الشاشة الرئيسية الموحّدة",
       scr_ride_tab: "تفاصيل الرحلة والحجز",
       scr_parcel_tab: "توثيق الطرد برمز OTP",
@@ -173,7 +173,7 @@
       scr_home_desc:
         "انتقل بلمسة واحدة بين الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل بواجهة عربية وإنجليزية سلسة.",
       scr_home_p1: "بحث فوري للمسارات والرحلات المتاحة بين مدن المملكة",
-      scr_home_p2: "عروض وحملات مشوار المخصّصة للركاب والكباتن",
+      scr_home_p2: "عروض وحملات رفيقك المخصّصة للركاب والكباتن",
       scr_home_p3: "3 خدمات متكاملة في شاشة واحدة بدعم كامل للعربية والإنجليزية",
       showcase_cta: "احجز مكانك في الإطلاق المبكر",
 
@@ -201,8 +201,8 @@
       trust_6_d:
         "في قائمة الانتظار نطلب فقط بيانات التواصل الأساسية اللازمة لإشعارك بالإطلاق، ولا نطلب أي أرقام هوية أو مستندات حساسة هنا.",
 
-      /* 08. Who Is MASHWAR For */
-      aud_eyebrow: "لمن صُمم مشوار؟",
+      /* 08. Who Is RAFEEQAK For */
+      aud_eyebrow: "لمن صُمم رفيقك؟",
       aud_title: "اختر دورك وانضم لقائمة الإطلاق المبكر",
       aud_subtitle:
         "اضغط على الفئة التي تمثلك للانتقال مباشرة إلى نموذج قائمة الانتظار مع تحديد فئتك تلقائياً.",
@@ -234,7 +234,7 @@
 
       /* 09. Realistic Use Cases (Illustrative) */
       uc_eyebrow: "أمثلة توضيحية لسيناريوهات الاستخدام",
-      uc_title: "كيف يظهر أثر مشوار في يومك؟",
+      uc_title: "كيف يظهر أثر رفيقك في يومك؟",
       uc_subtitle:
         "أمثلة عملية توضيحية لكيفية استفادة الأفراد والشركات من المنصة عند تفعيلها في مدن المملكة.",
       uc_1_label: "مثال توضيحي • رحلات تشاركية",
@@ -250,8 +250,8 @@
       uc_3_desc:
         "يحدد مشرف الموقع الأصناف المطلوبة وموقع البوابة على الخريطة، فيتلقى المورد الطلب ويصل إلى الموقع مباشرة مع تحديث حالة التسليم في التطبيق.",
 
-      /* 10. Why MASHWAR */
-      why_eyebrow: "ما الذي يميز مشوار؟",
+      /* 10. Why RAFEEQAK */
+      why_eyebrow: "ما الذي يميز رفيقك؟",
       why_title: "منصة واحدة صُممت لواقع الطرق السعودية",
       why_1_t: "تطبيق واحد بدل التشتت",
       why_1_d:
@@ -269,9 +269,9 @@
       /* 11. FAQ */
       faq_eyebrow: "الأسئلة الشائعة",
       faq_title: "إجابات واضحة حول الإطلاق والخدمات",
-      faq_1_q: "ما هي منصة مشوار السعودية؟",
+      faq_1_q: "ما هي منصة رفيقك السعودية؟",
       faq_1_a:
-        "مشوار السعودية منصة رقمية موحّدة قيد الإعداد للإطلاق في المملكة، تجمع ثلاث خدمات مترابطة: الرحلات التشاركية بين المدن، وتوصيل الطرود الموثّق، وتوريد احتياجات مواقع العمل.",
+        "رفيقك السعودية منصة رقمية موحّدة قيد الإعداد للإطلاق في المملكة، تجمع ثلاث خدمات مترابطة: الرحلات التشاركية بين المدن، وتوصيل الطرود الموثّق، وتوريد احتياجات مواقع العمل.",
       faq_2_q: "هل التطبيق متاح للتحميل حالياً؟",
       faq_2_a:
         "نحن حالياً في مرحلة ما قبل الإطلاق والاستعداد للتشغيل التجريبي. يمكنك التسجيل في قائمة الانتظار لتصلك دعوة الإطلاق المبكر فور إتاحة التطبيق.",
@@ -281,7 +281,7 @@
       faq_4_q: "هل التسجيل في قائمة الانتظار مجاني؟",
       faq_4_a:
         "نعم، التسجيل في قائمة انتظار الإطلاق مجاني بالكامل ولا يترتب عليه أي التزام مالي.",
-      faq_5_q: "كيف تعمل خدمة الرحلات التشاركية في مشوار؟",
+      faq_5_q: "كيف تعمل خدمة الرحلات التشاركية في رفيقك؟",
       faq_5_a:
         "ينشر السائق تفاصيل رحلته بين المدن والمقاعد المتاحة، ويستعرض الركاب الرحلات المناسبة ويحجزون مقعدهم بوضوح في الوقت ونقطة الالتقاء والتكلفة قبل الانطلاق.",
       faq_6_q: "كيف يتم توثيق تسليم الطرود؟",
@@ -296,13 +296,13 @@
       faq_9_q: "هل أحتاج لتقديم رقم الهوية أو وثائق الآن؟",
       faq_9_a:
         "لا على الإطلاق. قائمة الانتظار تجمع فقط معلومات التواصل الأساسية ومدينتك والخدمة التي تهمك. أما خطوات التوثيق فتتم لاحقاً داخل التطبيق الرسمي عند الإطلاق.",
-      faq_10_q: "كيف يمكن للشركات أو الشركاء التواصل مع فريق مشوار؟",
+      faq_10_q: "كيف يمكن للشركات أو الشركاء التواصل مع فريق رفيقك؟",
       faq_10_a:
         "يمكن للشركات ومشغلي الأساطيل والشركاء استخدام نموذج طلبات الشراكة في أسفل الصفحة أو زيارة صفحة الشركاء والأعمال المخصصة للتواصل المباشر مع الفريق.",
 
       /* 12. Early Access Waitlist Form */
       ea_eyebrow: "قائمة انتظار الإطلاق المبكر",
-      ea_title: "كن من أوائل مستخدمي مشوار",
+      ea_title: "كن من أوائل مستخدمي رفيقك",
       ea_subtitle:
         "سجّل بياناتك الأساسية لتصلك دعوة الإطلاق المبكر فور تفعيل الخدمة في مدينتك، سواء كنت مسافراً أو سائقاً أو مرسلاً أو مورداً أو ممثل شركة.",
       ea_perk_1: "إشعار مباشر فور الإطلاق في مدينتك",
@@ -328,14 +328,14 @@
       ea_opt_srv_default: "اختر الخدمة",
       srv_all: "جميع الخدمات",
       ea_consent:
-        "أوافق على تسجيل بياناتي لإشعاري عند إطلاق مشوار السعودية ووفق سياسة الخصوصية.",
+        "أوافق على تسجيل بياناتي لإشعاري عند إطلاق رفيقك السعودية ووفق سياسة الخصوصية.",
       ea_submit: "سجّلني في قائمة انتظار الإطلاق",
-      ea_success_msg: "تم تسجيلك بنجاح في قائمة انتظار مشوار السعودية!",
+      ea_success_msg: "تم تسجيلك بنجاح في قائمة انتظار رفيقك السعودية!",
 
       /* Waitlist & Partnership Firebase Feedback Messages */
       ea_sending: "جاري تسجيلك في قائمة الانتظار...",
       ea_success:
-        "تم تسجيلك بنجاح في قائمة انتظار الإطلاق المبكر لمشوار السعودية! سنُشعرك فور الإطلاق.",
+        "تم تسجيلك بنجاح في قائمة انتظار الإطلاق المبكر لرفيقك السعودية! سنُشعرك فور الإطلاق.",
       ea_err_name: "يرجى إدخال الاسم الكامل (حرفين على الأقل).",
       ea_err_email: "يرجى إدخال بريد إلكتروني صحيح.",
       ea_err_phone: "يرجى إدخال رقم جوال صحيح أو ترك الحقل فارغاً.",
@@ -358,20 +358,20 @@
 
       /* 14. Footer */
       footer_desc:
-        "مشوار السعودية — منصة موحّدة قريباً في المملكة العربية السعودية للرحلات التشاركية وتوصيل الطرود وتوريد احتياجات مواقع العمل.",
+        "رفيقك السعودية — منصة موحّدة قريباً في المملكة العربية السعودية للرحلات التشاركية وتوصيل الطرود وتوريد احتياجات مواقع العمل.",
       footer_col_platform: "المنصة",
       footer_col_connect: "التواصل والشراكات",
       footer_col_legal: "السياسات",
       legal_privacy: "سياسة الخصوصية",
       legal_terms: "شروط الاستخدام",
-      footer_copy: "© 2026 مشوار السعودية (MASHWAR Saudi Arabia). جميع الحقوق محفوظة.",
+      footer_copy: "© 2026 رفيقك السعودية (RAFEEQAK Saudi Arabia). جميع الحقوق محفوظة.",
       footer_prelaunch_note: "صفحة تعريفية لمرحلة ما قبل الإطلاق — المملكة العربية السعودية.",
 
       /* Modals: Partnership, Privacy, Terms */
       part_modal_title: "طلب شراكة أو تواصل أعمال",
       modal_close_aria: "إغلاق",
       part_modal_desc:
-        "شاركنا نبذة عن جهتك ونوع التعاون المقترح وسيتواصل معك فريق مشوار السعودية.",
+        "شاركنا نبذة عن جهتك ونوع التعاون المقترح وسيتواصل معك فريق رفيقك السعودية.",
       part_lbl_name: "الاسم الكامل *",
       part_ph_name: "الاسم الكامل",
       part_lbl_org: "الجهة / الشركة *",
@@ -391,23 +391,23 @@
       part_submit: "إرسال طلب الشراكة",
       part_success_msg: "تم استلام طلب الشراكة بنجاح، وسيتواصل معك فريقنا قريباً.",
       part_success:
-        "تم استلام طلب الشراكة بنجاح! سيتواصل معك فريق مشوار السعودية قريباً، ويمكنك أيضاً مراسلتنا مباشرة على info@mashwar.sa.",
+        "تم استلام طلب الشراكة بنجاح! سيتواصل معك فريق رفيقك السعودية قريباً، ويمكنك أيضاً مراسلتنا مباشرة على info@mashwar.sa.",
       f_submit: "إرسال الطلب",
       f_sending: "جاري إرسال طلبك وتأمينه...",
       f_err_validation:
         "يرجى التأكد من إدخال الاسم والجهة وبريد إلكتروني صحيح ونوع الشراكة قبل الإرسال.",
       f_err: "تعذر حفظ الطلب حالياً. يرجى مراسلتنا مباشرة على info@mashwar.sa.",
       f_success:
-        "تم استلام طلبك وحفظه بنجاح! سيتواصل معك فريق مشوار السعودية قريباً، ويمكنك أيضاً مراسلتنا مباشرة على info@mashwar.sa.",
+        "تم استلام طلبك وحفظه بنجاح! سيتواصل معك فريق رفيقك السعودية قريباً، ويمكنك أيضاً مراسلتنا مباشرة على info@mashwar.sa.",
 
       privacy_p1:
-        "تحترم منصة مشوار السعودية خصوصية زوارها ومسجلي قائمة انتظار الإطلاق. نجمع في هذه الصفحة فقط البيانات التي تدخلها طوعاً مثل الاسم، والبريد الإلكتروني، ورقم الجوال الاختياري، والمدينة، وفئة الاستخدام والخدمة المهتم بها.",
+        "تحترم منصة رفيقك السعودية خصوصية زوارها ومسجلي قائمة انتظار الإطلاق. نجمع في هذه الصفحة فقط البيانات التي تدخلها طوعاً مثل الاسم، والبريد الإلكتروني، ورقم الجوال الاختياري، والمدينة، وفئة الاستخدام والخدمة المهتم بها.",
       privacy_p2:
         "تُستخدم هذه البيانات حصراً لإرسال تحديثات الإطلاق المبكر أو للرد على طلبات الشراكة والأعمال، ولا نبيع بياناتك أو نشاركها لأغراض تسويقية خارجية.",
       privacy_p3:
         "لا تطلب صفحة قائمة الانتظار أي أرقام هوية وطنية أو إقامة أو مستندات مالية أو حساسة.",
       terms_p1:
-        "تهدف هذه الصفحة إلى التعريف بمنصة مشوار السعودية في مرحلة ما قبل الإطلاق وإتاحة التسجيل في قائمة الانتظار أو تقديم طلبات الشراكة.",
+        "تهدف هذه الصفحة إلى التعريف بمنصة رفيقك السعودية في مرحلة ما قبل الإطلاق وإتاحة التسجيل في قائمة الانتظار أو تقديم طلبات الشراكة.",
       terms_p2:
         "جميع المسارات والسيناريوهات واللقطات المعروضة هي لأغراض التوضيح والتعريف بالمنتج، وقد تتطور تفاصيل الخدمات ومواعيد التفعيل التدريجي في مدن المملكة عند الإطلاق الرسمي.",
       terms_p3:
@@ -421,13 +421,13 @@
       p_hero_badge: "الشراكات والأعمال والمستثمرون",
       p_hero_title: "شراكة لبناء شبكة تنقل وتوصيل وتوريد أذكى في المملكة",
       p_hero_subtitle:
-        "نعمل في مشوار السعودية على إطلاق منصة موحّدة تربط الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل، ونرحب بالشركاء التشغيليين والموردين والمستثمرين المهتمين بالمرحلة التأسيسية.",
+        "نعمل في رفيقك السعودية على إطلاق منصة موحّدة تربط الرحلات التشاركية وتوصيل الطرود وتوريد مواقع العمل، ونرحب بالشركاء التشغيليين والموردين والمستثمرين المهتمين بالمرحلة التأسيسية.",
       p_hero_cta: "قدّم طلب شراكة أو اجتماع تعريفي",
       p_hero_back: "العودة لصفحة المنتج",
       p_ov_eyebrow: "رؤية المنصة",
       p_ov_title: "بنية واحدة لثلاث حالات استخدام متكاملة",
       p_ov_subtitle:
-        "بدلاً من بناء تطبيق منفصل لكل خدمة، يوحّد مشوار السعودية العرض والطلب والتوثيق والتتبع عبر محاور المدن والمشاريع السعودية.",
+        "بدلاً من بناء تطبيق منفصل لكل خدمة، يوحّد رفيقك السعودية العرض والطلب والتوثيق والتتبع عبر محاور المدن والمشاريع السعودية.",
       p_ov_1_t: "استثمار السعة الفارغة بين المدن",
       p_ov_1_d:
         "ربط السائقين المسافرين بين المدن بالركاب عبر تجربة حجز واضحة وملفات موثّقة وتقييمات متبادلة.",
@@ -456,16 +456,16 @@
 
     en: {
       /* Page Metadata */
-      page_title: "MASHWAR Saudi Arabia | Coming Soon — Shared Rides, Parcels & Worksite Supply",
+      page_title: "RAFEEQAK Saudi Arabia | Coming Soon — Shared Rides, Parcels & Worksite Supply",
       page_description:
         "One platform coming soon to Saudi Arabia uniting intercity shared rides, verified parcel delivery, and worksite supply. Join the early-access launch waitlist.",
-      partners_page_title: "Partners, Businesses & Investors | MASHWAR Saudi Arabia",
+      partners_page_title: "Partners, Businesses & Investors | RAFEEQAK Saudi Arabia",
       partners_page_description:
-        "Connect with the MASHWAR Saudi Arabia team for operational partnerships, worksite supply pilots, fleet programs, and founder briefings.",
+        "Connect with the RAFEEQAK Saudi Arabia team for operational partnerships, worksite supply pilots, fleet programs, and founder briefings.",
 
       /* Accessibility & Navigation */
       skip_to_content: "Skip to main content",
-      nav_brand_aria: "MASHWAR Saudi Arabia — Home",
+      nav_brand_aria: "RAFEEQAK Saudi Arabia — Home",
       nav_main_aria: "Main navigation",
       nav_services: "Services",
       nav_how: "How It Works",
@@ -487,7 +487,7 @@
       hero_subtitle:
         "One unified platform bringing together intercity shared rides, verified parcel delivery, and worksite supply across a smarter network in Saudi Arabia.",
       hero_cta_primary: "Join the Launch Waitlist",
-      hero_cta_secondary: "See How MASHWAR Works",
+      hero_cta_secondary: "See How RAFEEQAK Works",
       hero_pill_1: "3 Integrated Services in One App",
       hero_pill_2: "Built for Saudi Cities & Corridors",
       hero_pill_3: "Free Early-Access Registration",
@@ -513,7 +513,7 @@
       services_eyebrow: "Three Services, One Cohesive Platform",
       services_title: "Connected Solutions Built for the Entire Route",
       services_subtitle:
-        "MASHWAR Saudi Arabia unites shared intercity travel, parcel delivery, and worksite supply in one clear, reliable digital experience.",
+        "RAFEEQAK Saudi Arabia unites shared intercity travel, parcel delivery, and worksite supply in one clear, reliable digital experience.",
       srv_rides_tag: "Shared Rides",
       srv_rides_title: "Share the Highway Between Cities",
       srv_rides_desc:
@@ -541,7 +541,7 @@
 
       /* 04. How It Works */
       how_eyebrow: "Clear From Start to Finish",
-      how_title: "How MASHWAR Works",
+      how_title: "How RAFEEQAK Works",
       how_subtitle:
         "Select a service to explore the 7 clear steps designed to make every trip, parcel, or worksite supply run simple and accountable.",
       how_tabs_aria: "Select a service",
@@ -565,7 +565,7 @@
 
       /* 05. Interactive Saudi Map */
       map_eyebrow: "Illustrative Saudi Corridors View",
-      map_title: "The Highway Network MASHWAR Connects",
+      map_title: "The Highway Network RAFEEQAK Connects",
       map_subtitle:
         "Explore the major Saudi corridors planned for phased launch. This interactive map is an illustrative pre-launch visualization of target cities and routes.",
       map_filter_aria: "Filter by service",
@@ -599,9 +599,9 @@
 
       /* 06. Interactive Virtual Product Tour */
       showcase_eyebrow: "Interactive Live App Walkthrough",
-      showcase_title: "Inside the MASHWAR Experience",
+      showcase_title: "Inside the RAFEEQAK Experience",
       showcase_subtitle:
-        "Explore real screens from MASHWAR Saudi Arabia and tap the interactive hotspots to see how rides, parcels, and worksite supply work together.",
+        "Explore real screens from RAFEEQAK Saudi Arabia and tap the interactive hotspots to see how rides, parcels, and worksite supply work together.",
       showcase_tabs_aria: "App screens",
       tour_live_label: "Interactive Tour • 5 Screens",
       tour_play_label: "Play",
@@ -613,7 +613,7 @@
       tour_hint_text: "Tap the pulsing hotspots on the phone to highlight each feature",
       tour_swipe_hint: "Swipe the screen or use arrow keys to navigate",
       tour_hotspots_aria: "Interactive hotspots on the app screen",
-      tour_icon_alt: "MASHWAR Saudi Arabia app icon",
+      tour_icon_alt: "RAFEEQAK Saudi Arabia app icon",
       scr_home_tab: "Unified Home Screen",
       scr_ride_tab: "Ride Details & Booking",
       scr_parcel_tab: "Parcel Dual-OTP Handover",
@@ -624,7 +624,7 @@
       scr_home_desc:
         "Switch seamlessly between Shared Rides, Route Parcels, and Worksite Supply in a bilingual Arabic & English experience.",
       scr_home_p1: "Instant route search across major Saudi intercity corridors",
-      scr_home_p2: "Curated MASHWAR offers and campaigns for riders & captains",
+      scr_home_p2: "Curated RAFEEQAK offers and campaigns for riders & captains",
       scr_home_p3: "All 3 services in one screen with native Arabic & English support",
       showcase_cta: "Reserve Your Early-Access Spot",
 
@@ -652,8 +652,8 @@
       trust_6_d:
         "Our waitlist collects only the basic contact details needed to notify you at launch — we never ask for ID numbers or sensitive documents here.",
 
-      /* 08. Who Is MASHWAR For */
-      aud_eyebrow: "Who Is MASHWAR Built For?",
+      /* 08. Who Is RAFEEQAK For */
+      aud_eyebrow: "Who Is RAFEEQAK Built For?",
       aud_title: "Choose Your Role & Join Early Access",
       aud_subtitle:
         "Select the category that fits you best to jump straight to the waitlist form with your role pre-selected.",
@@ -685,7 +685,7 @@
 
       /* 09. Realistic Use Cases (Illustrative) */
       uc_eyebrow: "Illustrative Real-World Scenarios",
-      uc_title: "How MASHWAR Fits Into Everyday Life",
+      uc_title: "How RAFEEQAK Fits Into Everyday Life",
       uc_subtitle:
         "Practical illustrative examples showing how individuals and field teams can use the platform as it launches across Saudi cities.",
       uc_1_label: "Illustrative Example • Shared Rides",
@@ -701,8 +701,8 @@
       uc_3_desc:
         "A site supervisor lists the needed parts and pins the project gate on the map; a verified supplier fulfills the request straight to the site with live status updates.",
 
-      /* 10. Why MASHWAR */
-      why_eyebrow: "Why MASHWAR?",
+      /* 10. Why RAFEEQAK */
+      why_eyebrow: "Why RAFEEQAK?",
       why_title: "One Platform Purpose-Built for Saudi Corridors",
       why_1_t: "One App Instead of Fragmentation",
       why_1_d:
@@ -720,9 +720,9 @@
       /* 11. FAQ */
       faq_eyebrow: "Frequently Asked Questions",
       faq_title: "Clear Answers About Launch & Services",
-      faq_1_q: "What is MASHWAR Saudi Arabia?",
+      faq_1_q: "What is RAFEEQAK Saudi Arabia?",
       faq_1_a:
-        "MASHWAR Saudi Arabia is a unified digital platform preparing for launch in the Kingdom, connecting three complementary services: intercity shared rides, verified parcel delivery, and worksite supply.",
+        "RAFEEQAK Saudi Arabia is a unified digital platform preparing for launch in the Kingdom, connecting three complementary services: intercity shared rides, verified parcel delivery, and worksite supply.",
       faq_2_q: "Is the app available to download right now?",
       faq_2_a:
         "We are currently in our pre-launch and pilot readiness phase. Join the waitlist to receive an early-access invitation as soon as the app opens in your city.",
@@ -732,7 +732,7 @@
       faq_4_q: "Is joining the waitlist free?",
       faq_4_a:
         "Yes. Joining the launch waitlist is completely free with no financial commitment.",
-      faq_5_q: "How does intercity ride sharing work on MASHWAR?",
+      faq_5_q: "How does intercity ride sharing work on RAFEEQAK?",
       faq_5_a:
         "Drivers post their intercity trip schedule and available seats, and passengers browse matching routes and reserve seats with clear timing, pickup points, and shared cost upfront.",
       faq_6_q: "How is parcel handover verified?",
@@ -747,13 +747,13 @@
       faq_9_q: "Do I need to provide an ID number or documents now?",
       faq_9_a:
         "Not at all. The waitlist only collects basic contact details, your city, and service interest. Account verification happens later inside the official app at launch.",
-      faq_10_q: "How can businesses or partners reach the MASHWAR team?",
+      faq_10_q: "How can businesses or partners reach the RAFEEQAK team?",
       faq_10_a:
         "Contractors, fleet operators, suppliers, and strategic partners can submit a request via the Partnership modal below or visit our dedicated Partners & Business page.",
 
       /* 12. Early Access Waitlist Form */
       ea_eyebrow: "Early-Access Launch Waitlist",
-      ea_title: "Be Among the First to Use MASHWAR",
+      ea_title: "Be Among the First to Use RAFEEQAK",
       ea_subtitle:
         "Leave your basic details to receive your early-access invite as soon as we launch in your city — whether you are a passenger, driver, sender, supplier, or business.",
       ea_perk_1: "Direct notification when we launch in your city",
@@ -779,14 +779,14 @@
       ea_opt_srv_default: "Select service",
       srv_all: "All Services",
       ea_consent:
-        "I agree to register my details to be notified when MASHWAR Saudi Arabia launches, in accordance with the Privacy Policy.",
+        "I agree to register my details to be notified when RAFEEQAK Saudi Arabia launches, in accordance with the Privacy Policy.",
       ea_submit: "Join the Launch Waitlist",
-      ea_success_msg: "You're successfully registered on the MASHWAR Saudi Arabia waitlist!",
+      ea_success_msg: "You're successfully registered on the RAFEEQAK Saudi Arabia waitlist!",
 
       /* Waitlist & Partnership Firebase Feedback Messages */
       ea_sending: "Joining the launch waitlist...",
       ea_success:
-        "You're on the MASHWAR Saudi Arabia early-access waitlist! We'll notify you as soon as we launch.",
+        "You're on the RAFEEQAK Saudi Arabia early-access waitlist! We'll notify you as soon as we launch.",
       ea_err_name: "Please enter your full name (at least 2 characters).",
       ea_err_email: "Please enter a valid email address.",
       ea_err_phone: "Please enter a valid phone number or leave it blank.",
@@ -810,20 +810,20 @@
 
       /* 14. Footer */
       footer_desc:
-        "MASHWAR Saudi Arabia — a unified platform coming soon to Saudi Arabia for intercity shared rides, verified parcel delivery, and worksite supply.",
+        "RAFEEQAK Saudi Arabia — a unified platform coming soon to Saudi Arabia for intercity shared rides, verified parcel delivery, and worksite supply.",
       footer_col_platform: "Platform",
       footer_col_connect: "Connect & Partners",
       footer_col_legal: "Legal",
       legal_privacy: "Privacy Policy",
       legal_terms: "Terms of Use",
-      footer_copy: "© 2026 MASHWAR Saudi Arabia. All rights reserved.",
+      footer_copy: "© 2026 RAFEEQAK Saudi Arabia. All rights reserved.",
       footer_prelaunch_note: "Pre-launch product overview — Kingdom of Saudi Arabia.",
 
       /* Modals: Partnership, Privacy, Terms */
       part_modal_title: "Partnership & Business Inquiry",
       modal_close_aria: "Close",
       part_modal_desc:
-        "Share a brief overview of your organization and proposed collaboration, and the MASHWAR Saudi Arabia team will follow up.",
+        "Share a brief overview of your organization and proposed collaboration, and the RAFEEQAK Saudi Arabia team will follow up.",
       part_lbl_name: "Full Name *",
       part_ph_name: "Your full name",
       part_lbl_org: "Organization / Company *",
@@ -844,23 +844,23 @@
       part_success_msg:
         "Your partnership inquiry has been received — our team will follow up shortly.",
       part_success:
-        "Your partnership inquiry has been saved! The MASHWAR Saudi Arabia team will follow up shortly, or you can email info@mashwar.sa directly.",
+        "Your partnership inquiry has been saved! The RAFEEQAK Saudi Arabia team will follow up shortly, or you can email info@mashwar.sa directly.",
       f_submit: "Send Request",
       f_sending: "Sending and securing your inquiry...",
       f_err_validation:
         "Please provide a valid name, organization, email address, and inquiry type before submitting.",
       f_err: "Unable to save your inquiry right now. Please contact info@mashwar.sa directly.",
       f_success:
-        "Your inquiry has been saved! The MASHWAR Saudi Arabia team will follow up shortly, or you can email info@mashwar.sa directly.",
+        "Your inquiry has been saved! The RAFEEQAK Saudi Arabia team will follow up shortly, or you can email info@mashwar.sa directly.",
 
       privacy_p1:
-        "MASHWAR Saudi Arabia respects the privacy of visitors and early-access registrants. On this page we collect only the details you voluntarily submit, such as your name, email address, optional phone number, city, user category, and service interest.",
+        "RAFEEQAK Saudi Arabia respects the privacy of visitors and early-access registrants. On this page we collect only the details you voluntarily submit, such as your name, email address, optional phone number, city, user category, and service interest.",
       privacy_p2:
         "This information is used solely to send early-launch notifications or respond to partnership and business inquiries. We do not sell your data or share it for third-party marketing.",
       privacy_p3:
         "This waitlist page never requests National ID / Iqama numbers, financial credentials, or sensitive documents.",
       terms_p1:
-        "This page introduces MASHWAR Saudi Arabia during its pre-launch phase and allows visitors to join the launch waitlist or submit partnership inquiries.",
+        "This page introduces RAFEEQAK Saudi Arabia during its pre-launch phase and allows visitors to join the launch waitlist or submit partnership inquiries.",
       terms_p2:
         "All corridors, scenarios, and app previews shown are illustrative and intended to explain the product; service details and phased city availability may evolve upon official launch.",
       terms_p3:
@@ -874,13 +874,13 @@
       p_hero_badge: "Partners, Businesses & Investors",
       p_hero_title: "Partnering to Build a Smarter Mobility & Supply Network in KSA",
       p_hero_subtitle:
-        "MASHWAR Saudi Arabia is preparing to launch a unified platform connecting intercity shared rides, parcel delivery, and worksite supply. We welcome operational partners, suppliers, and early-stage investors.",
+        "RAFEEQAK Saudi Arabia is preparing to launch a unified platform connecting intercity shared rides, parcel delivery, and worksite supply. We welcome operational partners, suppliers, and early-stage investors.",
       p_hero_cta: "Request a Partnership or Briefing",
       p_hero_back: "Back to Product Page",
       p_ov_eyebrow: "Platform Vision",
       p_ov_title: "One Architecture for Three Complementary Use Cases",
       p_ov_subtitle:
-        "Instead of building separate apps for each workflow, MASHWAR Saudi Arabia unifies supply, demand, verification, and tracking across Saudi cities and project hubs.",
+        "Instead of building separate apps for each workflow, RAFEEQAK Saudi Arabia unifies supply, demand, verification, and tracking across Saudi cities and project hubs.",
       p_ov_1_t: "Unlocking Unused Intercity Capacity",
       p_ov_1_d:
         "Connecting drivers traveling between cities with passengers through transparent booking, verified profiles, and mutual ratings.",

@@ -1,4 +1,4 @@
-/* MASHWAR Saudi Arabia — Pre-Launch Interactive Frontend Controller */
+/* RAFEEQAK Saudi Arabia — Pre-Launch Interactive Frontend Controller */
 (function () {
   "use strict";
 
@@ -303,8 +303,8 @@
     home: {
       img: "./assets/mobile/app_home_v25.png",
       alt: {
-        ar: "الشاشة الرئيسية لتطبيق مشوار السعودية",
-        en: "MASHWAR Saudi Arabia unified app home screen",
+        ar: "الشاشة الرئيسية لتطبيق رفيقك السعودية",
+        en: "RAFEEQAK Saudi Arabia unified app home screen",
       },
       badge: { ar: "الشاشة الرئيسية", en: "Unified Home" },
       title: {
@@ -318,12 +318,12 @@
       points: {
         ar: [
           "بحث فوري للمسارات والرحلات المتاحة بين مدن المملكة",
-          "عروض وحملات مشوار المخصّصة للركاب والكباتن",
+          "عروض وحملات رفيقك المخصّصة للركاب والكباتن",
           "3 خدمات متكاملة في شاشة واحدة بدعم كامل للعربية والإنجليزية",
         ],
         en: [
           "Instant route search across major Saudi intercity corridors",
-          "Curated MASHWAR offers and campaigns for riders & captains",
+          "Curated RAFEEQAK offers and campaigns for riders & captains",
           "All 3 services in one screen with native Arabic & English support",
         ],
       },
@@ -340,7 +340,7 @@
           left: 28,
           align: "left",
           pointIndex: 1,
-          label: { ar: "عروض وحملات مشوار", en: "MASHWAR Offers" },
+          label: { ar: "عروض وحملات رفيقك", en: "RAFEEQAK Offers" },
         },
         {
           top: 74,
@@ -354,8 +354,8 @@
     ride: {
       img: "./assets/mobile/app_ride_details.png",
       alt: {
-        ar: "شاشة تفاصيل الرحلة والمقاعد في تطبيق مشوار",
-        en: "MASHWAR intercity ride details and seat booking screen",
+        ar: "شاشة تفاصيل الرحلة والمقاعد في تطبيق رفيقك",
+        en: "RAFEEQAK intercity ride details and seat booking screen",
       },
       badge: { ar: "الرحلات التشاركية", en: "Shared Rides" },
       title: {
@@ -405,8 +405,8 @@
     parcel: {
       img: "./assets/mobile/app_parcel_otp.png",
       alt: {
-        ar: "شاشة تتبع الطرود وتأكيد التسليم بكود سري في تطبيق مشوار",
-        en: "MASHWAR parcel tracking and Dual-OTP handover screen",
+        ar: "شاشة تتبع الطرود وتأكيد التسليم بكود سري في تطبيق رفيقك",
+        en: "RAFEEQAK parcel tracking and Dual-OTP handover screen",
       },
       badge: { ar: "توصيل الطرود", en: "Route Parcels" },
       title: {
@@ -456,8 +456,8 @@
     worksite: {
       img: "./assets/mobile/app_worksite_supply.png",
       alt: {
-        ar: "شاشة توريد مواقع العمل ومراجعة الفاتورة في تطبيق مشوار",
-        en: "MASHWAR worksite supply and store invoice verification screen",
+        ar: "شاشة توريد مواقع العمل ومراجعة الفاتورة في تطبيق رفيقك",
+        en: "RAFEEQAK worksite supply and store invoice verification screen",
       },
       badge: { ar: "توريد مواقع العمل", en: "Worksite Supply" },
       title: {
@@ -507,8 +507,8 @@
     map: {
       img: "./assets/mobile/app_live_map_picker.png",
       alt: {
-        ar: "شاشة الخريطة التفاعلية وتحديد المواقع في تطبيق مشوار",
-        en: "MASHWAR interactive live map and pin picker screen",
+        ar: "شاشة الخريطة التفاعلية وتحديد المواقع في تطبيق رفيقك",
+        en: "RAFEEQAK interactive live map and pin picker screen",
       },
       badge: { ar: "الخريطة الحية", en: "Live Map Picker" },
       title: {

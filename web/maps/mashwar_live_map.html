@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MASHWAR KSA Live Map</title>
+  <title>RAFEEQAK KSA Live Map</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1551,7 +1551,7 @@
         trafficClear: isAr ? 'الزحمة: سالكة' : 'Clear Traffic',
         trafficModerate: isAr ? 'حركة متوسطة' : 'Moderate',
         trafficOff: isAr ? 'الزحمة متوقفة' : 'Traffic Off',
-        livePlaceSub: isAr ? 'خريطة مشوار المباشرة · السعودية' : 'MASHWAR Live Map · Saudi Arabia',
+        livePlaceSub: isAr ? 'خريطة رفيقك المباشرة · السعودية' : 'RAFEEQAK Live Map · Saudi Arabia',
         gpsDeniedToast: isAr
           ? 'تعذّر الوصول إلى GPS — نعرض الرياض ويمكنك اختيار الموقع يدوياً'
           : 'GPS unavailable — centered on Riyadh; tap map to pick manually',
@@ -1575,16 +1575,16 @@
         tileRetry: isAr ? 'إعادة المحاولة' : 'Retry',
         layers: {
           standard: isAr ? 'قياسي' : 'Standard',
-          light: isAr ? 'مشوار الفاتح' : 'MASHWAR Light',
+          light: isAr ? 'رفيقك الفاتح' : 'RAFEEQAK Light',
           satellite: isAr ? 'قمر صناعي' : 'Satellite',
           night: isAr ? 'ليلي' : 'Night'
         },
         services: {
-          trip: isAr ? 'رحلة مشوار المباشرة' : 'MASHWAR Live Trip',
+          trip: isAr ? 'رحلة رفيقك المباشرة' : 'RAFEEQAK Live Trip',
           parcel: isAr ? 'توصيل طرد على الطريق' : 'Express Route Parcel',
           supply: isAr ? 'توريد موقع العمل' : 'Worksite Supply Truck',
-          place: isAr ? 'خريطة مشوار المباشرة' : 'MASHWAR Live Map',
-          ops_live: isAr ? 'غرفة العمليات الحية · السعودية' : 'MASHWAR Live Ops · KSA'
+          place: isAr ? 'خريطة رفيقك المباشرة' : 'RAFEEQAK Live Map',
+          ops_live: isAr ? 'غرفة العمليات الحية · السعودية' : 'RAFEEQAK Live Ops · KSA'
         }
       };
 
@@ -1729,7 +1729,7 @@
             {
               subdomains: ['0', '1', '2', '3'],
               maxZoom: 20,
-              attribution: 'MASHWAR Satellite'
+              attribution: 'RAFEEQAK Satellite'
             }
           );
         }
@@ -1739,7 +1739,7 @@
           {
             subdomains: ['0', '1', '2', '3'],
             maxZoom: 20,
-            attribution: 'MASHWAR Map Data'
+            attribution: 'RAFEEQAK Map Data'
           }
         );
       }
@@ -1757,7 +1757,7 @@
           resolvedTileUrl = appendApiKeyIfNeeded(resolvedTileUrl, mapConfig.apiKey);
           var opts = {
             maxZoom: 20,
-            attribution: mapConfig.tileAttribution || (styleKey === 'satellite' ? 'MASHWAR Satellite' : 'MASHWAR Map Data')
+            attribution: mapConfig.tileAttribution || (styleKey === 'satellite' ? 'RAFEEQAK Satellite' : 'RAFEEQAK Map Data')
           };
           if (/\{s\}/.test(resolvedTileUrl)) {
             opts.subdomains = mapConfig.tileSubdomains || ['a', 'b', 'c'];
